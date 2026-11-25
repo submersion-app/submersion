@@ -37,6 +37,9 @@ void main() {
     '<datetime>GENERATED</datetime>',
   );
 
+  String normalizeLineEndings(String text) =>
+      text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+
   const variants = {
     'everything': UddfExportOptions(),
     'no_gear_no_raw': UddfExportOptions(
@@ -59,7 +62,10 @@ void main() {
       if (Platform.environment['UPDATE_UDDF_GOLDEN'] == '1') {
         await golden(name).writeAsString(xml);
       }
-      expect(xml, await golden(name).readAsString());
+      expect(
+        normalizeLineEndings(xml),
+        normalizeLineEndings(await golden(name).readAsString()),
+      );
     });
 
     for (final chunkSize in [1, 3]) {
@@ -74,7 +80,10 @@ void main() {
             loadDiveChunk: UddfFullExportFixture.loadChunk,
           ),
         );
-        expect(xml, await golden(name).readAsString());
+        expect(
+          normalizeLineEndings(xml),
+          normalizeLineEndings(await golden(name).readAsString()),
+        );
       });
     }
   }
