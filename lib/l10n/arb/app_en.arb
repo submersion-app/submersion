@@ -7715,6 +7715,47 @@
     }
   },
   "diveSites_backfill_offline": "Location lookup is unavailable. Check your connection and try again.",
+  "diveSites_backfill_confirm_mayStayEmpty": "Some fields may stay empty: OpenStreetMap often has no body of water for a pool, cenote or quarry, and no town for a site offshore.",
+  "diveSites_backfill_confirm_alreadyLookedUp": "{count, plural, =1{1 other site was looked up before and OpenStreetMap had nothing more for it.} other{{count} other sites were looked up before and OpenStreetMap had nothing more for them.}}",
+  "@diveSites_backfill_confirm_alreadyLookedUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_backfill_nothingNew": "{count, plural, =1{1 site still has empty location details, but OpenStreetMap had nothing more for it. Moving the site or clearing one of its fields offers it again.} other{{count} sites still have empty location details, but OpenStreetMap had nothing more for them. Moving a site or clearing one of its fields offers it again.}}",
+  "@diveSites_backfill_nothingNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_backfill_summary_updated": "{count, plural, =1{Updated 1 site.} other{Updated {count} sites.}}",
+  "@diveSites_backfill_summary_updated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_backfill_summary_nothingToAdd": "{count, plural, =1{OpenStreetMap had nothing to add for 1 site.} other{OpenStreetMap had nothing to add for {count} sites.}}",
+  "@diveSites_backfill_summary_nothingToAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_backfill_summary_failed": "{count, plural, =1{1 lookup failed.} other{{count} lookups failed.}}",
+  "@diveSites_backfill_summary_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveSites_list_menu_refreshPlaceNames": "Refresh place names",
   "diveSites_refresh_confirm_title": "Refresh place names?",
   "diveSites_refresh_confirm_body": "{count, plural, =1{1 site with coordinates is looked up again.} other{{count} sites with coordinates are looked up again.}} Country, region, town and body of water are replaced wherever they differ from the place name language ({language}), including values you typed yourself. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
@@ -11699,6 +11740,27 @@
   "marineLife_speciesDetail_sightingStatsTitle": "Sighting Statistics",
   "marineLife_speciesDetail_sitesLabel": "Sites",
   "marineLife_speciesDetail_statsError": "Failed to load sighting statistics",
+  "marineLife_speciesDetail_firstSeenLabel": "First seen",
+  "marineLife_speciesDetail_lastSeenLabel": "Last seen",
+  "marineLife_speciesDetail_depthSeasonTitle": "Depth and season",
+  "marineLife_speciesDetail_photoDepths": "Photo depths",
+  "marineLife_speciesDetail_diveMaxDepth": "Dive max depth",
+  "marineLife_speciesDetail_byMonth": "Dives by month",
+  "marineLife_speciesDetail_timelineTitle": "Timeline",
+  "marineLife_speciesDetail_useAsCover": "Use as cover",
+  "marineLife_speciesDetail_removeCover": "Remove cover",
+  "marineLife_speciesDetail_cover": "Cover",
+  "marineLife_speciesDetail_findPhotos": "Find photos",
+  "marineLife_speciesDetail_openMedia": "Open photo or video",
+  "marineLife_speciesDetail_timelineDive": "Dive on {date}",
+  "@marineLife_speciesDetail_timelineDive": {
+    "description": "Accessibility label of one dot on a species' sightings timeline",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "marineLife_speciesDetail_taxonomyClassLabel": "Class: {className}",
   "marineLife_speciesDetail_topSitesTitle": "Top Sites",
   "marineLife_speciesEdit_addTitle": "Add Species",
@@ -11900,6 +11962,87 @@
     }
   },
   "marineLife_speciesPage_retry": "Retry",
+  "marineLife_speciesPage_headerSpecies": "Species",
+  "marineLife_speciesPage_headerNewIn": "New in {year}",
+  "@marineLife_speciesPage_headerNewIn": {
+    "description": "Header tile: species first seen this calendar year",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "marineLife_speciesPage_headerGrowth": "Life list growth",
+  "marineLife_speciesPage_withoutPhoto": "{count, plural, one{{count} without a photo} other{{count} without a photo}}",
+  "@marineLife_speciesPage_withoutPhoto": {
+    "description": "Chip filtering to seen species that have no picture",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marineLife_speciesPage_groupByTooltip": "Group by",
+  "marineLife_speciesPage_groupBy_none": "No grouping",
+  "marineLife_speciesPage_groupBy_category": "Category",
+  "marineLife_speciesPage_groupBy_firstSeen": "Year first seen",
+  "marineLife_speciesPage_groupBy_trip": "Trip",
+  "marineLife_speciesPage_groupBy_site": "Site",
+  "marineLife_speciesPage_noTrip": "No trip",
+  "marineLife_speciesPage_noSite": "No site",
+  "marineLife_speciesPage_seeAll": "See all",
+  "marineLife_speciesPage_showList": "Show as list",
+  "marineLife_speciesPage_showCards": "Show as cards",
+  "marineLife_speciesPage_practiceTooltip": "Practice naming species",
+  "marineLife_speciesPage_firstSeenHere": "First seen here",
+  "marineLife_rarity_new": "New",
+  "marineLife_rarity_seenOnce": "Seen once",
+  "marineLife_rarity_notSeenLately": "Not seen lately",
+  "marineLife_rarity_mastered": "Mastered",
+  "marineLife_practice_title": "ID practice",
+  "marineLife_practice_notEnough": "Practice needs at least 4 species with a confirmed photo crop. Tag and confirm photos of the species you have seen, then come back.",
+  "marineLife_practice_back": "Back to species",
+  "marineLife_practice_progress": "{current} of {total}",
+  "@marineLife_practice_progress": {
+    "description": "Practice round counter",
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "marineLife_practice_question": "Which species is this?",
+  "marineLife_practice_scientificNames": "Scientific names",
+  "marineLife_practice_right": "Right",
+  "marineLife_practice_wrong": "Not quite: it was {name}",
+  "@marineLife_practice_wrong": {
+    "description": "Shown after a wrong practice answer",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "marineLife_practice_next": "Next",
+  "marineLife_practice_finish": "See results",
+  "marineLife_practice_score": "{right} of {total} right",
+  "@marineLife_practice_score": {
+    "description": "Practice session score",
+    "placeholders": {
+      "right": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "marineLife_practice_missedTitle": "To practise again",
+  "marineLife_practice_again": "Practise again",
+  "marineLife_practice_done": "Done",
   "speciesMap_title": "Species Map",
   "speciesMap_openTooltip": "Species map",
   "speciesMap_pickSpeciesTooltip": "Pick a species",
@@ -12589,6 +12732,40 @@
   "media_photoViewer_nextTooltip": "Next media",
   "media_photoViewer_noPhotosAvailable": "No photos available",
   "media_photoViewer_pageIndicator": "{current} / {total}",
+  "media_viewer_playOriginal": "Play original",
+  "@media_viewer_playOriginal": {"description": "Video viewer button: a shared album video plays as a smaller conversion; this plays the original file instead"},
+  "media_viewer_playMotion": "Play motion",
+  "@media_viewer_playMotion": {"description": "Photo viewer button: plays the short video a motion photo carries"},
+  "media_viewer_motionUnplayable": "This device cannot play the motion of this photo",
+  "@media_viewer_motionUnplayable": {"description": "Photo viewer: the motion photo's video cannot be decoded here (for example HEVC on a Windows PC without the HEVC extension)"},
+  "media_subscriptionBanner_message": "{count, plural, =1{Photo subscription \"{name}\" could not be updated: {error}} other{{count} photo subscriptions could not be updated, among them \"{name}\": {error}}}",
+  "@media_subscriptionBanner_message": {"description": "Media library banner: one or more photo subscriptions failed their last poll; name is the first one's name, error its last error", "placeholders": {"count": {"type": "int"}, "name": {"type": "String"}, "error": {"type": "String"}}},
+  "media_subscriptionBanner_open": "Open",
+  "@media_subscriptionBanner_open": {"description": "Media library banner action: opens the network sources settings"},
+  "media_pollInterval_minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@media_pollInterval_minutes": {"description": "Poll interval choice for a photo subscription, in minutes", "placeholders": {"count": {"type": "int"}}},
+  "media_pollInterval_hours": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@media_pollInterval_hours": {"description": "Poll interval choice for a photo subscription, in hours", "placeholders": {"count": {"type": "int"}}},
+  "media_pollInterval_days": "{count, plural, =1{1 day} other{{count} days}}",
+  "@media_pollInterval_days": {"description": "Poll interval choice for a photo subscription, in days", "placeholders": {"count": {"type": "int"}}},
+  "media_sharePassword_title": "Share password",
+  "@media_sharePassword_title": {"description": "Title of the dialog asking for a Synology Photos shared album's password"},
+  "media_sharePassword_needed": "This Synology Photos share needs its password.",
+  "@media_sharePassword_needed": {"description": "A Synology Photos shared album asks for its password"},
+  "media_sharePassword_rejected": "The share did not accept the password. Enter it again.",
+  "@media_sharePassword_rejected": {"description": "A Synology Photos shared album refused the password entered"},
+  "media_sharePassword_field": "Password",
+  "@media_sharePassword_field": {"description": "Label of the password field for a shared album"},
+  "media_sharePassword_save": "Save and fetch",
+  "@media_sharePassword_save": {"description": "Dialog button: saves the shared album's password and fetches the album again"},
+  "media_sharePassword_keychainNote": "It is kept in this device's keychain and never synced.",
+  "@media_sharePassword_keychainNote": {"description": "Where a shared album's password is kept"},
+  "media_sharePassword_formSave": "Save password and fetch",
+  "@media_sharePassword_formSave": {"description": "Manifest import button: saves the shared album's password and fetches the album"},
+  "media_pollInterval_checkEvery": "Check every",
+  "@media_pollInterval_checkEvery": {"description": "Label of the poll interval choice in a photo subscription's edit dialog"},
+  "media_sharePassword_rejectedStatus": "The share did not accept the saved password.",
+  "@media_sharePassword_rejectedStatus": {"description": "Status where a photo subscription's error is shown (banner, card): the shared album refused the saved password"},
   "media_photoViewer_playPauseVideoLabel": "Play or pause video",
   "media_photoViewer_previousTooltip": "Previous media",
   "media_photoViewer_seekVideoLabel": "Seek video position",
@@ -14305,8 +14482,6 @@
     }
   },
   "plannerCanvas_chartMode_bailout": "Bailout",
-  "plannerCanvas_chartMode_ccr": "CCR",
-  "plannerCanvas_chartMode_scr": "SCR",
   "plannerCanvas_scrub_tts": "TTS {minutes}′",
   "@plannerCanvas_scrub_tts": {
     "placeholders": {
@@ -14694,10 +14869,9 @@
   },
   "diveLog_detail_locationsMap_title": "Dive Locations",
   "diveLog_detail_coordinatesCopied": "Coordinates copied to clipboard",
-  "diveDetailSection_weights_name": "Weights",
-  "diveDetailSection_weights_description": "Weight breakdown, total weight",
+  "diveDetailSection_weights_name": "Weights and buoyancy",
+  "diveDetailSection_weights_description": "Weights carried, buoyancy through the dive, lead for next time, ditchable weight",
   "diveDetailSection_buoyancy_name": "Buoyancy",
-  "diveDetailSection_buoyancy_description": "Buoyancy through the dive, lead for next time, ditchable weight",
   "buoyancy_verdictBuoyant": "At your final stop (~{depth}) you were about {amount} buoyant",
   "@buoyancy_verdictBuoyant": {
     "placeholders": {
@@ -16181,6 +16355,12 @@
   "settings_conflict_field_mediaIdentifications_specific": "Looks like something in particular",
   "settings_conflict_field_mediaIdentifications_runId": "Analysis",
   "settings_conflict_field_mediaIdentifications_decisionHlc": "Decision clock",
+  "settings_conflict_field_speciesCovers_identificationId": "Cover crop",
+  "settings_conflict_field_speciesPractice_box": "Practice box",
+  "settings_conflict_field_speciesPractice_dueAt": "Practice due",
+  "settings_conflict_field_speciesPractice_rightCount": "Named right",
+  "settings_conflict_field_speciesPractice_wrongCount": "Named wrong",
+  "settings_conflict_field_speciesPractice_lastPractisedAt": "Last practised",
   "settings_conflict_field_mediaIdentificationCrops_jpeg": "Crop",
   "settings_conflict_field_medicalClearanceExpiryDate": "Medical clearance expiry",
   "settings_conflict_field_medicalNotes": "Medical notes",
@@ -17136,6 +17316,10 @@
   "@dataHealth_libraries_editsHeld": {"placeholders": {"name": {"type": "String"}}},
   "dataHealth_media_finishSetup": "Photos: finish setting up this device",
   "dataHealth_media_transfersPaused": "Photo transfers are paused",
+  "dataHealth_media_subscriptionPassword": "Photo subscription {name} needs its password",
+  "@dataHealth_media_subscriptionPassword": {"description": "Settings > Data health: a photo subscription (shared album) cannot be read on this device until its password is entered", "placeholders": {"name": {"type": "String"}}},
+  "dataHealth_media_subscriptionFailing": "Photo subscription {name} could not be updated",
+  "@dataHealth_media_subscriptionFailing": {"description": "Settings > Data health: the last poll of a photo subscription (shared album, photo feed) failed", "placeholders": {"name": {"type": "String"}}},
   "dataHealth_facts_dives": "{count, plural, one{{count} dive} other{{count} dives}}",
   "@dataHealth_facts_dives": {"placeholders": {"count": {"type": "int"}}},
   "dataHealth_facts_sites": "{count, plural, one{{count} site} other{{count} sites}}",
@@ -28408,6 +28592,7 @@
   "common_selection_exitTooltip": "Exit selection",
   "common_selection_selectAllTooltip": "Select all",
   "common_selection_deselectAllTooltip": "Deselect all",
+  "common_selection_selectAllLoadFailed": "Could not load every item, so Select all was not applied. Try again.",
   "@common_selection_countSelected": {
     "placeholders": {
       "count": {
@@ -30306,6 +30491,8 @@
   "media_cache_error": "Error: {error}",
   "media_credentials_actionTest": "Test credentials",
   "media_credentials_authLabel": "Auth: {authType}",
+  "media_credentials_secretMissing": "Password missing on this device",
+  "@media_credentials_secretMissing": {"description": "Saved hosts list: the row exists (for example from a backup) but this device holds no password for it"},
   "media_credentials_deleteBody": "Removes the saved credentials. Items linked through this host will start showing \"Sign in required\" until you re-add them.",
   "media_credentials_deleteError": "Delete failed: {error}",
   "media_credentials_deleteTitle": "Delete {host}?",
@@ -33535,9 +33722,12 @@
   "@media_species_moreChips": {"description": "Screen reader label of the chip that counts the species left off the viewer's one line (issue #4825); the chip itself reads +N.", "placeholders": {"count": {"type": "int"}}},
   "media_species_listLocked": "Unlock to add or dismiss",
   "media_labels_action": "Species labels",
-  "media_labels_names": "Names",
-  "media_labels_allLife": "All life",
-  "media_labels_off": "Off",
+  "media_labels_names": "Names and likely animals",
+  "@media_labels_names": {"description": "Labels menu in the media viewer (issue #5023), first of three choices for what is drawn over the photo or video: a name label on each animal the app can name or the diver tagged, and a small dot on an unnamed animal that looks like a particular species (on a photo, or on a paused video once it has been followed for a second), so the diver can stop and name it. Vaguer detections, such as a fin or a bubble, get nothing. 'Likely animals' means those probable but unnamed ones; the wording must contrast with media_labels_allLife, which marks every detection."},
+  "media_labels_allLife": "Everything detected",
+  "@media_labels_allLife": {"description": "Labels menu in the media viewer (issue #5023), second of three choices: the name labels, plus a dot on everything the app detected that it cannot name, however vague (a fin, a bubble), while the video plays too. The wording must contrast with media_labels_names, which marks only the likely animals. Never 'all of life' or 'a lifetime'."},
+  "media_labels_off": "No labels",
+  "@media_labels_off": {"description": "Labels menu in the media viewer (issue #5023), third of three choices: draw no labels over the photo or video."},
   "media_labels_analyse": "Analyse",
   "media_labels_analyseAgain": "Analyse again",
   "media_labels_statusNoModel": "No species model installed",
@@ -33561,10 +33751,26 @@
   "@media_labels_buttonAnalysed": {"description": "Tooltip of the viewer's species labels button once the item on screen is analysed; the icon is drawn green (issue #4958)."},
   "media_labels_foundNoneNamed": "{count, plural, =1{{count} found, none named} other{{count} found, none named}}",
   "@media_labels_foundNoneNamed": {"description": "Brief message after the diver asks for a photo or video to be analysed and it finds animals it cannot name, so no name label is drawn (issue #4872).", "placeholders": {"count": {"type": "int"}}},
-  "media_labels_showAllLife": "Show all life",
-  "@media_labels_showAllLife": {"description": "Action on that message: switch the labels to All life, which draws the unnamed animals too."},
+  "media_labels_showAllLife": "Show everything detected",
+  "@media_labels_showAllLife": {"description": "Action on the notice shown when an analysis finds animals it cannot name: switch the labels menu to its 'Everything detected' choice (media_labels_allLife), which marks the unnamed detections too."},
   "media_species_possibleMatches": "Possible matches",
   "media_species_cropUnavailable": "Image not on this device",
+  "media_species_cropCountPhoto": "{count, plural, =1{{count} in this photo} other{{count} in this photo}}",
+  "@media_species_cropCountPhoto": {"description": "Under a species' crops on a locked photo: how many of that species the app found on it (issue #5024).", "placeholders": {"count": {"type": "int"}}},
+  "media_species_cropCountVideo": "{count, plural, =1{{count} in this video} other{{count} in this video}}",
+  "@media_species_cropCountVideo": {"description": "Under a species' crops on a locked video: how many of that species the app followed in it (issue #5024).", "placeholders": {"count": {"type": "int"}}},
+  "media_species_cropBestOfVideo": "{count, plural, other{{shown} best of {count} sightings}}",
+  "@media_species_cropBestOfVideo": {"description": "Under a species' crops on a locked video when it keeps only the clearest few: how many show of how many times the species was followed (issue #5032).", "placeholders": {"shown": {"type": "int"}, "count": {"type": "int"}}},
+  "media_species_seenAt": "Seen at",
+  "@media_species_seenAt": {"description": "Heading over the times a species was seen in a video, on its crop sheet (issue #5032)."},
+  "media_species_seenStretch": "{start} to {end}",
+  "@media_species_seenStretch": {"description": "A stretch of a video where a species was seen, as player times such as 0:04 to 0:31 (issue #5032).", "placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "media_species_playFrom": "Play from {time}",
+  "@media_species_playFrom": {"description": "Screen reader label of a time on a species' crop sheet: tapping it plays the video from there (issue #5032).", "placeholders": {"time": {"type": "String"}}},
+  "media_species_openSpeciesPage": "Species page",
+  "@media_species_openSpeciesPage": {"description": "Button on a species' crop sheet that opens the species page (issue #5024)."},
+  "media_species_cropThumb": "Image {index} of {count}",
+  "@media_species_cropThumb": {"description": "Screen reader label of one thumbnail on a species' crop sheet (issue #5024).", "placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "media_species_taggedOnPhoto": "Tagged on this photo",
   "media_species_removeTag": "Remove {name}",
   "@media_species_removeTag": {"placeholders": {"name": {"type": "String"}}},
@@ -33898,6 +34104,8 @@
   "@media_info_checkUnavailable": {
     "description": "Result of Check now when nothing could be determined, for example an unmounted volume"
   },
+  "media_info_checkNeedsPassword": "Password missing or not accepted",
+  "@media_info_checkNeedsPassword": {"description": "Photo info, Check now: the source answered only that this device is not signed in to it (a shared album without its password here, or a host that refused the saved credentials)"},
   "media_info_backupQueued": "Queued for upload",
   "@media_info_backupQueued": {
     "description": "Confirmation shown after queueing an upload"
@@ -37206,6 +37414,9 @@
   "@settings_setUpDevice_mark_skipped": {"description": "Screen reader label for a skipped step"},
   "settings_setUpDevice_item_signInAction": "Sign in",
   "@settings_setUpDevice_item_signInAction": {"description": "Button on a card item that signs in to an account"},
+  "settings_setUpDevice_item_subscriptionPassword": "The photo album {name} needs its password on this device.",
+  "@settings_setUpDevice_item_subscriptionPassword": {"description": "Set up this device card: a synced photo subscription (shared album) needs its password, which never syncs", "placeholders": {"name": {"type": "String"}}},
+  "settings_setUpDevice_item_enterPasswordAction": "Enter password",
   "settings_setUpDevice_item_reconnectAction": "Reconnect",
   "@settings_setUpDevice_item_reconnectAction": {"description": "Button on a card item that opens Photos and videos to reconnect"},
   "settings_setUpDevice_item_signIn": "Sign in to {account} again. Sync and backups are paused until you do.",
@@ -38444,5 +38655,45 @@
   "@settings_homePanels_keyNumbersCount": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
   "settings_homePanels_activityCalendar": "Activity calendar",
   "settings_homePanels_recentOutings": "Recent outings",
-  "settings_homeKeyNumbers_description": "Choose the numbers shown at the top of Home. A number with nothing to show yet is left out."
+  "settings_homeKeyNumbers_description": "Choose the numbers shown at the top of Home. A number with nothing to show yet is left out.",
+  "dashboard_greeting_morning": "Good morning",
+  "dashboard_greeting_afternoon": "Good afternoon",
+  "dashboard_greeting_evening": "Good evening",
+  "dashboard_greeting_withName": "{greeting}, {name}!",
+  "@dashboard_greeting_withName": {"placeholders": {"greeting": {"type": "Object"}, "name": {"type": "Object"}}},
+  "dashboard_greeting_withoutName": "{greeting}!",
+  "@dashboard_greeting_withoutName": {"placeholders": {"greeting": {"type": "Object"}}},
+  "dashboard_hero_divesLoggedOne": "1 dive logged",
+  "dashboard_hero_divesLoggedOther": "{count} dives logged",
+  "@dashboard_hero_divesLoggedOther": {"placeholders": {"count": {"type": "Object"}}},
+  "dashboard_hero_divesTotalOne": "1 dive",
+  "dashboard_hero_divesTotalOther": "{count} dives",
+  "@dashboard_hero_divesTotalOther": {"placeholders": {"count": {"type": "Object"}}},
+  "dashboard_hero_error": "Ready to explore the depths?",
+  "dashboard_hero_hoursUnderwater": "{hours} hours underwater",
+  "@dashboard_hero_hoursUnderwater": {"placeholders": {"hours": {"type": "Object"}}},
+  "dashboard_hero_loading": "Loading your dive stats...",
+  "dashboard_hero_minutesUnderwater": "{minutes} minutes underwater",
+  "@dashboard_hero_minutesUnderwater": {"placeholders": {"minutes": {"type": "Object"}}},
+  "dashboard_hero_noDives": "Ready to log your first dive?",
+  "dashboard_hero_diverFallbackName": "Diver",
+  "dashboard_hero_statDives": "dives",
+  "dashboard_hero_statHours": "hours",
+  "dashboard_hero_statSites": "sites",
+  "dashboard_hero_statCountries": "countries",
+  "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
+  "dashboard_quickActions_sectionTitle": "Quick Actions",
+  "dashboard_quickActions_insights": "Insights",
+  "settings_homeHeader_sectionTitle": "Header",
+  "@settings_homeHeader_sectionTitle": {"description": "Settings > Home: heading of the choice between the compact header bar and the welcome banner"},
+  "settings_homeHeader_phone": "Phone width",
+  "@settings_homeHeader_phone": {"description": "Settings > Home: row label for the header used at phone width"},
+  "settings_homeHeader_wide": "Wider screens",
+  "@settings_homeHeader_wide": {"description": "Settings > Home: row label for the header used on tablet and desktop widths"},
+  "settings_homeHeader_compact": "Compact",
+  "@settings_homeHeader_compact": {"description": "Option name: the slim header bar"},
+  "settings_homeHeader_banner": "Banner",
+  "@settings_homeHeader_banner": {"description": "Option name: the welcome banner"},
+  "settings_homeHeader_description": "Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.",
+  "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"}
 }

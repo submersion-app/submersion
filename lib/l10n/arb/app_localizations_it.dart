@@ -12808,6 +12808,69 @@ class AppLocalizationsIt extends AppLocalizations {
       'La ricerca della località non è disponibile. Controlla la connessione e riprova.';
 
   @override
+  String get diveSites_backfill_confirm_mayStayEmpty =>
+      'Alcuni campi possono restare vuoti: OpenStreetMap spesso non ha uno specchio d\'acqua per una piscina, un cenote o una cava, né una città per un sito al largo.';
+
+  @override
+  String diveSites_backfill_confirm_alreadyLookedUp(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Altri $count siti sono già stati cercati e OpenStreetMap non aveva altro da aggiungere.',
+      one:
+          'Un altro sito è già stato cercato e OpenStreetMap non aveva altro da aggiungere.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_nothingNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count siti hanno ancora dati di località vuoti, ma OpenStreetMap non aveva altro da aggiungere. Spostando un sito o svuotando uno dei suoi campi, verrà proposto di nuovo.',
+      one:
+          '1 sito ha ancora dati di località vuoti, ma OpenStreetMap non aveva altro da aggiungere. Spostando il sito o svuotando uno dei suoi campi, verrà proposto di nuovo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_summary_updated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count siti aggiornati.',
+      one: '1 sito aggiornato.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_summary_nothingToAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'OpenStreetMap non aveva nulla da aggiungere per $count siti.',
+      one: 'OpenStreetMap non aveva nulla da aggiungere per 1 sito.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveSites_backfill_summary_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ricerche non riuscite.',
+      one: '1 ricerca non riuscita.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveSites_list_menu_refreshPlaceNames =>
       'Aggiorna i nomi dei luoghi';
 
@@ -19358,6 +19421,49 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile caricare le statistiche degli avvistamenti';
 
   @override
+  String get marineLife_speciesDetail_firstSeenLabel => 'Primo avvistamento';
+
+  @override
+  String get marineLife_speciesDetail_lastSeenLabel => 'Ultimo avvistamento';
+
+  @override
+  String get marineLife_speciesDetail_depthSeasonTitle =>
+      'Profondità e stagione';
+
+  @override
+  String get marineLife_speciesDetail_photoDepths => 'Profondità delle foto';
+
+  @override
+  String get marineLife_speciesDetail_diveMaxDepth =>
+      'Profondità massima delle immersioni';
+
+  @override
+  String get marineLife_speciesDetail_byMonth => 'Immersioni per mese';
+
+  @override
+  String get marineLife_speciesDetail_timelineTitle => 'Cronologia';
+
+  @override
+  String get marineLife_speciesDetail_useAsCover => 'Usa come copertina';
+
+  @override
+  String get marineLife_speciesDetail_removeCover => 'Rimuovi copertina';
+
+  @override
+  String get marineLife_speciesDetail_cover => 'Copertina';
+
+  @override
+  String get marineLife_speciesDetail_findPhotos => 'Trova foto';
+
+  @override
+  String get marineLife_speciesDetail_openMedia => 'Apri foto o video';
+
+  @override
+  String marineLife_speciesDetail_timelineDive(String date) {
+    return 'Immersione del $date';
+  }
+
+  @override
   String marineLife_speciesDetail_taxonomyClassLabel(Object className) {
     return 'Classe: $className';
   }
@@ -19698,6 +19804,131 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get marineLife_speciesPage_retry => 'Riprova';
+
+  @override
+  String get marineLife_speciesPage_headerSpecies => 'Specie';
+
+  @override
+  String marineLife_speciesPage_headerNewIn(String year) {
+    return 'Nuove nel $year';
+  }
+
+  @override
+  String get marineLife_speciesPage_headerGrowth => 'Crescita dell\'elenco';
+
+  @override
+  String marineLife_speciesPage_withoutPhoto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count senza foto',
+      one: '1 senza foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_speciesPage_groupByTooltip => 'Raggruppa per';
+
+  @override
+  String get marineLife_speciesPage_groupBy_none => 'Nessun raggruppamento';
+
+  @override
+  String get marineLife_speciesPage_groupBy_category => 'Categoria';
+
+  @override
+  String get marineLife_speciesPage_groupBy_firstSeen =>
+      'Anno del primo avvistamento';
+
+  @override
+  String get marineLife_speciesPage_groupBy_trip => 'Viaggio';
+
+  @override
+  String get marineLife_speciesPage_groupBy_site => 'Sito';
+
+  @override
+  String get marineLife_speciesPage_noTrip => 'Nessun viaggio';
+
+  @override
+  String get marineLife_speciesPage_noSite => 'Nessun sito';
+
+  @override
+  String get marineLife_speciesPage_seeAll => 'Vedi tutte';
+
+  @override
+  String get marineLife_speciesPage_showList => 'Mostra come elenco';
+
+  @override
+  String get marineLife_speciesPage_showCards => 'Mostra come schede';
+
+  @override
+  String get marineLife_speciesPage_practiceTooltip =>
+      'Esercitati a riconoscere';
+
+  @override
+  String get marineLife_speciesPage_firstSeenHere =>
+      'Vista qui per la prima volta';
+
+  @override
+  String get marineLife_rarity_new => 'Nuova';
+
+  @override
+  String get marineLife_rarity_seenOnce => 'Vista una volta';
+
+  @override
+  String get marineLife_rarity_notSeenLately => 'Non vista da tempo';
+
+  @override
+  String get marineLife_rarity_mastered => 'Padroneggiata';
+
+  @override
+  String get marineLife_practice_title => 'Esercizio di riconoscimento';
+
+  @override
+  String get marineLife_practice_notEnough =>
+      'Per esercitarti servono almeno 4 specie con un ritaglio foto confermato. Tagga e conferma le foto delle specie che hai visto, poi torna qui.';
+
+  @override
+  String get marineLife_practice_back => 'Torna alle specie';
+
+  @override
+  String marineLife_practice_progress(int current, int total) {
+    return '$current di $total';
+  }
+
+  @override
+  String get marineLife_practice_question => 'Che specie è?';
+
+  @override
+  String get marineLife_practice_scientificNames => 'Nomi scientifici';
+
+  @override
+  String get marineLife_practice_right => 'Esatto';
+
+  @override
+  String marineLife_practice_wrong(String name) {
+    return 'Quasi: era $name';
+  }
+
+  @override
+  String get marineLife_practice_next => 'Avanti';
+
+  @override
+  String get marineLife_practice_finish => 'Vedi i risultati';
+
+  @override
+  String marineLife_practice_score(int right, int total) {
+    return '$right su $total esatte';
+  }
+
+  @override
+  String get marineLife_practice_missedTitle => 'Da ripassare';
+
+  @override
+  String get marineLife_practice_again => 'Esercitati di nuovo';
+
+  @override
+  String get marineLife_practice_done => 'Fatto';
 
   @override
   String get speciesMap_title => 'Mappa delle specie';
@@ -20868,6 +21099,99 @@ class AppLocalizationsIt extends AppLocalizations {
   String media_photoViewer_pageIndicator(Object current, Object total) {
     return '$current / $total';
   }
+
+  @override
+  String get media_viewer_playOriginal => 'Riproduci originale';
+
+  @override
+  String get media_viewer_playMotion => 'Riproduci movimento';
+
+  @override
+  String get media_viewer_motionUnplayable =>
+      'Questo dispositivo non può riprodurre il movimento di questa foto';
+
+  @override
+  String media_subscriptionBanner_message(
+    int count,
+    String name,
+    String error,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Impossibile aggiornare $count abbonamenti foto, tra cui \"$name\": $error',
+      one: 'Impossibile aggiornare l’abbonamento foto \"$name\": $error',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_subscriptionBanner_open => 'Apri';
+
+  @override
+  String media_pollInterval_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuti',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_pollInterval_hours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ore',
+      one: '1 ora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_pollInterval_days(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_sharePassword_title => 'Password della condivisione';
+
+  @override
+  String get media_sharePassword_needed =>
+      'Questa condivisione di Synology Photos richiede la sua password.';
+
+  @override
+  String get media_sharePassword_rejected =>
+      'La condivisione non ha accettato la password. Inseriscila di nuovo.';
+
+  @override
+  String get media_sharePassword_field => 'Password';
+
+  @override
+  String get media_sharePassword_save => 'Salva e recupera';
+
+  @override
+  String get media_sharePassword_keychainNote =>
+      'Viene conservata nel portachiavi di questo dispositivo e non viene mai sincronizzata.';
+
+  @override
+  String get media_sharePassword_formSave => 'Salva la password e recupera';
+
+  @override
+  String get media_pollInterval_checkEvery => 'Controlla ogni';
+
+  @override
+  String get media_sharePassword_rejectedStatus =>
+      'La condivisione non ha accettato la password salvata.';
 
   @override
   String get media_photoViewer_playPauseVideoLabel =>
@@ -22348,12 +22672,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerCanvas_chartMode_bailout => 'Bailout';
 
   @override
-  String get plannerCanvas_chartMode_ccr => 'CCR';
-
-  @override
-  String get plannerCanvas_chartMode_scr => 'SCR';
-
-  @override
   String plannerCanvas_scrub_tts(String minutes) {
     return 'TTS $minutes′';
   }
@@ -23037,18 +23355,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Coordinate copiate negli appunti';
 
   @override
-  String get diveDetailSection_weights_name => 'Zavorra';
+  String get diveDetailSection_weights_name => 'Zavorra e assetto';
 
   @override
   String get diveDetailSection_weights_description =>
-      'Ripartizione pesi, peso totale';
+      'Zavorra portata, assetto durante l\'immersione, zavorra per la prossima volta, zavorra sganciabile';
 
   @override
   String get diveDetailSection_buoyancy_name => 'Assetto';
-
-  @override
-  String get diveDetailSection_buoyancy_description =>
-      'Assetto durante l\'immersione, zavorra per la prossima volta, zavorra sganciabile';
 
   @override
   String buoyancy_verdictBuoyant(String depth, String amount) {
@@ -26664,6 +26978,30 @@ class AppLocalizationsIt extends AppLocalizations {
       'Orologio della decisione';
 
   @override
+  String get settings_conflict_field_speciesCovers_identificationId =>
+      'Ritaglio di copertina';
+
+  @override
+  String get settings_conflict_field_speciesPractice_box =>
+      'Livello di esercizio';
+
+  @override
+  String get settings_conflict_field_speciesPractice_dueAt =>
+      'Esercizio previsto';
+
+  @override
+  String get settings_conflict_field_speciesPractice_rightCount =>
+      'Nominata giusta';
+
+  @override
+  String get settings_conflict_field_speciesPractice_wrongCount =>
+      'Nominata sbagliata';
+
+  @override
+  String get settings_conflict_field_speciesPractice_lastPractisedAt =>
+      'Ultimo esercizio';
+
+  @override
   String get settings_conflict_field_mediaIdentificationCrops_jpeg =>
       'Ritaglio';
 
@@ -29326,6 +29664,16 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dataHealth_media_transfersPaused =>
       'I trasferimenti delle foto sono in pausa';
+
+  @override
+  String dataHealth_media_subscriptionPassword(String name) {
+    return 'L\'abbonamento foto $name richiede la sua password';
+  }
+
+  @override
+  String dataHealth_media_subscriptionFailing(String name) {
+    return 'Impossibile aggiornare l\'abbonamento foto $name';
+  }
 
   @override
   String dataHealth_facts_dives(int count) {
@@ -45823,6 +46171,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get common_selection_deselectAllTooltip => 'Deseleziona tutto';
 
   @override
+  String get common_selection_selectAllLoadFailed =>
+      'Impossibile caricare tutti gli elementi, quindi Seleziona tutto non è stato applicato. Riprova.';
+
+  @override
   String common_bulkDelete_title(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -52211,6 +52563,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get media_credentials_secretMissing =>
+      'Password mancante su questo dispositivo';
+
+  @override
   String get media_credentials_deleteBody =>
       'Rimuove le credenziali salvate. Gli elementi collegati tramite questo host mostreranno «Accedi per visualizzare» finché non li aggiungi di nuovo.';
 
@@ -56049,13 +56405,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_labels_action => 'Etichette delle specie';
 
   @override
-  String get media_labels_names => 'Nomi';
+  String get media_labels_names => 'Nomi e animali probabili';
 
   @override
-  String get media_labels_allLife => 'Tutta la vita';
+  String get media_labels_allLife => 'Tutto ciò che è rilevato';
 
   @override
-  String get media_labels_off => 'Disattivate';
+  String get media_labels_off => 'Nessuna etichetta';
 
   @override
   String get media_labels_analyse => 'Analizza';
@@ -56134,7 +56490,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get media_labels_showAllLife => 'Mostra tutta la vita';
+  String get media_labels_showAllLife => 'Mostra tutto ciò che è rilevato';
 
   @override
   String get media_species_possibleMatches => 'Possibili corrispondenze';
@@ -56142,6 +56498,59 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get media_species_cropUnavailable =>
       'Immagine non presente su questo dispositivo';
+
+  @override
+  String media_species_cropCountPhoto(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in questa foto',
+      one: '$count in questa foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_species_cropCountVideo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in questo video',
+      one: '$count in questo video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_species_cropBestOfVideo(int shown, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$shown migliori su $count avvistamenti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get media_species_seenAt => 'Visto a';
+
+  @override
+  String media_species_seenStretch(String start, String end) {
+    return '$start a $end';
+  }
+
+  @override
+  String media_species_playFrom(String time) {
+    return 'Riproduci da $time';
+  }
+
+  @override
+  String get media_species_openSpeciesPage => 'Pagina della specie';
+
+  @override
+  String media_species_cropThumb(int index, int count) {
+    return 'Immagine $index di $count';
+  }
 
   @override
   String get media_species_taggedOnPhoto => 'Taggate in questa foto';
@@ -56732,6 +57141,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_info_checkUnavailable => 'Impossibile verificare ora';
+
+  @override
+  String get media_info_checkNeedsPassword => 'Password mancante o rifiutata';
 
   @override
   String get media_info_backupQueued => 'In coda per il caricamento';
@@ -62689,6 +63101,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_setUpDevice_item_signInAction => 'Accedi';
 
   @override
+  String settings_setUpDevice_item_subscriptionPassword(String name) {
+    return 'L\'album foto $name richiede la sua password su questo dispositivo.';
+  }
+
+  @override
+  String get settings_setUpDevice_item_enterPasswordAction =>
+      'Inserisci password';
+
+  @override
   String get settings_setUpDevice_item_reconnectAction => 'Ricollega';
 
   @override
@@ -66234,4 +66655,103 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_homeKeyNumbers_description =>
       'Scegli i numeri mostrati in cima alla Home. Un numero che non ha ancora nulla da mostrare viene omesso.';
+
+  @override
+  String get dashboard_greeting_morning => 'Buongiorno';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Buon pomeriggio';
+
+  @override
+  String get dashboard_greeting_evening => 'Buonasera';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 immersione registrata';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count immersioni registrate';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 immersione';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count immersioni';
+  }
+
+  @override
+  String get dashboard_hero_error => 'Pronti a esplorare le profondità?';
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours ore sott\'acqua';
+  }
+
+  @override
+  String get dashboard_hero_loading => 'Caricamento statistiche immersioni...';
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minuti sott\'acqua';
+  }
+
+  @override
+  String get dashboard_hero_noDives =>
+      'Pronto a registrare la tua prima immersione?';
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Subacqueo';
+
+  @override
+  String get dashboard_hero_statDives => 'immersioni';
+
+  @override
+  String get dashboard_hero_statHours => 'ore';
+
+  @override
+  String get dashboard_hero_statSites => 'siti';
+
+  @override
+  String get dashboard_hero_statCountries => 'paesi';
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Banner di benvenuto della dashboard';
+
+  @override
+  String get dashboard_quickActions_sectionTitle => 'Azioni rapide';
+
+  @override
+  String get dashboard_quickActions_insights => 'Analisi';
+
+  @override
+  String get settings_homeHeader_sectionTitle => 'Intestazione';
+
+  @override
+  String get settings_homeHeader_phone => 'Larghezza telefono';
+
+  @override
+  String get settings_homeHeader_wide => 'Schermi più ampi';
+
+  @override
+  String get settings_homeHeader_compact => 'Compatta';
+
+  @override
+  String get settings_homeHeader_banner => 'Banner';
+
+  @override
+  String get settings_homeHeader_description =>
+      'Compatta è una barra sottile con le spie di stato. Banner è il banner di benvenuto con i totali delle tue immersioni. Salvato su questo dispositivo.';
 }
