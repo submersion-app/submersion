@@ -10,9 +10,12 @@ permissions:
   contents: read
 
 # A newer push to a PR branch supersedes the running check, so cancel it there.
-# On main, let every run finish: Beta (beta.yml) starts only from a CI/CD run on
-# main that succeeded, and when merges landed minutes apart each push cancelled
-# the run before it, so one run in a day reached success and no beta shipped.
+# On main, never cancel a run that has started: Beta (beta.yml) starts only from
+# a CI/CD run on main that succeeded, and when merges landed minutes apart each
+# push cancelled the run before it, so one run in a day reached success and no
+# beta shipped. GitHub still keeps only one waiting run per group, so a newer
+# push replaces a run that has not started yet. That is fine for Beta, which
+# builds the newest commit and so ships everything before it.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -373,6 +376,11 @@ jobs:
     name: Test (shard ${{ matrix.shard }})
     needs: codegen
     runs-on: ubuntu-latest
+    # Shards take 18-38 minutes. Without a cap a hung test runs to GitHub's
+    # 6-hour default: shard 0 of run 46185777623 sat in "Run tests" for hours
+    # while the other five finished, and since main no longer cancels a
+    # started run, it held the whole CI/CD queue on main (and so Beta) behind it.
+    timeout-minutes: 60
     strategy:
       # Don't cancel the other shards when one fails - we want the full picture.
       fail-fast: false
