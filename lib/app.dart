@@ -232,6 +232,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _convertGearFiles();
       _importSiteCatalogue();
       unawaited(runIdentificationLaunchSteps(ref.container));
+      unawaited(_resumeSpeciesBatch());
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
@@ -491,6 +492,28 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       SnackBar(
         content: Text(
           backgroundImportNotice(AppLocalizations.of(ctx), outcome),
+        ),
+      ),
+    );
+  }
+
+  /// Carries on Find species over many dives where the app was closed
+  /// (#5127), and says so: it starts without the diver asking.
+  Future<void> _resumeSpeciesBatch() async {
+    final int? dives;
+    try {
+      dives = await ref.read(speciesBatchResumerProvider)();
+    } on Object {
+      return;
+    }
+    if (dives == null || !mounted) return;
+    final ctx = _scaffoldMessengerKey.currentContext;
+    if (ctx == null || !ctx.mounted) return;
+    final l10n = AppLocalizations.of(ctx);
+    _scaffoldMessengerKey.currentState?.showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n.speciesBatch_resumed(l10n.speciesBatch_inDives(dives)),
         ),
       ),
     );

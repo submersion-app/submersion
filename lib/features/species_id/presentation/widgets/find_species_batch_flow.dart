@@ -60,7 +60,7 @@ Future<BulkActionOutcome> findSpeciesInDives(
     SnackBar(
       content: Text(
         l10n.speciesBatch_started(
-          l10n.speciesBatch_dives(choice.plan.dives.length),
+          l10n.speciesBatch_inDives(choice.plan.dives.length),
         ),
       ),
     ),

@@ -122,7 +122,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                   Text(
                     plan.toLookAt == 0
                         ? l10n.speciesBatch_applyOnly(
-                            l10n.speciesBatch_dives(plan.dives.length),
+                            l10n.speciesBatch_inDives(plan.dives.length),
                           )
                         : l10n.speciesBatch_toLookAt(
                             l10n.speciesBatch_dives(plan.dives.length),

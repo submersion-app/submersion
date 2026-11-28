@@ -57554,13 +57554,19 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       species,
       locale: localeName,
-      other: '$species أنواع موسومة',
+      other: '$species نوع موسوم',
+      many: '$species نوعًا موسومًا',
+      few: '$species أنواع موسومة',
+      two: 'نوعان موسومان',
       one: 'نوع موسوم واحد',
     );
     String _temp1 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
-      other: '$dives غطسات',
+      other: '$dives غطسة',
+      many: '$dives غطسةً',
+      few: '$dives غطسات',
+      two: 'غطستين',
       one: 'غطسة واحدة',
     );
     return '$_temp0 في $_temp1';
@@ -57815,6 +57821,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String speciesBatch_items(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -57921,6 +57941,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String speciesBatch_started(String dives) {
     return 'جارٍ البحث عن الأنواع في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'يُستأنف البحث عن الأنواع من حيث توقف، في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
   }
 
   @override

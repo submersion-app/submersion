@@ -1,13 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch_resume.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
@@ -70,13 +73,21 @@ void main() {
     late Completer<void> gate;
     late List<String> operations;
     late ProviderContainer container;
+    late SharedPreferences prefs;
 
     setUp(() async {
       await setUpTestDatabase();
+      SharedPreferences.setMockInitialValues({});
+      prefs = await SharedPreferences.getInstance();
       gate = Completer<void>();
       operations = [];
       container = ProviderContainer(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          speciesBatchDatabaseProvider.overrideWithValue(
+            () async => '/logbook.db',
+          ),
+          installedSpeciesPackProvider.overrideWith((ref) async => pack),
           diveSpeciesRunProvider.overrideWith(
             (ref) => DiveSpeciesRun(
               mediaForDive: (diveId) async => [_photo('p-$diveId', diveId)],
@@ -134,6 +145,50 @@ void main() {
       expect(operations, hasLength(2));
       expect(operations.toSet(), hasLength(1));
       expect(operations.first, isNotEmpty);
+    });
+    test('a running batch keeps its dives for a restart, and forgets them '
+        'once it ends', () async {
+      final batch = container.read(speciesBatchRunProvider.notifier);
+      final store = container.read(speciesBatchResumeStoreProvider);
+      batch.start(
+        const SpeciesBatchPlan(
+          dives: [
+            PlannedDive(diveId: 'd1', items: 1, toLookAt: 1),
+            PlannedDive(diveId: 'd2', items: 1, toLookAt: 1),
+          ],
+        ),
+      );
+      await pumpEventQueue();
+
+      final kept = store.read()!;
+      expect(kept.dives.map((d) => d.diveId), ['d1', 'd2']);
+      expect(kept.database, '/logbook.db');
+
+      gate.complete();
+      await batch.done;
+      expect(store.read(), isNull);
+    });
+
+    test('at the start, a batch kept in this logbook carries on', () async {
+      await container
+          .read(speciesBatchResumeStoreProvider)
+          .write(
+            const SpeciesBatchResume(
+              dives: [
+                PlannedDive(diveId: 'd1', items: 1, toLookAt: 1),
+                PlannedDive(diveId: 'd2', items: 1, toLookAt: 1),
+                PlannedDive(diveId: 'd3', items: 1, toLookAt: 1),
+              ],
+              onDeviceOnly: false,
+              fresh: false,
+              database: '/logbook.db',
+            ),
+          );
+
+      expect(await container.read(speciesBatchResumerProvider)(), 3);
+      expect(container.read(speciesBatchRunProvider)!.diveCount, 3);
+      gate.complete();
+      await container.read(speciesBatchRunProvider.notifier).done;
     });
   });
 }

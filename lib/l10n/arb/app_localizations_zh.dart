@@ -484,7 +484,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_sharing_dialogTitle => '共享给';
 
   @override
-  String get equipment_sharing_dialogBody => '所选资料可以将此装备添加到自己的潜水记录并记录保养。只有所有者可以删除它或更改共享对象。';
+  String get equipment_sharing_dialogBody =>
+      '所选资料可以将此装备添加到自己的潜水记录并记录保养。只有所有者可以删除它或更改共享对象。';
 
   @override
   String get equipment_transfer_action => '转移给...';
@@ -685,7 +686,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerMission_enableConfirm => '替换';
 
   @override
-  String get plannerMission_enableMessage => '任务会根据其路线和队伍生成剖面，因此此计划的分段将被替换。之后关闭任务时，保留的是任务的剖面，而不是这些分段。';
+  String get plannerMission_enableMessage =>
+      '任务会根据其路线和队伍生成剖面，因此此计划的分段将被替换。之后关闭任务时，保留的是任务的剖面，而不是这些分段。';
 
   @override
   String get plannerMission_enableTitle => '用 DPV 任务替换这些分段？';
@@ -721,7 +723,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerMission_factor_teamGas => '队友的气体';
 
   @override
-  String get plannerMission_issue_batteryReserveInvalid => '电池储备必须在 0 到 100% 之间';
+  String get plannerMission_issue_batteryReserveInvalid =>
+      '电池储备必须在 0 到 100% 之间';
 
   @override
   String get plannerMission_issue_emptyRoute => '请至少添加一个航段';
@@ -750,7 +753,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get plannerMission_issue_openWaterInputInvalid => '上岸出口、水面游泳上限或步行速度为负值';
+  String get plannerMission_issue_openWaterInputInvalid =>
+      '上岸出口、水面游泳上限或步行速度为负值';
 
   @override
   String get plannerMission_issue_planHasNoTank => '请为计划添加一个主气瓶';
@@ -854,7 +858,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String plannerMission_results_battery(String minutes, String percent, String reserve) {
+  String plannerMission_results_battery(
+    String minutes,
+    String percent,
+    String reserve,
+  ) {
     return '电池：续航时间的 $percent%（$minutes′），储备 $reserve%';
   }
 
@@ -881,7 +889,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String plannerMission_results_legLine(String backMinutes, String backSpeed, String outMinutes, String outSpeed) {
+  String plannerMission_results_legLine(
+    String backMinutes,
+    String backSpeed,
+    String outMinutes,
+    String outSpeed,
+  ) {
     return '去程 $outSpeed $outMinutes′，返程 $backSpeed $backMinutes′';
   }
 
@@ -894,12 +907,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerMission_results_legs => '航段';
 
   @override
-  String plannerMission_results_limitedBy(String factor, String name, String scooter, String waypoint) {
+  String plannerMission_results_limitedBy(
+    String factor,
+    String name,
+    String scooter,
+    String waypoint,
+  ) {
     return '受限于 $name 的 $scooter，位于 $waypoint：$factor';
   }
 
   @override
-  String plannerMission_results_limitedByDiver(String factor, String name, String waypoint) {
+  String plannerMission_results_limitedByDiver(
+    String factor,
+    String name,
+    String waypoint,
+  ) {
     return '受限于 $name，位于 $waypoint：$factor';
   }
 
@@ -912,7 +934,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String plannerMission_results_memberLineExits(String exits, String name, String status) {
+  String plannerMission_results_memberLineExits(
+    String exits,
+    String name,
+    String status,
+  ) {
     return '$name：$status（$exits）';
   }
 
@@ -991,7 +1017,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerMission_route_editLeg => '编辑航段';
 
   @override
-  String plannerMission_route_legSummary(String depth, String distance, String heading) {
+  String plannerMission_route_legSummary(
+    String depth,
+    String distance,
+    String heading,
+  ) {
     return '$distance，深度 $depth，航向 $heading';
   }
 
@@ -1071,7 +1101,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerMission_team_removeDiver => '移除潜水员';
 
   @override
-  String plannerMission_team_scooterSummary(String minutes, String name, String speed) {
+  String plannerMission_team_scooterSummary(
+    String minutes,
+    String name,
+    String speed,
+  ) {
     return '$name：$speed，续航 $minutes 分钟';
   }
 
@@ -1093,7 +1127,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_oauth_connect_browserFailed => '无法打开浏览器。请使用“复制链接”，并将地址粘贴到浏览器中。';
+  String get settings_oauth_connect_browserFailed =>
+      '无法打开浏览器。请使用“复制链接”，并将地址粘贴到浏览器中。';
 
   @override
   String equipment_assemblyChip_label(Object count, Object name) {
@@ -1328,7 +1363,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_setEdit_computerAutoApplySwitch_title => '导入该套装的电脑时自动应用';
 
   @override
-  String get equipment_setEdit_computerAutoApplySwitch_subtitle => '如果该套装包含潜水电脑，则从该电脑下载或导入的潜水记录会自动添加整个套装';
+  String get equipment_setEdit_computerAutoApplySwitch_subtitle =>
+      '如果该套装包含潜水电脑，则从该电脑下载或导入的潜水记录会自动添加整个套装';
 
   @override
   String get equipment_setEdit_figureSwitch_subtitle => '在潜水员图上显示此套装的装备';
@@ -1337,7 +1373,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_setEdit_figureSwitch_title => '显示潜水员图示';
 
   @override
-  String get equipment_setEdit_historyAsk => '也将这些更改应用到这些潜水，还是仅从现在起？ “从现在起”会保留其装备，并解除它们与套装的关联。';
+  String get equipment_setEdit_historyAsk =>
+      '也将这些更改应用到这些潜水，还是仅从现在起？ “从现在起”会保留其装备，并解除它们与套装的关联。';
 
   @override
   String equipment_setEdit_historyOnDives(num count) {
@@ -1582,7 +1619,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_bestMix_modeCcrTec => 'CCR Tec';
 
   @override
-  String get gasCalculators_bestMix_modeCcrTecHint => '密闭式循环呼吸器：稀释气模式按稀释气的冲洗 ppO₂ 校验，备用模式按你的开放式减压（最大）ppO₂ 校验。';
+  String get gasCalculators_bestMix_modeCcrTecHint =>
+      '密闭式循环呼吸器：稀释气模式按稀释气的冲洗 ppO₂ 校验，备用模式按你的开放式减压（最大）ppO₂ 校验。';
 
   @override
   String get gasCalculators_bestMix_modeOcTec => 'OC Tec';
@@ -1597,7 +1635,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_bestMix_modeRecHint => '休闲潜水高氧，与现在相同。';
 
   @override
-  String get gasCalculators_planningCaveat => '规划估算值。假设直接上升。请结合你的训练核实，并为实际条件预留余量。';
+  String get gasCalculators_planningCaveat =>
+      '规划估算值。假设直接上升。请结合你的训练核实，并为实际条件预留余量。';
 
   @override
   String gasCalculators_rockBottom_solveGas(Object depth, Object unit) {
@@ -1624,7 +1663,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get o2Toxicity_daily => '每日';
 
   @override
-  String o2Toxicity_otuSemantics(Object label, Object value, Object limit, Object percent) {
+  String o2Toxicity_otuSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
     return '$label：$limit OTU 中的 $value，$percent 百分比';
   }
 
@@ -1852,7 +1896,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_story_rhythm_semantics => '当天的潜水时间';
 
   @override
-  String trips_story_rhythm_semanticsSunriseSunset(String sunrise, String sunset) {
+  String trips_story_rhythm_semanticsSunriseSunset(
+    String sunrise,
+    String sunset,
+  ) {
     return '当天的潜水时间。日出 $sunrise，日落 $sunset。';
   }
 
@@ -1961,7 +2008,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_bulkEdit_tankOnlyIfEmpty => '仅没有气瓶的潜水';
 
   @override
-  String get diveLog_bulkEdit_tankSpecsHint => '选择要覆盖这些潜水已有气瓶的哪些属性。起始和结束压力不会被更改。';
+  String get diveLog_bulkEdit_tankSpecsHint =>
+      '选择要覆盖这些潜水已有气瓶的哪些属性。起始和结束压力不会被更改。';
 
   @override
   String get diveLog_bulkEdit_tankSpecsTemplateTitle => '所有气瓶';
@@ -2070,13 +2118,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_error_icloudSignedOut => 'iCloud 不可用。请在设备设置中登录 iCloud。';
+  String get settings_cloudSync_error_icloudSignedOut =>
+      'iCloud 不可用。请在设备设置中登录 iCloud。';
 
   @override
   String get settings_cloudSync_error_icloudUnknown => '无法连接 iCloud。请重试。';
 
   @override
-  String get settings_cloudSync_error_icloudUnsupported => '此 Submersion 版本不支持 iCloud 同步。请使用 S3 同步或 App Store 版本。';
+  String get settings_cloudSync_error_icloudUnsupported =>
+      '此 Submersion 版本不支持 iCloud 同步。请使用 S3 同步或 App Store 版本。';
 
   @override
   String get settings_cloudSync_encryption_title => '端到端加密';
@@ -2094,13 +2144,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_encryption_statusOn => '加密已开启';
 
   @override
-  String get settings_cloudSync_encryption_statusOnSubtitle => '同步数据和云备份在上传前会被加密';
+  String get settings_cloudSync_encryption_statusOnSubtitle =>
+      '同步数据和云备份在上传前会被加密';
 
   @override
   String get settings_cloudSync_encryption_statusLocked => '已加密 — 需要口令';
 
   @override
-  String get settings_cloudSync_encryption_statusLockedSubtitle => '输入口令以在此设备上同步';
+  String get settings_cloudSync_encryption_statusLockedSubtitle =>
+      '输入口令以在此设备上同步';
 
   @override
   String get settings_cloudSync_encryption_enable => '开启加密';
@@ -2124,19 +2176,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_encryption_wrongPassphrase => '口令或恢复码不正确';
 
   @override
-  String get settings_cloudSync_encryption_warnUpdateDevices => '所有其他设备都必须更新到最新版应用，并将重新下载资料库。';
+  String get settings_cloudSync_encryption_warnUpdateDevices =>
+      '所有其他设备都必须更新到最新版应用，并将重新下载资料库。';
 
   @override
-  String get settings_cloudSync_encryption_warnLoss => '如果口令和恢复码都丢失，云端数据将无法恢复。设备上的数据永远不会有风险。';
+  String get settings_cloudSync_encryption_warnLoss =>
+      '如果口令和恢复码都丢失，云端数据将无法恢复。设备上的数据永远不会有风险。';
 
   @override
-  String get settings_cloudSync_encryption_deletePlaintextBackups => '删除现有的未加密云备份';
+  String get settings_cloudSync_encryption_deletePlaintextBackups =>
+      '删除现有的未加密云备份';
 
   @override
   String get settings_cloudSync_encryption_recoveryTitle => '恢复码';
 
   @override
-  String get settings_cloudSync_encryption_recoveryExplain => '请抄写此恢复码并妥善保管。如果忘记口令，这是唯一的恢复途径。';
+  String get settings_cloudSync_encryption_recoveryExplain =>
+      '请抄写此恢复码并妥善保管。如果忘记口令，这是唯一的恢复途径。';
 
   @override
   String get settings_cloudSync_encryption_recoverySavedConfirm => '我已保存恢复码';
@@ -2154,13 +2210,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_encryption_regenerateRecovery => '生成新的恢复码';
 
   @override
-  String get settings_cloudSync_encryption_regenerateRecoveryWarn => '旧的恢复码将立即失效。';
+  String get settings_cloudSync_encryption_regenerateRecoveryWarn =>
+      '旧的恢复码将立即失效。';
 
   @override
   String get settings_cloudSync_encryption_disable => '关闭加密';
 
   @override
-  String get settings_cloudSync_encryption_disableWarn => '资料库将以未加密方式重新上传，其他设备将重新下载。现有的加密备份仍可用口令恢复。';
+  String get settings_cloudSync_encryption_disableWarn =>
+      '资料库将以未加密方式重新上传，其他设备将重新下载。现有的加密备份仍可用口令恢复。';
 
   @override
   String get settings_cloudSync_encryption_unlockTitle => '输入您的加密口令';
@@ -2196,7 +2254,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_backupEncryption_turnOffTitle => '关闭备份加密？';
 
   @override
-  String get settings_backupEncryption_turnOffBody => '新的备份将不再加密。现有的加密备份仍需使用您的密码才能恢复。';
+  String get settings_backupEncryption_turnOffBody =>
+      '新的备份将不再加密。现有的加密备份仍需使用您的密码才能恢复。';
 
   @override
   String get settings_backupEncryption_changePassword => '更改密码';
@@ -2223,7 +2282,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_backupEncryption_newPassword => '新密码';
 
   @override
-  String get settings_backupEncryption_changePasswordWarn => '在其他设备上，每个备份都使用其创建时处于活动状态的密码或恢复代码打开。';
+  String get settings_backupEncryption_changePasswordWarn =>
+      '在其他设备上，每个备份都使用其创建时处于活动状态的密码或恢复代码打开。';
 
   @override
   String get settings_backupEncryption_warnLoss => '如果您忘记密码并丢失恢复代码，加密备份将无法恢复。';
@@ -2232,7 +2292,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_backupEncryption_recoveryTitle => '您的恢复代码';
 
   @override
-  String get settings_backupEncryption_recoveryExplain => '请将此代码保存在安全的地方。如果您忘记密码，它可以解锁您的备份。';
+  String get settings_backupEncryption_recoveryExplain =>
+      '请将此代码保存在安全的地方。如果您忘记密码，它可以解锁您的备份。';
 
   @override
   String get settings_backupEncryption_recoverySavedConfirm => '我已保存我的恢复代码';
@@ -2262,7 +2323,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_backupEncryption_reencryptTitle => '加密现有备份？';
 
   @override
-  String get settings_backupEncryption_reencryptBody => '您现有的备份仍未加密。现在使用您的新密码重新加密它们吗？';
+  String get settings_backupEncryption_reencryptBody =>
+      '您现有的备份仍未加密。现在使用您的新密码重新加密它们吗？';
 
   @override
   String get settings_backupEncryption_reencryptNow => '立即重新加密';
@@ -2488,7 +2550,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_delete_dialog_content => '此备份将被永久删除。此操作无法撤消。';
 
   @override
-  String get backup_delete_dialog_content_otherDevice => '此备份仅存在于您的云存储中，且没有任何迹象表明是本设备创建的。它可能是另一台设备的唯一副本，也可能是本设备在重新安装前创建的。删除后无法撤消。';
+  String get backup_delete_dialog_content_otherDevice =>
+      '此备份仅存在于您的云存储中，且没有任何迹象表明是本设备创建的。它可能是另一台设备的唯一副本，也可能是本设备在重新安装前创建的。删除后无法撤消。';
 
   @override
   String get backup_delete_dialog_delete => '删除';
@@ -2575,7 +2638,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_replaceConfirm_confirm => '全部替换';
 
   @override
-  String get backup_replaceConfirm_content => '所有已同步设备上的资料库都将被此备份替换。每台设备会先为其当前数据创建安全备份。此操作无法撤销。';
+  String get backup_replaceConfirm_content =>
+      '所有已同步设备上的资料库都将被此备份替换。每台设备会先为其当前数据创建安全备份。此操作无法撤销。';
 
   @override
   String get backup_replaceConfirm_title => '在所有设备上替换资料库？';
@@ -2584,13 +2648,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_restore_dialog_cancel => '取消';
 
   @override
-  String get backup_restore_dialog_modeMerge_subtitle => '恢复到此设备。下次同步时会将恢复的数据与云端资料库合并。';
+  String get backup_restore_dialog_modeMerge_subtitle =>
+      '恢复到此设备。下次同步时会将恢复的数据与云端资料库合并。';
 
   @override
   String get backup_restore_dialog_modeMerge_title => '下次同步时合并';
 
   @override
-  String get backup_restore_dialog_modeReplace_subtitle => '此备份将成为本设备、云端及所有已同步设备上的资料库。';
+  String get backup_restore_dialog_modeReplace_subtitle =>
+      '此备份将成为本设备、云端及所有已同步设备上的资料库。';
 
   @override
   String get backup_restore_dialog_modeReplace_title => '全部替换';
@@ -2625,7 +2691,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_restoreComplete_continue => '继续';
 
   @override
-  String get backup_restoreComplete_description => '您的数据已成功恢复。点击继续以使用恢复的数据重新加载应用。';
+  String get backup_restoreComplete_description =>
+      '您的数据已成功恢复。点击继续以使用恢复的数据重新加载应用。';
 
   @override
   String get backup_restoreComplete_title => '恢复完成';
@@ -2681,7 +2748,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get backup_retention_allDevices_onKeepAll => '已开启全部保留，因此此设备不会从云文件夹中删除任何备份。已置顶的备份会被保留。';
+  String get backup_retention_allDevices_onKeepAll =>
+      '已开启全部保留，因此此设备不会从云文件夹中删除任何备份。已置顶的备份会被保留。';
 
   @override
   String backup_retention_cloudFootprint(int count, String size) {
@@ -2898,7 +2966,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buddySwap_nearby_title => '附近';
 
   @override
-  String get buddySwap_nearby_status => '正在寻找潜水员。你的潜伴需要打开此页面，并使用 Submersion 1.8.4 或更高版本。';
+  String get buddySwap_nearby_status =>
+      '正在寻找潜水员。你的潜伴需要打开此页面，并使用 Submersion 1.8.4 或更高版本。';
 
   @override
   String get buddySwap_nearby_failed => '无法搜索附近的潜水员。其他交换方式仍可使用。';
@@ -3683,7 +3752,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buddies_edit_merge_fieldSourceCycleTooltip => '使用下一位已选潜伴的值';
 
   @override
-  String buddies_edit_merge_fieldSourceLabel(String buddyName, int current, int total) {
+  String buddies_edit_merge_fieldSourceLabel(
+    String buddyName,
+    int current,
+    int total,
+  ) {
     return '来自 $buddyName（$current/$total）';
   }
 
@@ -3792,19 +3865,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyRule_card_expiry_name => '证卡到期';
 
   @override
-  String get currencyRule_padi_reactivate_advisory => 'PADI 建议在离开水下六到十二个月后参加 ReActivate 复习课程。';
+  String get currencyRule_padi_reactivate_advisory =>
+      'PADI 建议在离开水下六到十二个月后参加 ReActivate 复习课程。';
 
   @override
-  String get currencyRule_ssi_skills_update_advisory => 'SSI 建议在六到十二个月未潜水后参加 Scuba Skills Update。';
+  String get currencyRule_ssi_skills_update_advisory =>
+      'SSI 建议在六到十二个月未潜水后参加 Scuba Skills Update。';
 
   @override
-  String get currencyRule_generic_refresher_advisory => '大多数潜水机构建议在六到十二个月未潜水后参加复习课程。';
+  String get currencyRule_generic_refresher_advisory =>
+      '大多数潜水机构建议在六到十二个月未潜水后参加复习课程。';
 
   @override
-  String get currencyRule_tdi_refresher_advisory => 'TDI 建议在六到十二个月未进行技术潜水后参加复习课程。';
+  String get currencyRule_tdi_refresher_advisory =>
+      'TDI 建议在六到十二个月未进行技术潜水后参加复习课程。';
 
   @override
-  String get currencyRule_iart_refresher_advisory => 'IART 建议在六到十二个月未进行技术潜水后参加复习课程。';
+  String get currencyRule_iart_refresher_advisory =>
+      'IART 建议在六到十二个月未进行技术潜水后参加复习课程。';
 
   @override
   String get currencyRule_first_aid_advisory => '急救、心肺复苏和供氧员资质通常每两年更新一次。';
@@ -3819,10 +3897,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get currencyRule_ffessm_licence_advisory => 'FFESSM 执照及其体检证明每年更新。';
 
   @override
-  String get currencyRule_cave_currency_advisory => '洞穴技能缺乏练习会退化；通常建议中断一年后进行一次检核潜水。';
+  String get currencyRule_cave_currency_advisory =>
+      '洞穴技能缺乏练习会退化；通常建议中断一年后进行一次检核潜水。';
 
   @override
-  String get currencyRule_rebreather_currency_advisory => '循环呼吸器技能退化很快；许多机构建议中断六个月后参加复习课程。';
+  String get currencyRule_rebreather_currency_advisory =>
+      '循环呼吸器技能退化很快；许多机构建议中断六个月后参加复习课程。';
 
   @override
   String get currencyRule_deco_currency_advisory => '通常在一年未进行减压潜水后复习减压程序。';
@@ -3923,7 +4003,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_detail_photoLabel_front => '正面';
 
   @override
-  String certifications_detail_photo_fullscreenTitle(Object label, Object name) {
+  String certifications_detail_photo_fullscreenTitle(
+    Object label,
+    Object name,
+  ) {
     return '$label - $name';
   }
 
@@ -4063,7 +4146,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_detail_sectionTitle_trainingCourse => '培训课程';
 
   @override
-  String certifications_detail_semanticLabel_photoTapToView(Object label, Object name) {
+  String certifications_detail_semanticLabel_photoTapToView(
+    Object label,
+    Object name,
+  ) {
     return '$name的$label照片。点击查看全屏';
   }
 
@@ -4359,7 +4445,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get certifications_edit_validation_certificationOrTitleRequired => '请选择证书或输入标题';
+  String get certifications_edit_validation_certificationOrTitleRequired =>
+      '请选择证书或输入标题';
 
   @override
   String get certifications_list_button_retry => '重试';
@@ -4600,7 +4687,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get checklists_replaceTemplate_title => '替换清单内容';
 
   @override
-  String checklists_replaceTemplate_content(String checklistName, String templateName) {
+  String checklists_replaceTemplate_content(
+    String checklistName,
+    String templateName,
+  ) {
     return '将“$checklistName”的所有当前事项替换为“$templateName”中的事项？此操作无法撤销。';
   }
 
@@ -4971,7 +5061,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String preDive_runner_linearityLine(String air, String expected, String percent) {
+  String preDive_runner_linearityLine(
+    String air,
+    String expected,
+    String percent,
+  ) {
     return '空气 $air mV，预期 $expected mV，线性度 $percent%';
   }
 
@@ -5186,7 +5280,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_health_recovery => '恢复';
 
   @override
-  String get diveLog_health_recoveryExplain => '出水时以及 5 分钟和 15 分钟后的心率，来自 Apple Health。';
+  String get diveLog_health_recoveryExplain =>
+      '出水时以及 5 分钟和 15 分钟后的心率，来自 Apple Health。';
 
   @override
   String diveLog_health_sleepBefore(int hours, int minutes) {
@@ -5451,13 +5546,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get connections_empty_noDives => '还没有潜水记录。日志中有潜水后会显示关联。';
 
   @override
-  String get connections_empty_buddies => '还没有潜伴与潜水关联。请为潜水添加潜伴，或在「设置 > 数据 > 数据工具」中转换旧的潜伴名称。';
+  String get connections_empty_buddies =>
+      '还没有潜伴与潜水关联。请为潜水添加潜伴，或在「设置 > 数据 > 数据工具」中转换旧的潜伴名称。';
 
   @override
   String get connections_empty_sites => '还没有潜水记录了潜点。';
 
   @override
-  String get connections_empty_whereNoSites => '你与潜伴的潜水都还没有潜点。为这些潜水添加潜点，即可看到你们在哪里一起潜水。';
+  String get connections_empty_whereNoSites =>
+      '你与潜伴的潜水都还没有潜点。为这些潜水添加潜点，即可看到你们在哪里一起潜水。';
 
   @override
   String get connections_empty_filtered => '没有符合当前筛选的内容。';
@@ -6141,7 +6238,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get decoCalculator_createPlanTooltip => '根据当前参数创建潜水计划';
 
   @override
-  String decoCalculator_createdPlanSnackbar(Object depth, Object depthSymbol, Object time, Object gasMixName) {
+  String decoCalculator_createdPlanSnackbar(
+    Object depth,
+    Object depthSymbol,
+    Object time,
+    Object gasMixName,
+  ) {
     return '已创建计划：$depth$depthSymbol，$time分钟，使用 $gasMixName';
   }
 
@@ -6424,7 +6526,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_hint_website => 'www.divecenter.com';
 
   @override
-  String get diveCenters_hint_permanentlyClosed => '仍保留用于以往的潜水记录；在选择器中不会列入附近的潜水中心。';
+  String get diveCenters_hint_permanentlyClosed =>
+      '仍保留用于以往的潜水记录；在选择器中不会列入附近的潜水中心。';
 
   @override
   String diveCenters_import_fromDatabase(Object count) {
@@ -6445,7 +6548,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveCenters_import_searchDescription => '从我们的全球运营商数据库中搜索潜水中心、潜水店和俱乐部。';
+  String get diveCenters_import_searchDescription =>
+      '从我们的全球运营商数据库中搜索潜水中心、潜水店和俱乐部。';
 
   @override
   String get diveCenters_import_searchError => '搜索错误';
@@ -6824,7 +6928,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_combine_confirm => '合并为一次潜水';
 
   @override
-  String get diveLog_combine_dataNote => '详细信息取自最早的潜水，空白项由后续潜水填补。备注将被合并。气瓶、装备、潜伴、标签和目击记录都会保留。';
+  String get diveLog_combine_dataNote =>
+      '详细信息取自最早的潜水，空白项由后续潜水填补。备注将被合并。气瓶、装备、潜伴、标签和目击记录都会保留。';
 
   @override
   String get diveLog_combine_error => '无法合并这些潜水。未做任何更改。';
@@ -6835,7 +6940,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveLog_combine_longSurfaceWarning => '一个或多个水面间隔超过 30 分钟。这些可能是独立的潜水，而非一次连续潜水。';
+  String get diveLog_combine_longSurfaceWarning =>
+      '一个或多个水面间隔超过 30 分钟。这些可能是独立的潜水，而非一次连续潜水。';
 
   @override
   String get diveLog_combine_mixedDivers => '所选潜水属于不同的潜水员，无法合并。';
@@ -6861,7 +6967,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveLog_combine_resultSummary(String runtime, String maxDepth, String bottomTime) {
+  String diveLog_combine_resultSummary(
+    String runtime,
+    String maxDepth,
+    String bottomTime,
+  ) {
     return '结果：总计 $runtime，最大深度 $maxDepth，底部时间 $bottomTime';
   }
 
@@ -6901,10 +7011,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_consolidate_alignmentLabel => '记录对齐方式';
 
   @override
-  String get diveLog_consolidate_clockNote => '这些记录在时间上没有重叠，可能是某台电脑的时钟不准。潜水保留主电脑的时间。';
+  String get diveLog_consolidate_clockNote =>
+      '这些记录在时间上没有重叠，可能是某台电脑的时钟不准。潜水保留主电脑的时间。';
 
   @override
-  String get diveLog_consolidate_clockNoteOverlap => '这些深度轮廓吻合的时间与电脑时钟显示的不同，可能是某台电脑的时钟不准。潜水保留主电脑的时间。';
+  String get diveLog_consolidate_clockNoteOverlap =>
+      '这些深度轮廓吻合的时间与电脑时钟显示的不同，可能是某台电脑的时钟不准。潜水保留主电脑的时间。';
 
   @override
   String get diveLog_consolidate_clockNoteShort => '可能是某台电脑的时钟不准。';
@@ -6916,19 +7028,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_consolidate_confirmDuplicate => '保留为一次潜水';
 
   @override
-  String get diveLog_consolidate_duplicateHint => '主潜水的一部分已从同一台潜水电脑再次导入为单独的潜水。该副本仅作为主潜水的数据源保留，因此不会重复添加任何内容。';
+  String get diveLog_consolidate_duplicateHint =>
+      '主潜水的一部分已从同一台潜水电脑再次导入为单独的潜水。该副本仅作为主潜水的数据源保留，因此不会重复添加任何内容。';
 
   @override
   String get diveLog_consolidate_error_generic => '无法合并这些潜水。未做任何更改。';
 
   @override
-  String get diveLog_consolidate_error_notOverlapping => '这些潜水在时间上不重叠，因此无法合并为同一次潜水。';
+  String get diveLog_consolidate_error_notOverlapping =>
+      '这些潜水在时间上不重叠，因此无法合并为同一次潜水。';
 
   @override
-  String get diveLog_consolidate_error_sameComputer => '这些潜水来自同一台潜水电脑，无法以这种方式合并。';
+  String get diveLog_consolidate_error_sameComputer =>
+      '这些潜水来自同一台潜水电脑，无法以这种方式合并。';
 
   @override
-  String get diveLog_consolidate_noProfileFallback => '有一条记录没有可供匹配的深度剖面，因此将其开始时间与主电脑对齐。';
+  String get diveLog_consolidate_noProfileFallback =>
+      '有一条记录没有可供匹配的深度剖面，因此将其开始时间与主电脑对齐。';
 
   @override
   String get diveLog_consolidate_sameDiveHint => '这些剖面看起来是两台电脑记录的同一次潜水。';
@@ -6986,7 +7102,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveLog_deco_gf_chipRecordedAlgorithm(Object algorithm, Object low, Object high) {
+  String diveLog_deco_gf_chipRecordedAlgorithm(
+    Object algorithm,
+    Object low,
+    Object high,
+  ) {
     return '$algorithm · 以 GF $low/$high 分析';
   }
 
@@ -6996,7 +7116,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveLog_deco_gf_tooltipFromSettings => '这台潜水电脑没有记录它的梯度因子，因此本次潜水使用你设置中的梯度因子进行分析。';
+  String get diveLog_deco_gf_tooltipFromSettings =>
+      '这台潜水电脑没有记录它的梯度因子，因此本次潜水使用你设置中的梯度因子进行分析。';
 
   @override
   String diveLog_deco_gf_tooltipRecordedAlgorithm(Object algorithm) {
@@ -7040,7 +7161,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveLog_deco_heatMapTimedSemantics(int first, int last, String start, String end) {
+  String diveLog_deco_heatMapTimedSemantics(
+    int first,
+    int last,
+    String start,
+    String end,
+  ) {
     return '隔间 $first 至 $last 的热力图，快速在上，慢速在下，覆盖潜水的 $start 至 $end';
   }
 
@@ -7118,10 +7244,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveLog_deco_withheld_ccr => '这次循环呼吸器潜水没有记录设定点或回路 ppO2，因此无法计算其组织饱和度、免减压极限和减压。编辑潜水时添加设定点即可计算。';
+  String get diveLog_deco_withheld_ccr =>
+      '这次循环呼吸器潜水没有记录设定点或回路 ppO2，因此无法计算其组织饱和度、免减压极限和减压。编辑潜水时添加设定点即可计算。';
 
   @override
-  String get diveLog_deco_withheld_scr => '这次半闭式循环呼吸器潜水没有测得的回路 ppO2，因此无法计算其组织饱和度、免减压极限和减压。';
+  String get diveLog_deco_withheld_scr =>
+      '这次半闭式循环呼吸器潜水没有测得的回路 ppO2，因此无法计算其组织饱和度、免减压极限和减压。';
 
   @override
   String get diveLog_delete_cancel => '取消';
@@ -7329,7 +7457,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_gasSwitches_onTime => '所有换气均按时';
 
   @override
-  String diveLog_gasSwitches_lateRow(String actual, String ideal, String delay) {
+  String diveLog_gasSwitches_lateRow(
+    String actual,
+    String ideal,
+    String delay,
+  ) {
     return '在 $actual 换气，而非 $ideal，延迟 $delay';
   }
 
@@ -7381,19 +7513,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_profileRevision_editType_profileEditor => '轮廓编辑器';
 
   @override
-  String get diveLog_detail_profileRevision_editType_dataQualityRepair => '数据质量修复';
+  String get diveLog_detail_profileRevision_editType_dataQualityRepair =>
+      '数据质量修复';
 
   @override
   String get diveLog_detail_profileRevision_editType_smoothAll => '平滑整个轮廓';
 
   @override
-  String get diveLog_detail_profileRevision_editType_smoothSelection => '平滑所选区域';
+  String get diveLog_detail_profileRevision_editType_smoothSelection =>
+      '平滑所选区域';
 
   @override
-  String get diveLog_detail_profileRevision_editType_removeAllOutliers => '移除所有异常值';
+  String get diveLog_detail_profileRevision_editType_removeAllOutliers =>
+      '移除所有异常值';
 
   @override
-  String get diveLog_detail_profileRevision_editType_removeSelectedOutliers => '移除所选异常值';
+  String get diveLog_detail_profileRevision_editType_removeSelectedOutliers =>
+      '移除所选异常值';
 
   @override
   String get diveLog_detail_profileRevision_editType_shiftDepth => '调整深度';
@@ -7405,10 +7541,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_profileRevision_editType_deleteSegment => '删除区段';
 
   @override
-  String get diveLog_detail_profileRevision_editType_deleteSegmentInterpolated => '删除区段（插值）';
+  String
+  get diveLog_detail_profileRevision_editType_deleteSegmentInterpolated =>
+      '删除区段（插值）';
 
   @override
-  String get diveLog_detail_profileRevision_editType_generateFromWaypoints => '根据路径点生成';
+  String get diveLog_detail_profileRevision_editType_generateFromWaypoints =>
+      '根据路径点生成';
 
   @override
   String get diveLog_detail_profileRevision_editType_trimEndZeros => '裁剪末尾零值';
@@ -7580,7 +7719,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_customFieldValue => '值';
 
   @override
-  String get diveLog_edit_equipmentCaption => '你使用的装备，用于统计其潜水次数和保养记录。列在这里的气瓶不提供气体数据；请同时在气瓶中添加它。';
+  String get diveLog_edit_equipmentCaption =>
+      '你使用的装备，用于统计其潜水次数和保养记录。列在这里的气瓶不提供气体数据；请同时在气瓶中添加它。';
 
   @override
   String diveLog_edit_errorLoadingDiveTypes(Object error) {
@@ -7588,7 +7728,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveLog_edit_gasSwitches_caption => '您更换气瓶的时间。减压、组织负荷和各气瓶的 SAC 都依据这些切换计算。';
+  String get diveLog_edit_gasSwitches_caption =>
+      '您更换气瓶的时间。减压、组织负荷和各气瓶的 SAC 都依据这些切换计算。';
 
   @override
   String diveLog_edit_gasSwitches_startsOn(String tank) {
@@ -7938,7 +8079,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_annotation_noProfile => '此次潜水没有可指向的轮廓。请改为输入时间。';
 
   @override
-  String get diveLog_annotation_brokenLink => '此处某个标注的链接已损坏，保存会删除该标注。请修复链接，或将其整个删除以移除该标注。';
+  String get diveLog_annotation_brokenLink =>
+      '此处某个标注的链接已损坏，保存会删除该标注。请修复链接，或将其整个删除以移除该标注。';
 
   @override
   String get diveLog_annotation_action_annotate => '标注';
@@ -8534,7 +8676,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tooltip_counterdiffusion_exchange => '气体交换';
 
   @override
-  String diveLog_tooltip_counterdiffusion_directions(String n2, String he, String net) {
+  String diveLog_tooltip_counterdiffusion_directions(
+    String n2,
+    String he,
+    String net,
+  ) {
     return 'N₂ $n2，He $he，净 $net';
   }
 
@@ -8709,7 +8855,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get ocrImport_scanPage_nothingRead => '无法从此页面读取太多内容 - 字段留空';
 
   @override
-  String get ocrImport_scanPage_engineMissing => '文本识别不可用。请安装 Tesseract 以扫描纸质日志（例如：sudo apt install tesseract-ocr）。';
+  String get ocrImport_scanPage_engineMissing =>
+      '文本识别不可用。请安装 Tesseract 以扫描纸质日志（例如：sudo apt install tesseract-ocr）。';
 
   @override
   String get ocrImport_newDive_photoHoldFailed => '无法将扫描页面附加到此潜水';
@@ -8721,7 +8868,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_listPage_bottomSheet_planDive => '计划一次潜水';
 
   @override
-  String get diveLog_listPage_bottomSheet_planDiveSubtitle => '现在填写详情，稍后添加潜水电脑数据';
+  String get diveLog_listPage_bottomSheet_planDiveSubtitle =>
+      '现在填写详情，稍后添加潜水电脑数据';
 
   @override
   String get diveLog_listPage_fab_addDive => '添加潜水';
@@ -8822,7 +8970,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_fetchConditions_noneNeededSelected => '所选潜水均不缺少环境条件。';
 
   @override
-  String get diveLog_fetchConditions_noneLocatedSelected => '所选缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
+  String get diveLog_fetchConditions_noneLocatedSelected =>
+      '所选缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
 
   @override
   String diveLog_fetchConditions_summaryCancelled(int count) {
@@ -9191,22 +9340,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setup_speciesModel_wifi => '建议使用 Wi-Fi';
 
   @override
-  String get setup_speciesModel_hardware => 'Windows 还可能从 Microsoft 下载适用于你的显卡或 NPU 的引擎。';
+  String get setup_speciesModel_hardware =>
+      'Windows 还可能从 Microsoft 下载适用于你的显卡或 NPU 的引擎。';
 
   @override
-  String get setup_speciesModel_downloading => '正在下载。你可以在“设置 > 数据 > 照片与视频 > 物种识别”中查看进度。';
+  String get setup_speciesModel_downloading =>
+      '正在下载。你可以在“设置 > 数据 > 照片与视频 > 物种识别”中查看进度。';
 
   @override
   String get setup_speciesModel_installed => '已安装在此设备上';
 
   @override
-  String get setup_speciesModel_later => '目前无法连接到下载。你稍后可以在“设置 > 数据 > 照片与视频 > 物种识别”中找到它。';
+  String get setup_speciesModel_later =>
+      '目前无法连接到下载。你稍后可以在“设置 > 数据 > 照片与视频 > 物种识别”中找到它。';
 
   @override
   String get setup_speciesModel_download => '下载';
 
   @override
-  String get setup_syncPull_incomplete_message => '此账户中的 Submersion 资料库尚未上传完成。请让另一台设备完成同步后重试。';
+  String get setup_syncPull_incomplete_message =>
+      '此账户中的 Submersion 资料库尚未上传完成。请让另一台设备完成同步后重试。';
 
   @override
   String get setup_syncPull_incomplete_retry => '重新检查';
@@ -9221,7 +9374,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get setup_syncPull_locked_title => '此资料库已加密';
 
   @override
-  String get setup_syncPull_noLibrary_message => '此账户中未找到 Submersion 资料库。要重新开始吗？你的连接将被保留。';
+  String get setup_syncPull_noLibrary_message =>
+      '此账户中未找到 Submersion 资料库。要重新开始吗？你的连接将被保留。';
 
   @override
   String get setup_syncPull_noLibrary_title => '未找到资料库';
@@ -9777,7 +9931,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_numbering_renumberDialog_cancel => '取消';
 
   @override
-  String get diveLog_numbering_renumberDialog_content => '这将根据入水日期/时间对所有潜水进行顺序重新编号。此操作无法撤消。';
+  String get diveLog_numbering_renumberDialog_content =>
+      '这将根据入水日期/时间对所有潜水进行顺序重新编号。此操作无法撤消。';
 
   @override
   String get diveLog_numbering_renumberDialog_renumber => '重新编号';
@@ -10250,7 +10405,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_label_surfaceBreathing => '水面呼吸';
 
   @override
-  String get diveLog_tank_surfaceBreathing_helper => '潜水电脑停止记录后在水面使用此气瓶的分钟数，例如在船上吸氧';
+  String get diveLog_tank_surfaceBreathing_helper =>
+      '潜水电脑停止记录后在水面使用此气瓶的分钟数，例如在船上吸氧';
 
   @override
   String get diveLog_tank_surfaceBreathing_unit => '分钟';
@@ -10259,7 +10415,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_label_he => 'He';
 
   @override
-  String get diveLog_tank_error_impossibleMix => 'O2 和 He 须各在 0 到 100 之间，且总和不超过 100';
+  String get diveLog_tank_error_impossibleMix =>
+      'O2 和 He 须各在 0 到 100 之间，且总和不超过 100';
 
   @override
   String get diveLog_tank_label_material => '材质';
@@ -10526,7 +10683,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_tank_linkCylinder => '关联到我的气瓶';
 
   @override
-  String get diveLog_tank_linkCylinderHint => '将此气瓶关联到装备中的气瓶，并将其加入本次潜水的装备。气瓶保留记录的规格。';
+  String get diveLog_tank_linkCylinderHint =>
+      '将此气瓶关联到装备中的气瓶，并将其加入本次潜水的装备。气瓶保留记录的规格。';
 
   @override
   String get diveLog_tank_unlinkCylinder => '取消关联气瓶';
@@ -10752,7 +10910,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_sources_splitDialog_title => '拆分为单独潜水？';
 
   @override
-  String get diveLog_sources_splitDialog_body => '此来源的曲线、事件和气瓶将移至新的潜水记录。日志条目保留在当前潜水中。';
+  String get diveLog_sources_splitDialog_body =>
+      '此来源的曲线、事件和气瓶将移至新的潜水记录。日志条目保留在当前潜水中。';
 
   @override
   String get diveLog_sources_splitDialog_confirm => '拆分';
@@ -10775,7 +10934,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveLog_sources_removeDialog_bodyUnnamed => '此数据源的读数将从此潜水中移除：包括其潜水曲线、压力以及仅由它记录的气瓶。日志条目会保留。';
+  String get diveLog_sources_removeDialog_bodyUnnamed =>
+      '此数据源的读数将从此潜水中移除：包括其潜水曲线、压力以及仅由它记录的气瓶。日志条目会保留。';
 
   @override
   String get diveLog_sources_removeDialog_confirm => '移除';
@@ -10787,7 +10947,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_sources_removeFailed => '无法移除数据源';
 
   @override
-  String get diveLog_sources_removeSharedComputer => '此数据源与该潜水的另一个数据源共用同一台潜水电脑，二者的读数无法区分，因此无法单独移除。';
+  String get diveLog_sources_removeSharedComputer =>
+      '此数据源与该潜水的另一个数据源共用同一台潜水电脑，二者的读数无法区分，因此无法单独移除。';
 
   @override
   String get diveLog_sources_menu_separate => '拆分合并的潜水';
@@ -11399,7 +11560,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_access_exitMethod_label => '出水方式';
 
   @override
-  String diveSites_edit_access_entrySuggestionPair(int count, String entry, String exit) {
+  String diveSites_edit_access_entrySuggestionPair(
+    int count,
+    String entry,
+    String exit,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -11410,7 +11575,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveSites_edit_access_entrySuggestionEntryOnly(int count, String entry) {
+  String diveSites_edit_access_entrySuggestionEntryOnly(
+    int count,
+    String entry,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -11581,7 +11749,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_merge_fieldSourceCycleTooltip => '使用下一个已选潜水点的值';
 
   @override
-  String diveSites_edit_merge_fieldSourceLabel(Object siteName, int current, int total) {
+  String diveSites_edit_merge_fieldSourceLabel(
+    Object siteName,
+    int current,
+    int total,
+  ) {
     return '来自 $siteName ($current/$total)';
   }
 
@@ -11645,10 +11817,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_edit_snackbar_locationSettings => '设置';
 
   @override
-  String get diveSites_edit_snackbar_locationUnavailableDesktop => '无法获取位置。定位服务可能不可用。';
+  String get diveSites_edit_snackbar_locationUnavailableDesktop =>
+      '无法获取位置。定位服务可能不可用。';
 
   @override
-  String get diveSites_edit_snackbar_locationUnavailableMobile => '无法获取位置。请检查权限设置。';
+  String get diveSites_edit_snackbar_locationUnavailableMobile =>
+      '无法获取位置。请检查权限设置。';
 
   @override
   String get diveSites_fab_label => '添加潜水点';
@@ -11687,7 +11861,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_filter_difficulty_any => '任意';
 
   @override
-  String get diveSites_filter_option_hasCoordinates_subtitle => '仅显示潜水点与 GPS 位置';
+  String get diveSites_filter_option_hasCoordinates_subtitle =>
+      '仅显示潜水点与 GPS 位置';
 
   @override
   String get diveSites_filter_option_hasCoordinates_title => '有坐标';
@@ -11807,7 +11982,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_import_search_clearTooltip => '清除搜索';
 
   @override
-  String get diveSites_import_search_hint => '搜索潜水点（例如 \"Blue Hole\"、\"Thailand\"）';
+  String get diveSites_import_search_hint =>
+      '搜索潜水点（例如 \"Blue Hole\"、\"Thailand\"）';
 
   @override
   String diveSites_import_section_importFromDatabase(Object count) {
@@ -12038,7 +12214,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_backfill_offline => '地点查找不可用。请检查网络连接后重试。';
 
   @override
-  String get diveSites_backfill_confirm_mayStayEmpty => '部分字段可能仍为空：OpenStreetMap 通常没有泳池、天然井或采石场的水域，也没有离岸潜点的城镇。';
+  String get diveSites_backfill_confirm_mayStayEmpty =>
+      '部分字段可能仍为空：OpenStreetMap 通常没有泳池、天然井或采石场的水域，也没有离岸潜点的城镇。';
 
   @override
   String diveSites_backfill_confirm_alreadyLookedUp(int count) {
@@ -12102,7 +12279,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_refresh_confirm_title => '刷新地名？';
 
   @override
-  String diveSites_refresh_confirm_body(int count, String language, int minutes) {
+  String diveSites_refresh_confirm_body(
+    int count,
+    String language,
+    int minutes,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -12166,7 +12347,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_catalogue_notVerified => '未经核实';
 
   @override
-  String get diveSites_catalogue_notVerifiedExplanation => '根据已发布的资料整理，并非实地测量。依赖之前请在当地核实位置。';
+  String get diveSites_catalogue_notVerifiedExplanation =>
+      '根据已发布的资料整理，并非实地测量。依赖之前请在当地核实位置。';
 
   @override
   String get diveSites_catalogue_withdrawn => '内置记录已撤回。';
@@ -12244,7 +12426,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveSites_gapReview_appliedSome(Object failed, Object filled, Object linked) {
+  String diveSites_gapReview_appliedSome(
+    Object failed,
+    Object filled,
+    Object linked,
+  ) {
     return '已链接的潜水点：$linked。已补全详情的潜水点：$filled。未应用：$failed。';
   }
 
@@ -12424,7 +12610,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_locationPicker_label_longitude => '经度';
 
   @override
-  String diveSites_locationPicker_semantics_coordinates(Object latitude, Object longitude) {
+  String diveSites_locationPicker_semantics_coordinates(
+    Object latitude,
+    Object longitude,
+  ) {
     return '已选坐标：纬度 $latitude，经度 $longitude';
   }
 
@@ -12432,7 +12621,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_locationPicker_semantics_lookingUp => '正在查询位置';
 
   @override
-  String get diveSites_locationPicker_semantics_map => '用于选择潜水点位置的互动地图。点击地图选择位置。';
+  String get diveSites_locationPicker_semantics_map =>
+      '用于选择潜水点位置的互动地图。点击地图选择位置。';
 
   @override
   String diveSites_mapContent_error_loadingDiveSites(Object error) {
@@ -12833,7 +13023,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divelogsImport_fetch_button => '获取日志';
 
   @override
-  String get divelogsImport_fetch_certificationsUnavailable => '无法获取证书，证书将不会被导入。';
+  String get divelogsImport_fetch_certificationsUnavailable =>
+      '无法获取证书，证书将不会被导入。';
 
   @override
   String get divelogsImport_fetch_empty => '您的 divelogs.de 日志中没有可导入的内容。';
@@ -12866,7 +13057,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get divelogsImport_fetch_gearUnavailable => '无法获取装备；潜水记录将在不关联装备的情况下导入。';
+  String get divelogsImport_fetch_gearUnavailable =>
+      '无法获取装备；潜水记录将在不关联装备的情况下导入。';
 
   @override
   String get divelogsImport_fetch_includePhotos => '包含照片';
@@ -12898,7 +13090,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divelogsImport_fetch_retry => '重试';
 
   @override
-  String get divelogsImport_fetch_sessionExpired => '您的 divelogs.de 会话已过期。请返回并重新登录。';
+  String get divelogsImport_fetch_sessionExpired =>
+      '您的 divelogs.de 会话已过期。请返回并重新登录。';
 
   @override
   String divelogsImport_fetch_skippedDives(int count) {
@@ -12917,7 +13110,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divelogsImport_signIn_button => '登录';
 
   @override
-  String get divelogsImport_signIn_description => '使用您的 divelogs.de 账户登录，即可导入您的日志。您的密码不会被保存；仅缓存由此生成的会话。';
+  String get divelogsImport_signIn_description =>
+      '使用您的 divelogs.de 账户登录，即可导入您的日志。您的密码不会被保存；仅缓存由此生成的会话。';
 
   @override
   String get divelogsImport_signIn_passwordLabel => '密码';
@@ -12943,7 +13137,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divelogsImport_signIn_unexpected => 'divelogs.de 返回了意外的响应。请稍后重试。';
 
   @override
-  String get divelogsImport_signIn_unreachable => '无法连接到 divelogs.de。请检查网络连接后重试。';
+  String get divelogsImport_signIn_unreachable =>
+      '无法连接到 divelogs.de。请检查网络连接后重试。';
 
   @override
   String get divelogsImport_signIn_usernameLabel => '用户名';
@@ -13128,7 +13323,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String enum_altitudeGroup_range_between(String low, String high, String unit) {
+  String enum_altitudeGroup_range_between(
+    String low,
+    String high,
+    String unit,
+  ) {
     return '$low-$high $unit';
   }
 
@@ -13268,10 +13467,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_certificationLevel_cmas4StarDiver => '四星潜水员';
 
   @override
-  String get enum_certificationLevel_cmas3StarDiverAssistantInstructor => '三星潜水员 - 助理教练';
+  String get enum_certificationLevel_cmas3StarDiverAssistantInstructor =>
+      '三星潜水员 - 助理教练';
 
   @override
-  String get enum_certificationLevel_cmas4StarDiverAssistantInstructor => '四星潜水员 - 助理教练';
+  String get enum_certificationLevel_cmas4StarDiverAssistantInstructor =>
+      '四星潜水员 - 助理教练';
 
   @override
   String get enum_certificationLevel_cmas1StarInstructor => '一星教练';
@@ -13298,13 +13499,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_certificationLevel_bsacFirstClassDiver => 'First Class Diver';
 
   @override
-  String get enum_certificationLevel_bsacOpenWaterInstructor => 'Open Water Instructor';
+  String get enum_certificationLevel_bsacOpenWaterInstructor =>
+      'Open Water Instructor';
 
   @override
-  String get enum_certificationLevel_bsacAdvancedInstructor => 'Advanced Instructor';
+  String get enum_certificationLevel_bsacAdvancedInstructor =>
+      'Advanced Instructor';
 
   @override
-  String get enum_certificationLevel_bsacNationalInstructor => 'National Instructor';
+  String get enum_certificationLevel_bsacNationalInstructor =>
+      'National Instructor';
 
   @override
   String get enum_certificationLevel_gueFundamentals => 'Fundamentals';
@@ -15243,13 +15447,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_deleteDialog_content => '确定要删除此装备吗？此操作无法撤销。';
 
   @override
-  String get equipment_deleteDialog_content_computer => '删除此潜水电脑？其下载记录也会一并删除，因此下次下载会重新读取所有潜水。你的潜水记录会保留。再次连接该电脑会将其重新添加。';
+  String get equipment_deleteDialog_content_computer =>
+      '删除此潜水电脑？其下载记录也会一并删除，因此下次下载会重新读取所有潜水。你的潜水记录会保留。再次连接该电脑会将其重新添加。';
 
   @override
-  String get equipment_deleteDialog_content_transmitter => '删除此发射器？其气瓶设置也会一并删除。之后包含其序列号的下载会将其重新添加。如只想将其搁置，请将其标记为已退役。';
+  String get equipment_deleteDialog_content_transmitter =>
+      '删除此发射器？其气瓶设置也会一并删除。之后包含其序列号的下载会将其重新添加。如只想将其搁置，请将其标记为已退役。';
 
   @override
-  String get equipment_bulkDelete_deviceNote => '所选内容中的潜水电脑和发射器会连同其下载记录和设置一并删除。你的潜水记录会保留。';
+  String get equipment_bulkDelete_deviceNote =>
+      '所选内容中的潜水电脑和发射器会连同其下载记录和设置一并删除。你的潜水记录会保留。';
 
   @override
   String get equipment_deleteDialog_title => '删除装备';
@@ -15290,22 +15497,34 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String equipment_detail_durationYearsMonthsPluralPlural(Object years, Object months) {
+  String equipment_detail_durationYearsMonthsPluralPlural(
+    Object years,
+    Object months,
+  ) {
     return '$years 年 $months 个月';
   }
 
   @override
-  String equipment_detail_durationYearsMonthsPluralSingular(Object years, Object months) {
+  String equipment_detail_durationYearsMonthsPluralSingular(
+    Object years,
+    Object months,
+  ) {
     return '$years 年 $months 个月';
   }
 
   @override
-  String equipment_detail_durationYearsMonthsSingularPlural(Object years, Object months) {
+  String equipment_detail_durationYearsMonthsSingularPlural(
+    Object years,
+    Object months,
+  ) {
     return '$years 年 $months 个月';
   }
 
   @override
-  String equipment_detail_durationYearsMonthsSingularSingular(Object years, Object months) {
+  String equipment_detail_durationYearsMonthsSingularSingular(
+    Object years,
+    Object months,
+  ) {
     return '$years 年, $months 月';
   }
 
@@ -15422,7 +15641,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String equipment_serviceClocks_divesUsedAndLeft(int used, int remaining, int total) {
+  String equipment_serviceClocks_divesUsedAndLeft(
+    int used,
+    int remaining,
+    int total,
+  ) {
     return '已用 $used/$total 次潜水，剩余 $remaining 次';
   }
 
@@ -15501,7 +15724,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String tankMod_exceeds(String ppO2, String depth, String limit, String limitPpO2) {
+  String tankMod_exceeds(
+    String ppO2,
+    String depth,
+    String limit,
+    String limitPpO2,
+  ) {
     return '$depth 处 ppO2 $ppO2，超过$limit $limitPpO2';
   }
 
@@ -15592,32 +15820,56 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_serviceClocks_hoursSource => '根据已记录的潜水时间计算';
 
   @override
-  String equipment_serviceClocks_hoursUsedAndLeft(String used, String remaining, String total) {
+  String equipment_serviceClocks_hoursUsedAndLeft(
+    String used,
+    String remaining,
+    String total,
+  ) {
     return '已用 $used/$total 小时，剩余 $remaining 小时';
   }
 
   @override
-  String equipment_serviceClocks_saltHoursUsedAndLeft(String used, String remaining, String total) {
+  String equipment_serviceClocks_saltHoursUsedAndLeft(
+    String used,
+    String remaining,
+    String total,
+  ) {
     return '海水小时已用 $used/$total，剩余 $remaining';
   }
 
   @override
-  String equipment_serviceClocks_coldDivesUsedAndLeft(String used, String remaining, String total) {
+  String equipment_serviceClocks_coldDivesUsedAndLeft(
+    String used,
+    String remaining,
+    String total,
+  ) {
     return '冷水潜水已用 $used/$total 次，剩余 $remaining 次';
   }
 
   @override
-  String equipment_serviceClocks_o2HoursUsedAndLeft(String used, String remaining, String total) {
+  String equipment_serviceClocks_o2HoursUsedAndLeft(
+    String used,
+    String remaining,
+    String total,
+  ) {
     return '高氧小时已用 $used/$total，剩余 $remaining';
   }
 
   @override
-  String equipment_serviceClocks_deepCyclesUsedAndLeft(String used, String remaining, String total) {
+  String equipment_serviceClocks_deepCyclesUsedAndLeft(
+    String used,
+    String remaining,
+    String total,
+  ) {
     return '深潜已用 $used/$total 次，剩余 $remaining 次';
   }
 
   @override
-  String equipment_serviceClocks_cyclesUsedAndLeft(String used, String remaining, String total) {
+  String equipment_serviceClocks_cyclesUsedAndLeft(
+    String used,
+    String remaining,
+    String total,
+  ) {
     return '电池循环已用 $used/$total 次，剩余 $remaining 次';
   }
 
@@ -16276,7 +16528,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_location_editMove_delete => '删除移动记录';
 
   @override
-  String get equipment_location_deleteMoveConfirm => '删除这条历史记录？将根据剩余的移动记录重新确定物品位置。';
+  String get equipment_location_deleteMoveConfirm =>
+      '删除这条历史记录？将根据剩余的移动记录重新确定物品位置。';
 
   @override
   String get equipment_location_bulkAction => '移至位置';
@@ -16468,7 +16721,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String equipment_retypeOther_becomesWithThickness(String type, String thickness) {
+  String equipment_retypeOther_becomesWithThickness(
+    String type,
+    String thickness,
+  ) {
     return '改为$type，$thickness';
   }
 
@@ -16494,7 +16750,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get equipment_retypeOther_intro => '这些物品被标为“其他”，但名称已表明其类型。请取消勾选不正确的项目。';
+  String get equipment_retypeOther_intro =>
+      '这些物品被标为“其他”，但名称已表明其类型。请取消勾选不正确的项目。';
 
   @override
   String equipment_retypeOther_retypedSnackbar(int count) {
@@ -16958,7 +17215,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_setDetail_deleteDialog_confirm => '删除';
 
   @override
-  String get equipment_setDetail_deleteDialog_content => '确定要删除此装备套装吗？套装中的装备不会被删除。';
+  String get equipment_setDetail_deleteDialog_content =>
+      '确定要删除此装备套装吗？套装中的装备不会被删除。';
 
   @override
   String get equipment_setDetail_deleteDialog_title => '删除装备套装';
@@ -17034,7 +17292,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_sets_emptyState_createFirstButton => '创建您的第一个套装';
 
   @override
-  String get equipment_sets_emptyState_description => '创建装备套装以快速将常用装备组合添加到您的潜水中。';
+  String get equipment_sets_emptyState_description =>
+      '创建装备套装以快速将常用装备组合添加到您的潜水中。';
 
   @override
   String get equipment_sets_emptyState_title => '没有装备套装';
@@ -17247,7 +17506,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_bestMix_targetDive => '目标潜水';
 
   @override
-  String gasCalculators_consumption_ambientPressure(Object depth, Object depthSymbol) {
+  String gasCalculators_consumption_ambientPressure(
+    Object depth,
+    Object depthSymbol,
+  ) {
     return '在 $depth$depthSymbol 处的环境压力';
   }
 
@@ -17261,7 +17523,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_consumption_diveTime => '潜水时间';
 
   @override
-  String gasCalculators_consumption_exceedsTank(Object pressure, Object symbol) {
+  String gasCalculators_consumption_exceedsTank(
+    Object pressure,
+    Object symbol,
+  ) {
     return '超过气瓶容量 ($pressure $symbol)';
   }
 
@@ -17275,7 +17540,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_consumption_remainingGas => '剩余气体';
 
   @override
-  String gasCalculators_consumption_tankCapacity(Object tankSize, Object volumeSymbol, Object fillPressure, Object pressureSymbol) {
+  String gasCalculators_consumption_tankCapacity(
+    Object tankSize,
+    Object volumeSymbol,
+    Object fillPressure,
+    Object pressureSymbol,
+  ) {
     return '气瓶容量 ($tankSize$volumeSymbol @ $fillPressure $pressureSymbol)';
   }
 
@@ -17294,13 +17564,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_mod_mode => '模式';
 
   @override
-  String get gasCalculators_mod_modeRecHint => '休闲潜水高氧：MOD 与 EAD，按每 10 米 1 bar 计算，与日志一致。';
+  String get gasCalculators_mod_modeRecHint =>
+      '休闲潜水高氧：MOD 与 EAD，按每 10 米 1 bar 计算，与日志一致。';
 
   @override
   String get gasCalculators_mod_modeOcTecHint => '开放式三混气：MOD、最小深度、麻醉与气体密度。';
 
   @override
-  String get gasCalculators_mod_modeCcrTecHint => '密闭式循环呼吸器：混合气为稀释气。MOD 为冲洗时稀释气的 MOD；回路保持设定点。';
+  String get gasCalculators_mod_modeCcrTecHint =>
+      '密闭式循环呼吸器：混合气为稀释气。MOD 为冲洗时稀释气的 MOD；回路保持设定点。';
 
   @override
   String get gasCalculators_mod_heliumHe => '氦气 (He)';
@@ -17402,7 +17674,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_mod_checkTemperature => '在不同温度下检查气体密度';
 
   @override
-  String get gasCalculators_mod_temperatureHint => '较冷的气体密度更大，因此密度检查采用此处选择的温度，而非深度处气体的实际温度。';
+  String get gasCalculators_mod_temperatureHint =>
+      '较冷的气体密度更大，因此密度检查采用此处选择的温度，而非深度处气体的实际温度。';
 
   @override
   String get gasCalculators_mod_openDensity => '在气体密度计算器中打开';
@@ -17434,17 +17707,31 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String gasCalculators_mod_narcosisExceeded(String where, String depth, String limit) {
+  String gasCalculators_mod_narcosisExceeded(
+    String where,
+    String depth,
+    String limit,
+  ) {
     return '$where：麻醉深度 $depth 超过你的 END 限值 $limit。';
   }
 
   @override
-  String gasCalculators_mod_densityWarn(String where, String density, String temp, String limit) {
+  String gasCalculators_mod_densityWarn(
+    String where,
+    String density,
+    String temp,
+    String limit,
+  ) {
     return '$where：气体密度 $density g/L（$temp）高于建议的 $limit g/L。';
   }
 
   @override
-  String gasCalculators_mod_densityCritical(String where, String density, String temp, String limit) {
+  String gasCalculators_mod_densityCritical(
+    String where,
+    String density,
+    String temp,
+    String limit,
+  ) {
     return '$where：气体密度 $density g/L（$temp）高于 $limit g/L 的硬性限值。';
   }
 
@@ -17482,7 +17769,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_mod_maximumOperatingDepth => '最大作业深度';
 
   @override
-  String gasCalculators_mod_semanticsLabel(String depth, String unit, String ppo2, String o2) {
+  String gasCalculators_mod_semanticsLabel(
+    String depth,
+    String unit,
+    String ppo2,
+    String o2,
+  ) {
     return '最大操作深度：$depth $unit，ppO2 为 $ppo2 巴，氧气 $o2%';
   }
 
@@ -17669,16 +17961,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_blender_error_targetPressure => '目标压力必须高于初始压力。';
 
   @override
-  String get gasCalculators_blender_error_invalidMix => '混合气的 O₂ + He 不能超过 100%。';
+  String get gasCalculators_blender_error_invalidMix =>
+      '混合气的 O₂ + He 不能超过 100%。';
 
   @override
   String get gasCalculators_blender_error_identicalGases => '两种充填气体相同——无需混合。';
 
   @override
-  String get gasCalculators_blender_error_linearlyDependent => '这些充填气体无法配出目标混合气——三混目标需要氦气源。';
+  String get gasCalculators_blender_error_linearlyDependent =>
+      '这些充填气体无法配出目标混合气——三混目标需要氦气源。';
 
   @override
-  String get gasCalculators_blender_error_negativeAmount => '用这些气体无法配成此混合气——需要放出气体。';
+  String get gasCalculators_blender_error_negativeAmount =>
+      '用这些气体无法配成此混合气——需要放出气体。';
 
   @override
   String gasCalculators_blender_error_drainTo(String pressure) {
@@ -17686,19 +17981,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gasCalculators_blender_error_drainEmpty => '瓶内现有气体无法用于此混合气。请先完全排空，再充填。';
+  String get gasCalculators_blender_error_drainEmpty =>
+      '瓶内现有气体无法用于此混合气。请先完全排空，再充填。';
 
   @override
-  String get gasCalculators_blender_error_cannotRemoveHelium => '瓶内含氦气，而目标混合气不含。补充充填只会稀释氦气而无法去除，需先排空气瓶。';
+  String get gasCalculators_blender_error_cannotRemoveHelium =>
+      '瓶内含氦气，而目标混合气不含。补充充填只会稀释氦气而无法去除，需先排空气瓶。';
 
   @override
-  String get gasCalculators_blender_error_insufficientGases => '无氦目标需要两种不含氦、含氧量不同的充填气体。';
+  String get gasCalculators_blender_error_insufficientGases =>
+      '无氦目标需要两种不含氦、含氧量不同的充填气体。';
 
   @override
-  String get gasCalculators_blender_error_targetNotReached => '这些充填气体无法精确达到目标混合气。请检查充填气体及其顺序。';
+  String get gasCalculators_blender_error_targetNotReached =>
+      '这些充填气体无法精确达到目标混合气。请检查充填气体及其顺序。';
 
   @override
-  String get gasCalculators_blender_error_implausibleStartMix => '气瓶有压力，但既无氧气也无氦气，那将是纯氮气。请检查瓶内现有的混合气。';
+  String get gasCalculators_blender_error_implausibleStartMix =>
+      '气瓶有压力，但既无氧气也无氦气，那将是纯氮气。请检查瓶内现有的混合气。';
 
   @override
   String get gasCalculators_blender_conditions => '配气条件';
@@ -17707,13 +18007,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_blender_fillTemp => '充填温度';
 
   @override
-  String get gasCalculators_blender_fillTempHelp => '充填过程中气瓶的温度。步骤中的每个压力都是该温度下的压力表读数。';
+  String get gasCalculators_blender_fillTempHelp =>
+      '充填过程中气瓶的温度。步骤中的每个压力都是该温度下的压力表读数。';
 
   @override
   String get gasCalculators_blender_settledTemp => '静置温度';
 
   @override
-  String get gasCalculators_blender_settledTempHelp => '气瓶最终稳定到的温度。目标压力就是达到该温度后的读数。';
+  String get gasCalculators_blender_settledTempHelp =>
+      '气瓶最终稳定到的温度。目标压力就是达到该温度后的读数。';
 
   @override
   String get gasCalculators_blender_gasModel => '气体模型';
@@ -17731,7 +18033,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_blender_modelRecommended => '推荐';
 
   @override
-  String get gasCalculators_blender_modelHelp => '真实气体（Z 因子）在气瓶压力下最为准确。理想气体与大多数已发布的配气表一致。范德华模型用于与其他配气软件对比，在充填压力下有百分之几的偏差。';
+  String get gasCalculators_blender_modelHelp =>
+      '真实气体（Z 因子）在气瓶压力下最为准确。理想气体与大多数已发布的配气表一致。范德华模型用于与其他配气软件对比，在充填压力下有百分之几的偏差。';
 
   @override
   String gasCalculators_blender_stepAdd(String gas) {
@@ -17818,7 +18121,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_blender_costTotal => '合计';
 
   @override
-  String get gasCalculators_blender_costBasis => '按实际充入的压力计费（气瓶水容积 × 充入的 bar），与充气站的计量方式一致。';
+  String get gasCalculators_blender_costBasis =>
+      '按实际充入的压力计费（气瓶水容积 × 充入的 bar），与充气站的计量方式一致。';
 
   @override
   String get gasCalculators_blender_costMissingPrice => '为每种气体输入价格后即可看到合计。';
@@ -17919,7 +18223,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_blender_lineNeedsCylinder => '请输入气瓶容积。';
 
   @override
-  String get gasCalculators_blender_lineDescriptionOptional => '可选。留空时根据充填自动生成。';
+  String get gasCalculators_blender_lineDescriptionOptional =>
+      '可选。留空时根据充填自动生成。';
 
   @override
   String get gasCalculators_blender_export => '导出';
@@ -18097,7 +18402,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_density_loopGasTitle => '深度处的回路气体';
 
   @override
-  String gasCalculators_density_loopComposition(Object o2, Object he, Object n2) {
+  String gasCalculators_density_loopComposition(
+    Object o2,
+    Object he,
+    Object n2,
+  ) {
     return 'O2 $o2 % · He $he % · N2 $n2 %';
   }
 
@@ -18134,7 +18443,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_siteSection_noSpotted => '尚无物种目击记录';
 
   @override
-  String marineLife_siteSection_spottedCountSemantics(Object name, Object count) {
+  String marineLife_siteSection_spottedCountSemantics(
+    Object name,
+    Object count,
+  ) {
     return '$name，目击 $count 次';
   }
 
@@ -18303,7 +18615,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_speciesManage_resetButton => '重置';
 
   @override
-  String get marineLife_speciesManage_resetDialogContent => '这将把所有内置物种恢复为默认值。自定义物种不受影响。有目击记录的内置物种将被更新但保留。';
+  String get marineLife_speciesManage_resetDialogContent =>
+      '这将把所有内置物种恢复为默认值。自定义物种不受影响。有目击记录的内置物种将被更新但保留。';
 
   @override
   String get marineLife_speciesManage_resetDialogTitle => '恢复默认设置？';
@@ -18631,7 +18944,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_practice_title => '物种识别练习';
 
   @override
-  String get marineLife_practice_notEnough => '练习至少需要 4 个带有已确认照片裁剪的物种。请为看到的物种标记并确认照片，然后再回来。';
+  String get marineLife_practice_notEnough =>
+      '练习至少需要 4 个带有已确认照片裁剪的物种。请为看到的物种标记并确认照片，然后再回来。';
 
   @override
   String get marineLife_practice_back => '返回物种';
@@ -18799,7 +19113,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesMap_error_loading => '无法加载物种地图。';
 
   @override
-  String get speciesMap_suggestPublic => '你尚未在地图上的任何潜点记录过该物种。开启公开记录，查看其他人在哪里见过它。';
+  String get speciesMap_suggestPublic =>
+      '你尚未在地图上的任何潜点记录过该物种。开启公开记录，查看其他人在哪里见过它。';
 
   @override
   String get speciesMap_attribution => '记录：GBIF.org';
@@ -18935,7 +19250,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_diveMediaSection_replaceButton => '重新关联';
 
   @override
-  String get media_diveMediaSection_replaceEditedContent => '此文件的内容与原始文件不同。重新关联会将其重新上传到您的媒体存储。';
+  String get media_diveMediaSection_replaceEditedContent =>
+      '此文件的内容与原始文件不同。重新关联会将其重新上传到您的媒体存储。';
 
   @override
   String get media_diveMediaSection_replaceEditedTitle => '文件内容不同';
@@ -18969,7 +19285,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_library_unlinkConfirmBody => '它们将从您的媒体库中移除，包括其云端副本和缩略图。您的原始文件不受影响。此操作无法撤销。';
+  String get media_library_unlinkConfirmBody =>
+      '它们将从您的媒体库中移除，包括其云端副本和缩略图。您的原始文件不受影响。此操作无法撤销。';
 
   @override
   String media_library_unlinkMetadataNote(int count) {
@@ -19114,7 +19431,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_documentViewer_unavailable => '此文档在本设备上不可用';
 
   @override
-  String get media_documentViewer_availableOnOriginDevice => '它可在添加它的设备上使用，或通过已配置的媒体存储获取。';
+  String get media_documentViewer_availableOnOriginDevice =>
+      '它可在添加它的设备上使用，或通过已配置的媒体存储获取。';
 
   @override
   String media_documentViewer_attached(int count) {
@@ -19302,7 +19620,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String media_photoPicker_emptyMessage(Object startDate, Object startTime, Object endDate, Object endTime) {
+  String media_photoPicker_emptyMessage(
+    Object startDate,
+    Object startTime,
+    Object endDate,
+    Object endTime,
+  ) {
     return '在 $startDate $startTime 到 $endDate $endTime 之间未找到照片。';
   }
 
@@ -19316,10 +19639,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_photoPicker_openSettingsButton => '打开设置';
 
   @override
-  String get media_photoPicker_permissionDeniedMessage => '照片库访问被拒绝。请在设置中启用以添加潜水照片。';
+  String get media_photoPicker_permissionDeniedMessage =>
+      '照片库访问被拒绝。请在设置中启用以添加潜水照片。';
 
   @override
-  String get media_photoPicker_permissionRequestMessage => 'Submersion 需要访问您的照片库以添加潜水照片。';
+  String get media_photoPicker_permissionRequestMessage =>
+      'Submersion 需要访问您的照片库以添加潜水照片。';
 
   @override
   String get media_photoPicker_permissionTitle => '潜水照片';
@@ -19387,7 +19712,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String media_photoPicker_files_summary(int fileCount, int diveCount, Object unmatchedCount) {
+  String media_photoPicker_files_summary(
+    int fileCount,
+    int diveCount,
+    Object unmatchedCount,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       fileCount,
       locale: localeName,
@@ -19430,7 +19759,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_photoPicker_files_diveGroupUnnamed => '潜水';
 
   @override
-  String media_photoPicker_files_diveGroupWindow(String date, String start, String end) {
+  String media_photoPicker_files_diveGroupWindow(
+    String date,
+    String start,
+    String end,
+  ) {
     return '$date · $start – $end';
   }
 
@@ -19730,7 +20063,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_share_shareOriginal => '分享原始文件';
 
   @override
-  String get media_share_videoInterrupted => 'Submersion 转入后台时视频准备已停止。请重新分享以重新开始。';
+  String get media_share_videoInterrupted =>
+      'Submersion 转入后台时视频准备已停止。请重新分享以重新开始。';
 
   @override
   String get media_photoViewer_failedToWriteMetadata => '写入元数据失败';
@@ -19761,7 +20095,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_viewer_motionUnplayable => '此设备无法播放这张照片的动态';
 
   @override
-  String media_subscriptionBanner_message(int count, String name, String error) {
+  String media_subscriptionBanner_message(
+    int count,
+    String name,
+    String error,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -19862,7 +20200,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_photoViewer_videoFileNotFound => '视频文件未找到';
 
   @override
-  String get media_photoViewer_videoNeedsNormalWindow => '播放此视频需要普通浏览器窗口。隐私窗口无法从 Google Drive 或 WebDAV 进行串流。';
+  String get media_photoViewer_videoNeedsNormalWindow =>
+      '播放此视频需要普通浏览器窗口。隐私窗口无法从 Google Drive 或 WebDAV 进行串流。';
 
   @override
   String get media_photoViewer_videoNotLinked => '视频未关联到图库';
@@ -19972,7 +20311,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_writeMetadata_gpsLabel => 'GPS';
 
   @override
-  String get media_writeMetadata_livePhotoUnsupported => '尚不支持实况照片。请将其复制为静态照片，然后将潜水数据写入副本。';
+  String get media_writeMetadata_livePhotoUnsupported =>
+      '尚不支持实况照片。请将其复制为静态照片，然后将潜水数据写入副本。';
 
   @override
   String get media_writeMetadata_noDataAvailable => '没有可写入的潜水数据。';
@@ -20240,7 +20580,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String media_repair_summary(int relinked, int cloudBacked, int reuploads, int failed, int skipped) {
+  String media_repair_summary(
+    int relinked,
+    int cloudBacked,
+    int reuploads,
+    int failed,
+    int skipped,
+  ) {
     return '$relinked 个已重新关联，$cloudBacked 个云端备份，$reuploads 个重新上传已排队，$failed 个失败，$skipped 个已跳过';
   }
 
@@ -20368,7 +20714,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_library_moveConfirmAction => '移动';
 
   @override
-  String get media_library_moveDiveOpenHint => '此次移动涉及的一次潜水正在编辑中。请先保存、取消或锁定它，然后重试。';
+  String get media_library_moveDiveOpenHint =>
+      '此次移动涉及的一次潜水正在编辑中。请先保存、取消或锁定它，然后重试。';
 
   @override
   String get media_library_moveFailed => '无法移动这些项目';
@@ -20636,7 +20983,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_pscr_vo2 => 'VO₂ (pSCR)';
 
   @override
-  String plannerCanvas_scr_loopSummary(String gas, String atVo2, String resting, String hardWork) {
+  String plannerCanvas_scr_loopSummary(
+    String gas,
+    String atVo2,
+    String resting,
+    String hardWork,
+  ) {
     return '$gas 回路氧浓度：此 VO₂ 下 $atVo2，静息 $resting，高强度 $hardWork';
   }
 
@@ -20810,7 +21162,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerSeries_asPlanned => '按计划';
 
   @override
-  String get plannerSeries_loggedNotPlanned => '这次潜水在你的日志中，并非在此计划。请在潜水日志中打开以修改。';
+  String get plannerSeries_loggedNotPlanned =>
+      '这次潜水在你的日志中，并非在此计划。请在潜水日志中打开以修改。';
 
   @override
   String get plannerSeries_maxDepth => '最大深度';
@@ -21116,12 +21469,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String plannerCanvas_issue_scrFlowTooLow(String rate, String gas, String needed) {
+  String plannerCanvas_issue_scrFlowTooLow(
+    String rate,
+    String gas,
+    String needed,
+  ) {
     return '$rate 的注入流量在此 VO₂ 下无法维持回路：$gas 需要高于 $needed。';
   }
 
   @override
-  String plannerCanvas_issue_noEligibleBailoutGas(String depth, String deepestMod) {
+  String plannerCanvas_issue_noEligibleBailoutGas(
+    String depth,
+    String deepestMod,
+  ) {
     return '没有逃生气体能到达 $depth：所携带气体的最深 MOD 为 $deepestMod。请携带可在该深度使用的气体；增加同一种气体无济于事。';
   }
 
@@ -21344,19 +21704,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get planning_disclaimer_dialog_title => '计划工具提示';
 
   @override
-  String get planning_disclaimer_dialog_body => '此区域中的工具仅供计划参考。它们不能替代您的潜水训练或潜水电脑。在将计算结果用于安全决策之前,请务必自行验证每一项计算。';
+  String get planning_disclaimer_dialog_body =>
+      '此区域中的工具仅供计划参考。它们不能替代您的潜水训练或潜水电脑。在将计算结果用于安全决策之前,请务必自行验证每一项计算。';
 
   @override
   String get planning_disclaimer_dialog_confirm => '我已了解';
 
   @override
-  String get settings_conflict_field_defaultShowCounterdiffusion => '剖面显示等压逆向扩散';
+  String get settings_conflict_field_defaultShowCounterdiffusion =>
+      '剖面显示等压逆向扩散';
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => '剖面显示浮力';
 
   @override
-  String get settings_conflict_field_defaultShowAveloBuoyancy => '剖面显示 Avelo 浮力';
+  String get settings_conflict_field_defaultShowAveloBuoyancy =>
+      '剖面显示 Avelo 浮力';
 
   @override
   String get settings_conflict_field_defaultShowAveloGasRemaining => '剖面显示剩余气体';
@@ -21398,7 +21761,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_about_reportIssue => '报告问题';
 
   @override
-  String get settings_about_reportIssue_snackbar => '请访问 github.com/submersion-app/submersion/issues';
+  String get settings_about_reportIssue_snackbar =>
+      '请访问 github.com/submersion-app/submersion/issues';
 
   @override
   String get settings_about_userGuide => '用户指南';
@@ -21467,7 +21831,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_lateGasSwitches => '延迟换气';
 
   @override
-  String get settings_appearance_lateGasSwitches_subtitle => '在剖面图上标出延迟和遗漏的减压换气';
+  String get settings_appearance_lateGasSwitches_subtitle =>
+      '在剖面图上标出延迟和遗漏的减压换气';
 
   @override
   String get settings_appearance_gasTimeline => '气体时间线';
@@ -21482,10 +21847,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_header_diveProfile => '潜水轮廓';
 
   @override
-  String get settings_appearance_diveDetails_sectionOrderVisibility => '区块顺序与可见性';
+  String get settings_appearance_diveDetails_sectionOrderVisibility =>
+      '区块顺序与可见性';
 
   @override
-  String get settings_appearance_diveDetails_sectionOrderVisibility_subtitle => '选择显示哪些区块及其顺序';
+  String get settings_appearance_diveDetails_sectionOrderVisibility_subtitle =>
+      '选择显示哪些区块及其顺序';
 
   @override
   String get settings_diveDetailSections_title => '区块顺序与可见性';
@@ -21497,7 +21864,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_diveDetailSections_fixedSections => '固定区块：头部信息';
 
   @override
-  String get settings_diveDetailSections_configurableSections => '可配置区块（拖动以重新排序）';
+  String get settings_diveDetailSections_configurableSections =>
+      '可配置区块（拖动以重新排序）';
 
   @override
   String get diveDetailSection_profile_name => '潜水曲线';
@@ -21618,7 +21986,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get safetySettings_dismissAll_confirmTitle => '忽略所有观察？';
 
   @override
-  String get safetySettings_dismissAll_confirmBody => '所有已分析潜水的每一条观察都会被标记为已查看。你可以在各次潜水的安全回顾部分逐条恢复。';
+  String get safetySettings_dismissAll_confirmBody =>
+      '所有已分析潜水的每一条观察都会被标记为已查看。你可以在各次潜水的安全回顾部分逐条恢复。';
 
   @override
   String get safetySettings_dismissAll_confirm => '全部忽略';
@@ -21719,7 +22088,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get safetyReview_isobaricCounterdiffusion_switch_title => '一次换气违反了五分之一规则';
+  String get safetyReview_isobaricCounterdiffusion_switch_title =>
+      '一次换气违反了五分之一规则';
 
   @override
   String get safetySettings_rule_highSurfaceGf => '出水时梯度因子过高';
@@ -21794,7 +22164,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveDetailSection_surfaceGps_name => '位置';
 
   @override
-  String get diveDetailSection_surfaceGps_description => '潜点、GPS 入水/出水点及水面漂移的地图';
+  String get diveDetailSection_surfaceGps_description =>
+      '潜点、GPS 入水/出水点及水面漂移的地图';
 
   @override
   String get diveLog_detail_section_surfaceGps => '水面 GPS';
@@ -21847,7 +22218,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveDetailSection_weights_name => '配重与浮力';
 
   @override
-  String get diveDetailSection_weights_description => '携带的配重、整个潜水过程的浮力、下次的配重和可抛弃配重';
+  String get diveDetailSection_weights_description =>
+      '携带的配重、整个潜水过程的浮力、下次的配重和可抛弃配重';
 
   @override
   String get diveDetailSection_buoyancy_name => '浮力';
@@ -21908,7 +22280,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buoyancy_noLeadHint => '未记录配重：请为本次潜水添加配重，或为配重装备填写干重';
 
   @override
-  String get buoyancy_tankMaterialAssumedHint => '未设置气瓶材质，因此按铝合金估算：请设置材质或选择气瓶预设';
+  String get buoyancy_tankMaterialAssumedHint =>
+      '未设置气瓶材质，因此按铝合金估算：请设置材质或选择气瓶预设';
 
   @override
   String get buoyancy_chartNet => '净值';
@@ -22094,7 +22467,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveDetailSection_equipment_name => '装备';
 
   @override
-  String get diveDetailSection_health_description => '来自 Apple Health 的心率、恢复和睡眠';
+  String get diveDetailSection_health_description =>
+      '来自 Apple Health 的心率、恢复和睡眠';
 
   @override
   String get diveDetailSection_equipment_description => '潜水中使用的装备';
@@ -22136,7 +22510,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveDetailSection_dataSources_description => '已连接的潜水电脑、数据源管理';
 
   @override
-  String get siteDetailSection_diveStatistics_description => '潜水次数、到达深度、最长和最近的潜水';
+  String get siteDetailSection_diveStatistics_description =>
+      '潜水次数、到达深度、最长和最近的潜水';
 
   @override
   String get siteDetailSection_description_description => '潜水点描述';
@@ -22223,13 +22598,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_mapBackgroundDiveCards => '潜水卡片地图背景';
 
   @override
-  String get settings_appearance_mapBackgroundDiveCards_subtitleWithNote => '在潜水卡片上显示潜水点地图作为背景（需要潜水点位置信息）';
+  String get settings_appearance_mapBackgroundDiveCards_subtitleWithNote =>
+      '在潜水卡片上显示潜水点地图作为背景（需要潜水点位置信息）';
 
   @override
   String get settings_appearance_photoBackgroundDiveCards => '潜水卡片照片背景';
 
   @override
-  String get settings_appearance_photoBackgroundDiveCards_subtitle => '在潜水卡片上以该次潜水的一张照片作为背景（没有照片时使用地图或颜色）';
+  String get settings_appearance_photoBackgroundDiveCards_subtitle =>
+      '在潜水卡片上以该次潜水的一张照片作为背景（没有照片时使用地图或颜色）';
 
   @override
   String get settings_appearance_photoOverlayDark => '照片遮罩不透明度（深色主题）';
@@ -22244,19 +22621,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_mapBackgroundSiteCards => '潜水点卡片地图背景';
 
   @override
-  String get settings_appearance_mapBackgroundSiteCards_subtitleWithNote => '在潜水点卡片上显示地图作为背景（需要潜水点位置信息）';
+  String get settings_appearance_mapBackgroundSiteCards_subtitleWithNote =>
+      '在潜水点卡片上显示地图作为背景（需要潜水点位置信息）';
 
   @override
   String get settings_appearance_maxDepthMarker => '最大深度标记';
 
   @override
-  String get settings_appearance_maxDepthMarker_subtitleFull => '在潜水轮廓上最大深度点显示标记';
+  String get settings_appearance_maxDepthMarker_subtitleFull =>
+      '在潜水轮廓上最大深度点显示标记';
 
   @override
   String get settings_appearance_pinProfileOnScroll => '滚动时固定剖面图';
 
   @override
-  String get settings_appearance_pinProfileOnScroll_subtitle => '在潜水详情顶部保留一条可拖动的窄剖面图';
+  String get settings_appearance_pinProfileOnScroll_subtitle =>
+      '在潜水详情顶部保留一条可拖动的窄剖面图';
 
   @override
   String get settings_appearance_metric_ceiling => '上升限制';
@@ -22342,13 +22722,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_pressureThresholdMarkers => '压力阈值标记';
 
   @override
-  String get settings_appearance_pressureThresholdMarkers_subtitleFull => '当气瓶压力超过 2/3、1/2 和 1/3 阈值时显示标记';
+  String get settings_appearance_pressureThresholdMarkers_subtitleFull =>
+      '当气瓶压力超过 2/3、1/2 和 1/3 阈值时显示标记';
 
   @override
   String get settings_appearance_metricsFollowViewport => '缩放时保持叠加层在视图内';
 
   @override
-  String get settings_appearance_metricsFollowViewport_subtitle => '将 NDL、ppO2 等叠加层适配到可见区域，而不是随深度轴一起放大';
+  String get settings_appearance_metricsFollowViewport_subtitle =>
+      '将 NDL、ppO2 等叠加层适配到可见区域，而不是随深度轴一起放大';
 
   @override
   String get settings_appearance_rightYAxisMetric => '右Y轴指标';
@@ -22360,7 +22742,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_viewerFullscreen => '全屏模式';
 
   @override
-  String get settings_appearance_viewerFullscreen_subtitle => '全屏潜水轮廓和媒体查看器是填满窗口还是整个屏幕';
+  String get settings_appearance_viewerFullscreen_subtitle =>
+      '全屏潜水轮廓和媒体查看器是填满窗口还是整个屏幕';
 
   @override
   String get settings_appearance_viewerFullscreen_window => '填满窗口';
@@ -22449,22 +22832,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_navCustomization_title => '导航布局';
 
   @override
-  String get settings_navCustomization_description => '拖动项目以重新排列。顶部的项目会显示在底部导航栏中；显示数量取决于屏幕尺寸，而非屏幕方向。';
+  String get settings_navCustomization_description =>
+      '拖动项目以重新排列。顶部的项目会显示在底部导航栏中；显示数量取决于屏幕尺寸，而非屏幕方向。';
 
   @override
   String get settings_navCustomization_alwaysHideLabels_title => '始终隐藏标签';
 
   @override
-  String get settings_navCustomization_alwaysHideLabels_subtitle => '仅显示图标,即使有空间显示标签';
+  String get settings_navCustomization_alwaysHideLabels_subtitle =>
+      '仅显示图标,即使有空间显示标签';
 
   @override
-  String get settings_navCustomization_alwaysHideLabels_subtitleDesktop => '侧边栏的初始状态,该箭头仍可在本次会话中将其展开或折叠。';
+  String get settings_navCustomization_alwaysHideLabels_subtitleDesktop =>
+      '侧边栏的初始状态,该箭头仍可在本次会话中将其展开或折叠。';
 
   @override
-  String get settings_navCustomization_descriptionDesktop => '拖动项目以重新排列侧边栏。主页始终位于顶部。';
+  String get settings_navCustomization_descriptionDesktop =>
+      '拖动项目以重新排列侧边栏。主页始终位于顶部。';
 
   @override
-  String get settings_navCustomization_deviceOnlyNote => '仅保存在此设备上。您的其他设备会保留各自的布局。';
+  String get settings_navCustomization_deviceOnlyNote =>
+      '仅保存在此设备上。您的其他设备会保留各自的布局。';
 
   @override
   String get settings_navCustomization_scopePhone => '手机';
@@ -22492,7 +22880,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_navCustomization_subtitlePreview(String first, String second, String third) {
+  String settings_navCustomization_subtitlePreview(
+    String first,
+    String second,
+    String third,
+  ) {
     return '$first · $second · $third';
   }
 
@@ -22621,7 +23013,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_disabledBanner_content => '由于您正在使用自定义存储文件夹，应用管理的云同步已禁用。您文件夹的同步服务（Dropbox、Google Drive、OneDrive 等）将负责同步。';
+  String get settings_cloudSync_disabledBanner_content =>
+      '由于您正在使用自定义存储文件夹，应用管理的云同步已禁用。您文件夹的同步服务（Dropbox、Google Drive、OneDrive 等）将负责同步。';
 
   @override
   String get settings_cloudSync_disabledBanner_title => '云同步已禁用';
@@ -22639,10 +23032,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_connect_prefix_label => '文件夹（前缀）';
 
   @override
-  String get sharedLibrary_connect_prefix_help => '存储桶或服务器顶层 submersion-sites 中的文件夹，例如 site-sync。';
+  String get sharedLibrary_connect_prefix_help =>
+      '存储桶或服务器顶层 submersion-sites 中的文件夹，例如 site-sync。';
 
   @override
-  String get sharedLibrary_connect_reservedFolder => '资料库文件夹不能以 sites、members、suggestions 或 backups 开头。';
+  String get sharedLibrary_connect_reservedFolder =>
+      '资料库文件夹不能以 sites、members、suggestions 或 backups 开头。';
 
   @override
   String get sharedLibrary_connect_folderChars => '资料库文件夹不能包含 *、? 或美元符号。';
@@ -22656,7 +23051,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedLibrary_setup_keys => '给所有者和编辑者可读写资料库文件夹的密钥。给其他人只能读取该文件夹、且只能写入 members/ 和 suggestions/ 的密钥。阻止密钥写入的是存储，而不是应用。';
+  String get sharedLibrary_setup_keys =>
+      '给所有者和编辑者可读写资料库文件夹的密钥。给其他人只能读取该文件夹、且只能写入 members/ 和 suggestions/ 的密钥。阻止密钥写入的是存储，而不是应用。';
 
   @override
   String get sharedLibrary_setup_s3Full => '所有者和编辑者的 S3 策略';
@@ -22665,7 +23061,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_setup_s3Reader => '读者的 S3 策略';
 
   @override
-  String get sharedLibrary_setup_webdav => 'WebDAV：以只读方式向读者共享该文件夹，并在服务器允许的情况下让 members/ 和 suggestions/ 可写（例如 Nextcloud 的共享权限）。';
+  String get sharedLibrary_setup_webdav =>
+      'WebDAV：以只读方式向读者共享该文件夹，并在服务器允许的情况下让 members/ 和 suggestions/ 可写（例如 Nextcloud 的共享权限）。';
 
   @override
   String get sharedLibrary_setup_copy => '复制';
@@ -22677,7 +23074,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_recovery_title => '请保存此恢复码';
 
   @override
-  String get sharedLibrary_recovery_body => '持有此代码的人可以让自己成为资料库的所有者，并在资料库加密时打开它。请将其保存在安全的地方，与存储密钥分开。它只会在此时显示。';
+  String get sharedLibrary_recovery_body =>
+      '持有此代码的人可以让自己成为资料库的所有者，并在资料库加密时打开它。请将其保存在安全的地方，与存储密钥分开。它只会在此时显示。';
 
   @override
   String get sharedLibrary_recovery_stored => '我已保存';
@@ -22708,7 +23106,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedLibrary_members_rejectBody => '其名片将被移除，其写入的内容都不会生效。只有更换存储密钥才能完全阻止其写入文件。';
+  String get sharedLibrary_members_rejectBody =>
+      '其名片将被移除，其写入的内容都不会生效。只有更换存储密钥才能完全阻止其写入文件。';
 
   @override
   String get sharedLibrary_members_left => '已离开资料库';
@@ -22777,10 +23176,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_owner_resetHelp => '仅在既没有所有者也没有恢复码时使用。每位成员都必须接受。';
 
   @override
-  String get sharedLibrary_owner_resetConfirm => '让自己成为唯一的所有者？其他每位成员的设备都会请其接受，在接受之前不会写入资料库。';
+  String get sharedLibrary_owner_resetConfirm =>
+      '让自己成为唯一的所有者？其他每位成员的设备都会请其接受，在接受之前不会写入资料库。';
 
   @override
-  String sharedLibrary_owner_resetPrompt(String library, String name, String fingerprint) {
+  String sharedLibrary_owner_resetPrompt(
+    String library,
+    String name,
+    String fingerprint,
+  ) {
     return '$name 重置了 $library 的所有权（密钥 $fingerprint）。在你接受之前，此设备只读取该资料库。';
   }
 
@@ -22909,7 +23313,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_restoreInto_refused => '该文件不是所有者创建的资料库备份。';
 
   @override
-  String get sharedLibrary_restoreInto_oldStillThere => '资料库仍在其旧文件夹中。那里的成员会继续使用该副本，直到他们连接到此文件夹。';
+  String get sharedLibrary_restoreInto_oldStillThere =>
+      '资料库仍在其旧文件夹中。那里的成员会继续使用该副本，直到他们连接到此文件夹。';
 
   @override
   String sharedLibrary_encrypted_locked(String library) {
@@ -22934,19 +23339,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_encryption_on => '开启加密';
 
   @override
-  String get sharedLibrary_encryption_onHelp => '成员每个档案只需输入一次口令。只有口令或恢复码能打开资料库。新恢复码会替换所有所有者手中的旧恢复码。';
+  String get sharedLibrary_encryption_onHelp =>
+      '成员每个档案只需输入一次口令。只有口令或恢复码能打开资料库。新恢复码会替换所有所有者手中的旧恢复码。';
 
   @override
   String get sharedLibrary_encryption_off => '关闭加密';
 
   @override
-  String get sharedLibrary_encryption_offConfirm => '所有文件都将重写为能访问存储的任何人可读。要关闭加密吗？';
+  String get sharedLibrary_encryption_offConfirm =>
+      '所有文件都将重写为能访问存储的任何人可读。要关闭加密吗？';
 
   @override
   String get sharedLibrary_encryption_change => '更改口令';
 
   @override
-  String get sharedLibrary_encryption_changeHelp => '生成新密钥和新恢复码。新恢复码会替换所有所有者手中的旧恢复码。仅将新口令告知留下的成员。';
+  String get sharedLibrary_encryption_changeHelp =>
+      '生成新密钥和新恢复码。新恢复码会替换所有所有者手中的旧恢复码。仅将新口令告知留下的成员。';
 
   @override
   String get sharedLibrary_encryption_passphrase => '口令';
@@ -23011,10 +23419,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_library_neverSynced => '尚未同步';
 
   @override
-  String get sharedLibrary_library_readOnlyBanner => '您的凭据仅允许读取。您可以提出修改建议，由负责人应用。';
+  String get sharedLibrary_library_readOnlyBanner =>
+      '您的凭据仅允许读取。您可以提出修改建议，由负责人应用。';
 
   @override
-  String get sharedLibrary_library_removedBanner => '一位负责人已将您从此资料库中移除。其潜点仍保留在此设备上，但您无法再修改。退出资料库后，您将保留自己潜水过的潜点的个人副本。';
+  String get sharedLibrary_library_removedBanner =>
+      '一位负责人已将您从此资料库中移除。其潜点仍保留在此设备上，但您无法再修改。退出资料库后，您将保留自己潜水过的潜点的个人副本。';
 
   @override
   String sharedLibrary_library_errorBanner(String error) {
@@ -23022,10 +23432,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedLibrary_syncError_accountMissing => '此库的账户已不在此设备上。请使用“更改连接”重新选择。';
+  String get sharedLibrary_syncError_accountMissing =>
+      '此库的账户已不在此设备上。请使用“更改连接”重新选择。';
 
   @override
-  String get sharedLibrary_syncError_accountSignedOut => '此设备已退出此库的账户。请在“已连接账户”中重新登录，或使用“更改连接”。';
+  String get sharedLibrary_syncError_accountSignedOut =>
+      '此设备已退出此库的账户。请在“已连接账户”中重新登录，或使用“更改连接”。';
 
   @override
   String get sharedLibrary_syncError_notALibrary => '此位置没有库。';
@@ -23048,7 +23460,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedLibrary_library_leaveConfirm_body => '您的潜水所使用的共享潜点将保留为个人副本。其他共享潜点将从此设备移除。';
+  String get sharedLibrary_library_leaveConfirm_body =>
+      '您的潜水所使用的共享潜点将保留为个人副本。其他共享潜点将从此设备移除。';
 
   @override
   String get sharedLibrary_library_rename_label => '显示名称';
@@ -23063,7 +23476,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_members_keyChanged => '该成员的密钥已更改。请当面核对新密钥，然后再批准。';
 
   @override
-  String get sharedLibrary_members_rolesOutOfDate => '自此设备上次信任这些角色以来，角色已发生更改。请退出资料库并重新加入以采用此更改，然后重试。';
+  String get sharedLibrary_members_rolesOutOfDate =>
+      '自此设备上次信任这些角色以来，角色已发生更改。请退出资料库并重新加入以采用此更改，然后重试。';
 
   @override
   String get sharedLibrary_picker_none => '这里没有允许你添加潜点的共享潜点库。';
@@ -23109,10 +23523,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedLibrary_add_confirm_shared => '所有成员都会看到：名称、位置、深度、描述、危险、通行、入水和出水、系泊、停车、潜点类型、标签、物种和地形特征。';
+  String get sharedLibrary_add_confirm_shared =>
+      '所有成员都会看到：名称、位置、深度、描述、危险、通行、入水和出水、系泊、停车、潜点类型、标签、物种和地形特征。';
 
   @override
-  String get sharedLibrary_add_confirm_private => '仍归你所有：你的笔记和评分。潜水记录和照片永远不会离开你的个人资料库。';
+  String get sharedLibrary_add_confirm_private =>
+      '仍归你所有：你的笔记和评分。潜水记录和照片永远不会离开你的个人资料库。';
 
   @override
   String get sharedLibrary_add_confirm_action => '添加';
@@ -23230,7 +23646,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_about_description_label => '描述';
 
   @override
-  String get sharedLibrary_about_description_help => '此资料库包含什么内容以及面向哪些人。所有成员都能看到。';
+  String get sharedLibrary_about_description_help =>
+      '此资料库包含什么内容以及面向哪些人。所有成员都能看到。';
 
   @override
   String get sharedLibrary_about_nameRequired => '请输入名称';
@@ -23286,7 +23703,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sharedLibrary_connection_differentUnnamed => '此文件夹包含另一个资料库。你的连接保持不变。';
+  String get sharedLibrary_connection_differentUnnamed =>
+      '此文件夹包含另一个资料库。你的连接保持不变。';
 
   @override
   String get sharedLibrary_connection_none => '此文件夹中没有找到资料库。你的连接保持不变。';
@@ -23298,7 +23716,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_adopt_confirm => '采用恢复的资料库';
 
   @override
-  String settings_cloudSync_adopt_dialogContent(String deviceName, String date) {
+  String settings_cloudSync_adopt_dialogContent(
+    String deviceName,
+    String date,
+  ) {
     return '资料库已被 \"$deviceName\" 上的备份替换（$date）。采用后，此设备的数据将被恢复的资料库替换。系统会先为此设备的当前数据创建安全备份。';
   }
 
@@ -23309,13 +23730,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_adopt_notNow => '暂不';
 
   @override
-  String get settings_cloudSync_replaceLibrary_tileSubtitle => '让本设备的库成为所有设备共用的库';
+  String get settings_cloudSync_replaceLibrary_tileSubtitle =>
+      '让本设备的库成为所有设备共用的库';
 
   @override
   String get settings_cloudSync_replaceLibrary_dialogTitle => '替换云端库？';
 
   @override
-  String get settings_cloudSync_replaceLibrary_dialogIntro => '本设备的库将成为所有设备共用的库。';
+  String get settings_cloudSync_replaceLibrary_dialogIntro =>
+      '本设备的库将成为所有设备共用的库。';
 
   @override
   String settings_cloudSync_replaceLibrary_dialogBody(num diveCount) {
@@ -23341,10 +23764,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_replaceLibrary_peersUnknown => '系统将请求所有其他设备采用；在此之前，它们的更改不会合并。';
+  String get settings_cloudSync_replaceLibrary_peersUnknown =>
+      '系统将请求所有其他设备采用；在此之前，它们的更改不会合并。';
 
   @override
-  String get settings_cloudSync_replaceLibrary_backupNote => '系统会先创建本设备的备份。此操作无法撤销。';
+  String get settings_cloudSync_replaceLibrary_backupNote =>
+      '系统会先创建本设备的备份。此操作无法撤销。';
 
   @override
   String get settings_cloudSync_replaceLibrary_confirmWord => '替换';
@@ -23356,16 +23781,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_replaceLibrary_confirm => '替换';
 
   @override
-  String get settings_cloudSync_firstSync_banner => '首次同步正在等待确认。点击「立即同步」以查看将要合并的内容。';
+  String get settings_cloudSync_firstSync_banner =>
+      '首次同步正在等待确认。点击「立即同步」以查看将要合并的内容。';
 
   @override
   String get settings_cloudSync_firstSync_dialogConfirm => '合并并同步';
 
   @override
-  String get settings_cloudSync_firstSync_replaceHint => '如果您希望本设备的库替换云端的内容，请取消并使用「设置 > 数据 > 设备间同步 > 替换云端库」。';
+  String get settings_cloudSync_firstSync_replaceHint =>
+      '如果您希望本设备的库替换云端的内容，请取消并使用「设置 > 数据 > 设备间同步 > 替换云端库」。';
 
   @override
-  String settings_cloudSync_firstSync_dialogContent(int deviceCount, int diveCount) {
+  String settings_cloudSync_firstSync_dialogContent(
+    int deviceCount,
+    int diveCount,
+  ) {
     return '在云端发现了已有的同步数据（$deviceCount 个同步文件）。首次同步会将这些数据与此设备上的 $diveCount 次潜水合并，并应用到所有已同步的设备。\n\n如果相同的潜水是在每台设备上分别添加的，它们将出现两次。';
   }
 
@@ -23378,12 +23808,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_cloudSync_switch_dialogContent(String fromName, String toName) {
+  String settings_cloudSync_switch_dialogContent(
+    String fromName,
+    String toName,
+  ) {
     return '您的数据不会从 $fromName 移走：在您删除之前它会一直保留在那里。切换后，此设备的下次同步会将其数据与 $toName 上已有的内容合并。您的其他设备会继续使用 $fromName，直到您也逐一切换它们。';
   }
 
   @override
-  String settings_cloudSync_moved_banner(String deviceName, String destination) {
+  String settings_cloudSync_moved_banner(
+    String deviceName,
+    String destination,
+  ) {
     return '$deviceName 已将此资料库移至 $destination。该后端不再由它更新。请选择“更改”，然后选择 $destination 以跟随此次移动。';
   }
 
@@ -23426,7 +23862,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_peerBehind_action => '每台设备运行至少与此设备同样新的版本后即可跟上。如果尚未收到此类更新，它会随下一个版本到来，也可以通过加入 Beta 提前获得。';
+  String get settings_cloudSync_peerBehind_action =>
+      '每台设备运行至少与此设备同样新的版本后即可跟上。如果尚未收到此类更新，它会随下一个版本到来，也可以通过加入 Beta 提前获得。';
 
   @override
   String settings_cloudSync_peerBehind_banner(Object deviceList) {
@@ -23475,18 +23912,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_cloudSync_peerRequiresUpdate_bannerNamedPlural(Object deviceList) {
+  String settings_cloudSync_peerRequiresUpdate_bannerNamedPlural(
+    Object deviceList,
+  ) {
     return '$deviceList 正在从更新版本的 Submersion 同步，因此它们的最新更改暂时被保留。';
   }
 
   @override
-  String get settings_cloudSync_peerRequiresUpdate_updateAction => '更新此设备即可接收这些更改。';
+  String get settings_cloudSync_peerRequiresUpdate_updateAction =>
+      '更新此设备即可接收这些更改。';
 
   @override
-  String get settings_cloudSync_peerRequiresUpdate_stableAction => '此设备运行至少同样新的版本后，这些更改就会到达。如果该设备使用 Beta 渠道，可能还没有稳定版更新：请将此设备也切换到 Beta 更新渠道，或等待下一个稳定版。';
+  String get settings_cloudSync_peerRequiresUpdate_stableAction =>
+      '此设备运行至少同样新的版本后，这些更改就会到达。如果该设备使用 Beta 渠道，可能还没有稳定版更新：请将此设备也切换到 Beta 更新渠道，或等待下一个稳定版。';
 
   @override
-  String get settings_cloudSync_peerRequiresUpdate_storeAction => '此设备的应用商店更新达到该版本后，这些更改将自动应用。该更新可能仍在审核中；如果该设备运行的是 Beta 版（TestFlight 或 Google Play 测试），也可能尚未发布：请在此设备上加入同一 Beta，或等待下一个版本。';
+  String get settings_cloudSync_peerRequiresUpdate_storeAction =>
+      '此设备的应用商店更新达到该版本后，这些更改将自动应用。该更新可能仍在审核中；如果该设备运行的是 Beta 版（TestFlight 或 Google Play 测试），也可能尚未发布：请在此设备上加入同一 Beta，或等待下一个版本。';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -23494,7 +23936,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_cloudSync_provider_connectionFailed(Object providerName, Object error) {
+  String settings_cloudSync_provider_connectionFailed(
+    Object providerName,
+    Object error,
+  ) {
     return '$providerName 连接失败：$error';
   }
 
@@ -23510,7 +23955,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_dropbox_connect_instructions => '浏览器已打开 Dropbox 授权页面。请批准访问权限，然后将 Dropbox 显示的代码粘贴到此处。';
+  String get settings_cloudSync_dropbox_connect_instructions =>
+      '浏览器已打开 Dropbox 授权页面。请批准访问权限，然后将 Dropbox 显示的代码粘贴到此处。';
 
   @override
   String get settings_cloudSync_dropbox_connect_reopenBrowser => '重新打开浏览器';
@@ -23531,7 +23977,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_googleDrive_browserWait_title => '请在浏览器中继续';
 
   @override
-  String get settings_cloudSync_googleDrive_browserWait_message => '请在网页浏览器中完成 Google 登录，然后返回 Submersion。';
+  String get settings_cloudSync_googleDrive_browserWait_message =>
+      '请在网页浏览器中完成 Google 登录，然后返回 Submersion。';
 
   @override
   String get settings_cloudSync_provider_icloud => 'iCloud';
@@ -23662,57 +24109,56 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_consequence_deleteHere => '也会在本设备上删除该记录。';
 
   @override
-  String settings_conflict_consequence_keep(String kept, String keptKind, String discarded, String discardedKind, String fields) {
-    String _temp0 = intl.Intl.selectLogic(
-      keptKind,
-      {
-        'thisDevice': '本设备',
-        'otherDevice': '另一台设备',
-        'other': ' $kept ',
-      },
-    );
-    String _temp1 = intl.Intl.selectLogic(
-      discardedKind,
-      {
-        'thisDevice': '本设备',
-        'otherDevice': '另一台设备',
-        'other': '$discarded ',
-      },
-    );
+  String settings_conflict_consequence_keep(
+    String kept,
+    String keptKind,
+    String discarded,
+    String discardedKind,
+    String fields,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(keptKind, {
+      'thisDevice': '本设备',
+      'otherDevice': '另一台设备',
+      'other': ' $kept ',
+    });
+    String _temp1 = intl.Intl.selectLogic(discardedKind, {
+      'thisDevice': '本设备',
+      'otherDevice': '另一台设备',
+      'other': '$discarded ',
+    });
     return '保留$_temp0的版本。$_temp1中 $fields 的值将被舍弃。';
   }
 
   @override
-  String settings_conflict_consequence_keepBoth(String local, String localKind, String remote, String remoteKind) {
-    String _temp0 = intl.Intl.selectLogic(
-      localKind,
-      {
-        'thisDevice': '本设备',
-        'otherDevice': '另一台设备',
-        'other': ' $local ',
-      },
-    );
-    String _temp1 = intl.Intl.selectLogic(
-      remoteKind,
-      {
-        'thisDevice': '本设备',
-        'otherDevice': '另一台设备',
-        'other': ' $remote ',
-      },
-    );
+  String settings_conflict_consequence_keepBoth(
+    String local,
+    String localKind,
+    String remote,
+    String remoteKind,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(localKind, {
+      'thisDevice': '本设备',
+      'otherDevice': '另一台设备',
+      'other': ' $local ',
+    });
+    String _temp1 = intl.Intl.selectLogic(remoteKind, {
+      'thisDevice': '本设备',
+      'otherDevice': '另一台设备',
+      'other': ' $remote ',
+    });
     return '保留$_temp0的版本，并将$_temp1的版本添加为单独的副本。';
   }
 
   @override
-  String settings_conflict_consequence_keepRecord(String device, String deviceKind) {
-    String _temp0 = intl.Intl.selectLogic(
-      deviceKind,
-      {
-        'thisDevice': '本设备',
-        'otherDevice': '另一台设备',
-        'other': ' $device ',
-      },
-    );
+  String settings_conflict_consequence_keepRecord(
+    String device,
+    String deviceKind,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(deviceKind, {
+      'thisDevice': '本设备',
+      'otherDevice': '另一台设备',
+      'other': ' $device ',
+    });
     return '保留该记录，使用$_temp0的值。';
   }
 
@@ -23729,14 +24175,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settings_conflict_deletedValues(String device, String deviceKind) {
-    String _temp0 = intl.Intl.selectLogic(
-      deviceKind,
-      {
-        'thisDevice': '本设备',
-        'otherDevice': '另一台设备',
-        'other': '$device ',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(deviceKind, {
+      'thisDevice': '本设备',
+      'otherDevice': '另一台设备',
+      'other': '$device ',
+    });
     return '$_temp0上的记录：';
   }
 
@@ -23851,7 +24294,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_avgHeartRate => '平均心率';
 
   @override
-  String get settings_conflict_field_downloadsFollowComputerOwner => '将下载的记录添加到电脑所属的潜水员';
+  String get settings_conflict_field_downloadsFollowComputerOwner =>
+      '将下载的记录添加到电脑所属的潜水员';
 
   @override
   String get settings_conflict_field_omitUnusedOcGases => '跳过未使用的应急气体';
@@ -24210,7 +24654,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_defaultShowCns => '剖面显示 CNS';
 
   @override
-  String get settings_conflict_field_defaultShowEstimatedTankPressure => '剖面显示估算气瓶压力';
+  String get settings_conflict_field_defaultShowEstimatedTankPressure =>
+      '剖面显示估算气瓶压力';
 
   @override
   String get settings_conflict_field_defaultShowEvents => '剖面显示事件';
@@ -24303,7 +24748,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_defaultShowLateGasSwitches => '剖面图显示延迟的换气';
 
   @override
-  String get settings_conflict_field_insightsMutedObservationRules => '已隐藏的观察类型';
+  String get settings_conflict_field_insightsMutedObservationRules =>
+      '已隐藏的观察类型';
 
   @override
   String get settings_conflict_field_fingerprint => '观察指纹';
@@ -24846,7 +25292,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_lessonsLearned => '经验教训';
 
   @override
-  String get settings_conflict_field_libdivecomputerVersion => 'libdivecomputer 版本';
+  String get settings_conflict_field_libdivecomputerVersion =>
+      'libdivecomputer 版本';
 
   @override
   String get settings_conflict_field_linkMode => '已关联';
@@ -24918,46 +25365,59 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_mediaSpecies_createdSpecies => '由应用添加的物种';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_packVersion => '模型包版本';
+  String get settings_conflict_field_mediaIdentificationRuns_packVersion =>
+      '模型包版本';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_detectorId => '检测器';
+  String get settings_conflict_field_mediaIdentificationRuns_detectorId =>
+      '检测器';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_classifierId => '命名模型';
+  String get settings_conflict_field_mediaIdentificationRuns_classifierId =>
+      '命名模型';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_locationCell => '区域单元';
+  String get settings_conflict_field_mediaIdentificationRuns_locationCell =>
+      '区域单元';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_analysedAt => '分析时间';
+  String get settings_conflict_field_mediaIdentificationRuns_analysedAt =>
+      '分析时间';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_imageWidth => '分析图像宽度';
+  String get settings_conflict_field_mediaIdentificationRuns_imageWidth =>
+      '分析图像宽度';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_imageHeight => '分析图像高度';
+  String get settings_conflict_field_mediaIdentificationRuns_imageHeight =>
+      '分析图像高度';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_detectionCount => '发现的动物';
+  String get settings_conflict_field_mediaIdentificationRuns_detectionCount =>
+      '发现的动物';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_scannedMs => '视频扫描至';
+  String get settings_conflict_field_mediaIdentificationRuns_scannedMs =>
+      '视频扫描至';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_videoDurationMs => '视频时长';
+  String get settings_conflict_field_mediaIdentificationRuns_videoDurationMs =>
+      '视频时长';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_scannedRanges => '已扫描的视频片段';
+  String get settings_conflict_field_mediaIdentificationRuns_scannedRanges =>
+      '已扫描的视频片段';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_analysedBy => '分析设备';
+  String get settings_conflict_field_mediaIdentificationRuns_analysedBy =>
+      '分析设备';
 
   @override
   String get settings_conflict_field_mediaIdentificationRuns_runId => '分析';
 
   @override
-  String get settings_conflict_field_mediaIdentificationRuns_namingBars => '命名阈值';
+  String get settings_conflict_field_mediaIdentificationRuns_namingBars =>
+      '命名阈值';
 
   @override
   String get settings_conflict_field_mediaIdentifications_boxX => '框左边缘';
@@ -24972,22 +25432,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_mediaIdentifications_boxHeight => '框高度';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_boxPixelWidth => '框宽度（像素）';
+  String get settings_conflict_field_mediaIdentifications_boxPixelWidth =>
+      '框宽度（像素）';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_boxPixelHeight => '框高度（像素）';
+  String get settings_conflict_field_mediaIdentifications_boxPixelHeight =>
+      '框高度（像素）';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_detectorScore => '检测器得分';
+  String get settings_conflict_field_mediaIdentifications_detectorScore =>
+      '检测器得分';
 
   @override
   String get settings_conflict_field_mediaIdentifications_openScore => '相似度得分';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_candidatesJson => '可能的物种';
+  String get settings_conflict_field_mediaIdentifications_candidatesJson =>
+      '可能的物种';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_locationLimited => '仅限附近物种';
+  String get settings_conflict_field_mediaIdentifications_locationLimited =>
+      '仅限附近物种';
 
   @override
   String get settings_conflict_field_mediaIdentifications_suggestable => '已建议';
@@ -24996,13 +25461,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_mediaIdentifications_decision => '决定';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_decidedSpeciesId => '确定的物种';
+  String get settings_conflict_field_mediaIdentifications_decidedSpeciesId =>
+      '确定的物种';
 
   @override
   String get settings_conflict_field_mediaIdentifications_decidedAt => '决定时间';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_claimedSpeciesId => '从画面中指定的物种';
+  String get settings_conflict_field_mediaIdentifications_claimedSpeciesId =>
+      '从画面中指定的物种';
 
   @override
   String get settings_conflict_field_mediaIdentifications_startMs => '首次出现';
@@ -25020,7 +25487,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_mediaIdentifications_confident => '高置信匹配';
 
   @override
-  String get settings_conflict_field_mediaIdentifications_specific => '看起来像特定的东西';
+  String get settings_conflict_field_mediaIdentifications_specific =>
+      '看起来像特定的东西';
 
   @override
   String get settings_conflict_field_mediaIdentifications_runId => '分析';
@@ -25434,7 +25902,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_seascapeAppearance => '水下地形外观';
 
   @override
-  String get settings_conflict_field_seascapeVerticalExaggerationOverrides => '水下地形垂直比例';
+  String get settings_conflict_field_seascapeVerticalExaggerationOverrides =>
+      '水下地形垂直比例';
 
   @override
   String get settings_conflict_field_section => '分区';
@@ -25539,7 +26008,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_showMapBackgroundOnDiveCards => '潜水卡片背景地图';
 
   @override
-  String get settings_conflict_field_showPhotoBackgroundOnDiveCards => '潜水卡片背景照片';
+  String get settings_conflict_field_showPhotoBackgroundOnDiveCards =>
+      '潜水卡片背景照片';
 
   @override
   String get settings_conflict_field_cardPhotoOverlayDark => '潜水卡片照片遮罩（深色主题）';
@@ -25548,7 +26018,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_cardPhotoOverlayLight => '潜水卡片照片遮罩（浅色主题）';
 
   @override
-  String get settings_conflict_field_showMapBackgroundOnSiteCards => '潜水点卡片背景地图';
+  String get settings_conflict_field_showMapBackgroundOnSiteCards =>
+      '潜水点卡片背景地图';
 
   @override
   String get settings_conflict_field_showCountryFlags => '国家/地区旗帜';
@@ -25569,7 +26040,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_showPressureThresholdMarkers => '剖面显示压力阈值';
 
   @override
-  String get settings_conflict_field_showProfilePanelInTableView => '表格视图中的剖面面板';
+  String get settings_conflict_field_showProfilePanelInTableView =>
+      '表格视图中的剖面面板';
 
   @override
   String get settings_conflict_field_signatureType => '签名类型';
@@ -25974,14 +26446,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settings_conflict_keepDevice(String device, String deviceKind) {
-    String _temp0 = intl.Intl.selectLogic(
-      deviceKind,
-      {
-        'thisDevice': '保留本设备的版本',
-        'otherDevice': '保留另一台设备的版本',
-        'other': '保留 $device',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(deviceKind, {
+      'thisDevice': '保留本设备的版本',
+      'otherDevice': '保留另一台设备的版本',
+      'other': '保留 $device',
+    });
     return '$_temp0';
   }
 
@@ -26271,13 +26740,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get documents_export_passwordTooShort => '请至少使用 8 个字符';
 
   @override
-  String get documents_export_passwordCharacters => '只能使用 A 到 Z 的字母、数字、空格和常见符号，以便 ZIP 能在任何电脑上打开';
+  String get documents_export_passwordCharacters =>
+      '只能使用 A 到 Z 的字母、数字、空格和常见符号，以便 ZIP 能在任何电脑上打开';
 
   @override
   String get documents_export_passwordMismatch => '两次输入的密码不一致';
 
   @override
-  String get documents_export_note => '此密码无法找回。ZIP 文件可在电脑上双击打开，手机上无法打开。这种保护可以挡住随意的窥看，但不是强加密，而且无需密码也能看到文件和文件夹的名称。';
+  String get documents_export_note =>
+      '此密码无法找回。ZIP 文件可在电脑上双击打开，手机上无法打开。这种保护可以挡住随意的窥看，但不是强加密，而且无需密码也能看到文件和文件夹的名称。';
 
   @override
   String get documents_export_start => '导出';
@@ -26576,7 +27047,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_ref_preDiveChecklistTemplate => '潜前清单模板';
 
   @override
-  String get settings_conflict_ref_preDiveChecklistTemplateSection => '潜前清单模板的分区';
+  String get settings_conflict_ref_preDiveChecklistTemplateSection =>
+      '潜前清单模板的分区';
 
   @override
   String get settings_conflict_ref_preDiveSession => '潜前清单';
@@ -26679,7 +27151,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_same => '相同';
 
   @override
-  String get settings_conflict_sameContent => '两个版本内容相同，仅保存时间不同。无论选择哪个都不会丢失任何内容。';
+  String get settings_conflict_sameContent =>
+      '两个版本内容相同，仅保存时间不同。无论选择哪个都不会丢失任何内容。';
 
   @override
   String settings_conflict_sameFields(int count) {
@@ -27029,7 +27502,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_data_dataTools => '数据工具';
 
   @override
-  String get settings_data_dataTools_subtitle => '修正潜水时间、关联潜伴、重新分类装备、数据质量、表格编辑器、重新解析潜水';
+  String get settings_data_dataTools_subtitle =>
+      '修正潜水时间、关联潜伴、重新分类装备、数据质量、表格编辑器、重新解析潜水';
 
   @override
   String get settings_agentAccess_title => '代理访问';
@@ -27156,7 +27630,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_agentAccess_confirmWrites => '应用更改前询问';
 
   @override
-  String get settings_agentAccess_confirmWritesSubtitle => '在代理修改记录前，在 Submersion 中显示确认';
+  String get settings_agentAccess_confirmWritesSubtitle =>
+      '在代理修改记录前，在 Submersion 中显示确认';
 
   @override
   String get settings_agentAccess_snippets => '连接客户端';
@@ -27165,7 +27640,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_agentAccess_claudeCode => 'Claude Code';
 
   @override
-  String get settings_agentAccess_claudeDesktop => 'Claude Desktop（通过 mcp-remote）';
+  String get settings_agentAccess_claudeDesktop =>
+      'Claude Desktop（通过 mcp-remote）';
 
   @override
   String get settings_agentAccess_generic => '其他客户端';
@@ -27298,10 +27774,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_autoApply => '自动标记有把握的匹配';
 
   @override
-  String get settings_speciesId_autoApplyDescription => '应用确定匹配时会添加物种标签。你可以在待审核物种中逐一确认。';
+  String get settings_speciesId_autoApplyDescription =>
+      '应用确定匹配时会添加物种标签。你可以在待审核物种中逐一确认。';
 
   @override
-  String get settings_speciesId_autoApplyNever => '已安装的模型目前对任何物种都还没有足够把握自行标记。建议仍会显示，供你添加。';
+  String get settings_speciesId_autoApplyNever =>
+      '已安装的模型目前对任何物种都还没有足够把握自行标记。建议仍会显示，供你添加。';
 
   @override
   String get settings_speciesId_autoApplyPlaceOnly => '仅适用于带位置的照片和视频。';
@@ -27365,7 +27843,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_clearConfirmTitle => '清除所有建议？';
 
   @override
-  String get settings_speciesId_clearConfirmBody => '这将在同步此日志的每台设备上移除所有建议及其裁剪图像。你已标记的物种不受影响。';
+  String get settings_speciesId_clearConfirmBody =>
+      '这将在同步此日志的每台设备上移除所有建议及其裁剪图像。你已标记的物种不受影响。';
 
   @override
   String get settings_speciesId_credits => '致谢与许可';
@@ -27569,7 +28048,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_dialog_cancel => '取消';
 
   @override
-  String get settings_decompression_dialog_conservatismHint => '数值越低 = 越保守（更长的免减压极限/更多减压停留）';
+  String get settings_decompression_dialog_conservatismHint =>
+      '数值越低 = 越保守（更长的免减压极限/更多减压停留）';
 
   @override
   String get settings_decompression_dialog_customValues => '自定义值';
@@ -27581,7 +28061,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_dialog_gfLow => '梯度因子低值';
 
   @override
-  String get settings_decompression_dialog_info => 'GF Low/High 控制免减压极限和减压计算的保守程度。';
+  String get settings_decompression_dialog_info =>
+      'GF Low/High 控制免减压极限和减压计算的保守程度。';
 
   @override
   String get settings_decompression_dialog_presets => '预设';
@@ -27618,13 +28099,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_ppO2BandsTitle => '按氧气分段的减压限值';
 
   @override
-  String get settings_decompression_ppO2BandsSubtitle => '为潜水计划器提供可选的、更精细的减压氧分压限值';
+  String get settings_decompression_ppO2BandsSubtitle =>
+      '为潜水计划器提供可选的、更精细的减压氧分压限值';
 
   @override
   String get settings_decompression_ppO2BandsDialog_title => '减压氧分压：按氧气分段';
 
   @override
-  String get settings_decompression_ppO2BandsDialog_bandsToggle => '使用按氧气分段的减压限值';
+  String get settings_decompression_ppO2BandsDialog_bandsToggle =>
+      '使用按氧气分段的减压限值';
 
   @override
   String get settings_decompression_ppO2BandsDialog_band1 => '氧气含量不超过28%';
@@ -27636,22 +28119,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_ppO2BandsDialog_band3 => '氧气含量45-99%';
 
   @override
-  String get settings_decompression_ppO2BandsDialog_maxO2DepthToggle => '为100%氧气使用明确的最大深度';
+  String get settings_decompression_ppO2BandsDialog_maxO2DepthToggle =>
+      '为100%氧气使用明确的最大深度';
 
   @override
-  String get settings_decompression_ppO2BandsDialog_maxO2DepthLabel => '100%氧气的最大深度';
+  String get settings_decompression_ppO2BandsDialog_maxO2DepthLabel =>
+      '100%氧气的最大深度';
 
   @override
   String get settings_decompression_hypercapniaTitle => '高碳酸血症应急上升阶段';
 
   @override
-  String get settings_decompression_hypercapniaSubtitle => 'CCR/SCR 开放循环应急上升开始时可选的提高呼吸率';
+  String get settings_decompression_hypercapniaSubtitle =>
+      'CCR/SCR 开放循环应急上升开始时可选的提高呼吸率';
 
   @override
   String get settings_decompression_hypercapniaDialog_title => '高碳酸血症应急上升阶段';
 
   @override
-  String get settings_decompression_hypercapniaDialog_enabledToggle => '为开放循环应急上升启用高碳酸血症阶段';
+  String get settings_decompression_hypercapniaDialog_enabledToggle =>
+      '为开放循环应急上升启用高碳酸血症阶段';
 
   @override
   String get settings_decompression_hypercapniaDialog_factorLabel => 'RMV 系数';
@@ -27663,18 +28150,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_ccrPpO2LimitsTitle => '氧分压上限 CCR';
 
   @override
-  String settings_decompression_ccrPpO2LimitsSubtitleWithSwitch(String low, String high, String dil, String depth) {
+  String settings_decompression_ccrPpO2LimitsSubtitleWithSwitch(
+    String low,
+    String high,
+    String dil,
+    String depth,
+  ) {
     return '低设定点 $low · 高设定点 $high · 稀释气 MOD $dil bar · 切换深度 $depth';
   }
 
   @override
-  String get settings_decompression_ccrDialog_info => '循环呼吸器潜水的默认值。MOD 计算器的 CCR 模式以这些值为起点。';
+  String get settings_decompression_ccrDialog_info =>
+      '循环呼吸器潜水的默认值。MOD 计算器的 CCR 模式以这些值为起点。';
 
   @override
   String get settings_decompression_ccrDialog_setpointLow => '低设定点';
 
   @override
-  String get settings_decompression_ccrDialog_setpointLowHint => '靠近水面时，下潜和上升期间';
+  String get settings_decompression_ccrDialog_setpointLowHint =>
+      '靠近水面时，下潜和上升期间';
 
   @override
   String get settings_decompression_ccrDialog_setpointHigh => '高设定点';
@@ -27686,16 +28180,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_ccrDialog_diluentMod => '稀释气 MOD';
 
   @override
-  String get settings_decompression_ccrDialog_diluentModHint => '冲洗时稀释气可达到的 ppO2；决定其 MOD';
+  String get settings_decompression_ccrDialog_diluentModHint =>
+      '冲洗时稀释气可达到的 ppO2；决定其 MOD';
 
   @override
   String get settings_decompression_ccrDialog_switchDepth => '设定点切换深度';
 
   @override
-  String get settings_decompression_ccrDialog_switchDepthHint => '更深处用高设定点，较浅处用低设定点';
+  String get settings_decompression_ccrDialog_switchDepthHint =>
+      '更深处用高设定点，较浅处用低设定点';
 
   @override
-  String get settings_decompression_ppO2Dialog_info => '用于计算最大工作深度、气体规划和氧中毒警告的氧分压上限。请将其设置为与你的潜水电脑上配置的限值一致。';
+  String get settings_decompression_ppO2Dialog_info =>
+      '用于计算最大工作深度、气体规划和氧中毒警告的氧分压上限。请将其设置为与你的潜水电脑上配置的限值一致。';
 
   @override
   String get settings_decompression_ppO2Dialog_working => '工作氧分压';
@@ -27721,7 +28218,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_o2Narcotic => 'O2 有麻醉性';
 
   @override
-  String get settings_decompression_o2Narcotic_subtitle => '启用后，氧气和氮气均被视为具有麻醉性（更保守）。禁用后，仅氮气导致麻醉。';
+  String get settings_decompression_o2Narcotic_subtitle =>
+      '启用后，氧气和氮气均被视为具有麻醉性（更保守）。禁用后，仅氮气导致麻醉。';
 
   @override
   String get settings_decompression_endLimit => 'END 限制';
@@ -27739,7 +28237,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_icdWarnings => 'ICD风险警告';
 
   @override
-  String get settings_decompression_icdWarnings_subtitle => '在从氦气含量较高的气体切换到氮气含量较高的气体时,在ICD计算器和潜水曲线的逆向扩散图层中显示根据五分之一法则得出的评估。';
+  String get settings_decompression_icdWarnings_subtitle =>
+      '在从氦气含量较高的气体切换到氮气含量较高的气体时,在ICD计算器和潜水曲线的逆向扩散图层中显示根据五分之一法则得出的评估。';
 
   @override
   String get settings_decompression_cnsMethodTitle => 'CNS 计算';
@@ -27748,28 +28247,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_cnsMethodClassic => 'NOAA 表格，分级（经典）';
 
   @override
-  String get settings_decompression_cnsMethodClassicDesc => '在每个 0.1 bar 区间按其更严格的边缘计算。Submersion 最初采用的方法。';
+  String get settings_decompression_cnsMethodClassicDesc =>
+      '在每个 0.1 bar 区间按其更严格的边缘计算。Submersion 最初采用的方法。';
 
   @override
-  String get settings_decompression_cnsMethodShearwater => '线性插值（Shearwater 风格）';
+  String get settings_decompression_cnsMethodShearwater =>
+      '线性插值（Shearwater 风格）';
 
   @override
-  String get settings_decompression_cnsMethodShearwaterDesc => '按照 Shearwater 的记载在 NOAA 限值之间进行插值。与大多数潜水电脑一致。';
+  String get settings_decompression_cnsMethodShearwaterDesc =>
+      '按照 Shearwater 的记载在 NOAA 限值之间进行插值。与大多数潜水电脑一致。';
 
   @override
-  String get settings_decompression_cnsMethodSubsurface => '指数拟合（与 Subsurface 相同）';
+  String get settings_decompression_cnsMethodSubsurface =>
+      '指数拟合（与 Subsurface 相同）';
 
   @override
-  String get settings_decompression_cnsMethodSubsurfaceDesc => '对 NOAA 表格进行平滑曲线拟合。与 Subsurface 计算的 CNS 一致。';
+  String get settings_decompression_cnsMethodSubsurfaceDesc =>
+      '对 NOAA 表格进行平滑曲线拟合。与 Subsurface 计算的 CNS 一致。';
 
   @override
   String get settings_decompression_cnsMethodAboutTitle => '关于这些方法';
 
   @override
-  String get settings_decompression_cnsMethodAboutBody => '这三种方法都基于 NOAA 潜水手册中的氧气暴露限值（ppO2 为 1.0 bar 时 300 分钟，1.6 bar 时 45 分钟）。该表格仅以 0.1 bar 为步长定义限值：经典方法将某一区间内的所有情况都按该区间更严格的边缘计算，这会系统性地高估各条目之间的暴露量。Shearwater 的潜水电脑记载了在 NOAA 限值之间进行线性插值，并在 1.65 bar 以上采用固定的每分钟 15%。Subsurface 于 2019 年将其表格查找替换为对同一 NOAA 数据的平滑两段式指数拟合（Robert C. Helling），该拟合在 1.6 bar 以上也能自然延伸。在各表格条目之间，两种平滑方法的结果相差约一个 CNS 点以内；经典方法给出的数值更高。';
+  String get settings_decompression_cnsMethodAboutBody =>
+      '这三种方法都基于 NOAA 潜水手册中的氧气暴露限值（ppO2 为 1.0 bar 时 300 分钟，1.6 bar 时 45 分钟）。该表格仅以 0.1 bar 为步长定义限值：经典方法将某一区间内的所有情况都按该区间更严格的边缘计算，这会系统性地高估各条目之间的暴露量。Shearwater 的潜水电脑记载了在 NOAA 限值之间进行线性插值，并在 1.65 bar 以上采用固定的每分钟 15%。Subsurface 于 2019 年将其表格查找替换为对同一 NOAA 数据的平滑两段式指数拟合（Robert C. Helling），该拟合在 1.6 bar 以上也能自然延伸。在各表格条目之间，两种平滑方法的结果相差约一个 CNS 点以内；经典方法给出的数值更高。';
 
   @override
-  String get settings_decompression_cnsMethodDisclaimer => '这些名称指相应项目和制造商已公开发布的方法，并不暗示任何隶属或认可关系。计算得出的数值可能与潜水电脑的实际读数有所不同。';
+  String get settings_decompression_cnsMethodDisclaimer =>
+      '这些名称指相应项目和制造商已公开发布的方法，并不暗示任何隶属或认可关系。计算得出的数值可能与潜水电脑的实际读数有所不同。';
 
   @override
   String get settings_decompression_cnsMethodSourcesTitle => '资料来源';
@@ -27778,16 +28284,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_linkOpenFailed => '无法打开链接。';
 
   @override
-  String get settings_decompression_cnsMethodSourceNoaa => 'NOAA: Diving Program（NOAA Diving Manual 出版方）';
+  String get settings_decompression_cnsMethodSourceNoaa =>
+      'NOAA: Diving Program（NOAA Diving Manual 出版方）';
 
   @override
-  String get settings_decompression_cnsMethodSourceShearwater => 'Shearwater：CNS 氧钟';
+  String get settings_decompression_cnsMethodSourceShearwater =>
+      'Shearwater：CNS 氧钟';
 
   @override
-  String get settings_decompression_cnsMethodSourceTheoreticalDiver => 'The Theoretical Diver：计算氧气 CNS 毒性';
+  String get settings_decompression_cnsMethodSourceTheoreticalDiver =>
+      'The Theoretical Diver：计算氧气 CNS 毒性';
 
   @override
-  String get settings_decompression_cnsMethodSourceSubsurface => 'Subsurface：实现（divelist.cpp）';
+  String get settings_decompression_cnsMethodSourceSubsurface =>
+      'Subsurface：实现（divelist.cpp）';
 
   @override
   String get settings_existingDb_cancel => '取消';
@@ -27965,7 +28475,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_lightroom_connect_instructions => '在浏览器窗口中登录 Adobe，然后粘贴你到达页面的完整地址（其中包含授权码）。';
+  String get settings_lightroom_connect_instructions =>
+      '在浏览器窗口中登录 Adobe，然后粘贴你到达页面的完整地址（其中包含授权码）。';
 
   @override
   String get settings_lightroom_connect_reopenBrowser => '重新打开浏览器';
@@ -27985,7 +28496,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_lightroom_disconnect => '断开连接';
 
   @override
-  String get settings_lightroom_disconnect_confirmBody => '已关联的照片会保留在你的潜水记录中，并继续从媒体存储中显示。新照片将不再自动匹配。';
+  String get settings_lightroom_disconnect_confirmBody =>
+      '已关联的照片会保留在你的潜水记录中，并继续从媒体存储中显示。新照片将不再自动匹配。';
 
   @override
   String get settings_lightroom_disconnect_confirmTitle => '断开 Lightroom 连接？';
@@ -28005,7 +28517,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_lightroom_scan_running => '正在扫描 Lightroom...';
 
   @override
-  String settings_lightroom_scan_summary(int attached, int suggested, int skipped) {
+  String settings_lightroom_scan_summary(
+    int attached,
+    int suggested,
+    int skipped,
+  ) {
     return '已关联 $attached 张，建议 $suggested 张，$skipped 张已关联';
   }
 
@@ -28253,7 +28769,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_migration_cancel => '取消';
 
   @override
-  String get settings_migration_cloudSyncWarning => '应用管理的云同步将被禁用。您文件夹的同步服务将负责同步。';
+  String get settings_migration_cloudSyncWarning =>
+      '应用管理的云同步将被禁用。您文件夹的同步服务将负责同步。';
 
   @override
   String get settings_migration_dialog_message => '您的数据库将被迁移：';
@@ -28282,7 +28799,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_notifications_disabled_openSettingsButton => '打开设置';
 
   @override
-  String get settings_notifications_disabled_subtitleUnrequested => '服务提醒需要发送通知的权限';
+  String get settings_notifications_disabled_subtitleUnrequested =>
+      '服务提醒需要发送通知的权限';
 
   @override
   String get settings_notifications_disabled_subtitle => '在系统设置中启用以接收提醒';
@@ -28294,13 +28812,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_notifications_draftReminder => '提醒我处理潜水草稿';
 
   @override
-  String get settings_notifications_draftReminder_subtitle => '潜水草稿出水三天后，如果仍在等待下载';
+  String get settings_notifications_draftReminder_subtitle =>
+      '潜水草稿出水三天后，如果仍在等待下载';
 
   @override
   String get settings_notifications_enableServiceReminders => '启用维护提醒';
 
   @override
-  String get settings_notifications_enableServiceReminders_subtitle => '当装备需要维护时获得通知';
+  String get settings_notifications_enableServiceReminders_subtitle =>
+      '当装备需要维护时获得通知';
 
   @override
   String get settings_notifications_header_reminderSchedule => '提醒计划';
@@ -28407,7 +28927,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_s3Config_field_bucket_label => '存储桶';
 
   @override
-  String get settings_s3Config_field_endpoint_helper => '例如：https://s3.example.com';
+  String get settings_s3Config_field_endpoint_helper =>
+      '例如：https://s3.example.com';
 
   @override
   String get settings_s3Config_field_endpoint_label => '终端节点 URL';
@@ -28430,7 +28951,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_s3Config_field_region_label => '区域';
 
   @override
-  String get settings_s3Config_field_secretAccessKey_label => 'Secret Access Key';
+  String get settings_s3Config_field_secretAccessKey_label =>
+      'Secret Access Key';
 
   @override
   String settings_s3Config_test_regionDetected(String region) {
@@ -28441,7 +28963,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_s3Config_test_success => '连接成功';
 
   @override
-  String get settings_s3Config_validation_endpointInvalid => '请输入有效的 http:// 或 https:// URL';
+  String get settings_s3Config_validation_endpointInvalid =>
+      '请输入有效的 http:// 或 https:// URL';
 
   @override
   String get settings_s3Config_validation_endpointPath => '终端节点 URL 不能包含路径';
@@ -28450,7 +28973,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_s3Config_validation_required => '必填';
 
   @override
-  String get settings_s3Config_warning_http => '此终端节点使用未加密的 HTTP。凭证和潜水数据将以明文传输；仅在可信网络中使用。';
+  String get settings_s3Config_warning_http =>
+      '此终端节点使用未加密的 HTTP。凭证和潜水数据将以明文传输；仅在可信网络中使用。';
 
   @override
   String get settings_gitConfig_action_testConnection => '测试连接';
@@ -28464,7 +28988,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_gitConfig_error_forbidden => '此令牌无法推送到该仓库。请为其授予仓库内容的写入权限。';
+  String get settings_gitConfig_error_forbidden =>
+      '此令牌无法推送到该仓库。请为其授予仓库内容的写入权限。';
 
   @override
   String settings_gitConfig_error_indexUnreadable(String branch) {
@@ -28486,10 +29011,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_gitConfig_error_publicRepoUnencrypted => '该仓库是公开的。请开启加密同步，或将仓库设为私有。';
+  String get settings_gitConfig_error_publicRepoUnencrypted =>
+      '该仓库是公开的。请开启加密同步，或将仓库设为私有。';
 
   @override
-  String get settings_gitConfig_error_rateLimited => '托管服务正在限制请求。Submersion 稍后会重试。';
+  String get settings_gitConfig_error_rateLimited =>
+      '托管服务正在限制请求。Submersion 稍后会重试。';
 
   @override
   String get settings_gitConfig_error_secureStorage => '无法访问安全存储';
@@ -28509,7 +29036,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_gitConfig_error_tooLargeUnknown => '托管服务以文件过大为由拒绝了一个文件。';
 
   @override
-  String get settings_gitConfig_error_unauthorized => '托管服务拒绝了用户名或令牌。如果令牌已过期，请创建新令牌并粘贴到这里。';
+  String get settings_gitConfig_error_unauthorized =>
+      '托管服务拒绝了用户名或令牌。如果令牌已过期，请创建新令牌并粘贴到这里。';
 
   @override
   String get settings_gitConfig_error_unexpected => '托管服务返回了意外的响应。';
@@ -28523,7 +29051,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_gitConfig_error_untrusted => '服务器证书不受信任。';
 
   @override
-  String get settings_gitConfig_field_branch_helper => 'Submersion 独占此分支，并会不时重置其历史记录，以保持仓库体积小。您的其他分支永远不会被改动。';
+  String get settings_gitConfig_field_branch_helper =>
+      'Submersion 独占此分支，并会不时重置其历史记录，以保持仓库体积小。您的其他分支永远不会被改动。';
 
   @override
   String get settings_gitConfig_field_branch_label => '分支';
@@ -28532,7 +29061,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_gitConfig_field_repoUrl_helper => '您用于克隆的 HTTPS 地址';
 
   @override
-  String get settings_gitConfig_field_repoUrl_hint => 'https://github.com/you/dive-log.git';
+  String get settings_gitConfig_field_repoUrl_hint =>
+      'https://github.com/you/dive-log.git';
 
   @override
   String get settings_gitConfig_field_repoUrl_label => '仓库地址';
@@ -28544,16 +29074,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_gitConfig_field_username_label => '用户名';
 
   @override
-  String get settings_gitConfig_host_bitbucket => 'Bitbucket：请创建一个对仓库具有读写权限的 API 令牌。应用密码已不再可用。';
+  String get settings_gitConfig_host_bitbucket =>
+      'Bitbucket：请创建一个对仓库具有读写权限的 API 令牌。应用密码已不再可用。';
 
   @override
-  String get settings_gitConfig_host_gitea => 'Gitea 或 Forgejo：请创建一个具有 write:repository 范围的访问令牌。';
+  String get settings_gitConfig_host_gitea =>
+      'Gitea 或 Forgejo：请创建一个具有 write:repository 范围的访问令牌。';
 
   @override
-  String get settings_gitConfig_host_github => 'GitHub：请为此仓库单独创建一个 fine-grained 令牌，并授予 Contents: read and write。';
+  String get settings_gitConfig_host_github =>
+      'GitHub：请为此仓库单独创建一个 fine-grained 令牌，并授予 Contents: read and write。';
 
   @override
-  String get settings_gitConfig_host_gitlab => 'GitLab：请创建一个具有 write_repository 范围的个人或项目访问令牌。GitLab 令牌会在一年内过期。';
+  String get settings_gitConfig_host_gitlab =>
+      'GitLab：请创建一个具有 write_repository 范围的个人或项目访问令牌。GitLab 令牌会在一年内过期。';
 
   @override
   String get settings_gitConfig_host_other => '请使用可以推送到此仓库的访问令牌或密码。';
@@ -28562,13 +29096,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_gitConfig_host_tokenHelp => '如何创建令牌';
 
   @override
-  String get settings_gitConfig_keepEncryption_body => '同步目标是公开的 Git 仓库。请先在托管服务上将仓库设为私有，再关闭加密。';
+  String get settings_gitConfig_keepEncryption_body =>
+      '同步目标是公开的 Git 仓库。请先在托管服务上将仓库设为私有，再关闭加密。';
 
   @override
   String get settings_gitConfig_keepEncryption_title => '必须保持加密开启';
 
   @override
-  String get settings_gitConfig_public_body => '任何人都能读取公开仓库，因此 Submersion 只在开启加密后才向其同步。请接着开启加密同步，或在托管服务上将仓库设为私有。';
+  String get settings_gitConfig_public_body =>
+      '任何人都能读取公开仓库，因此 Submersion 只在开启加密后才向其同步。请接着开启加密同步，或在托管服务上将仓库设为私有。';
 
   @override
   String get settings_gitConfig_public_saved => '已保存。请在下方开启加密同步以开始同步。';
@@ -28598,7 +29134,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_gitConfig_validation_branch => '请输入有效的分支名';
 
   @override
-  String get settings_gitConfig_validation_credentialsInUrl => '请将用户名和令牌填入各自的字段，不要放在地址中';
+  String get settings_gitConfig_validation_credentialsInUrl =>
+      '请将用户名和令牌填入各自的字段，不要放在地址中';
 
   @override
   String get settings_gitConfig_validation_repoUrl => '请输入以 https:// 开头的仓库地址';
@@ -28653,7 +29190,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_webdavConfig_error_unauthorized => '服务器拒绝了用户名或密码。如果该账户启用了两步登录，请创建应用专用密码。';
+  String get settings_webdavConfig_error_unauthorized =>
+      '服务器拒绝了用户名或密码。如果该账户启用了两步登录，请创建应用专用密码。';
 
   @override
   String get settings_webdavConfig_error_unexpected => '服务器返回了意外的响应。';
@@ -28676,16 +29214,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_webdavConfig_field_folder_label => '文件夹';
 
   @override
-  String get settings_webdavConfig_field_password_appPasswordHelper => '如果账户启用了两步登录，请使用应用专用密码';
+  String get settings_webdavConfig_field_password_appPasswordHelper =>
+      '如果账户启用了两步登录，请使用应用专用密码';
 
   @override
   String get settings_webdavConfig_field_password_label => '密码';
 
   @override
-  String get settings_webdavConfig_field_serverUrl_helper => '服务器设置中显示的完整 WebDAV 地址，包括路径';
+  String get settings_webdavConfig_field_serverUrl_helper =>
+      '服务器设置中显示的完整 WebDAV 地址，包括路径';
 
   @override
-  String get settings_webdavConfig_field_serverUrl_hintDav => 'https://example.com/dav';
+  String get settings_webdavConfig_field_serverUrl_hintDav =>
+      'https://example.com/dav';
 
   @override
   String get settings_webdavConfig_field_serverUrl_label => 'WebDAV 地址';
@@ -28739,16 +29280,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_webdavConfig_validation_required => '必填';
 
   @override
-  String get settings_webdavConfig_validation_url => '请输入以 https:// 或 http:// 开头的地址';
+  String get settings_webdavConfig_validation_url =>
+      '请输入以 https:// 或 http:// 开头的地址';
 
   @override
-  String get settings_webdavConfig_validation_urlCredentials => '请将用户名和密码填入各自的字段，不要写在地址中';
+  String get settings_webdavConfig_validation_urlCredentials =>
+      '请将用户名和密码填入各自的字段，不要写在地址中';
 
   @override
   String get settings_webdavConfig_validation_urlQuery => '请删除地址中 ? 或 # 之后的部分';
 
   @override
-  String get settings_webdavConfig_warning_http => '此服务器使用 http://，因此您的密码和潜水数据将以明文传输。仅在可信网络中使用。';
+  String get settings_webdavConfig_warning_http =>
+      '此服务器使用 http://，因此您的密码和潜水数据将以明文传输。仅在可信网络中使用。';
 
   @override
   String get settings_section_about_subtitle => '应用信息与许可证';
@@ -28829,7 +29373,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_network_status_pacUnsupported => '此设备不支持自动代理配置。请选择手动并输入代理。';
+  String get settings_network_status_pacUnsupported =>
+      '此设备不支持自动代理配置。请选择手动并输入代理。';
 
   @override
   String get settings_network_status_pacFailed => '无法读取自动代理配置。请选择手动并输入代理。';
@@ -28910,7 +29455,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_network_test_running => '正在测试';
 
   @override
-  String settings_network_test_successProxy(String endpoint, String type, int ms) {
+  String settings_network_test_successProxy(
+    String endpoint,
+    String type,
+    int ms,
+  ) {
     return '已通过 $endpoint（$type）连接，用时 $ms 毫秒';
   }
 
@@ -28928,10 +29477,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_network_test_authRejected => '代理拒绝了用户名或密码。';
 
   @override
-  String get settings_network_test_authRequiredSystem => '此代理需要用户名和密码。请选择手动并输入。';
+  String get settings_network_test_authRequiredSystem =>
+      '此代理需要用户名和密码。请选择手动并输入。';
 
   @override
-  String get settings_network_test_tls => '安全连接失败。你的网络可能会检查 HTTPS 流量；此设备必须信任其证书。';
+  String get settings_network_test_tls =>
+      '安全连接失败。你的网络可能会检查 HTTPS 流量；此设备必须信任其证书。';
 
   @override
   String get settings_network_test_timeout => '连接超时。';
@@ -28981,13 +29532,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storage_customFolder_change => '更改';
 
   @override
-  String get settings_storage_customFolder_subtitle => '选择同步文件夹（Dropbox、Google Drive 等）';
+  String get settings_storage_customFolder_subtitle =>
+      '选择同步文件夹（Dropbox、Google Drive 等）';
 
   @override
-  String get settings_storage_customFolder_subtitleDeviceOnly => '将数据库移至内部存储或 SD 卡';
+  String get settings_storage_customFolder_subtitleDeviceOnly =>
+      '将数据库移至内部存储或 SD 卡';
 
   @override
-  String get settings_storage_customFolder_deviceOnly_noCloudSync => '当数据库位于设备存储卷上时，应用管理的云同步将停用。在 Android 上没有任何同步服务能访问该文件夹，请使用“备份”在其他位置保留副本。';
+  String get settings_storage_customFolder_deviceOnly_noCloudSync =>
+      '当数据库位于设备存储卷上时，应用管理的云同步将停用。在 Android 上没有任何同步服务能访问该文件夹，请使用“备份”在其他位置保留副本。';
 
   @override
   String get settings_storage_dismissError_tooltip => '关闭错误提示';
@@ -28999,10 +29553,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storage_header_storageLocation => '存储位置';
 
   @override
-  String get settings_storage_info_customActive => '应用管理的云同步已禁用。您文件夹的同步服务（Dropbox、Google Drive 等）将负责同步。';
+  String get settings_storage_info_customActive =>
+      '应用管理的云同步已禁用。您文件夹的同步服务（Dropbox、Google Drive 等）将负责同步。';
 
   @override
-  String get settings_storage_info_customAvailable => '使用自定义文件夹将禁用应用管理的云同步。您文件夹的同步服务将代替进行同步。';
+  String get settings_storage_info_customAvailable =>
+      '使用自定义文件夹将禁用应用管理的云同步。您文件夹的同步服务将代替进行同步。';
 
   @override
   String get settings_storage_loading => '加载中...';
@@ -29043,7 +29599,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storage_resetDialog_title => '重置数据库？';
 
   @override
-  String get settings_storage_resetDialog_body => '这将永久删除本设备上的所有数据，包括潜水、潜水点、装备和设置。重置前将自动创建备份。\n\n您的云端库不会被删除，其他设备也会保留各自的数据。云同步将被断开，以免重置被撤销；您可以在「设置 > 数据 > 设备间同步」中重新连接。';
+  String get settings_storage_resetDialog_body =>
+      '这将永久删除本设备上的所有数据，包括潜水、潜水点、装备和设置。重置前将自动创建备份。\n\n您的云端库不会被删除，其他设备也会保留各自的数据。云同步将被断开，以免重置被撤销；您可以在「设置 > 数据 > 设备间同步」中重新连接。';
 
   @override
   String get settings_storage_resetDialog_confirmWord => 'Delete';
@@ -29063,7 +29620,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storage_resetComplete_title => '数据库已重置';
 
   @override
-  String get settings_storage_resetComplete_description => '本设备的数据已清除并已保存备份。云同步现已断开，以免重置被撤销；您可以在「设置 > 数据 > 设备间同步」中重新连接。点击继续以重新加载应用。';
+  String get settings_storage_resetComplete_description =>
+      '本设备的数据已清除并已保存备份。云同步现已断开，以免重置被撤销；您可以在「设置 > 数据 > 设备间同步」中重新连接。点击继续以重新加载应用。';
 
   @override
   String get settings_summary_activeDiver => '当前潜水员';
@@ -29165,16 +29723,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_units_gasModel_real => '真实气体';
 
   @override
-  String get settings_units_gasModel_real_subtitle => '考虑压缩性。12 升气瓶在 200 巴下约装 2317 升。';
+  String get settings_units_gasModel_real_subtitle =>
+      '考虑压缩性。12 升气瓶在 200 巴下约装 2317 升。';
 
   @override
   String get settings_units_gasModel_ideal => '理想气体';
 
   @override
-  String get settings_units_gasModel_ideal_subtitle => '与手工计算和潜水表一致。12 升气瓶在 200 巴下装 2400 升。';
+  String get settings_units_gasModel_ideal_subtitle =>
+      '与手工计算和潜水表一致。12 升气瓶在 200 巴下装 2400 升。';
 
   @override
-  String get settings_units_gasModel_explanation => '如何将气瓶压力换算为气体体积。这会影响 RMV 耗气率、已用气体、气体统计、计划器和气体计算器。理想气体与各潜水机构教授的算法一致；真实气体在物理上更准确，RMV 约低 5%。';
+  String get settings_units_gasModel_explanation =>
+      '如何将气瓶压力换算为气体体积。这会影响 RMV 耗气率、已用气体、气体统计、计划器和气体计算器。理想气体与各潜水机构教授的算法一致；真实气体在物理上更准确，RMV 约低 5%。';
 
   @override
   String get settings_units_dialog_gasModel => '气体计算';
@@ -29336,7 +29897,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_updates_automaticUpdatesSubtitle => '定期检查更新';
 
   @override
-  String get settings_updates_betaDialogBody => 'Beta 版本会随每次更改发布，可能会先于稳定版升级您的潜水日志数据库。之后切换回稳定版不会降级应用，并且所有相互同步的设备应使用相同的更新渠道。每次数据库升级前都会自动创建备份。';
+  String get settings_updates_betaDialogBody =>
+      'Beta 版本会随每次更改发布，可能会先于稳定版升级您的潜水日志数据库。之后切换回稳定版不会降级应用，并且所有相互同步的设备应使用相同的更新渠道。每次数据库升级前都会自动创建备份。';
 
   @override
   String get settings_updates_betaDialogConfirm => '切换到 Beta';
@@ -29401,7 +29963,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_updates_stableDialogBody => '在稳定版比当前版本更新之前，此设备会保留当前版本，因此应用永远不会降级，您的潜水日志也会保留。在此之前，与此设备同步的稳定版渠道设备可能无法收到它的最新更改。请勿在此版本上安装较旧的稳定版：它无法打开已被较新版本升级的潜水日志。';
+  String get settings_updates_stableDialogBody =>
+      '在稳定版比当前版本更新之前，此设备会保留当前版本，因此应用永远不会降级，您的潜水日志也会保留。在此之前，与此设备同步的稳定版渠道设备可能无法收到它的最新更改。请勿在此版本上安装较旧的稳定版：它无法打开已被较新版本升级的潜水日志。';
 
   @override
   String get settings_updates_stableDialogConfirm => '切换到稳定版';
@@ -29647,7 +30210,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_chart_trendSemanticLabelWithAxis(Object count, Object yAxisLabel) {
+  String insights_chart_trendSemanticLabelWithAxis(
+    Object count,
+    Object yAxisLabel,
+  ) {
     return '显示 $yAxisLabel 的 $count 个数据点的趋势折线图';
   }
 
@@ -29682,7 +30248,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_temperature_seriesMin => '最低';
 
   @override
-  String get insights_conditions_temperature_subtitle => '按日历月份统计的最低、平均和最高值，涵盖所有年份';
+  String get insights_conditions_temperature_subtitle =>
+      '按日历月份统计的最低、平均和最高值，涵盖所有年份';
 
   @override
   String get insights_conditions_temperature_title => '季节性水温';
@@ -29705,7 +30272,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get insights_conditions_siteType_subtitle => '各潜水点类型的潜水次数。在具有多个类型的潜水点的潜水计入每个类型；未设置类型的潜水点不显示。';
+  String get insights_conditions_siteType_subtitle =>
+      '各潜水点类型的潜水次数。在具有多个类型的潜水点的潜水计入每个类型；未设置类型的潜水点不显示。';
 
   @override
   String get insights_conditions_siteType_title => '潜水点类型';
@@ -29765,7 +30333,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_equipment_findings_subtitle => '按规则统计的未处理发现';
 
   @override
-  String get insights_equipment_findings_subtitleAllDives => '按规则统计的未处理发现（涵盖所有潜水）';
+  String get insights_equipment_findings_subtitleAllDives =>
+      '按规则统计的未处理发现（涵盖所有潜水）';
 
   @override
   String get insights_equipment_showAll => '显示全部';
@@ -30141,7 +30710,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get insights_gas_tankConfig_note => '当某个气瓶的角色为双瓶时，潜水计为背挂双瓶；当其气瓶为左侧挂和右侧挂时，计为侧挂。';
+  String get insights_gas_tankConfig_note =>
+      '当某个气瓶的角色为双瓶时，潜水计为背挂双瓶；当其气瓶为左侧挂和右侧挂时，计为侧挂。';
 
   @override
   String insights_gas_twinSetReview_title(int count) {
@@ -30235,7 +30805,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_focus_empty => '还没有包含此数值的潜水';
 
   @override
-  String insights_focus_summary(int count, int total, String group, String overall) {
+  String insights_focus_summary(
+    int count,
+    int total,
+    String group,
+    String overall,
+  ) {
     return '$total 次潜水中的 $count 次。平均 $group，全部潜水为 $overall。';
   }
 
@@ -30385,12 +30960,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_focus_threshold_negativeError => '请输入零或更大的数';
 
   @override
-  String insights_focus_sentence_ranked(String count, String mode, String metric) {
+  String insights_focus_sentence_ranked(
+    String count,
+    String mode,
+    String metric,
+  ) {
     return '显示$metric$mode的 $count 次潜水';
   }
 
   @override
-  String insights_focus_sentence_threshold(String metric, String mode, String value) {
+  String insights_focus_sentence_threshold(
+    String metric,
+    String mode,
+    String value,
+  ) {
     return '显示$metric$mode $value 的潜水';
   }
 
@@ -30457,32 +31040,64 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_focus_standouts_categoryAll(int count, String value, String baseline) {
+  String insights_focus_standouts_categoryAll(
+    int count,
+    String value,
+    String baseline,
+  ) {
     return '全部 $count 次均为$value（占你全部潜水的 $baseline）';
   }
 
   @override
-  String insights_focus_standouts_categorySome(int count, int total, String value, String baseline) {
+  String insights_focus_standouts_categorySome(
+    int count,
+    int total,
+    String value,
+    String baseline,
+  ) {
     return '$total 次中有 $count 次为$value，而全部潜水中为 $baseline';
   }
 
   @override
-  String insights_focus_standouts_categoryAllRecorded(int count, String value, String baseline, String coverage) {
+  String insights_focus_standouts_categoryAllRecorded(
+    int count,
+    String value,
+    String baseline,
+    String coverage,
+  ) {
     return '全部 $count 次均为$value（在已记录此项的 $coverage中占 $baseline）';
   }
 
   @override
-  String insights_focus_standouts_categorySomeRecorded(int count, int total, String value, String baseline, String coverage) {
+  String insights_focus_standouts_categorySomeRecorded(
+    int count,
+    int total,
+    String value,
+    String baseline,
+    String coverage,
+  ) {
     return '$total 次中有 $count 次为$value，而在已记录此项的 $coverage中为 $baseline';
   }
 
   @override
-  String insights_focus_standouts_categoryPartRecorded(int count, String groupCoverage, String value, String baseline, String coverage) {
+  String insights_focus_standouts_categoryPartRecorded(
+    int count,
+    String groupCoverage,
+    String value,
+    String baseline,
+    String coverage,
+  ) {
     return '在已记录此项的 $groupCoverage中有 $count 次为$value，而在已记录此项的 $coverage中为 $baseline';
   }
 
   @override
-  String insights_focus_standouts_numeric(String factor, String difference, String direction, String group, String baseline) {
+  String insights_focus_standouts_numeric(
+    String factor,
+    String difference,
+    String direction,
+    String group,
+    String baseline,
+  ) {
     return '$factor$direction $difference（$group 对比 $baseline）';
   }
 
@@ -30607,7 +31222,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_geographic_countries_subtitle => '按国家分类的潜水';
 
   @override
-  String insights_geographic_countries_summary(Object count, Object topName, Object topCount) {
+  String insights_geographic_countries_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
     return '$count 个国家。最多：$topName，$topCount 次潜水';
   }
 
@@ -30624,7 +31243,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_geographic_regions_subtitle => '按区域分类的潜水';
 
   @override
-  String insights_geographic_regions_summary(Object count, Object topName, Object topCount) {
+  String insights_geographic_regions_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
     return '$count 个区域。最多：$topName，$topCount 次潜水';
   }
 
@@ -30641,7 +31264,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_geographic_trips_subtitle => '潜水次数最多的旅行';
 
   @override
-  String insights_geographic_trips_summary(Object count, Object topName, Object topCount) {
+  String insights_geographic_trips_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
     return '$count 次旅行。最多：$topName，$topCount 次潜水';
   }
 
@@ -30664,7 +31291,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_marineLife_bestSites_subtitle => '物种种类最多的潜水点';
 
   @override
-  String insights_marineLife_bestSites_summary(Object count, Object topName, Object topCount) {
+  String insights_marineLife_bestSites_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
     return '$count 个潜水点。最佳：$topName，$topCount 种物种';
   }
 
@@ -30681,7 +31312,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_marineLife_mostCommon_subtitle => '最常见的物种';
 
   @override
-  String insights_marineLife_mostCommon_summary(Object count, Object topName, Object topCount) {
+  String insights_marineLife_mostCommon_summary(
+    Object count,
+    Object topName,
+    Object topCount,
+  ) {
     return '$count 种物种。最常见：$topName，$topCount 次目击';
   }
 
@@ -30722,7 +31357,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_profile_verticalDistance_maxDepthsTitle => '最大深度累加';
 
   @override
-  String get insights_profile_verticalDistance_maxDepthsSubtitle => '每次潜水直达最深点再返回';
+  String get insights_profile_verticalDistance_maxDepthsSubtitle =>
+      '每次潜水直达最深点再返回';
 
   @override
   String get insights_profile_verticalDistance_totalAscent => '累计上升';
@@ -30744,7 +31380,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_profile_verticalDistance_multiple(int count, String landmark) {
+  String insights_profile_verticalDistance_multiple(
+    int count,
+    String landmark,
+  ) {
     return '$count × $landmark';
   }
 
@@ -30752,22 +31391,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_profile_verticalDistance_stripIdle => '指向柱条，查看何时到达该处';
 
   @override
-  String insights_profile_verticalDistance_stripAscent(String level, String date) {
+  String insights_profile_verticalDistance_stripAscent(
+    String level,
+    String date,
+  ) {
     return '上升 $level，达成于 $date';
   }
 
   @override
-  String insights_profile_verticalDistance_stripDescent(String level, String date) {
+  String insights_profile_verticalDistance_stripDescent(
+    String level,
+    String date,
+  ) {
     return '下降 $level，达成于 $date';
   }
 
   @override
-  String insights_profile_verticalDistance_stripPassed(String landmark, String date) {
+  String insights_profile_verticalDistance_stripPassed(
+    String landmark,
+    String date,
+  ) {
     return '$landmark：于 $date 超越';
   }
 
   @override
-  String insights_profile_verticalDistance_stripAhead(String landmark, String distance) {
+  String insights_profile_verticalDistance_stripAhead(
+    String landmark,
+    String distance,
+  ) {
     return '$landmark：还差 $distance';
   }
 
@@ -30794,7 +31445,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_profile_verticalDistance_error => '无法加载累计上升与下降';
 
   @override
-  String insights_profile_verticalDistance_semantics(String total, String up, String upDistance, String down, String downDistance) {
+  String insights_profile_verticalDistance_semantics(
+    String total,
+    String up,
+    String upDistance,
+    String down,
+    String downDistance,
+  ) {
     return '累计上升与下降各 $total。上方下一个：$up，还差 $upDistance。下方下一个：$down，还差 $downDistance。';
   }
 
@@ -30976,7 +31633,8 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String insights_profile_timeAtDepth_hoursFormat(int hours) {
-    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
     final String hoursString = hoursNumberFormat.format(hours);
 
     return '$hoursString小时';
@@ -31056,12 +31714,23 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_ranking_semanticLabel(Object name, Object rank, Object count, Object label) {
+  String insights_ranking_semanticLabel(
+    Object name,
+    Object rank,
+    Object count,
+    Object label,
+  ) {
     return '$name，排名第 $rank，$count $label';
   }
 
   @override
-  String insights_ranking_semanticLabelWithSubtitle(Object name, Object subtitle, Object rank, Object count, Object label) {
+  String insights_ranking_semanticLabelWithSubtitle(
+    Object name,
+    Object subtitle,
+    Object rank,
+    Object count,
+    Object label,
+  ) {
     return '$name，$subtitle，排名第 $rank，$count $label';
   }
 
@@ -31100,7 +31769,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_records_milestoneSemanticLabel(Object title, Object siteName) {
+  String insights_records_milestoneSemanticLabel(
+    Object title,
+    Object siteName,
+  ) {
     return '$title: $siteName';
   }
 
@@ -31198,32 +31870,56 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_observations_rule_ascentRate => '上升速度';
 
   @override
-  String insights_observations_rmvTrend_improved(String recent, String previous, String percent) {
+  String insights_observations_rmvTrend_improved(
+    String recent,
+    String previous,
+    String percent,
+  ) {
     return '您的 RMV 有所改善：过去 12 个月为 $recent，比前一年低 $percent%（$previous）';
   }
 
   @override
-  String insights_observations_rmvTrend_rose(String recent, String previous, String percent) {
+  String insights_observations_rmvTrend_rose(
+    String recent,
+    String previous,
+    String percent,
+  ) {
     return '您的 RMV 有所上升：过去 12 个月为 $recent，比前一年高 $percent%（$previous）';
   }
 
   @override
-  String insights_observations_maxDepthTrend_deeper(String recent, String previous, String percent) {
+  String insights_observations_maxDepthTrend_deeper(
+    String recent,
+    String previous,
+    String percent,
+  ) {
     return '过去 12 个月您的平均最大深度为 $recent，比前一年深 $percent%（$previous）';
   }
 
   @override
-  String insights_observations_maxDepthTrend_shallower(String recent, String previous, String percent) {
+  String insights_observations_maxDepthTrend_shallower(
+    String recent,
+    String previous,
+    String percent,
+  ) {
     return '过去 12 个月您的平均最大深度为 $recent，比前一年浅 $percent%（$previous）';
   }
 
   @override
-  String insights_observations_diveTimeTrend_longer(String recent, String previous, String percent) {
+  String insights_observations_diveTimeTrend_longer(
+    String recent,
+    String previous,
+    String percent,
+  ) {
     return '过去 12 个月您的平均潜水时间为 $recent，比前一年长 $percent%（$previous）';
   }
 
   @override
-  String insights_observations_diveTimeTrend_shorter(String recent, String previous, String percent) {
+  String insights_observations_diveTimeTrend_shorter(
+    String recent,
+    String previous,
+    String percent,
+  ) {
     return '过去 12 个月您的平均潜水时间为 $recent，比前一年短 $percent%（$previous）';
   }
 
@@ -31263,7 +31959,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_observations_diveCountMilestone_logged(String count, String date) {
+  String insights_observations_diveCountMilestone_logged(
+    String count,
+    String date,
+  ) {
     return '您在 $date 达到 $count 次已记录潜水';
   }
 
@@ -31273,17 +31972,28 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_observations_diveHoursMilestone_logged(String hours, String date) {
+  String insights_observations_diveHoursMilestone_logged(
+    String hours,
+    String date,
+  ) {
     return '您在 $date 已记录的水下时长超过 $hours 小时';
   }
 
   @override
-  String insights_observations_deepestDive(String value, String date, String previous) {
+  String insights_observations_deepestDive(
+    String value,
+    String date,
+    String previous,
+  ) {
     return '新的最深潜水：$date 达到 $value，超过之前的记录 $previous';
   }
 
   @override
-  String insights_observations_longestDive(String value, String date, String previous) {
+  String insights_observations_longestDive(
+    String value,
+    String date,
+    String previous,
+  ) {
     return '新的最长潜水：$date 达到 $value，超过之前的记录 $previous';
   }
 
@@ -31318,12 +32028,20 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_observations_favouriteSite(String site, String dives, String total) {
+  String insights_observations_favouriteSite(
+    String site,
+    String dives,
+    String total,
+  ) {
     return '过去 12 个月您的 $total 次潜水中有 $dives 次在 $site';
   }
 
   @override
-  String insights_observations_regularBuddy(String buddyName, String dives, String total) {
+  String insights_observations_regularBuddy(
+    String buddyName,
+    String dives,
+    String total,
+  ) {
     return '过去 12 个月您的 $total 次潜水中有 $dives 次与 $buddyName 同潜';
   }
 
@@ -31333,7 +32051,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_observations_ascentRate(String rate, String dives, String low, String high) {
+  String insights_observations_ascentRate(
+    String rate,
+    String dives,
+    String low,
+    String high,
+  ) {
     return '过去 12 个月您的平均上升速度为 $rate（共 $dives 次潜水）。常见建议为 $low 至 $high 或更慢';
   }
 
@@ -31344,7 +32067,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_records_mostRecentDive => '最近一次潜水';
 
   @override
-  String insights_records_recordSemanticLabel(Object title, Object value, Object siteName) {
+  String insights_records_recordSemanticLabel(
+    Object title,
+    Object value,
+    Object siteName,
+  ) {
     return '$title：$value，潜水点 $siteName';
   }
 
@@ -31390,7 +32117,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_social_myRole_title => '我的角色';
 
   @override
-  String get insights_social_myRole_subtitle => '按你担任的角色统计潜水；有多个角色的潜水在每个角色下各计一次';
+  String get insights_social_myRole_subtitle =>
+      '按你担任的角色统计潜水；有多个角色的潜水在每个角色下各计一次';
 
   @override
   String get insights_social_myRole_empty => '无潜水数据可用';
@@ -31545,7 +32273,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_timePatterns_calendarDays_subtitle => '一年中每个日期的潜水（所有年份）';
 
   @override
-  String insights_timePatterns_calendarDays_coverage(int covered, int total, String percent) {
+  String insights_timePatterns_calendarDays_coverage(
+    int covered,
+    int total,
+    String percent,
+  ) {
     return '$total 个日历日中的 $covered 天（$percent）';
   }
 
@@ -31560,7 +32292,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_timePatterns_calendarDays_cellSemantics(String date, int count) {
+  String insights_timePatterns_calendarDays_cellSemantics(
+    String date,
+    int count,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -31571,7 +32306,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_timePatterns_calendarDays_totalSemantics(String label, int count) {
+  String insights_timePatterns_calendarDays_totalSemantics(
+    String label,
+    int count,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -31646,7 +32384,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surfaceInterval_action_resetDefaults => '恢复默认值';
 
   @override
-  String get surfaceInterval_disclaimer => '此工具仅供计划参考。请务必使用潜水电脑并遵循您的训练。结果基于 Buhlmann ZH-L16C 算法，可能与您的潜水电脑有所不同。';
+  String get surfaceInterval_disclaimer =>
+      '此工具仅供计划参考。请务必使用潜水电脑并遵循您的训练。结果基于 Buhlmann ZH-L16C 算法，可能与您的潜水电脑有所不同。';
 
   @override
   String get surfaceInterval_field_depth => '深度';
@@ -31700,7 +32439,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String surfaceInterval_gasWarning_modExceeded(Object ppO2, Object depth, Object limit, Object mod) {
+  String surfaceInterval_gasWarning_modExceeded(
+    Object ppO2,
+    Object depth,
+    Object limit,
+    Object mod,
+  ) {
     return '$depth 处 ppO₂ $ppO2 超过 $limit。此混合气的最大工作深度为 $mod。';
   }
 
@@ -31762,7 +32506,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surfaceInterval_result_safeToDive => '安全到潜水';
 
   @override
-  String surfaceInterval_result_semantics(Object interval, Object current, Object ndl, Object status) {
+  String surfaceInterval_result_semantics(
+    Object interval,
+    Object current,
+    Object ndl,
+    Object status,
+  ) {
     return '最短水面间隔：$interval。当前间隔：$current。第二次潜水的免减压极限：$ndl。$status';
   }
 
@@ -31798,7 +32547,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get surfaceInterval_tissueRecovery_compartmentsLabel => '隔间（按半衰期速度排序）';
 
   @override
-  String get surfaceInterval_tissueRecovery_description => '显示16个组织隔间在水面间隔期间的排气过程';
+  String get surfaceInterval_tissueRecovery_description =>
+      '显示16个组织隔间在水面间隔期间的排气过程';
 
   @override
   String get surfaceInterval_tissueRecovery_fast => '快速 (C1-5)';
@@ -31919,7 +32669,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importWizard_photos_scanning => '正在扫描文件夹...';
 
   @override
-  String importWizard_photos_matchSummary(int matched, int byName, int missing) {
+  String importWizard_photos_matchSummary(
+    int matched,
+    int byName,
+    int missing,
+  ) {
     return '已匹配 $matched 张，仅按文件名匹配 $byName 张，未找到 $missing 张';
   }
 
@@ -31927,7 +32681,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importWizard_photos_skip => '跳过照片';
 
   @override
-  String get importWizard_photos_mobileUnsupported => '导入照片需要此设备磁盘上的文件夹。请在电脑上运行此导入以包含照片。潜水记录和潜点会正常导入。';
+  String get importWizard_photos_mobileUnsupported =>
+      '导入照片需要此设备磁盘上的文件夹。请在电脑上运行此导入以包含照片。潜水记录和潜点会正常导入。';
 
   @override
   String importWizard_photos_bundledCount(int count) {
@@ -31944,7 +32699,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importWizard_photos_chooseDestination => '选择照片保存位置...';
 
   @override
-  String get importWizard_photos_destinationNote => '照片将保存到此文件夹并从此处链接。Submersion 绝不会保留自己的副本。';
+  String get importWizard_photos_destinationNote =>
+      '照片将保存到此文件夹并从此处链接。Submersion 绝不会保留自己的副本。';
 
   @override
   String get importWizard_photos_destinationUnwritable => '无法写入该文件夹。请选择其他文件夹。';
@@ -31979,19 +32735,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_autoTagImports_title => '自动为导入的记录打标签';
 
   @override
-  String get settings_autoTagImports_subtitle => '每次新的导入都会以包含来源和日期的标签开始。可以在该次导入的选项中为单次导入更改此设置。';
+  String get settings_autoTagImports_subtitle =>
+      '每次新的导入都会以包含来源和日期的标签开始。可以在该次导入的选项中为单次导入更改此设置。';
 
   @override
   String get settings_downloadsFollowOwner_title => '将下载的记录添加到电脑所属的潜水员';
 
   @override
-  String get settings_downloadsFollowOwner_subtitle => '当潜水电脑属于另一个潜水员档案时，它的潜水记录会添加到该档案的日志中。你可以在核对页面中更改。';
+  String get settings_downloadsFollowOwner_subtitle =>
+      '当潜水电脑属于另一个潜水员档案时，它的潜水记录会添加到该档案的日志中。你可以在核对页面中更改。';
 
   @override
   String get settings_omitUnusedOcGases_title => '跳过未使用的应急气体';
 
   @override
-  String get settings_omitUnusedOcGases_subtitle => '下载或重新解析循环呼吸器潜水时，略过没有发射器且从未呼吸过的气体';
+  String get settings_omitUnusedOcGases_subtitle =>
+      '下载或重新解析循环呼吸器潜水时，略过没有发射器且从未呼吸过的气体';
 
   @override
   String get tags_manage_searchHint => '搜索标签...';
@@ -32456,12 +33215,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tides_noTideTimesAvailable => '无可用潮汐时间';
 
   @override
-  String tides_semantic_currentTide(Object tideState, Object height, Object depthSymbol, Object nextExtreme) {
+  String tides_semantic_currentTide(
+    Object tideState,
+    Object height,
+    Object depthSymbol,
+    Object nextExtreme,
+  ) {
     return '$tideState 潮汐, $height$depthSymbol$nextExtreme';
   }
 
   @override
-  String tides_semantic_extremeItem(Object typeLabel, Object time, Object height, Object depthSymbol) {
+  String tides_semantic_extremeItem(
+    Object typeLabel,
+    Object time,
+    Object height,
+    Object depthSymbol,
+  ) {
     return '$typeLabel 潮汐在 $time, $height$depthSymbol';
   }
 
@@ -32510,7 +33279,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tracks_badge_underwater => '水下';
 
   @override
-  String get tracks_empty_body => '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及 Seacraft ENC 导航日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
+  String get tracks_empty_body =>
+      '在潜水日用手机记录 GPS 轨迹，或导入 GPX、KML、CSV、FIT 文件以及 Seacraft ENC 导航日志。GPS 轨迹会自动匹配到你的潜水；水下轨迹需要你自己选择对应的潜水。';
 
   @override
   String get tracks_empty_clearFilters => '清除筛选';
@@ -32554,7 +33324,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_computers_autoConnect_searching => '正在搜索已知潜水电脑...';
 
   @override
-  String get transfer_computers_autoConnect_switchSubtitle => '此屏幕打开时，会搜索已知潜水电脑，并在其进入范围后自动从其下载。';
+  String get transfer_computers_autoConnect_switchSubtitle =>
+      '此屏幕打开时，会搜索已知潜水电脑，并在其进入范围后自动从其下载。';
 
   @override
   String get transfer_computers_autoConnect_switchTitle => '自动连接已知潜水电脑';
@@ -32626,7 +33397,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_csvExport_descriptionFills => '气瓶护照上记录的每次充气，含气体分析、压力和充气站';
 
   @override
-  String get transfer_csvExport_descriptionObservations => '每条正常检查和报告的问题，含潜水、标签和备注';
+  String get transfer_csvExport_descriptionObservations =>
+      '每条正常检查和报告的问题，含潜水、标签和备注';
 
   @override
   String get transfer_csvExport_descriptionSites => '导出潜水点位置和详情';
@@ -32679,19 +33451,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_csvExport_unitsMetric => '公制';
 
   @override
-  String get transfer_csvExport_unitsMetricDescription => '公制数值和 ISO 日期，与以前的导出格式相同';
+  String get transfer_csvExport_unitsMetricDescription =>
+      '公制数值和 ISO 日期，与以前的导出格式相同';
 
   @override
   String get transfer_csvExport_unitsMine => '我的单位';
 
   @override
-  String get transfer_csvExport_unitsMineDescription => '按你的单位、日期和时间设置输出，并在每列标题中注明';
+  String get transfer_csvExport_unitsMineDescription =>
+      '按你的单位、日期和时间设置输出，并在每列标题中注明';
 
   @override
   String get transfer_detail_backTooltip => '返回传输';
 
   @override
-  String get transfer_export_aboutContent => '以多种格式导出您的潜水数据。PDF 可创建可打印的潜水日志。UDDF 是与大多数潜水日志软件兼容的通用格式。CSV 和 Excel 文件可在电子表格应用中打开。您也可以在「设置 > 数据 > 备份」中备份整个数据库。';
+  String get transfer_export_aboutContent =>
+      '以多种格式导出您的潜水数据。PDF 可创建可打印的潜水日志。UDDF 是与大多数潜水日志软件兼容的通用格式。CSV 和 Excel 文件可在电子表格应用中打开。您也可以在「设置 > 数据 > 备份」中备份整个数据库。';
 
   @override
   String get transfer_export_backupLink => '前往备份';
@@ -32747,13 +33522,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_export_includeParticipants => '包含潜水参与者';
 
   @override
-  String get transfer_export_includeParticipantsSubtitle => '添加每次潜水的潜伴、导潜及其角色，仅含姓名和证书。不包含联系方式。';
+  String get transfer_export_includeParticipantsSubtitle =>
+      '添加每次潜水的潜伴、导潜及其角色，仅含姓名和证书。不包含联系方式。';
 
   @override
   String get transfer_export_includeRawData => '包含潜水电脑原始数据';
 
   @override
-  String get transfer_export_includeRawDataSubtitle => '保留潜水电脑的原始字节，以便日后重新解析该文件。会使文件变大。';
+  String get transfer_export_includeRawDataSubtitle =>
+      '保留潜水电脑的原始字节，以便日后重新解析该文件。会使文件变大。';
 
   @override
   String get transfer_export_optionSaveTitle => '保存到文件';
@@ -32783,7 +33560,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_export_uddfTitle => 'UDDF 导出';
 
   @override
-  String get transfer_import_aboutContent => '使用「导入数据」以获得最佳体验——它会自动检测您的文件格式和来源应用。下方的各格式选项也可直接使用。';
+  String get transfer_import_aboutContent =>
+      '使用「导入数据」以获得最佳体验——它会自动检测您的文件格式和来源应用。下方的各格式选项也可直接使用。';
 
   @override
   String get transfer_import_aboutTitle => '关于导入';
@@ -32819,7 +33597,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_pdfExport_includeVerificationAreas => '包含验证区域';
 
   @override
-  String get transfer_pdfExport_includeVerificationAreasSubtitle => '添加机构验证所需的印章和签名框';
+  String get transfer_pdfExport_includeVerificationAreasSubtitle =>
+      '添加机构验证所需的印章和签名框';
 
   @override
   String get transfer_pdfExport_languageHeader => '语言';
@@ -33513,12 +34292,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_scrubber_title => '吸收剂余量';
 
   @override
-  String trips_scrubber_remaining(String minutes, String rated, String consumed) {
+  String trips_scrubber_remaining(
+    String minutes,
+    String rated,
+    String consumed,
+  ) {
     return '行程前剩余 $minutes 分钟（额定 $rated 分钟，自上次更换以来已使用 $consumed 分钟）';
   }
 
   @override
-  String trips_scrubber_remainingNoRepack(String minutes, String rated, String consumed) {
+  String trips_scrubber_remainingNoRepack(
+    String minutes,
+    String rated,
+    String consumed,
+  ) {
     return '行程前剩余 $minutes 分钟（额定 $rated 分钟，已使用 $consumed 分钟，未记录更换）';
   }
 
@@ -33990,7 +34777,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_cylinders_fill_slots => '要充气的气瓶';
 
   @override
-  String get trips_cylinders_fill_errorMix => '氧气须为 1 到 100%，氦气为 0 到 99%，两者合计不超过 100。';
+  String get trips_cylinders_fill_errorMix =>
+      '氧气须为 1 到 100%，氦气为 0 到 99%，两者合计不超过 100。';
 
   @override
   String get trips_cylinders_fill_errorNoSlot => '请至少选择一个气瓶。';
@@ -34356,7 +35144,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_review_inBatchDuplicate => '与此导入批次中的另一次潜水重复。';
 
   @override
-  String get universalImport_review_inFileDuplicateHint => '此潜水在导入中出现了两次。跳过将保留另一份副本；作为新导入将改为保留这一份。';
+  String get universalImport_review_inFileDuplicateHint =>
+      '此潜水在导入中出现了两次。跳过将保留另一份副本；作为新导入将改为保留这一份。';
 
   @override
   String get universalImport_compare_otherCopy => '另一份副本';
@@ -34434,7 +35223,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_summary_noticeNoTankPressureTitle => '未记录气瓶压力';
 
   @override
-  String get universalImport_summary_noticeNoTankPressureBody => '无法计算耗气量和 SAC。您可以通过编辑潜水记录添加起始和结束压力。';
+  String get universalImport_summary_noticeNoTankPressureBody =>
+      '无法计算耗气量和 SAC。您可以通过编辑潜水记录添加起始和结束压力。';
 
   @override
   String universalImport_summary_noticeAffectedDives(int count) {
@@ -34450,7 +35240,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_summary_noticeDivesSkippedTitle => '部分潜水无法读取';
 
   @override
-  String get universalImport_summary_noticeDivesSkippedBody => '这些潜水已跳过，因为无法读取文件中的相关数据。';
+  String get universalImport_summary_noticeDivesSkippedBody =>
+      '这些潜水已跳过，因为无法读取文件中的相关数据。';
 
   @override
   String universalImport_summary_noticeDivesSkippedCount(int count) {
@@ -34466,19 +35257,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_summary_noticeProfileUnreadableTitle => '部分剖面无法读取';
 
   @override
-  String get universalImport_summary_noticeProfileUnreadableBody => '这些潜水已在没有深度剖面的情况下导入，因为文件中的剖面数据缺失或无法读取。';
+  String get universalImport_summary_noticeProfileUnreadableBody =>
+      '这些潜水已在没有深度剖面的情况下导入，因为文件中的剖面数据缺失或无法读取。';
 
   @override
-  String get universalImport_summary_noticeMacdiveProfileUndecodableTitle => '未解码的 MacDive 剖面';
+  String get universalImport_summary_noticeMacdiveProfileUndecodableTitle =>
+      '未解码的 MacDive 剖面';
 
   @override
-  String get universalImport_summary_noticeMacdiveProfileUndecodableBody => 'MacDive 以 Submersion 无法读取的格式存储了这些剖面。要导入它们，请从 MacDive 导出为 XML（File > Export > MacDive XML），然后改为导入该文件。';
+  String get universalImport_summary_noticeMacdiveProfileUndecodableBody =>
+      'MacDive 以 Submersion 无法读取的格式存储了这些剖面。要导入它们，请从 MacDive 导出为 XML（File > Export > MacDive XML），然后改为导入该文件。';
 
   @override
-  String get universalImport_summary_noticeProfileUndecodableOnPlatformTitle => '此设备无法解码剖面';
+  String get universalImport_summary_noticeProfileUndecodableOnPlatformTitle =>
+      '此设备无法解码剖面';
 
   @override
-  String get universalImport_summary_noticeProfileUndecodableOnPlatformBody => '此设备无法解码文件中的潜水电脑数据，因此这些潜水在没有深度剖面的情况下导入。';
+  String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
+      '此设备无法解码文件中的潜水电脑数据，因此这些潜水在没有深度剖面的情况下导入。';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle => '部分列未导入';
@@ -34561,22 +35357,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_summary_noticeSitesUnresolvedTitle => '部分潜水没有潜水点';
 
   @override
-  String get universalImport_summary_noticeSitesUnresolvedBody => '这些潜水引用了文件中没有描述的潜水点，因此导入时没有潜水点。您可以通过编辑潜水来设置潜水点。';
+  String get universalImport_summary_noticeSitesUnresolvedBody =>
+      '这些潜水引用了文件中没有描述的潜水点，因此导入时没有潜水点。您可以通过编辑潜水来设置潜水点。';
 
   @override
   String get universalImport_summary_noticeGearUnavailableTitle => '未导入装备';
 
   @override
-  String get universalImport_summary_noticeGearUnavailableBody => '无法获取装备列表，因此未导入任何装备，潜水记录也未关联到其装备。请稍后重新导入以添加装备。';
+  String get universalImport_summary_noticeGearUnavailableBody =>
+      '无法获取装备列表，因此未导入任何装备，潜水记录也未关联到其装备。请稍后重新导入以添加装备。';
 
   @override
-  String get universalImport_summary_noticeCertificationsUnavailableTitle => '未导入证书';
+  String get universalImport_summary_noticeCertificationsUnavailableTitle =>
+      '未导入证书';
 
   @override
-  String get universalImport_summary_noticeCertificationsUnavailableBody => '无法获取证书列表，因此未导入任何证书。请稍后重新导入以添加证书。';
+  String get universalImport_summary_noticeCertificationsUnavailableBody =>
+      '无法获取证书列表，因此未导入任何证书。请稍后重新导入以添加证书。';
 
   @override
-  String get universalImport_summary_noticePhotoListingsUnavailableTitle => '部分照片未能列出';
+  String get universalImport_summary_noticePhotoListingsUnavailableTitle =>
+      '部分照片未能列出';
 
   @override
   String universalImport_summary_noticePhotoListingsUnavailableBody(int count) {
@@ -34602,7 +35403,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get universalImport_summary_noticePhotosNotDownloadedTitle => '部分照片未下载';
+  String get universalImport_summary_noticePhotosNotDownloadedTitle =>
+      '部分照片未下载';
 
   @override
   String universalImport_summary_noticePhotosNotDownloadedBody(int count) {
@@ -34615,13 +35417,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get universalImport_summary_noticeMacdiveXmlCertsTitle => '文件中没有证书和维护记录';
+  String get universalImport_summary_noticeMacdiveXmlCertsTitle =>
+      '文件中没有证书和维护记录';
 
   @override
-  String get universalImport_summary_noticeMacdiveXmlCertsBody => 'MacDive 的 XML 导出不包含证书和装备维护记录。要导入它们，请导入您的 MacDive.sqlite 数据库。';
+  String get universalImport_summary_noticeMacdiveXmlCertsBody =>
+      'MacDive 的 XML 导出不包含证书和装备维护记录。要导入它们，请导入您的 MacDive.sqlite 数据库。';
 
   @override
-  String get universalImport_summary_noticeMacdiveLogbooksTitle => '未导入 MacDive 日志簿';
+  String get universalImport_summary_noticeMacdiveLogbooksTitle =>
+      '未导入 MacDive 日志簿';
 
   @override
   String universalImport_summary_noticeMacdiveLogbooksBody(String names) {
@@ -34629,16 +35434,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get universalImport_summary_noticeMacdiveDeviceTimeZoneTitle => '潜水时间按此设备的时区读取';
+  String get universalImport_summary_noticeMacdiveDeviceTimeZoneTitle =>
+      '潜水时间按此设备的时区读取';
 
   @override
-  String get universalImport_summary_noticeMacdiveDeviceTimeZoneBody => 'MacDive 没有为这些潜水保存可读取的时区，而且它们的潜水点没有 GPS 位置，因此它们的时间按此设备的时区读取。如果您是在其他地方进行这些潜水的，请检查它们的开始时间。';
+  String get universalImport_summary_noticeMacdiveDeviceTimeZoneBody =>
+      'MacDive 没有为这些潜水保存可读取的时区，而且它们的潜水点没有 GPS 位置，因此它们的时间按此设备的时区读取。如果您是在其他地方进行这些潜水的，请检查它们的开始时间。';
 
   @override
   String get universalImport_summary_unreadableDatesTitle => '部分行未导入';
 
   @override
-  String get universalImport_summary_unreadableDatesBody => '无法读取这些行中的日期。请检查文件中的日期列，更正这些行后重新导入该文件。';
+  String get universalImport_summary_unreadableDatesBody =>
+      '无法读取这些行中的日期。请检查文件中的日期列，更正这些行后重新导入该文件。';
 
   @override
   String universalImport_summary_unreadableDatesCount(int count) {
@@ -34661,7 +35469,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String universalImport_summary_unreadableDatesRowsMore(int count, String rows) {
+  String universalImport_summary_unreadableDatesRowsMore(
+    int count,
+    String rows,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -34713,10 +35524,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get universalImport_description_supportedFormats => '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
+  String get universalImport_description_supportedFormats =>
+      '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
-  String get universalImport_error_unsupportedFormat => '暂不支持此格式。请导出为 UDDF 或 CSV。';
+  String get universalImport_error_unsupportedFormat =>
+      '暂不支持此格式。请导出为 UDDF 或 CSV。';
 
   @override
   String universalImport_fillDraft_ambiguous(int count) {
@@ -34733,10 +35546,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_fillDraft_choose => '选择草稿';
 
   @override
-  String get universalImport_error_duplicateCheckFailed => '重复检测未能运行，因此此列表中没有任何条目被标记为日志中已存在。导入前请先核对列表。';
+  String get universalImport_error_duplicateCheckFailed =>
+      '重复检测未能运行，因此此列表中没有任何条目被标记为日志中已存在。导入前请先核对列表。';
 
   @override
-  String get universalImport_error_noColumnsToMap => '此文件没有可映射的列。请返回重新选择文件，或改用其他来源。';
+  String get universalImport_error_noColumnsToMap =>
+      '此文件没有可映射的列。请返回重新选择文件，或改用其他来源。';
 
   @override
   String universalImport_error_stepFailed(Object details) {
@@ -34754,10 +35569,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get universalImport_error_unreadableDatesHint => '请检查此步骤中是否已映射日期和时间列，以及这些列是否包含日期。';
+  String get universalImport_error_unreadableDatesHint =>
+      '请检查此步骤中是否已映射日期和时间列，以及这些列是否包含日期。';
 
   @override
-  String get universalImport_error_unreadableDatesHintNoMapping => '请检查日期列中的日期是否采用其列标题所指明的格式。';
+  String get universalImport_error_unreadableDatesHintNoMapping =>
+      '请检查日期列中的日期是否采用其列标题所指明的格式。';
 
   @override
   String get universalImport_error_noDataInFile => '此文件中未找到可导入的数据。';
@@ -34800,7 +35617,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get universalImport_error_garminNotFound => '未找到已连接的 Garmin 设备。请用数据线连接设备，或使用“选择文件夹”选择设备的 GARMIN/Activity 文件夹。';
+  String get universalImport_error_garminNotFound =>
+      '未找到已连接的 Garmin 设备。请用数据线连接设备，或使用“选择文件夹”选择设备的 GARMIN/Activity 文件夹。';
 
   @override
   String universalImport_error_garminReadFailed(String details) {
@@ -34811,7 +35629,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_error_garminNoDives => '已连接的 Garmin 设备上未找到潜水记录。';
 
   @override
-  String get universalImport_error_garminBusy => 'Garmin 设备正被其他应用占用。请关闭 Garmin Express 后重试。';
+  String get universalImport_error_garminBusy =>
+      'Garmin 设备正被其他应用占用。请关闭 Garmin Express 后重试。';
 
   @override
   String universalImport_error_additionalFilePickFailed(String details) {
@@ -35154,7 +35973,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certifications_certificate_thisCertifies => '特此证明';
 
   @override
-  String get diveComputer_autoDownload_disableSubtitle => '即使该开关已开启，也将此潜水电脑排除在被动自动连接扫描之外。';
+  String get diveComputer_autoDownload_disableSubtitle =>
+      '即使该开关已开启，也将此潜水电脑排除在被动自动连接扫描之外。';
 
   @override
   String get diveComputer_autoDownload_disableTitle => '跳过此潜水电脑的自动连接';
@@ -35172,7 +35992,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_clockSync_checkAgain => '重新检查';
 
   @override
-  String get diveComputer_clockSync_globalSubtitle => '每次下载后将时钟设为本设备的时间。仅适用于本设备。';
+  String get diveComputer_clockSync_globalSubtitle =>
+      '每次下载后将时钟设为本设备的时间。仅适用于本设备。';
 
   @override
   String get diveComputer_clockSync_globalTitle => '同步潜水电脑时钟';
@@ -35302,16 +36123,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_discovery_recognizedDevice => '已识别设备';
 
   @override
-  String get diveComputer_discovery_recognizedDeviceDescription => '此设备在我们的支持设备库中。潜水下载应能自动进行。';
+  String get diveComputer_discovery_recognizedDeviceDescription =>
+      '此设备在我们的支持设备库中。潜水下载应能自动进行。';
 
   @override
   String get diveComputer_discovery_unknownDevice => '未知设备';
 
   @override
-  String get diveComputer_discovery_unknownDeviceDescription => '此设备不在我们的设备库中。我们将尝试连接，但下载可能无法正常工作。';
+  String get diveComputer_discovery_unknownDeviceDescription =>
+      '此设备不在我们的设备库中。我们将尝试连接，但下载可能无法正常工作。';
 
   @override
-  String get diveComputer_discovery_usbInstructions => '通过 USB 线连接您的潜水电脑，然后在下方选择。';
+  String get diveComputer_discovery_usbInstructions =>
+      '通过 USB 线连接您的潜水电脑，然后在下方选择。';
 
   @override
   String diveComputer_discovery_usbNoResults(String query) {
@@ -35319,7 +36143,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveComputer_discovery_garminWatchEntry => 'Garmin 手表（Descent、Fenix、Epix...）';
+  String get diveComputer_discovery_garminWatchEntry =>
+      'Garmin 手表（Descent、Fenix、Epix...）';
 
   @override
   String diveComputer_discovery_usbModelCount(int count) {
@@ -35382,7 +36207,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveComputer_downloadStep_firstSyncBody => '您的潜水日志中已有潜水记录。您可以跳过下载已有的潜水记录。';
+  String get diveComputer_downloadStep_firstSyncBody =>
+      '您的潜水日志中已有潜水记录。您可以跳过下载已有的潜水记录。';
 
   @override
   String get diveComputer_downloadStep_firstSyncTitle => '首次从此潜水电脑下载';
@@ -35406,7 +36232,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveComputer_downloadStep_progressSemanticLabel(Object status, Object percent) {
+  String diveComputer_downloadStep_progressSemanticLabel(
+    Object status,
+    Object percent,
+  ) {
     return '下载进度：$status$percent';
   }
 
@@ -35432,7 +36261,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveComputer_download_noSerialPortsFound => '未找到 USB 串行端口。潜水电脑是否已连接并开机？';
+  String get diveComputer_download_noSerialPortsFound =>
+      '未找到 USB 串行端口。潜水电脑是否已连接并开机？';
 
   @override
   String diveComputer_download_noUsbDeviceFound(Object model) {
@@ -35440,19 +36270,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveComputer_download_stalePairing => '此潜水电脑的蓝牙配对已失效。请在设备的蓝牙设置中忽略该潜水电脑，然后从潜水电脑的蓝牙菜单重新配对。';
+  String get diveComputer_download_stalePairing =>
+      '此潜水电脑的蓝牙配对已失效。请在设备的蓝牙设置中忽略该潜水电脑，然后从潜水电脑的蓝牙菜单重新配对。';
 
   @override
-  String get diveComputer_download_discoveryStalled => '已连接到潜水电脑，但在下载开始前它停止响应。这通常表示蓝牙配对已失效：请在设备的蓝牙设置中忽略该潜水电脑，然后重试。';
+  String get diveComputer_download_discoveryStalled =>
+      '已连接到潜水电脑，但在下载开始前它停止响应。这通常表示蓝牙配对已失效：请在设备的蓝牙设置中忽略该潜水电脑，然后重试。';
 
   @override
-  String get diveComputer_download_bleDeviceNotFound => '无法通过低功耗蓝牙 (Bluetooth LE) 找到此潜水电脑。请打开它的蓝牙模式后重新扫描。如果它出现在设备的蓝牙设置中，请先在那里将其移除：系统可能只把它识别为经典蓝牙设备。';
+  String get diveComputer_download_bleDeviceNotFound =>
+      '无法通过低功耗蓝牙 (Bluetooth LE) 找到此潜水电脑。请打开它的蓝牙模式后重新扫描。如果它出现在设备的蓝牙设置中，请先在那里将其移除：系统可能只把它识别为经典蓝牙设备。';
 
   @override
-  String get diveComputer_download_blePairingRequired => '在完成配对之前，您的设备无法与此潜水电脑通信。请打开潜水电脑的蓝牙模式，在设备的蓝牙设置中进行配对，然后重试。';
+  String get diveComputer_download_blePairingRequired =>
+      '在完成配对之前，您的设备无法与此潜水电脑通信。请打开潜水电脑的蓝牙模式，在设备的蓝牙设置中进行配对，然后重试。';
 
   @override
-  String get diveComputer_download_bleUnreachable => '潜水电脑未通过蓝牙响应。请确认它的蓝牙模式仍处于开启状态，并且靠近您的设备，然后重试。';
+  String get diveComputer_download_bleUnreachable =>
+      '潜水电脑未通过蓝牙响应。请确认它的蓝牙模式仍处于开启状态，并且靠近您的设备，然后重试。';
 
   @override
   String diveComputer_download_serialConnectFailedWithDetails(Object details) {
@@ -35515,7 +36350,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveComputer_list_helpBluetoothClassic => '• 经典蓝牙（较旧型号）';
 
   @override
-  String get diveComputer_list_helpBrandsList => 'Shearwater、Suunto、Mares、Scubapro、Oceanic、Aqualung、Cressi 及 50 多种其他型号。';
+  String get diveComputer_list_helpBrandsList =>
+      'Shearwater、Suunto、Mares、Scubapro、Oceanic、Aqualung、Cressi 及 50 多种其他型号。';
 
   @override
   String get diveComputer_list_helpBrandsTitle => '支持的品牌';
@@ -35535,7 +36371,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveComputer_list_helpGarminNoteWindows(String importPath, String cloudPath) {
+  String diveComputer_list_helpGarminNoteWindows(
+    String importPath,
+    String cloudPath,
+  ) {
     return 'Garmin 手表不通过蓝牙下载。请用数据线连接手表并在 USB 列表中选择 Garmin，或通过 $importPath 或 $cloudPath 导入其潜水记录。';
   }
 
@@ -35584,10 +36423,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveComputer_scan_bluetoothUnavailable => '蓝牙已关闭或不可用。请开启蓝牙后点击重试，或使用 USB 线缆标签页连接。';
+  String get diveComputer_scan_bluetoothUnavailable =>
+      '蓝牙已关闭或不可用。请开启蓝牙后点击重试，或使用 USB 线缆标签页连接。';
 
   @override
-  String get diveComputer_scan_emptyStateInstructions => '请确保您的潜水电脑:\n• 已开启\n• 处于蓝牙配对模式\n• 靠近您的设备';
+  String get diveComputer_scan_emptyStateInstructions =>
+      '请确保您的潜水电脑:\n• 已开启\n• 处于蓝牙配对模式\n• 靠近您的设备';
 
   @override
   String get diveComputer_scan_knownBadge => '已知';
@@ -35637,7 +36478,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveImport_duration => '时长';
 
   @override
-  String get diveImport_healthkit_accessDescription => 'Submersion 使用 Apple HealthKit 读取水下潜水运动数据，包括深度、持续时间、水温和心率，以创建详细的潜水日志。';
+  String get diveImport_healthkit_accessDescription =>
+      'Submersion 使用 Apple HealthKit 读取水下潜水运动数据，包括深度、持续时间、水温和心率，以创建详细的潜水日志。';
 
   @override
   String get diveImport_healthkit_accessRequired => 'Apple HealthKit';
@@ -35658,7 +36500,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveImport_healthkit_notAvailable => '不可用';
 
   @override
-  String get diveImport_healthkit_notAvailableDescription => '从 Apple Watch 导入需要装有“健康”App 的 iPhone。';
+  String get diveImport_healthkit_notAvailableDescription =>
+      '从 Apple Watch 导入需要装有“健康”App 的 iPhone。';
 
   @override
   String get diveImport_healthkit_watchTitle => '从手表导入';
@@ -35741,7 +36584,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String divePlanner_segmentEditor_derivedAscent(Object from, Object to, Object rate) {
+  String divePlanner_segmentEditor_derivedAscent(
+    Object from,
+    Object to,
+    Object rate,
+  ) {
     return '上升 $from → $to，$rate';
   }
 
@@ -35751,12 +36598,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String divePlanner_segmentEditor_derivedDescent(Object from, Object to, Object rate) {
+  String divePlanner_segmentEditor_derivedDescent(
+    Object from,
+    Object to,
+    Object rate,
+  ) {
     return '下降 $from → $to，$rate';
   }
 
   @override
-  String divePlanner_segmentEditor_derivedDescentNoRate(Object from, Object to) {
+  String divePlanner_segmentEditor_derivedDescentNoRate(
+    Object from,
+    Object to,
+  ) {
     return '下降 $from → $to';
   }
 
@@ -35836,7 +36690,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_rockBottom_ascentRate => '上升速率';
 
   @override
-  String gasCalculators_rockBottom_ascentTimeToDepth(Object depth, Object unit) {
+  String gasCalculators_rockBottom_ascentTimeToDepth(
+    Object depth,
+    Object unit,
+  ) {
     return '上升时间到 $depth$unit';
   }
 
@@ -35865,12 +36722,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_rockBottom_minimumReserve => '最小储备';
 
   @override
-  String gasCalculators_rockBottom_resultSemantics(Object pressure, Object pressureUnit, Object volume, Object volumeUnit) {
+  String gasCalculators_rockBottom_resultSemantics(
+    Object pressure,
+    Object pressureUnit,
+    Object volume,
+    Object volumeUnit,
+  ) {
     return '最低储备量：$pressure $pressureUnit，$volume $volumeUnit。在剩余 $pressure $pressureUnit 时折返';
   }
 
   @override
-  String gasCalculators_rockBottom_safetyStopDuration(Object depth, Object unit) {
+  String gasCalculators_rockBottom_safetyStopDuration(
+    Object depth,
+    Object unit,
+  ) {
     return '在 $depth$unit 处 3 分钟';
   }
 
@@ -35880,7 +36745,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gasCalculators_rockBottom_stressedSacHint => '使用较高的 RMV 以应对紧急情况下的压力';
+  String get gasCalculators_rockBottom_stressedSacHint =>
+      '使用较高的 RMV 以应对紧急情况下的压力';
 
   @override
   String get gasCalculators_rockBottom_stressedSacRates => '应激 RMV';
@@ -35892,7 +36758,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gasCalculators_rockBottom_totalReserveNeeded => '所需总储备量';
 
   @override
-  String gasCalculators_rockBottom_turnDive(Object pressure, Object pressureUnit) {
+  String gasCalculators_rockBottom_turnDive(
+    Object pressure,
+    Object pressureUnit,
+  ) {
     return '在剩余 $pressure $pressureUnit 时折返';
   }
 
@@ -36052,7 +36921,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gpsTrack_import_timezone => '记录时区';
 
   @override
-  String get gpsTrack_import_timezoneHint => '文件中的时间为 UTC。请设置记录轨迹时所在的时区，以便与您的潜水记录对应。';
+  String get gpsTrack_import_timezoneHint =>
+      '文件中的时间为 UTC。请设置记录轨迹时所在的时区，以便与您的潜水记录对应。';
 
   @override
   String get gpsTrack_import_duplicate => '这看起来与已有轨迹重复。';
@@ -36083,7 +36953,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get gpsTrack_importError_unsupportedFormat => '不支持该文件类型。请导入 GPX、KML、CSV 或 FIT 文件。';
+  String get gpsTrack_importError_unsupportedFormat =>
+      '不支持该文件类型。请导入 GPX、KML、CSV 或 FIT 文件。';
 
   @override
   String get gpsTrack_importError_unreadable => '无法读取该文件。它可能已损坏或不完整。';
@@ -36095,7 +36966,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gpsTrack_importError_badData => '该文件包含本应用无法读取的位置或时间戳。';
 
   @override
-  String get gpsTrack_importError_tooLarge => '该文件的位置点过多，无法保存为单条轨迹。请将其拆分为较短的轨迹后分别导入。';
+  String get gpsTrack_importError_tooLarge =>
+      '该文件的位置点过多，无法保存为单条轨迹。请将其拆分为较短的轨迹后分别导入。';
 
   @override
   String get gpsTrack_export_saved => '轨迹已保存';
@@ -36276,7 +37148,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String maps_offline_deleteRegionMessage(Object name, Object count, Object size) {
+  String maps_offline_deleteRegionMessage(
+    Object name,
+    Object count,
+    Object size,
+  ) {
     return '删除 \"$name\" 及其 $count 个缓存瓦片吗？\n\n这将释放 $size 的存储空间。';
   }
 
@@ -36295,7 +37171,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String maps_offline_downloadingAccessibility(Object regionName, Object percent, Object downloaded, Object total) {
+  String maps_offline_downloadingAccessibility(
+    Object regionName,
+    Object percent,
+    Object downloaded,
+    Object total,
+  ) {
     return '正在下载 $regionName，已完成 $percent%，$downloaded/$total 个瓦片';
   }
 
@@ -36335,12 +37216,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_offline_region => '地区';
 
   @override
-  String maps_offline_regionInfo(Object size, Object count, Object minZoom, Object maxZoom) {
+  String maps_offline_regionInfo(
+    Object size,
+    Object count,
+    Object minZoom,
+    Object maxZoom,
+  ) {
     return '$size | $count 个图块 | 缩放 $minZoom-$maxZoom';
   }
 
   @override
-  String maps_offline_regionSubtitle(Object size, Object count, Object minZoom, Object maxZoom) {
+  String maps_offline_regionSubtitle(
+    Object size,
+    Object count,
+    Object minZoom,
+    Object maxZoom,
+  ) {
     return '$size，$count 个图块，缩放 $minZoom 至 $maxZoom';
   }
 
@@ -36412,7 +37303,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tankPresets_builtInPresets => '内置预设';
 
   @override
-  String get tankPresets_builtInPresets_description => '关闭不使用的预设，即可在气瓶选择列表中隐藏它们。默认预设始终显示。';
+  String get tankPresets_builtInPresets_description =>
+      '关闭不使用的预设，即可在气瓶选择列表中隐藏它们。默认预设始终显示。';
 
   @override
   String get tankPresets_currentDefault => '当前默认';
@@ -36559,7 +37451,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tankPresets_defaultStartPressure => '默认起始压力';
 
   @override
-  String get tankPresets_defaultStartPressure_subtitle => '用于新气瓶，以及在将默认气瓶应用于导入时没有起始压力的导入气瓶';
+  String get tankPresets_defaultStartPressure_subtitle =>
+      '用于新气瓶，以及在将默认气瓶应用于导入时没有起始压力的导入气瓶';
 
   @override
   String tankPresets_defaultStartPressure_range(String max, String min) {
@@ -36588,7 +37481,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tools_weight_bodyWeightOptional => '体重（可选）';
 
   @override
-  String get tools_weight_disclaimer => '这仅为估算值。请务必在潜水开始时进行浮力检查并根据需要调整。浮力控制装置、个人浮力和呼吸模式等因素都会影响您的实际配重需求。';
+  String get tools_weight_disclaimer =>
+      '这仅为估算值。请务必在潜水开始时进行浮力检查并根据需要调整。浮力控制装置、个人浮力和呼吸模式等因素都会影响您的实际配重需求。';
 
   @override
   String get tools_weight_title => '配重计算器';
@@ -36612,7 +37506,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_tankPressureAtSurfacing_title => '出水时的气瓶压力';
 
   @override
-  String get settings_tankPressureAtSurfacing_subtitle => '以到达水面时的压力作为结束压力，而不是记录结束时的压力';
+  String get settings_tankPressureAtSurfacing_subtitle =>
+      '以到达水面时的压力作为结束压力，而不是记录结束时的压力';
 
   @override
   String get settings_siteMatch_strict => '严格';
@@ -36633,28 +37528,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_dataSources_appleHealth_subtitle => '水下潜水数据';
 
   @override
-  String get settings_dataSources_appleHealth_description => 'Submersion 使用 Apple HealthKit 从 Apple Health 读取水下潜水运动数据。此数据用于从您的 Apple Watch 潜水中创建详细的潜水日志。';
+  String get settings_dataSources_appleHealth_description =>
+      'Submersion 使用 Apple HealthKit 从 Apple Health 读取水下潜水运动数据。此数据用于从您的 Apple Watch 潜水中创建详细的潜水日志。';
 
   @override
-  String get settings_dataSources_appleHealth_dataTypesHeader => '数据读取从 HealthKit';
+  String get settings_dataSources_appleHealth_dataTypesHeader =>
+      '数据读取从 HealthKit';
 
   @override
-  String get settings_dataSources_appleHealth_dataTypeWorkouts => '水下潜水运动 - 潜水开始时间、持续时间和活动数据';
+  String get settings_dataSources_appleHealth_dataTypeWorkouts =>
+      '水下潜水运动 - 潜水开始时间、持续时间和活动数据';
 
   @override
-  String get settings_dataSources_appleHealth_dataTypeHeartRate => '心率 - 潜水期间记录的心率样本';
+  String get settings_dataSources_appleHealth_dataTypeHeartRate =>
+      '心率 - 潜水期间记录的心率样本';
 
   @override
-  String get settings_dataSources_appleHealth_permissionGranted => '已授予 HealthKit 访问权限';
+  String get settings_dataSources_appleHealth_permissionGranted =>
+      '已授予 HealthKit 访问权限';
 
   @override
-  String get settings_dataSources_appleHealth_permissionNotGranted => '未授予 HealthKit 访问权限';
+  String get settings_dataSources_appleHealth_permissionNotGranted =>
+      '未授予 HealthKit 访问权限';
 
   @override
-  String get settings_dataSources_appleHealth_permissionChecking => '正在检查 HealthKit 访问权限...';
+  String get settings_dataSources_appleHealth_permissionChecking =>
+      '正在检查 HealthKit 访问权限...';
 
   @override
-  String get settings_dataSources_appleHealth_importAction => '通过 HealthKit 从 Apple Watch 导入潜水';
+  String get settings_dataSources_appleHealth_importAction =>
+      '通过 HealthKit 从 Apple Watch 导入潜水';
 
   @override
   String get healthAutoImport_newDive_title => '来自您 Apple Watch 的新潜水';
@@ -36692,7 +37595,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appleHealth_metrics_title => '心率、恢复和睡眠';
 
   @override
-  String get settings_appleHealth_metrics_subtitle => '添加每次潜水期间和之后的心率、夜间 HRV 以及潜水前的睡眠。';
+  String get settings_appleHealth_metrics_subtitle =>
+      '添加每次潜水期间和之后的心率、夜间 HRV 以及潜水前的睡眠。';
 
   @override
   String settings_appleHealth_boundDiver(String name) {
@@ -36700,10 +37604,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_dataSources_appleHealth_privacy => '您的健康数据存储在本设备上，绝不会与第三方共享。Submersion 仅从 Apple HealthKit 读取数据，不会向 HealthKit 写入任何数据。';
+  String get settings_dataSources_appleHealth_privacy =>
+      '您的健康数据存储在本设备上，绝不会与第三方共享。Submersion 仅从 Apple HealthKit 读取数据，不会向 HealthKit 写入任何数据。';
 
   @override
-  String get settings_dataSources_appleHealth_poweredBy => '提供支持按 Apple HealthKit';
+  String get settings_dataSources_appleHealth_poweredBy =>
+      '提供支持按 Apple HealthKit';
 
   @override
   String get diveLog_edit_label_windSpeed => '风速';
@@ -36781,7 +37687,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dropTarget_error_readFailed => '无法读取文件';
 
   @override
-  String get dropTarget_error_mediaNeedsDestination => '要关联照片和视频，请将它们拖放到媒体、潜水或潜点上';
+  String get dropTarget_error_mediaNeedsDestination =>
+      '要关联照片和视频，请将它们拖放到媒体、潜水或潜点上';
 
   @override
   String dropTarget_error_someUnreadable(int count) {
@@ -36938,7 +37845,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_accentSectionHeaders => '彩色分区标题';
 
   @override
-  String get settings_appearance_accentSectionHeaders_subtitle => '在页面标题旁显示彩色功能图标';
+  String get settings_appearance_accentSectionHeaders_subtitle =>
+      '在页面标题旁显示彩色功能图标';
 
   @override
   String get settings_appearance_accentListIcons => '彩色列表图标';
@@ -36986,7 +37894,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_bathymetryRefresh => '重新加载地图数据';
 
   @override
-  String get settings_appearance_bathymetryRefresh_subtitle => '检查 swissBATHY3D 湖泊深度数据是否有更新';
+  String get settings_appearance_bathymetryRefresh_subtitle =>
+      '检查 swissBATHY3D 湖泊深度数据是否有更新';
 
   @override
   String settings_appearance_bathymetryRefresh_resultUpdated(int count) {
@@ -37003,10 +37912,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_bathymetryRefresh_resultUpToDate => '所有数据均为最新';
 
   @override
-  String get settings_appearance_bathymetryRefresh_resultFailed => '无法检查所有数据；已保留现有数值';
+  String get settings_appearance_bathymetryRefresh_resultFailed =>
+      '无法检查所有数据；已保留现有数值';
 
   @override
-  String get settings_appearance_bathymetryRefresh_resultNothingCached => '尚未缓存湖泊深度数据';
+  String get settings_appearance_bathymetryRefresh_resultNothingCached =>
+      '尚未缓存湖泊深度数据';
 
   @override
   String get maps3d_section_all => '所有数据源';
@@ -37018,13 +37929,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps3d_swissBathy_delete => '删除数据';
 
   @override
-  String get maps3d_swissBathy_delete_subtitle => '删除已缓存的 swissBATHY3D 深度瓦片和湖泊网格';
+  String get maps3d_swissBathy_delete_subtitle =>
+      '删除已缓存的 swissBATHY3D 深度瓦片和湖泊网格';
 
   @override
   String get maps3d_swissBathy_delete_confirmTitle => '删除 swissBATHY3D 数据？';
 
   @override
-  String get maps3d_swissBathy_delete_confirmMessage => '已缓存的瑞士湖泊深度数据将被删除，并在下次打开潜水点的 3D 视图时重新加载。';
+  String get maps3d_swissBathy_delete_confirmMessage =>
+      '已缓存的瑞士湖泊深度数据将被删除，并在下次打开潜水点的 3D 视图时重新加载。';
 
   @override
   String get maps3d_swissBathy_delete_done => '已删除 swissBATHY3D 数据';
@@ -37036,13 +37949,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps3d_other_reset => '重置其余测深数据';
 
   @override
-  String get maps3d_other_reset_subtitle => '删除来自 EMODnet、NOAA DEM、GMRT 和 ETOPO 的缓存数据';
+  String get maps3d_other_reset_subtitle =>
+      '删除来自 EMODnet、NOAA DEM、GMRT 和 ETOPO 的缓存数据';
 
   @override
   String get maps3d_other_reset_confirmTitle => '重置其余测深数据？';
 
   @override
-  String get maps3d_other_reset_confirmMessage => '除 swissBATHY3D 以外所有数据源的缓存数据将被删除，并在下次打开潜水点的 3D 视图时重新加载。';
+  String get maps3d_other_reset_confirmMessage =>
+      '除 swissBATHY3D 以外所有数据源的缓存数据将被删除，并在下次打开潜水点的 3D 视图时重新加载。';
 
   @override
   String get maps3d_other_reset_done => '已重置其余测深数据';
@@ -37171,7 +38086,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveComputer_detail_reparseRawDataCountWithout(int count, int without) {
+  String diveComputer_detail_reparseRawDataCountWithout(
+    int count,
+    int without,
+  ) {
     return '$count 次潜水有原始数据（$without 次没有）';
   }
 
@@ -37282,7 +38200,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_relinkSources_subtitle => '将下载的潜水重新关联到其来源潜水电脑';
 
   @override
-  String get settings_relinkSources_confirmBody => '删除潜水电脑条目后，下载的潜水会失去与它的关联。此操作会将它们重新关联到来源潜水电脑：按序列号匹配，或在你只有一台该型号潜水电脑时按型号匹配。';
+  String get settings_relinkSources_confirmBody =>
+      '删除潜水电脑条目后，下载的潜水会失去与它的关联。此操作会将它们重新关联到来源潜水电脑：按序列号匹配，或在你只有一台该型号潜水电脑时按型号匹配。';
 
   @override
   String get settings_relinkSources_confirmApply => '重新关联';
@@ -37302,7 +38221,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_relinkSources_failed => '无法重新关联数据源。未做任何更改。';
 
   @override
-  String get settings_reparseDives_intro => '在应用更新改进了潜水电脑数据的读取方式后使用。您的笔记、地点、潜伴和其他编辑内容将被保留。';
+  String get settings_reparseDives_intro =>
+      '在应用更新改进了潜水电脑数据的读取方式后使用。您的笔记、地点、潜伴和其他编辑内容将被保留。';
 
   @override
   String settings_reparseDives_withRawData(int count) {
@@ -37365,7 +38285,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveComputer_rawData_discardComputerMessage(String computer, int count) {
+  String diveComputer_rawData_discardComputerMessage(
+    String computer,
+    int count,
+  ) {
     return '要删除 $computer 为 $count 次潜水保存的原始下载数据吗？之后潜水解析器改进时，这些潜水将无法再重新解析。潜水及您的编辑保持不变，您的其他同步设备也会删除这些数据。';
   }
 
@@ -37395,7 +38318,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_reparseSuccess => '潜水已成功重新解析';
 
   @override
-  String get diveLog_detail_reparseProfilePreserved => '已刷新数据源详情。此潜水由多次潜水合并而成，因此其剖面保持不变。';
+  String get diveLog_detail_reparseProfilePreserved =>
+      '已刷新数据源详情。此潜水由多次潜水合并而成，因此其剖面保持不变。';
 
   @override
   String diveLog_detail_reparseFailed(String error) {
@@ -37451,16 +38375,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_resyncFailed_unsupportedFormat => '无法重新同步：不支持此文件格式';
 
   @override
-  String get diveLog_detail_resyncFailed_storedFileMissing => '无法重新同步：本设备上已找不到原始文件';
+  String get diveLog_detail_resyncFailed_storedFileMissing =>
+      '无法重新同步：本设备上已找不到原始文件';
 
   @override
-  String get diveLog_detail_resyncFailed_noMatchingDive => '无法重新同步：原始文件中已没有匹配的潜水记录';
+  String get diveLog_detail_resyncFailed_noMatchingDive =>
+      '无法重新同步：原始文件中已没有匹配的潜水记录';
 
   @override
-  String get diveLog_detail_resyncFailed_ambiguousDiver => '无法重新同步：原始文件中有多位潜水员的匹配潜水记录，而此潜水记录未保存它来自哪一位';
+  String get diveLog_detail_resyncFailed_ambiguousDiver =>
+      '无法重新同步：原始文件中有多位潜水员的匹配潜水记录，而此潜水记录未保存它来自哪一位';
 
   @override
-  String get diveLog_detail_resyncFailed_unexpectedError => '无法重新同步：读取原始文件时发生意外错误';
+  String get diveLog_detail_resyncFailed_unexpectedError =>
+      '无法重新同步：读取原始文件时发生意外错误';
 
   @override
   String get universalImport_label_replaceSource => '替换源数据';
@@ -37486,16 +38414,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_label_retainDiveNumbers => '保留源潜水编号';
 
   @override
-  String get universalImport_label_retainDiveNumbersSubtitle => '使用导入文件中的潜水编号而不是自动分配';
+  String get universalImport_label_retainDiveNumbersSubtitle =>
+      '使用导入文件中的潜水编号而不是自动分配';
 
   @override
-  String get universalImport_label_retainDiveNumbersUnavailable => '此来源不提供潜水编号，因此潜水将自动编号';
+  String get universalImport_label_retainDiveNumbersUnavailable =>
+      '此来源不提供潜水编号，因此潜水将自动编号';
 
   @override
   String get universalImport_label_autoTagThisImport => '自动为此次导入打标签';
 
   @override
-  String get universalImport_label_autoTagThisImportSubtitle => '从你在标签设置中保存的偏好开始。在此处更改仅影响此次导入。';
+  String get universalImport_label_autoTagThisImportSubtitle =>
+      '从你在标签设置中保存的偏好开始。在此处更改仅影响此次导入。';
 
   @override
   String get universalImport_title_successImported => '导入成功';
@@ -37709,7 +38640,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedItems_hiddenHere => '已在您的资料中隐藏';
 
   @override
-  String get sharedItems_mergeTooManyShared => '所选潜点中只能有一个属于其他资料。请取消选择其他潜点后再合并。';
+  String get sharedItems_mergeTooManyShared =>
+      '所选潜点中只能有一个属于其他资料。请取消选择其他潜点后再合并。';
 
   @override
   String get sharedItems_notOwner_site => '只有所有者可以删除此潜点';
@@ -37773,13 +38705,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedItems_shareDialog_everyoneSubtitle => '所有潜水员资料，包括之后添加的资料';
 
   @override
-  String get sharedItems_shareDialog_siteBody => '你选择的资料可以看到此潜点，并可在此记录自己的潜水。只有你可以删除它或更改共享对象。';
+  String get sharedItems_shareDialog_siteBody =>
+      '你选择的资料可以看到此潜点，并可在此记录自己的潜水。只有你可以删除它或更改共享对象。';
 
   @override
   String get sharedItems_shareDialog_title => '共享给';
 
   @override
-  String get sharedItems_shareDialog_tripBody => '你选择的资料可以看到此行程，并可添加自己的潜水。只有你可以删除它或更改共享对象。';
+  String get sharedItems_shareDialog_tripBody =>
+      '你选择的资料可以看到此行程，并可添加自己的潜水。只有你可以删除它或更改共享对象。';
 
   @override
   String sharedItems_shareOwnerOnly(String owner) {
@@ -37875,7 +38809,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_duplicateDivers_title => '重复的潜水员档案';
 
   @override
-  String get settings_cloudSync_duplicateDivers_description => '同步发现多个同名档案。这通常发生在每台设备在同步之前各自创建了档案时。合并会将所有潜水记录和数据迁移到一个档案中。';
+  String get settings_cloudSync_duplicateDivers_description =>
+      '同步发现多个同名档案。这通常发生在每台设备在同步之前各自创建了档案时。合并会将所有潜水记录和数据迁移到一个档案中。';
 
   @override
   String settings_cloudSync_duplicateDivers_groupLabel(String name, int count) {
@@ -37889,7 +38824,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_duplicateDivers_confirmTitle => '合并潜水员档案？';
 
   @override
-  String settings_cloudSync_duplicateDivers_confirmBody(int count, String name) {
+  String settings_cloudSync_duplicateDivers_confirmBody(
+    int count,
+    String name,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -37922,7 +38860,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get divers_edit_priorExperienceSection => '既往经验';
 
   @override
-  String get divers_edit_priorExperienceHelp => '在开始使用 Submersion 记录之前的潜水次数和时间。';
+  String get divers_edit_priorExperienceHelp =>
+      '在开始使用 Submersion 记录之前的潜水次数和时间。';
 
   @override
   String get divers_edit_priorDivesLabel => '既往潜水次数';
@@ -37968,7 +38907,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get db_location_external_note => '卸载应用后，此处的文件将被删除。';
 
   @override
-  String get db_location_backup_note => 'Android 无法从云同步文件夹运行数据库。若要在 Dropbox、Nextcloud 或 Google Drive 中保留副本，请在“备份”中设置备份文件夹。';
+  String get db_location_backup_note =>
+      'Android 无法从云同步文件夹运行数据库。若要在 Dropbox、Nextcloud 或 Google Drive 中保留副本，请在“备份”中设置备份文件夹。';
 
   @override
   String diveLog_bulkEdit_membership_onAll(int count) {
@@ -38019,7 +38959,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaStorage_transfers_state_failed => '失败';
 
   @override
-  String get settings_mediaStorage_transfers_suspended_unreachable => '无法检查媒体存储。传输将自动重试。';
+  String get settings_mediaStorage_transfers_suspended_unreachable =>
+      '无法检查媒体存储。传输将自动重试。';
 
   @override
   String get settings_mediaStorage_report_action => '导出媒体报告';
@@ -38037,7 +38978,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaStorage_verify_running => '正在验证媒体库...';
 
   @override
-  String settings_mediaStorage_verify_summary(int checked, int originals, int thumbs, int renditions, int removed, int repaired, int aborted) {
+  String settings_mediaStorage_verify_summary(
+    int checked,
+    int originals,
+    int thumbs,
+    int renditions,
+    int removed,
+    int repaired,
+    int aborted,
+  ) {
     return '已检查 $checked 个云端对象（$originals 个原图、$thumbs 个缩略图、$renditions 个压缩版本）：移除 $removed 个孤立文件，排队 $repaired 个修复，中止 $aborted 个过期上传';
   }
 
@@ -38045,7 +38994,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaStorage_verify_deferred => '未删除任何内容：删除操作将等待此设备完成同步。';
 
   @override
-  String get settings_mediaStorage_verify_unregistered => '未删除任何内容：请重新连接媒体存储，以便此潜水日志知道哪些文件属于它。';
+  String get settings_mediaStorage_verify_unregistered =>
+      '未删除任何内容：请重新连接媒体存储，以便此潜水日志知道哪些文件属于它。';
 
   @override
   String get settings_mediaStorage_verify_uploads => '未删除任何内容：删除操作将等待上传完成。';
@@ -38383,7 +39333,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dive3d_seascape_appearance_wallAngle => '陡壁角度';
 
   @override
-  String get dive3d_seascape_appearance_wallAngleNote => '水深网格会平均单元内的坡度，实际陡壁看起来更平缓。请保持远低于 45 度。';
+  String get dive3d_seascape_appearance_wallAngleNote =>
+      '水深网格会平均单元内的坡度，实际陡壁看起来更平缓。请保持远低于 45 度。';
 
   @override
   String get dive3d_seascape_siteTitle => '潜点海景';
@@ -38662,7 +39613,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_connectedAccounts_removeConfirmTitle => '移除账户？';
 
   @override
-  String get settings_connectedAccounts_removeConfirmBody => '该账户将从所有同步设备中移除。存储在其他设备上的凭据不会被删除。';
+  String get settings_connectedAccounts_removeConfirmBody =>
+      '该账户将从所有同步设备中移除。存储在其他设备上的凭据不会被删除。';
 
   @override
   String get settings_connectedAccounts_loadError => '无法加载账户';
@@ -38692,13 +39644,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_connectedAccounts_removeConfirmUsedHere => '在此设备上，它用于以下功能，这些功能将在此处停止工作：';
+  String get settings_connectedAccounts_removeConfirmUsedHere =>
+      '在此设备上，它用于以下功能，这些功能将在此处停止工作：';
 
   @override
-  String get settings_connectedAccounts_removeConfirmOtherDevices => '其他设备可能也在使用此账户。';
+  String get settings_connectedAccounts_removeConfirmOtherDevices =>
+      '其他设备可能也在使用此账户。';
 
   @override
-  String get settings_connectedAccounts_usage_unknown => '无法确认此账户在此设备上的用途。此处使用它的功能可能会停止工作。';
+  String get settings_connectedAccounts_usage_unknown =>
+      '无法确认此账户在此设备上的用途。此处使用它的功能可能会停止工作。';
 
   @override
   String get settings_accounts_ownServer_title => '我自己的服务器';
@@ -38748,7 +39703,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_accounts_differentAccount_title => '这是另一个账户';
 
   @override
-  String settings_accounts_differentAccount_body(String expected, String signedIn) {
+  String settings_accounts_differentAccount_body(
+    String expected,
+    String signedIn,
+  ) {
     return 'Submersion 使用的是 $expected，但您登录的是 $signedIn。';
   }
 
@@ -38813,7 +39771,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_nearby_auto_subtitle => '当附近已配对的设备打开时，通过蓝牙同步';
 
   @override
-  String get settings_nearby_linuxNote => '其他设备无法发现这台电脑，因此它可以与除另一台 Linux 电脑以外的任何附近设备同步';
+  String get settings_nearby_linuxNote =>
+      '其他设备无法发现这台电脑，因此它可以与除另一台 Linux 电脑以外的任何附近设备同步';
 
   @override
   String get settings_nearby_pair => '配对设备';
@@ -38950,7 +39909,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_sync_stop_confirmTitle => '停止在此设备上同步？';
 
   @override
-  String get settings_sync_stop_confirmBody => '此设备将停止同步。您的账户保持登录，您的潜水记录仍保留在此设备和云端。';
+  String get settings_sync_stop_confirmBody =>
+      '此设备将停止同步。您的账户保持登录，您的潜水记录仍保留在此设备和云端。';
 
   @override
   String get settings_sync_stopped => '已停止在此设备上同步';
@@ -39834,7 +40794,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_progression_divesBySuitType_title => '按潜水服类型统计';
 
   @override
-  String get insights_progression_divesBySuitType_subtitle => '您潜水时所穿潜水服的类型、厚度和款式';
+  String get insights_progression_divesBySuitType_subtitle =>
+      '您潜水时所穿潜水服的类型、厚度和款式';
 
   @override
   String get insights_progression_divesBySuitType_empty => '没有关联湿衣或干衣的潜水';
@@ -39843,7 +40804,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_progression_divesBySuitType_error => '无法加载潜水服类型数据';
 
   @override
-  String insights_suitType_wetsuitThicknessStyle(String thickness, String style) {
+  String insights_suitType_wetsuitThicknessStyle(
+    String thickness,
+    String style,
+  ) {
     return '湿衣 · $thickness mm $style';
   }
 
@@ -39983,19 +40947,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get safetyHub_cnsOtu_noProfile_title => '上次潜水没有剖面';
 
   @override
-  String get safetyHub_cnsOtu_noProfile_body => '没有深度剖面，无法计算其 CNS% 和 OTU。下方合计不包含此次潜水。';
+  String get safetyHub_cnsOtu_noProfile_body =>
+      '没有深度剖面，无法计算其 CNS% 和 OTU。下方合计不包含此次潜水。';
 
   @override
   String get safetyHub_tissueLoading_clear_title => '组织无残余负荷';
 
   @override
-  String get safetyHub_tissueLoading_clear_body => '所有隔间均已与水面空气恢复平衡。它们停留在正常水平（每根柱上的标记），而不是 0%。';
+  String get safetyHub_tissueLoading_clear_body =>
+      '所有隔间均已与水面空气恢复平衡。它们停留在正常水平（每根柱上的标记），而不是 0%。';
 
   @override
   String get safetyHub_tissueLoading_unavailable_title => '无法提供组织饱和度';
 
   @override
-  String get safetyHub_tissueLoading_unavailable_body => '上一次潜水没有可用于计算组织饱和度的数据，例如没有深度曲线的潜水、深度计模式下的潜水，或未设置设定点的循环呼吸器潜水。';
+  String get safetyHub_tissueLoading_unavailable_body =>
+      '上一次潜水没有可用于计算组织饱和度的数据，例如没有深度曲线的潜水、深度计模式下的潜水，或未设置设定点的循环呼吸器潜水。';
 
   @override
   String safetyHub_noFly_category_single(int hours) {
@@ -40013,16 +40980,19 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get safetyHub_noFly_disclaimer => '自最后一次潜水起的 DAN/UHMS 指导值。不能替代潜水电脑的禁飞时间。';
+  String get safetyHub_noFly_disclaimer =>
+      '自最后一次潜水起的 DAN/UHMS 指导值。不能替代潜水电脑的禁飞时间。';
 
   @override
   String get diveLog_detail_altitudeMismatch_title => '潜点位于高海拔';
 
   @override
-  String get diveLog_detail_altitudeMismatch_subtitle => '该潜点记录了海拔,但此次潜水未设置海拔,因此减压分析按海平面计算。请设置潜水海拔以更正。';
+  String get diveLog_detail_altitudeMismatch_subtitle =>
+      '该潜点记录了海拔,但此次潜水未设置海拔,因此减压分析按海平面计算。请设置潜水海拔以更正。';
 
   @override
-  String get diveLog_detail_sacSegmentsNoPressure => '仅记录了气瓶的起始和结束压力，因此无法按分段拆分气体消耗。分段需要潜水过程中的压力读数，例如来自无线发射器。整次潜水的平均值显示在“气瓶”下。';
+  String get diveLog_detail_sacSegmentsNoPressure =>
+      '仅记录了气瓶的起始和结束压力，因此无法按分段拆分气体消耗。分段需要潜水过程中的压力读数，例如来自无线发射器。整次潜水的平均值显示在“气瓶”下。';
 
   @override
   String get diveLog_detail_sacSegmentsNoPressure_subtitle => '潜水过程中未记录气瓶压力';
@@ -40100,7 +41070,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveLog_detail_sacSegments_depthWithRange(String average, String shallowest, String deepest) {
+  String diveLog_detail_sacSegments_depthWithRange(
+    String average,
+    String shallowest,
+    String deepest,
+  ) {
     return '$average ($shallowest-$deepest)';
   }
 
@@ -40121,10 +41095,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emergencyCard_callDan_subtitle => '潜水员紧急热线。请先拨打:他们负责协调撤离和减压舱转诊。';
 
   @override
-  String get emergencyCard_callInsurer_subtitle => '你的潜水保险紧急专线。请先拨打:保险公司负责批准撤离并协调减压舱转诊。';
+  String get emergencyCard_callInsurer_subtitle =>
+      '你的潜水保险紧急专线。请先拨打:保险公司负责批准撤离并协调减压舱转诊。';
 
   @override
-  String get emergencyCard_hotlineSecondary_subtitle => '区域潜水员紧急热线。若保险公司专线无人接听,请拨打此号码。';
+  String get emergencyCard_hotlineSecondary_subtitle =>
+      '区域潜水员紧急热线。若保险公司专线无人接听,请拨打此号码。';
 
   @override
   String get emergencyCard_insuranceEmergencyLine => '24 小时紧急专线';
@@ -40133,7 +41109,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emergencyCard_insuranceOfficeLine => '办公电话';
 
   @override
-  String get emergencyCard_insuranceNoPhone => '尚未保存保险公司紧急电话。请在潜水员资料设置中添加,以便此卡优先显示该号码。';
+  String get emergencyCard_insuranceNoPhone =>
+      '尚未保存保险公司紧急电话。请在潜水员资料设置中添加,以便此卡优先显示该号码。';
 
   @override
   String emergencyCard_ems(String number) {
@@ -40186,7 +41163,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get emergencyCard_chambersNoneNearby => '范围内没有收录的高压氧舱。请拨打潜水员紧急热线：他们会为您转介最近的可救治机构。';
+  String get emergencyCard_chambersNoneNearby =>
+      '范围内没有收录的高压氧舱。请拨打潜水员紧急热线：他们会为您转介最近的可救治机构。';
 
   @override
   String get emergencyCard_chamberCapability_divingEmergency => '可处理潜水伤病';
@@ -40377,7 +41355,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get incidentEdit_lessonsLearned => '下次怎样会更好(可选)';
 
   @override
-  String get incidentEdit_privacyNote => '未遂事件报告在你的设备之间同步并包含在备份中,但绝不会包含在导出或共享的日志页面中。';
+  String get incidentEdit_privacyNote =>
+      '未遂事件报告在你的设备之间同步并包含在备份中,但绝不会包含在导出或共享的日志页面中。';
 
   @override
   String get incidentEdit_equipment => '涉及的装备';
@@ -40516,7 +41495,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_mirror_dialogTitle => '也在其他个人资料中记录此次潜水？';
 
   @override
-  String get diveLog_mirror_dialogBody => '这些潜伴在此设备上有个人资料。此次潜水将作为计划的潜水添加到他们的日志中，直到他们自己的潜水电脑数据填充为止。';
+  String get diveLog_mirror_dialogBody =>
+      '这些潜伴在此设备上有个人资料。此次潜水将作为计划的潜水添加到他们的日志中，直到他们自己的潜水电脑数据填充为止。';
 
   @override
   String get diveLog_mirror_log => '记录';
@@ -40812,47 +41792,88 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String equipmentCondition_finding_cellOutputDeclining(int slot, String percent, int n, String since) {
+  String equipmentCondition_finding_cellOutputDeclining(
+    int slot,
+    String percent,
+    int n,
+    String since,
+  ) {
     return '自 $since 起，$n 次潜水中电池 $slot 的输出下降了 $percent%';
   }
 
   @override
-  String equipmentCondition_finding_cellOutputLow(int slot, String gain, int n) {
+  String equipmentCondition_finding_cellOutputLow(
+    int slot,
+    String gain,
+    int n,
+  ) {
     return '最近 $n 次潜水中电池 $slot 的输出为 $gain mV/bar';
   }
 
   @override
-  String equipmentCondition_finding_cellDivergent(int slot, String bar, int count, int n) {
+  String equipmentCondition_finding_cellDivergent(
+    int slot,
+    String bar,
+    int count,
+    int n,
+  ) {
     return '最近 $n 次潜水中有 $count 次电池 $slot 与其他电池的偏差达 $bar bar';
   }
 
   @override
-  String equipmentCondition_finding_cellCurrentLimited(int slot, int count, int n, String percent) {
+  String equipmentCondition_finding_cellCurrentLimited(
+    int slot,
+    int count,
+    int n,
+    String percent,
+  ) {
     return '最近 $n 次潜水中有 $count 次电池 $slot 在高 ppO2 下读数偏低，最多占样本的 $percent%';
   }
 
   @override
-  String equipmentCondition_finding_transmitterDropoutRising(String recent, String prior, int priorCount) {
+  String equipmentCondition_finding_transmitterDropoutRising(
+    String recent,
+    String prior,
+    int priorCount,
+  ) {
     return '最近 5 次潜水中压力信号中断占 $recent%，此前 $priorCount 次为 $prior%';
   }
 
   @override
-  String equipmentCondition_finding_transmitterDropoutHigh(String recent, int n, int count) {
+  String equipmentCondition_finding_transmitterDropoutHigh(
+    String recent,
+    int n,
+    int count,
+  ) {
     return '最近 $n 次潜水中压力信号中断平均占 $recent%，其中 $count 次超过 10%';
   }
 
   @override
-  String equipmentCondition_finding_issueRecurring(String tag, int count, int n) {
+  String equipmentCondition_finding_issueRecurring(
+    String tag,
+    int count,
+    int n,
+  ) {
     return '最近 $n 次潜水中 $tag 被记录了 $count 次';
   }
 
   @override
-  String equipmentCondition_finding_issueColdCorrelated(int insideIssue, int totalIssue, String threshold, int n) {
+  String equipmentCondition_finding_issueColdCorrelated(
+    int insideIssue,
+    int totalIssue,
+    String threshold,
+    int n,
+  ) {
     return '$totalIssue 次出现问题的潜水中有 $insideIssue 次低于 $threshold，基于使用此装备的 $n 次潜水';
   }
 
   @override
-  String equipmentCondition_finding_issueDeepCorrelated(int insideIssue, int totalIssue, String threshold, int n) {
+  String equipmentCondition_finding_issueDeepCorrelated(
+    int insideIssue,
+    int totalIssue,
+    String threshold,
+    int n,
+  ) {
     return '$totalIssue 次出现问题的潜水中有 $insideIssue 次超过 $threshold，基于使用此装备的 $n 次潜水';
   }
 
@@ -40882,7 +41903,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentConditionSettings_thresholdsHeader => '暴露阈值';
 
   @override
-  String get equipmentConditionSettings_thresholdsHelp => '潜水越过这些界线时，保养计时将其计为冷水、深潜或高氧。';
+  String get equipmentConditionSettings_thresholdsHelp =>
+      '潜水越过这些界线时，保养计时将其计为冷水、深潜或高氧。';
 
   @override
   String get equipmentConditionSettings_coldLabel => '冷水低于';
@@ -40900,7 +41922,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentConditionSettings_sensorHeader => '传感器摘要';
 
   @override
-  String get equipmentConditionSettings_sensorHelp => '每次潜水的剖面只汇总一次，用于电池输出、发射器断连和吸收剂用量。新增和编辑的潜水会自动汇总。';
+  String get equipmentConditionSettings_sensorHelp =>
+      '每次潜水的剖面只汇总一次，用于电池输出、发射器断连和吸收剂用量。新增和编辑的潜水会自动汇总。';
 
   @override
   String get equipmentConditionSettings_rebuild => '重建传感器摘要';
@@ -40917,7 +41940,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentConditionSettings_rebuild_done => '传感器摘要已重建';
 
   @override
-  String equipmentConditionSettings_rebuild_doneWithBothErrors(int dives, int items) {
+  String equipmentConditionSettings_rebuild_doneWithBothErrors(
+    int dives,
+    int items,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
@@ -40962,7 +41988,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentConditionSettings_masterToggle => '状态发现';
 
   @override
-  String get equipmentConditionSettings_masterToggle_subtitle => '报告电池输出、发射器断连和已记录问题的趋势，并附上背后的数据';
+  String get equipmentConditionSettings_masterToggle_subtitle =>
+      '报告电池输出、发射器断连和已记录问题的趋势，并附上背后的数据';
 
   @override
   String get equipmentConditionSettings_rulesHeader => '规则';
@@ -40977,13 +42004,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentConditionSettings_rule_cellDivergent => '电池与其他电池不一致';
 
   @override
-  String get equipmentConditionSettings_rule_cellCurrentLimited => '高 ppO2 下电池电流受限';
+  String get equipmentConditionSettings_rule_cellCurrentLimited =>
+      '高 ppO2 下电池电流受限';
 
   @override
-  String get equipmentConditionSettings_rule_transmitterDropoutRising => '发射器断连增多';
+  String get equipmentConditionSettings_rule_transmitterDropoutRising =>
+      '发射器断连增多';
 
   @override
-  String get equipmentConditionSettings_rule_transmitterDropoutHigh => '发射器断连频繁';
+  String get equipmentConditionSettings_rule_transmitterDropoutHigh =>
+      '发射器断连频繁';
 
   @override
   String get equipmentConditionSettings_rule_issueRecurring => '反复出现的问题';
@@ -41240,7 +42270,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_security_encryption => '加密数据库';
 
   @override
-  String get settings_security_encryption_subtitle => '使用静态加密保护您的潜水日志文件。加密可能会影响性能。';
+  String get settings_security_encryption_subtitle =>
+      '使用静态加密保护您的潜水日志文件。加密可能会影响性能。';
 
   @override
   String get settings_security_encryption_progress_backup => '正在创建安全备份...';
@@ -41288,7 +42319,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_security_recoveryCode_title => '您的恢复代码';
 
   @override
-  String get settings_security_recoveryCode_explain => '请抄写并妥善保管。如果忘记密码，它是解锁应用的唯一方式，并会替换之前的任何恢复代码。';
+  String get settings_security_recoveryCode_explain =>
+      '请抄写并妥善保管。如果忘记密码，它是解锁应用的唯一方式，并会替换之前的任何恢复代码。';
 
   @override
   String get settings_security_recoveryCode_savedConfirm => '我已保存恢复代码';
@@ -41297,13 +42329,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_security_enableEncryption_title => '要加密数据库吗？';
 
   @override
-  String get settings_security_enableEncryption_body => '首先会创建安全备份，然后就地重新加密数据库文件。日志较大时可能需要一些时间。加密可能会影响性能。';
+  String get settings_security_enableEncryption_body =>
+      '首先会创建安全备份，然后就地重新加密数据库文件。日志较大时可能需要一些时间。加密可能会影响性能。';
 
   @override
   String get settings_security_disableEncryption_title => '要关闭加密吗？';
 
   @override
-  String get settings_security_disableEncryption_body => '数据库文件将重新以未加密形式存储在磁盘上。';
+  String get settings_security_disableEncryption_body =>
+      '数据库文件将重新以未加密形式存储在磁盘上。';
 
   @override
   String get settings_security_turnOffAppLock_title => '要关闭应用锁定吗？';
@@ -41539,7 +42573,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String dataQuality_msg_shared_gear_overlap(String item, String diverA, String timeA, String diverB, String timeB) {
+  String dataQuality_msg_shared_gear_overlap(
+    String item,
+    String diverA,
+    String timeA,
+    String diverB,
+    String timeB,
+  ) {
     return '$item 同时出现在 $diverA 于 $timeA 的潜水和 $diverB 于 $timeB 的潜水中。';
   }
 
@@ -41667,12 +42707,21 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String dataQuality_msg_impossibleGasMix(int tankNumber, String o2, String he) {
+  String dataQuality_msg_impossibleGasMix(
+    int tankNumber,
+    String o2,
+    String he,
+  ) {
     return '气瓶 $tankNumber 记录为 $o2% O2 和 $he% He，任何气体都不可能如此。请在潜水中更正混合气。';
   }
 
   @override
-  String dataQuality_msg_impossibleGasMixScaled(int tankNumber, String o2, String he, String gas) {
+  String dataQuality_msg_impossibleGasMixScaled(
+    int tankNumber,
+    String o2,
+    String he,
+    String gas,
+  ) {
     return '气瓶 $tankNumber 记录为 $o2% O2 和 $he% He，任何气体都不可能如此。很可能是旧版导入将 $gas 存储得高了 100 倍。';
   }
 
@@ -41697,7 +42746,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String dataQuality_msg_missingSwitchItem(int tankNumber, String gas, String time, String depth) {
+  String dataQuality_msg_missingSwitchItem(
+    int tankNumber,
+    String gas,
+    String time,
+    String depth,
+  ) {
     return '气瓶 $tankNumber（$gas），$time，$depth';
   }
 
@@ -41705,17 +42759,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_msg_missingSwitchSeparator => '；';
 
   @override
-  String dataQuality_msg_missingSwitchDeep(int tankNumber, String gas, String depth, String mod) {
+  String dataQuality_msg_missingSwitchDeep(
+    int tankNumber,
+    String gas,
+    String depth,
+    String mod,
+  ) {
     return '没有记录换气。气瓶压力显示在 $depth 处换到气瓶 $tankNumber（$gas），深于其 MOD $mod，因此不建议切换到该气瓶。';
   }
 
   @override
-  String dataQuality_msg_missingSwitchDeepAlso(int tankNumber, String gas, String depth, String mod) {
+  String dataQuality_msg_missingSwitchDeepAlso(
+    int tankNumber,
+    String gas,
+    String depth,
+    String mod,
+  ) {
     return '气瓶压力还显示在 $depth 处换到气瓶 $tankNumber（$gas），深于其 MOD $mod，因此不建议切换到该气瓶。';
   }
 
   @override
-  String dataQuality_msg_missingSwitchUnplaced(int tankNumber, String gas, String time) {
+  String dataQuality_msg_missingSwitchUnplaced(
+    int tankNumber,
+    String gas,
+    String time,
+  ) {
     return '没有记录换气。气瓶 $tankNumber（$gas）在暂停后从 $time 起再次被呼吸，因此期间呼吸的是另一个气瓶；气瓶多于两个时，压力无法显示是哪一个。请在潜水编辑器中添加换气。';
   }
 
@@ -41723,7 +42791,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_detector_transmitter_role => '发射器角色';
 
   @override
-  String dataQuality_msg_transmitterRoleBailout(int tankNumber, String role, String ocDrop) {
+  String dataQuality_msg_transmitterRoleBailout(
+    int tankNumber,
+    String role,
+    String ocDrop,
+  ) {
     return '气瓶 $tankNumber 根据发射器名称被标记为$role，但切换到开路后损失了 $ocDrop，在回路上几乎没有消耗，因此看起来是应急气瓶。从未呼吸过的应急气瓶，或在电脑上未切换气体就使用的应急气瓶，无法用此方法检测。';
   }
 
@@ -41767,12 +42839,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String dataQuality_repairLabel_fixSourceClockNamed(String computer, String offset) {
+  String dataQuality_repairLabel_fixSourceClockNamed(
+    String computer,
+    String offset,
+  ) {
     return '将 $computer 的时钟校正 $offset';
   }
 
   @override
-  String get dataQuality_repairLabel_fixSourceClockAll => '同时校正此电脑在其他具有相同偏差的潜水中的时钟';
+  String get dataQuality_repairLabel_fixSourceClockAll =>
+      '同时校正此电脑在其他具有相同偏差的潜水中的时钟';
 
   @override
   String get dataQuality_repairLabel_alignSourceProfile => '按深度轮廓对齐此电脑';
@@ -41792,7 +42868,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_deleteDuplicate_title => '删除多余的副本？';
 
   @override
-  String get dataQuality_deleteDuplicate_body => '两条记录来自同一台潜水电脑。包含较少潜水数据的副本将被删除。之后可以撤销此操作。';
+  String get dataQuality_deleteDuplicate_body =>
+      '两条记录来自同一台潜水电脑。包含较少潜水数据的副本将被删除。之后可以撤销此操作。';
 
   @override
   String dataQuality_deleteDuplicate_keep(String dive) {
@@ -42002,7 +43079,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_removeDuplicate_mixTitle => '这个气瓶装的是哪种气体？';
 
   @override
-  String get dataQuality_removeDuplicate_mixBody => '这些记录读取同一个发射器，但气体不一致。保留的气瓶将使用你选择的气体。';
+  String get dataQuality_removeDuplicate_mixBody =>
+      '这些记录读取同一个发射器，但气体不一致。保留的气瓶将使用你选择的气体。';
 
   @override
   String get dataQuality_removeDuplicate_confirm => '移除';
@@ -42022,7 +43100,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataQuality_bulk_sheetTitle => '移除重复气瓶';
 
   @override
-  String get dataQuality_bulk_sheetBody => '同一次潜水中发射器序列号相同的气瓶，是被记录了两次的同一个气瓶。每次潜水保留一个，撤销可以恢复全部内容。';
+  String get dataQuality_bulk_sheetBody =>
+      '同一次潜水中发射器序列号相同的气瓶，是被记录了两次的同一个气瓶。每次潜水保留一个，撤销可以恢复全部内容。';
 
   @override
   String dataQuality_bulk_sheetRow(String remove, String keep) {
@@ -42094,7 +43173,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dataQuality_setPrimary_bodyUnnamed => '潜水的深度、时长和剖面将来自此来源。你可以在潜水的数据来源中再次更改。';
+  String get dataQuality_setPrimary_bodyUnnamed =>
+      '潜水的深度、时长和剖面将来自此来源。你可以在潜水的数据来源中再次更改。';
 
   @override
   String get dataQuality_setPrimary_confirm => '设为主要来源';
@@ -42149,7 +43229,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaStorage_quality_small => '小';
 
   @override
-  String get settings_mediaStorage_quality_caveat => '设置压缩级别后，不会上传全分辨率原图，它们仅保留在本设备上。';
+  String get settings_mediaStorage_quality_caveat =>
+      '设置压缩级别后，不会上传全分辨率原图，它们仅保留在本设备上。';
 
   @override
   String get settings_mediaStorage_quality_reuploadQueued => '重新上传已加入队列';
@@ -42166,13 +43247,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaStorage_quality_downgradeConfirm => '替换';
 
   @override
-  String get settings_mediaStorage_quality_linuxFfmpegHint => '安装 ffmpeg 以启用视频压缩。在此之前将上传原始文件。';
+  String get settings_mediaStorage_quality_linuxFfmpegHint =>
+      '安装 ffmpeg 以启用视频压缩。在此之前将上传原始文件。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed => '无法保存上传质量。请重试。';
 
   @override
-  String get settings_mediaStorage_quality_noTranscoderHint => '此设备无法压缩视频。将从此设备上传原始文件。';
+  String get settings_mediaStorage_quality_noTranscoderHint =>
+      '此设备无法压缩视频。将从此设备上传原始文件。';
 
   @override
   String get reef_section_title => '生态系统';
@@ -42344,7 +43427,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_placeNameLanguage_title => '地名语言';
 
   @override
-  String get settings_placeNameLanguage_subtitle => '根据坐标查找国家、地区、城镇和水域时使用。现有潜点不会更改。';
+  String get settings_placeNameLanguage_subtitle =>
+      '根据坐标查找国家、地区、城镇和水域时使用。现有潜点不会更改。';
 
   @override
   String settings_language_placeNameOffer_title(String language) {
@@ -42352,7 +43436,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_language_placeNameOffer_body(String current, String language) {
+  String settings_language_placeNameOffer_body(
+    String current,
+    String language,
+  ) {
     return '为你的潜点查询到的国家和地区名称以$current保存。新的查询改用$language吗？之后你可以重新查询已有的潜点。';
   }
 
@@ -42386,7 +43473,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_visibilityScale_subtitle => '潜水详情和统计中如何描述你测得的能见度';
 
   @override
-  String get settings_visibilityScale_intro => '选择在潜水详情和统计中，多远的实测距离算作极佳、良好、一般或较差。更改此设置只会重新标注你的潜水，绝不会改动你记录的距离。';
+  String get settings_visibilityScale_intro =>
+      '选择在潜水详情和统计中，多远的实测距离算作极佳、良好、一般或较差。更改此设置只会重新标注你的潜水，绝不会改动你记录的距离。';
 
   @override
   String get settings_visibilityScale_preset_tropical => '热带';
@@ -43921,7 +45009,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_oceanic_whitetip_shark_name => '远洋白鳍鲨';
 
   @override
-  String get species_oceanic_whitetip_shark_desc => '大洋性鲨鱼，鳍端圆钝并呈白色，常在开阔水域潜水时出现。';
+  String get species_oceanic_whitetip_shark_desc =>
+      '大洋性鲨鱼，鳍端圆钝并呈白色，常在开阔水域潜水时出现。';
 
   @override
   String get species_thresher_shark_name => '长尾鲨';
@@ -43933,13 +45022,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_pelagic_thresher_shark_name => '浅海长尾鲨';
 
   @override
-  String get species_pelagic_thresher_shark_desc => '体型最小的长尾鲨，以在菲律宾莫纳德浅滩的目击而闻名。';
+  String get species_pelagic_thresher_shark_desc =>
+      '体型最小的长尾鲨，以在菲律宾莫纳德浅滩的目击而闻名。';
 
   @override
   String get species_shortfin_mako_shark_name => '尖吻鲭鲨';
 
   @override
-  String get species_shortfin_mako_shark_desc => '海洋中游速最快的鲨鱼，体形流线，体色泛金属蓝的开阔水域掠食者。';
+  String get species_shortfin_mako_shark_desc =>
+      '海洋中游速最快的鲨鱼，体形流线，体色泛金属蓝的开阔水域掠食者。';
 
   @override
   String get species_blue_shark_name => '大青鲨';
@@ -44083,7 +45174,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_giant_oceanic_manta_ray_name => '双吻前口蝠鲼';
 
   @override
-  String get species_giant_oceanic_manta_ray_desc => '体型最大的鳐类，姿态雄伟的滤食者，翼展可达 7 米。';
+  String get species_giant_oceanic_manta_ray_desc =>
+      '体型最大的鳐类，姿态雄伟的滤食者，翼展可达 7 米。';
 
   @override
   String get species_reef_manta_ray_name => '珊瑚礁蝠鲼';
@@ -44107,7 +45199,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_blue_spotted_ribbontail_ray_name => '蓝斑条尾魟';
 
   @override
-  String get species_blue_spotted_ribbontail_ray_desc => '体色鲜艳、布满亮蓝色斑点的魟鱼，常见于印度洋至太平洋的珊瑚礁。';
+  String get species_blue_spotted_ribbontail_ray_desc =>
+      '体色鲜艳、布满亮蓝色斑点的魟鱼，常见于印度洋至太平洋的珊瑚礁。';
 
   @override
   String get species_blue_spotted_stingray_name => '蓝点魟';
@@ -44119,7 +45212,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_southern_stingray_name => '美洲魟';
 
   @override
-  String get species_southern_stingray_desc => '大型魟鱼，栖息于加勒比海的沙质浅滩，以 Stingray City 而闻名。';
+  String get species_southern_stingray_desc =>
+      '大型魟鱼，栖息于加勒比海的沙质浅滩，以 Stingray City 而闻名。';
 
   @override
   String get species_round_stingray_name => '圆魟';
@@ -44149,7 +45243,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_marbled_electric_ray_name => '云纹电鳐';
 
   @override
-  String get species_marbled_electric_ray_desc => '地中海的电鳐，体表有云石般的花纹，可释放相当明显的电击。';
+  String get species_marbled_electric_ray_desc =>
+      '地中海的电鳐，体表有云石般的花纹，可释放相当明显的电击。';
 
   @override
   String get species_giant_guitarfish_name => '及达尖犁头鳐';
@@ -44161,7 +45256,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_shovelnose_guitarfish_name => '铲吻犁头鳐';
 
   @override
-  String get species_shovelnose_guitarfish_desc => '体形扁平，兼具鳐与鲨的轮廓，常见于东太平洋的浅水沙地。';
+  String get species_shovelnose_guitarfish_desc =>
+      '体形扁平，兼具鳐与鲨的轮廓，常见于东太平洋的浅水沙地。';
 
   @override
   String get species_smalltooth_sawfish_name => '小齿锯鳐';
@@ -44227,7 +45323,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_ocellate_river_stingray_name => '珍珠魟';
 
   @override
-  String get species_ocellate_river_stingray_desc => '淡水魟鱼，体表有醒目的橙环斑点，原产于南美洲的河流。';
+  String get species_ocellate_river_stingray_desc =>
+      '淡水魟鱼，体表有醒目的橙环斑点，原产于南美洲的河流。';
 
   @override
   String get species_ocellaris_clownfish_name => '眼斑双锯鱼';
@@ -44239,19 +45336,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_clarkii_clownfish_name => '克氏双锯鱼';
 
   @override
-  String get species_clarkii_clownfish_desc => '体质强健的海葵鱼，体色深并有两道白带，广布印度洋至太平洋，可与多种海葵共生。';
+  String get species_clarkii_clownfish_desc =>
+      '体质强健的海葵鱼，体色深并有两道白带，广布印度洋至太平洋，可与多种海葵共生。';
 
   @override
   String get species_tomato_clownfish_name => '白条双锯鱼';
 
   @override
-  String get species_tomato_clownfish_desc => '体色橙红鲜艳的海葵鱼，头部有一道白带，常见于印度洋至太平洋的珊瑚礁。';
+  String get species_tomato_clownfish_desc =>
+      '体色橙红鲜艳的海葵鱼，头部有一道白带，常见于印度洋至太平洋的珊瑚礁。';
 
   @override
   String get species_regal_blue_tang_name => '拟刺尾鲷';
 
   @override
-  String get species_regal_blue_tang_desc => '体色亮蓝的刺尾鱼，身上有黑色调色板状斑纹，尾鳍黄色，见于印度洋至太平洋的珊瑚礁。';
+  String get species_regal_blue_tang_desc =>
+      '体色亮蓝的刺尾鱼，身上有黑色调色板状斑纹，尾鳍黄色，见于印度洋至太平洋的珊瑚礁。';
 
   @override
   String get species_yellow_tang_name => '黄高鳍刺尾鱼';
@@ -44263,13 +45363,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_powder_blue_surgeonfish_name => '白面刺尾鱼';
 
   @override
-  String get species_powder_blue_surgeonfish_desc => '体色淡蓝醒目的刺尾鱼，脸部黑色、背鳍黄色，分布于印度洋。';
+  String get species_powder_blue_surgeonfish_desc =>
+      '体色淡蓝醒目的刺尾鱼，脸部黑色、背鳍黄色，分布于印度洋。';
 
   @override
   String get species_sohal_surgeonfish_name => '索哈尔刺尾鱼';
 
   @override
-  String get species_sohal_surgeonfish_desc => '条纹醒目的刺尾鱼，尾柄有橙色的手术刀状棘刺，为红海和阿拉伯湾礁区特有种。';
+  String get species_sohal_surgeonfish_desc =>
+      '条纹醒目的刺尾鱼，尾柄有橙色的手术刀状棘刺，为红海和阿拉伯湾礁区特有种。';
 
   @override
   String get species_blue_tang_name => '蓝刺尾鱼';
@@ -44281,25 +45383,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_emperor_angelfish_name => '主刺盖鱼';
 
   @override
-  String get species_emperor_angelfish_desc => '大型神仙鱼，体侧有醒目的蓝黄相间横纹。幼鱼则呈蓝白相间的同心圆花纹。';
+  String get species_emperor_angelfish_desc =>
+      '大型神仙鱼，体侧有醒目的蓝黄相间横纹。幼鱼则呈蓝白相间的同心圆花纹。';
 
   @override
   String get species_french_angelfish_name => '法国神仙鱼';
 
   @override
-  String get species_french_angelfish_desc => '体色深、鳞片镶金边的大型神仙鱼，常成对出现在加勒比海和西大西洋礁区。';
+  String get species_french_angelfish_desc =>
+      '体色深、鳞片镶金边的大型神仙鱼，常成对出现在加勒比海和西大西洋礁区。';
 
   @override
   String get species_queen_angelfish_name => '女王神仙鱼';
 
   @override
-  String get species_queen_angelfish_desc => '蓝黄相间、色彩绚丽的神仙鱼，头顶有独特的王冠状斑点，见于加勒比珊瑚礁。';
+  String get species_queen_angelfish_desc =>
+      '蓝黄相间、色彩绚丽的神仙鱼，头顶有独特的王冠状斑点，见于加勒比珊瑚礁。';
 
   @override
   String get species_regal_angelfish_name => '双棘甲尻鱼';
 
   @override
-  String get species_regal_angelfish_desc => '体态优雅的神仙鱼，体侧有橙白与蓝色交替的竖带，见于印度洋至太平洋的礁区。';
+  String get species_regal_angelfish_desc =>
+      '体态优雅的神仙鱼，体侧有橙白与蓝色交替的竖带，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_rock_beauty_name => '三色刺蝶鱼';
@@ -44317,43 +45423,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_copperband_butterflyfish_name => '长吻钻嘴鱼';
 
   @override
-  String get species_copperband_butterflyfish_desc => '特征鲜明的蝴蝶鱼，体侧有橙色竖带、吻部细长，见于印度洋至太平洋的礁区。';
+  String get species_copperband_butterflyfish_desc =>
+      '特征鲜明的蝴蝶鱼，体侧有橙色竖带、吻部细长，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_raccoon_butterflyfish_name => '月斑蝴蝶鱼';
 
   @override
-  String get species_raccoon_butterflyfish_desc => '体色偏黄的蝴蝶鱼，眼部有似浣熊面罩的黑斑，常见于印度洋至太平洋及夏威夷礁区。';
+  String get species_raccoon_butterflyfish_desc =>
+      '体色偏黄的蝴蝶鱼，眼部有似浣熊面罩的黑斑，常见于印度洋至太平洋及夏威夷礁区。';
 
   @override
   String get species_longnose_butterflyfish_name => '黄镊口鱼';
 
   @override
-  String get species_longnose_butterflyfish_desc => '通体亮黄的蝴蝶鱼，吻部极长，可从印度洋至太平洋礁石的缝隙中取食。';
+  String get species_longnose_butterflyfish_desc =>
+      '通体亮黄的蝴蝶鱼，吻部极长，可从印度洋至太平洋礁石的缝隙中取食。';
 
   @override
   String get species_threadfin_butterflyfish_name => '扬幡蝴蝶鱼';
 
   @override
-  String get species_threadfin_butterflyfish_desc => '体色偏白的蝴蝶鱼，具人字形斑纹和延长的背鳍丝，广布印度洋至太平洋。';
+  String get species_threadfin_butterflyfish_desc =>
+      '体色偏白的蝴蝶鱼，具人字形斑纹和延长的背鳍丝，广布印度洋至太平洋。';
 
   @override
   String get species_foureye_butterflyfish_name => '四眼蝴蝶鱼';
 
   @override
-  String get species_foureye_butterflyfish_desc => '体色浅淡的蝴蝶鱼，近尾部有醒目的假眼斑，常见于加勒比礁区。';
+  String get species_foureye_butterflyfish_desc =>
+      '体色浅淡的蝴蝶鱼，近尾部有醒目的假眼斑，常见于加勒比礁区。';
 
   @override
   String get species_spotfin_butterflyfish_name => '斑鳍蝴蝶鱼';
 
   @override
-  String get species_spotfin_butterflyfish_desc => '白黄相间的蝴蝶鱼，背鳍上有一个小黑点，分布于西大西洋。';
+  String get species_spotfin_butterflyfish_desc =>
+      '白黄相间的蝴蝶鱼，背鳍上有一个小黑点，分布于西大西洋。';
 
   @override
   String get species_banner_butterflyfish_name => '红海马夫鱼';
 
   @override
-  String get species_banner_butterflyfish_desc => '黑白相间的马夫鱼，背鳍延长如旗，腹部黄色，为红海特有种。';
+  String get species_banner_butterflyfish_desc =>
+      '黑白相间的马夫鱼，背鳍延长如旗，腹部黄色，为红海特有种。';
 
   @override
   String get species_moorish_idol_name => '镰鱼';
@@ -44365,13 +45478,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_green_moray_eel_name => '绿裸胸鳝';
 
   @override
-  String get species_green_moray_eel_desc => '大型绿色海鳝，体长可达 2.5 米，常张着口栖息于西大西洋的礁石缝隙中。';
+  String get species_green_moray_eel_desc =>
+      '大型绿色海鳝，体长可达 2.5 米，常张着口栖息于西大西洋的礁石缝隙中。';
 
   @override
   String get species_giant_moray_eel_name => '爪哇裸胸鳝';
 
   @override
-  String get species_giant_moray_eel_desc => '体型最大的海鳝，体长超过 3 米，体表有豹纹般的斑点。见于印度洋至太平洋的珊瑚礁。';
+  String get species_giant_moray_eel_desc =>
+      '体型最大的海鳝，体长超过 3 米，体表有豹纹般的斑点。见于印度洋至太平洋的珊瑚礁。';
 
   @override
   String get species_spotted_moray_eel_name => '斑点裸胸鳝';
@@ -44383,13 +45498,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_ribbon_eel_name => '丝带鳗';
 
   @override
-  String get species_ribbon_eel_desc => '体形细长、鼻孔呈叶片状的鳗鱼；雄鱼呈鲜蓝色，雌鱼呈黄色。见于印度洋至太平洋的沙质潟湖。';
+  String get species_ribbon_eel_desc =>
+      '体形细长、鼻孔呈叶片状的鳗鱼；雄鱼呈鲜蓝色，雌鱼呈黄色。见于印度洋至太平洋的沙质潟湖。';
 
   @override
   String get species_spotted_garden_eel_name => '斑点花园鳗';
 
   @override
-  String get species_spotted_garden_eel_desc => '白色细长并带黑色斑点的鳗鱼，成群栖息于沙地，随水流摆动以捕食浮游生物。';
+  String get species_spotted_garden_eel_desc =>
+      '白色细长并带黑色斑点的鳗鱼，成群栖息于沙地，随水流摆动以捕食浮游生物。';
 
   @override
   String get species_splendid_garden_eel_name => '华丽花园鳗';
@@ -44401,25 +45518,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_snowflake_moray_name => '雪花斑裸胸鳝';
 
   @override
-  String get species_snowflake_moray_desc => '小型海鳝，体色白并带雪花状黑斑，常见于印度洋至太平洋的礁区碎石带。';
+  String get species_snowflake_moray_desc =>
+      '小型海鳝，体色白并带雪花状黑斑，常见于印度洋至太平洋的礁区碎石带。';
 
   @override
   String get species_mandarin_dragonet_name => '花斑连鳍䲗';
 
   @override
-  String get species_mandarin_dragonet_desc => '体型极小、色彩绚丽的鱼类，身上有迷幻般的蓝橙花纹，见于西太平洋的碎石区。';
+  String get species_mandarin_dragonet_desc =>
+      '体型极小、色彩绚丽的鱼类，身上有迷幻般的蓝橙花纹，见于西太平洋的碎石区。';
 
   @override
   String get species_common_lionfish_name => '翱翔蓑鲉';
 
   @override
-  String get species_common_lionfish_desc => '有毒的鲉科鱼类，胸鳍如折扇般展开，体表红白相间。在加勒比海属入侵物种。';
+  String get species_common_lionfish_desc =>
+      '有毒的鲉科鱼类，胸鳍如折扇般展开，体表红白相间。在加勒比海属入侵物种。';
 
   @override
   String get species_leaf_scorpionfish_name => '叶鲉';
 
   @override
-  String get species_leaf_scorpionfish_desc => '身体高度侧扁、形如落叶的鲉鱼，会随水流摆动以模仿印度洋至太平洋礁区的碎屑。';
+  String get species_leaf_scorpionfish_desc =>
+      '身体高度侧扁、形如落叶的鲉鱼，会随水流摆动以模仿印度洋至太平洋礁区的碎屑。';
 
   @override
   String get species_stonefish_name => '玫瑰毒鲉';
@@ -44431,7 +45552,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_painted_frogfish_name => '大斑躄鱼';
 
   @override
-  String get species_painted_frogfish_desc => '体形粗短的伏击型掠食者，头部有诱饵状钓竿，体色变化极大。见于印度洋至太平洋的礁区。';
+  String get species_painted_frogfish_desc =>
+      '体形粗短的伏击型掠食者，头部有诱饵状钓竿，体色变化极大。见于印度洋至太平洋的礁区。';
 
   @override
   String get species_giant_frogfish_name => '巨躄鱼';
@@ -44449,13 +45571,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_clown_triggerfish_name => '花斑拟鳞鲀';
 
   @override
-  String get species_clown_triggerfish_desc => '花纹醒目的鳞鲀，深色身体上有大块白斑，嘴唇黄色，见于印度洋至太平洋的礁区。';
+  String get species_clown_triggerfish_desc =>
+      '花纹醒目的鳞鲀，深色身体上有大块白斑，嘴唇黄色，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_titan_triggerfish_name => '褐拟鳞鲀';
 
   @override
-  String get species_titan_triggerfish_desc => '体型大、攻击性强的鳞鲀，护巢时会冲撞潜水员。常见于印度洋至太平洋的珊瑚礁。';
+  String get species_titan_triggerfish_desc =>
+      '体型大、攻击性强的鳞鲀，护巢时会冲撞潜水员。常见于印度洋至太平洋的珊瑚礁。';
 
   @override
   String get species_queen_triggerfish_name => '妪鳞鲀';
@@ -44467,13 +45591,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_picasso_triggerfish_name => '毕加索鳞鲀';
 
   @override
-  String get species_picasso_triggerfish_desc => '体表有蓝、黄、黑抽象条纹的鳞鲀，常见于印度洋至太平洋的礁坪。';
+  String get species_picasso_triggerfish_desc =>
+      '体表有蓝、黄、黑抽象条纹的鳞鲀，常见于印度洋至太平洋的礁坪。';
 
   @override
   String get species_yellowmargin_triggerfish_name => '黄缘副鳞鲀';
 
   @override
-  String get species_yellowmargin_triggerfish_desc => '体色黄褐的大型鳞鲀，各鳍边缘呈黄色，在印度洋至太平洋礁区护巢时颇具攻击性。';
+  String get species_yellowmargin_triggerfish_desc =>
+      '体色黄褐的大型鳞鲀，各鳍边缘呈黄色，在印度洋至太平洋礁区护巢时颇具攻击性。';
 
   @override
   String get species_porcupinefish_name => '刺鲀';
@@ -44485,19 +45611,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_guineafowl_pufferfish_name => '白点叉鼻鲀';
 
   @override
-  String get species_guineafowl_pufferfish_desc => '体色深并布满细小白点的河鲀，在印度洋至太平洋礁区偶见通体金黄的色型。';
+  String get species_guineafowl_pufferfish_desc =>
+      '体色深并布满细小白点的河鲀，在印度洋至太平洋礁区偶见通体金黄的色型。';
 
   @override
   String get species_map_pufferfish_name => '网纹叉鼻鲀';
 
   @override
-  String get species_map_pufferfish_desc => '体色浅淡的大型河鲀，全身有繁复的深色地图状纹路，见于印度洋至太平洋的礁区。';
+  String get species_map_pufferfish_desc =>
+      '体色浅淡的大型河鲀，全身有繁复的深色地图状纹路，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_sharpnose_pufferfish_name => '尖鼻河鲀';
 
   @override
-  String get species_sharpnose_pufferfish_desc => '体型极小的河鲀，脸部有蓝色纹路、尾鳍橙色，加勒比礁区常见。';
+  String get species_sharpnose_pufferfish_desc =>
+      '体型极小的河鲀，脸部有蓝色纹路、尾鳍橙色，加勒比礁区常见。';
 
   @override
   String get species_boxfish_name => '黄箱鲀';
@@ -44515,25 +45644,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_napoleon_wrasse_name => '波纹唇鱼';
 
   @override
-  String get species_napoleon_wrasse_desc => '体型巨大的隆头鱼，可达 2 米，额头有明显隆起。已濒危并受保护，见于印度洋至太平洋的礁区。';
+  String get species_napoleon_wrasse_desc =>
+      '体型巨大的隆头鱼，可达 2 米，额头有明显隆起。已濒危并受保护，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_cleaner_wrasse_name => '裂唇鱼';
 
   @override
-  String get species_cleaner_wrasse_desc => '带蓝色纵纹的小型隆头鱼，在印度洋至太平洋的礁区经营清洁站，为大型鱼类清除寄生虫。';
+  String get species_cleaner_wrasse_desc =>
+      '带蓝色纵纹的小型隆头鱼，在印度洋至太平洋的礁区经营清洁站，为大型鱼类清除寄生虫。';
 
   @override
   String get species_yellowtail_coris_name => '黄尾盔鱼';
 
   @override
-  String get species_yellowtail_coris_desc => '色彩鲜艳的隆头鱼，体表布满斑点、尾鳍黄色，幼鱼呈橙红色并带白色斑纹。';
+  String get species_yellowtail_coris_desc =>
+      '色彩鲜艳的隆头鱼，体表布满斑点、尾鳍黄色，幼鱼呈橙红色并带白色斑纹。';
 
   @override
   String get species_bluehead_wrasse_name => '蓝头锦鱼';
 
   @override
-  String get species_bluehead_wrasse_desc => '加勒比海数量众多的隆头鱼；终期雄鱼头部亮蓝、身体绿色，中间有黑白相间的横带。';
+  String get species_bluehead_wrasse_desc =>
+      '加勒比海数量众多的隆头鱼；终期雄鱼头部亮蓝、身体绿色，中间有黑白相间的横带。';
 
   @override
   String get species_spanish_hogfish_name => '西班牙猪齿鱼';
@@ -44545,7 +45678,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_bumphead_parrotfish_name => '隆头鹦哥鱼';
 
   @override
-  String get species_bumphead_parrotfish_desc => '体型最大的鹦嘴鱼，可达 1.3 米，额头有巨大隆起。常成群巡游于印度洋至太平洋的礁区。';
+  String get species_bumphead_parrotfish_desc =>
+      '体型最大的鹦嘴鱼，可达 1.3 米，额头有巨大隆起。常成群巡游于印度洋至太平洋的礁区。';
 
   @override
   String get species_stoplight_parrotfish_name => '绿鹦嘴鱼';
@@ -44557,7 +45691,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_queen_parrotfish_name => '女王鹦嘴鱼';
 
   @override
-  String get species_queen_parrotfish_desc => '体色蓝绿的大型鹦嘴鱼，见于加勒比礁区，常见其啃咬珊瑚以刮食藻类。';
+  String get species_queen_parrotfish_desc =>
+      '体色蓝绿的大型鹦嘴鱼，见于加勒比礁区，常见其啃咬珊瑚以刮食藻类。';
 
   @override
   String get species_yellowtail_damselfish_name => '黄尾雀鲷';
@@ -44575,13 +45710,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_three_spot_damselfish_name => '三点雀鲷';
 
   @override
-  String get species_three_spot_damselfish_desc => '深褐色的领域性雀鲷，会激烈守卫自己在加勒比礁区的藻园。';
+  String get species_three_spot_damselfish_desc =>
+      '深褐色的领域性雀鲷，会激烈守卫自己在加勒比礁区的藻园。';
 
   @override
   String get species_chromis_viridis_name => '蓝绿光鳃鱼';
 
   @override
-  String get species_chromis_viridis_desc => '闪着绿色金属光泽的小型雀鲷，常成大群悬停在印度洋至太平洋礁区的分枝珊瑚上方。';
+  String get species_chromis_viridis_desc =>
+      '闪着绿色金属光泽的小型雀鲷，常成大群悬停在印度洋至太平洋礁区的分枝珊瑚上方。';
 
   @override
   String get species_blue_chromis_name => '蓝光鳃鱼';
@@ -44593,61 +45730,71 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_nassau_grouper_name => '拿骚石斑鱼';
 
   @override
-  String get species_nassau_grouper_desc => '加勒比海的大型石斑鱼，眼部有明显深色条纹、体侧有横带，因过度捕捞现已濒危。';
+  String get species_nassau_grouper_desc =>
+      '加勒比海的大型石斑鱼，眼部有明显深色条纹、体侧有横带，因过度捕捞现已濒危。';
 
   @override
   String get species_giant_grouper_name => '鞍带石斑鱼';
 
   @override
-  String get species_giant_grouper_desc => '体型最大的礁栖硬骨鱼，可达 2.7 米、400 公斤。见于印度洋至太平洋的洞穴和沉船中。';
+  String get species_giant_grouper_desc =>
+      '体型最大的礁栖硬骨鱼，可达 2.7 米、400 公斤。见于印度洋至太平洋的洞穴和沉船中。';
 
   @override
   String get species_coral_grouper_name => '青星九棘鲈';
 
   @override
-  String get species_coral_grouper_desc => '体色橙红鲜艳、布满蓝色斑点的石斑鱼，是印度洋至太平洋珊瑚礁的代表性鱼种。';
+  String get species_coral_grouper_desc =>
+      '体色橙红鲜艳、布满蓝色斑点的石斑鱼，是印度洋至太平洋珊瑚礁的代表性鱼种。';
 
   @override
   String get species_goliath_grouper_name => '伊氏石斑鱼';
 
   @override
-  String get species_goliath_grouper_desc => '大西洋的巨型石斑鱼，可达 2.5 米，常在佛罗里达和加勒比海的沉船与岩檐附近遇见。';
+  String get species_goliath_grouper_desc =>
+      '大西洋的巨型石斑鱼，可达 2.5 米，常在佛罗里达和加勒比海的沉船与岩檐附近遇见。';
 
   @override
   String get species_potato_grouper_name => '蓝身大斑石斑鱼';
 
   @override
-  String get species_potato_grouper_desc => '体型大、性情友善的石斑鱼，体表有马铃薯状的深色斑块，以大堡礁的 Cod Hole 潜点而闻名。';
+  String get species_potato_grouper_desc =>
+      '体型大、性情友善的石斑鱼，体表有马铃薯状的深色斑块，以大堡礁的 Cod Hole 潜点而闻名。';
 
   @override
   String get species_peacock_grouper_name => '眼斑九棘鲈';
 
   @override
-  String get species_peacock_grouper_desc => '深褐色的石斑鱼，体表布满亮蓝色斑点，后半身有浅色竖带，常见于印度洋至太平洋的礁区。';
+  String get species_peacock_grouper_desc =>
+      '深褐色的石斑鱼，体表布满亮蓝色斑点，后半身有浅色竖带，常见于印度洋至太平洋的礁区。';
 
   @override
   String get species_yellowfin_tuna_name => '黄鳍金枪鱼';
 
   @override
-  String get species_yellowfin_tuna_desc => '游速极快的大洋掠食者，背鳍和臀鳍呈黄色且明显延长，离岸潜点偶有遇见。';
+  String get species_yellowfin_tuna_desc =>
+      '游速极快的大洋掠食者，背鳍和臀鳍呈黄色且明显延长，离岸潜点偶有遇见。';
 
   @override
   String get species_dogtooth_tuna_name => '裸狐鲣';
 
   @override
-  String get species_dogtooth_tuna_desc => '力量强劲、依礁而居的金枪鱼，牙齿粗大显眼，多见于印度洋至太平洋的深水礁壁。';
+  String get species_dogtooth_tuna_desc =>
+      '力量强劲、依礁而居的金枪鱼，牙齿粗大显眼，多见于印度洋至太平洋的深水礁壁。';
 
   @override
   String get species_great_barracuda_name => '大梭鱼';
 
   @override
-  String get species_great_barracuda_desc => '体形流线的银色掠食者，可达 1.8 米，牙齿显眼，常一动不动地悬停在热带礁区附近。';
+  String get species_great_barracuda_desc =>
+      '体形流线的银色掠食者，可达 1.8 米，牙齿显眼，常一动不动地悬停在热带礁区附近。';
 
   @override
   String get species_blackfin_barracuda_name => '黑鳍梭鱼';
 
   @override
-  String get species_blackfin_barracuda_desc => '印度洋至太平洋的梭鱼，以在 Barracuda Point 等潜点结成龙卷风般的巨大鱼群著称。';
+  String get species_blackfin_barracuda_desc =>
+      '印度洋至太平洋的梭鱼，以在 Barracuda Point 等潜点结成龙卷风般的巨大鱼群著称。';
 
   @override
   String get species_mahi_mahi_name => '鲯鳅';
@@ -44659,13 +45806,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_giant_trevally_name => '珍鲹';
 
   @override
-  String get species_giant_trevally_desc => '力量强劲的银色掠食者，可达 1.7 米，以在印度洋至太平洋的礁区水道和陡坡捕猎而著称。';
+  String get species_giant_trevally_desc =>
+      '力量强劲的银色掠食者，可达 1.7 米，以在印度洋至太平洋的礁区水道和陡坡捕猎而著称。';
 
   @override
   String get species_bluefin_trevally_name => '蓝鳍鲹';
 
   @override
-  String get species_bluefin_trevally_desc => '体形流线、带蓝色斑点的鲹鱼，常成小群沿印度洋至太平洋的礁缘巡猎。';
+  String get species_bluefin_trevally_desc =>
+      '体形流线、带蓝色斑点的鲹鱼，常成小群沿印度洋至太平洋的礁缘巡猎。';
 
   @override
   String get species_bigeye_trevally_name => '六带鲹';
@@ -44689,43 +45838,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_yellowtail_snapper_name => '黄尾笛鲷';
 
   @override
-  String get species_yellowtail_snapper_desc => '体形流线的笛鲷，体侧有黄色纵带、尾鳍黄色，常在加勒比礁区的中层水域成群游动。';
+  String get species_yellowtail_snapper_desc =>
+      '体形流线的笛鲷，体侧有黄色纵带、尾鳍黄色，常在加勒比礁区的中层水域成群游动。';
 
   @override
   String get species_schoolmaster_snapper_name => '黄笛鲷';
 
   @override
-  String get species_schoolmaster_snapper_desc => '黄银相间的笛鲷，眼下有蓝色纹路，常成群栖息在加勒比礁区的岩檐下。';
+  String get species_schoolmaster_snapper_desc =>
+      '黄银相间的笛鲷，眼下有蓝色纹路，常成群栖息在加勒比礁区的岩檐下。';
 
   @override
   String get species_bluestripe_snapper_name => '四带笛鲷';
 
   @override
-  String get species_bluestripe_snapper_desc => '体色亮黄的笛鲷，体侧有四道蓝色纵纹，在印度洋至太平洋的礁区结成密集鱼群。';
+  String get species_bluestripe_snapper_desc =>
+      '体色亮黄的笛鲷，体侧有四道蓝色纵纹，在印度洋至太平洋的礁区结成密集鱼群。';
 
   @override
   String get species_twinspot_snapper_name => '红鳍笛鲷';
 
   @override
-  String get species_twinspot_snapper_desc => '大型红色笛鲷，见于印度洋至太平洋的外礁，有时会在深水礁壁和水道结群。';
+  String get species_twinspot_snapper_desc =>
+      '大型红色笛鲷，见于印度洋至太平洋的外礁，有时会在深水礁壁和水道结群。';
 
   @override
   String get species_humphead_snapper_name => '斑点羽鳃笛鲷';
 
   @override
-  String get species_humphead_snapper_desc => '体色深的大型笛鲷，常成群出现在印度洋至太平洋的陡峭落差附近，幼鱼为醒目的黑白花纹。';
+  String get species_humphead_snapper_desc =>
+      '体色深的大型笛鲷，常成群出现在印度洋至太平洋的陡峭落差附近，幼鱼为醒目的黑白花纹。';
 
   @override
   String get species_longfin_bannerfish_name => '马夫鱼';
 
   @override
-  String get species_longfin_bannerfish_desc => '黑白相间的鱼类，背鳍延长如飘带、尾鳍黄色，常成对出现在印度洋至太平洋的礁区。';
+  String get species_longfin_bannerfish_desc =>
+      '黑白相间的鱼类，背鳍延长如飘带、尾鳍黄色，常成对出现在印度洋至太平洋的礁区。';
 
   @override
   String get species_batfish_orbicular_name => '圆燕鱼';
 
   @override
-  String get species_batfish_orbicular_desc => '体形如银色圆盘、鳍高耸的鱼类，会好奇地靠近潜水员。常见于印度洋至太平洋的沉船和礁区。';
+  String get species_batfish_orbicular_desc =>
+      '体形如银色圆盘、鳍高耸的鱼类，会好奇地靠近潜水员。常见于印度洋至太平洋的沉船和礁区。';
 
   @override
   String get species_batfish_teira_name => '弯鳍燕鱼';
@@ -44743,55 +45899,64 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_banggai_cardinalfish_name => '邦盖天竺鲷';
 
   @override
-  String get species_banggai_cardinalfish_desc => '银黑相间、鳍条延长的醒目天竺鲷，为印度尼西亚邦盖群岛特有种。';
+  String get species_banggai_cardinalfish_desc =>
+      '银黑相间、鳍条延长的醒目天竺鲷，为印度尼西亚邦盖群岛特有种。';
 
   @override
   String get species_pajama_cardinalfish_name => '考氏鳍天竺鲷';
 
   @override
-  String get species_pajama_cardinalfish_desc => '外形奇特的天竺鲷，脸部黄色、腰部有深色宽带、后半身布满斑点，栖息于印度洋至太平洋的珊瑚间。';
+  String get species_pajama_cardinalfish_desc =>
+      '外形奇特的天竺鲷，脸部黄色、腰部有深色宽带、后半身布满斑点，栖息于印度洋至太平洋的珊瑚间。';
 
   @override
   String get species_longnose_hawkfish_name => '长吻鹰鲷';
 
   @override
-  String get species_longnose_hawkfish_desc => '体色白并有红色网格花纹的小型鱼类，吻部细长，常停栖在柳珊瑚和黑珊瑚上。';
+  String get species_longnose_hawkfish_desc =>
+      '体色白并有红色网格花纹的小型鱼类，吻部细长，常停栖在柳珊瑚和黑珊瑚上。';
 
   @override
   String get species_arc_eye_hawkfish_name => '弧眼鹰鲷';
 
   @override
-  String get species_arc_eye_hawkfish_desc => '小型鹰鲷，眼后有醒目的橙色弧纹，常停栖在印度洋至太平洋礁区的珊瑚头上。';
+  String get species_arc_eye_hawkfish_desc =>
+      '小型鹰鲷，眼后有醒目的橙色弧纹，常停栖在印度洋至太平洋礁区的珊瑚头上。';
 
   @override
   String get species_flame_hawkfish_name => '火焰鹰鲷';
 
   @override
-  String get species_flame_hawkfish_desc => '体色鲜红的鹰鲷，眼周有深色斑纹，常停栖在西太平洋的 Pocillopora 珊瑚丛中。';
+  String get species_flame_hawkfish_desc =>
+      '体色鲜红的鹰鲷，眼周有深色斑纹，常停栖在西太平洋的 Pocillopora 珊瑚丛中。';
 
   @override
   String get species_fire_goby_name => '华丽线塘鳢';
 
   @override
-  String get species_fire_goby_desc => '体态优雅的白色虾虎鱼，第一背鳍高耸、尾部红橙色，常悬停在印度洋至太平洋的礁区碎石上方。';
+  String get species_fire_goby_desc =>
+      '体态优雅的白色虾虎鱼，第一背鳍高耸、尾部红橙色，常悬停在印度洋至太平洋的礁区碎石上方。';
 
   @override
   String get species_purple_firefish_name => '紫焰线塘鳢';
 
   @override
-  String get species_purple_firefish_desc => '体形纤细的虾虎鱼，鳍呈紫色、背鳍高耸如尖刺，常在印度洋至太平洋外礁的洞口附近悬停。';
+  String get species_purple_firefish_desc =>
+      '体形纤细的虾虎鱼，鳍呈紫色、背鳍高耸如尖刺，常在印度洋至太平洋外礁的洞口附近悬停。';
 
   @override
   String get species_yellownose_goby_name => '黄鼻虾虎鱼';
 
   @override
-  String get species_yellownose_goby_desc => '加勒比海的小型清洁虾虎鱼，吻部黄色、体侧有蓝色纵纹，常见于海绵和珊瑚头上。';
+  String get species_yellownose_goby_desc =>
+      '加勒比海的小型清洁虾虎鱼，吻部黄色、体侧有蓝色纵纹，常见于海绵和珊瑚头上。';
 
   @override
   String get species_citron_goby_name => '柠檬虾虎鱼';
 
   @override
-  String get species_citron_goby_desc => '体型极小、通体亮黄的虾虎鱼，栖息于印度洋至太平洋礁区的 Acropora 珊瑚枝间。';
+  String get species_citron_goby_desc =>
+      '体型极小、通体亮黄的虾虎鱼，栖息于印度洋至太平洋礁区的 Acropora 珊瑚枝间。';
 
   @override
   String get species_shrimp_goby_name => '斯氏钝塘鳢';
@@ -44803,13 +45968,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_neon_goby_name => '霓虹虾虎鱼';
 
   @override
-  String get species_neon_goby_desc => '体色深的极小型虾虎鱼，体侧有一道亮蓝色霓虹纵纹，在加勒比海的珊瑚头上经营清洁站。';
+  String get species_neon_goby_desc =>
+      '体色深的极小型虾虎鱼，体侧有一道亮蓝色霓虹纵纹，在加勒比海的珊瑚头上经营清洁站。';
 
   @override
   String get species_bluestriped_fangblenny_name => '蓝纹牙鳚';
 
   @override
-  String get species_bluestriped_fangblenny_desc => '带蓝色纵纹的小型鳚鱼，会模仿清洁鱼，趁其他鱼不备咬下它们的鳞片。';
+  String get species_bluestriped_fangblenny_desc =>
+      '带蓝色纵纹的小型鳚鱼，会模仿清洁鱼，趁其他鱼不备咬下它们的鳞片。';
 
   @override
   String get species_sailfin_blenny_name => '帆鳍鳚';
@@ -44821,7 +45988,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_bicolor_blenny_name => '双色异齿鳚';
 
   @override
-  String get species_bicolor_blenny_desc => '小型鳚鱼，前半身深褐、后半身橙色，常从印度洋至太平洋礁区的孔洞中探头张望。';
+  String get species_bicolor_blenny_desc =>
+      '小型鳚鱼，前半身深褐、后半身橙色，常从印度洋至太平洋礁区的孔洞中探头张望。';
 
   @override
   String get species_redlip_blenny_name => '红唇鳚';
@@ -44833,13 +46001,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_pygmy_seahorse_name => '巴氏豆丁海马';
 
   @override
-  String get species_pygmy_seahorse_desc => '体长不足 2 厘米的迷你海马，与寄主柳珊瑚完美融为一体，是微距摄影梦寐以求的题材。';
+  String get species_pygmy_seahorse_desc =>
+      '体长不足 2 厘米的迷你海马，与寄主柳珊瑚完美融为一体，是微距摄影梦寐以求的题材。';
 
   @override
   String get species_common_seahorse_name => '库达海马';
 
   @override
-  String get species_common_seahorse_desc => '中等体型的海马，见于印度洋至太平洋的海草床和珊瑚碎石区，体色变化多端。';
+  String get species_common_seahorse_desc =>
+      '中等体型的海马，见于印度洋至太平洋的海草床和珊瑚碎石区，体色变化多端。';
 
   @override
   String get species_thorny_seahorse_name => '刺海马';
@@ -44851,49 +46021,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_ornate_ghost_pipefish_name => '华丽剃刀鱼';
 
   @override
-  String get species_ornate_ghost_pipefish_desc => '伪装极为精巧的剃刀鱼，常头朝下悬停在印度洋至太平洋的海百合和软珊瑚旁。';
+  String get species_ornate_ghost_pipefish_desc =>
+      '伪装极为精巧的剃刀鱼，常头朝下悬停在印度洋至太平洋的海百合和软珊瑚旁。';
 
   @override
   String get species_robust_ghost_pipefish_name => '蓝鳍剃刀鱼';
 
   @override
-  String get species_robust_ghost_pipefish_desc => '体型较大的剃刀鱼，会模仿海草或藻类，常成对出现在印度洋至太平洋的近岸水域。';
+  String get species_robust_ghost_pipefish_desc =>
+      '体型较大的剃刀鱼，会模仿海草或藻类，常成对出现在印度洋至太平洋的近岸水域。';
 
   @override
   String get species_trumpetfish_name => '管口鱼';
 
   @override
-  String get species_trumpetfish_desc => '体形细长的鱼类，会紧贴大型鱼类的身影伺机捕猎，见于加勒比海和大西洋礁区，体色多样。';
+  String get species_trumpetfish_desc =>
+      '体形细长的鱼类，会紧贴大型鱼类的身影伺机捕猎，见于加勒比海和大西洋礁区，体色多样。';
 
   @override
   String get species_cornetfish_name => '烟管鱼';
 
   @override
-  String get species_cornetfish_desc => '体形极度细长的鱼类，可达 1.5 米，尾部拖着一根丝状鳍条，常见其在礁坪上方滑行。';
+  String get species_cornetfish_desc =>
+      '体形极度细长的鱼类，可达 1.5 米，尾部拖着一根丝状鳍条，常见其在礁坪上方滑行。';
 
   @override
   String get species_yellowhead_jawfish_name => '黄头后颌䲗';
 
   @override
-  String get species_yellowhead_jawfish_desc => '身体蓝色、头部黄色的小型鱼类，常悬停在加勒比礁区的沙穴上方。雄鱼用口孵卵。';
+  String get species_yellowhead_jawfish_desc =>
+      '身体蓝色、头部黄色的小型鱼类，常悬停在加勒比礁区的沙穴上方。雄鱼用口孵卵。';
 
   @override
   String get species_flamefish_name => '火焰天竺鲷';
 
   @override
-  String get species_flamefish_desc => '体色鲜红的小型天竺鲷，第二背鳍下方有一个深色斑点，白天躲藏在加勒比礁区的缝隙中。';
+  String get species_flamefish_desc =>
+      '体色鲜红的小型天竺鲷，第二背鳍下方有一个深色斑点，白天躲藏在加勒比礁区的缝隙中。';
 
   @override
   String get species_longspine_squirrelfish_name => '长棘鳂';
 
   @override
-  String get species_longspine_squirrelfish_desc => '体色红、眼睛大的夜行性鱼类，背鳍棘明显延长，白天躲在加勒比礁区的岩檐下。';
+  String get species_longspine_squirrelfish_desc =>
+      '体色红、眼睛大的夜行性鱼类，背鳍棘明显延长，白天躲在加勒比礁区的岩檐下。';
 
   @override
   String get species_soldierfish_name => '大鳞锯鳞鱼';
 
   @override
-  String get species_soldierfish_desc => '体色红的夜行性鱼类，眼睛巨大而深色、鳞片粗大，白天在洞穴和岩檐下成群栖息。';
+  String get species_soldierfish_desc =>
+      '体色红的夜行性鱼类，眼睛巨大而深色、鳞片粗大，白天在洞穴和岩檐下成群栖息。';
 
   @override
   String get species_flame_angelfish_name => '火焰神仙鱼';
@@ -44911,19 +46089,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_anthias_lyretail_name => '丝鳍拟花鮨';
 
   @override
-  String get species_anthias_lyretail_desc => '数量极多的礁区鱼类，在印度洋至太平洋的珊瑚上方汇成橙粉相间的云雾。雄鱼呈紫色。';
+  String get species_anthias_lyretail_desc =>
+      '数量极多的礁区鱼类，在印度洋至太平洋的珊瑚上方汇成橙粉相间的云雾。雄鱼呈紫色。';
 
   @override
   String get species_mediterranean_grouper_name => '褐石斑鱼';
 
   @override
-  String get species_mediterranean_grouper_desc => '体色深褐、带浅色斑驳的大型石斑鱼，是地中海岩礁的标志性掠食者。';
+  String get species_mediterranean_grouper_desc =>
+      '体色深褐、带浅色斑驳的大型石斑鱼，是地中海岩礁的标志性掠食者。';
 
   @override
   String get species_mediterranean_moray_name => '欧洲海鳝';
 
   @override
-  String get species_mediterranean_moray_desc => '深褐色并带黄色斑驳的海鳝，常见其从地中海的岩缝中探头张望。';
+  String get species_mediterranean_moray_desc =>
+      '深褐色并带黄色斑驳的海鳝，常见其从地中海的岩缝中探头张望。';
 
   @override
   String get species_ornate_wrasse_name => '孔雀锦鱼';
@@ -44935,7 +46116,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_red_sea_bannerfish_name => '假面蝴蝶鱼';
 
   @override
-  String get species_red_sea_bannerfish_desc => '体色亮黄的蝴蝶鱼，眼部有深色斑块，为红海特有种。常成对出现。';
+  String get species_red_sea_bannerfish_desc =>
+      '体色亮黄的蝴蝶鱼，眼部有深色斑块，为红海特有种。常成对出现。';
 
   @override
   String get species_red_sea_anemonefish_name => '双带双锯鱼';
@@ -44947,19 +46129,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_arabian_angelfish_name => '阿拉伯神仙鱼';
 
   @override
-  String get species_arabian_angelfish_desc => '体色深蓝的大型神仙鱼，体侧有醒目的黄色竖带且尾鳍黄色，为西印度洋特有种。';
+  String get species_arabian_angelfish_desc =>
+      '体色深蓝的大型神仙鱼，体侧有醒目的黄色竖带且尾鳍黄色，为西印度洋特有种。';
 
   @override
   String get species_king_angelfish_name => '国王神仙鱼';
 
   @override
-  String get species_king_angelfish_desc => '体色深蓝的大型神仙鱼，体侧有一道白色竖带、尾鳍黄色，见于东太平洋和加拉帕戈斯。';
+  String get species_king_angelfish_desc =>
+      '体色深蓝的大型神仙鱼，体侧有一道白色竖带、尾鳍黄色，见于东太平洋和加拉帕戈斯。';
 
   @override
   String get species_ocean_sunfish_name => '翻车鱼';
 
   @override
-  String get species_ocean_sunfish_desc => '体重最大的硬骨鱼，可超过 2 吨。潜水员偶尔可在巴厘岛和加拉帕戈斯的清洁站遇见。';
+  String get species_ocean_sunfish_desc =>
+      '体重最大的硬骨鱼，可超过 2 吨。潜水员偶尔可在巴厘岛和加拉帕戈斯的清洁站遇见。';
 
   @override
   String get species_lingcod_name => '长条蛇齿单线鱼';
@@ -44977,7 +46162,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_giant_sea_bass_name => '巨鲈';
 
   @override
-  String get species_giant_sea_bass_desc => '体型巨大的鲈类，可超过 2 米、250 公斤，见于南加州的岩礁和海藻林。';
+  String get species_giant_sea_bass_desc =>
+      '体型巨大的鲈类，可超过 2 米、250 公斤，见于南加州的岩礁和海藻林。';
 
   @override
   String get species_garibaldi_name => '加里波第雀鲷';
@@ -44995,67 +46181,78 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_copper_rockfish_name => '铜平鲉';
 
   @override
-  String get species_copper_rockfish_desc => '体色铜橙并带浅色斑块的平鲉，是北美太平洋西北岸岩礁和海藻林的常客。';
+  String get species_copper_rockfish_desc =>
+      '体色铜橙并带浅色斑块的平鲉，是北美太平洋西北岸岩礁和海藻林的常客。';
 
   @override
   String get species_oriental_sweetlips_name => '东方胡椒鲷';
 
   @override
-  String get species_oriental_sweetlips_desc => '印度洋至太平洋的大型礁鱼，体侧有醒目的黑白条纹、鳍呈黄色。幼鱼会以扭动的姿态游动。';
+  String get species_oriental_sweetlips_desc =>
+      '印度洋至太平洋的大型礁鱼，体侧有醒目的黑白条纹、鳍呈黄色。幼鱼会以扭动的姿态游动。';
 
   @override
   String get species_harlequin_sweetlips_name => '斑胡椒鲷';
 
   @override
-  String get species_harlequin_sweetlips_desc => '成鱼体色灰并带深色斑点；幼鱼呈褐色并有大块白斑，游动时身体波浪般起伏。';
+  String get species_harlequin_sweetlips_desc =>
+      '成鱼体色灰并带深色斑点；幼鱼呈褐色并有大块白斑，游动时身体波浪般起伏。';
 
   @override
   String get species_blue_ringed_angelfish_name => '环纹刺盖鱼';
 
   @override
-  String get species_blue_ringed_angelfish_desc => '体色褐的大型神仙鱼，体侧有蓝色弧线，鳃盖上方有一个醒目的蓝色环纹。';
+  String get species_blue_ringed_angelfish_desc =>
+      '体色褐的大型神仙鱼，体侧有蓝色弧线，鳃盖上方有一个醒目的蓝色环纹。';
 
   @override
   String get species_yellowbar_angelfish_name => '黄斑刺盖鱼';
 
   @override
-  String get species_yellowbar_angelfish_desc => '体色灰蓝的大型神仙鱼，体侧有一块醒目的黄色斑块，见于红海和西印度洋。';
+  String get species_yellowbar_angelfish_desc =>
+      '体色灰蓝的大型神仙鱼，体侧有一块醒目的黄色斑块，见于红海和西印度洋。';
 
   @override
   String get species_filefish_scrawled_name => '拟态革鲀';
 
   @override
-  String get species_filefish_scrawled_desc => '体色橄榄褐的大型单棘鲀，体表有蓝色涂鸦般的纹路、喉部有橙色垂皮，遍布全球热带礁区。';
+  String get species_filefish_scrawled_desc =>
+      '体色橄榄褐的大型单棘鲀，体表有蓝色涂鸦般的纹路、喉部有橙色垂皮，遍布全球热带礁区。';
 
   @override
   String get species_clown_filefish_name => '长吻单棘鲀';
 
   @override
-  String get species_clown_filefish_desc => '体色绿的小型单棘鲀，体表有橙色斑点、吻部细长，专食 Acropora 珊瑚的水螅体。';
+  String get species_clown_filefish_desc =>
+      '体色绿的小型单棘鲀，体表有橙色斑点、吻部细长，专食 Acropora 珊瑚的水螅体。';
 
   @override
   String get species_unicornfish_name => '突角鼻鱼';
 
   @override
-  String get species_unicornfish_desc => '体色灰的刺尾鱼，额头有明显的角状突起，尾柄有两枚蓝色棘板，常见于印度洋至太平洋的礁坪。';
+  String get species_unicornfish_desc =>
+      '体色灰的刺尾鱼，额头有明显的角状突起，尾柄有两枚蓝色棘板，常见于印度洋至太平洋的礁坪。';
 
   @override
   String get species_surgeonfish_sailfin_name => '高鳍刺尾鱼';
 
   @override
-  String get species_surgeonfish_sailfin_desc => '条带醒目的刺尾鱼，背鳍和臀鳍可极度张开，广布印度洋至太平洋。';
+  String get species_surgeonfish_sailfin_desc =>
+      '条带醒目的刺尾鱼，背鳍和臀鳍可极度张开，广布印度洋至太平洋。';
 
   @override
   String get species_achilles_tang_name => '红印刺尾鱼';
 
   @override
-  String get species_achilles_tang_desc => '体色深褐的刺尾鱼，近尾部有一块醒目的橙色泪滴形斑，见于中太平洋的浪涌带。';
+  String get species_achilles_tang_desc =>
+      '体色深褐的刺尾鱼，近尾部有一块醒目的橙色泪滴形斑，见于中太平洋的浪涌带。';
 
   @override
   String get species_doctorfish_name => '医生刺尾鱼';
 
   @override
-  String get species_doctorfish_desc => '体色灰褐的刺尾鱼，体侧有淡淡的深色横带，尾柄的手术刀状棘刺十分显眼，加勒比礁区常见。';
+  String get species_doctorfish_desc =>
+      '体色灰褐的刺尾鱼，体侧有淡淡的深色横带，尾柄的手术刀状棘刺十分显眼，加勒比礁区常见。';
 
   @override
   String get species_checkerboard_wrasse_name => '花斑拟唇鱼';
@@ -45109,7 +46306,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_jackknife_fish_name => '折刀鱼';
 
   @override
-  String get species_jackknife_fish_desc => '体态优雅的加勒比鱼类，背鳍高耸并带黑色条纹，体侧有一道斜带，常见于岩檐下。';
+  String get species_jackknife_fish_desc =>
+      '体态优雅的加勒比鱼类，背鳍高耸并带黑色条纹，体侧有一道斜带，常见于岩檐下。';
 
   @override
   String get species_bigeye_name => '玻璃大眼鲷';
@@ -45139,31 +46337,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_leafy_seadragon_name => '叶海龙';
 
   @override
-  String get species_leafy_seadragon_desc => '外形惊艳的海龙，全身覆满精致的叶状突起，为澳大利亚南部特有种。是潜水员心愿清单上的目击目标。';
+  String get species_leafy_seadragon_desc =>
+      '外形惊艳的海龙，全身覆满精致的叶状突起，为澳大利亚南部特有种。是潜水员心愿清单上的目击目标。';
 
   @override
   String get species_sailfin_snapper_name => '帆鳍笛鲷';
 
   @override
-  String get species_sailfin_snapper_desc => '黄蓝相间、体态优雅的笛鲷，背鳍和臀鳍明显延长，见于印度洋至太平洋的礁坡。';
+  String get species_sailfin_snapper_desc =>
+      '黄蓝相间、体态优雅的笛鲷，背鳍和臀鳍明显延长，见于印度洋至太平洋的礁坡。';
 
   @override
   String get species_sweetlip_emperor_name => '星斑裸颊鲷';
 
   @override
-  String get species_sweetlip_emperor_desc => '体色银亮的大型裸颊鲷，脸部有蓝色纹路、鳍缘泛黄，常见于印度洋至太平洋的沙质礁区。';
+  String get species_sweetlip_emperor_desc =>
+      '体色银亮的大型裸颊鲷，脸部有蓝色纹路、鳍缘泛黄，常见于印度洋至太平洋的沙质礁区。';
 
   @override
   String get species_crocodilefish_name => '鳄形牛尾鱼';
 
   @override
-  String get species_crocodilefish_desc => '头部扁平的伏击型掠食者，眼部有精致的流苏，在印度洋至太平洋的礁底伪装得天衣无缝。';
+  String get species_crocodilefish_desc =>
+      '头部扁平的伏击型掠食者，眼部有精致的流苏，在印度洋至太平洋的礁底伪装得天衣无缝。';
 
   @override
   String get species_devil_scorpionfish_name => '魔鬼鲉';
 
   @override
-  String get species_devil_scorpionfish_desc => '体形粗壮、伪装极佳的鲉鱼，会张开色彩鲜艳的胸鳍内侧向掠食者示警。';
+  String get species_devil_scorpionfish_desc =>
+      '体形粗壮、伪装极佳的鲉鱼，会张开色彩鲜艳的胸鳍内侧向掠食者示警。';
 
   @override
   String get species_spiny_devilfish_name => '双指鬼鲉';
@@ -45187,25 +46390,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_striped_catfish_name => '线纹鳗鲇';
 
   @override
-  String get species_striped_catfish_desc => '鳍棘有毒的鲇鱼；幼鱼会结成密集的球状鱼群，在印度洋至太平洋的礁底翻滚移动。';
+  String get species_striped_catfish_desc =>
+      '鳍棘有毒的鲇鱼；幼鱼会结成密集的球状鱼群，在印度洋至太平洋的礁底翻滚移动。';
 
   @override
   String get species_red_emperor_name => '川纹笛鲷';
 
   @override
-  String get species_red_emperor_desc => '大型笛鲷；成鱼体色粉红偏红，幼鱼有醒目的红白宽带。见于印度洋至太平洋的礁区。';
+  String get species_red_emperor_desc =>
+      '大型笛鲷；成鱼体色粉红偏红，幼鱼有醒目的红白宽带。见于印度洋至太平洋的礁区。';
 
   @override
   String get species_mangrove_snapper_name => '灰笛鲷';
 
   @override
-  String get species_mangrove_snapper_desc => '体色灰的笛鲷，见于加勒比海的红树林、海草床和礁区，常聚集在礁石结构附近。';
+  String get species_mangrove_snapper_desc =>
+      '体色灰的笛鲷，见于加勒比海的红树林、海草床和礁区，常聚集在礁石结构附近。';
 
   @override
   String get species_dottyback_orchid_name => '兰花拟雀鲷';
 
   @override
-  String get species_dottyback_orchid_desc => '体色亮紫的小型鱼类，为红海特有种，常在陡峭礁壁的缝隙间快速穿进穿出。';
+  String get species_dottyback_orchid_desc =>
+      '体色亮紫的小型鱼类，为红海特有种，常在陡峭礁壁的缝隙间快速穿进穿出。';
 
   @override
   String get species_dottyback_royal_name => '皇家拟雀鲷';
@@ -45229,31 +46436,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_spadefish_atlantic_name => '大西洋铲鱼';
 
   @override
-  String get species_spadefish_atlantic_desc => '体形如银色圆盘并带深色竖带的鱼类，常在加勒比海的沉船周围成大群出现。';
+  String get species_spadefish_atlantic_desc =>
+      '体形如银色圆盘并带深色竖带的鱼类，常在加勒比海的沉船周围成大群出现。';
 
   @override
   String get species_fusilier_yellowback_name => '黄背梅鲷';
 
   @override
-  String get species_fusilier_yellowback_desc => '体形流线、以浮游生物为食的蓝色鱼类，背部黄色，在印度洋至太平洋的礁坡上方结成庞大鱼群。';
+  String get species_fusilier_yellowback_desc =>
+      '体形流线、以浮游生物为食的蓝色鱼类，背部黄色，在印度洋至太平洋的礁坡上方结成庞大鱼群。';
 
   @override
   String get species_fusilier_bluestreak_name => '蓝纹梅鲷';
 
   @override
-  String get species_fusilier_bluestreak_desc => '带深色纵纹的小型蓝色梅鲷，常沿印度洋至太平洋的礁壁快速成群游动。';
+  String get species_fusilier_bluestreak_desc =>
+      '带深色纵纹的小型蓝色梅鲷，常沿印度洋至太平洋的礁壁快速成群游动。';
 
   @override
   String get species_porkfish_name => '黄纹石鲈';
 
   @override
-  String get species_porkfish_desc => '色彩鲜艳的加勒比石鲈，体侧有蓝黄相间的纵纹，头部有两道黑带，见于礁区和沉船附近。';
+  String get species_porkfish_desc =>
+      '色彩鲜艳的加勒比石鲈，体侧有蓝黄相间的纵纹，头部有两道黑带，见于礁区和沉船附近。';
 
   @override
   String get species_blue_striped_grunt_name => '蓝纹石鲈';
 
   @override
-  String get species_blue_striped_grunt_desc => '体色黄的加勒比石鲈，体侧有鲜蓝色纵纹，白天在岩檐下结成大群休息。';
+  String get species_blue_striped_grunt_desc =>
+      '体色黄的加勒比石鲈，体侧有鲜蓝色纵纹，白天在岩檐下结成大群休息。';
 
   @override
   String get species_french_grunt_name => '法国石鲈';
@@ -45265,43 +46477,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_convict_tang_name => '横带刺尾鱼';
 
   @override
-  String get species_convict_tang_desc => '体色浅淡的刺尾鱼，体侧有六道黑色竖带，常成大群在印度洋至太平洋的礁坪上啃食藻类。';
+  String get species_convict_tang_desc =>
+      '体色浅淡的刺尾鱼，体侧有六道黑色竖带，常成大群在印度洋至太平洋的礁坪上啃食藻类。';
 
   @override
   String get species_undulated_moray_name => '波纹裸胸鳝';
 
   @override
-  String get species_undulated_moray_desc => '体色黄绿并带深色波状斑纹的海鳝，常见其夜间在印度洋至太平洋的礁区捕猎。';
+  String get species_undulated_moray_desc =>
+      '体色黄绿并带深色波状斑纹的海鳝，常见其夜间在印度洋至太平洋的礁区捕猎。';
 
   @override
   String get species_whitemouth_moray_name => '白口裸胸鳝';
 
   @override
-  String get species_whitemouth_moray_desc => '深褐色的海鳝，体表有细小白点，口腔内部呈醒目的白色，广布印度洋至太平洋。';
+  String get species_whitemouth_moray_desc =>
+      '深褐色的海鳝，体表有细小白点，口腔内部呈醒目的白色，广布印度洋至太平洋。';
 
   @override
   String get species_dragon_moray_name => '龙海鳝';
 
   @override
-  String get species_dragon_moray_desc => '外形夺目的海鳝，鼻孔上方有龙角般的突起，体表布满橙红色豹纹，见于印度洋至太平洋。';
+  String get species_dragon_moray_desc =>
+      '外形夺目的海鳝，鼻孔上方有龙角般的突起，体表布满橙红色豹纹，见于印度洋至太平洋。';
 
   @override
   String get species_lyretail_grouper_name => '侧牙鲈';
 
   @override
-  String get species_lyretail_grouper_desc => '体色红粉、布满蓝色斑点的石斑鱼，尾鳍呈独特的新月形，见于印度洋至太平洋的外礁壁。';
+  String get species_lyretail_grouper_desc =>
+      '体色红粉、布满蓝色斑点的石斑鱼，尾鳍呈独特的新月形，见于印度洋至太平洋的外礁壁。';
 
   @override
   String get species_banded_butterflyfish_name => '带纹蝴蝶鱼';
 
   @override
-  String get species_banded_butterflyfish_desc => '体色白的蝴蝶鱼，体侧有四道醒目的黑色竖带，是加勒比礁区最常见的蝴蝶鱼之一。';
+  String get species_banded_butterflyfish_desc =>
+      '体色白的蝴蝶鱼，体侧有四道醒目的黑色竖带，是加勒比礁区最常见的蝴蝶鱼之一。';
 
   @override
   String get species_ringed_pipefish_name => '环纹海龙';
 
   @override
-  String get species_ringed_pipefish_desc => '体形细长的海龙，全身有红白相间的环纹，见于印度洋至太平洋礁区的洞穴和岩檐下。';
+  String get species_ringed_pipefish_desc =>
+      '体形细长的海龙，全身有红白相间的环纹，见于印度洋至太平洋礁区的洞穴和岩檐下。';
 
   @override
   String get species_razorfish_name => '条纹虾鱼';
@@ -45313,7 +46532,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_harlequin_tuskfish_name => '横带猪齿鱼';
 
   @override
-  String get species_harlequin_tuskfish_desc => '色彩鲜艳的隆头鱼，长有亮蓝色的獠牙，体侧有红橙色横带和白色斑块，见于西太平洋礁区。';
+  String get species_harlequin_tuskfish_desc =>
+      '色彩鲜艳的隆头鱼，长有亮蓝色的獠牙，体侧有红橙色横带和白色斑块，见于西太平洋礁区。';
 
   @override
   String get species_blue_groper_name => '东澳蓝隆头鱼';
@@ -45325,13 +46545,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_red_lipped_batfish_name => '红唇蝙蝠鱼';
 
   @override
-  String get species_red_lipped_batfish_desc => '体形扁平、外形怪异的鱼类，嘴唇鲜红，用特化的鳍在加拉帕戈斯的海底行走。';
+  String get species_red_lipped_batfish_desc =>
+      '体形扁平、外形怪异的鱼类，嘴唇鲜红，用特化的鳍在加拉帕戈斯的海底行走。';
 
   @override
   String get species_orangeband_surgeonfish_name => '橙斑刺尾鱼';
 
   @override
-  String get species_orangeband_surgeonfish_desc => '体色灰褐的刺尾鱼，眼后有一道橙色横带，见于太平洋的礁坡。';
+  String get species_orangeband_surgeonfish_desc =>
+      '体色灰褐的刺尾鱼，眼后有一道橙色横带，见于太平洋的礁坡。';
 
   @override
   String get species_maori_wrasse_name => '双线尖唇鱼';
@@ -45355,7 +46577,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_giant_pacific_octopus_name => '北太平洋巨型章鱼';
 
   @override
-  String get species_giant_pacific_octopus_desc => '体型最大的章鱼，在寒冷的太平洋海域腕展可超过 4 米。';
+  String get species_giant_pacific_octopus_desc =>
+      '体型最大的章鱼，在寒冷的太平洋海域腕展可超过 4 米。';
 
   @override
   String get species_mimic_octopus_name => '拟态章鱼';
@@ -45379,25 +46602,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_wonderpus_octopus_name => '神奇章鱼';
 
   @override
-  String get species_wonderpus_octopus_desc => '体色醒目的章鱼，有独特的白褐相间环纹，常见于沙泥质的泥潜潜点。';
+  String get species_wonderpus_octopus_desc =>
+      '体色醒目的章鱼，有独特的白褐相间环纹，常见于沙泥质的泥潜潜点。';
 
   @override
   String get species_broadclub_cuttlefish_name => '虎斑乌贼';
 
   @override
-  String get species_broadclub_cuttlefish_desc => '体型较大的乌贼，能变换出令人目眩的体色，常见于印度洋至太平洋的礁区。';
+  String get species_broadclub_cuttlefish_desc =>
+      '体型较大的乌贼，能变换出令人目眩的体色，常见于印度洋至太平洋的礁区。';
 
   @override
   String get species_pharaoh_cuttlefish_name => '法老乌贼';
 
   @override
-  String get species_pharaoh_cuttlefish_desc => '体型较大的乌贼，分布于整个印度洋，以体表脉动般变换的花纹著称。';
+  String get species_pharaoh_cuttlefish_desc =>
+      '体型较大的乌贼，分布于整个印度洋，以体表脉动般变换的花纹著称。';
 
   @override
   String get species_flamboyant_cuttlefish_name => '火焰乌贼';
 
   @override
-  String get species_flamboyant_cuttlefish_desc => '体型极小的乌贼，会在海底行走，同时闪现鲜艳的紫、粉、黄色脉动。';
+  String get species_flamboyant_cuttlefish_desc =>
+      '体型极小的乌贼，会在海底行走，同时闪现鲜艳的紫、粉、黄色脉动。';
 
   @override
   String get species_giant_cuttlefish_name => '澳洲巨乌贼';
@@ -45427,7 +46654,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_chambered_nautilus_name => '鹦鹉螺';
 
   @override
-  String get species_chambered_nautilus_desc => '拥有螺旋壳的古老活化石，潜水员偶尔可在破晓时分的深水中见到。';
+  String get species_chambered_nautilus_desc =>
+      '拥有螺旋壳的古老活化石，潜水员偶尔可在破晓时分的深水中见到。';
 
   @override
   String get species_spanish_dancer_name => '西班牙舞娘';
@@ -45451,7 +46679,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_chromodoris_magnifica_name => '华丽多彩海蛞蝓';
 
   @override
-  String get species_chromodoris_magnifica_desc => '蓝、白、橙三色鲜艳的海蛞蝓，见于印度洋至太平洋的珊瑚礁。';
+  String get species_chromodoris_magnifica_desc =>
+      '蓝、白、橙三色鲜艳的海蛞蝓，见于印度洋至太平洋的珊瑚礁。';
 
   @override
   String get species_chromodoris_annae_name => '安娜多彩海蛞蝓';
@@ -45469,7 +46698,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_nembrotha_cristata_name => '冠状多角海蛞蝓';
 
   @override
-  String get species_nembrotha_cristata_desc => '体色黑的海蛞蝓，体表有亮绿色疣突和条纹，见于印度洋至太平洋的礁区。';
+  String get species_nembrotha_cristata_desc =>
+      '体色黑的海蛞蝓，体表有亮绿色疣突和条纹，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_phyllidia_varicosa_name => '曲纹叶海蛞蝓';
@@ -45505,7 +46735,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_blue_dragon_nudibranch_name => '蓝龙海蛞蝓';
 
   @override
-  String get species_blue_dragon_nudibranch_desc => '体形细长的蓑海牛，背突尖端呈蓝色，体内共生着虫黄藻。';
+  String get species_blue_dragon_nudibranch_desc =>
+      '体形细长的蓑海牛，背突尖端呈蓝色，体内共生着虫黄藻。';
 
   @override
   String get species_gloomy_nudibranch_name => '暗色海蛞蝓';
@@ -45529,25 +46760,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_jorunna_funebris_name => '斑点海蛞蝓';
 
   @override
-  String get species_jorunna_funebris_desc => '体色白的海蛞蝓，全身覆盖尖端呈黑色的细小突起，看上去像一只毛茸茸的兔子。';
+  String get species_jorunna_funebris_desc =>
+      '体色白的海蛞蝓，全身覆盖尖端呈黑色的细小突起，看上去像一只毛茸茸的兔子。';
 
   @override
   String get species_ceratosoma_trilobatum_name => '三叶海蛞蝓';
 
   @override
-  String get species_ceratosoma_trilobatum_desc => '体型较大的海蛞蝓，背部有高耸的角突和侧叶，呈紫黄色调。';
+  String get species_ceratosoma_trilobatum_desc =>
+      '体型较大的海蛞蝓，背部有高耸的角突和侧叶，呈紫黄色调。';
 
   @override
   String get species_hypselodoris_apolegma_name => '紫色多彩海蛞蝓';
 
   @override
-  String get species_hypselodoris_apolegma_desc => '体态优雅的紫色海蛞蝓，外套膜边缘镶白，见于印度洋至太平洋的礁区。';
+  String get species_hypselodoris_apolegma_desc =>
+      '体态优雅的紫色海蛞蝓，外套膜边缘镶白，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_hypselodoris_bullockii_name => '布洛克多彩海蛞蝓';
 
   @override
-  String get species_hypselodoris_bullockii_desc => '粉紫相间的海蛞蝓，触角尖端呈黄色，见于印度洋至太平洋的礁区。';
+  String get species_hypselodoris_bullockii_desc =>
+      '粉紫相间的海蛞蝓，触角尖端呈黄色，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_flabellina_exoptata_name => '华丽蓑海牛';
@@ -45565,13 +46800,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_goniobranchus_kuniei_name => '库尼海蛞蝓';
 
   @override
-  String get species_goniobranchus_kuniei_desc => '体色白并布满橙色斑点的海蛞蝓，外套膜边缘呈紫色，见于西太平洋。';
+  String get species_goniobranchus_kuniei_desc =>
+      '体色白并布满橙色斑点的海蛞蝓，外套膜边缘呈紫色，见于西太平洋。';
 
   @override
   String get species_mexichromis_multituberculata_name => '多疣海蛞蝓';
 
   @override
-  String get species_mexichromis_multituberculata_desc => '紫白相间的海蛞蝓，体表有隆起的疣突，附属器官尖端呈橙色。';
+  String get species_mexichromis_multituberculata_desc =>
+      '紫白相间的海蛞蝓，体表有隆起的疣突，附属器官尖端呈橙色。';
 
   @override
   String get species_chromodoris_dianae_name => '戴安娜多彩海蛞蝓';
@@ -45583,19 +46820,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_phyllodesmium_poindimiei_name => '太阳能海蛞蝓';
 
   @override
-  String get species_phyllodesmium_poindimiei_desc => '身体半透明的蓑海牛，背突分枝繁复，体内共生着虫黄藻。';
+  String get species_phyllodesmium_poindimiei_desc =>
+      '身体半透明的蓑海牛，背突分枝繁复，体内共生着虫黄藻。';
 
   @override
   String get species_chromodoris_elisabethina_name => '伊丽莎白多彩海蛞蝓';
 
   @override
-  String get species_chromodoris_elisabethina_desc => '体色蓝并有黄色纵线的海蛞蝓，外套膜镶白边，在东南亚十分常见。';
+  String get species_chromodoris_elisabethina_desc =>
+      '体色蓝并有黄色纵线的海蛞蝓，外套膜镶白边，在东南亚十分常见。';
 
   @override
   String get species_doridella_batava_name => '巴达维亚海蛞蝓';
 
   @override
-  String get species_doridella_batava_desc => '体色由黑至褐变化不定的海蛞蝓，见于印度洋至太平洋礁区的石块和碎石下。';
+  String get species_doridella_batava_desc =>
+      '体色由黑至褐变化不定的海蛞蝓，见于印度洋至太平洋礁区的石块和碎石下。';
 
   @override
   String get species_tiger_cowrie_name => '虎斑宝贝';
@@ -45679,7 +46919,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_painted_spiny_lobster_name => '花纹龙虾';
 
   @override
-  String get species_painted_spiny_lobster_desc => '体色艳丽的龙虾，步足有蓝、绿、白相间的条纹，见于印度洋至太平洋的礁区。';
+  String get species_painted_spiny_lobster_desc =>
+      '体色艳丽的龙虾，步足有蓝、绿、白相间的条纹，见于印度洋至太平洋的礁区。';
 
   @override
   String get species_slipper_lobster_name => '蝉虾';
@@ -45727,7 +46968,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_channel_clinging_crab_name => '加勒比礁蟹';
 
   @override
-  String get species_channel_clinging_crab_desc => '加勒比礁区的大型蟹类，身体深色、螯呈红橙色，常见于缝隙中。';
+  String get species_channel_clinging_crab_desc =>
+      '加勒比礁区的大型蟹类，身体深色、螯呈红橙色，常见于缝隙中。';
 
   @override
   String get species_coral_crab_name => '珊瑚守卫蟹';
@@ -45739,7 +46981,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_crown_of_thorns_starfish_name => '棘冠海星';
 
   @override
-  String get species_crown_of_thorns_starfish_desc => '多腕的有毒海星，以珊瑚为食，暴发时可摧毁整片礁区。';
+  String get species_crown_of_thorns_starfish_desc =>
+      '多腕的有毒海星，以珊瑚为食，暴发时可摧毁整片礁区。';
 
   @override
   String get species_blue_linckia_starfish_name => '蓝指海星';
@@ -45757,7 +47000,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_chocolate_chip_starfish_name => '巧克力豆海星';
 
   @override
-  String get species_chocolate_chip_starfish_desc => '体色浅褐的海星，背面有形似巧克力碎粒的深色隆起瘤突，见于沙质海底。';
+  String get species_chocolate_chip_starfish_desc =>
+      '体色浅褐的海星，背面有形似巧克力碎粒的深色隆起瘤突，见于沙质海底。';
 
   @override
   String get species_cushion_star_name => '面包海星';
@@ -45799,7 +47043,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_long_spined_sea_urchin_name => '长刺海胆';
 
   @override
-  String get species_long_spined_sea_urchin_desc => '体色黑、棘刺细长有毒的海胆，是加勒比礁区关键的啃藻者。';
+  String get species_long_spined_sea_urchin_desc =>
+      '体色黑、棘刺细长有毒的海胆，是加勒比礁区关键的啃藻者。';
 
   @override
   String get species_fire_urchin_name => '火海胆';
@@ -45871,13 +47116,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_upside_down_jellyfish_name => '倒立水母';
 
   @override
-  String get species_upside_down_jellyfish_desc => '习性奇特的水母，伞体朝下卧在沙底，让体内的藻类进行光合作用。';
+  String get species_upside_down_jellyfish_desc =>
+      '习性奇特的水母，伞体朝下卧在沙底，让体内的藻类进行光合作用。';
 
   @override
   String get species_blue_blubber_jellyfish_name => '蓝伞水母';
 
   @override
-  String get species_blue_blubber_jellyfish_desc => '蓝白色的水母，伞体结实、口腕呈褶皱状，在澳大利亚海域十分常见。';
+  String get species_blue_blubber_jellyfish_desc =>
+      '蓝白色的水母，伞体结实、口腕呈褶皱状，在澳大利亚海域十分常见。';
 
   @override
   String get species_fried_egg_jellyfish_name => '荷包蛋水母';
@@ -45913,7 +47160,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_persian_carpet_flatworm_name => '波斯地毯扁虫';
 
   @override
-  String get species_persian_carpet_flatworm_desc => '花纹华丽的黑色扁虫，边缘呈黄橙色，常被误认为海蛞蝓。';
+  String get species_persian_carpet_flatworm_desc =>
+      '花纹华丽的黑色扁虫，边缘呈黄橙色，常被误认为海蛞蝓。';
 
   @override
   String get species_leopard_flatworm_name => '豹纹扁虫';
@@ -45931,13 +47179,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_blue_pseudoceros_flatworm_name => '蓝色伪角扁虫';
 
   @override
-  String get species_blue_pseudoceros_flatworm_desc => '体色深蓝、边缘镶橙的扁虫，常在印度洋至太平洋的礁面上滑行。';
+  String get species_blue_pseudoceros_flatworm_desc =>
+      '体色深蓝、边缘镶橙的扁虫，常在印度洋至太平洋的礁面上滑行。';
 
   @override
   String get species_racing_stripe_flatworm_name => '赛道条纹扁虫';
 
   @override
-  String get species_racing_stripe_flatworm_desc => '体色乳白的扁虫，背部中央有一道明显的深色条纹，边缘呈波褶状。';
+  String get species_racing_stripe_flatworm_desc =>
+      '体色乳白的扁虫，背部中央有一道明显的深色条纹，边缘呈波褶状。';
 
   @override
   String get species_christmas_tree_worm_name => '圣诞树蠕虫';
@@ -45967,7 +47217,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_social_feather_duster_name => '群居缨鳃虫';
 
   @override
-  String get species_social_feather_duster_desc => '群居的管栖蠕虫，在加勒比礁区形成一丛丛精致的带纹鳃冠。';
+  String get species_social_feather_duster_desc =>
+      '群居的管栖蠕虫，在加勒比礁区形成一丛丛精致的带纹鳃冠。';
 
   @override
   String get species_giant_clam_name => '巨砗磲';
@@ -46003,13 +47254,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_magnificent_sea_anemone_name => '华丽海葵';
 
   @override
-  String get species_magnificent_sea_anemone_desc => '色彩艳丽的大型海葵，体柱醒目、触手飘逸，是小丑鱼的寄主。';
+  String get species_magnificent_sea_anemone_desc =>
+      '色彩艳丽的大型海葵，体柱醒目、触手飘逸，是小丑鱼的寄主。';
 
   @override
   String get species_bubble_tip_anemone_name => '奶嘴海葵';
 
   @override
-  String get species_bubble_tip_anemone_desc => '广受欢迎的小丑鱼寄主，触手尖端膨大呈泡状，有绿、褐或玫瑰等色。';
+  String get species_bubble_tip_anemone_desc =>
+      '广受欢迎的小丑鱼寄主，触手尖端膨大呈泡状，有绿、褐或玫瑰等色。';
 
   @override
   String get species_giant_carpet_anemone_name => '巨型地毯海葵';
@@ -46021,7 +47274,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_haddon_carpet_anemone_name => '哈氏地毯海葵';
 
   @override
-  String get species_haddon_carpet_anemone_desc => '生长在沙质底上的扁平地毯海葵，寄宿着多种小丑鱼和瓷蟹。';
+  String get species_haddon_carpet_anemone_desc =>
+      '生长在沙质底上的扁平地毯海葵，寄宿着多种小丑鱼和瓷蟹。';
 
   @override
   String get species_long_tentacle_anemone_name => '长触手海葵';
@@ -46231,7 +47485,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_blue_spotted_crab_name => '蓝斑梭子蟹';
 
   @override
-  String get species_blue_spotted_crab_desc => '活跃的游泳蟹，头胸甲上有蓝色斑点，见于印度洋至太平洋的沙质底质。';
+  String get species_blue_spotted_crab_desc =>
+      '活跃的游泳蟹，头胸甲上有蓝色斑点，见于印度洋至太平洋的沙质底质。';
 
   @override
   String get species_sponge_crab_name => '绵蟹';
@@ -46261,7 +47516,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_mantis_shrimp_lysiosquilla_name => '刺矛螳螂虾';
 
   @override
-  String get species_mantis_shrimp_lysiosquilla_desc => '体型较大的穴居螳螂虾，捕肢呈矛刺状，见于沙质底质。';
+  String get species_mantis_shrimp_lysiosquilla_desc =>
+      '体型较大的穴居螳螂虾，捕肢呈矛刺状，见于沙质底质。';
 
   @override
   String get species_purple_sea_urchin_name => '紫海胆';
@@ -46297,7 +47553,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_opalescent_nudibranch_name => '蛋白石蓑海牛';
 
   @override
-  String get species_opalescent_nudibranch_desc => '身体半透明的蓑海牛，背突鲜橙、背部有蓝色纵线，见于太平洋海域。';
+  String get species_opalescent_nudibranch_desc =>
+      '身体半透明的蓑海牛，背突鲜橙、背部有蓝色纵线，见于太平洋海域。';
 
   @override
   String get species_clown_nudibranch_name => '小丑海蛞蝓';
@@ -46399,7 +47656,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_west_indian_manatee_name => '西印度海牛';
 
   @override
-  String get species_west_indian_manatee_desc => '行动缓慢的草食动物，见于加勒比地区温暖的浅水、河口和泉水中。';
+  String get species_west_indian_manatee_desc =>
+      '行动缓慢的草食动物，见于加勒比地区温暖的浅水、河口和泉水中。';
 
   @override
   String get species_sea_otter_name => '海獭';
@@ -46435,7 +47693,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_northern_elephant_seal_name => '北象海豹';
 
   @override
-  String get species_northern_elephant_seal_desc => '体型庞大、擅长深潜的海豹，雄兽有硕大的鼻突。见于东太平洋沿岸。';
+  String get species_northern_elephant_seal_desc =>
+      '体型庞大、擅长深潜的海豹，雄兽有硕大的鼻突。见于东太平洋沿岸。';
 
   @override
   String get species_hawaiian_monk_seal_name => '夏威夷僧海豹';
@@ -46471,7 +47730,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_loggerhead_sea_turtle_name => '蠵龟';
 
   @override
-  String get species_loggerhead_sea_turtle_desc => '头部硕大的海龟，见于温带和热带海域，常出现在岩礁附近。';
+  String get species_loggerhead_sea_turtle_desc =>
+      '头部硕大的海龟，见于温带和热带海域，常出现在岩礁附近。';
 
   @override
   String get species_leatherback_sea_turtle_name => '棱皮龟';
@@ -46483,7 +47743,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_olive_ridley_sea_turtle_name => '太平洋丽龟';
 
   @override
-  String get species_olive_ridley_sea_turtle_desc => '体型最小的海龟，以称为 arribada 的同步大规模上岸产卵而闻名。';
+  String get species_olive_ridley_sea_turtle_desc =>
+      '体型最小的海龟，以称为 arribada 的同步大规模上岸产卵而闻名。';
 
   @override
   String get species_kemps_ridley_sea_turtle_name => '肯氏丽龟';
@@ -46495,7 +47756,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_flatback_sea_turtle_name => '平背龟';
 
   @override
-  String get species_flatback_sea_turtle_desc => '澳大利亚水域的特有种，以扁平的背甲和近岸栖息习性与其他海龟相区别。';
+  String get species_flatback_sea_turtle_desc =>
+      '澳大利亚水域的特有种，以扁平的背甲和近岸栖息习性与其他海龟相区别。';
 
   @override
   String get species_brain_coral_name => '脑珊瑚';
@@ -46651,7 +47913,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_organ_pipe_coral_name => '管风琴珊瑚';
 
   @override
-  String get species_organ_pipe_coral_desc => '骨骼为鲜红色的管状结构，水螅体纤柔，见于印度洋至太平洋水流平缓的礁区。';
+  String get species_organ_pipe_coral_desc =>
+      '骨骼为鲜红色的管状结构，水螅体纤柔，见于印度洋至太平洋水流平缓的礁区。';
 
   @override
   String get species_leather_coral_name => '皮革软珊瑚';
@@ -46663,7 +47926,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_toadstool_leather_coral_name => '蘑菇皮革软珊瑚';
 
   @override
-  String get species_toadstool_leather_coral_desc => '柄部粗厚、顶盖扁平的软珊瑚，常见于印度洋至太平洋的礁坪。';
+  String get species_toadstool_leather_coral_desc =>
+      '柄部粗厚、顶盖扁平的软珊瑚，常见于印度洋至太平洋的礁坪。';
 
   @override
   String get species_pulsing_xenia_name => '脉冲珊瑚';
@@ -46855,7 +48119,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_banded_sea_krait_name => '蓝灰扁尾海蛇';
 
   @override
-  String get species_banded_sea_krait_desc => '有毒的海蛇，体表有蓝灰与黑色相间的环带，性情温和，在印度洋至太平洋的礁区十分常见。';
+  String get species_banded_sea_krait_desc =>
+      '有毒的海蛇，体表有蓝灰与黑色相间的环带，性情温和，在印度洋至太平洋的礁区十分常见。';
 
   @override
   String get species_olive_sea_snake_name => '橄榄海蛇';
@@ -46867,7 +48132,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_yellow_bellied_sea_snake_name => '长吻海蛇';
 
   @override
-  String get species_yellow_bellied_sea_snake_desc => '大洋性海蛇，腹面呈黄色，是地球上分布最广的蛇类。';
+  String get species_yellow_bellied_sea_snake_desc =>
+      '大洋性海蛇，腹面呈黄色，是地球上分布最广的蛇类。';
 
   @override
   String get species_marine_iguana_name => '海鬣蜥';
@@ -46921,7 +48187,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_european_perch_name => '河鲈';
 
   @override
-  String get species_european_perch_desc => '带条纹、鳍有硬棘的鲈鱼，下鳍呈红橙色，几乎遍布欧洲所有湖泊和缓流河流。';
+  String get species_european_perch_desc =>
+      '带条纹、鳍有硬棘的鲈鱼，下鳍呈红橙色，几乎遍布欧洲所有湖泊和缓流河流。';
 
   @override
   String get species_zander_name => '梭鲈';
@@ -46939,7 +48206,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_largemouth_bass_name => '大口黑鲈';
 
   @override
-  String get species_largemouth_bass_desc => '背部绿色的黑鲈，体侧有深色条纹，嘴巴极大，潜伏在温暖湖泊的倒木和水草边缘。';
+  String get species_largemouth_bass_desc =>
+      '背部绿色的黑鲈，体侧有深色条纹，嘴巴极大，潜伏在温暖湖泊的倒木和水草边缘。';
 
   @override
   String get species_smallmouth_bass_name => '小口黑鲈';
@@ -46951,7 +48219,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_rock_bass_name => '岩钝鲈';
 
   @override
-  String get species_rock_bass_desc => '体型粗壮、眼睛发红的太阳鱼，体侧有成排深色斑点，藏身于清澈溪流和湖泊的巨石间。';
+  String get species_rock_bass_desc =>
+      '体型粗壮、眼睛发红的太阳鱼，体侧有成排深色斑点，藏身于清澈溪流和湖泊的巨石间。';
 
   @override
   String get species_bluegill_name => '蓝鳃太阳鱼';
@@ -46963,7 +48232,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_pumpkinseed_name => '太阳鱼';
 
   @override
-  String get species_pumpkinseed_desc => '色彩斑斓的太阳鱼，耳片末端红色，面颊有波浪状蓝纹，常见于水草茂密的浅水区。';
+  String get species_pumpkinseed_desc =>
+      '色彩斑斓的太阳鱼，耳片末端红色，面颊有波浪状蓝纹，常见于水草茂密的浅水区。';
 
   @override
   String get species_black_crappie_name => '黑莓鲈';
@@ -46987,13 +48257,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_rainbow_trout_name => '虹鳟';
 
   @override
-  String get species_rainbow_trout_desc => '银色的鳟鱼，体侧有粉红色带，布满细小黑斑，在全球冷水中既有放流也有野生种群。';
+  String get species_rainbow_trout_desc =>
+      '银色的鳟鱼，体侧有粉红色带，布满细小黑斑，在全球冷水中既有放流也有野生种群。';
 
   @override
   String get species_brook_trout_name => '美洲红点鲑';
 
   @override
-  String get species_brook_trout_desc => '背部有蠕虫状花纹的红点鲑，红点外有蓝色光晕，鳍缘白色，栖息于寒冷的源头溪流。';
+  String get species_brook_trout_desc =>
+      '背部有蠕虫状花纹的红点鲑，红点外有蓝色光晕，鳍缘白色，栖息于寒冷的源头溪流。';
 
   @override
   String get species_lake_trout_name => '突吻红点鲑';
@@ -47011,7 +48283,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_atlantic_salmon_name => '大西洋鲑';
 
   @override
-  String get species_atlantic_salmon_desc => '银色的溯河洄游鲑鱼，身上有X形黑斑，返回出生河流产卵时会跃过瀑布。';
+  String get species_atlantic_salmon_desc =>
+      '银色的溯河洄游鲑鱼，身上有X形黑斑，返回出生河流产卵时会跃过瀑布。';
 
   @override
   String get species_chinook_salmon_name => '帝王鲑';
@@ -47023,7 +48296,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_sockeye_salmon_name => '红鲑';
 
   @override
-  String get species_sockeye_salmon_desc => '产卵期体色变为鲜红、头部呈绿色的鲑鱼，成群聚集在湖泊补给河流的砾石床上。';
+  String get species_sockeye_salmon_desc =>
+      '产卵期体色变为鲜红、头部呈绿色的鲑鱼，成群聚集在湖泊补给河流的砾石床上。';
 
   @override
   String get species_coho_salmon_name => '银鲑';
@@ -47047,7 +48321,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_european_grayling_name => '茴鱼';
 
   @override
-  String get species_european_grayling_desc => '银灰色的河鱼，背鳍高耸如帆且边缘泛紫，栖息于水流湍急、砾石洁净的河段。';
+  String get species_european_grayling_desc =>
+      '银灰色的河鱼，背鳍高耸如帆且边缘泛紫，栖息于水流湍急、砾石洁净的河段。';
 
   @override
   String get species_common_carp_name => '欧洲鲤';
@@ -47119,7 +48394,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_channel_catfish_name => '斑点叉尾鮰';
 
   @override
-  String get species_channel_catfish_desc => '灰色的鲶鱼，体表散布深色斑点，尾鳍分叉，有八根须，常见于北美的河流和水库。';
+  String get species_channel_catfish_desc =>
+      '灰色的鲶鱼，体表散布深色斑点，尾鳍分叉，有八根须，常见于北美的河流和水库。';
 
   @override
   String get species_flathead_catfish_name => '铲鮰';
@@ -47149,13 +48425,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_lake_sturgeon_name => '湖鲟';
 
   @override
-  String get species_lake_sturgeon_desc => '生长缓慢的披甲鲟鱼，分布于五大湖和密西西比流域，用管状口吸食底部食物。';
+  String get species_lake_sturgeon_desc =>
+      '生长缓慢的披甲鲟鱼，分布于五大湖和密西西比流域，用管状口吸食底部食物。';
 
   @override
   String get species_european_sturgeon_name => '欧洲鲟';
 
   @override
-  String get species_european_sturgeon_desc => '极度濒危的披甲鲟鱼，原产大西洋沿岸河流，如今在加龙河和易北河进行人工繁育放流。';
+  String get species_european_sturgeon_desc =>
+      '极度濒危的披甲鲟鱼，原产大西洋沿岸河流，如今在加龙河和易北河进行人工繁育放流。';
 
   @override
   String get species_alligator_gar_name => '鳄雀鳝';
@@ -47185,13 +48463,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_sea_lamprey_name => '海七鳃鳗';
 
   @override
-  String get species_sea_lamprey_desc => '无颌、形似鳗鱼的寄生鱼，口为环形齿盘状吸盘，在海洋或湖泊觅食后到砾石溪流产卵。';
+  String get species_sea_lamprey_desc =>
+      '无颌、形似鳗鱼的寄生鱼，口为环形齿盘状吸盘，在海洋或湖泊觅食后到砾石溪流产卵。';
 
   @override
   String get species_freshwater_drum_name => '淡水石首鱼';
 
   @override
-  String get species_freshwater_drum_desc => '银色驼背鱼，能发出可闻的咕噜声，用咽齿碾碎贻贝，常见于大河和湖泊。';
+  String get species_freshwater_drum_desc =>
+      '银色驼背鱼，能发出可闻的咕噜声，用咽齿碾碎贻贝，常见于大河和湖泊。';
 
   @override
   String get species_white_sucker_name => '康氏亚口鱼';
@@ -47209,7 +48489,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_three_spined_stickleback_name => '三刺鱼';
 
   @override
-  String get species_three_spined_stickleback_desc => '微小的披甲鱼，背部有三根硬棘，喉部红色的雄鱼会用植物纤维筑巢并守护。';
+  String get species_three_spined_stickleback_desc =>
+      '微小的披甲鱼，背部有三根硬棘，喉部红色的雄鱼会用植物纤维筑巢并守护。';
 
   @override
   String get species_alewife_name => '淡水大眼鲱';
@@ -47233,7 +48514,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_african_tigerfish_name => '饰纹狗脂鲤';
 
   @override
-  String get species_african_tigerfish_desc => '带条纹的银色掠食鱼，牙齿如匕首般交错，在赞比西河等湍急的非洲河流中捕食。';
+  String get species_african_tigerfish_desc =>
+      '带条纹的银色掠食鱼，牙齿如匕首般交错，在赞比西河等湍急的非洲河流中捕食。';
 
   @override
   String get species_marbled_lungfish_name => '维多利亚肺鱼';
@@ -47257,19 +48539,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_malawi_butterfly_peacock_name => '蝴蝶孔雀慈鲷';
 
   @override
-  String get species_malawi_butterfly_peacock_desc => '马拉维湖洞穴中的虹彩蓝色孔雀慈鲷，雄鱼的鳍缘发白闪亮。';
+  String get species_malawi_butterfly_peacock_desc =>
+      '马拉维湖洞穴中的虹彩蓝色孔雀慈鲷，雄鱼的鳍缘发白闪亮。';
 
   @override
   String get species_fuelleborn_cichlid_name => '蓝岩栖慈鲷';
 
   @override
-  String get species_fuelleborn_cichlid_desc => '马拉维湖的钝吻岩栖慈鲷，肉质突出的吻部用于在浪击带刮食藻类。';
+  String get species_fuelleborn_cichlid_desc =>
+      '马拉维湖的钝吻岩栖慈鲷，肉质突出的吻部用于在浪击带刮食藻类。';
 
   @override
   String get species_princess_of_burundi_name => '布隆迪公主慈鲷';
 
   @override
-  String get species_princess_of_burundi_desc => '坦噶尼喀湖的优雅慈鲷，鳍呈琴形，以大家庭群体生活并共同照料巢穴。';
+  String get species_princess_of_burundi_desc =>
+      '坦噶尼喀湖的优雅慈鲷，鳍呈琴形，以大家庭群体生活并共同照料巢穴。';
 
   @override
   String get species_frontosa_name => '六间慈鲷';
@@ -47281,7 +48566,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_tropheus_moorii_name => '蓝岩慈鲷';
 
   @override
-  String get species_tropheus_moorii_desc => '坦噶尼喀湖的粗壮岩栖慈鲷，有数十种色型，每种仅限于自己的一段湖岸。';
+  String get species_tropheus_moorii_desc =>
+      '坦噶尼喀湖的粗壮岩栖慈鲷，有数十种色型，每种仅限于自己的一段湖岸。';
 
   @override
   String get species_arapaima_name => '巨骨舌鱼';
@@ -47299,19 +48585,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_red_bellied_piranha_name => '纳氏臀点脂鲤';
 
   @override
-  String get species_red_bellied_piranha_desc => '体高的银色鱼，腹部深红，牙齿锋利，成群在亚马逊回水区活动。';
+  String get species_red_bellied_piranha_desc =>
+      '体高的银色鱼，腹部深红，牙齿锋利，成群在亚马逊回水区活动。';
 
   @override
   String get species_black_piranha_name => '菱锯脂鲤';
 
   @override
-  String get species_black_piranha_desc => '大型独居的食人鱼，眼睛红色，身体深色呈菱形，潜伏在亚马逊清澈多岩的支流中。';
+  String get species_black_piranha_desc =>
+      '大型独居的食人鱼，眼睛红色，身体深色呈菱形，潜伏在亚马逊清澈多岩的支流中。';
 
   @override
   String get species_red_bellied_pacu_name => '短盖肥脂鲤';
 
   @override
-  String get species_red_bellied_pacu_desc => '外形似食人鱼的食果鱼，牙齿扁平善于碾碎，腹部红色，聚集在被淹没的森林树下。';
+  String get species_red_bellied_pacu_desc =>
+      '外形似食人鱼的食果鱼，牙齿扁平善于碾碎，腹部红色，聚集在被淹没的森林树下。';
 
   @override
   String get species_tambaqui_name => '黑盖巨脂鲤';
@@ -47323,19 +48612,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_electric_eel_name => '电鳗';
 
   @override
-  String get species_electric_eel_desc => '并非真正的鳗鱼而是裸背电鳗，体长而深色，能呼吸空气，以高达600伏的电击麻痹猎物。';
+  String get species_electric_eel_desc =>
+      '并非真正的鳗鱼而是裸背电鳗，体长而深色，能呼吸空气，以高达600伏的电击麻痹猎物。';
 
   @override
   String get species_redtail_catfish_name => '红尾护头鲿';
 
   @override
-  String get species_redtail_catfish_desc => '大型亚马逊鲶鱼，背部深色，腹部白色，尾鳍鲜橙红色，栖息于河流深潭。';
+  String get species_redtail_catfish_desc =>
+      '大型亚马逊鲶鱼，背部深色，腹部白色，尾鳍鲜橙红色，栖息于河流深潭。';
 
   @override
   String get species_tiger_shovelnose_catfish_name => '虎皮鸭嘴鲶';
 
   @override
-  String get species_tiger_shovelnose_catfish_desc => '流线型的条纹鲶鱼，吻长而扁平，夜间沿南美河流的沙质河道捕食。';
+  String get species_tiger_shovelnose_catfish_desc =>
+      '流线型的条纹鲶鱼，吻长而扁平，夜间沿南美河流的沙质河道捕食。';
 
   @override
   String get species_peacock_bass_name => '眼点丽鱼';
@@ -47353,7 +48645,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_freshwater_angelfish_name => '神仙鱼';
 
   @override
-  String get species_freshwater_angelfish_desc => '体高呈圆盘状的亚马逊慈鲷，鳍长而飘逸，体侧有竖纹，在沉没的树根间漂游。';
+  String get species_freshwater_angelfish_desc =>
+      '体高呈圆盘状的亚马逊慈鲷，鳍长而飘逸，体侧有竖纹，在沉没的树根间漂游。';
 
   @override
   String get species_discus_name => '七彩神仙鱼';
@@ -47371,19 +48664,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_cardinal_tetra_name => '阿氏霓虹脂鲤';
 
   @override
-  String get species_cardinal_tetra_desc => '微小的脂鲤，霓虹蓝色条纹下是贯穿全身的红带，成群游弋在内格罗河的黑水中。';
+  String get species_cardinal_tetra_desc =>
+      '微小的脂鲤，霓虹蓝色条纹下是贯穿全身的红带，成群游弋在内格罗河的黑水中。';
 
   @override
   String get species_mexican_tetra_name => '墨西哥麗脂鯉';
 
   @override
-  String get species_mexican_tetra_desc => '墨西哥河流中的银色脂鲤，其洞穴种群失明且体色苍白，深受天然井潜水者喜爱。';
+  String get species_mexican_tetra_desc =>
+      '墨西哥河流中的银色脂鲤，其洞穴种群失明且体色苍白，深受天然井潜水者喜爱。';
 
   @override
   String get species_mekong_giant_catfish_name => '湄公河巨鲶';
 
   @override
-  String get species_mekong_giant_catfish_desc => '湄公河中极度濒危的无齿巨型鲶鱼，灰色无须，曾可长达三米。';
+  String get species_mekong_giant_catfish_desc =>
+      '湄公河中极度濒危的无齿巨型鲶鱼，灰色无须，曾可长达三米。';
 
   @override
   String get species_giant_barb_name => '巨暹罗鲤';
@@ -47401,13 +48697,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_striped_snakehead_name => '线鳢';
 
   @override
-  String get species_striped_snakehead_desc => '鱼雷形的呼吸空气的掠食鱼，头扁平似蛇，在水草茂密的亚洲池塘中守护幼鱼。';
+  String get species_striped_snakehead_desc =>
+      '鱼雷形的呼吸空气的掠食鱼，头扁平似蛇，在水草茂密的亚洲池塘中守护幼鱼。';
 
   @override
   String get species_giant_snakehead_name => '小盾鳢';
 
   @override
-  String get species_giant_snakehead_desc => '大型凶猛的鳢鱼，幼时带条纹，成年后体色变深，在东南亚湖泊中保护鲜红色的幼鱼。';
+  String get species_giant_snakehead_desc =>
+      '大型凶猛的鳢鱼，幼时带条纹，成年后体色变深，在东南亚湖泊中保护鲜红色的幼鱼。';
 
   @override
   String get species_climbing_perch_name => '攀鲈';
@@ -47419,7 +48717,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_golden_mahseer_name => '黄鳍结鱼';
 
   @override
-  String get species_golden_mahseer_desc => '喜马拉雅河流中的金鳞鲤科鱼，游泳有力，栖息在急流下方清澈湍急的水潭中。';
+  String get species_golden_mahseer_desc =>
+      '喜马拉雅河流中的金鳞鲤科鱼，游泳有力，栖息在急流下方清澈湍急的水潭中。';
 
   @override
   String get species_koi_name => '华南鲤';
@@ -47449,7 +48748,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_walking_catfish_name => '胡鲶';
 
   @override
-  String get species_walking_catfish_desc => '细长的呼吸空气的鲶鱼，能在池塘间的湿地上蠕动前行，如今在佛罗里达已野化。';
+  String get species_walking_catfish_desc =>
+      '细长的呼吸空气的鲶鱼，能在池塘间的湿地上蠕动前行，如今在佛罗里达已野化。';
 
   @override
   String get species_japanese_eel_name => '鳗鲡';
@@ -47521,55 +48821,64 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_eel_tailed_catfish_name => '鳗尾鲶';
 
   @override
-  String get species_eel_tailed_catfish_desc => '澳大利亚鲶鱼，尾部渐细似鳗鱼，在清澈河流的浅水区筑砾石巢并守护。';
+  String get species_eel_tailed_catfish_desc =>
+      '澳大利亚鲶鱼，尾部渐细似鳗鱼，在清澈河流的浅水区筑砾石巢并守护。';
 
   @override
   String get species_spangled_perch_name => '亮片鲈';
 
   @override
-  String get species_spangled_perch_desc => '体小、带银色斑点的鱼，遍布澳大利亚内陆，洪水连通的任何水潭都会被它占据。';
+  String get species_spangled_perch_desc =>
+      '体小、带银色斑点的鱼，遍布澳大利亚内陆，洪水连通的任何水潭都会被它占据。';
 
   @override
   String get species_eastern_rainbowfish_name => '东部彩虹鱼';
 
   @override
-  String get species_eastern_rainbowfish_desc => '澳大利亚东部溪流中的小型虹彩鱼，雄鱼在阳光下闪现红蓝条纹。';
+  String get species_eastern_rainbowfish_desc =>
+      '澳大利亚东部溪流中的小型虹彩鱼，雄鱼在阳光下闪现红蓝条纹。';
 
   @override
   String get species_signal_crayfish_name => '信号小龙虾';
 
   @override
-  String get species_signal_crayfish_desc => '大型褐色螯虾，螯关节处有白斑，是正在欧洲河流中蔓延的北美入侵物种。';
+  String get species_signal_crayfish_desc =>
+      '大型褐色螯虾，螯关节处有白斑，是正在欧洲河流中蔓延的北美入侵物种。';
 
   @override
   String get species_red_swamp_crayfish_name => '克氏原螯虾';
 
   @override
-  String get species_red_swamp_crayfish_desc => '来自路易斯安那沼泽的深红色螯虾，螯上有瘤突，如今在各大洲的温暖湿地中掘穴扩散。';
+  String get species_red_swamp_crayfish_desc =>
+      '来自路易斯安那沼泽的深红色螯虾，螯上有瘤突，如今在各大洲的温暖湿地中掘穴扩散。';
 
   @override
   String get species_noble_crayfish_name => '奥斯塔欧洲螯虾';
 
   @override
-  String get species_noble_crayfish_desc => '欧洲本土螯虾，深褐色，螯的下面呈红色，藏身于洁净凉爽溪流湖泊的岸边洞穴中。';
+  String get species_noble_crayfish_desc =>
+      '欧洲本土螯虾，深褐色，螯的下面呈红色，藏身于洁净凉爽溪流湖泊的岸边洞穴中。';
 
   @override
   String get species_white_clawed_crayfish_name => '白掌南溪虾';
 
   @override
-  String get species_white_clawed_crayfish_desc => '小型橄榄色螯虾，螯下面颜色淡，是西欧洁净石灰岩溪流中受威胁的本土物种。';
+  String get species_white_clawed_crayfish_desc =>
+      '小型橄榄色螯虾，螯下面颜色淡，是西欧洁净石灰岩溪流中受威胁的本土物种。';
 
   @override
   String get species_tasmanian_giant_freshwater_crayfish_name => '古氏巨螯虾';
 
   @override
-  String get species_tasmanian_giant_freshwater_crayfish_desc => '世界上最大的淡水无脊椎动物，塔斯马尼亚荫蔽河流中生长缓慢的蓝褐色螯虾。';
+  String get species_tasmanian_giant_freshwater_crayfish_desc =>
+      '世界上最大的淡水无脊椎动物，塔斯马尼亚荫蔽河流中生长缓慢的蓝褐色螯虾。';
 
   @override
   String get species_zebra_mussel_name => '多型饰贝';
 
   @override
-  String get species_zebra_mussel_desc => '指甲大小的条纹贻贝，成千上万地覆盖岩石、沉船和管道，扩散的同时使水变清。';
+  String get species_zebra_mussel_desc =>
+      '指甲大小的条纹贻贝，成千上万地覆盖岩石、沉船和管道，扩散的同时使水变清。';
 
   @override
   String get species_quagga_mussel_name => '布格河饰贝';
@@ -47581,7 +48890,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_freshwater_pearl_mussel_name => '珍珠蚌';
 
   @override
-  String get species_freshwater_pearl_mussel_desc => '深色长形的贻贝，可在湍急鲑鱼河流的洁净砾石中半埋生活一个多世纪。';
+  String get species_freshwater_pearl_mussel_desc =>
+      '深色长形的贻贝，可在湍急鲑鱼河流的洁净砾石中半埋生活一个多世纪。';
 
   @override
   String get species_swan_mussel_name => '无齿蚌';
@@ -47593,19 +48903,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_chinese_pond_mussel_name => '背角华无齿蚌';
 
   @override
-  String get species_chinese_pond_mussel_desc => '体型极大的亚洲入侵贻贝，壳呈亮褐色，随养殖鱼类传入并在温暖湖泊中扩散。';
+  String get species_chinese_pond_mussel_desc =>
+      '体型极大的亚洲入侵贻贝，壳呈亮褐色，随养殖鱼类传入并在温暖湖泊中扩散。';
 
   @override
   String get species_freshwater_sponge_name => '湖针海绵';
 
   @override
-  String get species_freshwater_sponge_desc => '绿色或灰色的分枝状海绵，附着在清澈湖泊的树枝和石头上，颜色来自体内共生的藻类。';
+  String get species_freshwater_sponge_desc =>
+      '绿色或灰色的分枝状海绵，附着在清澈湖泊的树枝和石头上，颜色来自体内共生的藻类。';
 
   @override
   String get species_freshwater_jellyfish_name => '索氏桃花水母';
 
   @override
-  String get species_freshwater_jellyfish_desc => '硬币大小的透明水母，夏末在温暖的采石场湖泊和水库中成群出现。';
+  String get species_freshwater_jellyfish_desc =>
+      '硬币大小的透明水母，夏末在温暖的采石场湖泊和水库中成群出现。';
 
   @override
   String get species_great_pond_snail_name => '静水椎实螺';
@@ -47617,133 +48930,155 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_great_ramshorn_snail_name => '平角卷螺';
 
   @override
-  String get species_great_ramshorn_snail_desc => '扁平盘曲如小羊角的螺，在水草茂密的池塘中刮食叶片和石头上的藻类。';
+  String get species_great_ramshorn_snail_desc =>
+      '扁平盘曲如小羊角的螺，在水草茂密的池塘中刮食叶片和石头上的藻类。';
 
   @override
   String get species_channeled_apple_snail_name => '小管福寿螺';
 
   @override
-  String get species_channeled_apple_snail_desc => '大型金褐色螺，在水线上方产下亮粉色卵块，在温暖湿地和稻田中为入侵物种。';
+  String get species_channeled_apple_snail_desc =>
+      '大型金褐色螺，在水线上方产下亮粉色卵块，在温暖湿地和稻田中为入侵物种。';
 
   @override
   String get species_magnificent_bryozoan_name => '大型梳苔虫';
 
   @override
-  String get species_magnificent_bryozoan_desc => '足球大小的胶状群体，表面布满微小动物，附着在温暖静水中的树枝和绳索上。';
+  String get species_magnificent_bryozoan_desc =>
+      '足球大小的胶状群体，表面布满微小动物，附着在温暖静水中的树枝和绳索上。';
 
   @override
   String get species_chinese_mitten_crab_name => '中华绒螯蟹';
 
   @override
-  String get species_chinese_mitten_crab_desc => '掘穴的螃蟹，螯上长有绒毛，在河流中生活数年后顺流而下到河口繁殖。';
+  String get species_chinese_mitten_crab_desc =>
+      '掘穴的螃蟹，螯上长有绒毛，在河流中生活数年后顺流而下到河口繁殖。';
 
   @override
   String get species_giant_freshwater_prawn_name => '罗氏沼虾';
 
   @override
-  String get species_giant_freshwater_prawn_desc => '亚洲和澳大利亚河流中的大型蓝螯虾，老年雄性的螯比身体还长。';
+  String get species_giant_freshwater_prawn_desc =>
+      '亚洲和澳大利亚河流中的大型蓝螯虾，老年雄性的螯比身体还长。';
 
   @override
   String get species_common_snapping_turtle_name => '拟鳄龟';
 
   @override
-  String get species_common_snapping_turtle_desc => '体重壳糙的龟，尾长带锯齿，伏在池塘和缓流河流的泥中，头部露出。';
+  String get species_common_snapping_turtle_desc =>
+      '体重壳糙的龟，尾长带锯齿，伏在池塘和缓流河流的泥中，头部露出。';
 
   @override
   String get species_alligator_snapping_turtle_name => '大鳄龟';
 
   @override
-  String get species_alligator_snapping_turtle_desc => '外形似史前生物的巨龟，背甲有三道脊棱，舌上有蠕虫状诱饵，张口静待于南方河底。';
+  String get species_alligator_snapping_turtle_desc =>
+      '外形似史前生物的巨龟，背甲有三道脊棱，舌上有蠕虫状诱饵，张口静待于南方河底。';
 
   @override
   String get species_painted_turtle_name => '锦龟';
 
   @override
-  String get species_painted_turtle_desc => '壳光滑的深色龟，颈部和甲缘有红黄条纹，在北美各地成排趴在倒木上晒太阳。';
+  String get species_painted_turtle_desc =>
+      '壳光滑的深色龟，颈部和甲缘有红黄条纹，在北美各地成排趴在倒木上晒太阳。';
 
   @override
   String get species_red_eared_slider_name => '红耳龟';
 
   @override
-  String get species_red_eared_slider_desc => '带绿色条纹的池龟，每只眼后有一道红纹，作为宠物流行，如今在全球温暖水域野化。';
+  String get species_red_eared_slider_desc =>
+      '带绿色条纹的池龟，每只眼后有一道红纹，作为宠物流行，如今在全球温暖水域野化。';
 
   @override
   String get species_northern_map_turtle_name => '地图龟';
 
   @override
-  String get species_northern_map_turtle_desc => '橄榄色的龟，甲壳上有地图状黄线，脊棱较低，在清澈河流和大湖的岩石上晒太阳。';
+  String get species_northern_map_turtle_desc =>
+      '橄榄色的龟，甲壳上有地图状黄线，脊棱较低，在清澈河流和大湖的岩石上晒太阳。';
 
   @override
   String get species_spiny_softshell_turtle_name => '角鳖';
 
   @override
-  String get species_spiny_softshell_turtle_desc => '扁平如薄饼的软壳龟，吻部如呼吸管，埋在浅河的沙中只露出头部。';
+  String get species_spiny_softshell_turtle_desc =>
+      '扁平如薄饼的软壳龟，吻部如呼吸管，埋在浅河的沙中只露出头部。';
 
   @override
   String get species_florida_softshell_turtle_name => '佛罗里达鳖';
 
   @override
-  String get species_florida_softshell_turtle_desc => '大型深色软壳龟，吻部长而呈管状，常见于佛罗里达的泉水、运河和湖泊。';
+  String get species_florida_softshell_turtle_desc =>
+      '大型深色软壳龟，吻部长而呈管状，常见于佛罗里达的泉水、运河和湖泊。';
 
   @override
   String get species_pig_nosed_turtle_name => '猪鼻龟';
 
   @override
-  String get species_pig_nosed_turtle_desc => '新几内亚和澳大利亚北部特有的河龟，具有海龟般的鳍足和肉质猪鼻状吻部。';
+  String get species_pig_nosed_turtle_desc =>
+      '新几内亚和澳大利亚北部特有的河龟，具有海龟般的鳍足和肉质猪鼻状吻部。';
 
   @override
   String get species_mary_river_turtle_name => '巨尾隐龟';
 
   @override
-  String get species_mary_river_turtle_desc => '稀有的澳大利亚龟，能通过泄殖腔呼吸，头顶长着绿藻莫西干发型，仅见于昆士兰的一条河流。';
+  String get species_mary_river_turtle_desc =>
+      '稀有的澳大利亚龟，能通过泄殖腔呼吸，头顶长着绿藻莫西干发型，仅见于昆士兰的一条河流。';
 
   @override
   String get species_yellow_spotted_river_turtle_name => '黄头侧颈龟';
 
   @override
-  String get species_yellow_spotted_river_turtle_desc => '亚马逊侧颈龟，头部有黄斑，成群在大河的倒木和沙洲上晒太阳。';
+  String get species_yellow_spotted_river_turtle_desc =>
+      '亚马逊侧颈龟，头部有黄斑，成群在大河的倒木和沙洲上晒太阳。';
 
   @override
   String get species_european_pond_turtle_name => '欧洲泽龟';
 
   @override
-  String get species_european_pond_turtle_desc => '布满黄色斑点的深色龟，欧洲本土淡水龟，从向阳的岸边滑入水草茂密的池塘。';
+  String get species_european_pond_turtle_desc =>
+      '布满黄色斑点的深色龟，欧洲本土淡水龟，从向阳的岸边滑入水草茂密的池塘。';
 
   @override
   String get species_american_alligator_name => '美国短吻鳄';
 
   @override
-  String get species_american_alligator_desc => '美国东南部沼泽、泉水和河流中的宽吻披甲爬行动物，漂浮时仅露出眼睛和鼻孔。';
+  String get species_american_alligator_desc =>
+      '美国东南部沼泽、泉水和河流中的宽吻披甲爬行动物，漂浮时仅露出眼睛和鼻孔。';
 
   @override
   String get species_spectacled_caiman_name => '眼镜凯门鳄';
 
   @override
-  String get species_spectacled_caiman_desc => '小型橄榄色凯门鳄，两眼间有骨质脊，在中南美洲的缓流河流和潟湖中数量众多。';
+  String get species_spectacled_caiman_desc =>
+      '小型橄榄色凯门鳄，两眼间有骨质脊，在中南美洲的缓流河流和潟湖中数量众多。';
 
   @override
   String get species_black_caiman_name => '黑凯门鳄';
 
   @override
-  String get species_black_caiman_desc => '亚马逊最大的掠食者，黑色披甲凯门鳄，体长可达五米，夜间在湖泊和淹没森林中捕食。';
+  String get species_black_caiman_desc =>
+      '亚马逊最大的掠食者，黑色披甲凯门鳄，体长可达五米，夜间在湖泊和淹没森林中捕食。';
 
   @override
   String get species_freshwater_crocodile_name => '澳洲淡水鳄';
 
   @override
-  String get species_freshwater_crocodile_desc => '吻部细长的澳大利亚鳄鱼，栖息于北部河流和峡谷，性情胆怯，体型远小于湾鳄。';
+  String get species_freshwater_crocodile_desc =>
+      '吻部细长的澳大利亚鳄鱼，栖息于北部河流和峡谷，性情胆怯，体型远小于湾鳄。';
 
   @override
   String get species_northern_water_snake_name => '北部美洲水蛇';
 
   @override
-  String get species_northern_water_snake_desc => '身体粗壮、带环纹的褐色蛇，在北美东部溪流上方的岩石和树枝上晒太阳，无毒但易咬人。';
+  String get species_northern_water_snake_desc =>
+      '身体粗壮、带环纹的褐色蛇，在北美东部溪流上方的岩石和树枝上晒太阳，无毒但易咬人。';
 
   @override
   String get species_green_anaconda_name => '森蚺';
 
   @override
-  String get species_green_anaconda_desc => '世界上最重的蛇，橄榄色巨蟒，身上有黑斑，潜伏在亚马逊沼泽和缓流河流中。';
+  String get species_green_anaconda_desc =>
+      '世界上最重的蛇，橄榄色巨蟒，身上有黑斑，潜伏在亚马逊沼泽和缓流河流中。';
 
   @override
   String get species_hellbender_name => '美洲大鲵';
@@ -47767,7 +49102,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_chinese_giant_salamander_name => '中国大鲵';
 
   @override
-  String get species_chinese_giant_salamander_desc => '现存最大的两栖动物，皮肤褶皱的褐色巨物，体长近两米，藏身于凉爽多石的山溪中。';
+  String get species_chinese_giant_salamander_desc =>
+      '现存最大的两栖动物，皮肤褶皱的褐色巨物，体长近两米，藏身于凉爽多石的山溪中。';
 
   @override
   String get species_smooth_newt_name => '滑螈';
@@ -47779,13 +49115,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_great_crested_newt_name => '冠欧螈';
 
   @override
-  String get species_great_crested_newt_desc => '大型黑色疣皮蝾螈，腹部呈火橙色，繁殖期雄性长出锯齿状的龙形背嵴。';
+  String get species_great_crested_newt_desc =>
+      '大型黑色疣皮蝾螈，腹部呈火橙色，繁殖期雄性长出锯齿状的龙形背嵴。';
 
   @override
   String get species_american_bullfrog_name => '美洲牛蛙';
 
   @override
-  String get species_american_bullfrog_desc => '体型巨大的绿色蛙，叫声低沉如牛吼，栖息在温暖池塘的睡莲叶间，如今在多个大洲成为入侵物种。';
+  String get species_american_bullfrog_desc =>
+      '体型巨大的绿色蛙，叫声低沉如牛吼，栖息在温暖池塘的睡莲叶间，如今在多个大洲成为入侵物种。';
 
   @override
   String get species_common_frog_name => '欧洲林蛙';
@@ -47797,31 +49135,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_north_american_river_otter_name => '北美水獭';
 
   @override
-  String get species_north_american_river_otter_desc => '身姿矫健、爱嬉戏的水獭，在北美的河流湖泊中捕食鱼类和螯虾，在岸边留下泥滑道。';
+  String get species_north_american_river_otter_desc =>
+      '身姿矫健、爱嬉戏的水獭，在北美的河流湖泊中捕食鱼类和螯虾，在岸边留下泥滑道。';
 
   @override
   String get species_eurasian_otter_name => '水獭';
 
   @override
-  String get species_eurasian_otter_desc => '胆怯的褐色水獭，栖息于欧洲的河流、湖泊和海岸，在数十年衰退后正于整个分布区恢复。';
+  String get species_eurasian_otter_desc =>
+      '胆怯的褐色水獭，栖息于欧洲的河流、湖泊和海岸，在数十年衰退后正于整个分布区恢复。';
 
   @override
   String get species_giant_otter_name => '巨獭';
 
   @override
-  String get species_giant_otter_desc => '体长近两米的水獭，喉部有乳白色斑块，在亚马逊河流和牛轭湖中以喧闹的家族群体生活。';
+  String get species_giant_otter_desc =>
+      '体长近两米的水獭，喉部有乳白色斑块，在亚马逊河流和牛轭湖中以喧闹的家族群体生活。';
 
   @override
   String get species_north_american_beaver_name => '北美河貍';
 
   @override
-  String get species_north_american_beaver_desc => '尾巴扁平的大型啮齿动物，筑坝将溪流变成池塘，在冰下游动，以树枝巢穴为庇护。';
+  String get species_north_american_beaver_desc =>
+      '尾巴扁平的大型啮齿动物，筑坝将溪流变成池塘，在冰下游动，以树枝巢穴为庇护。';
 
   @override
   String get species_eurasian_beaver_name => '欧亚河狸';
 
   @override
-  String get species_eurasian_beaver_desc => '欧洲最大的啮齿动物，已在全洲重新引入，啃倒河边树木，修筑水坝和巢穴。';
+  String get species_eurasian_beaver_desc =>
+      '欧洲最大的啮齿动物，已在全洲重新引入，啃倒河边树木，修筑水坝和巢穴。';
 
   @override
   String get species_muskrat_name => '麝鼠';
@@ -47839,13 +49182,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_amazonian_manatee_name => '南美海牛';
 
   @override
-  String get species_amazonian_manatee_desc => '最小的海牛，皮肤光滑深色，胸部有白斑，在亚马逊湖河中啃食水生植物。';
+  String get species_amazonian_manatee_desc =>
+      '最小的海牛，皮肤光滑深色，胸部有白斑，在亚马逊湖河中啃食水生植物。';
 
   @override
   String get species_amazon_river_dolphin_name => '亚马逊河豚';
 
   @override
-  String get species_amazon_river_dolphin_desc => '长喙的粉红色河豚，颈部灵活，在亚马逊和奥里诺科河淹没森林的树干间穿梭。';
+  String get species_amazon_river_dolphin_desc =>
+      '长喙的粉红色河豚，颈部灵活，在亚马逊和奥里诺科河淹没森林的树干间穿梭。';
 
   @override
   String get species_baikal_seal_name => '贝加尔海豹';
@@ -47863,7 +49208,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_hippopotamus_name => '河马';
 
   @override
-  String get species_hippopotamus_desc => '庞大的非洲河流巨兽，白天成群潜伏水中，在水底行走而非游泳；靠近极为危险。';
+  String get species_hippopotamus_desc =>
+      '庞大的非洲河流巨兽，白天成群潜伏水中，在水底行走而非游泳；靠近极为危险。';
 
   @override
   String get species_white_water_lily_name => '白睡莲';
@@ -47881,7 +49227,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_american_eelgrass_name => '美洲苦草';
 
   @override
-  String get species_american_eelgrass_desc => '带状叶片可长达两米，在清澈河流和泉水的水流中摇曳，是海牛最爱的食物。';
+  String get species_american_eelgrass_desc =>
+      '带状叶片可长达两米，在清澈河流和泉水的水流中摇曳，是海牛最爱的食物。';
 
   @override
   String get species_coontail_name => '金鱼藻';
@@ -47893,7 +49240,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_eurasian_watermilfoil_name => '穗状狐尾藻';
 
   @override
-  String get species_eurasian_watermilfoil_desc => '羽状沉水植物，细裂的叶片轮生，在水面附近形成厚垫，在许多湖泊中为入侵物种。';
+  String get species_eurasian_watermilfoil_desc =>
+      '羽状沉水植物，细裂的叶片轮生，在水面附近形成厚垫，在许多湖泊中为入侵物种。';
 
   @override
   String get species_muskgrass_name => '普生轮藻';
@@ -47905,25 +49253,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get species_canadian_waterweed_name => '伊乐藻';
 
   @override
-  String get species_canadian_waterweed_desc => '茂密的沉水植物，三片深绿色小叶轮生，靠断枝在全球凉爽的湖泊和运河中扩散。';
+  String get species_canadian_waterweed_desc =>
+      '茂密的沉水植物，三片深绿色小叶轮生，靠断枝在全球凉爽的湖泊和运河中扩散。';
 
   @override
   String get species_curly_leaf_pondweed_name => '菹草';
 
   @override
-  String get species_curly_leaf_pondweed_desc => '沉水植物，叶缘波状呈红绿色，形似皱褶的千层面，早春时先于其他水草生长。';
+  String get species_curly_leaf_pondweed_desc =>
+      '沉水植物，叶缘波状呈红绿色，形似皱褶的千层面，早春时先于其他水草生长。';
 
   @override
   String get species_water_hyacinth_name => '水葫芦';
 
   @override
-  String get species_water_hyacinth_desc => '浮水植物，叶片光亮、叶柄膨大充气，开淡紫色穗状花，在全球温暖水道中大量堵塞水面。';
+  String get species_water_hyacinth_desc =>
+      '浮水植物，叶片光亮、叶柄膨大充气，开淡紫色穗状花，在全球温暖水道中大量堵塞水面。';
 
   @override
   String get species_common_reed_name => '芦苇';
 
   @override
-  String get species_common_reed_desc => '高大的芦苇草，顶端有羽状花序，在湖岸形成茂密苇丛，水下茎干为幼鱼和蜻蜓幼虫提供庇护。';
+  String get species_common_reed_desc =>
+      '高大的芦苇草，顶端有羽状花序，在湖岸形成茂密苇丛，水下茎干为幼鱼和蜻蜓幼虫提供庇护。';
 
   @override
   String get common_action_done => '完成';
@@ -48053,7 +49405,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_cache_clearAction => '清除缓存';
 
   @override
-  String get media_cache_clearBody => '将删除已下载的缩略图和完整尺寸的网络图片。已关联的媒体条目会保留；下次查看时图片会重新下载。';
+  String get media_cache_clearBody =>
+      '将删除已下载的缩略图和完整尺寸的网络图片。已关联的媒体条目会保留；下次查看时图片会重新下载。';
 
   @override
   String get media_cache_clearConfirm => '清除';
@@ -48089,7 +49442,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_credentials_secretMissing => '此设备上缺少密码';
 
   @override
-  String get media_credentials_deleteBody => '将删除已保存的凭据。通过此主机关联的项目会显示“需要登录”，直到您重新添加凭据。';
+  String get media_credentials_deleteBody =>
+      '将删除已保存的凭据。通过此主机关联的项目会显示“需要登录”，直到您重新添加凭据。';
 
   @override
   String media_credentials_deleteError(String error) {
@@ -48174,7 +49528,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_manifest_editTitle => '编辑订阅';
 
   @override
-  String get media_manifest_emptySubtitle => '在 URL 标签页订阅 Atom/RSS、JSON 或 CSV 清单，即可让媒体库保持同步。';
+  String get media_manifest_emptySubtitle =>
+      '在 URL 标签页订阅 Atom/RSS、JSON 或 CSV 清单，即可让媒体库保持同步。';
 
   @override
   String get media_manifest_emptyTitle => '没有清单订阅';
@@ -48250,7 +49605,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String media_scan_summary(int total, String seconds, int available, int unreachable) {
+  String media_scan_summary(
+    int total,
+    String seconds,
+    int available,
+    int unreachable,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
@@ -48292,12 +49652,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaSources_loading => '正在加载…';
 
   @override
-  String settings_mediaSources_localFilesCounts(int available, int unavailable) {
+  String settings_mediaSources_localFilesCounts(
+    int available,
+    int unavailable,
+  ) {
     return '$available 个可用，$unavailable 个不可用';
   }
 
   @override
-  String get settings_mediaSources_photoLibrarySubtitle => 'Apple Photos / Google Photos / iCloud';
+  String get settings_mediaSources_photoLibrarySubtitle =>
+      'Apple Photos / Google Photos / iCloud';
 
   @override
   String get settings_mediaSources_reverifyAll => '重新校验所有本地文件';
@@ -48344,7 +49708,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaSources_title => '媒体来源';
 
   @override
-  String get settings_networkSources_scanDescription => '重新检查每张通过 URL 或清单导入的照片能否从其主机访问。不可访问的项目会被标记，在媒体库中显示为“缺失”，以便清理。';
+  String get settings_networkSources_scanDescription =>
+      '重新检查每张通过 URL 或清单导入的照片能否从其主机访问。不可访问的项目会被标记，在媒体库中显示为“缺失”，以便清理。';
 
   @override
   String insights_conditions_entryMethod_semanticLabel(String description) {
@@ -48362,7 +49727,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_progression_divesBySuitType_semanticLabel(String description) {
+  String insights_progression_divesBySuitType_semanticLabel(
+    String description,
+  ) {
     return '柱状图。按潜水服类型统计的潜水次数。$description';
   }
 
@@ -48390,7 +49757,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_summary_depthBucket_range(String min, String max, String unit) {
+  String insights_summary_depthBucket_range(
+    String min,
+    String max,
+    String unit,
+  ) {
     return '$min-$max$unit';
   }
 
@@ -48423,7 +49794,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String insights_timePatterns_surfaceInterval_statLabel(String label, String value) {
+  String insights_timePatterns_surfaceInterval_statLabel(
+    String label,
+    String value,
+  ) {
     return '$label水面间隔：$value';
   }
 
@@ -48434,7 +49808,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_timePatterns_timeOfDay_dawn => '黎明';
 
   @override
-  String insights_timePatterns_timeOfDay_defaultSunTimes(int count, String sunrise, String sunset) {
+  String insights_timePatterns_timeOfDay_defaultSunTimes(
+    int count,
+    String sunrise,
+    String sunset,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -48573,7 +49951,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveLog_filterChip_visibilityRange(String min, String max, String unit) {
+  String diveLog_filterChip_visibilityRange(
+    String min,
+    String max,
+    String unit,
+  ) {
     return '能见度 $min 至 $max $unit';
   }
 
@@ -48588,7 +49970,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String diveLog_filterChip_waterTempRange(String min, String max, String unit) {
+  String diveLog_filterChip_waterTempRange(
+    String min,
+    String max,
+    String unit,
+  ) {
     return '水温 $min 至 $max$unit';
   }
 
@@ -48837,7 +50223,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_listView_certifications => '证书列表视图';
 
   @override
-  String get settings_appearance_listView_certifications_subtitle => '证书列表的默认布局';
+  String get settings_appearance_listView_certifications_subtitle =>
+      '证书列表的默认布局';
 
   @override
   String get settings_appearance_listView_courses => '课程列表视图';
@@ -48879,13 +50266,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_showDataSourceBadges => '显示数据来源标记';
 
   @override
-  String get settings_appearance_showDataSourceBadges_subtitle => '在潜水指标上显示来源归属';
+  String get settings_appearance_showDataSourceBadges_subtitle =>
+      '在潜水指标上显示来源归属';
 
   @override
   String get settings_appearance_showDiveFigure => '在潜水记录中显示潜水员图';
 
   @override
-  String get settings_appearance_showDiveFigure_subtitle => '在装备卡片中将每次潜水的装备显示在潜水员图上';
+  String get settings_appearance_showDiveFigure_subtitle =>
+      '在装备卡片中将每次潜水的装备显示在潜水员图上';
 
   @override
   String get settings_appearance_tissueColorScheme => '组织饱和度颜色';
@@ -48942,43 +50331,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_header_ascent => '上升规划';
 
   @override
-  String get settings_decompression_header_ascent_subtitle => '模拟上升（TTS、天花板和停留）在各深度可切换到哪些携带的气瓶。仅考虑本次潜水中记录的气体。';
+  String get settings_decompression_header_ascent_subtitle =>
+      '模拟上升（TTS、天花板和停留）在各深度可切换到哪些携带的气瓶。仅考虑本次潜水中记录的气体。';
 
   @override
   String get settings_decompression_header_ascentRate => '上升速度';
 
   @override
-  String get settings_decompression_header_ascentRate_subtitle => '剖面图中上升速度颜色和事件所用的阈值。安全回顾使用自己固定的限值，因此修改这些值不会改变已回顾的潜水。';
+  String get settings_decompression_header_ascentRate_subtitle =>
+      '剖面图中上升速度颜色和事件所用的阈值。安全回顾使用自己固定的限值，因此修改这些值不会改变已回顾的潜水。';
 
   @override
   String get settings_decompression_header_plannerRates => '计划器速率';
 
   @override
-  String get settings_decompression_header_plannerRates_subtitle => '新计划开始时使用的下潜和上升速率。在计划内更改某一项仅会覆盖该计划，不会更改此默认值。';
+  String get settings_decompression_header_plannerRates_subtitle =>
+      '新计划开始时使用的下潜和上升速率。在计划内更改某一项仅会覆盖该计划，不会更改此默认值。';
 
   @override
   String get settings_decompression_header_plannerGas => '计划器气体';
 
   @override
-  String get settings_decompression_header_plannerGas_subtitle => '新计划开始时使用的气体消耗默认值。在计划内更改某一项仅会覆盖该计划，不会更改此默认值。';
+  String get settings_decompression_header_plannerGas_subtitle =>
+      '新计划开始时使用的气体消耗默认值。在计划内更改某一项仅会覆盖该计划，不会更改此默认值。';
 
   @override
   String get settings_decompression_header_plannerContingency => '计划器应急方案';
 
   @override
-  String get settings_decompression_header_plannerContingency_subtitle => '新计划开始时使用的假设偏差。在计划内更改仅会覆盖该计划，不会更改此默认值。';
+  String get settings_decompression_header_plannerContingency_subtitle =>
+      '新计划开始时使用的假设偏差。在计划内更改仅会覆盖该计划，不会更改此默认值。';
 
   @override
   String get settings_decompression_header_plannerDpvTeam => '计划器 DPV 团队';
 
   @override
-  String get settings_decompression_header_plannerDpvTeam_subtitle => '新 DPV 任务开始时使用的水下推进器电池备用量和步行速度。在任务内更改仅会覆盖该任务，不会更改此默认值。';
+  String get settings_decompression_header_plannerDpvTeam_subtitle =>
+      '新 DPV 任务开始时使用的水下推进器电池备用量和步行速度。在任务内更改仅会覆盖该任务，不会更改此默认值。';
 
   @override
   String get settings_decompression_header_plannerRebreather => '计划器循环呼吸器';
 
   @override
-  String get settings_decompression_header_plannerRebreather_subtitle => '新的 SCR 或 pSCR 计划开始时使用的半闭式回路流量。在计划内更改仅会覆盖该计划，不会更改此默认值。';
+  String get settings_decompression_header_plannerRebreather_subtitle =>
+      '新的 SCR 或 pSCR 计划开始时使用的半闭式回路流量。在计划内更改仅会覆盖该计划，不会更改此默认值。';
 
   @override
   String get settings_decompression_rates_finalAscent => '最终上升速率';
@@ -48987,7 +50383,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_ascentRateThresholds => '上升速度阈值';
 
   @override
-  String settings_decompression_ascentRateThresholds_subtitle(String critical, String warning) {
+  String settings_decompression_ascentRateThresholds_subtitle(
+    String critical,
+    String warning,
+  ) {
     return '警告 $warning，危险 $critical';
   }
 
@@ -49001,7 +50400,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_header_dataSources => '数据来源首选项';
 
   @override
-  String get settings_decompression_header_dataSources_subtitle => '设置为“潜水电脑”时，应用会在可用时使用潜水电脑报告的数据。若没有电脑数据，则回退到计算值。';
+  String get settings_decompression_header_dataSources_subtitle =>
+      '设置为“潜水电脑”时，应用会在可用时使用潜水电脑报告的数据。若没有电脑数据，则回退到计算值。';
 
   @override
   String get settings_decompression_ndlSource => 'NDL 来源';
@@ -49022,7 +50422,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_decompression_gtrReserve => 'GTR 储备压力';
 
   @override
-  String get settings_decompression_gtrReserve_subtitle => '剩余气体时间倒计时到的气瓶压力。计算的 GTR 假设以 10 米/分钟直接上升且不停留。';
+  String get settings_decompression_gtrReserve_subtitle =>
+      '剩余气体时间倒计时到的气瓶压力。计算的 GTR 假设以 10 米/分钟直接上升且不停留。';
 
   @override
   String settings_fixDiveTimes_applied(int count, String hours, int hoursAbs) {
@@ -49056,7 +50457,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_fixDiveTimes_confirmApply => '应用';
 
   @override
-  String settings_fixDiveTimes_confirmBody(int count, String hours, int hoursAbs) {
+  String settings_fixDiveTimes_confirmBody(
+    int count,
+    String hours,
+    int hoursAbs,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -49170,21 +50575,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_syncDevices_removal_unreachable => '无法连接后端。未移除任何内容。';
 
   @override
-  String settings_syncDevices_removeDialog_bodyRisky(int count, String name, String size) {
+  String settings_syncDevices_removeDialog_bodyRisky(
+    int count,
+    String name,
+    String size,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '这将删除属于 $name 的 $count 个文件（$size）。\n\n该设备仍是此同步的一部分。如果它重新上线，它会从后端重建，而不会恢复旧数据，但它尚未发布的任何更改都将丢失。本设备上的潜水数据不受影响。',
+      other:
+          '这将删除属于 $name 的 $count 个文件（$size）。\n\n该设备仍是此同步的一部分。如果它重新上线，它会从后端重建，而不会恢复旧数据，但它尚未发布的任何更改都将丢失。本设备上的潜水数据不受影响。',
     );
     return '$_temp0';
   }
 
   @override
-  String settings_syncDevices_removeDialog_bodySafe(int count, String name, String size) {
+  String settings_syncDevices_removeDialog_bodySafe(
+    int count,
+    String name,
+    String size,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '这将删除属于 $name 的 $count 个文件（$size）。它们是某个已无任何设备再同步的资料库的残留。您的潜水数据不受影响。',
+      other:
+          '这将删除属于 $name 的 $count 个文件（$size）。它们是某个已无任何设备再同步的资料库的残留。您的潜水数据不受影响。',
     );
     return '$_temp0';
   }
@@ -49218,7 +50633,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_syncDevices_state_unreadable => '没有可读的清单；上传未完成或已加密';
 
   @override
-  String settings_syncDevices_summary(int deviceCount, int fileCount, String size) {
+  String settings_syncDevices_summary(
+    int deviceCount,
+    int fileCount,
+    String size,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       deviceCount,
       locale: localeName,
@@ -49263,7 +50682,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_syncDevices_tile_filesSizeSeen(int count, String size, String when) {
+  String settings_syncDevices_tile_filesSizeSeen(
+    int count,
+    String size,
+    String when,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -49278,7 +50701,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_syncMaintenance_keepAppOpen => '请在此过程完成前保持应用打开。现在关闭会使后端只被部分清除，下次同步必须重新开始。';
+  String get settings_syncMaintenance_keepAppOpen =>
+      '请在此过程完成前保持应用打开。现在关闭会使后端只被部分清除，下次同步必须重新开始。';
 
   @override
   String get settings_syncMaintenance_phase_clearingOldFiles => '正在清除旧文件';
@@ -49336,7 +50760,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_syncMaintenance_removedFilesPartial(int count, String trouble) {
+  String settings_syncMaintenance_removedFilesPartial(
+    int count,
+    String trouble,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -49382,13 +50809,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_troubleshootSync_appBar_title => '同步故障排查';
 
   @override
-  String get settings_troubleshootSync_devices_subtitle => '查看在此存有文件的每一台设备及其占用的空间，并移除已无任何设备再同步的资料库残留。您的潜水数据不受影响。';
+  String get settings_troubleshootSync_devices_subtitle =>
+      '查看在此存有文件的每一台设备及其占用的空间，并移除已无任何设备再同步的资料库残留。您的潜水数据不受影响。';
 
   @override
   String get settings_troubleshootSync_rebuild_confirm => '重建';
 
   @override
-  String get settings_troubleshootSync_rebuild_confirmBody => '这会将本设备的资料库设为后端上的当前资料库并重新发布，使其他设备从您这里同步。当来自其他设备的替换卡住时可使用此功能。您的潜水数据不受影响。';
+  String get settings_troubleshootSync_rebuild_confirmBody =>
+      '这会将本设备的资料库设为后端上的当前资料库并重新发布，使其他设备从您这里同步。当来自其他设备的替换卡住时可使用此功能。您的潜水数据不受影响。';
 
   @override
   String get settings_troubleshootSync_rebuild_confirmTitle => '从本设备重建后端？';
@@ -49403,22 +50832,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_troubleshootSync_rebuild_progressTitle => '正在重建后端';
 
   @override
-  String get settings_troubleshootSync_rebuild_subtitle => '如果同步卡在等待某个已被其他设备替换但从未上传完成的资料库（该设备可能处于离线状态），可使用此功能。它会将本设备的资料库发布为当前资料库。';
+  String get settings_troubleshootSync_rebuild_subtitle =>
+      '如果同步卡在等待某个已被其他设备替换但从未上传完成的资料库（该设备可能处于离线状态），可使用此功能。它会将本设备的资料库发布为当前资料库。';
 
   @override
   String get settings_troubleshootSync_rebuild_title => '从本设备重建后端';
 
   @override
-  String get settings_troubleshootSync_removeThisDevice_confirmBody => '这只会从后端删除本设备的同步文件。其他设备继续同步，您的潜水数据不受影响。';
+  String get settings_troubleshootSync_removeThisDevice_confirmBody =>
+      '这只会从后端删除本设备的同步文件。其他设备继续同步，您的潜水数据不受影响。';
 
   @override
-  String get settings_troubleshootSync_removeThisDevice_confirmTitle => '移除本设备的云端文件？';
+  String get settings_troubleshootSync_removeThisDevice_confirmTitle =>
+      '移除本设备的云端文件？';
 
   @override
-  String get settings_troubleshootSync_removeThisDevice_progressTitle => '正在移除本设备的云端文件';
+  String get settings_troubleshootSync_removeThisDevice_progressTitle =>
+      '正在移除本设备的云端文件';
 
   @override
-  String get settings_troubleshootSync_removeThisDevice_subtitle => '释放本设备在后端占用的空间。其他设备继续同步。您的潜水数据不受影响。';
+  String get settings_troubleshootSync_removeThisDevice_subtitle =>
+      '释放本设备在后端占用的空间。其他设备继续同步。您的潜水数据不受影响。';
 
   @override
   String get settings_troubleshootSync_removeThisDevice_title => '移除本设备的云端文件';
@@ -49427,7 +50861,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_troubleshootSync_repair_confirm => '修复';
 
   @override
-  String get settings_troubleshootSync_repair_confirmBody => '这会清除所有本地同步状态，并为本设备分配新的同步标识，然后在下次同步时重新连接。您的潜水数据是安全的，不会被删除。';
+  String get settings_troubleshootSync_repair_confirmBody =>
+      '这会清除所有本地同步状态，并为本设备分配新的同步标识，然后在下次同步时重新连接。您的潜水数据是安全的，不会被删除。';
 
   @override
   String get settings_troubleshootSync_repair_confirmTitle => '修复同步？';
@@ -49436,7 +50871,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_troubleshootSync_repair_doneSnack => '同步已修复';
 
   @override
-  String get settings_troubleshootSync_repair_subtitle => '修复卡住的同步。清除本设备的同步状态并为其分配新的同步标识，然后在下次同步时重新连接。您的潜水数据不受影响。';
+  String get settings_troubleshootSync_repair_subtitle =>
+      '修复卡住的同步。清除本设备的同步状态并为其分配新的同步标识，然后在下次同步时重新连接。您的潜水数据不受影响。';
 
   @override
   String get settings_troubleshootSync_repair_title => '修复同步';
@@ -49456,7 +50892,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_troubleshootSync_wipeAll_progressTitle => '正在清除同步数据';
 
   @override
-  String get settings_troubleshootSync_wipeAll_subtitle => '从此后端删除每一台设备的同步数据，包括资料库标记。每台设备都会从头重新建立同步。您的潜水数据不受影响。';
+  String get settings_troubleshootSync_wipeAll_subtitle =>
+      '从此后端删除每一台设备的同步数据，包括资料库标记。每台设备都会从头重新建立同步。您的潜水数据不受影响。';
 
   @override
   String get settings_troubleshootSync_wipeAll_title => '清除此后端上的所有同步数据';
@@ -49587,7 +51024,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_regionDownload_estimateUnavailable => '无法估算';
 
   @override
-  String get maps_regionDownload_largeWarningSemantics => '警告：下载量较大。建议降低缩放级别或选择更小的区域。';
+  String get maps_regionDownload_largeWarningSemantics =>
+      '警告：下载量较大。建议降低缩放级别或选择更小的区域。';
 
   @override
   String get maps_regionDownload_largeWarning => '下载量较大。建议降低缩放级别或选择更小的区域。';
@@ -49605,10 +51043,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_regionDownload_presetFull => '完整';
 
   @override
-  String get maps_regionDownload_tooManyTiles => '超过 100,000 个瓦片：请缩小区域或降低最大缩放级别。';
+  String get maps_regionDownload_tooManyTiles =>
+      '超过 100,000 个瓦片：请缩小区域或降低最大缩放级别。';
 
   @override
-  String get maps_regionDownload_socks5Unsupported => '区域下载无法使用 SOCKS5 代理：请在网络设置中切换到 HTTP 代理或“不使用代理”。';
+  String get maps_regionDownload_socks5Unsupported =>
+      '区域下载无法使用 SOCKS5 代理：请在网络设置中切换到 HTTP 代理或“不使用代理”。';
 
   @override
   String get diveLog_map_title => '潜水活动';
@@ -49619,7 +51059,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String trips_gallery_diveSection_subtitle(Object date, int count, Object photoLabel) {
+  String trips_gallery_diveSection_subtitle(
+    Object date,
+    int count,
+    Object photoLabel,
+  ) {
     return '$date（$count $photoLabel）';
   }
 
@@ -49641,17 +51085,29 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String trips_picker_tileSemantics(Object name, Object startDate, Object endDate) {
+  String trips_picker_tileSemantics(
+    Object name,
+    Object startDate,
+    Object endDate,
+  ) {
     return '$name，$startDate 至 $endDate';
   }
 
   @override
-  String trips_picker_tileSemanticsSelected(Object name, Object startDate, Object endDate) {
+  String trips_picker_tileSemanticsSelected(
+    Object name,
+    Object startDate,
+    Object endDate,
+  ) {
     return '$name，$startDate 至 $endDate，已选择';
   }
 
   @override
-  String trips_picker_tileSemanticsPacked(Object name, Object startDate, Object endDate) {
+  String trips_picker_tileSemanticsPacked(
+    Object name,
+    Object startDate,
+    Object endDate,
+  ) {
     return '$name，$startDate 至 $endDate，已打包';
   }
 
@@ -49804,16 +51260,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_message_adoptFailed => '接管已恢复的资料库失败';
 
   @override
-  String get settings_cloudSync_message_firstSyncNeedsConfirm => '首次同步需要确认。点按「立即同步」以查看。';
+  String get settings_cloudSync_message_firstSyncNeedsConfirm =>
+      '首次同步需要确认。点按「立即同步」以查看。';
 
   @override
   String get settings_cloudSync_message_startingSync => '正在开始同步...';
 
   @override
-  String get settings_cloudSync_message_replacePaused => '同步已暂停：资料库已从备份中替换。点按「立即同步」以查看。';
+  String get settings_cloudSync_message_replacePaused =>
+      '同步已暂停：资料库已从备份中替换。点按「立即同步」以查看。';
 
   @override
-  String get settings_cloudSync_message_encryptedPaused => '同步已暂停：此资料库已加密。请输入口令以继续。';
+  String get settings_cloudSync_message_encryptedPaused =>
+      '同步已暂停：此资料库已加密。请输入口令以继续。';
 
   @override
   String get settings_cloudSync_message_completedWithConflicts => '同步完成，但存在冲突';
@@ -49828,7 +51287,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_message_phaseDefault => '同步';
 
   @override
-  String settings_cloudSync_message_syncErrorDuring(String phase, Object error) {
+  String settings_cloudSync_message_syncErrorDuring(
+    String phase,
+    Object error,
+  ) {
     return '$phase期间同步出错：$error';
   }
 
@@ -49938,7 +51400,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String universalImport_preset_headersMatched(int matched, int total, int percent) {
+  String universalImport_preset_headersMatched(
+    int matched,
+    int total,
+    int percent,
+  ) {
     return '$matched/$total 个表头匹配（$percent%）';
   }
 
@@ -50136,7 +51602,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveImport_healthkit_selectDateRange => '选择日期范围';
 
   @override
-  String get diveImport_healthkit_selectDateRangeBody => '选择在 Apple Health 中搜索潜水记录的日期范围。';
+  String get diveImport_healthkit_selectDateRangeBody =>
+      '选择在 Apple Health 中搜索潜水记录的日期范围。';
 
   @override
   String get diveImport_healthkit_fetchingDives => '正在从 Apple Health 获取潜水记录...';
@@ -50185,10 +51652,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importWizard_dc_noDirectDownloadGarminBody => 'Garmin 手表将潜水记录存储为 FIT 文件，不提供直接下载。请通过 USB 连接手表，从其 GARMIN/Activity 文件夹复制文件，然后导入。';
+  String get importWizard_dc_noDirectDownloadGarminBody =>
+      'Garmin 手表将潜水记录存储为 FIT 文件，不提供直接下载。请通过 USB 连接手表，从其 GARMIN/Activity 文件夹复制文件，然后导入。';
 
   @override
-  String get importWizard_dc_noDirectDownloadGarminConnectedBody => '你的手表已连接。Submersion 可以直接从手表下载潜水记录，你也可以导入已复制的 FIT 文件。';
+  String get importWizard_dc_noDirectDownloadGarminConnectedBody =>
+      '你的手表已连接。Submersion 可以直接从手表下载潜水记录，你也可以导入已复制的 FIT 文件。';
 
   @override
   String importWizard_dc_downloadFromGarminTitle(String name) {
@@ -50201,7 +51670,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get importWizard_dc_garminUnpluggedBody => '通过 USB 连接手表，然后再次选择“下载潜水记录”，或导入已复制的 FIT 文件。';
+  String get importWizard_dc_garminUnpluggedBody =>
+      '通过 USB 连接手表，然后再次选择“下载潜水记录”，或导入已复制的 FIT 文件。';
 
   @override
   String importWizard_dc_notFoundNearby(String name) {
@@ -50217,10 +51687,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importWizard_dc_tryAgain => '重试';
 
   @override
-  String get importWizard_dc_bluetoothOffBody => '此设备的蓝牙已关闭或不可用。请打开蓝牙，然后点按“重试”。';
+  String get importWizard_dc_bluetoothOffBody =>
+      '此设备的蓝牙已关闭或不可用。请打开蓝牙，然后点按“重试”。';
 
   @override
-  String get importWizard_dc_couldNotScanBody => 'Submersion 无法通过蓝牙搜索。请确认蓝牙已打开，并且已允许 Submersion 使用蓝牙，然后点按“重试”。';
+  String get importWizard_dc_couldNotScanBody =>
+      'Submersion 无法通过蓝牙搜索。请确认蓝牙已打开，并且已允许 Submersion 使用蓝牙，然后点按“重试”。';
 
   @override
   String importWizard_dc_anotherUnit(String name) {
@@ -50228,7 +51700,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String importWizard_dc_anotherUnitBody(String name, String model, String reported, String stored) {
+  String importWizard_dc_anotherUnitBody(
+    String name,
+    String model,
+    String reported,
+    String stored,
+  ) {
     return '应答的 $model 报告的序列号为 $reported，而不是 $stored，因此这是另一台电脑，其潜水记录未导入。请关闭那台电脑的蓝牙，将 $name 靠近此设备，然后重新下载。';
   }
 
@@ -50283,7 +51760,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lock_sidecarRepair_title => '修复安全密钥文件';
 
   @override
-  String get lock_sidecarRepair_body => '您的安全密钥文件已丢失，而本设备的钥匙串中仍保存着该密钥。请确认您的密码以写入新的密钥文件。注意：您在此处输入的密码将成为今后的应用密码，并且您会收到一个新的恢复代码。';
+  String get lock_sidecarRepair_body =>
+      '您的安全密钥文件已丢失，而本设备的钥匙串中仍保存着该密钥。请确认您的密码以写入新的密钥文件。注意：您在此处输入的密码将成为今后的应用密码，并且您会收到一个新的恢复代码。';
 
   @override
   String get lock_sidecarRepair_submit => '修复';
@@ -50320,40 +51798,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_error_title => 'Submersion 无法启动';
 
   @override
-  String get startup_error_body => '在潜水日志完全打开之前出现了问题。您的数据仍在磁盘上，无需重新安装。请尝试重启应用；如果问题持续存在，请联系支持人员。';
+  String get startup_error_body =>
+      '在潜水日志完全打开之前出现了问题。您的数据仍在磁盘上，无需重新安装。请尝试重启应用；如果问题持续存在，请联系支持人员。';
 
   @override
   String get startup_engineUnavailable_title => '此版本无法打开数据库';
 
   @override
-  String get startup_engineUnavailable_body => '此版本缺少 Submersion 的数据库引擎，因此您的潜水日志从未被打开。磁盘上没有任何变化，也没有数据面临风险。';
+  String get startup_engineUnavailable_body =>
+      '此版本缺少 Submersion 的数据库引擎，因此您的潜水日志从未被打开。磁盘上没有任何变化，也没有数据面临风险。';
 
   @override
-  String get startup_engineUnavailable_guidance => '重新安装或恢复备份都无济于事。请安装可正常工作的 Submersion 版本，并请报告此问题：这是应用安装包的缺陷，而非您的数据问题。';
+  String get startup_engineUnavailable_guidance =>
+      '重新安装或恢复备份都无济于事。请安装可正常工作的 Submersion 版本，并请报告此问题：这是应用安装包的缺陷，而非您的数据问题。';
 
   @override
   String get startup_migrationFailed_title => '数据库升级失败';
 
   @override
-  String get startup_migrationFailed_body => '无法将您的潜水日志升级到此版本所需的格式。升级开始前已创建安全副本，因此没有丢失任何内容。';
+  String get startup_migrationFailed_body =>
+      '无法将您的潜水日志升级到此版本所需的格式。升级开始前已创建安全副本，因此没有丢失任何内容。';
 
   @override
   String get startup_dataUnreadable_title => '无法读取您的潜水日志';
 
   @override
-  String get startup_dataUnreadable_body => '数据库文件存在，但 Submersion 无法读取它。这通常意味着文件已损坏。恢复备份是最快的解决办法。';
+  String get startup_dataUnreadable_body =>
+      '数据库文件存在，但 Submersion 无法读取它。这通常意味着文件已损坏。恢复备份是最快的解决办法。';
 
   @override
   String get startup_databaseBusy_title => '您的潜水日志正忙';
 
   @override
-  String get startup_databaseBusy_body => '有其他程序仍在使用数据库文件，因此 Submersion 停止了操作，没有写入。没有任何内容被更改或损坏。请完全关闭 Submersion，然后重新打开。';
+  String get startup_databaseBusy_body =>
+      '有其他程序仍在使用数据库文件，因此 Submersion 停止了操作，没有写入。没有任何内容被更改或损坏。请完全关闭 Submersion，然后重新打开。';
 
   @override
   String get startup_locationUnreachable_title => '无法访问潜水日志所在的文件夹';
 
   @override
-  String get startup_locationUnreachable_body => '您的潜水日志保存在您选择的文件夹中，Submersion 目前无法打开该文件夹。其中的内容没有任何更改。如果该文件夹位于未连接的驱动器上，或位于仍在同步的云文件夹中，请重新连接后再次打开 Submersion。';
+  String get startup_locationUnreachable_body =>
+      '您的潜水日志保存在您选择的文件夹中，Submersion 目前无法打开该文件夹。其中的内容没有任何更改。如果该文件夹位于未连接的驱动器上，或位于仍在同步的云文件夹中，请重新连接后再次打开 Submersion。';
 
   @override
   String get startup_locationUnreachable_folderLabel => '潜水日志所在的文件夹：';
@@ -50370,7 +51855,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String startup_failure_backupAvailable_preMigration(Object fromVersion, Object toVersion) {
+  String startup_failure_backupAvailable_preMigration(
+    Object fromVersion,
+    Object toVersion,
+  ) {
     return '在从架构 v$fromVersion 升级到 v$toVersion 之前创建的安全副本。';
   }
 
@@ -50396,13 +51884,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_failure_useAnotherFolder => '使用其他文件夹中的潜水日志';
 
   @override
-  String get startup_failure_useAnotherFolder_subtitle => '切换到你已经存放在别处的潜水日志，例如 iCloud 云盘或 Dropbox 文件夹中的日志。';
+  String get startup_failure_useAnotherFolder_subtitle =>
+      '切换到你已经存放在别处的潜水日志，例如 iCloud 云盘或 Dropbox 文件夹中的日志。';
 
   @override
   String get startup_failure_restoreFromFile => '从备份文件恢复';
 
   @override
-  String get startup_failure_restoreFromFile_subtitle => '从本设备的任意位置或同步文件夹中选择一个 Submersion 备份。';
+  String get startup_failure_restoreFromFile_subtitle =>
+      '从本设备的任意位置或同步文件夹中选择一个 Submersion 备份。';
 
   @override
   String get startup_failure_startFresh => '以空白潜水日志开始';
@@ -50414,19 +51904,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_failure_chooseFolderAgain => '选择潜水日志所在的文件夹';
 
   @override
-  String get startup_failure_chooseFolderAgain_subtitle => '再次选择同一个文件夹以恢复 Submersion 的访问权限，或选择潜水日志现在所在的文件夹。';
+  String get startup_failure_chooseFolderAgain_subtitle =>
+      '再次选择同一个文件夹以恢复 Submersion 的访问权限，或选择潜水日志现在所在的文件夹。';
 
   @override
   String get startup_failure_useDefaultLocation => '返回应用默认位置';
 
   @override
-  String get startup_failure_useDefaultLocation_subtitle => '停止使用此文件夹，改为打开 Submersion 自身文件夹中的潜水日志。您的文件夹不会有任何更改。';
+  String get startup_failure_useDefaultLocation_subtitle =>
+      '停止使用此文件夹，改为打开 Submersion 自身文件夹中的潜水日志。您的文件夹不会有任何更改。';
 
   @override
   String get startup_recovery_adopt_title => '使用这个潜水日志？';
 
   @override
-  String get startup_recovery_adopt_body => 'Submersion 今后将打开这个潜水日志。无法打开的那个文件会留在原处。';
+  String get startup_recovery_adopt_body =>
+      'Submersion 今后将打开这个潜水日志。无法打开的那个文件会留在原处。';
 
   @override
   String startup_recovery_adopt_contents(Object dives, Object sites) {
@@ -50440,7 +51933,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_recovery_startFresh_title => '以空白潜水日志开始？';
 
   @override
-  String get startup_recovery_startFresh_body => 'Submersion 会把损坏的文件移入单独的文件夹，并打开一个全新的空白潜水日志。不会删除任何内容，你之后仍可再试旧文件或将其发送给支持人员。';
+  String get startup_recovery_startFresh_body =>
+      'Submersion 会把损坏的文件移入单独的文件夹，并打开一个全新的空白潜水日志。不会删除任何内容，你之后仍可再试旧文件或将其发送给支持人员。';
 
   @override
   String get startup_recovery_startFresh_confirm => '重新开始';
@@ -50469,7 +51963,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get startup_recovery_encryptedBackup_body => '该备份已加密。Submersion 只有在应用打开后才能解锁加密备份，因此请先使用这里的其他方式，然后在「设置 > 数据 > 备份」中恢复它。';
+  String get startup_recovery_encryptedBackup_body =>
+      '该备份已加密。Submersion 只有在应用打开后才能解锁加密备份，因此请先使用这里的其他方式，然后在「设置 > 数据 > 备份」中恢复它。';
 
   @override
   String get startup_recovery_useDefault_title => '返回应用默认位置？';
@@ -50486,7 +51981,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_failure_downgrade_title => '回到上一个版本';
 
   @override
-  String get startup_failure_downgrade_body => '如果升级持续失败，请安装您之前使用的 Submersion 版本，然后在该版本中恢复安全副本。在这里恢复只会再次运行同一次升级。Submersion 不会自动降级：自动把您切换到旧版本会在您不知情的情况下让您停留在存在已知问题的版本上。';
+  String get startup_failure_downgrade_body =>
+      '如果升级持续失败，请安装您之前使用的 Submersion 版本，然后在该版本中恢复安全副本。在这里恢复只会再次运行同一次升级。Submersion 不会自动降级：自动把您切换到旧版本会在您不知情的情况下让您停留在存在已知问题的版本上。';
 
   @override
   String get startup_failure_downgrade_action => '查看以往版本';
@@ -50501,13 +51997,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_recoveryFailed_title => '恢复未完成';
 
   @override
-  String get startup_recoveryFailed_body => '无法自动回滚数据库。您的数据仍在磁盘上；请在重新安装前联系支持人员，以便我们帮助您恢复数据。';
+  String get startup_recoveryFailed_body =>
+      '无法自动回滚数据库。您的数据仍在磁盘上；请在重新安装前联系支持人员，以便我们帮助您恢复数据。';
 
   @override
   String get startup_recoveryRequired_title => '数据库需要恢复';
 
   @override
-  String get startup_recoveryRequired_body => '上一次会话在写入数据库时被中断。您的数据仍在磁盘上；我们只需完成对已取消更改的回滚，应用即可打开。';
+  String get startup_recoveryRequired_body =>
+      '上一次会话在写入数据库时被中断。您的数据仍在磁盘上；我们只需完成对已取消更改的回滚，应用即可打开。';
 
   @override
   String startup_recovery_sqliteCode(Object code) {
@@ -50545,7 +52043,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_backupFailed_title => '无法备份您的数据';
 
   @override
-  String get startup_backupFailed_body => '您的潜水日志未发生更改；我们没有更新它。请释放空间（或解决该问题）后重试。';
+  String get startup_backupFailed_body =>
+      '您的潜水日志未发生更改；我们没有更新它。请释放空间（或解决该问题）后重试。';
 
   @override
   String get startup_backupFailed_quit => '退出';
@@ -50560,7 +52059,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_versionMismatch_title => '您的数据比此应用更新';
 
   @override
-  String startup_versionMismatch_body(Object databaseVersion, Object appVersion) {
+  String startup_versionMismatch_body(
+    Object databaseVersion,
+    Object appVersion,
+  ) {
     return '您的潜水日志由较新版本的 Submersion 以架构 v$databaseVersion 保存。此版本可打开架构不高于 v$appVersion 的文件。';
   }
 
@@ -50577,10 +52079,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_versionMismatch_cause_shared => '该文件与其他更新通道上的设备共享。';
 
   @override
-  String get startup_versionMismatch_instructions => '您的数据未被修改。请使用写入它的构建版本或更高版本打开。';
+  String get startup_versionMismatch_instructions =>
+      '您的数据未被修改。请使用写入它的构建版本或更高版本打开。';
 
   @override
-  String get startup_versionMismatch_storeInstructions => '此应用来自应用商店，版本低于保存您数据的版本。您的数据未被修改。当新版本在商店上架后，请更新 Submersion 并重新打开。';
+  String get startup_versionMismatch_storeInstructions =>
+      '此应用来自应用商店，版本低于保存您数据的版本。您的数据未被修改。当新版本在商店上架后，请更新 Submersion 并重新打开。';
 
   @override
   String get startup_versionMismatch_download => '查找更新的稳定版';
@@ -50589,7 +52093,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_versionMismatch_betaAction => '获取测试版构建';
 
   @override
-  String get startup_versionMismatch_betaNote => '测试版构建为预发布版本。仅当测试版构建写入了您的数据时才选择此项。';
+  String get startup_versionMismatch_betaNote =>
+      '测试版构建为预发布版本。仅当测试版构建写入了您的数据时才选择此项。';
 
   @override
   String get startup_versionMismatch_manualLink => '如果按钮未打开浏览器：';
@@ -50731,7 +52236,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_profileEditor_saveTitle => '保存轮廓？';
 
   @override
-  String get diveLog_profileEditor_saveBody => '这会将编辑后的轮廓保存为此次潜水的主轮廓。原始轮廓将被保留，之后可以恢复。';
+  String get diveLog_profileEditor_saveBody =>
+      '这会将编辑后的轮廓保存为此次潜水的主轮廓。原始轮廓将被保留，之后可以恢复。';
 
   @override
   String diveLog_profileEditor_saveFailed(String error) {
@@ -50771,7 +52277,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_profileEditor_mode_trim => '修剪';
 
   @override
-  String get diveLog_profileEditor_revisionSelectorTooltip => '切换活跃版本。此更改立即生效，所有未来编辑都将基于此版本。';
+  String get diveLog_profileEditor_revisionSelectorTooltip =>
+      '切换活跃版本。此更改立即生效，所有未来编辑都将基于此版本。';
 
   @override
   String get diveLog_profileEditor_revisionSwitchFailed => '无法切换剖面版本。';
@@ -50780,10 +52287,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_profileEditor_deleteProfile_title => '删除整个轮廓';
 
   @override
-  String get diveLog_profileEditor_deleteProfile_permanentWarning => '删除此轮廓版本是永久性的、无法撤销，并且会立即生效。';
+  String get diveLog_profileEditor_deleteProfile_permanentWarning =>
+      '删除此轮廓版本是永久性的、无法撤销，并且会立即生效。';
 
   @override
-  String get diveLog_profileEditor_deleteProfile_computerImportWarning => '此轮廓从潜水电脑导入，很可能包含原始源数据。';
+  String get diveLog_profileEditor_deleteProfile_computerImportWarning =>
+      '此轮廓从潜水电脑导入，很可能包含原始源数据。';
 
   @override
   String get diveLog_profileEditor_deleteProfile_confirmNow => '立即永久删除';
@@ -50798,16 +52307,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_profileEditor_unsavedEditsHint => '请先保存或撤销你的更改，才能删除剖面。';
 
   @override
-  String get diveLog_profileEditor_unsavedEditsHintWithSource => '请先保存或撤销你的更改，才能删除剖面或移除此数据源。';
+  String get diveLog_profileEditor_unsavedEditsHintWithSource =>
+      '请先保存或撤销你的更改，才能删除剖面或移除此数据源。';
 
   @override
-  String get diveLog_profileEditor_deleteProfile_notPrimary => '“删除整个轮廓”只会删除主数据源轮廓的版本。';
+  String get diveLog_profileEditor_deleteProfile_notPrimary =>
+      '“删除整个轮廓”只会删除主数据源轮廓的版本。';
 
   @override
-  String get diveLog_profileEditor_deleteProfile_onlyRevision => '这是该潜水唯一的剖面版本，因此无法删除。';
+  String get diveLog_profileEditor_deleteProfile_onlyRevision =>
+      '这是该潜水唯一的剖面版本，因此无法删除。';
 
   @override
-  String get diveLog_profileEditor_deleteProfile_historyFailed => '无法加载剖面版本，因此目前无法删除。';
+  String get diveLog_profileEditor_deleteProfile_historyFailed =>
+      '无法加载剖面版本，因此目前无法删除。';
 
   @override
   String get diveLog_profileEditor_revisionLegacyHint => '保存于版本历史之前；未关联潜水电脑';
@@ -50972,7 +52485,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_export_progress_preparingEquipmentCsv => '正在准备装备 CSV...';
 
   @override
-  String get settings_export_progress_preparingObservationsCsv => '正在准备装备检查记录 CSV...';
+  String get settings_export_progress_preparingObservationsCsv =>
+      '正在准备装备检查记录 CSV...';
 
   @override
   String get settings_export_progress_preparingFillsCsv => '正在准备气瓶充气记录 CSV...';
@@ -51126,7 +52640,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get backup_operation_restoreSourceMissing => '未恢复任何内容：找不到备份文件。当前数据未发生变化。';
+  String get backup_operation_restoreSourceMissing =>
+      '未恢复任何内容：找不到备份文件。当前数据未发生变化。';
 
   @override
   String get backup_operation_deleting => '正在删除备份...';
@@ -51188,22 +52703,40 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_restore_preMigration_restoreAnyway => '仍要恢复';
 
   @override
-  String backup_restore_preMigration_incompleteMetadata(String timestamp, String appVersion) {
+  String backup_restore_preMigration_incompleteMetadata(
+    String timestamp,
+    String appVersion,
+  ) {
     return '此备份由应用 $appVersion 于 $timestamp 创建，但其数据库迁移元数据不完整。\n\n应用无法确认恢复此备份是否安全，因此恢复功能已停用。';
   }
 
   @override
-  String backup_restore_preMigration_newerApp(String timestamp, String appVersion, int fromVersion) {
+  String backup_restore_preMigration_newerApp(
+    String timestamp,
+    String appVersion,
+    int fromVersion,
+  ) {
     return '此备份比您的应用更新。请安装更新版本的应用以进行恢复。\n\n备份由应用 $appVersion 于 $timestamp 创建（数据库 v$fromVersion）。';
   }
 
   @override
-  String backup_restore_preMigration_safe(String timestamp, String appVersion, int fromVersion, int toVersion) {
+  String backup_restore_preMigration_safe(
+    String timestamp,
+    String appVersion,
+    int fromVersion,
+    int toVersion,
+  ) {
     return '此备份由应用 $appVersion 于 $timestamp 创建，就在数据库从 v$fromVersion 升级到 v$toVersion 之前。\n\n您的应用的数据库架构与此备份一致，因此恢复是安全的。';
   }
 
   @override
-  String backup_restore_preMigration_warning(String timestamp, String appVersion, int fromVersion, int toVersion, int currentVersion) {
+  String backup_restore_preMigration_warning(
+    String timestamp,
+    String appVersion,
+    int fromVersion,
+    int toVersion,
+    int currentVersion,
+  ) {
     return '此备份由应用 $appVersion 于 $timestamp 创建，就在数据库从 v$fromVersion 升级到 v$toVersion 之前。\n\n您正在运行更新的应用（数据库 v$currentVersion）。\n\n现在恢复会在恢复后的数据上重新执行 v$fromVersion → v$toVersion 数据库升级：也就是当初即将执行的那次升级。如果问题正是由该升级引起的，您会再次遇到同样的问题。\n\n若要安全恢复：请安装应用 $appVersion 或更早版本，然后在那个较旧的应用中恢复此备份。';
   }
 
@@ -51222,7 +52755,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_cloudSync_progress_downloadingLibrary(int downloaded, int total) {
+  String settings_cloudSync_progress_downloadingLibrary(
+    int downloaded,
+    int total,
+  ) {
     return '正在下载资料库（$downloaded/$total）';
   }
 
@@ -51250,10 +52786,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_cloudSync_result_libraryReplacedRemotely => '云端资料库已从备份替换';
 
   @override
-  String get settings_cloudSync_result_noReplacementToRebuild => '没有可用于重建的资料库替换记录';
+  String get settings_cloudSync_result_noReplacementToRebuild =>
+      '没有可用于重建的资料库替换记录';
 
   @override
-  String get settings_cloudSync_result_rebuiltFromThisDevice => '已根据本设备的资料库重建此后端';
+  String get settings_cloudSync_result_rebuiltFromThisDevice =>
+      '已根据本设备的资料库重建此后端';
 
   @override
   String settings_cloudSync_result_rebuildFailed(String error) {
@@ -51280,13 +52818,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_result_previousLibraryUnreadable => '无法读取先前的资料库；已根据本设备的资料库重新建立此后端。';
+  String get settings_cloudSync_result_previousLibraryUnreadable =>
+      '无法读取先前的资料库；已根据本设备的资料库重新建立此后端。';
 
   @override
-  String get settings_cloudSync_result_replacementStillUploading => '被替换的资料库仍在上传中。请稍后重试。';
+  String get settings_cloudSync_result_replacementStillUploading =>
+      '被替换的资料库仍在上传中。请稍后重试。';
 
   @override
-  String get settings_cloudSync_result_cloudLibraryNewerSchema => '云端资料库由较新版本的 Submersion 发布。请更新此设备后重试。';
+  String get settings_cloudSync_result_cloudLibraryNewerSchema =>
+      '云端资料库由较新版本的 Submersion 发布。请更新此设备后重试。';
 
   @override
   String settings_cloudSync_result_recordsFailed(int count) {
@@ -51299,7 +52840,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_cloudSync_result_adoptedFreshIdentity => '另一台设备正在使用本设备的身份同步。本设备已采用新身份，并合并了云端数据。';
+  String get settings_cloudSync_result_adoptedFreshIdentity =>
+      '另一台设备正在使用本设备的身份同步。本设备已采用新身份，并合并了云端数据。';
 
   @override
   String settings_cloudSync_launchCheck_unavailable(String provider) {
@@ -51713,7 +53255,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_checkAgainTitle => '再次检查此次潜水？';
 
   @override
-  String get speciesReview_checkAgainBody => '此次潜水的所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现。';
+  String get speciesReview_checkAgainBody =>
+      '此次潜水的所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现。';
 
   @override
   String speciesReview_count(int count) {
@@ -51774,7 +53317,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String speciesReview_summary(String photos, String videos, String species, int toReview) {
+  String speciesReview_summary(
+    String photos,
+    String videos,
+    String species,
+    int toReview,
+  ) {
     return '已检查 $photos和 $videos。已标记 $species；$toReview 个待审核。';
   }
 
@@ -51814,6 +53362,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+      one: '1 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -51905,7 +53464,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesBatch_recheck => '同时重新检查已检查过的照片和视频';
 
   @override
-  String get speciesBatch_recheckNote => '所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现，且不会自动添加标签。';
+  String get speciesBatch_recheckNote =>
+      '所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现，且不会自动添加标签。';
 
   @override
   String speciesBatch_percent(int percent) {
@@ -51915,6 +53475,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String speciesBatch_started(String dives) {
     return '正在$dives中查找物种。进度在每个页面上都会显示。';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return '从中断处继续在$dives中查找物种。进度在每个页面上都会显示。';
   }
 
   @override
@@ -52338,19 +53903,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_media_provenanceBadges => '在缩略图上显示来源徽章';
 
   @override
-  String get settings_media_provenanceBadgesSubtitle => '一个小图标，显示每个项目的来源。问题徽章始终显示。';
+  String get settings_media_provenanceBadgesSubtitle =>
+      '一个小图标，显示每个项目的来源。问题徽章始终显示。';
 
   @override
   String get settings_media_tagBadges => '在缩略图上显示标记徽章';
 
   @override
-  String get settings_media_tagBadgesSubtitle => '为标记了人物、标记了物种或在潜水中有时间点的照片显示小图标。';
+  String get settings_media_tagBadgesSubtitle =>
+      '为标记了人物、标记了物种或在潜水中有时间点的照片显示小图标。';
 
   @override
   String get settings_media_autoColorCorrection => '自动色彩校正';
 
   @override
-  String get settings_media_autoColorCorrectionSubtitle => '根据每张照片和视频的拍摄深度，在屏幕上为偏蓝的水下画面增添暖色。您的文件不会被更改。';
+  String get settings_media_autoColorCorrectionSubtitle =>
+      '根据每张照片和视频的拍摄深度，在屏幕上为偏蓝的水下画面增添暖色。您的文件不会被更改。';
 
   @override
   String get settings_photosMedia_cacheHeader => '缓存';
@@ -52359,7 +53927,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaCache_memory_title => '内存图像缓存';
 
   @override
-  String get settings_mediaCache_memory_subtitle => '为图库和全屏查看器保留在内存中的已解码图像。立即生效，仅限此设备。';
+  String get settings_mediaCache_memory_subtitle =>
+      '为图库和全屏查看器保留在内存中的已解码图像。立即生效，仅限此设备。';
 
   @override
   String get settings_mediaCache_disk_title => '缩略图磁盘缓存';
@@ -52404,22 +53973,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_tile_infoMenuItem => '媒体信息';
 
   @override
-  String get diveImport_healthkit_accessGrantedHint => 'Apple 健康从不告知 App 是否已获得读取权限。如果没有出现潜水记录，请打开“健康”，依次进入“共享”“App”“Submersion”，并开启“体能训练”“水下深度”“水温”和“心率”。';
+  String get diveImport_healthkit_accessGrantedHint =>
+      'Apple 健康从不告知 App 是否已获得读取权限。如果没有出现潜水记录，请打开“健康”，依次进入“共享”“App”“Submersion”，并开启“体能训练”“水下深度”“水温”和“心率”。';
 
   @override
-  String get diveImport_healthkit_foundNoDivesHint => '此时间范围内没有潜水体能训练。请确认日期涵盖该次潜水，并在“健康”“共享”“App”“Submersion”中开启“体能训练”和“水下深度”。';
+  String get diveImport_healthkit_foundNoDivesHint =>
+      '此时间范围内没有潜水体能训练。请确认日期涵盖该次潜水，并在“健康”“共享”“App”“Submersion”中开启“体能训练”和“水下深度”。';
 
   @override
-  String get settings_dataSources_appleHealth_dataTypeDepth => '水下深度 - 潜水过程中记录的深度采样';
+  String get settings_dataSources_appleHealth_dataTypeDepth =>
+      '水下深度 - 潜水过程中记录的深度采样';
 
   @override
-  String get settings_dataSources_appleHealth_dataTypeWaterTemp => '水温 - 潜水过程中记录的水温采样';
+  String get settings_dataSources_appleHealth_dataTypeWaterTemp =>
+      '水温 - 潜水过程中记录的水温采样';
 
   @override
-  String get settings_dataSources_appleHealth_permissionManagedInHealth => 'HealthKit 访问权限在“健康”App 中管理';
+  String get settings_dataSources_appleHealth_permissionManagedInHealth =>
+      'HealthKit 访问权限在“健康”App 中管理';
 
   @override
-  String get settings_dataSources_appleHealth_permissionUnsupported => '此设备不支持 HealthKit';
+  String get settings_dataSources_appleHealth_permissionUnsupported =>
+      '此设备不支持 HealthKit';
 
   @override
   String get diveLab_title => '对比';
@@ -52644,7 +54219,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLab_panel_notes => '备注';
 
   @override
-  String diveLab_verdict_item(String label, String actual, String whatIf, String delta) {
+  String diveLab_verdict_item(
+    String label,
+    String actual,
+    String whatIf,
+    String delta,
+  ) {
     return '$label：$actual → $whatIf（$delta）';
   }
 
@@ -53087,7 +54667,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_weather_error => '无法加载天气和环境数据';
 
   @override
-  String insights_conditions_chart_semanticLabel(String chartTitle, String description) {
+  String insights_conditions_chart_semanticLabel(
+    String chartTitle,
+    String description,
+  ) {
     return '$chartTitle. $description';
   }
 
@@ -53208,7 +54791,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_waterTempBands_table_error => '无法加载各范围的平均值';
 
   @override
-  String insights_conditions_waterTempBands_table_averageOver(String value, String dives) {
+  String insights_conditions_waterTempBands_table_averageOver(
+    String value,
+    String dives,
+  ) {
     return '$value（$dives）';
   }
 
@@ -53216,7 +54802,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get insights_conditions_waterTempBands_table_noData => '无数据';
 
   @override
-  String insights_conditions_waterTempBands_table_rowSemanticLabel(String band, String dives, String lane, String consumption, String bottomTime) {
+  String insights_conditions_waterTempBands_table_rowSemanticLabel(
+    String band,
+    String dives,
+    String lane,
+    String consumption,
+    String bottomTime,
+  ) {
     return '$band：$dives。平均 $lane：$consumption。平均底部时间：$bottomTime。';
   }
 
@@ -53266,13 +54858,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_excludeFromStats => '从统计中排除';
 
   @override
-  String get diveLog_edit_excludeFromStatsHelp => '将此潜水保留在日志中，但将其排除在所有统计之外，包括潜水次数。';
+  String get diveLog_edit_excludeFromStatsHelp =>
+      '将此潜水保留在日志中，但将其排除在所有统计之外，包括潜水次数。';
 
   @override
   String get diveLog_edit_excludeFromGasStats => '从气体统计中排除';
 
   @override
-  String get diveLog_edit_excludeFromGasStatsHelp => '仅将此潜水排除在 SAC、RMV 和气体混合统计之外。当气体数值不具代表性时很有用。';
+  String get diveLog_edit_excludeFromGasStatsHelp =>
+      '仅将此潜水排除在 SAC、RMV 和气体混合统计之外。当气体数值不具代表性时很有用。';
 
   @override
   String get diveLog_badge_excludedFromStats => '已从统计中排除';
@@ -53318,7 +54912,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get suuntoCloud_signIn_title => '登录 Suunto';
 
   @override
-  String get suuntoCloud_signIn_description => '使用您的 app.suunto.com 账户登录，即可直接导入潜水记录。您的密码不会被保存，仅缓存由此生成的会话。';
+  String get suuntoCloud_signIn_description =>
+      '使用您的 app.suunto.com 账户登录，即可直接导入潜水记录。您的密码不会被保存，仅缓存由此生成的会话。';
 
   @override
   String get suuntoCloud_signIn_emailLabel => '电子邮件';
@@ -53390,7 +54985,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get garminConnect_signIn_title => '登录 Garmin Connect';
 
   @override
-  String get garminConnect_signIn_description => '使用您的 Garmin Connect 账户登录，即可直接导入潜水记录。您的密码不会被保存，仅缓存由此生成的会话。';
+  String get garminConnect_signIn_description =>
+      '使用您的 Garmin Connect 账户登录，即可直接导入潜水记录。您的密码不会被保存，仅缓存由此生成的会话。';
 
   @override
   String get garminConnect_signIn_emailLabel => '电子邮件';
@@ -53494,19 +55090,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transfer_importCloud_suuntoTitle => 'Suunto';
 
   @override
-  String get transfer_importCloud_suuntoSubtitle => '从您的 Suunto 应用或 app.suunto.com 账户导入潜水记录';
+  String get transfer_importCloud_suuntoSubtitle =>
+      '从您的 Suunto 应用或 app.suunto.com 账户导入潜水记录';
 
   @override
   String get transfer_importCloud_garminTitle => 'Garmin';
 
   @override
-  String get transfer_importCloud_garminSubtitle => '从您的 Garmin Connect 账户导入潜水记录';
+  String get transfer_importCloud_garminSubtitle =>
+      '从您的 Garmin Connect 账户导入潜水记录';
 
   @override
   String get transfer_importCloud_divelogsTitle => 'divelogs.de';
 
   @override
-  String get transfer_importCloud_divelogsSubtitle => '从 divelogs.de 导入您的日志、潜水点、装备、证书和照片';
+  String get transfer_importCloud_divelogsSubtitle =>
+      '从 divelogs.de 导入您的日志、潜水点、装备、证书和照片';
 
   @override
   String get transfer_section_cloudTitle => '云端';
@@ -53574,7 +55173,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_storageUsage_compactTitle => '压缩数据库？';
 
   @override
-  String get settings_storageUsage_compactBody => '将在下次启动 Submersion 时执行。较大的日志可能需要一分钟，并需要与数据库大小相当的可用空间。';
+  String get settings_storageUsage_compactBody =>
+      '将在下次启动 Submersion 时执行。较大的日志可能需要一分钟，并需要与数据库大小相当的可用空间。';
 
   @override
   String get settings_storageUsage_compactScheduled => '已安排在下次启动时执行';
@@ -53765,7 +55365,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveComputer_merge_gearNote => '其他记录的装备条目会合并到此条目：其保养记录、文档和照片都会移到这里，清空后的条目将被删除。';
+  String get diveComputer_merge_gearNote =>
+      '其他记录的装备条目会合并到此条目：其保养记录、文档和照片都会移到这里，清空后的条目将被删除。';
 
   @override
   String get diveComputer_merge_keepLabel => '保留此记录';
@@ -53844,7 +55445,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_versionMismatch_restore_title => '恢复升级前的备份';
 
   @override
-  String get startup_versionMismatch_restore_warning => '升级之后记录的潜水只存在于较新的文件中。该文件会作为已固定的备份保留，重新安装较新版本即可取回。';
+  String get startup_versionMismatch_restore_warning =>
+      '升级之后记录的潜水只存在于较新的文件中。该文件会作为已固定的备份保留，重新安装较新版本即可取回。';
 
   @override
   String get startup_interruptedRestore_title => '有一次恢复未完成';
@@ -53855,19 +55457,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get startup_interruptedRestore_body => 'Submersion 在恢复备份时中断了。恢复之前的潜水日志仍在此设备上，且此版本可以打开它。';
+  String get startup_interruptedRestore_body =>
+      'Submersion 在恢复备份时中断了。恢复之前的潜水日志仍在此设备上，且此版本可以打开它。';
 
   @override
   String get startup_interruptedRestore_recoverAction => '恢复我之前的潜水日志';
 
   @override
-  String get startup_interruptedRestore_recoverNote => '当前位于其位置的文件会保留，不会被删除。您之后可以在「设置 > 数据 > 备份」中恢复或删除它。';
+  String get startup_interruptedRestore_recoverNote =>
+      '当前位于其位置的文件会保留，不会被删除。您之后可以在「设置 > 数据 > 备份」中恢复或删除它。';
 
   @override
   String get startup_interruptedRestore_keepAction => '保留当前内容';
 
   @override
-  String get startup_interruptedRestore_keepNote => '您之前的潜水日志会保留，不会被删除。您之后可以在「设置 > 数据 > 备份」中恢复或删除它。';
+  String get startup_interruptedRestore_keepNote =>
+      '您之前的潜水日志会保留，不会被删除。您之后可以在「设置 > 数据 > 备份」中恢复或删除它。';
 
   @override
   String get startup_interruptedRestore_failed => '恢复未完成。没有删除任何内容；两个文件仍在此设备上。';
@@ -53887,7 +55492,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_diveLogUnavailable_missing_title => '未找到你的潜水日志';
 
   @override
-  String startup_diveLogUnavailable_missing_body(String folder, String filename) {
+  String startup_diveLogUnavailable_missing_body(
+    String folder,
+    String filename,
+  ) {
     return 'Submersion 将你的潜水日志保存在 $folder 中，但那里现在没有 $filename。如果该文件夹位于未连接的驱动器上，或位于尚未完成同步的同步文件夹中，请连接或同步后重试。没有创建或更改任何内容。';
   }
 
@@ -53895,7 +55503,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get startup_diveLogUnavailable_startNew => '在此文件夹中新建潜水日志';
 
   @override
-  String get startup_diveLogUnavailable_startNew_subtitle => '仅在旧潜水日志已永久丢失时使用。新日志为空。';
+  String get startup_diveLogUnavailable_startNew_subtitle =>
+      '仅在旧潜水日志已永久丢失时使用。新日志为空。';
 
   @override
   String get startup_diveLogUnavailable_startNew_confirmTitle => '在此新建潜水日志？';
@@ -53930,7 +55539,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String backup_history_manualSubtitle(int diveCount, int siteCount, String size) {
+  String backup_history_manualSubtitle(
+    int diveCount,
+    int siteCount,
+    String size,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       diveCount,
       locale: localeName,
@@ -53947,7 +55560,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String backup_history_manualSubtitleAuto(int diveCount, int siteCount, String size) {
+  String backup_history_manualSubtitleAuto(
+    int diveCount,
+    int siteCount,
+    String size,
+  ) {
     String _temp0 = intl.Intl.pluralLogic(
       diveCount,
       locale: localeName,
@@ -53991,7 +55608,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transmitters_key_removeTitle => '移除此标识？';
 
   @override
-  String get transmitters_key_removeBody => '发射器条目及其其他标识会保留。适用于错误的通道或输错的序列号：潜水电脑仍在报告的序列号会在下次下载时重新加入，尚未设置。';
+  String get transmitters_key_removeBody =>
+      '发射器条目及其其他标识会保留。适用于错误的通道或输错的序列号：潜水电脑仍在报告的序列号会在下次下载时重新加入，尚未设置。';
 
   @override
   String get transmitters_list_noKey => '尚无序列号或通道';
@@ -54040,7 +55658,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transmitters_apply_slot_reading => '正在读取导入的文件';
 
   @override
-  String get transmitters_apply_slot_intro => '从文件导入的气瓶没有序列号。可以按此发射器在潜水电脑上所占的插槽来填充它们。';
+  String get transmitters_apply_slot_intro =>
+      '从文件导入的气瓶没有序列号。可以按此发射器在潜水电脑上所占的插槽来填充它们。';
 
   @override
   String transmitters_apply_summary(int serialDives, int slotDives) {
@@ -54162,31 +55781,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get universalImport_summary_noticeUnknownTransmitterTitle => '未分配的发射器';
 
   @override
-  String get universalImport_summary_noticeUnknownTransmitterBody => '此次下载中有一个或多个发射器未分配到气瓶。分配后，今后的下载将获得正确的容量和用途。';
+  String get universalImport_summary_noticeUnknownTransmitterBody =>
+      '此次下载中有一个或多个发射器未分配到气瓶。分配后，今后的下载将获得正确的容量和用途。';
 
   @override
   String get universalImport_summary_noticeAssignTransmitters => '分配发射器';
 
   @override
-  String get universalImport_summary_noticeTransmitterNameRolesTitle => '气瓶用途根据发射器名称识别';
+  String get universalImport_summary_noticeTransmitterNameRolesTitle =>
+      '气瓶用途根据发射器名称识别';
 
   @override
-  String get universalImport_summary_noticeTransmitterNameRolesBody => '潜水电脑根据发射器的名称识别了部分氧气和稀释气用途：以 O 开头的名称视为氧气，以 D 开头的视为稀释气。请分配发射器以确认或更正这些用途。';
+  String get universalImport_summary_noticeTransmitterNameRolesBody =>
+      '潜水电脑根据发射器的名称识别了部分氧气和稀释气用途：以 O 开头的名称视为氧气，以 D 开头的视为稀释气。请分配发射器以确认或更正这些用途。';
 
   @override
   String get universalImport_summary_noticeDeviceOtherItemTitle => '此电脑已在装备中';
 
   @override
-  String get universalImport_summary_noticeDeviceOtherItemBody => '你连接的电脑已是另一个装备条目，因此其潜水记录已添加到那里。你开始时所在的条目保持不变。';
+  String get universalImport_summary_noticeDeviceOtherItemBody =>
+      '你连接的电脑已是另一个装备条目，因此其潜水记录已添加到那里。你开始时所在的条目保持不变。';
 
   @override
   String get universalImport_summary_noticeDeviceOtherItemAction => '打开该条目';
 
   @override
-  String get universalImport_summary_noticeDiveNumberConflictTitle => '潜水编号已被使用';
+  String get universalImport_summary_noticeDiveNumberConflictTitle =>
+      '潜水编号已被使用';
 
   @override
-  String get universalImport_summary_noticeDiveNumberConflictBody => '这些潜水保留了来源中的编号，但您的日志中已有其他潜水使用相同的编号。请在潜水列表菜单中打开“潜水编号”重新编号。';
+  String get universalImport_summary_noticeDiveNumberConflictBody =>
+      '这些潜水保留了来源中的编号，但您的日志中已有其他潜水使用相同的编号。请在潜水列表菜单中打开“潜水编号”重新编号。';
 
   @override
   String get dataQuality_detector_unknown_transmitter => '未分配的发射器';
@@ -54197,7 +55822,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dataQuality_detector_transmitter_gear_serial_mismatch => '发射器序列号不匹配';
+  String get dataQuality_detector_transmitter_gear_serial_mismatch =>
+      '发射器序列号不匹配';
 
   @override
   String dataQuality_msg_transmitterGearSerialMismatch(String serial) {
@@ -54247,18 +55873,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_unrecognized_appBar_title => '无法识别的备份';
 
   @override
-  String get backup_unrecognized_explanation => '这些文件位于您的备份文件夹中，但不在本设备的备份历史记录内。此处只能删除本设备写入的文件：其他文件可能是另一台设备的唯一副本。';
+  String get backup_unrecognized_explanation =>
+      '这些文件位于您的备份文件夹中，但不在本设备的备份历史记录内。此处只能删除本设备写入的文件：其他文件可能是另一台设备的唯一副本。';
 
   @override
-  String get backup_unrecognized_explanation_appPrivate => '这些文件位于您的备份文件夹中，但不在本设备的备份历史记录内。此文件夹在本设备上仅供 Submersion 使用，因此其他设备不会使用这些文件，此处可以删除其中任何文件。';
+  String get backup_unrecognized_explanation_appPrivate =>
+      '这些文件位于您的备份文件夹中，但不在本设备的备份历史记录内。此文件夹在本设备上仅供 Submersion 使用，因此其他设备不会使用这些文件，此处可以删除其中任何文件。';
 
   @override
   String backup_unrecognized_confirm_foreignWarning(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '所选的 $count 个文件可能由另一台设备、之前的安装或旧版本的 Submersion 创建。如果其中包含您在其他地方没有的潜水记录，这些记录将会丢失。',
-      one: '所选的 1 个文件可能由另一台设备、之前的安装或旧版本的 Submersion 创建。如果其中包含您在其他地方没有的潜水记录，这些记录将会丢失。',
+      other:
+          '所选的 $count 个文件可能由另一台设备、之前的安装或旧版本的 Submersion 创建。如果其中包含您在其他地方没有的潜水记录，这些记录将会丢失。',
+      one:
+          '所选的 1 个文件可能由另一台设备、之前的安装或旧版本的 Submersion 创建。如果其中包含您在其他地方没有的潜水记录，这些记录将会丢失。',
     );
     return '$_temp0';
   }
@@ -54270,7 +55900,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_unrecognized_loadFailed => '无法读取备份文件夹。';
 
   @override
-  String get backup_unrecognized_unavailable => '本设备无法列出您选择的备份文件夹，因此找不到无法识别的文件。';
+  String get backup_unrecognized_unavailable =>
+      '本设备无法列出您选择的备份文件夹，因此找不到无法识别的文件。';
 
   @override
   String get backup_unrecognized_ownership_otherDevice => '其他设备';
@@ -54320,7 +55951,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_quarantined_sectionTitle => '已搁置的数据库';
 
   @override
-  String get backup_quarantined_explanation => '一次未能正常完成的恢复保留了这些数据库副本，而没有删除它们。恢复其中一个即可再次使用，或将其删除以释放空间。';
+  String get backup_quarantined_explanation =>
+      '一次未能正常完成的恢复保留了这些数据库副本，而没有删除它们。恢复其中一个即可再次使用，或将其删除以释放空间。';
 
   @override
   String get backup_quarantined_kind_preRestore => '恢复之前的潜水日志';
@@ -54334,7 +55966,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String backup_quarantined_detailWithVersion(String date, String size, int version) {
+  String backup_quarantined_detailWithVersion(
+    String date,
+    String size,
+    int version,
+  ) {
     return '$date • $size • 数据库 v$version';
   }
 
@@ -54342,7 +55978,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get backup_quarantined_status_needsNewerApp => '需要更新版本的 Submersion';
 
   @override
-  String get backup_quarantined_status_unreadable => '无法在此打开。它可能已损坏，或受本设备没有的密码保护。';
+  String get backup_quarantined_status_unreadable =>
+      '无法在此打开。它可能已损坏，或受本设备没有的密码保护。';
 
   @override
   String get backup_quarantined_status_incomplete => '只剩下日志文件；数据库文件本身已不存在。';
@@ -54518,13 +56155,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_align_scaleLabel => '缩放：';
 
   @override
-  String get navTrack_align_scalePinnedHint => '终点已固定，因此它决定了轨迹的大小。缩放只会改变中间轨迹的形状。';
+  String get navTrack_align_scalePinnedHint =>
+      '终点已固定，因此它决定了轨迹的大小。缩放只会改变中间轨迹的形状。';
 
   @override
   String get navTrack_align_scaleHandleLabel => '拖动以调整轨迹大小';
 
   @override
-  String navTrack_terrain_summary(int onLand, int below, int total, int unknown, String maxPart, String coarsePart) {
+  String navTrack_terrain_summary(
+    int onLand,
+    int below,
+    int total,
+    int unknown,
+    String maxPart,
+    String coarsePart,
+  ) {
     return '$onLand 个点在陆地上，$below/$total 个点在海底以下$maxPart，$unknown 个未知$coarsePart';
   }
 
@@ -54643,7 +56288,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String navTrack_review_segmentSummaryWithFix(int underwater, int surface, String vector) {
+  String navTrack_review_segmentSummaryWithFix(
+    int underwater,
+    int surface,
+    String vector,
+  ) {
     return '$underwater 个水下采样点，$surface 个水面采样点，GPS 定位距推算终点 $vector。';
   }
 
@@ -54788,7 +56437,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_handoff_recognized => '已识别 Seacraft ENC 导航日志';
 
   @override
-  String get navTrack_handoff_trackDescription => '这是一条水下轨迹，不是潜水日志。它在 Submersion 中有自己的位置，与你的潜水记录导入分开。';
+  String get navTrack_handoff_trackDescription =>
+      '这是一条水下轨迹，不是潜水日志。它在 Submersion 中有自己的位置，与你的潜水记录导入分开。';
 
   @override
   String get navTrack_handoff_reviewTrackButton => '查看水下轨迹';
@@ -54797,7 +56447,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get suuntoJson_handoff_recognized => '已识别 Suunto 潜水导出文件';
 
   @override
-  String get suuntoJson_handoff_description => '此文件由 Suunto 应用导出。Suunto 导入器会以与 Suunto Cloud 导入相同的方式读取它，包括该潜水记录的轨迹。';
+  String get suuntoJson_handoff_description =>
+      '此文件由 Suunto 应用导出。Suunto 导入器会以与 Suunto Cloud 导入相同的方式读取它，包括该潜水记录的轨迹。';
 
   @override
   String get suuntoJson_handoff_importButton => '导入 Suunto 潜水';
@@ -54806,7 +56457,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get suuntoFile_step_title => 'Suunto 应用导出文件';
 
   @override
-  String get suuntoFile_step_description => '选择一个或多个从 Suunto 应用以 JSON 格式导出的潜水。带有记录轨迹的潜水会一并导入轨迹。';
+  String get suuntoFile_step_description =>
+      '选择一个或多个从 Suunto 应用以 JSON 格式导出的潜水。带有记录轨迹的潜水会一并导入轨迹。';
 
   @override
   String get suuntoFile_step_chooseFiles => '选择文件';
@@ -54888,10 +56540,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_editSheet_removeTrackTooltip => '移除轨迹';
 
   @override
-  String get navTrack_editSheet_trackOnAnotherDive => '此轨迹属于另一次潜水。请在那次潜水中更新它，或将文件作为新轨迹导入。';
+  String get navTrack_editSheet_trackOnAnotherDive =>
+      '此轨迹属于另一次潜水。请在那次潜水中更新它，或将文件作为新轨迹导入。';
 
   @override
-  String get navTrack_importError_unsupportedFormat => '此文件不是 Seacraft ENC 导航日志。';
+  String get navTrack_importError_unsupportedFormat =>
+      '此文件不是 Seacraft ENC 导航日志。';
 
   @override
   String get navTrack_importError_unreadable => '无法将此文件作为 Seacraft ENC 导航日志读取。';
@@ -54956,7 +56610,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_whatIf_detailLabel => '详细程度';
 
   @override
-  String get diveLog_whatIf_engineNote => '该计划涵盖下潜和作业深度。计划器会计算上升和减压，便于你与已记录的潜水进行比较。';
+  String get diveLog_whatIf_engineNote =>
+      '该计划涵盖下潜和作业深度。计划器会计算上升和减压，便于你与已记录的潜水进行比较。';
 
   @override
   String get diveLog_whatIf_seedTissues => '从上一次潜水载入组织饱和度';
@@ -55050,7 +56705,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_rental_applyConfirmTitle => '替换配重和气瓶？';
 
   @override
-  String get diveCenters_rental_applyConfirmBody => '此次潜水已有配重或气瓶。是否替换为你上次在此潜水的配置？';
+  String get diveCenters_rental_applyConfirmBody =>
+      '此次潜水已有配重或气瓶。是否替换为你上次在此潜水的配置？';
 
   @override
   String get diveCenters_rental_applyConfirmReplace => '替换';
@@ -55899,7 +57555,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get diveLab_handoff_note_lostTankKept => '丢失的气瓶仍在列表中，因为在分支点之前曾使用过；如有需要请在计划器中移除。';
+  String get diveLab_handoff_note_lostTankKept =>
+      '丢失的气瓶仍在列表中，因为在分支点之前曾使用过；如有需要请在计划器中移除。';
 
   @override
   String get diveLab_handoff_note_replay => '计划器会重新规划上升；回放路径未被带入。';
@@ -56762,7 +58419,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_undo_alreadyUndone => '已撤销。';
 
   @override
-  String rules_change_line(String rule, String field, String before, String after) {
+  String rules_change_line(
+    String rule,
+    String field,
+    String before,
+    String after,
+  ) {
     return '$rule：$field $before → $after';
   }
 
@@ -56833,7 +58495,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rules_history_clearDialog_title => '清除规则历史？';
 
   @override
-  String get rules_history_clearDialog_content => '这会移除所有条目。规则所做的更改会保留，只是无法再从这里撤销。';
+  String get rules_history_clearDialog_content =>
+      '这会移除所有条目。规则所做的更改会保留，只是无法再从这里撤销。';
 
   @override
   String get rules_run_title => '规则运行';
@@ -56978,7 +58641,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String query_error_openEndedDate(String text, String field, String symbol, String day) {
+  String query_error_openEndedDate(
+    String text,
+    String field,
+    String symbol,
+    String day,
+  ) {
     return '\"$text\" 是开放式日期；请改写为 $field $symbol $day';
   }
 
@@ -56998,7 +58666,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String query_error_wrongUnitForField(String unit, String dimension, String field) {
+  String query_error_wrongUnitForField(
+    String unit,
+    String dimension,
+    String field,
+  ) {
     return '\"$unit\" 不是$dimension单位；$field 以$dimension计量';
   }
 
@@ -57150,7 +58822,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_favouriteDiveTypeIds => '收藏的潜水类型';
 
   @override
-  String get backup_restore_copyInOtherAccount => '此备份的唯一副本在另一个账户中。请将该账户设为备份副本的存放位置，然后重试。';
+  String get backup_restore_copyInOtherAccount =>
+      '此备份的唯一副本在另一个账户中。请将该账户设为备份副本的存放位置，然后重试。';
 
   @override
   String get settings_accounts_usage_backups => '备份副本';
@@ -57310,10 +58983,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_photos_suspended_detached => '此设备已不再连接到这些副本。请在“照片和视频”中重新选择账户。';
+  String get settings_photos_suspended_detached =>
+      '此设备已不再连接到这些副本。请在“照片和视频”中重新选择账户。';
 
   @override
-  String get settings_photos_suspended_mismatch => '该账户已不再保存此设备所用的副本。请重新连接，以选择接下来的处理方式。';
+  String get settings_photos_suspended_mismatch =>
+      '该账户已不再保存此设备所用的副本。请重新连接，以选择接下来的处理方式。';
 
   @override
   String get settings_photos_reconnect_title => '重新连接照片副本';
@@ -57355,7 +59030,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_photos_reconnect_adopt => '改用那里现有的副本';
 
   @override
-  String get settings_photos_reconnect_adoptBody => '已在那里的照片会保留，缺少的内容将从此设备重新上传。';
+  String get settings_photos_reconnect_adoptBody =>
+      '已在那里的照片会保留，缺少的内容将从此设备重新上传。';
 
   @override
   String settings_photos_reconnect_adoptUnknownBody(String account) {
@@ -57374,7 +59050,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_photos_reconnect_chooseAccount => '重新选择账户';
 
   @override
-  String get settings_photos_reconnect_chooseAccountBody => '打开照片与视频以选择账户或重新登录。';
+  String get settings_photos_reconnect_chooseAccountBody =>
+      '打开照片与视频以选择账户或重新登录。';
 
   @override
   String settings_photos_reconnect_heldOnly(int count) {
@@ -57434,7 +59111,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_photos_browserReadOnly => '浏览器可以显示你的其他设备保存的照片副本，但无法开始副本。请在手机或电脑上的应用中开始。';
+  String get settings_photos_browserReadOnly =>
+      '浏览器可以显示你的其他设备保存的照片副本，但无法开始副本。请在手机或电脑上的应用中开始。';
 
   @override
   String get settings_conflict_field_remoteStoreId => '上传至';
@@ -57728,43 +59406,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settings_setUpDevice_title(String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      device,
-      {
-        'phone': '设置此手机',
-        'tablet': '设置此平板',
-        'computer': '设置此电脑',
-        'other': '设置此设备',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(device, {
+      'phone': '设置此手机',
+      'tablet': '设置此平板',
+      'computer': '设置此电脑',
+      'other': '设置此设备',
+    });
     return '$_temp0';
   }
 
   @override
   String settings_setUpDevice_titleFinish(String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      device,
-      {
-        'phone': '完成此手机的设置',
-        'tablet': '完成此平板的设置',
-        'computer': '完成此电脑的设置',
-        'other': '完成此设备的设置',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(device, {
+      'phone': '完成此手机的设置',
+      'tablet': '完成此平板的设置',
+      'computer': '完成此电脑的设置',
+      'other': '完成此设备的设置',
+    });
     return '$_temp0';
   }
 
   @override
   String settings_setUpDevice_again(String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      device,
-      {
-        'phone': '重新设置此手机',
-        'tablet': '重新设置此平板',
-        'computer': '重新设置此电脑',
-        'other': '重新设置此设备',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(device, {
+      'phone': '重新设置此手机',
+      'tablet': '重新设置此平板',
+      'computer': '重新设置此电脑',
+      'other': '重新设置此设备',
+    });
     return '$_temp0';
   }
 
@@ -57870,7 +59539,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_setUpDevice_account_title => 'Submersion 应将你的数据保存在哪里？';
 
   @override
-  String get settings_setUpDevice_account_note => '你的潜水记录只保存在你选择的账户中。Submersion 没有自己的服务器。';
+  String get settings_setUpDevice_account_note =>
+      '你的潜水记录只保存在你选择的账户中。Submersion 没有自己的服务器。';
 
   @override
   String get settings_setUpDevice_account_backupFile => '我有备份文件';
@@ -57882,7 +59552,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_setUpDevice_offer_googleDrive => '使用 Google 登录';
 
   @override
-  String get settings_setUpDevice_offer_googleDrive_browser => '每次打开本站时都需使用 Google 登录';
+  String get settings_setUpDevice_offer_googleDrive_browser =>
+      '每次打开本站时都需使用 Google 登录';
 
   @override
   String get settings_setUpDevice_offer_dropbox => '使用 Dropbox 登录';
@@ -57904,7 +59575,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_setUpDevice_sync_found(String account, String when, String device) {
+  String settings_setUpDevice_sync_found(
+    String account,
+    String when,
+    String device,
+  ) {
     return '已在 $account 中找到你的资料库，最后于$when在 $device 上更改。';
   }
 
@@ -57920,7 +59595,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_setUpDevice_sync_combine => '合并';
 
   @override
-  String get settings_setUpDevice_sync_combineDetail => '这里的潜水记录会加入资料库。在两台设备上分别记录的同一次潜水会出现两次。';
+  String get settings_setUpDevice_sync_combineDetail =>
+      '这里的潜水记录会加入资料库。在两台设备上分别记录的同一次潜水会出现两次。';
 
   @override
   String get settings_setUpDevice_sync_replace => '用资料库替换这里的潜水记录';
@@ -57929,7 +59605,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_setUpDevice_sync_replaceDetail => '会先在“备份”中保存这里潜水记录的备份。';
 
   @override
-  String get settings_setUpDevice_sync_keepInStepDetail => '每次更改后几秒内、启动时以及返回应用时';
+  String get settings_setUpDevice_sync_keepInStepDetail =>
+      '每次更改后几秒内、启动时以及返回应用时';
 
   @override
   String get settings_setUpDevice_sync_turnOn => '开启同步';
@@ -57956,7 +59633,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_setUpDevice_replace_doneTitle => '资料库已下载';
 
   @override
-  String get settings_setUpDevice_replace_stillUploading => '资料库仍在从另一台设备上传。完成后再试。';
+  String get settings_setUpDevice_replace_stillUploading =>
+      '资料库仍在从另一台设备上传。完成后再试。';
 
   @override
   String get settings_setUpDevice_replace_photosBusy => '照片上传仍在进行。请稍后再试。';
@@ -58006,20 +59684,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settings_setUpDevice_backups_title(String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      device,
-      {
-        'phone': '丢了手机也不怕的备份',
-        'tablet': '丢了平板也不怕的备份',
-        'computer': '丢了电脑也不怕的备份',
-        'other': '丢了设备也不怕的备份',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(device, {
+      'phone': '丢了手机也不怕的备份',
+      'tablet': '丢了平板也不怕的备份',
+      'computer': '丢了电脑也不怕的备份',
+      'other': '丢了设备也不怕的备份',
+    });
     return '$_temp0';
   }
 
   @override
-  String get settings_setUpDevice_backups_intro => '同步让各设备保持一致。备份是某一时刻的副本，你可以随时回到那一刻。';
+  String get settings_setUpDevice_backups_intro =>
+      '同步让各设备保持一致。备份是某一时刻的副本，你可以随时回到那一刻。';
 
   @override
   String settings_setUpDevice_backups_autoDetail(String frequency, int count) {
@@ -58027,7 +59703,10 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_setUpDevice_backups_autoDetailDesktop(String frequency, int count) {
+  String settings_setUpDevice_backups_autoDetailDesktop(
+    String frequency,
+    int count,
+  ) {
     return '$frequency，在 Submersion 打开时进行。此处保留最近 $count 份。';
   }
 
@@ -58037,7 +59716,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String settings_setUpDevice_backups_autoDetailDesktopKeepAll(String frequency) {
+  String settings_setUpDevice_backups_autoDetailDesktopKeepAll(
+    String frequency,
+  ) {
     return '$frequency，在 Submersion 打开时进行。此处保留所有备份。';
   }
 
@@ -58047,7 +59728,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_setUpDevice_backups_noAccount => '要在此设备之外保留副本，需要一个账户或备份文件夹。';
+  String get settings_setUpDevice_backups_noAccount =>
+      '要在此设备之外保留副本，需要一个账户或备份文件夹。';
 
   @override
   String get settings_setUpDevice_backups_openBackups => '打开备份';
@@ -58069,7 +59751,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settings_setUpDevice_photos_firstNote => '之后可在“照片和视频”中开启。在此之前不会上传任何内容。';
+  String get settings_setUpDevice_photos_firstNote =>
+      '之后可在“照片和视频”中开启。在此之前不会上传任何内容。';
 
   @override
   String settings_setUpDevice_photos_secondIntro(String account) {
@@ -58105,15 +59788,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String settings_setUpDevice_done_title(String device) {
-    String _temp0 = intl.Intl.selectLogic(
-      device,
-      {
-        'phone': '这部手机已设置完成',
-        'tablet': '这台平板已设置完成',
-        'computer': '这台电脑已设置完成',
-        'other': '此设备已设置完成',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(device, {
+      'phone': '这部手机已设置完成',
+      'tablet': '这台平板已设置完成',
+      'computer': '这台电脑已设置完成',
+      'other': '此设备已设置完成',
+    });
     return '$_temp0';
   }
 
@@ -58191,25 +59871,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get demo_unavailable_title => '演示模式下不可用';
 
   @override
-  String get demo_unavailable_body => '演示模式会将示例日志与你的数据分开保存，因此无法导入、导出、备份或同步任何内容。';
+  String get demo_unavailable_body =>
+      '演示模式会将示例日志与你的数据分开保存，因此无法导入、导出、备份或同步任何内容。';
 
   @override
   String get web_unavailable_title => '浏览器中不可用';
 
   @override
-  String get web_unavailable_reason_hardware => '这需要网页无法访问的硬件，例如蓝牙、USB、NFC 或相机。请在手机或电脑上使用 Submersion 应用。';
+  String get web_unavailable_reason_hardware =>
+      '这需要网页无法访问的硬件，例如蓝牙、USB、NFC 或相机。请在手机或电脑上使用 Submersion 应用。';
 
   @override
-  String get web_unavailable_reason_background => '这需要在后台运行或作为本地服务运行，网页无法做到。请在手机或电脑上使用 Submersion 应用。';
+  String get web_unavailable_reason_background =>
+      '这需要在后台运行或作为本地服务运行，网页无法做到。请在手机或电脑上使用 Submersion 应用。';
 
   @override
-  String get web_unavailable_reason_files => '这需要访问设备上的文件，网页无法做到。请在手机或电脑上使用 Submersion 应用。';
+  String get web_unavailable_reason_files =>
+      '这需要访问设备上的文件，网页无法做到。请在手机或电脑上使用 Submersion 应用。';
 
   @override
-  String get web_unavailable_reason_icloud => 'iCloud 仅在 Apple 设备上的 Submersion 应用中可用。';
+  String get web_unavailable_reason_icloud =>
+      'iCloud 仅在 Apple 设备上的 Submersion 应用中可用。';
 
   @override
-  String get web_unavailable_reason_git => 'Git 托管服务不接受来自网页的请求。要使用 Git 同步存储，请在手机或电脑上使用 Submersion 应用。';
+  String get web_unavailable_reason_git =>
+      'Git 托管服务不接受来自网页的请求。要使用 Git 同步存储，请在手机或电脑上使用 Submersion 应用。';
 
   @override
   String get web_continueWithoutSync => '不使用同步存储继续';
@@ -58218,13 +59904,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get web_rememberOnThisDevice_title => '在此设备上记住登录信息';
 
   @override
-  String get web_rememberOnThisDevice_subtitle => '将登录信息和密码短语保存在此浏览器中。关闭后，关闭标签页时即被忘记。无论开关与否，您的潜水记录都会保存在此浏览器中，直到您忘记此设备。';
+  String get web_rememberOnThisDevice_subtitle =>
+      '将登录信息和密码短语保存在此浏览器中。关闭后，关闭标签页时即被忘记。无论开关与否，您的潜水记录都会保存在此浏览器中，直到您忘记此设备。';
 
   @override
-  String get web_rememberOnThisDevice_subtitleInMemory => '将登录信息和密码短语保存在此浏览器中。关闭后，关闭标签页时即被忘记。无论开关与否，此浏览器在关闭标签页后都不会保留任何潜水记录。';
+  String get web_rememberOnThisDevice_subtitleInMemory =>
+      '将登录信息和密码短语保存在此浏览器中。关闭后，关闭标签页时即被忘记。无论开关与否，此浏览器在关闭标签页后都不会保留任何潜水记录。';
 
   @override
-  String get web_unavailable_offer_icloud => '只有 Apple 设备上的 Submersion 应用才能访问 iCloud。';
+  String get web_unavailable_offer_icloud =>
+      '只有 Apple 设备上的 Submersion 应用才能访问 iCloud。';
 
   @override
   String get web_unavailable_offer_git => 'Git 托管服务不接受来自网页的请求。';
@@ -58233,16 +59922,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get web_googleClientId_title => 'Google 客户端 ID';
 
   @override
-  String get web_googleClientId_body => '网页使用您自己的 Google Cloud 项目中的客户端 ID 登录 Google：类型为 Web 应用，并将本站地址设为已获授权的 JavaScript 来源。请粘贴到此处。它会与您的其他登录信息一起保存。';
+  String get web_googleClientId_body =>
+      '网页使用您自己的 Google Cloud 项目中的客户端 ID 登录 Google：类型为 Web 应用，并将本站地址设为已获授权的 JavaScript 来源。请粘贴到此处。它会与您的其他登录信息一起保存。';
 
   @override
-  String get web_googleClientId_ownProjectNote => '您自己的客户端 ID 只能看到由本网站创建的 Google Drive 资料库。Google 会将每个项目的 Drive 文件夹分开，因此您的手机和电脑同步到 Google Drive 的资料库无法在此打开。';
+  String get web_googleClientId_ownProjectNote =>
+      '您自己的客户端 ID 只能看到由本网站创建的 Google Drive 资料库。Google 会将每个项目的 Drive 文件夹分开，因此您的手机和电脑同步到 Google Drive 的资料库无法在此打开。';
 
   @override
-  String get web_googleClientId_hint => '123456789-abc123.apps.googleusercontent.com';
+  String get web_googleClientId_hint =>
+      '123456789-abc123.apps.googleusercontent.com';
 
   @override
-  String get web_googleClientId_invalid => '这看起来不像 Google 客户端 ID。它应以 .apps.googleusercontent.com 结尾。';
+  String get web_googleClientId_invalid =>
+      '这看起来不像 Google 客户端 ID。它应以 .apps.googleusercontent.com 结尾。';
 
   @override
   String get web_googleClientId_help => '如何创建';
@@ -58251,37 +59944,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get web_cors_title_blockedByCors => '存储服务阻止了浏览器请求';
 
   @override
-  String get web_cors_explain_blockedByCors => '浏览器向存储服务发出了请求，但没有收到允许读取的回应。存储服务的 CORS 规则必须允许本站地址。请将下方规则添加到存储服务，然后重新检查。';
+  String get web_cors_explain_blockedByCors =>
+      '浏览器向存储服务发出了请求，但没有收到允许读取的回应。存储服务的 CORS 规则必须允许本站地址。请将下方规则添加到存储服务，然后重新检查。';
 
   @override
   String get web_cors_title_methodBlockedByCors => '存储服务只允许部分请求';
 
   @override
-  String get web_cors_explain_methodBlockedByCors => '存储服务回应了本站的简单请求，却拒绝了应用所需的方法，例如 WebDAV 的 PROPFIND。其 CORS 规则必须列出下方的所有方法。';
+  String get web_cors_explain_methodBlockedByCors =>
+      '存储服务回应了本站的简单请求，却拒绝了应用所需的方法，例如 WebDAV 的 PROPFIND。其 CORS 规则必须列出下方的所有方法。';
 
   @override
   String get web_cors_title_writeBlockedByCors => '存储服务允许读取，不允许写入';
 
   @override
-  String get web_cors_explain_writeBlockedByCors => '从本站读取正常，但写入被拒绝。CORS 规则还必须允许 PUT 和 DELETE；下方规则已包含它们。';
+  String get web_cors_explain_writeBlockedByCors =>
+      '从本站读取正常，但写入被拒绝。CORS 规则还必须允许 PUT 和 DELETE；下方规则已包含它们。';
 
   @override
   String get web_cors_title_forbidden => '存储服务拒绝了凭据';
 
   @override
-  String get web_cors_explain_forbidden => '存储服务返回 403：访问密钥或密钥错误，或者在同步需要写入的地方使用了只读密钥。请检查凭据和密钥权限。';
+  String get web_cors_explain_forbidden =>
+      '存储服务返回 403：访问密钥或密钥错误，或者在同步需要写入的地方使用了只读密钥。请检查凭据和密钥权限。';
 
   @override
   String get web_cors_title_notFound => '此地址下没有任何内容';
 
   @override
-  String get web_cors_explain_notFound => '存储桶、文件夹或路径不存在，或者名称拼写有误。请检查地址以及存储桶或文件夹名称。';
+  String get web_cors_explain_notFound =>
+      '存储桶、文件夹或路径不存在，或者名称拼写有误。请检查地址以及存储桶或文件夹名称。';
 
   @override
   String get web_cors_title_tlsOrUnreachable => '浏览器不信任该服务器或无法访问它';
 
   @override
-  String get web_cors_explain_tlsOrUnreachable => '通过 HTTPS 访问私有地址时在收到任何回应前就失败了。决定信任哪些证书的是浏览器而不是应用：请在新标签页中打开服务器地址并接受或安装其证书，或确认服务器可从此处访问。';
+  String get web_cors_explain_tlsOrUnreachable =>
+      '通过 HTTPS 访问私有地址时在收到任何回应前就失败了。决定信任哪些证书的是浏览器而不是应用：请在新标签页中打开服务器地址并接受或安装其证书，或确认服务器可从此处访问。';
 
   @override
   String get web_cors_title_ok => '连接正常';
@@ -58293,7 +59992,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get web_cors_title_unknown => '连接失败';
 
   @override
-  String get web_cors_explain_unknown => '浏览器报告了一个它无法解释的失败。最常见的原因是存储服务的 CORS 规则未允许本站地址；下方规则通常可以解决。';
+  String get web_cors_explain_unknown =>
+      '浏览器报告了一个它无法解释的失败。最常见的原因是存储服务的 CORS 规则未允许本站地址；下方规则通常可以解决。';
 
   @override
   String get web_cors_copyRule => '复制规则';
@@ -58311,7 +60011,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get web_storage_indexedDb => '浏览器数据库（较慢）。您的潜水记录会保存在此浏览器中，直到您忘记此设备。';
 
   @override
-  String get web_storage_memoryWarning => '关闭此标签页后不会保存任何内容。此浏览器未向本站提供持久存储；离开前请先同步。';
+  String get web_storage_memoryWarning =>
+      '关闭此标签页后不会保存任何内容。此浏览器未向本站提供持久存储；离开前请先同步。';
 
   @override
   String get web_forgetDevice_title => '忘记此设备';
@@ -58323,7 +60024,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get web_forgetDevice_confirm => '忘记';
 
   @override
-  String get web_forgetDevice_confirmBody => '这将移除 Submersion 在此浏览器中保存的全部内容：潜水日志、登录信息和密码短语，以及此设备在同步中的身份。您的潜水记录仍保留在同步存储和其他设备上。页面将重新加载并重新开始。';
+  String get web_forgetDevice_confirmBody =>
+      '这将移除 Submersion 在此浏览器中保存的全部内容：潜水日志、登录信息和密码短语，以及此设备在同步中的身份。您的潜水记录仍保留在同步存储和其他设备上。页面将重新加载并重新开始。';
 
   @override
   String get web_forgetDevice_failed => '此浏览器保留了数据库。请关闭其他 Submersion 标签页后重试。';
@@ -58366,17 +60068,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String common_byteSize(String value, String unit) {
-    String _temp0 = intl.Intl.selectLogic(
-      unit,
-      {
-        'B': 'B',
-        'KB': 'KB',
-        'MB': 'MB',
-        'GB': 'GB',
-        'TB': 'TB',
-        'other': '$unit',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(unit, {
+      'B': 'B',
+      'KB': 'KB',
+      'MB': 'MB',
+      'GB': 'GB',
+      'TB': 'TB',
+      'other': '$unit',
+    });
     return '$value $_temp0';
   }
 
@@ -58842,7 +60541,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_review_duplicateUpdate => '更新已保存的轨迹';
 
   @override
-  String get navTrack_review_duplicateUpdateHint => '重新读取此文件中的数据。名称、潜水、潜点、设备和对齐方式保持不变。';
+  String get navTrack_review_duplicateUpdateHint =>
+      '重新读取此文件中的数据。名称、潜水、潜点、设备和对齐方式保持不变。';
 
   @override
   String get navTrack_review_duplicateNew => '作为新轨迹导入';
@@ -58851,7 +60551,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_review_updateAction => '更新';
 
   @override
-  String get navTrack_review_trackUpdatedConfirmation => '已从文件更新轨迹。请检查对齐方式：轨迹可能已移动。';
+  String get navTrack_review_trackUpdatedConfirmation =>
+      '已从文件更新轨迹。请检查对齐方式：轨迹可能已移动。';
 
   @override
   String get navTrack_detail_menuUpdateFromFile => '从文件更新';
@@ -58871,7 +60572,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_detail_updateNameMismatchTitle => '文件名不同';
 
   @override
-  String navTrack_detail_updateNameMismatchMessage(String expected, String actual) {
+  String navTrack_detail_updateNameMismatchMessage(
+    String expected,
+    String actual,
+  ) {
     return '此轨迹是从“$expected”导入的，所选文件为“$actual”。仍要用它更新轨迹吗？';
   }
 
@@ -58879,12 +60583,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navTrack_detail_updateOtherRecordingTitle => '录制不同';
 
   @override
-  String navTrack_detail_updateOtherRecordingMessage(String fileDate, String trackDate) {
+  String navTrack_detail_updateOtherRecordingMessage(
+    String fileDate,
+    String trackDate,
+  ) {
     return '此文件录制于 $fileDate，轨迹录制于 $trackDate，可能是另一次潜水。仍要用它更新轨迹吗？';
   }
 
   @override
-  String navTrack_marker_details(int number, String time, String depth, String distance) {
+  String navTrack_marker_details(
+    int number,
+    String time,
+    String depth,
+    String distance,
+  ) {
     return '标记 $number：$time，$depth，$distance';
   }
 
@@ -58938,7 +60650,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get twinSet_pressureMismatchTitle => '工作压力不同';
 
   @override
-  String twinSet_pressureMismatchBody(String a, String aPressure, String b, String bPressure) {
+  String twinSet_pressureMismatchBody(
+    String a,
+    String aPressure,
+    String b,
+    String bPressure,
+  ) {
     return '$a 的额定压力为 $aPressure，$b 为 $bPressure。通过分流阀连接的一对气瓶只能充到同一压力。';
   }
 
@@ -59009,7 +60726,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get passport_logFill_overPressureTitle => '超过工作压力';
 
   @override
-  String passport_logFill_overPressureBody(String pressure, String name, String workingPressure) {
+  String passport_logFill_overPressureBody(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
     return '$pressure 超过了 $name 的工作压力 $workingPressure。';
   }
 
@@ -59116,7 +60837,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get equipment_photos_removeConfirmContent => '照片将从 Submersion 中移除。文件本身不受影响。';
+  String get equipment_photos_removeConfirmContent =>
+      '照片将从 Submersion 中移除。文件本身不受影响。';
 
   @override
   String get equipment_photos_photoLabel => '装备照片';
@@ -59170,7 +60892,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_ndl_label => 'NDL（免减压极限）';
 
   @override
-  String get info_term_ndl_body => '在当前深度、模型要求减压停留之前剩余的分钟数。潜水员停留在深处时它递减，上升时又会增加。';
+  String get info_term_ndl_body =>
+      '在当前深度、模型要求减压停留之前剩余的分钟数。潜水员停留在深处时它递减，上升时又会增加。';
 
   @override
   String get info_term_ceiling_label => '上限深度';
@@ -59202,37 +60925,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_gf99_label => 'GF99';
 
   @override
-  String get info_term_gf99_body => '负荷最高的组织此刻接近其 M 值的程度，以百分比表示。100% 时恰好位于未调整的 Buhlmann 极限上。';
+  String get info_term_gf99_body =>
+      '负荷最高的组织此刻接近其 M 值的程度，以百分比表示。100% 时恰好位于未调整的 Buhlmann 极限上。';
 
   @override
   String get info_term_surfaceGf_label => 'SurfGF（水面梯度因子）';
 
   @override
-  String get info_term_surfaceGf_body => '如果潜水员立即出水，组织将具有的 GF99。超过 100% 表示在水面会超出未调整的 Buhlmann 极限。';
+  String get info_term_surfaceGf_body =>
+      '如果潜水员立即出水，组织将具有的 GF99。超过 100% 表示在水面会超出未调整的 Buhlmann 极限。';
 
   @override
   String get info_term_gradientFactors_label => 'GF（梯度因子）';
 
   @override
-  String get info_term_gradientFactors_body => '两个缩小 Buhlmann 极限的百分比：GF Low 决定第一个停留的位置，GF High 决定出水时的极限。数值越低，计划越长越保守。';
+  String get info_term_gradientFactors_body =>
+      '两个缩小 Buhlmann 极限的百分比：GF Low 决定第一个停留的位置，GF High 决定出水时的极限。数值越低，计划越长越保守。';
 
   @override
   String get info_term_cns_label => 'CNS%（中枢神经系统氧暴露）';
 
   @override
-  String get info_term_cns_body => '单次潜水中大脑和神经所受氧暴露占极限的比例，依据 NOAA 的 ppO2 表。在水面上大约每 90 分钟减半。';
+  String get info_term_cns_body =>
+      '单次潜水中大脑和神经所受氧暴露占极限的比例，依据 NOAA 的 ppO2 表。在水面上大约每 90 分钟减半。';
 
   @override
   String get info_term_otu_label => 'OTU（氧耐受单位）';
 
   @override
-  String get info_term_otu_body => '一种更缓慢、作用于全身的氧剂量，会在多天潜水中累积。一个 OTU 等于在 1 bar 下呼吸纯氧一分钟。';
+  String get info_term_otu_body =>
+      '一种更缓慢、作用于全身的氧剂量，会在多天潜水中累积。一个 OTU 等于在 1 bar 下呼吸纯氧一分钟。';
 
   @override
   String get info_term_ppO2_label => 'ppO2（氧分压）';
 
   @override
-  String get info_term_ppO2_body => '在此深度呼吸气体中仅由氧气产生的压力，单位为 bar。常用限值为工作阶段 1.4 bar，减压阶段 1.6 bar。';
+  String get info_term_ppO2_body =>
+      '在此深度呼吸气体中仅由氧气产生的压力，单位为 bar。常用限值为工作阶段 1.4 bar，减压阶段 1.6 bar。';
 
   @override
   String get info_term_ppN2_label => 'ppN2（氮分压）';
@@ -59244,13 +60973,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_ppHe_label => 'ppHe（氦分压）';
 
   @override
-  String get info_term_ppHe_body => '在此深度呼吸气体中氦气产生的压力，单位为 bar。氦的吸收和排出都比氮快，而且不会致醉。';
+  String get info_term_ppHe_body =>
+      '在此深度呼吸气体中氦气产生的压力，单位为 bar。氦的吸收和排出都比氮快，而且不会致醉。';
 
   @override
   String get info_term_o2Cells_label => '氧传感器';
 
   @override
-  String get info_term_o2Cells_body => '循环呼吸器回路中各自测量 ppO2 的传感器。读数不一致说明某个传感器正在失效或进水。';
+  String get info_term_o2Cells_body =>
+      '循环呼吸器回路中各自测量 ppO2 的传感器。读数不一致说明某个传感器正在失效或进水。';
 
   @override
   String get info_term_mod_label => 'MOD（最大使用深度）';
@@ -59274,13 +61005,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_ead_label => 'EAD（等效空气深度）';
 
   @override
-  String get info_term_ead_body => '在空气中与此深度下该高氧气体吸收氮气速度相同的深度。由于高氧含氮更少，它比实际深度浅。';
+  String get info_term_ead_body =>
+      '在空气中与此深度下该高氧气体吸收氮气速度相同的深度。由于高氧含氮更少，它比实际深度浅。';
 
   @override
   String get info_term_eadd_label => 'EADD（等效空气密度深度）';
 
   @override
-  String get info_term_eadd_body => '空气密度与此深度下该气体相同时的深度。与以 g/L 表示的密度不同，它不受温度影响。';
+  String get info_term_eadd_body =>
+      '空气密度与此深度下该气体相同时的深度。与以 g/L 表示的密度不同，它不受温度影响。';
 
   @override
   String get info_term_gasDensity_label => '气体密度';
@@ -59294,7 +61027,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_sac_label => 'SAC（水面耗气率）';
 
   @override
-  String get info_term_sac_body => '换算到水面压力的每分钟耗气量，以每分钟压降表示。它取决于气瓶容量，因此只适合比较使用同一气瓶的潜水。';
+  String get info_term_sac_body =>
+      '换算到水面压力的每分钟耗气量，以每分钟压降表示。它取决于气瓶容量，因此只适合比较使用同一气瓶的潜水。';
 
   @override
   String get info_term_rmv_label => 'RMV（每分钟呼吸量）';
@@ -59346,19 +61080,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_surfaceInterval_label => '水面休息时间';
 
   @override
-  String get info_term_surfaceInterval_body => '两次潜水之间在水面的时间。期间组织持续释放气体，因此间隔越长，带入下一潜的残余越少。';
+  String get info_term_surfaceInterval_body =>
+      '两次潜水之间在水面的时间。期间组织持续释放气体，因此间隔越长，带入下一潜的残余越少。';
 
   @override
   String get info_term_tissueCompartment_label => '组织舱室';
 
   @override
-  String get info_term_tissueCompartment_body => '模型中的 16 个假想组织，各自以不同速度吸收和释放气体：1-5 为快速（如血流丰富的组织，例如大脑），6-10 为中速（如肌肉和皮肤），11-16 为慢速（如脂肪和骨骼）。快组织限制短而深的潜水，慢组织限制长时间和重复潜水；这些组织名称只是粗略示例，并非解剖对应。';
+  String get info_term_tissueCompartment_body =>
+      '模型中的 16 个假想组织，各自以不同速度吸收和释放气体：1-5 为快速（如血流丰富的组织，例如大脑），6-10 为中速（如肌肉和皮肤），11-16 为慢速（如脂肪和骨骼）。快组织限制短而深的潜水，慢组织限制长时间和重复潜水；这些组织名称只是粗略示例，并非解剖对应。';
 
   @override
   String get info_term_leadingCompartment_label => '主导舱室';
 
   @override
-  String get info_term_leadingCompartment_body => '此刻最接近其极限的舱室。它决定上限深度，并会在潜水中变化。';
+  String get info_term_leadingCompartment_body =>
+      '此刻最接近其极限的舱室。它决定上限深度，并会在潜水中变化。';
 
   @override
   String get info_term_tissueLoad_label => '负荷';
@@ -59370,13 +61107,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_mValue_label => 'M 值';
 
   @override
-  String get info_term_mValue_body => '在 Buhlmann 模型下，某舱室在特定深度可承受的最高惰性气体压力。梯度因子决定实际使用其中多少。';
+  String get info_term_mValue_body =>
+      '在 Buhlmann 模型下，某舱室在特定深度可承受的最高惰性气体压力。梯度因子决定实际使用其中多少。';
 
   @override
   String get info_term_surfaceLevel_label => '水面水平';
 
   @override
-  String get info_term_surfaceLevel_body => '舱室在水面呼吸空气并完全平衡时的气体压力。高于此线的条柱仍带有多余气体。';
+  String get info_term_surfaceLevel_body =>
+      '舱室在水面呼吸空气并完全平衡时的气体压力。高于此线的条柱仍带有多余气体。';
 
   @override
   String get info_term_halfTime_label => '半衰期';
@@ -59388,25 +61127,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_ongassing_label => '吸气与排气';
 
   @override
-  String get info_term_ongassing_body => '吸气指环境压力较高时舱室吸收气体，排气指舱室释放气体。颜色显示各舱室的变化方向。';
+  String get info_term_ongassing_body =>
+      '吸气指环境压力较高时舱室吸收气体，排气指舱室释放气体。颜色显示各舱室的变化方向。';
 
   @override
   String get info_term_heatMap_label => '热力图';
 
   @override
-  String get info_term_heatMap_body => '每一行是一个舱室，快舱室在上、慢舱室在下，时间从左向右推进。颜色表示该舱室在那一刻的负荷。';
+  String get info_term_heatMap_body =>
+      '每一行是一个舱室，快舱室在上、慢舱室在下，时间从左向右推进。颜色表示该舱室在那一刻的负荷。';
 
   @override
   String get info_term_nitrox_label => '高氧（EANx）';
 
   @override
-  String get info_term_nitrox_body => '富含氧气的空气，以氧气百分比命名，例如 EAN32。氮气更少会延长免减压时间，额外的氧气会使 MOD 变浅。';
+  String get info_term_nitrox_body =>
+      '富含氧气的空气，以氧气百分比命名，例如 EAN32。氮气更少会延长免减压时间，额外的氧气会使 MOD 变浅。';
 
   @override
   String get info_term_trimix_label => '三混气';
 
   @override
-  String get info_term_trimix_body => '氧、氦和氮的混合气，写作氧/氦，例如 18/45。氦能降低深处的氮醉和气体密度。';
+  String get info_term_trimix_body =>
+      '氧、氦和氮的混合气，写作氧/氦，例如 18/45。氦能降低深处的氮醉和气体密度。';
 
   @override
   String get info_term_diluent_label => '稀释气';
@@ -59418,7 +61161,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_setpoint_label => '设定点';
 
   @override
-  String get info_term_setpoint_body => '闭路循环呼吸器试图在回路中维持的 ppO2。设备在潜水中常在低设定点和高设定点之间切换。';
+  String get info_term_setpoint_body =>
+      '闭路循环呼吸器试图在回路中维持的 ppO2。设备在潜水中常在低设定点和高设定点之间切换。';
 
   @override
   String get info_term_bailout_label => '应急气体';
@@ -59478,31 +61222,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_salinity_label => '水体类型';
 
   @override
-  String get info_term_salinity_body => '海水比淡水密度大，因此同样的压力在海中对应稍浅的深度。潜水电脑据此把压力换算成深度。';
+  String get info_term_salinity_body =>
+      '海水比淡水密度大，因此同样的压力在海中对应稍浅的深度。潜水电脑据此把压力换算成深度。';
 
   @override
   String get info_term_isobaricCounterdiffusion_label => 'ICD（等压逆向扩散）';
 
   @override
-  String get info_term_isobaricCounterdiffusion_body => '当氮上升快于氦下降时，换气可在深度不变的情况下增加组织中的惰性气体总量。常用的五分之一规则将氮的增幅限制在氦降幅的五分之一以内。';
+  String get info_term_isobaricCounterdiffusion_body =>
+      '当氮上升快于氦下降时，换气可在深度不变的情况下增加组织中的惰性气体总量。常用的五分之一规则将氮的增幅限制在氦降幅的五分之一以内。';
 
   @override
   String get info_term_counterdiffusionProfile_label => '潜水曲线上的逆向扩散';
 
   @override
-  String get info_term_counterdiffusionProfile_body => '在潜水曲线上，橙色条带标出隔室所含惰性气体已多于吸入量、却仍明显吸收气体的时段。在 Bühlmann 模型中氦排出快于氮进入，因此从三混气换到高氧时很少出现条带；换气处的虚线则显示五分之一规则。';
+  String get info_term_counterdiffusionProfile_body =>
+      '在潜水曲线上，橙色条带标出隔室所含惰性气体已多于吸入量、却仍明显吸收气体的时段。在 Bühlmann 模型中氦排出快于氮进入，因此从三混气换到高氧时很少出现条带；换气处的虚线则显示五分之一规则。';
 
   @override
   String get info_term_buoyancyProfile_label => '剖面上的浮力';
 
   @override
-  String get info_term_buoyancyProfile_body => '这条线显示你在整个潜水过程中的净浮力，使用与浮力卡片相同的模型，针对图表当前显示的电脑。正浮力时为绿色，负浮力时为品红色，虚线标出中性浮力。';
+  String get info_term_buoyancyProfile_body =>
+      '这条线显示你在整个潜水过程中的净浮力，使用与浮力卡片相同的模型，针对图表当前显示的电脑。正浮力时为绿色，负浮力时为品红色，虚线标出中性浮力。';
 
   @override
   String get info_term_aveloProfile_label => 'Avelo 数值';
 
   @override
-  String get info_term_aveloProfile_body => 'Shearwater 的 Avelo 模式按潜水电脑的记录保存这些数值：Avelo 浮力（负值表示偏重）、Hydrotank 中剩余气体的百分比，以及电脑自身的 RMV。它们不是由应用计算的，这里的浮力也不是浮力卡片中的模型浮力。';
+  String get info_term_aveloProfile_body =>
+      'Shearwater 的 Avelo 模式按潜水电脑的记录保存这些数值：Avelo 浮力（负值表示偏重）、Hydrotank 中剩余气体的百分比，以及电脑自身的 RMV。它们不是由应用计算的，这里的浮力也不是浮力卡片中的模型浮力。';
 
   @override
   String get info_term_hypercapnia_label => '高碳酸血症';
@@ -59532,7 +61281,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_thirds_label => '三分之一规则';
 
   @override
-  String get info_term_thirds_body => '一种气体计划：进入用三分之一，返回用三分之一，留三分之一作储备。洞穴和顶部封闭环境培训教授此法。';
+  String get info_term_thirds_body =>
+      '一种气体计划：进入用三分之一，返回用三分之一，留三分之一作储备。洞穴和顶部封闭环境培训教授此法。';
 
   @override
   String get info_term_airBreaks_label => '空气间歇';
@@ -59544,7 +61294,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_rollingAverage_label => '滚动平均';
 
   @override
-  String get info_term_rollingAverage_body => '每个点上最近若干次潜水的平均值，可平滑各次潜水间的波动以显示趋势。';
+  String get info_term_rollingAverage_body =>
+      '每个点上最近若干次潜水的平均值，可平滑各次潜水间的波动以显示趋势。';
 
   @override
   String get info_term_overallTrend_label => '总体趋势';
@@ -59568,7 +61319,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_degreeHeatingWeeks_label => 'DHW（度热周）';
 
   @override
-  String get info_term_degreeHeatingWeeks_body => '过去 12 周累积的热应力，数据来自 NOAA 珊瑚礁观察。NOAA 预计从 4 开始出现明显白化，从 8 开始出现严重白化。';
+  String get info_term_degreeHeatingWeeks_body =>
+      '过去 12 周累积的热应力，数据来自 NOAA 珊瑚礁观察。NOAA 预计从 4 开始出现明显白化，从 8 开始出现严重白化。';
 
   @override
   String get info_term_sstAnomaly_label => '海表温度距平';
@@ -59586,7 +61338,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_sourceDcCalc_label => '潜水电脑或计算值';
 
   @override
-  String get info_term_sourceDcCalc_body => '潜水电脑值是它在潜水中记录的数据。计算值来自应用自身模型对潜水曲线的运算，两者可能不同。';
+  String get info_term_sourceDcCalc_body =>
+      '潜水电脑值是它在潜水中记录的数据。计算值来自应用自身模型对潜水曲线的运算，两者可能不同。';
 
   @override
   String get info_term_scrubber_label => '二氧化碳吸收罐';
@@ -59616,13 +61369,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_cnsStartAdded_label => '起始值与本次潜水';
 
   @override
-  String get info_term_cnsStartAdded_body => '起始值是之前潜水留下、并已随时间下降的 CNS%。本次潜水是这次潜水本身新增的部分。';
+  String get info_term_cnsStartAdded_body =>
+      '起始值是之前潜水留下、并已随时间下降的 CNS%。本次潜水是这次潜水本身新增的部分。';
 
   @override
   String get info_term_otuWindows_label => '每日与每周 OTU';
 
   @override
-  String get info_term_otuWindows_body => '每日 OTU 统计午夜以来的所有潜水，每周 OTU 是最近七天的滚动总和。两者都与应用对应时段的限值并列显示。';
+  String get info_term_otuWindows_body =>
+      '每日 OTU 统计午夜以来的所有潜水，每周 OTU 是最近七天的滚动总和。两者都与应用对应时段的限值并列显示。';
 
   @override
   String get info_term_maxPpO2_label => '最大 ppO2';
@@ -59640,7 +61395,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_idealSwitchDepth_label => '理想换气深度';
 
   @override
-  String get info_term_idealSwitchDepth_body => '上升途中下一种气体处于其 ppO2 限值内的最深点，即其 MOD。卡片将它与记录换气时的深度比较。';
+  String get info_term_idealSwitchDepth_body =>
+      '上升途中下一种气体处于其 ppO2 限值内的最深点，即其 MOD。卡片将它与记录换气时的深度比较。';
 
   @override
   String get info_term_extraDeco_label => '额外减压';
@@ -59652,7 +61408,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_stackedArea_label => '堆叠面积图';
 
   @override
-  String get info_term_stackedArea_body => '每条色带是一个舱室随时间的负荷，叠加在其他舱室之上，因此总高度显示所有舱室的负荷。';
+  String get info_term_stackedArea_body =>
+      '每条色带是一个舱室随时间的负荷，叠加在其他舱室之上，因此总高度显示所有舱室的负荷。';
 
   @override
   String get info_term_nitrogenHelium_label => 'N2 与 He';
@@ -59688,7 +61445,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_computedEvents_label => '计算事件';
 
   @override
-  String get info_term_computedEvents_body => '应用通过读取潜水曲线添加的标记，例如快速上升，区别于潜水电脑记录的事件。';
+  String get info_term_computedEvents_body =>
+      '应用通过读取潜水曲线添加的标记，例如快速上升，区别于潜水电脑记录的事件。';
 
   @override
   String get info_term_gasSwitchMarkers_label => '换气标记';
@@ -59700,7 +61458,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_diveModes_label => '潜水模式';
 
   @override
-  String get info_term_diveModes_body => '开路（OC）每次呼气都排入水中。闭路（CCR）和半闭路（SCR）循环呼吸器通过回路循环利用气体。';
+  String get info_term_diveModes_body =>
+      '开路（OC）每次呼气都排入水中。闭路（CCR）和半闭路（SCR）循环呼吸器通过回路循环利用气体。';
 
   @override
   String get info_term_netBuoyancy_label => '净浮力';
@@ -59738,7 +61497,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_noFlyTime_label => '禁飞时间';
 
   @override
-  String get info_term_noFlyTime_body => '从最后一次潜水到 DAN 与 UHMS 飞行指南间隔结束的时间。间隔取决于潜水是单次、重复还是需要减压，以及设置中的预设。';
+  String get info_term_noFlyTime_body =>
+      '从最后一次潜水到 DAN 与 UHMS 飞行指南间隔结束的时间。间隔取决于潜水是单次、重复还是需要减压，以及设置中的预设。';
 
   @override
   String get info_term_perYearRate_label => '年变化率';
@@ -59750,7 +61510,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_loggedBeforeMeasurement_label => '测量前记录';
 
   @override
-  String get info_term_loggedBeforeMeasurement_body => '在应用以距离记录能见度之前，用词语（如好或差）记录的能见度。这些潜水保留原来的词语。';
+  String get info_term_loggedBeforeMeasurement_body =>
+      '在应用以距离记录能见度之前，用词语（如好或差）记录的能见度。这些潜水保留原来的词语。';
 
   @override
   String get info_term_spansBands_label => '跨多个区间';
@@ -59762,13 +61523,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_dawnDusk_label => '黎明与黄昏';
 
   @override
-  String get info_term_dawnDusk_body => '黎明潜水在日出前开始、日出后结束，黄昏潜水在日落前后同理。夜间表示整次潜水都在黑暗中。';
+  String get info_term_dawnDusk_body =>
+      '黎明潜水在日出前开始、日出后结束，黄昏潜水在日落前后同理。夜间表示整次潜水都在黑暗中。';
 
   @override
   String get info_term_calendarShading_label => '着色';
 
   @override
-  String get info_term_calendarShading_body => '每个方块代表一年中的一天，颜色越深表示范围内各年在这一天的潜水越多。';
+  String get info_term_calendarShading_body =>
+      '每个方块代表一年中的一天，颜色越深表示范围内各年在这一天的潜水越多。';
 
   @override
   String get info_term_saltWaterHours_label => '海水使用时数';
@@ -59792,7 +61555,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_conditionRules_label => '状态规则';
 
   @override
-  String get info_term_conditionRules_body => '应用对记录的潜水和问题执行的检查，例如氧传感器读数随时间下降或问题反复出现。每项检查都可在设置中关闭。';
+  String get info_term_conditionRules_body =>
+      '应用对记录的潜水和问题执行的检查，例如氧传感器读数随时间下降或问题反复出现。每项检查都可在设置中关闭。';
 
   @override
   String get info_term_standout_label => '突出项';
@@ -59810,25 +61574,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_diveTypeCounting_label => '潜水类型';
 
   @override
-  String get info_term_diveTypeCounting_body => '具有多种类型的潜水在每种类型下各计一次，因此条柱总和可能超过潜水次数。';
+  String get info_term_diveTypeCounting_body =>
+      '具有多种类型的潜水在每种类型下各计一次，因此条柱总和可能超过潜水次数。';
 
   @override
   String get info_term_gasMixCounting_label => '多种混合气';
 
   @override
-  String get info_term_gasMixCounting_body => '使用了多种混合气的潜水在每种气体下各计一次，因此条柱总和可能超过潜水次数。';
+  String get info_term_gasMixCounting_body =>
+      '使用了多种混合气的潜水在每种气体下各计一次，因此条柱总和可能超过潜水次数。';
 
   @override
   String get info_term_cylinderRole_label => '气瓶用途';
 
   @override
-  String get info_term_cylinderRole_body => '气瓶在潜水中的用途：底部气、阶段气、减压气、备用小气瓶或应急气。耗气量按此分组。';
+  String get info_term_cylinderRole_body =>
+      '气瓶在潜水中的用途：底部气、阶段气、减压气、备用小气瓶或应急气。耗气量按此分组。';
 
   @override
   String get info_term_colourBy_label => '着色依据';
 
   @override
-  String get info_term_colourBy_body => '类型按每个点的种类着色，分组为一起潜水的群体着色，新近程度会淡化近期没有潜水的连线。';
+  String get info_term_colourBy_body =>
+      '类型按每个点的种类着色，分组为一起潜水的群体着色，新近程度会淡化近期没有潜水的连线。';
 
   @override
   String get info_term_weightedEdges_label => '加权连线';
@@ -59852,7 +61620,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_ascentStages_label => '上升阶段';
 
   @override
-  String get info_term_ascentStages_body => '计划可为上升的每一段使用不同速度：到第一个停留、停留之间以及接近水面时。';
+  String get info_term_ascentStages_body =>
+      '计划可为上升的每一段使用不同速度：到第一个停留、停留之间以及接近水面时。';
 
   @override
   String get info_term_reserveGas_label => '储备';
@@ -59864,7 +61633,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_setpointSwitchDepth_label => '设定点切换深度';
 
   @override
-  String get info_term_setpointSwitchDepth_body => '计划在下潜时由低设定点切换到高设定点、上升时切回的深度。';
+  String get info_term_setpointSwitchDepth_body =>
+      '计划在下潜时由低设定点切换到高设定点、上升时切回的深度。';
 
   @override
   String get info_term_pscrRatio_label => 'pSCR 比例';
@@ -59876,7 +61646,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_scrInjectionRate_label => '注入流量';
 
   @override
-  String get info_term_scrInjectionRate_body => '恒定质量流量循环呼吸器喷嘴向回路供入的水面流量，由喷嘴和供气决定。请参照设备说明书或实测流量检查。';
+  String get info_term_scrInjectionRate_body =>
+      '恒定质量流量循环呼吸器喷嘴向回路供入的水面流量，由喷嘴和供气决定。请参照设备说明书或实测流量检查。';
 
   @override
   String get info_term_vo2_label => 'VO₂';
@@ -59890,7 +61661,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_turnFraction_label => '折返比例';
 
   @override
-  String get info_term_turnFraction_body => '计划折返前使用的初始气体比例。三分之一是洞穴及其他顶部封闭潜水的常用规则。';
+  String get info_term_turnFraction_body =>
+      '计划折返前使用的初始气体比例。三分之一是洞穴及其他顶部封闭潜水的常用规则。';
 
   @override
   String get info_term_dpv_label => 'DPV（水下推进器）';
@@ -59932,7 +61704,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_cellGain_label => '传感器输出（每 bar 毫伏）';
 
   @override
-  String get info_term_cellGain_body => '每个氧传感器的毫伏读数除以其测得的 ppO2。传感器正常时保持稳定，随老化而下降。';
+  String get info_term_cellGain_body =>
+      '每个氧传感器的毫伏读数除以其测得的 ppO2。传感器正常时保持稳定，随老化而下降。';
 
   @override
   String get info_term_transmitterDropouts_label => '发射器信号中断';
@@ -59944,7 +61717,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_o2Narcotic_label => '氧计为致醉气体';
 
   @override
-  String get info_term_o2Narcotic_body => '开启后，计算 END 和 MND 时氧与氮一样计为致醉气体。这会使 END 更深、MND 更浅。';
+  String get info_term_o2Narcotic_body =>
+      '开启后，计算 END 和 MND 时氧与氮一样计为致醉气体。这会使 END 更深、MND 更浅。';
 
   @override
   String get info_term_ascentGasSet_label => '上升用气体';
@@ -59953,28 +61727,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_term_ascentGasSet_body => '模拟上升可切换的携带气瓶：所有携带的气体，或仅阶段气瓶和减压气瓶。';
 
   @override
-  String get info_diveLog_profile_summary => '整次潜水的深度随时间变化，每个已开启的叠加层都绘制在同一时间轴上。';
+  String get info_diveLog_profile_summary =>
+      '整次潜水的深度随时间变化，每个已开启的叠加层都绘制在同一时间轴上。';
 
   @override
-  String get info_diveLog_profile_background => '减压和氧相关叠加层来自使用设置中梯度因子的 Buhlmann ZHL-16C 模型，以及 NOAA 氧暴露表。';
+  String get info_diveLog_profile_background =>
+      '减压和氧相关叠加层来自使用设置中梯度因子的 Buhlmann ZHL-16C 模型，以及 NOAA 氧暴露表。';
 
   @override
-  String get info_diveLog_profile_howToUse => '在图表上移动可读取某一时刻的全部数值。图例用于开关叠加层，范围按钮可选取潜水的一段查看其统计。';
+  String get info_diveLog_profile_howToUse =>
+      '在图表上移动可读取某一时刻的全部数值。图例用于开关叠加层，范围按钮可选取潜水的一段查看其统计。';
 
   @override
   String get info_diveLog_rangeStats_summary => '图表上所选潜水片段的统计数据。';
 
   @override
-  String get info_diveLog_decoStatus_summary => '减压模型在光标时刻给出的结果：是否需要停留，以及剩余的时间或深度。';
+  String get info_diveLog_decoStatus_summary =>
+      '减压模型在光标时刻给出的结果：是否需要停留，以及剩余的时间或深度。';
 
   @override
-  String get info_diveLog_decoStatus_background => '应用使用 Buhlmann ZHL-16C 模型和 GF 标签上的梯度因子计算。使用其他模型或设置的潜水电脑可能显示不同的数字。';
+  String get info_diveLog_decoStatus_background =>
+      '应用使用 Buhlmann ZHL-16C 模型和 GF 标签上的梯度因子计算。使用其他模型或设置的潜水电脑可能显示不同的数字。';
 
   @override
-  String get info_diveLog_o2Toxicity_summary => '本次潜水增加的氧暴露，分为短期的 CNS 时钟和较慢的 OTU 剂量。';
+  String get info_diveLog_o2Toxicity_summary =>
+      '本次潜水增加的氧暴露，分为短期的 CNS 时钟和较慢的 OTU 剂量。';
 
   @override
-  String get info_diveLog_o2Toxicity_background => 'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。每日 OTU 在午夜重置，每周 OTU 覆盖最近七天。';
+  String get info_diveLog_o2Toxicity_background =>
+      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。每日 OTU 在午夜重置，每周 OTU 覆盖最近七天。';
 
   @override
   String get info_diveLog_gasSwitches_summary => '每次换气与该气体处于 ppO2 限值内的最深点相比如何。';
@@ -59983,22 +61764,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_diveLog_tissueLoading_summary => '光标时刻模型 16 个舱室各自的惰性气体负荷。';
 
   @override
-  String get info_diveLog_tissueLoading_background => '模型为 Buhlmann ZHL-16C，分别追踪每个舱室中的氮和氦。负荷只计算高于水面水平的部分，因此即使完全排气，条柱也不会归零。';
+  String get info_diveLog_tissueLoading_background =>
+      '模型为 Buhlmann ZHL-16C，分别追踪每个舱室中的氮和氦。负荷只计算高于水面水平的部分，因此即使完全排气，条柱也不会归零。';
 
   @override
-  String get info_diveLog_safetyReview_summary => '本次潜水中触及安全复查规则的时刻，由潜水后检查潜水曲线得出。';
+  String get info_diveLog_safetyReview_summary =>
+      '本次潜水中触及安全复查规则的时刻，由潜水后检查潜水曲线得出。';
 
   @override
   String get info_diveLog_safetyReview_background => '规则及其阈值在“设置”的“安全复查”中设置。';
 
   @override
-  String get info_diveLog_safetyReview_howToUse => '点击某项发现可在曲线上显示其发生位置。忽略某项发现会在本次潜水中隐藏它。';
+  String get info_diveLog_safetyReview_howToUse =>
+      '点击某项发现可在曲线上显示其发生位置。忽略某项发现会在本次潜水中隐藏它。';
 
   @override
-  String get info_diveLog_cylinders_summary => '本次潜水的每个气瓶，包括其气体、所用压力以及该气体的深度限值。';
+  String get info_diveLog_cylinders_summary =>
+      '本次潜水的每个气瓶，包括其气体、所用压力以及该气体的深度限值。';
 
   @override
-  String get info_diveLog_sacSegments_summary => '按潜水阶段或时间片拆分的耗气量，便于比较各部分的用力程度。';
+  String get info_diveLog_sacSegments_summary =>
+      '按潜水阶段或时间片拆分的耗气量，便于比较各部分的用力程度。';
 
   @override
   String get info_diveLog_sacSegments_howToUse => '图表上方的选择器可在 SAC 与 RMV 之间切换。';
@@ -60010,13 +61796,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_diveLog_altitude_summary => '本次潜水在高海拔进行，水面气压较低会使减压模型更保守。';
 
   @override
-  String get info_diveLog_buoyancy_summary => '根据潜水曲线、所呼吸的气体和随潜水记录的装备，模拟整次潜水的净浮力。';
+  String get info_diveLog_buoyancy_summary =>
+      '根据潜水曲线、所呼吸的气体和随潜水记录的装备，模拟整次潜水的净浮力。';
 
   @override
-  String get info_diveLog_buoyancy_howToUse => '在图表上移动，查看那一刻是什么把你往下拉、什么把你往上托。“假如…”会打开一个面板，用不同的配重、水的类型或潜水服浮力重新计算本次潜水，而不会更改这次潜水。';
+  String get info_diveLog_buoyancy_howToUse =>
+      '在图表上移动，查看那一刻是什么把你往下拉、什么把你往上托。“假如…”会打开一个面板，用不同的配重、水的类型或潜水服浮力重新计算本次潜水，而不会更改这次潜水。';
 
   @override
-  String get info_diveLog_waterConditions_summary => '潜水日期前后潜点附近的海温和珊瑚热应力，来自 NOAA 珊瑚礁观察卫星数据。';
+  String get info_diveLog_waterConditions_summary =>
+      '潜水日期前后潜点附近的海温和珊瑚热应力，来自 NOAA 珊瑚礁观察卫星数据。';
 
   @override
   String get info_diveLab_compare_summary => '本次潜水在影响减压的关键数字上与其关联计划或已保存情景的对比。';
@@ -60028,16 +61817,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_safety_noFly_summary => '最近几次潜水后的飞行指南间隔何时结束。';
 
   @override
-  String get info_insights_trendControls_howToUse => '范围按钮选择时间段，分组按钮按每次潜水、每周或每月显示。滚动平均和总体趋势用于开关各自的线，长时间空档可从菜单中折叠。';
+  String get info_insights_trendControls_howToUse =>
+      '范围按钮选择时间段，分组按钮按每次潜水、每周或每月显示。滚动平均和总体趋势用于开关各自的线，长时间空档可从菜单中折叠。';
 
   @override
-  String get info_insights_sacTrend_summary => '每次潜水的耗气随时间的变化，每次潜水或每组一个点，按上方所选通道显示。';
+  String get info_insights_sacTrend_summary =>
+      '每次潜水的耗气随时间的变化，每次潜水或每组一个点，按上方所选通道显示。';
 
   @override
   String get info_insights_roleUse_summary => '按气瓶类型显示随时间的耗气，避免底部气与阶段气混在一起。';
 
   @override
-  String get info_insights_ccrUse_summary => '每次循环呼吸器潜水使用的氧气和稀释气，以水面压力下每分钟体积表示。';
+  String get info_insights_ccrUse_summary =>
+      '每次循环呼吸器潜水使用的氧气和稀释气，以水面压力下每分钟体积表示。';
 
   @override
   String get info_insights_depthTrend_summary => '每次潜水的最大深度随时间的变化。';
@@ -60046,7 +61838,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_runtimeTrend_summary => '每次潜水从离开水面到出水的时长随时间的变化。';
 
   @override
-  String get info_insights_bottomTimeTrend_summary => '每次潜水的水底时间随时间的变化，不含总潜水时间包括的最后上升和停留。';
+  String get info_insights_bottomTimeTrend_summary =>
+      '每次潜水的水底时间随时间的变化，不含总潜水时间包括的最后上升和停留。';
 
   @override
   String get info_insights_waterTempTrend_summary => '每次潜水记录的水温随时间的变化。';
@@ -60070,7 +61863,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_ascentDescent_summary => '根据潜水曲线计算的平均下潜和上升速度。';
 
   @override
-  String get info_insights_verticalDistance_maxDepthsSummary => '每次潜水按直接下潜到最大深度再直接上升计算，忽略途中所有深度变化。没有最大深度的潜水不计入。';
+  String get info_insights_verticalDistance_maxDepthsSummary =>
+      '每次潜水按直接下潜到最大深度再直接上升计算，忽略途中所有深度变化。没有最大深度的潜水不计入。';
 
   @override
   String info_insights_verticalDistance_summary(String deadband) {
@@ -60081,7 +61875,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_timeAtDepth_summary => '水下总时间在各深度区间的分布。';
 
   @override
-  String get info_insights_decoObligation_summary => '根据模型对每条潜水曲线的判断，需要减压停留的潜水次数。';
+  String get info_insights_decoObligation_summary =>
+      '根据模型对每条潜水曲线的判断，需要减压停留的潜水次数。';
 
   @override
   String get info_insights_cumulative_summary => '随时间累计记录的潜水总数。';
@@ -60096,7 +61891,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_seasonalTemp_summary => '一年中每个月记录的最低、平均和最高水温。';
 
   @override
-  String get info_insights_waterTempBands_summary => '按水温分组的潜水，并给出每个区间的平均耗气和深度。';
+  String get info_insights_waterTempBands_summary =>
+      '按水温分组的潜水，并给出每个区间的平均耗气和深度。';
 
   @override
   String get info_insights_siteType_summary => '按记录的潜点类型统计的潜水，例如礁石、沉船或洞穴。';
@@ -60114,7 +61910,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_calendarDays_summary => '范围内各年中，一年里哪些日子有过潜水。';
 
   @override
-  String get info_insights_surfaceIntervals_summary => '每次潜水与前一次潜水之间水面休息的平均、最短和最长时间。';
+  String get info_insights_surfaceIntervals_summary =>
+      '每次潜水与前一次潜水之间水面休息的平均、最短和最长时间。';
 
   @override
   String get info_insights_exposure_summary => '按使用和磨损程度排列的装备，单位由菜单选择。';
@@ -60129,7 +61926,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_focus_summary => '上方语句选出的潜水，与范围内其他所有潜水的比较。';
 
   @override
-  String get info_insights_focus_howToUse => '点击语句中带下划线的词可更改度量、方向和潜水数量。阈值模式则比较高于或低于某个数值的每次潜水。';
+  String get info_insights_focus_howToUse =>
+      '点击语句中带下划线的词可更改度量、方向和潜水数量。阈值模式则比较高于或低于某个数值的每次潜水。';
 
   @override
   String get info_insights_standouts_summary => '在关注潜水中明显比其他潜水更常见或更少见的因素。';
@@ -60144,28 +61942,34 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_insights_distributions_summary => '潜水在各深度区间和潜水类型中的分布。';
 
   @override
-  String get info_insights_observations_summary => '应用在日志中发现的简短提示，例如新的最深潜水或耗气变化。';
+  String get info_insights_observations_summary =>
+      '应用在日志中发现的简短提示，例如新的最深潜水或耗气变化。';
 
   @override
-  String get info_connections_display_summary => '每个点是潜伴、潜点、行程或装备，每条线连接共同参与潜水的两者。';
+  String get info_connections_display_summary =>
+      '每个点是潜伴、潜点、行程或装备，每条线连接共同参与潜水的两者。';
 
   @override
-  String get info_connections_display_howToUse => '点击一个点可聚焦该点及其连线。面板用于选择颜色、线型和视图范围。';
+  String get info_connections_display_howToUse =>
+      '点击一个点可聚焦该点及其连线。面板用于选择颜色、线型和视图范围。';
 
   @override
   String get info_planner_results_summary => '当前计划的主要数字，计划变化时随之更新。';
 
   @override
-  String get info_planner_decoSchedule_summary => '模型规划的上升过程，每个停留或换气一行，包含深度、时长、累计时间和气体。';
+  String get info_planner_decoSchedule_summary =>
+      '模型规划的上升过程，每个停留或换气一行，包含深度、时长、累计时间和气体。';
 
   @override
   String get info_planner_gas_summary => '计划使用每个气瓶的气量，以及已知起始压力时的折返压力和最低气量。';
 
   @override
-  String get info_planner_bailout_summary => '若回路失效，从潜水最不利点开始的开路上升，以及携带的应急气体是否足够。';
+  String get info_planner_bailout_summary =>
+      '若回路失效，从潜水最不利点开始的开路上升，以及携带的应急气体是否足够。';
 
   @override
-  String get info_planner_contingencies_summary => '针对不同情况重新计算的计划：更深或更长的潜水，或丢失某种气体。';
+  String get info_planner_contingencies_summary =>
+      '针对不同情况重新计算的计划：更深或更长的潜水，或丢失某种气体。';
 
   @override
   String get info_planner_range_summary => '若潜水比计划更深或更久，时间表会如何变化。';
@@ -60174,13 +61978,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_planner_mission_summary => '团队的推进器计划：电池消耗、距离以及推进器故障时的游回。';
 
   @override
-  String get info_planner_carry_summary => '本次潜水留给下一次的影响：水面休息时间、仍残留的 CNS 和 OTU。';
+  String get info_planner_carry_summary =>
+      '本次潜水留给下一次的影响：水面休息时间、仍残留的 CNS 和 OTU。';
 
   @override
   String get info_plannerSetup_deco_summary => '时间表的保守程度以及最后停留的位置。';
 
   @override
-  String get info_plannerSetup_deco_howToUse => '降低 GF Low 会使第一个停留更深，降低 GF High 会延长浅处停留。每次修改后结果都会更新。';
+  String get info_plannerSetup_deco_howToUse =>
+      '降低 GF Low 会使第一个停留更深，降低 GF High 会延长浅处停留。每次修改后结果都会更新。';
 
   @override
   String get info_plannerSetup_rates_summary => '计划在潜水各阶段的下潜和上升速度。';
@@ -60192,7 +61998,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_plannerSetup_gas_summary => '计划用于估算气量的呼吸速率和储备。';
 
   @override
-  String get info_plannerSetup_gas_howToUse => '输入水底呼吸速率，或从已记录的潜水中获取，并设置每个气瓶保留的储备。';
+  String get info_plannerSetup_gas_howToUse =>
+      '输入水底呼吸速率，或从已记录的潜水中获取，并设置每个气瓶保留的储备。';
 
   @override
   String get info_plannerSetup_environment_summary => '水体类型和海拔，它们决定模型起算的水面气压。';
@@ -60216,13 +62023,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_plannerSetup_scr_summary => '计划中如何对恒定质量流量半闭式循环呼吸器建模。';
 
   @override
-  String get info_plannerSetup_scr_howToUse => '输入喷嘴对该供气的注入流量和预计的 VO₂；留空则沿用设置。请将显示的回路氧浓度与设备说明书核对。';
+  String get info_plannerSetup_scr_howToUse =>
+      '输入喷嘴对该供气的注入流量和预计的 VO₂；留空则沿用设置。请将显示的回路氧浓度与设备说明书核对。';
 
   @override
   String get info_plannerSetup_contingencies_summary => '应急计划的范围以及气体计划的折返规则。';
 
   @override
-  String get info_plannerSetup_contingencies_howToUse => '设置应急计划再加深、加长多少，然后选择折返规则和比例。';
+  String get info_plannerSetup_contingencies_howToUse =>
+      '设置应急计划再加深、加长多少，然后选择折返规则和比例。';
 
   @override
   String get info_plannerSetup_dpvTeam_summary => '任务计划所依据的团队、推进器和条件。';
@@ -60249,19 +62058,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_diveLab_buoyancy_summary => '每个潜水版本在最后停留时的浮力。';
 
   @override
-  String get info_diveLab_interventions_summary => '可在本次潜水上尝试的变更，每项都从其生效时刻起用同一模型重放。';
+  String get info_diveLab_interventions_summary =>
+      '可在本次潜水上尝试的变更，每项都从其生效时刻起用同一模型重放。';
 
   @override
-  String get info_calculators_mod_summary => '所选混合气保持在 ppO2 限值内的最大深度，以及该深度的 EAD 和 END。';
+  String get info_calculators_mod_summary =>
+      '所选混合气保持在 ppO2 限值内的最大深度，以及该深度的 EAD 和 END。';
 
   @override
-  String get info_calculators_mod_howToUse => '先选择模式，再设置氧含量和工作 ppO2。可添加目标深度，以检查计划深度是否适合该混合气。END 限值以及氧是否计为致醉来自潜水员档案。';
+  String get info_calculators_mod_howToUse =>
+      '先选择模式，再设置氧含量和工作 ppO2。可添加目标深度，以检查计划深度是否适合该混合气。END 限值以及氧是否计为致醉来自潜水员档案。';
 
   @override
-  String get info_calculators_bestMix_summary => '针对目标深度、使 ppO2 不超限且 END 不超过致醉限值的最富混合气。';
+  String get info_calculators_bestMix_summary =>
+      '针对目标深度、使 ppO2 不超限且 END 不超过致醉限值的最富混合气。';
 
   @override
-  String get info_calculators_bestMix_howToUse => '设置目标深度和模式。CCR 模式下选择该混合气用作稀释气还是应急气。';
+  String get info_calculators_bestMix_howToUse =>
+      '设置目标深度和模式。CCR 模式下选择该混合气用作稀释气还是应急气。';
 
   @override
   String get info_calculators_consumption_summary => '计划潜水在给定深度、时间和呼吸速率下的耗气量。';
@@ -60270,16 +62084,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_calculators_consumption_howToUse => '输入深度、时间、呼吸速率和气瓶。';
 
   @override
-  String get info_calculators_rockBottom_summary => '两名潜水员从最深点共用一个气源一起上升所需的最低气体储备。';
+  String get info_calculators_rockBottom_summary =>
+      '两名潜水员从最深点共用一个气源一起上升所需的最低气体储备。';
 
   @override
-  String get info_calculators_rockBottom_background => '按应激呼吸速率计算（通常为正常的两到三倍），并按两名潜水员共用一个气瓶计算。开启该选项时包含安全停留。';
+  String get info_calculators_rockBottom_background =>
+      '按应激呼吸速率计算（通常为正常的两到三倍），并按两名潜水员共用一个气瓶计算。开启该选项时包含安全停留。';
 
   @override
   String get info_calculators_rockBottom_howToUse => '设置深度、应激呼吸速率、上升速度和气瓶。';
 
   @override
-  String get info_calculators_mnd_summary => '气体保持在 END 限值内的最大深度，以及气体在给定深度的 END。';
+  String get info_calculators_mnd_summary =>
+      '气体保持在 END 限值内的最大深度，以及气体在给定深度的 END。';
 
   @override
   String get info_calculators_mnd_howToUse => '输入气体、END 限值以及氧是否计为致醉。';
@@ -60288,7 +62105,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_calculators_icd_summary => '两种气体之间的切换是否符合逆向扩散的五分之一规则。';
 
   @override
-  String get info_calculators_icd_background => '氦的扩散速度快于氮，因此切换到含氮更多的气体可能增加组织中惰性气体总量。对于标准气体这一点有多重要，各培训机构看法不一。';
+  String get info_calculators_icd_background =>
+      '氦的扩散速度快于氮，因此切换到含氮更多的气体可能增加组织中惰性气体总量。对于标准气体这一点有多重要，各培训机构看法不一。';
 
   @override
   String get info_calculators_icd_howToUse => '输入当前气体和要切换的气体。';
@@ -60297,34 +62115,43 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_calculators_density_summary => '气体在深处的密度，以及空气达到同样密度的深度。';
 
   @override
-  String get info_calculators_density_background => 'CCR 模式下为回路气体的密度：氧处于设定点，其余按稀释气比例分配。气体越冷密度越大，计算假定为理想气体。';
+  String get info_calculators_density_background =>
+      'CCR 模式下为回路气体的密度：氧处于设定点，其余按稀释气比例分配。气体越冷密度越大，计算假定为理想气体。';
 
   @override
-  String get info_calculators_density_howToUse => '输入混合气、深度和水温，并在 OC 与 CCR 间切换。';
+  String get info_calculators_density_howToUse =>
+      '输入混合气、深度和水温，并在 OC 与 CCR 间切换。';
 
   @override
   String get info_calculators_blender_summary => '分压混气：按顺序加入以达到目标混合气的充填气体。';
 
   @override
-  String get info_calculators_blender_background => '每种气体加至显示的压力，静置稳定后再加下一种。充填气体及其顺序可配置，因此最后一种可以是 EAN32 而不是空气。';
+  String get info_calculators_blender_background =>
+      '每种气体加至显示的压力，静置稳定后再加下一种。充填气体及其顺序可配置，因此最后一种可以是 EAN32 而不是空气。';
 
   @override
-  String get info_calculators_blender_howToUse => '输入气瓶中已有的气体和目标混合气。每次混气的最后一步都是分析最终混合气。';
+  String get info_calculators_blender_howToUse =>
+      '输入气瓶中已有的气体和目标混合气。每次混气的最后一步都是分析最终混合气。';
 
   @override
-  String get info_decoCalculator_summary => '以 Buhlmann ZHL-16C 模型计算的单一深度潜水，显示其气体限值、停留和组织负荷。';
+  String get info_decoCalculator_summary =>
+      '以 Buhlmann ZHL-16C 模型计算的单一深度潜水，显示其气体限值、停留和组织负荷。';
 
   @override
-  String get info_decoCalculator_howToUse => '设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。';
+  String get info_decoCalculator_howToUse =>
+      '设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。';
 
   @override
-  String get info_surfaceIntervalTool_summary => '根据第一次潜水遗留的组织负荷，判断水面休息后的第二次潜水能否保持在免减压限值内。';
+  String get info_surfaceIntervalTool_summary =>
+      '根据第一次潜水遗留的组织负荷，判断水面休息后的第二次潜水能否保持在免减压限值内。';
 
   @override
-  String get info_surfaceIntervalTool_background => '水面休息期间模型的 16 个舱室持续排气，快舱室几分钟内、慢舱室需数小时。主导舱室是负荷最高的舱室，通常决定 NDL。';
+  String get info_surfaceIntervalTool_background =>
+      '水面休息期间模型的 16 个舱室持续排气，快舱室几分钟内、慢舱室需数小时。主导舱室是负荷最高的舱室，通常决定 NDL。';
 
   @override
-  String get info_surfaceIntervalTool_howToUse => '设置第一次潜水、第二次潜水和水面休息时间。结果显示最短休息时间和第二次潜水的 NDL。';
+  String get info_surfaceIntervalTool_howToUse =>
+      '设置第一次潜水、第二次潜水和水面休息时间。结果显示最短休息时间和第二次潜水的 NDL。';
 
   @override
   String get info_equipment_trend_summary => '每次潜水一个点，因此该装备的缓慢变化会在其使用期内呈现为趋势。';
@@ -60345,13 +62172,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_settings_gradientFactors_summary => '应用减压模型的保守程度。';
 
   @override
-  String get info_settings_gradientFactors_background => '梯度因子缩小 Buhlmann ZHL-16C 的 M 值，这一方法由 Erik Baker 提出。应用计算的所有减压数据都使用它们。';
+  String get info_settings_gradientFactors_background =>
+      '梯度因子缩小 Buhlmann ZHL-16C 的 M 值，这一方法由 Erik Baker 提出。应用计算的所有减压数据都使用它们。';
 
   @override
-  String get info_settings_oxygenToxicity_summary => '应用中所有氧相关数值使用的 ppO2 限值和 CNS 计算方法。';
+  String get info_settings_oxygenToxicity_summary =>
+      '应用中所有氧相关数值使用的 ppO2 限值和 CNS 计算方法。';
 
   @override
-  String get info_settings_dataSources_summary => 'NDL、减压停留、TTS、GTR 和 CNS 是取自潜水电脑，还是来自应用自身的计算。';
+  String get info_settings_dataSources_summary =>
+      'NDL、减压停留、TTS、GTR 和 CNS 是取自潜水电脑，还是来自应用自身的计算。';
 
   @override
   String get info_settings_narcosis_summary => 'END 限值，以及应用中 END 和 MND 的计算方式。';
@@ -60366,16 +62196,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get info_settings_safetyRules_summary => '每次潜水记录后用于检查的规则。关闭的规则不会被报告。';
 
   @override
-  String get info_settings_conditionThresholds_summary => '让潜水在保养计时中计为冷水、深潜或高氧潜水的阈值。';
+  String get info_settings_conditionThresholds_summary =>
+      '让潜水在保养计时中计为冷水、深潜或高氧潜水的阈值。';
 
   @override
-  String get info_settings_sensorSummaries_summary => '应用为氧传感器、发射器和吸收罐保存的每次潜水数据。';
+  String get info_settings_sensorSummaries_summary =>
+      '应用为氧传感器、发射器和吸收罐保存的每次潜水数据。';
 
   @override
   String get info_settings_conditionRules_summary => '装备状态发现背后的检查。关闭的规则不会被报告。';
 
   @override
-  String get info_settings_notifications_summary => '提醒在应用打开时安排，并在后台刷新。每件装备都可在其编辑界面设置自己的提醒。';
+  String get info_settings_notifications_summary =>
+      '提醒在应用打开时安排，并在后台刷新。每件装备都可在其编辑界面设置自己的提醒。';
 
   @override
   String get info_settings_ascentRate_summary => '剖面图为上升着色并记录上升速度事件所用的速度。';
@@ -60447,7 +62280,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get equipment_setEdit_bundle_noGearHint => '没有装备的套装不会作为套装显示在潜水记录中，因此其配重和气瓶需要手动移除。';
+  String get equipment_setEdit_bundle_noGearHint =>
+      '没有装备的套装不会作为套装显示在潜水记录中，因此其配重和气瓶需要手动移除。';
 
   @override
   String equipment_setDetail_fromSet(String setName) {
@@ -60826,7 +62660,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_homeLayout_sectionTitle => '布局';
 
   @override
-  String get settings_homeLayout_description => '选择一个初始布局，然后在下方显示、隐藏或拖动面板。你的更改会使其成为自定义布局。';
+  String get settings_homeLayout_description =>
+      '选择一个初始布局，然后在下方显示、隐藏或拖动面板。你的更改会使其成为自定义布局。';
 
   @override
   String get settings_homeLayout_balanced => '均衡';
@@ -60872,7 +62707,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_homePanels_recentOutings => '近期潜水行程';
 
   @override
-  String get settings_homeKeyNumbers_description => '选择首页顶部显示的数字。尚无内容可显示的数字会被省略。';
+  String get settings_homeKeyNumbers_description =>
+      '选择首页顶部显示的数字。尚无内容可显示的数字会被省略。';
 
   @override
   String get dashboard_greeting_morning => '上午好';
@@ -60968,5 +62804,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_homeHeader_banner => '横幅';
 
   @override
-  String get settings_homeHeader_description => '紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。';
+  String get settings_homeHeader_description =>
+      '紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。';
 }

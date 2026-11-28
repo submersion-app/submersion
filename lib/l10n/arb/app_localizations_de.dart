@@ -56813,6 +56813,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgängen',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String speciesBatch_items(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -56910,6 +56921,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String speciesBatch_started(String dives) {
     return 'Arten werden gesucht in $dives. Der Fortschritt bleibt auf jeder Seite sichtbar.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'Die Artensuche wird fortgesetzt, wo sie aufgehört hat, in $dives. Der Fortschritt bleibt auf jeder Seite sichtbar.';
   }
 
   @override

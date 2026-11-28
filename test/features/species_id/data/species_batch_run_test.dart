@@ -22,6 +22,7 @@ void main() {
   Completer<void>? gate;
   late DiveSpeciesRun runs;
   late SpeciesBatchRun batch;
+  late List<SpeciesBatchRemaining?> remembered;
 
   MediaItem item(String id, String diveId) => MediaItem(
     id: id,
@@ -61,6 +62,7 @@ void main() {
     ids = 0;
     afterApply = null;
     gate = null;
+    remembered = [];
     runs = DiveSpeciesRun(
       mediaForDive: (diveId) async => media[diveId] ?? const [],
       diveLocation: (_) async => (exists: true, site: null, entry: null),
@@ -83,6 +85,7 @@ void main() {
       databaseGeneration: () => generation,
       isReverted: (operationId) async => reverted.contains(operationId),
       newOperationId: () => 'op${ids++}',
+      remember: (remaining) async => remembered.add(remaining),
     );
   });
   tearDown(() {
@@ -271,5 +274,93 @@ void main() {
     await batch.done;
     expect(batch.state!.phase, SpeciesBatchPhase.finished);
     expect(asked, isEmpty);
+  });
+  group('what it keeps to carry on after a restart', () {
+    List<String>? diveIds(SpeciesBatchRemaining? r) =>
+        r?.dives.map((d) => d.diveId).toList();
+
+    test('the dives not finished, before each dive, and nothing once it '
+        'ends', () async {
+      batch.start(plan(['d1', 'd2', 'd3']), onDeviceOnly: true);
+      await batch.done;
+
+      expect(remembered.map(diveIds).toList(), [
+        ['d1', 'd2', 'd3'],
+        ['d2', 'd3'],
+        ['d3'],
+        null,
+      ]);
+      expect(remembered.first!.onDeviceOnly, isTrue);
+      expect(remembered.first!.fresh, isFalse);
+    });
+
+    test('looking at everything again is kept too', () async {
+      batch.start(plan(['d1']), fresh: true);
+      await batch.done;
+
+      expect(remembered.first!.fresh, isTrue);
+    });
+
+    test('a cancelled batch keeps nothing', () async {
+      gate = Completer<void>();
+      batch.start(plan(['d1', 'd2']));
+      await pumpEventQueue();
+
+      batch.cancel();
+      gate!.complete();
+      await batch.done;
+
+      expect(remembered.last, isNull);
+    });
+
+    test('another logbook keeps nothing', () async {
+      gate = Completer<void>();
+      batch.start(plan(['d1', 'd2']));
+      await pumpEventQueue();
+
+      generation = 1;
+      gate!.complete();
+      await batch.done;
+
+      expect(remembered.last, isNull);
+    });
+
+    test('closing the app mid-batch keeps the dives not finished', () async {
+      gate = Completer<void>();
+      batch.start(plan(['d1', 'd2']));
+      await pumpEventQueue();
+
+      batch.dispose();
+      gate!.complete();
+      await pumpEventQueue();
+
+      expect(remembered.map(diveIds).toList(), [
+        ['d1', 'd2'],
+      ]);
+      // Disposed here already: tearDown must not dispose it again.
+      batch = SpeciesBatchRun(
+        runs: () => runs,
+        databaseGeneration: () => generation,
+        isReverted: (_) async => false,
+        newOperationId: () => 'x',
+      );
+    });
+
+    test('a failing write does not stop the batch', () async {
+      batch.dispose();
+      batch = SpeciesBatchRun(
+        runs: () => runs,
+        databaseGeneration: () => generation,
+        isReverted: (_) async => false,
+        newOperationId: () => 'op',
+        remember: (_) async => throw StateError('disk full'),
+      );
+
+      batch.start(plan(['d1', 'd2']));
+      await batch.done;
+
+      expect(batch.state!.phase, SpeciesBatchPhase.finished);
+      expect(asked, ['a1', 'a2', 'b1']);
+    });
   });
 }
