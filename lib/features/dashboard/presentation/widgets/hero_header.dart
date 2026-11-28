@@ -46,7 +46,9 @@ class HeroHeader extends ConsumerWidget {
       const SizedBox(width: 4),
       Expanded(flex: 3, child: homeWideLights(context, ref, onOcean: true)),
       const SizedBox(width: 16),
-      const Flexible(flex: 2, child: _QuietStats()),
+      // Takes its share of the row so the logo always closes it; the totals
+      // sit centred in it and scale down rather than overflow.
+      const Expanded(flex: 2, child: Center(child: _QuietStats())),
       const SizedBox(width: 12),
       const _AboutLogo(size: _AboutLogo.wideSize),
     ],

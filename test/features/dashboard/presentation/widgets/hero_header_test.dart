@@ -247,6 +247,10 @@ void main() {
       }
 
       expect(find.text('247'), findsOneWidget);
+      // The logo closes the row at its end, not straight after the totals.
+      final row = tester.getRect(find.byType(HeroHeader));
+      final logo = tester.getRect(find.byTooltip('About Submersion'));
+      expect(row.right - logo.right, lessThanOrEqualTo(12));
       expect(find.text('DIVES'), findsOneWidget);
       expect(find.text('COUNTRIES'), findsOneWidget);
       expect(find.text('14'), findsOneWidget);
