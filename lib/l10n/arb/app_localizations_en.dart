@@ -65526,17 +65526,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV trend';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'last $count dives',
-      one: 'last dive',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'No dives with gas data yet';
 
   @override
@@ -65871,23 +65860,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Insights';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Header';
-
-  @override
-  String get settings_homeHeader_phone => 'Phone width';
-
-  @override
-  String get settings_homeHeader_wide => 'Wider screens';
-
-  @override
-  String get settings_homeHeader_compact => 'Compact';
-
-  @override
-  String get settings_homeHeader_banner => 'Banner';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.';
 }

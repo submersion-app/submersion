@@ -63845,17 +63845,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMVの推移';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '直近$count本',
-      one: '最後のダイブ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'ガスデータのあるダイブはまだありません';
 
   @override
@@ -64189,23 +64178,4 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'インサイト';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'ヘッダー';
-
-  @override
-  String get settings_homeHeader_phone => 'スマートフォン幅';
-
-  @override
-  String get settings_homeHeader_wide => 'より広い画面';
-
-  @override
-  String get settings_homeHeader_compact => 'コンパクト';
-
-  @override
-  String get settings_homeHeader_banner => 'バナー';
-
-  @override
-  String get settings_homeHeader_description =>
-      'コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。';
 }

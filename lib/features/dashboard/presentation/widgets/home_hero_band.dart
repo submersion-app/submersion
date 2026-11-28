@@ -4,7 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights_scroller.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 

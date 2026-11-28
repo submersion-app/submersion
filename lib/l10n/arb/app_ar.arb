@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "الغطسات شهريًا",
   "dashboard_panel_sacTrend": "اتجاه SAC",
   "dashboard_panel_rmvTrend": "اتجاه RMV",
-  "dashboard_panel_lastDives": "{count, plural, =1{آخر غطسة} two{آخر غطستين} few{آخر {count} غطسات} many{آخر {count} غطسة} other{آخر {count} غطسة}}",
   "dashboard_panel_noSac": "لا توجد غطسات ببيانات غاز بعد",
   "dashboard_panel_depthMix": "توزيع الأعماق",
   "dashboard_panel_noDives": "لا توجد غطسات بعد",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "دول",
   "dashboard_semantics_greetingBanner": "شعار ترحيب لوحة التحكم",
   "dashboard_quickActions_sectionTitle": "إجراءات سريعة",
-  "dashboard_quickActions_insights": "الرؤى",
-  "settings_homeHeader_sectionTitle": "الترويسة",
-  "settings_homeHeader_phone": "عرض الهاتف",
-  "settings_homeHeader_wide": "الشاشات الأعرض",
-  "settings_homeHeader_compact": "مضغوط",
-  "settings_homeHeader_banner": "لافتة",
-  "settings_homeHeader_description": "المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز."
+  "dashboard_quickActions_insights": "الرؤى"
 }

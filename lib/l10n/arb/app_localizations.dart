@@ -103940,12 +103940,6 @@ abstract class AppLocalizations {
   /// **'RMV trend'**
   String get dashboard_panel_rmvTrend;
 
-  /// No description provided for @dashboard_panel_lastDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{last dive} other{last {count} dives}}'**
-  String dashboard_panel_lastDives(int count);
-
   /// No description provided for @dashboard_panel_noSac.
   ///
   /// In en, this message translates to:
@@ -104449,42 +104443,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insights'**
   String get dashboard_quickActions_insights;
-
-  /// Settings > Home: heading of the choice between the compact header bar and the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Header'**
-  String get settings_homeHeader_sectionTitle;
-
-  /// Settings > Home: row label for the header used at phone width
-  ///
-  /// In en, this message translates to:
-  /// **'Phone width'**
-  String get settings_homeHeader_phone;
-
-  /// Settings > Home: row label for the header used on tablet and desktop widths
-  ///
-  /// In en, this message translates to:
-  /// **'Wider screens'**
-  String get settings_homeHeader_wide;
-
-  /// Option name: the slim header bar
-  ///
-  /// In en, this message translates to:
-  /// **'Compact'**
-  String get settings_homeHeader_compact;
-
-  /// Option name: the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Banner'**
-  String get settings_homeHeader_banner;
-
-  /// Settings > Home: explains the two header options
-  ///
-  /// In en, this message translates to:
-  /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
-  String get settings_homeHeader_description;
 }
 
 class _AppLocalizationsDelegate

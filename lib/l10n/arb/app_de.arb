@@ -19490,7 +19490,6 @@
   "dashboard_panel_divesPerMonth": "Tauchgänge pro Monat",
   "dashboard_panel_sacTrend": "Verlauf Druckverbrauch",
   "dashboard_panel_rmvTrend": "AMV-Verlauf",
-  "dashboard_panel_lastDives": "{count, plural, =1{letzter Tauchgang} other{letzte {count} Tauchgänge}}",
   "dashboard_panel_noSac": "Noch keine Tauchgänge mit Gasdaten",
   "dashboard_panel_depthMix": "Tiefenverteilung",
   "dashboard_panel_noDives": "Noch keine Tauchgänge",
@@ -19574,11 +19573,5 @@
   "dashboard_hero_statCountries": "Länder",
   "dashboard_semantics_greetingBanner": "Dashboard-Begrüßung",
   "dashboard_quickActions_sectionTitle": "Schnellaktionen",
-  "dashboard_quickActions_insights": "Einblicke",
-  "settings_homeHeader_sectionTitle": "Kopfzeile",
-  "settings_homeHeader_phone": "Telefonbreite",
-  "settings_homeHeader_wide": "Breitere Bildschirme",
-  "settings_homeHeader_compact": "Kompakt",
-  "settings_homeHeader_banner": "Banner",
-  "settings_homeHeader_description": "Kompakt ist eine schmale Leiste mit Statusanzeigen. Banner ist das Begrüßungsbanner mit deinen Tauchsummen. Wird auf diesem Gerät gespeichert."
+  "dashboard_quickActions_insights": "Einblicke"
 }

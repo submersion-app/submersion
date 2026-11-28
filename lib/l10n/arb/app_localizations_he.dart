@@ -65183,17 +65183,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'מגמת RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count הצלילות האחרונות',
-      one: 'הצלילה האחרונה',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'עדיין אין צלילות עם נתוני גז';
 
   @override
@@ -65528,23 +65517,4 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'תובנות';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'כותרת';
-
-  @override
-  String get settings_homeHeader_phone => 'רוחב טלפון';
-
-  @override
-  String get settings_homeHeader_wide => 'מסכים רחבים יותר';
-
-  @override
-  String get settings_homeHeader_compact => 'דחוס';
-
-  @override
-  String get settings_homeHeader_banner => 'באנר';
-
-  @override
-  String get settings_homeHeader_description =>
-      'דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.';
 }

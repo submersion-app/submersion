@@ -66149,17 +66149,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV alakulása';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'utolsó $count merülés',
-      one: 'utolsó merülés',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Még nincs merülés gázadatokkal';
 
   @override
@@ -66498,23 +66487,4 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Elemzések';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Fejléc';
-
-  @override
-  String get settings_homeHeader_phone => 'Telefonszélesség';
-
-  @override
-  String get settings_homeHeader_wide => 'Szélesebb képernyők';
-
-  @override
-  String get settings_homeHeader_compact => 'Kompakt';
-
-  @override
-  String get settings_homeHeader_banner => 'Szalag';
-
-  @override
-  String get settings_homeHeader_description =>
-      'A Kompakt egy keskeny sáv állapotjelzőkkel. A Szalag az üdvözlő szalag a merülési összesítőiddel. Ezen az eszközön mentve.';
 }

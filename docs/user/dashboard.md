@@ -9,16 +9,14 @@ The Dashboard is your home screen: a dense, at-a-glance view of your diving, the
 
 ## Header
 
-Home has two header styles. You choose one for phone-sized screens and one for wider screens in **Settings > Appearance > Home** (see [Customizing the Dashboard](#customizing-the-dashboard)). **Compact** is the default.
+Home opens on a band of animated ocean that holds:
 
-**Compact** is a slim bar across the top that holds:
-
-- a **+** button for the quick actions (see below),
-- the **status lights** (see below),
 - your [diver profile](diver-profile.md) avatar. Tap it to switch diver or add another,
-- and the Submersion logo at the end of the bar. Tap it for **About Submersion**: the version you are running and when it was built.
+- a greeting for the time of day with your name. Under it, a phone shows your dive and hour totals; a wider screen says when and where your last dive was, and shows your dives, hours, sites and countries across the middle,
+- the Submersion logo at the end. Tap it for **About Submersion**: the version you are running and when it was built,
+- and, along the bottom, a **+** button for the quick actions (see below) and the **status lights** (see below).
 
-**Banner** is the welcome banner: an animated ocean with a greeting for the time of day, your name, and your dive and hour totals. On a wider screen it also shows your dives, hours, sites and countries. Your avatar and the Submersion logo sit at either end of it and work as in the compact bar. Under the banner, a thin row holds the **+** button and the status lights. The banner scrolls away with the page, and the row stays at the top.
+As you scroll down, the greeting folds away and the band becomes a slim teal bar that stays at the top with the **+** button, the status lights and your avatar, so a safety warning is always in view.
 
 Tap **+** for the **quick actions**:
 
@@ -27,7 +25,7 @@ Tap **+** for the **quick actions**:
 - **Swap with a buddy** (not in a web browser),
 - and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
 
-On a phone the status lights sit in a strip under the bar, or in the row under the banner.
+On a phone the band shows the short form of the status lights (see below).
 
 ## Status lights
 
@@ -51,7 +49,7 @@ The status lights show what needs your attention. Each has a colour and a short 
 | **Nearby device** | A paired device that cannot sync. |
 | **Data quality** | How many [data issues](data-quality-assistant.md) are waiting. |
 
-On a phone the lights sit in a strip under the bar: any red or amber light is named, and the rest are folded into one **all clear** count. Tap the count to see every light.
+On a phone any red or amber light is named, and the rest are folded into one **all clear** count. Tap the count to see every light.
 
 You can turn any light off (see [Customizing the Dashboard](#customizing-the-dashboard)), but a few safety warnings show anyway: overdue gear, an expired insurance policy, a closed flight window, and a certification that lapsed on a date you entered (a card expiry or a logged renewal).
 
@@ -102,12 +100,11 @@ There are four ready-made layouts:
 
 Open **Settings > Appearance > Home**:
 
-- **Header**: choose **Compact** or **Banner** for **Phone width** and for **Wider screens**. A window you resize switches between the two as it crosses phone width.
 - **Layout**: pick one of the four layouts. If you have changed the panels yourself, you are asked before your arrangement is replaced.
 - **Panels**: show or hide each panel, and drag to reorder them. Changing them makes the layout your own. Tap **Key numbers** to choose which numbers it shows. **Reset to default** returns to the Balanced layout.
 - **Status chips**: turn each status light on or off.
 
-These choices are kept on each device, so your phone and your computer can use different headers and layouts. If you hide every panel, the Dashboard says so and offers **Customize Home** to bring them back.
+These choices are kept on each device, so your phone and your computer can use different layouts. If you hide every panel, the Dashboard says so and offers **Customize Home** to bring them back.
 
 > [!TIP]
 > Keep your equipment service dates and insurance expiry up to date in [Equipment](equipment.md) and [Diver Profile](diver-profile.md), so the lights can warn you before a deadline passes.

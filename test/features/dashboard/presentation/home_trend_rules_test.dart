@@ -33,7 +33,7 @@ void main() {
   group('homeBusiestMonth', () {
     test('is null with only one month of dives', () {
       expect(
-        homeBusiestMonth([
+        homeBusiestMonth(const [
           MonthCount(2026, 1, 0),
           MonthCount(2026, 2, 6),
           MonthCount(2026, 3, 0),
@@ -43,7 +43,7 @@ void main() {
     });
 
     test('takes the most dives, the later month on a tie', () {
-      final m = homeBusiestMonth([
+      final m = homeBusiestMonth(const [
         MonthCount(2026, 3, 6),
         MonthCount(2026, 5, 2),
         MonthCount(2026, 7, 6),

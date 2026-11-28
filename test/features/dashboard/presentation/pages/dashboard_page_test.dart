@@ -24,7 +24,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/hero_header.d
 import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -236,8 +236,6 @@ void main() {
         await pumpHome(tester, width: width, height: 900);
         expect(find.byType(HomeHeroBand), findsOneWidget);
         expect(find.byType(HeroHeader), findsOneWidget);
-        expect(find.byType(HomeHeaderBar), findsNothing);
-        expect(find.byType(HomeStatusStrip), findsNothing);
         expect(find.byKey(HomeQuickActionsMenu.menuKey), findsOneWidget);
         expect(find.byType(HomeLightChip), findsWidgets);
         expect(greetingOpacity(tester), 1);

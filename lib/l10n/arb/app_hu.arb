@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "Merülések havonta",
   "dashboard_panel_sacTrend": "SAC alakulása",
   "dashboard_panel_rmvTrend": "RMV alakulása",
-  "dashboard_panel_lastDives": "{count, plural, =1{utolsó merülés} other{utolsó {count} merülés}}",
   "dashboard_panel_noSac": "Még nincs merülés gázadatokkal",
   "dashboard_panel_depthMix": "Mélységeloszlás",
   "dashboard_panel_noDives": "Még nincs merülés",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "ország",
   "dashboard_semantics_greetingBanner": "Irányítópult üdvözlő banner",
   "dashboard_quickActions_sectionTitle": "Gyors műveletek",
-  "dashboard_quickActions_insights": "Elemzések",
-  "settings_homeHeader_sectionTitle": "Fejléc",
-  "settings_homeHeader_phone": "Telefonszélesség",
-  "settings_homeHeader_wide": "Szélesebb képernyők",
-  "settings_homeHeader_compact": "Kompakt",
-  "settings_homeHeader_banner": "Szalag",
-  "settings_homeHeader_description": "A Kompakt egy keskeny sáv állapotjelzőkkel. A Szalag az üdvözlő szalag a merülési összesítőiddel. Ezen az eszközön mentve."
+  "dashboard_quickActions_insights": "Elemzések"
 }

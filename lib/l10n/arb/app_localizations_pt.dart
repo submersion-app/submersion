@@ -66514,17 +66514,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'Tendência de RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'últimos $count mergulhos',
-      one: 'último mergulho',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Ainda não há mergulhos com dados de gás';
 
   @override
@@ -66864,23 +66853,4 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Análises';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Cabeçalho';
-
-  @override
-  String get settings_homeHeader_phone => 'Largura de telefone';
-
-  @override
-  String get settings_homeHeader_wide => 'Telas mais largas';
-
-  @override
-  String get settings_homeHeader_compact => 'Compacto';
-
-  @override
-  String get settings_homeHeader_banner => 'Faixa';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compacto é uma barra estreita com luzes de status. Faixa é a faixa de boas-vindas com seus totais de mergulho. Salvo neste dispositivo.';
 }

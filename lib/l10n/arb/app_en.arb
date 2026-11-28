@@ -38664,8 +38664,6 @@
   "dashboard_panel_divesPerMonth": "Dives per month",
   "dashboard_panel_sacTrend": "SAC trend",
   "dashboard_panel_rmvTrend": "RMV trend",
-  "dashboard_panel_lastDives": "{count, plural, =1{last dive} other{last {count} dives}}",
-  "@dashboard_panel_lastDives": {"placeholders": {"count": {"type": "int"}}},
   "dashboard_panel_noSac": "No dives with gas data yet",
   "dashboard_panel_depthMix": "Depth mix",
   "dashboard_panel_noDives": "No dives yet",
@@ -38775,17 +38773,5 @@
   "dashboard_hero_statCountries": "countries",
   "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
   "dashboard_quickActions_sectionTitle": "Quick Actions",
-  "dashboard_quickActions_insights": "Insights",
-  "settings_homeHeader_sectionTitle": "Header",
-  "@settings_homeHeader_sectionTitle": {"description": "Settings > Home: heading of the choice between the compact header bar and the welcome banner"},
-  "settings_homeHeader_phone": "Phone width",
-  "@settings_homeHeader_phone": {"description": "Settings > Home: row label for the header used at phone width"},
-  "settings_homeHeader_wide": "Wider screens",
-  "@settings_homeHeader_wide": {"description": "Settings > Home: row label for the header used on tablet and desktop widths"},
-  "settings_homeHeader_compact": "Compact",
-  "@settings_homeHeader_compact": {"description": "Option name: the slim header bar"},
-  "settings_homeHeader_banner": "Banner",
-  "@settings_homeHeader_banner": {"description": "Option name: the welcome banner"},
-  "settings_homeHeader_description": "Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.",
-  "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"}
+  "dashboard_quickActions_insights": "Insights"
 }

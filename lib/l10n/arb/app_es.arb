@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "Inmersiones por mes",
   "dashboard_panel_sacTrend": "Tendencia de SAC",
   "dashboard_panel_rmvTrend": "Tendencia de RMV",
-  "dashboard_panel_lastDives": "{count, plural, =1{última inmersión} other{últimas {count} inmersiones}}",
   "dashboard_panel_noSac": "Aún no hay inmersiones con datos de gas",
   "dashboard_panel_depthMix": "Reparto de profundidad",
   "dashboard_panel_noDives": "Aún no hay inmersiones",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "países",
   "dashboard_semantics_greetingBanner": "Banner de bienvenida del panel",
   "dashboard_quickActions_sectionTitle": "Acciones rápidas",
-  "dashboard_quickActions_insights": "Análisis",
-  "settings_homeHeader_sectionTitle": "Encabezado",
-  "settings_homeHeader_phone": "Ancho de teléfono",
-  "settings_homeHeader_wide": "Pantallas más anchas",
-  "settings_homeHeader_compact": "Compacto",
-  "settings_homeHeader_banner": "Banner",
-  "settings_homeHeader_description": "Compacto es una barra estrecha con luces de estado. Banner es el banner de bienvenida con tus totales de inmersión. Se guarda en este dispositivo."
+  "dashboard_quickActions_insights": "Análisis"
 }

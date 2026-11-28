@@ -66675,17 +66675,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'Évolution du RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dernières plongées',
-      one: 'dernière plongée',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Aucune plongée avec données de gaz';
 
   @override
@@ -67026,23 +67015,4 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Analyses';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'En-tête';
-
-  @override
-  String get settings_homeHeader_phone => 'Largeur de téléphone';
-
-  @override
-  String get settings_homeHeader_wide => 'Écrans plus larges';
-
-  @override
-  String get settings_homeHeader_compact => 'Compact';
-
-  @override
-  String get settings_homeHeader_banner => 'Bannière';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compact est une barre fine avec des voyants d\'état. Bannière est la bannière d\'accueil avec vos totaux de plongée. Enregistré sur cet appareil.';
 }

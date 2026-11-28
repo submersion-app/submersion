@@ -66403,17 +66403,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'AMV-Verlauf';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'letzte $count Tauchgänge',
-      one: 'letzter Tauchgang',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Noch keine Tauchgänge mit Gasdaten';
 
   @override
@@ -66753,23 +66742,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Einblicke';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Kopfzeile';
-
-  @override
-  String get settings_homeHeader_phone => 'Telefonbreite';
-
-  @override
-  String get settings_homeHeader_wide => 'Breitere Bildschirme';
-
-  @override
-  String get settings_homeHeader_compact => 'Kompakt';
-
-  @override
-  String get settings_homeHeader_banner => 'Banner';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Kompakt ist eine schmale Leiste mit Statusanzeigen. Banner ist das Begrüßungsbanner mit deinen Tauchsummen. Wird auf diesem Gerät gespeichert.';
 }

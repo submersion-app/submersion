@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "צלילות לחודש",
   "dashboard_panel_sacTrend": "מגמת SAC",
   "dashboard_panel_rmvTrend": "מגמת RMV",
-  "dashboard_panel_lastDives": "{count, plural, =1{הצלילה האחרונה} other{{count} הצלילות האחרונות}}",
   "dashboard_panel_noSac": "עדיין אין צלילות עם נתוני גז",
   "dashboard_panel_depthMix": "התפלגות עומקים",
   "dashboard_panel_noDives": "עדיין אין צלילות",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "מדינות",
   "dashboard_semantics_greetingBanner": "באנר ברכה בלוח המחוונים",
   "dashboard_quickActions_sectionTitle": "פעולות מהירות",
-  "dashboard_quickActions_insights": "תובנות",
-  "settings_homeHeader_sectionTitle": "כותרת",
-  "settings_homeHeader_phone": "רוחב טלפון",
-  "settings_homeHeader_wide": "מסכים רחבים יותר",
-  "settings_homeHeader_compact": "דחוס",
-  "settings_homeHeader_banner": "באנר",
-  "settings_homeHeader_description": "דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה."
+  "dashboard_quickActions_insights": "תובנות"
 }

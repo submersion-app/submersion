@@ -66144,17 +66144,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV-verloop';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'laatste $count duiken',
-      one: 'laatste duik',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Nog geen duiken met gasgegevens';
 
   @override
@@ -66492,23 +66481,4 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Inzichten';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Koptekst';
-
-  @override
-  String get settings_homeHeader_phone => 'Telefoonbreedte';
-
-  @override
-  String get settings_homeHeader_wide => 'Bredere schermen';
-
-  @override
-  String get settings_homeHeader_compact => 'Compact';
-
-  @override
-  String get settings_homeHeader_banner => 'Banner';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compact is een smalle balk met statuslampjes. Banner is de welkomstbanner met je duiktotalen. Opgeslagen op dit apparaat.';
 }

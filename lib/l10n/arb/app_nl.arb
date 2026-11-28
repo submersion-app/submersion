@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "Duiken per maand",
   "dashboard_panel_sacTrend": "SAC-verloop",
   "dashboard_panel_rmvTrend": "RMV-verloop",
-  "dashboard_panel_lastDives": "{count, plural, =1{laatste duik} other{laatste {count} duiken}}",
   "dashboard_panel_noSac": "Nog geen duiken met gasgegevens",
   "dashboard_panel_depthMix": "Diepteverdeling",
   "dashboard_panel_noDives": "Nog geen duiken",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "landen",
   "dashboard_semantics_greetingBanner": "Dashboard begroetingsbanner",
   "dashboard_quickActions_sectionTitle": "Snelle acties",
-  "dashboard_quickActions_insights": "Inzichten",
-  "settings_homeHeader_sectionTitle": "Koptekst",
-  "settings_homeHeader_phone": "Telefoonbreedte",
-  "settings_homeHeader_wide": "Bredere schermen",
-  "settings_homeHeader_compact": "Compact",
-  "settings_homeHeader_banner": "Banner",
-  "settings_homeHeader_description": "Compact is een smalle balk met statuslampjes. Banner is de welkomstbanner met je duiktotalen. Opgeslagen op dit apparaat."
+  "dashboard_quickActions_insights": "Inzichten"
 }

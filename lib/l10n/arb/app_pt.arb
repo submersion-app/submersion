@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "Mergulhos por mês",
   "dashboard_panel_sacTrend": "Tendência de SAC",
   "dashboard_panel_rmvTrend": "Tendência de RMV",
-  "dashboard_panel_lastDives": "{count, plural, =1{último mergulho} other{últimos {count} mergulhos}}",
   "dashboard_panel_noSac": "Ainda não há mergulhos com dados de gás",
   "dashboard_panel_depthMix": "Distribuição de profundidade",
   "dashboard_panel_noDives": "Ainda não há mergulhos",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "países",
   "dashboard_semantics_greetingBanner": "Banner de saudação do painel",
   "dashboard_quickActions_sectionTitle": "Ações Rápidas",
-  "dashboard_quickActions_insights": "Análises",
-  "settings_homeHeader_sectionTitle": "Cabeçalho",
-  "settings_homeHeader_phone": "Largura de telefone",
-  "settings_homeHeader_wide": "Telas mais largas",
-  "settings_homeHeader_compact": "Compacto",
-  "settings_homeHeader_banner": "Faixa",
-  "settings_homeHeader_description": "Compacto é uma barra estreita com luzes de status. Faixa é a faixa de boas-vindas com seus totais de mergulho. Salvo neste dispositivo."
+  "dashboard_quickActions_insights": "Análises"
 }

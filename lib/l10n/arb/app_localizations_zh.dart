@@ -62352,11 +62352,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV 趋势';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    return '最近 $count 次潜水';
-  }
-
-  @override
   String get dashboard_panel_noSac => '还没有带气体数据的潜水';
 
   @override
@@ -62678,23 +62673,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => '洞察';
-
-  @override
-  String get settings_homeHeader_sectionTitle => '页眉';
-
-  @override
-  String get settings_homeHeader_phone => '手机宽度';
-
-  @override
-  String get settings_homeHeader_wide => '更宽的屏幕';
-
-  @override
-  String get settings_homeHeader_compact => '紧凑';
-
-  @override
-  String get settings_homeHeader_banner => '横幅';
-
-  @override
-  String get settings_homeHeader_description =>
-      '紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。';
 }

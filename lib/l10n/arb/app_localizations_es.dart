@@ -66583,17 +66583,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'Tendencia de RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'últimas $count inmersiones',
-      one: 'última inmersión',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Aún no hay inmersiones con datos de gas';
 
   @override
@@ -66932,23 +66921,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Análisis';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Encabezado';
-
-  @override
-  String get settings_homeHeader_phone => 'Ancho de teléfono';
-
-  @override
-  String get settings_homeHeader_wide => 'Pantallas más anchas';
-
-  @override
-  String get settings_homeHeader_compact => 'Compacto';
-
-  @override
-  String get settings_homeHeader_banner => 'Banner';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compacto es una barra estrecha con luces de estado. Banner es el banner de bienvenida con tus totales de inmersión. Se guarda en este dispositivo.';
 }

@@ -19364,7 +19364,6 @@
   "dashboard_panel_divesPerMonth": "月別ダイブ数",
   "dashboard_panel_sacTrend": "SACの推移",
   "dashboard_panel_rmvTrend": "RMVの推移",
-  "dashboard_panel_lastDives": "{count, plural, =1{最後のダイブ} other{直近{count}本}}",
   "dashboard_panel_noSac": "ガスデータのあるダイブはまだありません",
   "dashboard_panel_depthMix": "水深の内訳",
   "dashboard_panel_noDives": "ダイブはまだありません",
@@ -19448,11 +19447,5 @@
   "dashboard_hero_statCountries": "か国",
   "dashboard_semantics_greetingBanner": "ダッシュボードのあいさつバナー",
   "dashboard_quickActions_sectionTitle": "クイックアクション",
-  "dashboard_quickActions_insights": "インサイト",
-  "settings_homeHeader_sectionTitle": "ヘッダー",
-  "settings_homeHeader_phone": "スマートフォン幅",
-  "settings_homeHeader_wide": "より広い画面",
-  "settings_homeHeader_compact": "コンパクト",
-  "settings_homeHeader_banner": "バナー",
-  "settings_homeHeader_description": "コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。"
+  "dashboard_quickActions_insights": "インサイト"
 }

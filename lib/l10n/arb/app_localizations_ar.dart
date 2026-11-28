@@ -67563,20 +67563,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'اتجاه RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'آخر $count غطسة',
-      many: 'آخر $count غطسة',
-      few: 'آخر $count غطسات',
-      two: 'آخر غطستين',
-      one: 'آخر غطسة',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'لا توجد غطسات ببيانات غاز بعد';
 
   @override
@@ -67920,23 +67906,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'الرؤى';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'الترويسة';
-
-  @override
-  String get settings_homeHeader_phone => 'عرض الهاتف';
-
-  @override
-  String get settings_homeHeader_wide => 'الشاشات الأعرض';
-
-  @override
-  String get settings_homeHeader_compact => 'مضغوط';
-
-  @override
-  String get settings_homeHeader_banner => 'لافتة';
-
-  @override
-  String get settings_homeHeader_description =>
-      'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
 }

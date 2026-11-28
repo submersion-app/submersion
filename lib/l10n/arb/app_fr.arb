@@ -19365,7 +19365,6 @@
   "dashboard_panel_divesPerMonth": "Plongées par mois",
   "dashboard_panel_sacTrend": "Évolution du SAC",
   "dashboard_panel_rmvTrend": "Évolution du RMV",
-  "dashboard_panel_lastDives": "{count, plural, =1{dernière plongée} other{{count} dernières plongées}}",
   "dashboard_panel_noSac": "Aucune plongée avec données de gaz",
   "dashboard_panel_depthMix": "Répartition des profondeurs",
   "dashboard_panel_noDives": "Aucune plongée pour l'instant",
@@ -19449,11 +19448,5 @@
   "dashboard_hero_statCountries": "pays",
   "dashboard_semantics_greetingBanner": "Bannière d'accueil du tableau de bord",
   "dashboard_quickActions_sectionTitle": "Actions rapides",
-  "dashboard_quickActions_insights": "Analyses",
-  "settings_homeHeader_sectionTitle": "En-tête",
-  "settings_homeHeader_phone": "Largeur de téléphone",
-  "settings_homeHeader_wide": "Écrans plus larges",
-  "settings_homeHeader_compact": "Compact",
-  "settings_homeHeader_banner": "Bannière",
-  "settings_homeHeader_description": "Compact est une barre fine avec des voyants d'état. Bannière est la bannière d'accueil avec vos totaux de plongée. Enregistré sur cet appareil."
+  "dashboard_quickActions_insights": "Analyses"
 }
