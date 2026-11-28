@@ -381,10 +381,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 394) await _assertTankPresetRatedCapacityColumn();
     if (from < 394) await reportProgress();
 
+    // v396 (issue #5001): a country flags switch for dives, buddies and
+    // trips, each seeded from show_country_flags, which now covers sites
+    // only. The copy runs here and never in beforeOpen, which would undo a
+    // switch changed later. The floor does not move.
+    if (from < 396) await _seedCountryFlagSwitches();
+    if (from < 396) await reportProgress();
+
     // v397 (issue #5140): equipment.seller_buddy_id and
     // seller_dive_center_id, who sold a gear item. Nullable, no backfill,
     // re-asserted in beforeOpen; the floor does not move. Numbered 397
-    // because open work claims 395 and 396.
+    // because open work claims 395.
     if (from < 397) await _assertEquipmentSellerColumns();
     if (from < 397) await reportProgress();
   }

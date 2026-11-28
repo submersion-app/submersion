@@ -1843,9 +1843,13 @@ class AppDatabase extends _$AppDatabase {
     // v394: tank_presets.rated_capacity_cuft, the rated capacity a copy of a
     // built-in preset keeps (issue #800). Nullable; the floor does not move.
     394,
+    // v396: diver_settings.show_dive_country_flags, show_buddy_country_flags
+    // and show_trip_country_flags, seeded from show_country_flags (issue
+    // #5001). The floor does not move.
+    396,
     // v397: equipment.seller_buddy_id and equipment.seller_dive_center_id,
     // who sold a gear item (issue #5140). Nullable, no backfill; the floor
-    // does not move. Numbered 397 because open work claims 395 and 396.
+    // does not move. Numbered 397 because open work claims 395.
     397,
   ];
 
