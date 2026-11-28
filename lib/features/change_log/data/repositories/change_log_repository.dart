@@ -219,6 +219,38 @@ class ChangeLogRepository {
     return row.read<int>('c');
   }
 
+  /// How many of [operationId]'s listed records sit under each root in
+  /// [table], in the order the roots first came, of [onlyRoots] if given:
+  /// the dives a run over many dives tagged, to undo it dive by dive
+  /// (issue #5127). A record with no root of its own counts under itself.
+  Future<Map<ChangeLogRoot, int>> countEventsByRoot(
+    String operationId, {
+    required String table,
+    Set<ChangeLogRoot>? onlyRoots,
+  }) async {
+    final listed = _listedEvent('change_log_events');
+    final under = _under(onlyRoots);
+    final rows = await _db
+        .customSelect(
+          'SELECT COALESCE(root_id, record_id) AS rid, COUNT(*) AS c '
+          'FROM change_log_events WHERE operation_id = ? '
+          'AND COALESCE(root_table, table_name) = ? '
+          'AND ${listed.sql} ${under.sql} '
+          'GROUP BY rid ORDER BY MIN(id)',
+          variables: [
+            Variable<String>(operationId),
+            Variable<String>(table),
+            ...listed.variables,
+            ...under.variables,
+          ],
+        )
+        .get();
+    return {
+      for (final row in rows)
+        (table: table, id: row.read<String>('rid')): row.read<int>('c'),
+    };
+  }
+
   /// `AND` an event's root is one of [roots], or nothing when null.
   static ChangeLogSql _under(Set<ChangeLogRoot>? roots) {
     if (roots == null) return (sql: '', variables: const []);

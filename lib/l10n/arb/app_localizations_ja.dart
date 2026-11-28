@@ -61758,6 +61758,25 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_undoEntry => 'この変更を元に戻す';
 
   @override
+  String get changeLog_undoByDive => '一部のダイブだけ元に戻す…';
+
+  @override
+  String get changeLog_undoByDive_title => 'どのダイブを元に戻しますか？';
+
+  @override
+  String get changeLog_undoByDive_go => '元に戻す';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の変更',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'この操作で追加されたものを削除し、その他の変更を元に戻します。実行前に確認し、その後に編集した内容があれば一覧表示します。';
 

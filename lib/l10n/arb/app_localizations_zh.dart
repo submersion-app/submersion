@@ -60418,6 +60418,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_undoEntry => '撤销此更改';
 
   @override
+  String get changeLog_undoByDive => '仅撤销部分潜水…';
+
+  @override
+  String get changeLog_undoByDive_title => '撤销哪些潜水？';
+
+  @override
+  String get changeLog_undoByDive_go => '撤销';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain => '移除此操作添加的内容并撤销其他更改。会先询问，并列出您之后编辑过的内容。';
 
   @override

@@ -100525,6 +100525,30 @@ abstract class AppLocalizations {
   /// **'Undo this change'**
   String get changeLog_undoEntry;
 
+  /// No description provided for @changeLog_undoByDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo for some dives…'**
+  String get changeLog_undoByDive;
+
+  /// No description provided for @changeLog_undoByDive_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo which dives?'**
+  String get changeLog_undoByDive_title;
+
+  /// No description provided for @changeLog_undoByDive_go.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get changeLog_undoByDive_go;
+
+  /// No description provided for @changeLog_undoByDive_records.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String changeLog_undoByDive_records(int count);
+
   /// No description provided for @changeLog_undo_explain.
   ///
   /// In en, this message translates to:

@@ -64520,6 +64520,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changeLog_undoEntry => 'Annuler cette modification';
 
   @override
+  String get changeLog_undoByDive => 'Annuler pour certaines plongées…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Quelles plongées annuler ?';
+
+  @override
+  String get changeLog_undoByDive_go => 'Annuler';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications',
+      one: '$count modification',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'Supprime ce qui a été ajouté et annule les autres modifications. Demande d\'abord et liste ce que vous avez modifié depuis.';
 

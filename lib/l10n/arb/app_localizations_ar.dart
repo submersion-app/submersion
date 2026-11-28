@@ -65398,6 +65398,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_undoEntry => 'التراجع عن هذا التغيير';
 
   @override
+  String get changeLog_undoByDive => 'التراجع لبعض الغطسات…';
+
+  @override
+  String get changeLog_undoByDive_title => 'التراجع عن أي غطسات؟';
+
+  @override
+  String get changeLog_undoByDive_go => 'تراجع';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير',
+      many: '$count تغييرًا',
+      few: '$count تغييرات',
+      two: 'تغييران',
+      one: 'تغيير واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'يزيل ما أضافه ويعكس تغييراته الأخرى. يسأل أولًا ويعرض ما عدّلته بعد ذلك.';
 

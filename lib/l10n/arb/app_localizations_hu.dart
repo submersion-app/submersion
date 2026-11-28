@@ -64004,6 +64004,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get changeLog_undoEntry => 'Változás visszavonása';
 
   @override
+  String get changeLog_undoByDive => 'Visszavonás egyes merülésekre…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Mely merülésekre vonja vissza?';
+
+  @override
+  String get changeLog_undoByDive_go => 'Visszavonás';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count módosítás',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'Eltávolítja a hozzáadott elemeket, és visszavonja a többi változást. Előbb rákérdez, és felsorolja, amit azóta szerkesztett.';
 

@@ -63386,6 +63386,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_undoEntry => 'Undo this change';
 
   @override
+  String get changeLog_undoByDive => 'Undo for some dives…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Undo which dives?';
+
+  @override
+  String get changeLog_undoByDive_go => 'Undo';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes',
+      one: '1 change',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'Removes what this added and reverses its other changes. Asks first, and lists anything you have edited since.';
 

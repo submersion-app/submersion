@@ -63047,6 +63047,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_undoEntry => 'ביטול השינוי הזה';
 
   @override
+  String get changeLog_undoByDive => 'ביטול עבור חלק מהצלילות…';
+
+  @override
+  String get changeLog_undoByDive_title => 'אילו צלילות לבטל?';
+
+  @override
+  String get changeLog_undoByDive_go => 'ביטול';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שינויים',
+      one: 'שינוי אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'מסיר את מה שנוסף ומבטל את שאר השינויים. שואל קודם ומציג מה ערכתם מאז.';
 

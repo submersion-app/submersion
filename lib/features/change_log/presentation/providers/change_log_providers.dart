@@ -313,3 +313,33 @@ final changeLogEntryDetailProvider = FutureProvider.autoDispose
         plan: plan,
       );
     });
+
+/// One dive an entry touched: how many of the entry's records sit under it,
+/// and what the dive is called now (issue #5127).
+typedef ChangeLogDiveShare = ({
+  ChangeLogRoot root,
+  int records,
+  ConflictReference? name,
+});
+
+/// The dives an entry touched, in the order it reached them, when it
+/// touched more than one: what its page offers to undo dive by dive, as a
+/// Find species run over many dives files one entry for all of them (issue
+/// #5127). Empty for an entry about one dive or none.
+final changeLogEntryDivesProvider = FutureProvider.autoDispose
+    .family<List<ChangeLogDiveShare>, String>((ref, id) async {
+      final detail = await ref.watch(changeLogEntryDetailProvider(id).future);
+      if (detail == null || !detail.operation.isBulk) return const [];
+      final repository = ref.watch(changeLogRepositoryProvider);
+      final counts = await repository.countEventsByRoot(
+        id,
+        table: 'dives',
+        onlyRoots: detail.operation.shownRoots,
+      );
+      if (counts.length < 2) return const [];
+      final names = await repository.describeRoots(counts.keys);
+      return [
+        for (final MapEntry(key: root, value: records) in counts.entries)
+          (root: root, records: records, name: names[root]),
+      ];
+    });
