@@ -248,6 +248,30 @@ void main() {
       expect(find.textContaining(RegExp(r'^avg 15.* · -2')), findsOneWidget);
     });
 
+    testWidgets('a screen reader hears the average in the header', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 10; i++)
+                TrendDataPoint(date: DateTime(2026, 1, 1 + i), value: 15),
+            ],
+          ),
+        ],
+      );
+      expect(find.bySemanticsLabel(RegExp(r'^avg 15')), findsOneWidget);
+      // The title is in the panel's own label, not spoken twice.
+      expect(find.bySemanticsLabel('RMV trend'), findsNothing);
+      semantics.dispose();
+    });
+
     testWidgets('nine points give an average and no change', (tester) async {
       await pumpPanel(
         tester,

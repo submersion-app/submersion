@@ -85,11 +85,15 @@ class HomePanel extends StatelessWidget {
         Icon(icon, size: 16, color: accent),
         const SizedBox(width: 6),
         Flexible(
-          child: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: titleStyle,
+          // The panel's own label already says the title, so the drawn
+          // title is not read a second time; the trailing facts are.
+          child: ExcludeSemantics(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: titleStyle,
+            ),
           ),
         ),
         if (trailing != null) ...[
@@ -126,13 +130,10 @@ class HomePanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The panel's own label already says the title, so the
-              // drawn title is not read a second time.
-              ExcludeSemantics(
-                child: padding == EdgeInsets.zero
-                    ? Padding(padding: const EdgeInsets.all(8), child: header)
-                    : header,
-              ),
+              if (padding == EdgeInsets.zero)
+                Padding(padding: const EdgeInsets.all(8), child: header)
+              else
+                header,
               SizedBox(height: padding == EdgeInsets.zero ? 0 : 6),
               Expanded(
                 child: ClipRect(
