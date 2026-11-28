@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -15,6 +16,7 @@ class TripSiteWishRepository {
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
   final _log = LoggerService.forClass(TripSiteWishRepository);
+  final _uuid = const Uuid();
 
   /// Emits whenever the table changes, a sync's writes among them.
   Stream<void> watchChanges() =>
@@ -128,6 +130,60 @@ class TripSiteWishRepository {
       );
       rethrow;
     }
+  }
+
+  /// Adds a wish for [siteId] to [tripId] and answers its id, or the id of
+  /// the trip's wish for that site when it has one already.
+  Future<String> createWish({
+    required String tripId,
+    required String siteId,
+    DateTime? checkedOffAt,
+  }) async {
+    final existing = (await getByTripId(
+      tripId,
+    )).where((w) => w.siteId == siteId).firstOrNull;
+    if (existing != null) return existing.id;
+    final now = DateTime.now();
+    final wish = TripSiteWish(
+      id: _uuid.v4(),
+      tripId: tripId,
+      siteId: siteId,
+      checkedOffAt: checkedOffAt,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await applyChanges(tripId, const [], [wish]);
+    return wish.id;
+  }
+
+  /// Ticks wish [id] off at [at], or takes the tick back when [at] is null.
+  /// Answers false when there is no such wish.
+  Future<bool> updateCheckedOff(String id, DateTime? at) async {
+    final wish = await getById(id);
+    if (wish == null) return false;
+    await applyChanges(
+      wish.tripId,
+      [wish],
+      [wish.copyWith(checkedOffAt: () => at)],
+    );
+    return true;
+  }
+
+  /// Deletes wish [id], tombstoned for sync. Answers false when there is no
+  /// such wish.
+  Future<bool> deleteWish(String id) async {
+    final wish = await getById(id);
+    if (wish == null) return false;
+    await applyChanges(wish.tripId, [wish], const []);
+    return true;
+  }
+
+  /// Wish [id], or null when there is none.
+  Future<TripSiteWish?> getById(String id) async {
+    final row = await (_db.select(
+      _db.tripSiteWishes,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _fromRow(row);
   }
 
   TripSiteWish _fromRow(TripSiteWishRow row) => TripSiteWish(

@@ -430,6 +430,13 @@ final covered = <String, String>{
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
   for (final method in const [
+    'applyChanges',
+    'createWish',
+    'updateCheckedOff',
+    'deleteWish',
+  ])
+    '$trips/trip_site_wish_repository.dart:$method': 'trip_site_wishes',
+  for (final method in const [
     'createCylinder',
     'createCylinders',
     'updateCylinder',

@@ -32,6 +32,7 @@ void main() {
     'liveaboard_detail_records': 'liveaboardDetails',
     'trip_itinerary_days': 'itineraryDays',
     'trip_day_weather': 'tripDayWeather',
+    'trip_site_wishes': 'tripSiteWishes',
     'trip_cylinders': 'tripCylinders',
     'trip_cylinder_events': 'tripCylinderEvents',
     'checklist_templates': 'checklistTemplates',

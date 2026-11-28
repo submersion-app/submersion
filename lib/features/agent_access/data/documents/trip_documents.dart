@@ -8,6 +8,7 @@ import 'package:submersion/features/trips/domain/entities/liveaboard_details.dar
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
+import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 
 /// The agent-facing document for a trip. Metric, unit-named keys.
 Map<String, Object?> tripDocument(Trip t) => {
@@ -41,6 +42,14 @@ Map<String, Object?> itineraryDayDocument(ItineraryDay d) => {
   'longitude': d.longitude,
   'notes': d.notes,
   'planned_dives': d.plannedDives,
+};
+
+Map<String, Object?> tripSiteWishDocument(TripSiteWish w) => {
+  'id': w.id,
+  'trip_id': w.tripId,
+  'site_id': w.siteId,
+  'checked_off': w.isCheckedOff,
+  'checked_off_at': instant(w.checkedOffAt),
 };
 
 Map<String, Object?> liveaboardDetailsDocument(LiveaboardDetails l) => {

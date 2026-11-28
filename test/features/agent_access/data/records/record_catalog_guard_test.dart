@@ -86,8 +86,6 @@ const _unexposedTables = {
   // What a profile hid from itself; visibility already honours it.
   'site_hides',
   'trip_hides',
-  // A trip's site wish list: not yet given a record family; SQL reads it.
-  'trip_site_wishes',
 };
 
 void main() {
