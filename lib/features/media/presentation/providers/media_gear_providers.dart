@@ -36,6 +36,8 @@ final linkedMediaIdsForEquipmentProvider =
       ref.invalidateSelfWhen(
         ref.read(diveRepositoryProvider).watchTables(const {'dives'}),
       );
+      // And whether the diver sees the item at all: owned, or shared.
+      invalidateOnEquipmentListChanges(ref);
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
       return repository.linkedMediaIdsFor(equipmentId, diverId: diverId);
     });

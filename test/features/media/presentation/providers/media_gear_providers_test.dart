@@ -84,4 +84,27 @@ void main() {
 
     expect(gear.linkedReads, 2);
   });
+
+  test('linked photos are read again when a gear share changes', () async {
+    // A share revoked or granted changes whether the item's photos show.
+    final gear = _CountingGear();
+    final container = ProviderContainer(
+      overrides: [
+        mediaGearRepositoryProvider.overrideWithValue(gear),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(linkedMediaIdsForEquipmentProvider('e1'), (_, _) {});
+    await container.read(linkedMediaIdsForEquipmentProvider('e1').future);
+    expect(gear.linkedReads, 1);
+
+    db.notifyUpdates({
+      TableUpdate.onTable(db.equipmentShares, kind: UpdateKind.delete),
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await container.read(linkedMediaIdsForEquipmentProvider('e1').future);
+
+    expect(gear.linkedReads, 2);
+  });
 }

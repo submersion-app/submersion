@@ -157,8 +157,10 @@ class MediaGearRepository {
   }
 
   /// The ids of the linkable photos linked to [equipmentId] that [diverId]
-  /// can see, newest first: a photo on another diver's dive is left out, a
-  /// photo on no dive is kept, as the Library scopes them. A null [diverId]
+  /// can see, newest first by the Library's date (taken, else added): a
+  /// photo on another diver's dive is left out, a photo on no dive is kept,
+  /// as the Library scopes them, and nothing is shown for gear [diverId]
+  /// neither owns nor has shared with them (issue #2046). A null [diverId]
   /// sees all. Ids only, so an item linked to thousands of photos costs one
   /// narrow read; callers read the rows of the photos they draw.
   Future<List<String>> linkedMediaIdsFor(
@@ -169,15 +171,25 @@ class MediaGearRepository {
         .customSelect(
           'SELECT m.id AS id FROM media m '
           'JOIN media_equipment l ON l.media_id = m.id '
+          'JOIN equipment e ON e.id = l.equipment_id '
           'LEFT JOIN dives d ON d.id = m.dive_id '
           'WHERE l.equipment_id = ?1 AND $linkableSql '
           'AND (?2 IS NULL OR m.dive_id IS NULL OR d.diver_id = ?2) '
-          'ORDER BY m.taken_at DESC, m.id',
+          // The gear's own visibility: owned, or shared with the viewer.
+          'AND (?2 IS NULL OR e.diver_id = ?2 OR e.id IN '
+          '(SELECT equipment_id FROM equipment_shares WHERE diver_id = ?2)) '
+          'ORDER BY COALESCE(m.taken_at, m.created_at) DESC, m.id',
           variables: [
             Variable.withString(equipmentId),
             Variable<String>(diverId),
           ],
-          readsFrom: {_db.media, _db.mediaEquipment, _db.dives},
+          readsFrom: {
+            _db.media,
+            _db.mediaEquipment,
+            _db.dives,
+            _db.equipment,
+            _db.equipmentShares,
+          },
         )
         .get();
     return [for (final r in rows) r.read<String>('id')];

@@ -15,13 +15,15 @@ void main() {
     String fileType = 'photo',
     String sourceType = 'platformGallery',
     String? equipmentId,
-    int takenAt = 0,
+    int? takenAt = 0,
+    int createdAt = 1,
   }) => db.customStatement(
     'INSERT INTO media (id, file_path, file_type, source_type, dive_id, '
     'equipment_id, taken_at, created_at, updated_at) '
     "VALUES ('$id', '', '$fileType', '$sourceType', "
     "${diveId == null ? 'NULL' : "'$diveId'"}, "
-    "${equipmentId == null ? 'NULL' : "'$equipmentId'"}, $takenAt, 1, 1)",
+    "${equipmentId == null ? 'NULL' : "'$equipmentId'"}, "
+    "${takenAt ?? 'NULL'}, $createdAt, 1)",
   );
 
   Future<int> count(String sql) async =>
@@ -36,10 +38,15 @@ void main() {
         "VALUES ('$id', '$id', 0, 0)",
       );
     }
-    for (final id in ['e1', 'e2', 'cyl']) {
+    for (final (id, diver) in [
+      ('e1', 'owner'),
+      ('e2', 'owner'),
+      ('cyl', 'owner'),
+      ('wife-suit', 'wife'),
+    ]) {
       await db.customStatement(
-        'INSERT INTO equipment (id, name, type, created_at, updated_at) '
-        "VALUES ('$id', '$id', 'other', 0, 0)",
+        'INSERT INTO equipment (id, name, type, created_at, updated_at, '
+        "diver_id) VALUES ('$id', '$id', 'other', 0, 0, '$diver')",
       );
     }
     for (final (id, diver) in [('d1', 'owner'), ('d2', 'wife')]) {
@@ -111,6 +118,29 @@ void main() {
     final ids = await repo.linkedMediaIdsFor('e1', diverId: 'owner');
     expect(ids, ['m3', 'm1'], reason: 'newest first');
     expect(await repo.mediaIdsFor('e1'), unorderedEquals(['m1', 'm2', 'm3']));
+  });
+
+  test("linkedMediaIdsFor shows another diver's gear only once it is shared "
+      'with the viewer', () async {
+    await repo.addGear(['m3'], ['wife-suit']);
+    expect(await repo.linkedMediaIdsFor('wife-suit', diverId: 'owner'), []);
+
+    await db.customStatement(
+      'INSERT INTO equipment_shares (id, equipment_id, diver_id, created_at) '
+      "VALUES ('s1', 'wife-suit', 'owner', 0)",
+    );
+    expect(await repo.linkedMediaIdsFor('wife-suit', diverId: 'owner'), ['m3']);
+  });
+
+  test('linkedMediaIdsFor orders an undated photo by when it was added, '
+      'as the Library does', () async {
+    await media('undated', takenAt: null, createdAt: 100);
+    await repo.addGear(['m1', 'm3', 'undated'], ['e1']);
+    expect(await repo.linkedMediaIdsFor('e1', diverId: 'owner'), [
+      'undated',
+      'm3',
+      'm1',
+    ]);
   });
 
   test('linkedMediaIdsFor leaves out documents and gear photos', () async {
