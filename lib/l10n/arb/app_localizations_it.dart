@@ -57016,18 +57016,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tutte le foto e i video vengono analizzati di nuovo. I tuoi tag delle specie restano. I suggerimenti che hai ignorato ricompaiono e nulla viene etichettato automaticamente.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'Specie $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'Ricerca delle specie in $dives. L’avanzamento è mostrato nella navigazione.';
+    return 'Ricerca delle specie in $dives. L’avanzamento resta visibile in ogni pagina.';
   }
 
   @override

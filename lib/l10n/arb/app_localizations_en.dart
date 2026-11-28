@@ -56132,18 +56132,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every photo and video is analysed again. Your species tags stay. Suggestions you dismissed come back, and nothing is tagged automatically.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'Species $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'Finding species in $dives. Its progress shows in the navigation.';
+    return 'Finding species in $dives. Its progress stays in view on every page.';
   }
 
   @override

@@ -56998,18 +56998,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Todas as fotos e vídeos são analisados novamente. Suas etiquetas de espécies permanecem. As sugestões que você dispensou voltam a aparecer e nada é etiquetado automaticamente.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'Espécies $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'Procurando espécies em $dives. O progresso aparece na navegação.';
+    return 'Procurando espécies em $dives. O progresso fica visível em todas as páginas.';
   }
 
   @override

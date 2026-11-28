@@ -55820,18 +55820,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'כל התמונות והסרטונים ינותחו מחדש. תגיות המינים שלך נשמרות. הצעות שדחית יחזרו, ושום דבר לא יתויג אוטומטית.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'מינים $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'מחפש מינים ב$dives. ההתקדמות מוצגת בניווט.';
+    return 'מחפש מינים ב$dives. ההתקדמות נשארת גלויה בכל עמוד.';
   }
 
   @override

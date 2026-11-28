@@ -53439,18 +53439,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现，且不会自动添加标签。';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return '物种 $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return '正在$dives中查找物种。进度显示在导航栏中。';
+    return '正在$dives中查找物种。进度在每个页面上都会显示。';
   }
 
   @override

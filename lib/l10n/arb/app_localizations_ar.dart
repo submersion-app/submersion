@@ -57894,18 +57894,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'سيُعاد تحليل كل الصور ومقاطع الفيديو. تبقى وسوم الأنواع كما هي. الاقتراحات التي رفضتها ستعود للظهور، ولن يُوسم شيء تلقائيًا.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'الأنواع $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'جارٍ البحث عن الأنواع في $dives. يظهر التقدم في شريط التنقل.';
+    return 'جارٍ البحث عن الأنواع في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
   }
 
   @override

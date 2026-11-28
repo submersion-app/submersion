@@ -56883,18 +56883,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Fotos und Videos werden erneut analysiert. Deine Arten-Tags bleiben erhalten. Verworfene Vorschläge erscheinen wieder, und es wird nichts automatisch markiert.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'Arten $percent %';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent %';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'Arten werden gesucht in $dives. Der Fortschritt steht in der Navigation.';
+    return 'Arten werden gesucht in $dives. Der Fortschritt bleibt auf jeder Seite sichtbar.';
   }
 
   @override

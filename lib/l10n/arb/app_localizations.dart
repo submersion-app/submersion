@@ -89029,12 +89029,6 @@ abstract class AppLocalizations {
   /// **'Every photo and video is analysed again. Your species tags stay. Suggestions you dismissed come back, and nothing is tagged automatically.'**
   String get speciesBatch_recheckNote;
 
-  /// No description provided for @speciesBatch_pill.
-  ///
-  /// In en, this message translates to:
-  /// **'Species {percent}%'**
-  String speciesBatch_pill(int percent);
-
   /// No description provided for @speciesBatch_percent.
   ///
   /// In en, this message translates to:
@@ -89044,7 +89038,7 @@ abstract class AppLocalizations {
   /// No description provided for @speciesBatch_started.
   ///
   /// In en, this message translates to:
-  /// **'Finding species in {dives}. Its progress shows in the navigation.'**
+  /// **'Finding species in {dives}. Its progress stays in view on every page.'**
   String speciesBatch_started(String dives);
 
   /// No description provided for @media_species_confirmTag.

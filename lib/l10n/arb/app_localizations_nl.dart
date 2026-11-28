@@ -56661,18 +56661,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Alle foto\'s en video\'s worden opnieuw geanalyseerd. Je soortlabels blijven behouden. Suggesties die je hebt genegeerd komen terug en er wordt niets automatisch gelabeld.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'Soorten $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'Soorten zoeken in $dives. De voortgang staat in de navigatie.';
+    return 'Soorten zoeken in $dives. De voortgang blijft op elke pagina zichtbaar.';
   }
 
   @override

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_progress_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-/// Find species over many dives, seen from every page (issue #5127): a run
-/// carries on whatever page the diver opens, so its progress shows in the
-/// navigation. Tapping it opens the full progress card.
 
 /// The progress card in a bottom sheet, closed by itself when the run ends.
 Future<void> showSpeciesBatchSheet(BuildContext context) =>
@@ -34,91 +31,11 @@ Future<void> showSpeciesBatchSheet(BuildContext context) =>
 
 int _percent(SpeciesBatchProgress p) => (p.fraction * 100).floor();
 
-/// The navigation rail's widths, open (its `minExtendedWidth` in the main
-/// scaffold) and closed (Material's default).
-const double kRailExtendedWidth = 190;
-const double kRailCollapsedWidth = 80;
-
-/// The pill at the foot of the navigation rail, pinned below its scroll:
-/// ring and percentage, with its label while the rail is [extended]. Draws
-/// nothing while no run goes.
-class SpeciesBatchRailPill extends ConsumerWidget {
-  const SpeciesBatchRailPill({super.key, required this.extended});
-
-  /// Whether the rail shows its labels, so the pill has room for its own.
-  final bool extended;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final progress = ref.watch(speciesBatchProgressProvider);
-    if (progress == null) return const SizedBox.shrink();
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final tooltip = l10n.speciesBatch_progress(
-      progress.diveNumber,
-      progress.diveCount,
-      progress.itemsDone,
-      progress.itemsTotal,
-    );
-    final ring = SizedBox.square(
-      dimension: 20,
-      child: CircularProgressIndicator(
-        strokeWidth: 2.5,
-        value: progress.itemsTotal == 0 ? null : progress.fraction,
-      ),
-    );
-    // No wider than the rail above it, open or closed: a long translation
-    // is cut short rather than widening the navigation.
-    return ConstrainedBox(
-      key: const ValueKey('species_batch_rail_pill'),
-      constraints: BoxConstraints(
-        maxWidth: extended ? kRailExtendedWidth : kRailCollapsedWidth,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-        child: Tooltip(
-          message: tooltip,
-          child: Material(
-            color: progress.paused
-                ? theme.colorScheme.errorContainer
-                : theme.colorScheme.secondaryContainer,
-            shape: const StadiumBorder(),
-            child: InkWell(
-              customBorder: const StadiumBorder(),
-              onTap: () => showSpeciesBatchSheet(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: extended
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          ring,
-                          const SizedBox(width: 10),
-                          Flexible(
-                            child: Text(
-                              l10n.speciesBatch_pill(_percent(progress)),
-                              style: theme.textTheme.labelLarge,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      )
-                    : ring,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The slim strip above a phone's bottom navigation, like the GPS
-/// recording's. Draws nothing while no run goes.
+/// Find species over many dives, seen from every page (issue #5127): a run
+/// carries on whatever page the diver opens, so a strip across the window
+/// shows it for as long as it goes, above the content on a desktop and
+/// above the bottom navigation on a phone. A tap opens the full progress
+/// card, with Resume and Cancel. Draws nothing while no run goes.
 class SpeciesBatchStrip extends ConsumerWidget {
   const SpeciesBatchStrip({super.key});
 
@@ -135,6 +52,17 @@ class SpeciesBatchStrip extends ConsumerWidget {
     final foreground = progress.paused
         ? scheme.onErrorContainer
         : scheme.onSecondaryContainer;
+    final status = !progress.paused
+        ? l10n.speciesBatch_progressTitle
+        : progress.pauseReason == DiveRunPause.tooHot
+        ? l10n.speciesReview_pausedHot
+        : l10n.speciesBatch_pausedBackground;
+    final counts = l10n.speciesBatch_progress(
+      progress.diveNumber,
+      progress.diveCount,
+      progress.itemsDone,
+      progress.itemsTotal,
+    );
     return Material(
       key: const ValueKey('species_batch_strip'),
       color: background,
@@ -144,7 +72,7 @@ class SpeciesBatchStrip extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             LinearProgressIndicator(
-              minHeight: 2,
+              minHeight: 3,
               value: progress.itemsTotal == 0 ? null : progress.fraction,
             ),
             Padding(
@@ -159,12 +87,7 @@ class SpeciesBatchStrip extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      l10n.speciesBatch_progress(
-                        progress.diveNumber,
-                        progress.diveCount,
-                        progress.itemsDone,
-                        progress.itemsTotal,
-                      ),
+                      '$status · $counts',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: foreground,
                       ),
@@ -172,6 +95,7 @@ class SpeciesBatchStrip extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     l10n.speciesBatch_percent(_percent(progress)),
                     style: theme.textTheme.labelLarge?.copyWith(

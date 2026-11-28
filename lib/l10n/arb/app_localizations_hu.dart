@@ -56680,18 +56680,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Minden fotót és videót újra elemez az alkalmazás. A fajcímkék megmaradnak. Az elvetett javaslatok visszatérnek, és semmi sem kap automatikusan címkét.';
 
   @override
-  String speciesBatch_pill(int percent) {
-    return 'Fajok $percent%';
-  }
-
-  @override
   String speciesBatch_percent(int percent) {
     return '$percent%';
   }
 
   @override
   String speciesBatch_started(String dives) {
-    return 'Fajok keresése: $dives. Az előrehaladás a navigációban látható.';
+    return 'Fajok keresése: $dives. Az előrehaladás minden oldalon látható marad.';
   }
 
   @override
