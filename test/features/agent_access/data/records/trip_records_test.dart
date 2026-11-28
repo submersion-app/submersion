@@ -340,6 +340,46 @@ void main() {
       });
     }
 
+    test(
+      'trip_site_wishes read by id, list by trip, stop at the profile',
+      () async {
+        await db
+            .into(db.diveSites)
+            .insert(
+              DiveSitesCompanion.insert(
+                id: 'kri',
+                name: 'Cape Kri',
+                createdAt: t,
+                updatedAt: t,
+                diverId: const Value(kDiverA),
+              ),
+            );
+        for (final id in ['mine', 'theirs']) {
+          await db
+              .into(db.tripSiteWishes)
+              .insert(
+                TripSiteWishesCompanion.insert(
+                  id: 'wish-$id',
+                  tripId: id,
+                  siteId: 'kri',
+                  checkedOffAt: Value(id == 'mine' ? t : null),
+                  createdAt: t,
+                  updatedAt: t,
+                ),
+              );
+        }
+        final doc = (await h.one('trip_site_wishes', 'wish-mine'))!;
+        expect(doc['trip_id'], 'mine');
+        expect(doc['site_id'], 'kri');
+        expect(doc['checked_off'], isTrue);
+        expect(await h.one('trip_site_wishes', 'wish-theirs'), isNull);
+        expect(await h.list('trip_site_wishes', parentId: 'mine'), [
+          'wish-mine',
+        ]);
+        expect(await h.list('trip_site_wishes', parentId: 'theirs'), isEmpty);
+      },
+    );
+
     for (final (entity, own, other) in [
       ('trip_checklist_sections', 'sec-mine', 'sec-theirs'),
       ('trip_checklist_items', 'chk-mine', 'chk-theirs'),

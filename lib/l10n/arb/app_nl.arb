@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "Duik openen",
   "trips_siteWishes_openPlannedDive": "Geplande duik openen",
   "trips_siteWishes_openSite": "Stek openen",
-  "trips_siteWishes_remove": "Van de lijst halen"
+  "trips_siteWishes_remove": "Van de lijst halen",
+  "settings_conflict_field_checkedOffAt": "Afgevinkt"
 }

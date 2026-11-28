@@ -67064,4 +67064,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'Eltávolítás a listáról';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Kipipálva';
 }

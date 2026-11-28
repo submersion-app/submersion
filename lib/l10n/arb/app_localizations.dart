@@ -105354,6 +105354,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove from list'**
   String get trips_siteWishes_remove;
+
+  /// No description provided for @settings_conflict_field_checkedOffAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked off'**
+  String get settings_conflict_field_checkedOffAt;
 }
 
 class _AppLocalizationsDelegate

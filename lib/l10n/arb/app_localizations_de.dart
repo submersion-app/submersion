@@ -67321,4 +67321,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'Von der Liste entfernen';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Abgehakt';
 }

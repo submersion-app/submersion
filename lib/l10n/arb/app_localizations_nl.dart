@@ -67058,4 +67058,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'Van de lijst halen';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Afgevinkt';
 }

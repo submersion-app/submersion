@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "Merülés megnyitása",
   "trips_siteWishes_openPlannedDive": "Tervezett merülés megnyitása",
   "trips_siteWishes_openSite": "Hely megnyitása",
-  "trips_siteWishes_remove": "Eltávolítás a listáról"
+  "trips_siteWishes_remove": "Eltávolítás a listáról",
+  "settings_conflict_field_checkedOffAt": "Kipipálva"
 }

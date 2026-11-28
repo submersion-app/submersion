@@ -19597,5 +19597,6 @@
   "trips_siteWishes_openDive": "ダイブを開く",
   "trips_siteWishes_openPlannedDive": "計画したダイブを開く",
   "trips_siteWishes_openSite": "ポイントを開く",
-  "trips_siteWishes_remove": "リストから削除"
+  "trips_siteWishes_remove": "リストから削除",
+  "settings_conflict_field_checkedOffAt": "チェック済み"
 }

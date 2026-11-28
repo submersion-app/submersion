@@ -67462,4 +67462,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'Rimuovi dalla lista';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Spuntato';
 }

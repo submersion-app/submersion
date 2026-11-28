@@ -67591,4 +67591,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'Retirer de la liste';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Coché';
 }

@@ -39169,5 +39169,6 @@
   "trips_siteWishes_openDive": "Open dive",
   "trips_siteWishes_openPlannedDive": "Open planned dive",
   "trips_siteWishes_openSite": "Open site",
-  "trips_siteWishes_remove": "Remove from list"
+  "trips_siteWishes_remove": "Remove from list",
+  "settings_conflict_field_checkedOffAt": "Checked off"
 }

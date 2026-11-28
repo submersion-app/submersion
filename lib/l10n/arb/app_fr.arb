@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "Ouvrir la plongée",
   "trips_siteWishes_openPlannedDive": "Ouvrir la plongée planifiée",
   "trips_siteWishes_openSite": "Ouvrir le site",
-  "trips_siteWishes_remove": "Retirer de la liste"
+  "trips_siteWishes_remove": "Retirer de la liste",
+  "settings_conflict_field_checkedOffAt": "Coché"
 }

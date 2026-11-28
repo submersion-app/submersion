@@ -133,9 +133,10 @@ void main() {
       await repository.applyChanges('trip-1', const [], [
         wish('theirs', 'reef'),
       ]);
+      final later = t0.add(const Duration(hours: 1));
       await repository.applyChanges('trip-1', const [], [
-        wish('mine', 'reef'),
-        wish('other', 'wall'),
+        wish('mine', 'reef').copyWith(createdAt: later),
+        wish('other', 'wall').copyWith(createdAt: later),
       ]);
       final stored = await repository.getByTripId('trip-1');
       expect(stored.map((w) => w.id), ['theirs', 'other']);

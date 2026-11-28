@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "פתח צלילה",
   "trips_siteWishes_openPlannedDive": "פתח צלילה מתוכננת",
   "trips_siteWishes_openSite": "פתח אתר",
-  "trips_siteWishes_remove": "הסר מהרשימה"
+  "trips_siteWishes_remove": "הסר מהרשימה",
+  "settings_conflict_field_checkedOffAt": "סומן"
 }

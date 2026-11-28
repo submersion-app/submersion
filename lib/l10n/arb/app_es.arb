@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "Abrir inmersión",
   "trips_siteWishes_openPlannedDive": "Abrir inmersión planificada",
   "trips_siteWishes_openSite": "Abrir sitio",
-  "trips_siteWishes_remove": "Quitar de la lista"
+  "trips_siteWishes_remove": "Quitar de la lista",
+  "settings_conflict_field_checkedOffAt": "Marcado"
 }

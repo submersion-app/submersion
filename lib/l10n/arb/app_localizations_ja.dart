@@ -64720,4 +64720,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'リストから削除';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'チェック済み';
 }

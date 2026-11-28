@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "打开潜水",
   "trips_siteWishes_openPlannedDive": "打开计划的潜水",
   "trips_siteWishes_openSite": "打开潜点",
-  "trips_siteWishes_remove": "从列表中移除"
+  "trips_siteWishes_remove": "从列表中移除",
+  "settings_conflict_field_checkedOffAt": "已勾选"
 }

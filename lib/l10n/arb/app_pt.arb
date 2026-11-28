@@ -19598,5 +19598,6 @@
   "trips_siteWishes_openDive": "Abrir mergulho",
   "trips_siteWishes_openPlannedDive": "Abrir mergulho planeado",
   "trips_siteWishes_openSite": "Abrir ponto",
-  "trips_siteWishes_remove": "Remover da lista"
+  "trips_siteWishes_remove": "Remover da lista",
+  "settings_conflict_field_checkedOffAt": "Marcado"
 }

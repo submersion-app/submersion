@@ -1,7 +1,12 @@
+import 'package:uuid/uuid.dart';
+
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
+import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
+
+const _uuid = Uuid();
 
 /// A trip's site wish list, one site at a time, through the repository the
 /// trip page saves it with. Planned and dived are read from the trip's dives
@@ -46,12 +51,24 @@ class TripSiteWishWrites extends WritableEntry {
       document['site_id'] as String?;
 
   @override
-  Future<String> create(String diverId, Map<String, Object?> values) =>
-      _r.siteWishes.createWish(
-        tripId: values['trip_id']! as String,
-        siteId: values['site_id']! as String,
-        checkedOffAt: values['checked_off'] == true ? DateTime.now() : null,
-      );
+  Future<String> create(String diverId, Map<String, Object?> values) async {
+    final tripId = values['trip_id']! as String;
+    final siteId = values['site_id']! as String;
+    final wishes = await _r.siteWishes.getByTripId(tripId);
+    final existing = wishes.where((w) => w.siteId == siteId).firstOrNull;
+    if (existing != null) return existing.id;
+    final now = DateTime.now();
+    final wish = TripSiteWish(
+      id: _uuid.v4(),
+      tripId: tripId,
+      siteId: siteId,
+      checkedOffAt: values['checked_off'] == true ? now : null,
+      createdAt: now,
+      updatedAt: now,
+    );
+    await _r.siteWishes.applyChanges(tripId, wishes, [...wishes, wish]);
+    return wish.id;
+  }
 
   @override
   Future<void> update(String id, String? ownerId, RecordUpdate update) async {
@@ -59,13 +76,19 @@ class TripSiteWishWrites extends WritableEntry {
       final wish = await _r.siteWishes.getById(id);
       if (wish == null) _gone(id);
       if (wish.isCheckedOff == checked) return;
-      await _r.siteWishes.updateCheckedOff(id, checked ? DateTime.now() : null);
+      await _r.siteWishes.applyChanges(
+        wish.tripId,
+        [wish],
+        [wish.copyWith(checkedOffAt: () => checked ? DateTime.now() : null)],
+      );
     }
   }
 
   @override
   Future<void> delete(String id, String? ownerId) async {
-    if (!await _r.siteWishes.deleteWish(id)) _gone(id);
+    final wish = await _r.siteWishes.getById(id);
+    if (wish == null) _gone(id);
+    await _r.siteWishes.applyChanges(wish.tripId, [wish], const []);
   }
 
   Never _gone(String id) => throw AgentToolException(

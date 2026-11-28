@@ -19723,5 +19723,6 @@
   "trips_siteWishes_openDive": "Tauchgang öffnen",
   "trips_siteWishes_openPlannedDive": "Geplanten Tauchgang öffnen",
   "trips_siteWishes_openSite": "Platz öffnen",
-  "trips_siteWishes_remove": "Von der Liste entfernen"
+  "trips_siteWishes_remove": "Von der Liste entfernen",
+  "settings_conflict_field_checkedOffAt": "Abgehakt"
 }

@@ -63210,4 +63210,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => '从列表中移除';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => '已勾选';
 }

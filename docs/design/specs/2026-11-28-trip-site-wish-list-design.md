@@ -34,8 +34,6 @@ there is logged.
 - No reordering, priorities or per-wish notes. They can be added later
   without a schema change to what exists.
 - No wish list on the site page or across trips.
-- No agent access to the list yet. The table is recorded as unexposed in the
-  catalog guard until a record family is written for it.
 
 ## Design
 
@@ -53,6 +51,12 @@ site (its side trips' included), using the same "undived plan" query as the
 day picker (`TripUndivedPlanQueries`), so a mirrored buddy dive counts as
 dived (issue #3924). That keeps the list right whichever way a dive arrives:
 logged by hand, downloaded, imported, synced or reassigned to the trip.
+
+### Agent access
+
+`trip_site_wishes` is a read entity under its trip and a write family: an
+agent adds a site, ticks it off or takes the tick back, and removes it,
+through the same `applyChanges` the trip page saves with.
 
 ### Editing
 
@@ -72,7 +76,8 @@ added a second time.
 - The sitting list helpers.
 - The repository: add, tick, untick, remove with a tombstone, the duplicate
   guard, and the cascades from trip and site.
-- The v397 migration and the sync round trip.
+- The v397 migration, the sync round trip, and the agent read and write
+  family.
 - The section widget: empty state, every state's icon and word, done wishes
   after open ones, read-only outside a trip page, and a long list of a site
   dived many times at phone width.

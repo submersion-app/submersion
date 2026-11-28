@@ -66082,4 +66082,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'הסר מהרשימה';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'סומן';
 }

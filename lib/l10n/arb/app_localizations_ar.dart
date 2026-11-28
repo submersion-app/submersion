@@ -68468,7 +68468,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'غُطس فيه $count مرات',
+      other: 'غُطس فيه $count مرة',
+      many: 'غُطس فيه $count مرة',
+      few: 'غُطس فيه $count مرات',
+      two: 'غُطس فيه مرتين',
       one: 'غُطس فيه مرة واحدة',
     );
     return '$_temp0';
@@ -68494,4 +68497,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_siteWishes_remove => 'إزالة من القائمة';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
 }
