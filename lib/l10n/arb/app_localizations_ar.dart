@@ -68305,8 +68305,11 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       dives,
       locale: localeName,
-      other: '$dives غوصة',
-      one: 'غوصة واحدة',
+      other: '$dives غطسة',
+      many: '$dives غطسة',
+      few: '$dives غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
     );
     return '$_temp0 · $hours س';
   }

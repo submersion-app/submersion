@@ -19545,7 +19545,7 @@
   "dashboard_hero_error": "هل أنت مستعد لاستكشاف الأعماق؟",
   "dashboard_hero_loading": "جارٍ تحميل إحصائيات الغوص...",
   "dashboard_semantics_heroBand": "ملخص الغوص والحالة",
-  "dashboard_hero_phoneTotals": "{dives, plural, =1{غوصة واحدة} other{{dives} غوصة}} · {hours} س",
+  "dashboard_hero_phoneTotals": "{dives, plural, =1{غطسة واحدة} two{غطستان} few{{dives} غطسات} many{{dives} غطسة} other{{dives} غطسة}} · {hours} س",
   "dashboard_hero_noDives": "هل أنت مستعد لتسجيل أول غوصة؟",
   "dashboard_hero_statDives": "غطسات",
   "dashboard_hero_statHours": "ساعات",

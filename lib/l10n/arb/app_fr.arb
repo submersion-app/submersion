@@ -19545,7 +19545,7 @@
   "dashboard_hero_error": "Prêt à explorer les profondeurs ?",
   "dashboard_hero_loading": "Chargement de tes statistiques de plongée...",
   "dashboard_semantics_heroBand": "Résumé de plongée et état",
-  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 plongée} other{{dives} plongées}} · {hours} h",
+  "dashboard_hero_phoneTotals": "{dives, plural, =1{{dives} plongée} other{{dives} plongées}} · {hours} h",
   "dashboard_hero_noDives": "Prêt à enregistrer ta première plongée ?",
   "dashboard_hero_statDives": "plongées",
   "dashboard_hero_statHours": "heures",

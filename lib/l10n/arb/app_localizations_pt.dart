@@ -67238,7 +67238,7 @@ class AppLocalizationsPt extends AppLocalizations {
       dives,
       locale: localeName,
       other: '$dives mergulhos',
-      one: '1 mergulho',
+      one: '$dives mergulho',
     );
     return '$_temp0 · $hours h';
   }
