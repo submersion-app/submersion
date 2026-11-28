@@ -338,7 +338,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 395;
+  static const int currentSchemaVersion = 396;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1845,8 +1845,13 @@ class AppDatabase extends _$AppDatabase {
     394,
     // v395: service_records.firmware_version, the version a firmware update
     // installed (issue #5104). Nullable, no backfill; the floor does not
-    // move. Numbered 395 because open work claims 388 to 394.
+    // move. A database a main build already took to 396 gets it from
+    // beforeOpen.
     395,
+    // v396: diver_settings.show_dive_country_flags, show_buddy_country_flags
+    // and show_trip_country_flags, seeded from show_country_flags (issue
+    // #5001). The floor does not move.
+    396,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -383,9 +383,16 @@ extension RungsFromV340 on AppDatabase {
 
     // v395 (issue #5104): service_records.firmware_version, the version a
     // firmware update installed. Column only, no backfill; re-asserted in
-    // beforeOpen. The floor does not move. Numbered 395 because open work
-    // claims 388 to 394.
+    // beforeOpen, which is how a database already at 396 gets it. The floor
+    // does not move.
     if (from < 395) await _assertFirmwareRecordColumn();
     if (from < 395) await reportProgress();
+
+    // v396 (issue #5001): a country flags switch for dives, buddies and
+    // trips, each seeded from show_country_flags, which now covers sites
+    // only. The copy runs here and never in beforeOpen, which would undo a
+    // switch changed later. The floor does not move.
+    if (from < 396) await _seedCountryFlagSwitches();
+    if (from < 396) await reportProgress();
   }
 }
