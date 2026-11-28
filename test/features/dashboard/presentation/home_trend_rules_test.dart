@@ -106,6 +106,14 @@ void main() {
     });
   });
 
+  group('homeSparklineMonths', () {
+    test('needs at least three months with dives', () {
+      expect(homeMinSparklineMonths, 3);
+      expect(homeSparklineMonths(const [0, 4, 0, 0, 2, 0]), isFalse);
+      expect(homeSparklineMonths(const [0, 4, 1, 0, 2, 0]), isTrue);
+    });
+  });
+
   group('homeHalvesChange', () {
     test('is null with 9 points', () {
       expect(homeHalvesChange([for (var i = 0; i < 9; i++) 10.0]), isNull);

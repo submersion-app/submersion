@@ -648,4 +648,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  testWidgets('two months of dives draw no Dives line', (tester) async {
+    await _pump(
+      tester,
+      width: 1280,
+      numbers: const HomeKeyNumbers(
+        careerDives: 6,
+        careerTimeSeconds: 6 * 3000,
+        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 2, 0],
+      ),
+    );
+    expect(find.byType(HomeSparkline), findsNothing);
+  });
+
+  testWidgets('three months of dives draw the Dives line', (tester) async {
+    await _pump(
+      tester,
+      width: 1280,
+      numbers: const HomeKeyNumbers(
+        careerDives: 7,
+        careerTimeSeconds: 7 * 3000,
+        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 2, 0],
+      ),
+    );
+    expect(find.byType(HomeSparkline), findsOneWidget);
+  });
 }

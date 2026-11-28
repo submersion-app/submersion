@@ -24,6 +24,14 @@ bool homeCanCompare(int recent, int prior) =>
   return (start: DateTime(end.year - 1, end.month, end.day), end: end);
 }
 
+/// The fewest months with dives a monthly sparkline needs: fewer draws a
+/// line that is mostly flat zeros and says nothing.
+const int homeMinSparklineMonths = 3;
+
+/// Whether a monthly series has enough months with dives to draw.
+bool homeSparklineMonths(List<double> monthly) =>
+    monthly.where((v) => v > 0).length >= homeMinSparklineMonths;
+
 /// The month with the most dives (the later one on a tie), or null when
 /// fewer than two months have any: one active month is not a "busiest".
 MonthCount? homeBusiestMonth(List<MonthCount> months) {

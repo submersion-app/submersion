@@ -11,6 +11,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
+import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -182,7 +183,8 @@ class KeyNumbersPanel extends ConsumerWidget {
               ? null
               : l10n.dashboard_key_countThisYear(n.divesThisYear!),
           highlight: true,
-          series: n.monthlySeries,
+          // No line until it has three months of dives to show.
+          series: homeSparklineMonths(n.monthlySeries) ? n.monthlySeries : null,
           semantics: '${n.careerDives}',
           onTap: () => context.push('/dives'),
         );
