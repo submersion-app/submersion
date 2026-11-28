@@ -228,6 +228,8 @@ class HomeKeyNumbers {
   final String? lastDiveId;
   final String? lastDiveSite;
   final DateTime? lastDiveDate;
+  final double? lastDiveMaxDepth;
+  final Duration? lastDiveRuntime;
 
   /// Mean SAC (or RMV) over the last ten dives with one, in metric units of
   /// [sacLane], and its change against the ten before.
@@ -264,6 +266,8 @@ class HomeKeyNumbers {
     this.lastDiveId,
     this.lastDiveSite,
     this.lastDiveDate,
+    this.lastDiveMaxDepth,
+    this.lastDiveRuntime,
     this.avgSac,
     this.avgSacChange,
     this.sacSeries = const [],

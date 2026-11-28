@@ -4772,7 +4772,8 @@ class DiveRepository {
       SELECT
         s.id as site_id,
         s.name as site_name,
-        COUNT(*) as dive_count
+        COUNT(*) as dive_count,
+        MAX(d.dive_date_time) as last_dive_date
       FROM dives d
       INNER JOIN dive_sites s ON d.site_id = s.id
       $siteWhereClause
@@ -4787,6 +4788,13 @@ class DiveRepository {
               siteId: row.data['site_id'] as String,
               siteName: row.data['site_name'] as String,
               diveCount: row.data['dive_count'] as int,
+              lastDiveDate: switch (row.data['last_dive_date']) {
+                final int ms => DateTime.fromMillisecondsSinceEpoch(
+                  ms,
+                  isUtc: true,
+                ),
+                _ => null,
+              },
             ),
           )
           .toList();
@@ -10972,10 +10980,15 @@ class TopSiteStat {
   final String siteName;
   final int diveCount;
 
+  /// When the diver last dived the site, in the dives' stored wall-clock
+  /// time. Null where a caller built the stat without it.
+  final DateTime? lastDiveDate;
+
   TopSiteStat({
     required this.siteId,
     required this.siteName,
     required this.diveCount,
+    this.lastDiveDate,
   });
 }
 
