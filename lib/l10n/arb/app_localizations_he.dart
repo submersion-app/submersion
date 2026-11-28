@@ -65209,6 +65209,31 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'סוגי צלילה';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label עלה ב-$points נקודות ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label ירד ב-$points נקודות ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'הכי הרבה: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'העמוס ביותר $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'אתרים מובילים';
 
   @override

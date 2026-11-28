@@ -66540,6 +66540,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Tipos de mergulho';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label subiu $points pontos nos últimos 12 meses';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label caiu $points pontos nos últimos 12 meses';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Mais: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count nos últimos 12 meses';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'mais em $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'Locais principais';
 
   @override

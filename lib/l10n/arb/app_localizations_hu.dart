@@ -66175,6 +66175,31 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Merüléstípusok';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label $points ponttal nőtt az elmúlt 12 hónapban';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label $points ponttal csökkent az elmúlt 12 hónapban';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Legtöbb: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count az elmúlt 12 hónapban';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'legtöbb: $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'Kedvenc helyek';
 
   @override

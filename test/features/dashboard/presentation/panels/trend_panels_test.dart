@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/panels/activity_calendar_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/depth_mix_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/distribution_panels.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/dashboard/presentation/panels/sac_trend_pane
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_share_ring.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -105,6 +107,43 @@ void main() {
       );
       expect(find.text('Dives per month'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('heads the bars with the total and the busiest month', (
+      tester,
+    ) async {
+      final counts = [3, 5, 2, 4, 1, 3, 6, 2, 4, 1, 0, 0];
+      await pumpPanel(
+        tester,
+        const DivesPerMonthPanel(),
+        width: 600,
+        overrides: [
+          homeMonthlyDivesProvider.overrideWith(
+            (ref) async => [
+              for (var m = 1; m <= 12; m++) MonthCount(2026, m, counts[m - 1]),
+            ],
+          ),
+        ],
+      );
+      expect(
+        find.text('31 in the last 12 months · busiest Jul, 6'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('one active month names no busiest month', (tester) async {
+      await pumpPanel(
+        tester,
+        const DivesPerMonthPanel(),
+        overrides: [
+          homeMonthlyDivesProvider.overrideWith(
+            (ref) async => [
+              for (var m = 1; m <= 12; m++) MonthCount(2026, m, m == 3 ? 4 : 0),
+            ],
+          ),
+        ],
+      );
+      expect(find.text('4 in the last 12 months'), findsOneWidget);
     });
 
     testWidgets('month labels stay distinct where names share a first '
@@ -217,8 +256,11 @@ void main() {
           ),
         ],
       );
-      expect(find.textContaining('20-30'), findsOneWidget);
+      expect(find.textContaining('20-30'), findsWidgets);
       expect(find.textContaining('40-50'), findsNothing);
+      // Each band carries its count, and the header names the busiest.
+      expect(find.text('8'), findsOneWidget);
+      expect(find.textContaining('Most: 10-20'), findsOneWidget);
       await tester.tap(find.byType(DepthMixPanel));
       await tester.pumpAndSettle();
       expect(nav.location, '/insights');
@@ -257,6 +299,7 @@ void main() {
         ],
       );
       expect(find.textContaining('ft'), findsWidgets);
+      expect(find.textContaining(RegExp(r'^Most: .*ft')), findsOneWidget);
     });
 
     // Shallow to deep in the Insights depth chart's colours. On a dark
@@ -338,7 +381,74 @@ void main() {
         ],
       );
       expect(find.text('Nitrox'), findsOneWidget);
-      expect(find.text('61%'), findsOneWidget);
+      expect(find.text('61% · 6'), findsOneWidget);
+    });
+
+    testWidgets('gas mix says how the top share moved', (tester) async {
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        width: 420,
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Nitrox', count: 6, percentage: 61),
+              DistributionSegment(label: 'Air', count: 4, percentage: 39),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith(
+            (ref) async => const HomeShareShift(label: 'Nitrox', points: 9),
+          ),
+        ],
+      );
+      expect(
+        find.text('Nitrox up 9 points in the last 12 months'),
+        findsOneWidget,
+      );
+      expect(find.byType(HomeShareRing), findsOneWidget);
+    });
+
+    testWidgets('a fall in share reads as down, without a sign', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Air', count: 6, percentage: 61),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith(
+            (ref) async => const HomeShareShift(label: 'Air', points: -4),
+          ),
+        ],
+      );
+      expect(
+        find.text('Air down 4 points in the last 12 months'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no shift, no line, and no ring in a narrow panel', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        width: 240,
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Air', count: 6, percentage: 100),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith((ref) async => null),
+        ],
+      );
+      expect(find.textContaining('last 12 months'), findsNothing);
+      expect(find.byType(HomeShareRing), findsNothing);
     });
 
     // The gas names are the app's own strings, not the query's English
@@ -408,7 +518,7 @@ void main() {
         ],
       );
       expect(find.text('Dive types'), findsOneWidget);
-      expect(find.text('60%'), findsOneWidget);
+      expect(find.text('60% · 6'), findsOneWidget);
     });
   });
 

@@ -66429,6 +66429,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Tauchgangsarten';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label plus $points Punkte in den letzten 12 Monaten';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label minus $points Punkte in den letzten 12 Monaten';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Am häufigsten: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count in den letzten 12 Monaten';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'meiste im $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'Top-Tauchplätze';
 
   @override

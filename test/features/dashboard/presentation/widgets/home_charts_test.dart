@@ -160,6 +160,26 @@ void main() {
     });
   });
 
+  testWidgets('bars show a value over each bar', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 300,
+            height: 100,
+            child: HomeBars(
+              [3, 8],
+              labels: ['a', 'b'],
+              valueLabels: ['3', '8'],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+  });
+
   testWidgets('bars repaint when only their colours change', (tester) async {
     final before = await _paint(
       tester,

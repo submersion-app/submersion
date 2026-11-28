@@ -66170,6 +66170,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Duiktypes';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label $points punten hoger in de afgelopen 12 maanden';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label $points punten lager in de afgelopen 12 maanden';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Meeste: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count in de afgelopen 12 maanden';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'drukst in $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'Topduikplaatsen';
 
   @override

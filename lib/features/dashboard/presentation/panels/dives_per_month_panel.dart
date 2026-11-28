@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
+import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -18,14 +19,26 @@ class DivesPerMonthPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final months = ref.watch(homeMonthlyDivesProvider);
-    final total = (months.value ?? const <MonthCount>[]).fold(
-      0,
-      (a, m) => a + m.count,
-    );
+    final list = months.value ?? const <MonthCount>[];
+    final total = list.fold(0, (a, m) => a + m.count);
+    final busiest = homeBusiestMonth(list);
+    final summary = list.isEmpty || total == 0
+        ? null
+        : [
+            l10n.dashboard_panel_monthsSummary(total),
+            if (busiest != null)
+              l10n.dashboard_panel_busiest(
+                DateFormat.MMM(
+                  locale,
+                ).format(DateTime(busiest.year, busiest.month)),
+                busiest.count,
+              ),
+          ].join(' · ');
     return HomePanel(
       icon: Icons.bar_chart,
       accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_divesPerMonth,
+      trailing: summary,
       // Said only once loaded: a total of 0 while loading would be untrue.
       semanticsValue: months.hasValue ? '$total' : '',
       onTap: () => context.push('/insights'),

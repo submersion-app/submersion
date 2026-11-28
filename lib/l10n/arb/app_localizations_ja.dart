@@ -63871,6 +63871,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'ダイブの種類';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '過去12か月で$labelが$pointsポイント増加';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '過去12か月で$labelが$pointsポイント減少';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return '最多: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '過去12か月で$count';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return '最多は$month（$count）';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'よく潜るサイト';
 
   @override

@@ -27,10 +27,18 @@ class DepthMixPanel extends ConsumerWidget {
     final bands = trimmedDepthBands(
       stats.value?.depthDistribution ?? const <DepthRangeStat>[],
     );
+    // The band with the most dives, the shallower on a tie.
+    DepthRangeStat? most;
+    for (final b in bands) {
+      if (b.count > 0 && (most == null || b.count > most.count)) most = b;
+    }
     return HomePanel(
       icon: Icons.stacked_bar_chart,
       accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_depthMix,
+      trailing: most == null
+          ? null
+          : l10n.dashboard_panel_depthMost(depthBucketLabel(most, units, l10n)),
       semanticsValue: [
         for (final b in bands)
           '${depthBucketLabel(b, units, l10n)}: ${b.count}',
@@ -49,6 +57,7 @@ class DepthMixPanel extends ConsumerWidget {
           return HomeBars(
             [for (final b in bands) b.count.toDouble()],
             labels: [for (final b in bands) depthBucketLabel(b, units, l10n)],
+            valueLabels: [for (final b in bands) '${b.count}'],
             colors: [
               for (var i = 0; i < bands.length; i++)
                 depthBandColor(i, brightness, bands: bands.length),

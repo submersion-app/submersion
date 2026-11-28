@@ -67592,6 +67592,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'أنواع الغطس';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label ارتفع $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label انخفض $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'الأكثر: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'الأكثر نشاطًا $month، $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'أبرز المواقع';
 
   @override

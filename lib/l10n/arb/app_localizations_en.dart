@@ -65552,6 +65552,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Dive types';
 
   @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label up $points points in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label down $points points in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Most: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'busiest $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'Top sites';
 
   @override

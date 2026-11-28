@@ -138,7 +138,16 @@ class HomeBars extends StatelessWidget {
   /// shade). Null draws every bar in the theme's primary colour.
   final List<Color>? colors;
 
-  const HomeBars(this.values, {this.labels = const [], this.colors, super.key});
+  /// Small text over each bar, such as its count. Empty draws none.
+  final List<String> valueLabels;
+
+  const HomeBars(
+    this.values, {
+    this.labels = const [],
+    this.colors,
+    this.valueLabels = const [],
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -150,6 +159,26 @@ class HomeBars extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (valueLabels.isNotEmpty) ...[
+          Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              for (final v in valueLabels)
+                Expanded(
+                  child: Text(
+                    v,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    textAlign: TextAlign.center,
+                    style: labelStyle?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+        ],
         Expanded(
           child: CustomPaint(
             size: Size.infinite,
