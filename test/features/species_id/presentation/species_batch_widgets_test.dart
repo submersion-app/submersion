@@ -200,6 +200,84 @@ void main() {
       );
     });
 
+    testWidgets('everything already checked offers to look again', (
+      tester,
+    ) async {
+      await open(tester, diveCount: 2);
+      plans.add(
+        SpeciesBatchPlan(
+          divesAsked: 2,
+          recheckDives: [_dive('d1', 4), _dive('d2', 3)],
+          recheckNotOnDevice: 2,
+        ),
+      );
+      await plans.close();
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('species_batch_nothing')), findsOne);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('species_batch_start')),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      await tester.tap(find.byKey(const ValueKey('species_batch_recheck')));
+      await tester.pump();
+
+      expect(find.text('2 dives, 7 photos and videos to look at.'), findsOne);
+      expect(
+        find.byKey(const ValueKey('species_batch_recheck_note')),
+        findsOne,
+      );
+      expect(find.text('2 of them are not on this device.'), findsOne);
+      await tester.tap(find.byKey(const ValueKey('species_batch_start')));
+      await tester.pumpAndSettle();
+
+      expect(chosen!.fresh, isTrue);
+      expect(chosen!.plan.dives, hasLength(2));
+    });
+
+    testWidgets('looking again is offered beside a run with work', (
+      tester,
+    ) async {
+      await open(tester, diveCount: 2);
+      plans.add(
+        SpeciesBatchPlan(
+          dives: [_dive('d1', 4, toLookAt: 1)],
+          divesAsked: 2,
+          recheckDives: [_dive('d1', 4), _dive('d2', 3)],
+        ),
+      );
+      await plans.close();
+      await tester.pump();
+
+      expect(find.text('1 dive, 1 photo or video to look at.'), findsOne);
+      expect(find.byKey(const ValueKey('species_batch_recheck')), findsOne);
+      await tester.tap(find.byKey(const ValueKey('species_batch_start')));
+      await tester.pumpAndSettle();
+
+      expect(chosen!.fresh, isFalse);
+      expect(chosen!.plan.dives.single.diveId, 'd1');
+    });
+
+    testWidgets('nothing checked yet: no offer to look again', (tester) async {
+      await open(tester, diveCount: 1);
+      plans.add(
+        SpeciesBatchPlan(
+          dives: [_dive('d1', 4)],
+          divesAsked: 1,
+          recheckDives: [_dive('d1', 4)],
+        ),
+      );
+      await plans.close();
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('species_batch_recheck')), findsNothing);
+    });
+
     testWidgets('a failed count says so and offers OK', (tester) async {
       await open(tester, diveCount: 1);
       plans.addError(StateError('boom'));

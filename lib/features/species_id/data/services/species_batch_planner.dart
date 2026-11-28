@@ -72,6 +72,9 @@ class SpeciesBatchPlanner {
         dives: [...plan.dives, ...counted.dives],
         notOnDevice: plan.notOnDevice + counted.notOnDevice,
         divesAsked: end,
+        recheckDives: [...plan.recheckDives, ...counted.recheckDives],
+        recheckNotOnDevice:
+            plan.recheckNotOnDevice + counted.recheckNotOnDevice,
       );
       yield plan;
     }
@@ -129,12 +132,34 @@ class SpeciesBatchPlanner {
         PlannedDive(diveId: id, items: items.length, toLookAt: toLookAt),
       );
     }
-    final notOnDevice = await notOnDeviceCount(
-      [for (final d in dives) ...looked[d.diveId]!],
-      checked: current,
+    // One pass over every item: what a run opens and what looking at
+    // everything again would open both come from it.
+    final missing = await notOnDeviceIds(
+      all,
       libraryOriginalHere: _libraryOriginalHere,
       fileExists: _fileExists,
     );
-    return SpeciesBatchPlan(dives: dives, notOnDevice: notOnDevice);
+    final planned = {for (final d in dives) d.diveId};
+    final notOnDevice = all
+        .where(
+          (m) =>
+              missing.contains(m.id) &&
+              !current.contains(m.id) &&
+              planned.contains(diveOf[m.id]),
+        )
+        .length;
+    return SpeciesBatchPlan(
+      dives: dives,
+      notOnDevice: notOnDevice,
+      recheckDives: [
+        for (final id in withMedia)
+          PlannedDive(
+            diveId: id,
+            items: looked[id]!.length,
+            toLookAt: looked[id]!.length,
+          ),
+      ],
+      recheckNotOnDevice: missing.length,
+    );
   }
 }

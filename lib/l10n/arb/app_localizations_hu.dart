@@ -56672,6 +56672,29 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesBatch_review => 'Ellenőrzés';
 
   @override
+  String get speciesBatch_recheck =>
+      'A már ellenőrzött fotók és videók újraellenőrzése is';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Minden fotót és videót újra elemez az alkalmazás. A fajcímkék megmaradnak. Az elvetett javaslatok visszatérnek, és semmi sem kap automatikusan címkét.';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return 'Fajok $percent%';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Fajok keresése: $dives. Az előrehaladás a navigációban látható.';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return '$name megerősítése';
   }

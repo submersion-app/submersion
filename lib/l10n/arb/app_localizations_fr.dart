@@ -57126,6 +57126,29 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesBatch_review => 'Vérifier';
 
   @override
+  String get speciesBatch_recheck =>
+      'Vérifier aussi à nouveau les photos et vidéos déjà vérifiées';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Toutes les photos et vidéos sont analysées à nouveau. Vos étiquettes d\'espèces sont conservées. Les suggestions que vous avez ignorées réapparaissent, et rien n\'est étiqueté automatiquement.';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return 'Espèces $percent %';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Recherche des espèces dans $dives. La progression s’affiche dans la navigation.';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return 'Confirmer $name';
   }

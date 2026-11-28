@@ -89017,6 +89017,36 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get speciesBatch_review;
 
+  /// No description provided for @speciesBatch_recheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Also look again at photos and videos already checked'**
+  String get speciesBatch_recheck;
+
+  /// No description provided for @speciesBatch_recheckNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every photo and video is analysed again. Your species tags stay. Suggestions you dismissed come back, and nothing is tagged automatically.'**
+  String get speciesBatch_recheckNote;
+
+  /// No description provided for @speciesBatch_pill.
+  ///
+  /// In en, this message translates to:
+  /// **'Species {percent}%'**
+  String speciesBatch_pill(int percent);
+
+  /// No description provided for @speciesBatch_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String speciesBatch_percent(int percent);
+
+  /// No description provided for @speciesBatch_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding species in {dives}. Its progress shows in the navigation.'**
+  String speciesBatch_started(String dives);
+
   /// No description provided for @media_species_confirmTag.
   ///
   /// In en, this message translates to:

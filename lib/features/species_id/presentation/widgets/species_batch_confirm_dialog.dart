@@ -8,12 +8,20 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// More items than this and the confirmation says the run takes a while.
 const int kSpeciesBatchLongRun = 500;
 
-/// What the diver chose in [SpeciesBatchConfirmDialog].
-typedef SpeciesBatchChoice = ({SpeciesBatchPlan plan, bool onDeviceOnly});
+/// What the diver chose in [SpeciesBatchConfirmDialog]. [fresh] looks at
+/// every photo and video again, as Check again does on one dive.
+typedef SpeciesBatchChoice = ({
+  SpeciesBatchPlan plan,
+  bool onDeviceOnly,
+  bool fresh,
+});
 
 /// The confirmation before Find species over many dives (issue #5127). It
 /// opens at once and counts while it shows, chunk by chunk from [plans];
 /// Cancel stops the counting. Pops a [SpeciesBatchChoice], or null.
+///
+/// Once photos or videos are already looked at, it offers to look at them
+/// all again, for the selection, a trip or the logbook alike.
 class SpeciesBatchConfirmDialog extends StatefulWidget {
   const SpeciesBatchConfirmDialog({
     super.key,
@@ -38,6 +46,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
   var _counted = false;
   Object? _failure;
   var _onDeviceOnly = false;
+  var _recheck = false;
 
   @override
   void initState() {
@@ -58,8 +67,15 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final plan = _plan;
-    final canStart = _counted && _failure == null && !plan.isEmpty;
+    final counted = _counted && _failure == null;
+    final canRecheck = counted && _plan.canRecheck;
+    final fresh = canRecheck && _recheck;
+    // What the run will do: the plan, or every photo and video again.
+    final plan = fresh ? _plan.recheck : _plan;
+    final canStart = counted && !plan.isEmpty;
+    // Nothing to do and nothing to look at again: only OK.
+    final onlyOk =
+        _counted && (_failure != null || (plan.isEmpty && !canRecheck));
     return AlertDialog(
       title: Text(l10n.speciesReview_find),
       content: SingleChildScrollView(
@@ -81,31 +97,49 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                   Expanded(
                     child: Text(
                       l10n.speciesBatch_counting(
-                        plan.divesAsked,
+                        _plan.divesAsked,
                         widget.diveCount,
                       ),
                     ),
                   ),
                 ],
               )
-            else if (plan.isEmpty)
-              Text(
-                l10n.speciesBatch_nothingToDo,
-                key: const ValueKey('species_batch_nothing'),
-              )
             else ...[
-              Text(
-                plan.toLookAt == 0
-                    ? l10n.speciesBatch_applyOnly(
-                        l10n.speciesBatch_dives(plan.dives.length),
-                      )
-                    : l10n.speciesBatch_toLookAt(
-                        l10n.speciesBatch_dives(plan.dives.length),
-                        l10n.speciesBatch_items(plan.toLookAt),
-                      ),
-                key: const ValueKey('species_batch_summary'),
-              ),
-              if (plan.notOnDevice > 0) ...[
+              if (plan.isEmpty)
+                Text(
+                  l10n.speciesBatch_nothingToDo,
+                  key: const ValueKey('species_batch_nothing'),
+                )
+              else
+                Text(
+                  plan.toLookAt == 0
+                      ? l10n.speciesBatch_applyOnly(
+                          l10n.speciesBatch_dives(plan.dives.length),
+                        )
+                      : l10n.speciesBatch_toLookAt(
+                          l10n.speciesBatch_dives(plan.dives.length),
+                          l10n.speciesBatch_items(plan.toLookAt),
+                        ),
+                  key: const ValueKey('species_batch_summary'),
+                ),
+              if (canRecheck) ...[
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  key: const ValueKey('species_batch_recheck'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _recheck,
+                  onChanged: (v) => setState(() => _recheck = v ?? false),
+                  title: Text(l10n.speciesBatch_recheck),
+                ),
+                if (fresh)
+                  Text(
+                    l10n.speciesBatch_recheckNote,
+                    key: const ValueKey('species_batch_recheck_note'),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
+              if (!plan.isEmpty && plan.notOnDevice > 0) ...[
                 const SizedBox(height: 12),
                 Text(l10n.speciesBatch_notOnDevice(plan.notOnDevice)),
                 RadioGroup<bool>(
@@ -143,7 +177,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
         ),
       ),
       actions: [
-        if (_counted && (plan.isEmpty || _failure != null))
+        if (onlyOk)
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.common_action_ok),
@@ -159,6 +193,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                 ? () => Navigator.of(context).pop<SpeciesBatchChoice>((
                     plan: plan,
                     onDeviceOnly: plan.notOnDevice > 0 && _onDeviceOnly,
+                    fresh: fresh,
                   ))
                 : null,
             child: Text(l10n.speciesBatch_start),

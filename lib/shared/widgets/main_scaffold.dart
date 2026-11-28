@@ -11,6 +11,7 @@ import 'package:submersion/features/auto_update/presentation/widgets/update_bann
 import 'package:submersion/features/dive_computer/presentation/providers/download_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/download_exit_dialog.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/gps_recording_strip.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/global_drop_target.dart';
@@ -352,7 +353,15 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
                           child: NavigationRail(
                             extended: showExtended,
                             minExtendedWidth: 190,
-                            trailing: const DemoExitRailButton(),
+                            trailing: const Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Find species over many dives, from every
+                                // page (issue #5127).
+                                SpeciesBatchRailPill(),
+                                DemoExitRailButton(),
+                              ],
+                            ),
                             trailingAtBottom: true,
                             leading: isDesktopExtended
                                 ? IconButton(
@@ -430,6 +439,8 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
             const UpdateBanner(),
             Expanded(child: _pageArea(widget.child)),
             const GpsRecordingStrip(),
+            // Find species over many dives, from every page (issue #5127).
+            const SpeciesBatchStrip(),
           ],
         ),
       ),

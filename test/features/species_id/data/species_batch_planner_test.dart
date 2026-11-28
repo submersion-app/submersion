@@ -155,4 +155,57 @@ void main() {
 
     expect(plan, const SpeciesBatchPlan());
   });
+
+  group('looking at everything again', () {
+    test('holds every dive with media, each in full', () async {
+      upToDate = {'a1', 'b1'};
+
+      final plan = await planner().plan(['d1', 'd2', 'd3', 'd4']).last;
+
+      // d2 is up to date: left out of the run, kept for looking again.
+      expect(plan.dives.map((d) => d.diveId), ['d1', 'd3']);
+      final again = plan.recheck;
+      expect(again.dives.map((d) => d.diveId), ['d1', 'd2', 'd3']);
+      expect(again.toLookAt, 5);
+      expect(plan.canRecheck, isTrue);
+    });
+
+    test('counts every original not on this device, checked or not', () async {
+      upToDate = {'a2', 'c2'};
+
+      final plan = await planner().plan(['d1', 'd3']).last;
+
+      // a2 and c2 are up to date: only looking again would open them.
+      expect(plan.notOnDevice, 0);
+      expect(plan.recheck.notOnDevice, 2);
+    });
+
+    test('nothing checked yet: nothing more to look at again', () async {
+      final plan = await planner().plan(['d1', 'd2']).last;
+
+      expect(plan.canRecheck, isFalse);
+    });
+
+    test(
+      'everything checked: the run is empty, looking again is not',
+      () async {
+        upToDate = {'b1'};
+
+        final plan = await planner().plan(['d2']).last;
+
+        expect(plan.isEmpty, isTrue);
+        expect(plan.canRecheck, isTrue);
+        expect(plan.recheck.dives.single.diveId, 'd2');
+      },
+    );
+
+    test('chunks add up', () async {
+      upToDate = {'a1'};
+
+      final plan = await planner(chunkSize: 1).plan(['d1', 'd2', 'd3']).last;
+
+      expect(plan.recheck.dives, hasLength(3));
+      expect(plan.recheck.notOnDevice, 2);
+    });
+  });
 }

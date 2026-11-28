@@ -43,13 +43,28 @@ Future<BulkActionOutcome> findSpeciesInDives(
   if (choice == null) return BulkActionOutcome.cancelled;
   final started = container
       .read(speciesBatchRunProvider.notifier)
-      .start(choice.plan, onDeviceOnly: choice.onDeviceOnly);
+      .start(
+        choice.plan,
+        onDeviceOnly: choice.onDeviceOnly,
+        fresh: choice.fresh,
+      );
   if (!started) {
     messenger?.showSnackBar(
       SnackBar(content: Text(l10n.speciesBatch_alreadyRunning)),
     );
     return BulkActionOutcome.cancelled;
   }
+  // The run goes on whatever page the diver opens next: say where to
+  // follow it.
+  messenger?.showSnackBar(
+    SnackBar(
+      content: Text(
+        l10n.speciesBatch_started(
+          l10n.speciesBatch_dives(choice.plan.dives.length),
+        ),
+      ),
+    ),
+  );
   return BulkActionOutcome.completed;
 }
 

@@ -256,6 +256,16 @@ void main() {
     expect(end.fraction, 1);
   });
 
+  test('looking at everything again runs every dive fresh and tags '
+      'nothing, as Check again does', () async {
+    batch.start(plan(['d1', 'd2']), fresh: true);
+    await batch.done;
+
+    expect(asked, ['a1', 'a2', 'b1']);
+    expect(applied, isEmpty);
+    expect(batch.state!.phase, SpeciesBatchPhase.finished);
+  });
+
   test('an empty plan finishes at once', () async {
     expect(batch.start(const SpeciesBatchPlan()), isTrue);
     await batch.done;

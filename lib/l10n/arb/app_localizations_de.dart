@@ -56875,6 +56875,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesBatch_review => 'Prüfen';
 
   @override
+  String get speciesBatch_recheck =>
+      'Auch bereits geprüfte Fotos und Videos erneut untersuchen';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Alle Fotos und Videos werden erneut analysiert. Deine Arten-Tags bleiben erhalten. Verworfene Vorschläge erscheinen wieder, und es wird nichts automatisch markiert.';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return 'Arten $percent %';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Arten werden gesucht in $dives. Der Fortschritt steht in der Navigation.';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return '$name bestätigen';
   }

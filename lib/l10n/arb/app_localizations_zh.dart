@@ -53432,6 +53432,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesBatch_review => '审核';
 
   @override
+  String get speciesBatch_recheck => '同时重新检查已检查过的照片和视频';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      '所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现，且不会自动添加标签。';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return '物种 $percent%';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return '正在$dives中查找物种。进度显示在导航栏中。';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return '确认$name';
   }

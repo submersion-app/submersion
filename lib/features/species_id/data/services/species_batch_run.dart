@@ -38,6 +38,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   final _pending = Queue<PlannedDive>();
   final _pendingIds = <String>{};
   var _onDeviceOnly = false;
+  var _fresh = false;
   var _cancelled = false;
   var _disposed = false;
   Future<void> _done = Future.value();
@@ -59,8 +60,17 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   /// out media whose original is not on this device. Refused (false) while
   /// another batch runs: its dives and its download choice stay as they
   /// were.
-  bool start(SpeciesBatchPlan plan, {bool onDeviceOnly = false}) {
+  ///
+  /// [fresh] looks at every photo and video again from the start, as Check
+  /// again does on one dive: dismissed suggestions come back and nothing is
+  /// tagged on its own.
+  bool start(
+    SpeciesBatchPlan plan, {
+    bool onDeviceOnly = false,
+    bool fresh = false,
+  }) {
     if (_disposed || (state?.isActive ?? false)) return false;
+    _fresh = fresh;
     _pending
       ..clear()
       ..addAll(plan.dives);
@@ -137,6 +147,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       _startedCurrent = !runs.isQueuedOrRunning(dive.diveId);
       await runs.start(
         dive.diveId,
+        fresh: _fresh,
         onDeviceOnly: _onDeviceOnly,
         operationId: _operationForApply,
       );

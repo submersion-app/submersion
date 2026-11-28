@@ -255,7 +255,8 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
     // original the system moved to the cloud meanwhile, follow the
     // diver's choice too. Media up to date stay: asking them downloads
     // nothing, and their open suggestions can still be tagged.
-    final current = onDeviceOnly
+    // A fresh run looks at everything again, which needs every original.
+    final current = onDeviceOnly && !fresh
         ? await _upToDateOrNone(ordered, where)
         : const <String>{};
     final items = onDeviceOnly

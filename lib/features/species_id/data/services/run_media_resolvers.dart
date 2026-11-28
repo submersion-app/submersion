@@ -17,22 +17,35 @@ Future<int> notOnDeviceCount(
   required Future<bool> Function(MediaItem item) libraryOriginalHere,
   bool Function(String path)? fileExists,
   Set<String> checked = const {},
-}) async {
-  final exists = fileExists ?? _fileExists;
-  final toOpen = [
+}) async => (await notOnDeviceIds(
+  [
     for (final item in items)
       if (!checked.contains(item.id)) item,
-  ];
+  ],
+  libraryOriginalHere: libraryOriginalHere,
+  fileExists: fileExists,
+)).length;
+
+/// The ids of [items] whose original is not on this device, by the rule
+/// [notOnDeviceCount] counts with, so one pass can count both what a run
+/// opens and what looking at everything again would (issue #5127).
+Future<Set<String>> notOnDeviceIds(
+  List<MediaItem> items, {
+  required Future<bool> Function(MediaItem item) libraryOriginalHere,
+  bool Function(String path)? fileExists,
+}) async {
+  final exists = fileExists ?? _fileExists;
   final library = [
-    for (final item in toOpen)
+    for (final item in items)
       if (item.platformAssetId != null) item,
   ];
   final libraryHere = await _askInTurns(library, libraryOriginalHere);
-  final filesMissing = toOpen.where((item) {
-    if (item.platformAssetId != null) return false;
-    return !_fileHere(item, exists);
-  }).length;
-  return filesMissing + libraryHere.where((here) => !here).length;
+  return {
+    for (final item in items)
+      if (item.platformAssetId == null && !_fileHere(item, exists)) item.id,
+    for (final (index, item) in library.indexed)
+      if (!libraryHere[index]) item.id,
+  };
 }
 
 /// Whether [item]'s original is on this device, by the rule

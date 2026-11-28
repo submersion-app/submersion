@@ -54675,6 +54675,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesBatch_review => '確認';
 
   @override
+  String get speciesBatch_recheck => 'チェック済みの写真と動画も再チェックする';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'すべての写真と動画を再度分析します。種のタグはそのまま残ります。却下した候補は再び表示され、自動ではタグ付けされません。';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return '種 $percent%';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return '$divesで種を検出中です。進行状況はナビゲーションに表示されます。';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return '$nameを確認';
   }

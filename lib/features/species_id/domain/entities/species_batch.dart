@@ -36,6 +36,8 @@ class SpeciesBatchPlan extends Equatable {
     this.dives = const [],
     this.notOnDevice = 0,
     this.divesAsked = 0,
+    this.recheckDives = const [],
+    this.recheckNotOnDevice = 0,
   });
 
   /// The dives with something to do, in the order they run.
@@ -47,22 +49,52 @@ class SpeciesBatchPlan extends Equatable {
   /// Dives asked about, for the counting progress.
   final int divesAsked;
 
+  /// Every dive with a photo or video, each looked at in full: what
+  /// looking at everything again, as Check again does on one dive, would
+  /// run over.
+  final List<PlannedDive> recheckDives;
+
+  /// Of all those items, the ones whose original is not on this device.
+  final int recheckNotOnDevice;
+
   int get toLookAt => dives.fold(0, (sum, d) => sum + d.toLookAt);
   int get items => dives.fold(0, (sum, d) => sum + d.items);
   bool get isEmpty => dives.isEmpty;
+
+  /// Whether some photos or videos are already looked at, so looking at
+  /// them again would do more than this plan does.
+  bool get canRecheck =>
+      recheckDives.fold(0, (sum, d) => sum + d.items) > toLookAt;
+
+  /// The plan for looking at every photo and video again.
+  SpeciesBatchPlan get recheck => SpeciesBatchPlan(
+    dives: recheckDives,
+    notOnDevice: recheckNotOnDevice,
+    divesAsked: divesAsked,
+  );
 
   SpeciesBatchPlan copyWith({
     List<PlannedDive>? dives,
     int? notOnDevice,
     int? divesAsked,
+    List<PlannedDive>? recheckDives,
+    int? recheckNotOnDevice,
   }) => SpeciesBatchPlan(
     dives: dives ?? this.dives,
     notOnDevice: notOnDevice ?? this.notOnDevice,
     divesAsked: divesAsked ?? this.divesAsked,
+    recheckDives: recheckDives ?? this.recheckDives,
+    recheckNotOnDevice: recheckNotOnDevice ?? this.recheckNotOnDevice,
   );
 
   @override
-  List<Object?> get props => [dives, notOnDevice, divesAsked];
+  List<Object?> get props => [
+    dives,
+    notOnDevice,
+    divesAsked,
+    recheckDives,
+    recheckNotOnDevice,
+  ];
 }
 
 /// Where a run over many dives stands.

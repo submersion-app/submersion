@@ -56653,6 +56653,29 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesBatch_review => 'Controleren';
 
   @override
+  String get speciesBatch_recheck =>
+      'Ook al gecontroleerde foto\'s en video\'s opnieuw controleren';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Alle foto\'s en video\'s worden opnieuw geanalyseerd. Je soortlabels blijven behouden. Suggesties die je hebt genegeerd komen terug en er wordt niets automatisch gelabeld.';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return 'Soorten $percent%';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Soorten zoeken in $dives. De voortgang staat in de navigatie.';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return '$name bevestigen';
   }

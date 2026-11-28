@@ -57886,6 +57886,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesBatch_review => 'مراجعة';
 
   @override
+  String get speciesBatch_recheck =>
+      'التحقق مرة أخرى أيضًا من الصور ومقاطع الفيديو التي تم التحقق منها';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'سيُعاد تحليل كل الصور ومقاطع الفيديو. تبقى وسوم الأنواع كما هي. الاقتراحات التي رفضتها ستعود للظهور، ولن يُوسم شيء تلقائيًا.';
+
+  @override
+  String speciesBatch_pill(int percent) {
+    return 'الأنواع $percent%';
+  }
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'جارٍ البحث عن الأنواع في $dives. يظهر التقدم في شريط التنقل.';
+  }
+
+  @override
   String media_species_confirmTag(String name) {
     return 'تأكيد $name';
   }
