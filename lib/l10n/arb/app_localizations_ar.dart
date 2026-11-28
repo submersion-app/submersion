@@ -67806,50 +67806,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر الأرقام المعروضة أعلى الشاشة الرئيسية. يُحذف الرقم الذي ليس لديه ما يعرضه بعد.';
 
   @override
-  String get dashboard_greeting_morning => 'صباح الخير';
-
-  @override
-  String get dashboard_greeting_afternoon => 'مساء الخير';
-
-  @override
-  String get dashboard_greeting_evening => 'مساء الخير';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting، $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count غوصات مسجلة';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count غوصات';
-  }
-
-  @override
   String get dashboard_hero_error => 'هل أنت مستعد لاستكشاف الأعماق؟';
 
   @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours ساعات تحت الماء';
-  }
+  String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
 
   @override
-  String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
+  String get dashboard_semantics_heroBand => 'ملخص الغوص والحالة';
 
   @override
   String dashboard_hero_phoneTotals(int dives, String hours) {
@@ -67863,39 +67826,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String dashboard_hero_lastDive(int days, String site) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'آخر غوصة قبل $days يومًا في $site',
-      one: 'آخر غوصة أمس في $site',
-      zero: 'آخر غوصة اليوم في $site',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_lastDiveNoSite(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'آخر غوصة قبل $days يومًا',
-      one: 'آخر غوصة أمس',
-      zero: 'آخر غوصة اليوم',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes دقائق تحت الماء';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'هل أنت مستعد لتسجيل أول غوصة؟';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'غواص';
 
   @override
   String get dashboard_hero_statDives => 'غطسات';
@@ -67908,9 +67839,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_hero_statCountries => 'دول';
-
-  @override
-  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
 
   @override
   String get dashboard_quickActions_sectionTitle => 'إجراءات سريعة';

@@ -62573,50 +62573,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '选择首页顶部显示的数字。尚无内容可显示的数字会被省略。';
 
   @override
-  String get dashboard_greeting_morning => '上午好';
-
-  @override
-  String get dashboard_greeting_afternoon => '下午好';
-
-  @override
-  String get dashboard_greeting_evening => '晚上好';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '已记录 1 次潜水';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '已记录 $count 次潜水';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 次潜水';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count 次潜水';
-  }
-
-  @override
   String get dashboard_hero_error => '准备好探索深海了吗？';
 
   @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '水下 $hours 小时';
-  }
+  String get dashboard_hero_loading => '正在加载您的潜水统计...';
 
   @override
-  String get dashboard_hero_loading => '正在加载您的潜水统计...';
+  String get dashboard_semantics_heroBand => '潜水概览与状态';
 
   @override
   String dashboard_hero_phoneTotals(int dives, String hours) {
@@ -62629,39 +62592,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String dashboard_hero_lastDive(int days, String site) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '最近一次潜水：$days 天前，$site',
-      one: '最近一次潜水：昨天，$site',
-      zero: '最近一次潜水：今天，$site',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_lastDiveNoSite(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '最近一次潜水：$days 天前',
-      one: '最近一次潜水：昨天',
-      zero: '最近一次潜水：今天',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '水下 $minutes 分钟';
-  }
-
-  @override
   String get dashboard_hero_noDives => '准备好记录您的第一次潜水了吗？';
-
-  @override
-  String get dashboard_hero_diverFallbackName => '潜水员';
 
   @override
   String get dashboard_hero_statDives => '潜水';
@@ -62674,9 +62605,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_hero_statCountries => '国家';
-
-  @override
-  String get dashboard_semantics_greetingBanner => '仪表盘问候横幅';
 
   @override
   String get dashboard_quickActions_sectionTitle => '快捷操作';

@@ -66380,50 +66380,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kies de cijfers bovenaan Start. Een cijfer zonder iets om te tonen wordt weggelaten.';
 
   @override
-  String get dashboard_greeting_morning => 'Goedemorgen';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Goedemiddag';
-
-  @override
-  String get dashboard_greeting_evening => 'Goedenavond';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 duik gelogd';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count duiken gelogd';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 duik';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count duiken';
-  }
-
-  @override
   String get dashboard_hero_error => 'Klaar om de diepte te verkennen?';
 
   @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours uur onder water';
-  }
+  String get dashboard_hero_loading => 'Uw duikstatistieken laden...';
 
   @override
-  String get dashboard_hero_loading => 'Uw duikstatistieken laden...';
+  String get dashboard_semantics_heroBand => 'Duikoverzicht en status';
 
   @override
   String dashboard_hero_phoneTotals(int dives, String hours) {
@@ -66437,39 +66400,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String dashboard_hero_lastDive(int days, String site) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Laatste duik $days dagen geleden bij $site',
-      one: 'Laatste duik gisteren bij $site',
-      zero: 'Laatste duik vandaag bij $site',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_lastDiveNoSite(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Laatste duik $days dagen geleden',
-      one: 'Laatste duik gisteren',
-      zero: 'Laatste duik vandaag',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minuten onder water';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'Klaar om uw eerste duik te loggen?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Duiker';
 
   @override
   String get dashboard_hero_statDives => 'duiken';
@@ -66482,10 +66413,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dashboard_hero_statCountries => 'landen';
-
-  @override
-  String get dashboard_semantics_greetingBanner =>
-      'Dashboard begroetingsbanner';
 
   @override
   String get dashboard_quickActions_sectionTitle => 'Snelle acties';

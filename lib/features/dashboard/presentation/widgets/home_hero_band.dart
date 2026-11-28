@@ -26,7 +26,7 @@ class HomeHeroBand extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
     child: Semantics(
       container: true,
-      label: context.l10n.dashboard_semantics_greetingBanner,
+      label: context.l10n.dashboard_semantics_heroBand,
       child: OceanBackground(
         borderRadius: BorderRadius.circular(20),
         child: const SizedBox.expand(child: HeroHeader()),

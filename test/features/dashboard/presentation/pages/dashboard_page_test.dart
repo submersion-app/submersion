@@ -245,6 +245,22 @@ void main() {
       });
     }
 
+    testWidgets('a screen reader names the band for what it holds', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpHome(tester, width: 1280, height: 900);
+      expect(
+        find.bySemanticsLabel(RegExp('^Dive summary and status')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('greeting', caseSensitive: false)),
+        findsNothing,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('the band stays whole at the top when the page scrolls', (
       tester,
     ) async {

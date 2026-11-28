@@ -66782,50 +66782,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scegli i numeri mostrati in cima alla Home. Un numero che non ha ancora nulla da mostrare viene omesso.';
 
   @override
-  String get dashboard_greeting_morning => 'Buongiorno';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Buon pomeriggio';
-
-  @override
-  String get dashboard_greeting_evening => 'Buonasera';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 immersione registrata';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count immersioni registrate';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 immersione';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count immersioni';
-  }
-
-  @override
   String get dashboard_hero_error => 'Pronti a esplorare le profondità?';
 
   @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours ore sott\'acqua';
-  }
+  String get dashboard_hero_loading => 'Caricamento statistiche immersioni...';
 
   @override
-  String get dashboard_hero_loading => 'Caricamento statistiche immersioni...';
+  String get dashboard_semantics_heroBand => 'Riepilogo immersioni e stato';
 
   @override
   String dashboard_hero_phoneTotals(int dives, String hours) {
@@ -66839,40 +66802,8 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String dashboard_hero_lastDive(int days, String site) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Ultima immersione $days giorni fa a $site',
-      one: 'Ultima immersione ieri a $site',
-      zero: 'Ultima immersione oggi a $site',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_lastDiveNoSite(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Ultima immersione $days giorni fa',
-      one: 'Ultima immersione ieri',
-      zero: 'Ultima immersione oggi',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minuti sott\'acqua';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       'Pronto a registrare la tua prima immersione?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Subacqueo';
 
   @override
   String get dashboard_hero_statDives => 'immersioni';
@@ -66885,10 +66816,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dashboard_hero_statCountries => 'paesi';
-
-  @override
-  String get dashboard_semantics_greetingBanner =>
-      'Banner di benvenuto della dashboard';
 
   @override
   String get dashboard_quickActions_sectionTitle => 'Azioni rapide';

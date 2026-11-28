@@ -64078,50 +64078,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'ホームの上部に表示する数値を選択します。表示するデータがまだない数値は省略されます。';
 
   @override
-  String get dashboard_greeting_morning => 'おはようございます';
-
-  @override
-  String get dashboard_greeting_afternoon => 'こんにちは';
-
-  @override
-  String get dashboard_greeting_evening => 'こんばんは';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting、$nameさん！';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting！';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1本のダイブを記録';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count本のダイブを記録';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1本のダイブ';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count本のダイブ';
-  }
-
-  @override
   String get dashboard_hero_error => '海の深みを探検する準備はできましたか？';
 
   @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '水中で$hours時間';
-  }
+  String get dashboard_hero_loading => 'ダイブ統計を読み込み中...';
 
   @override
-  String get dashboard_hero_loading => 'ダイブ統計を読み込み中...';
+  String get dashboard_semantics_heroBand => 'ダイビングの概要と状態';
 
   @override
   String dashboard_hero_phoneTotals(int dives, String hours) {
@@ -64134,39 +64097,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String dashboard_hero_lastDive(int days, String site) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '最後のダイビング：$days日前、$site',
-      one: '最後のダイビング：昨日、$site',
-      zero: '最後のダイビング：今日、$site',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_lastDiveNoSite(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: '最後のダイビング：$days日前',
-      one: '最後のダイビング：昨日',
-      zero: '最後のダイビング：今日',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '水中で$minutes分';
-  }
-
-  @override
   String get dashboard_hero_noDives => '最初のダイブを記録しましょう';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'ダイバー';
 
   @override
   String get dashboard_hero_statDives => 'ダイブ';
@@ -64179,9 +64110,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_hero_statCountries => 'か国';
-
-  @override
-  String get dashboard_semantics_greetingBanner => 'ダッシュボードのあいさつバナー';
 
   @override
   String get dashboard_quickActions_sectionTitle => 'クイックアクション';

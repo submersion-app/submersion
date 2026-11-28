@@ -66386,50 +66386,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válaszd ki a Kezdőlap tetején látható számokat. Az a szám, amelyhez még nincs adat, kimarad.';
 
   @override
-  String get dashboard_greeting_morning => 'Jó reggelt';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Jó délutánt';
-
-  @override
-  String get dashboard_greeting_evening => 'Jó estét';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 merülés rögzítve';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count merülés rögzítve';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 merülés';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count merülés';
-  }
-
-  @override
   String get dashboard_hero_error => 'Kész felfedezni a mélységet?';
 
   @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours óra víz alatt';
-  }
+  String get dashboard_hero_loading => 'Merülési statisztikák betöltése...';
 
   @override
-  String get dashboard_hero_loading => 'Merülési statisztikák betöltése...';
+  String get dashboard_semantics_heroBand => 'Merülési összegzés és állapot';
 
   @override
   String dashboard_hero_phoneTotals(int dives, String hours) {
@@ -66443,39 +66406,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String dashboard_hero_lastDive(int days, String site) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Utolsó merülés $days napja: $site',
-      one: 'Utolsó merülés tegnap: $site',
-      zero: 'Utolsó merülés ma: $site',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_lastDiveNoSite(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Utolsó merülés $days napja',
-      one: 'Utolsó merülés tegnap',
-      zero: 'Utolsó merülés ma',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes perc víz alatt';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'Kész rögzíteni az első merülését?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Búvár';
 
   @override
   String get dashboard_hero_statDives => 'merülés';
@@ -66488,10 +66419,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboard_hero_statCountries => 'ország';
-
-  @override
-  String get dashboard_semantics_greetingBanner =>
-      'Irányítópult üdvözlő banner';
 
   @override
   String get dashboard_quickActions_sectionTitle => 'Gyors műveletek';

@@ -236,7 +236,7 @@ class DashboardPage extends ConsumerWidget {
   /// Everything Home reads, so a pull to refresh reloads all of it.
   void _refresh(WidgetRef ref) {
     ref.invalidate(diveStatisticsProvider);
-    // The welcome banner's totals and countries.
+    // The hero band's totals and countries.
     ref.invalidate(careerTotalsProvider);
     ref.invalidate(logbookDiveCountsProvider);
     ref.invalidate(homeCountriesVisitedProvider);

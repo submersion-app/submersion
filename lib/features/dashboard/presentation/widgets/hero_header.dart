@@ -135,9 +135,9 @@ class HeroHeader extends ConsumerWidget {
   }
 }
 
-/// Subdued lifetime stats for the desktop hero: regular weight, reduced
-/// opacity and hairline dividers, so they are present but never louder than
-/// the greeting.
+/// Subdued lifetime stats for the band on wide screens: regular weight,
+/// reduced opacity and hairline dividers, so they are present but never
+/// louder than the status lights beside them.
 class _QuietStats extends ConsumerWidget {
   const _QuietStats();
 
@@ -166,9 +166,8 @@ class _QuietStats extends ConsumerWidget {
     ];
 
     final theme = Theme.of(context);
-    // FittedBox: at mid desktop widths the five stat columns can exceed
-    // the space between greeting and banner edge; scale down rather than
-    // overflow the row.
+    // FittedBox: at mid desktop widths the stat columns can exceed their
+    // share of the row; scale down rather than overflow it.
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
@@ -210,9 +209,9 @@ class _QuietStats extends ConsumerWidget {
   }
 }
 
-/// The app icon closing the banner: opens About Submersion, as the compact
-/// bar's logo does. One button node, named by its tooltip, with a tap target
-/// no smaller than the 64 point icon.
+/// The app icon closing the band: opens About Submersion, as Settings'
+/// About section does. One button node, named by its tooltip, with a tap
+/// target no smaller than the icon ([wideSize] or [phoneSize]).
 class _AboutLogo extends StatelessWidget {
   final double size;
 

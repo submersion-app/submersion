@@ -7,20 +7,20 @@ import 'package:submersion/features/divers/presentation/widgets/diver_switcher_s
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 
-/// The active diver's avatar in the welcome banner, tappable to switch diver.
+/// The active diver's avatar at the start of Home's hero band, tappable to
+/// switch diver.
 ///
-/// Shown with any number of profiles, as Home's compact bar shows its diver
-/// pill (#4985): one tap behaviour whatever the count, and the switcher
-/// sheet's Add new diver row is the way to a second profile. A small swap
-/// badge marks the avatar as a control rather than decoration. The widget
-/// owns the gap to the greeting, so it collapses to nothing when there is no
-/// diver to show.
+/// Shown with any number of profiles (#4985): one tap behaviour whatever the
+/// count, and the switcher sheet's Add new diver row is the way to a second
+/// profile. A small swap badge marks the avatar as a control rather than
+/// decoration. The widget owns the gap to what follows it, so it collapses
+/// to nothing when there is no diver to show.
 class HeroDiverAvatar extends ConsumerWidget {
   const HeroDiverAvatar({super.key});
 
   /// Touch target. The visual avatar is smaller ([_radius] * 2) so the
-  /// greeting keeps a single line on a 390-wide phone; the difference is
-  /// transparent hit area.
+  /// band's row keeps room for the lights on a 390-wide phone; the
+  /// difference is transparent hit area.
   static const double tapSize = 44;
   static const double _radius = 18;
   static const double _badgeSize = 16;
@@ -38,8 +38,8 @@ class HeroDiverAvatar extends ConsumerWidget {
     // `value` keeps the previous diver until the new one has loaded.
     final diverAsync = ref.watch(dashboardDiverProvider);
     final diver = diverAsync.value;
-    // Reserve the slot on first load so the greeting does not jump right
-    // when the avatar lands. With no diver to show (none stored, or a load
+    // Reserve the slot on first load so the row does not jump right when
+    // the avatar lands. With no diver to show (none stored, or a load
     // that failed, even one Riverpod is retrying) the slot collapses.
     if (diver == null) {
       return diverAsync.isLoading && !diverAsync.hasError
