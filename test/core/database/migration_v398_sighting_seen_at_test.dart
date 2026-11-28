@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v396: sightings gain a nullable seen_at_seconds column (issue
+/// Schema v398: sightings gain a nullable seen_at_seconds column (issue
 /// #5092), when in the dive the diver saw the species, in seconds from the
 /// dive start. Null means no time, so every existing sighting reads as
-/// before. The sync floor rises to 396: an older peer drops the time, and
+/// before. The sync floor rises to 398: an older peer drops the time, and
 /// after it upgraded its first edit would publish a null that erases the
 /// time on every device.
 void main() {
@@ -26,19 +26,19 @@ void main() {
     },
   );
 
-  test('v396 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(396));
-    expect(AppDatabase.migrationVersions, contains(396));
+  test('v398 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(398));
+    expect(AppDatabase.migrationVersions, contains(398));
     expect(
-      AppDatabase.migrationStepCount(395),
-      AppDatabase.migrationStepCount(396) + 1,
+      AppDatabase.migrationStepCount(397),
+      AppDatabase.migrationStepCount(398) + 1,
     );
   });
 
-  test('the column raises the sync floor to 396', () {
+  test('the column raises the sync floor to 398', () {
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(396),
+      greaterThanOrEqualTo(398),
     );
   });
 
@@ -54,8 +54,8 @@ void main() {
     expect(rows.map((r) => r.read<int>('count')), [1, 12]);
   });
 
-  test('beforeOpen heals a database already at v396 that lacks it', () async {
-    final db = AppDatabase(dbAt(396));
+  test('beforeOpen heals a database already at v398 that lacks it', () async {
+    final db = AppDatabase(dbAt(398));
     addTearDown(db.close);
     final columns =
         (await db.customSelect("PRAGMA table_info('sightings')").get())

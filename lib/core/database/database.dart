@@ -338,7 +338,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 396;
+  static const int currentSchemaVersion = 398;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -537,15 +537,15 @@ class AppDatabase extends _$AppDatabase {
   /// Holding those readers also prevents them from publishing explicit nulls
   /// for the discarded conditions after they upgrade.
   ///
-  /// Raised 386 -> 396 by the time on a sighting (#5092): v396 adds the
+  /// Raised 386 -> 398 by the time on a sighting (#5092): v398 adds the
   /// synced column sightings.seen_at_seconds, where null is no time. A peer
-  /// below 396 drops the time. Once that peer upgrades, the column is null
+  /// below 398 drops the time. Once that peer upgrades, the column is null
   /// there, and its next edit of the sighting publishes an explicit null,
   /// which the merge applies as a real value (only an omitted key is
   /// refilled from the local row), erasing the diver's time on every
-  /// device. Peers below 396 are held until they update. Their own payloads
+  /// device. Peers below 398 are held until they update. Their own payloads
   /// still arrive here and decode cleanly: a missing time is null.
-  static const int minimumCompatibleSchemaVersion = 396;
+  static const int minimumCompatibleSchemaVersion = 398;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -1852,10 +1852,14 @@ class AppDatabase extends _$AppDatabase {
     // v394: tank_presets.rated_capacity_cuft, the rated capacity a copy of a
     // built-in preset keeps (issue #800). Nullable; the floor does not move.
     394,
-    // v396: sightings.seen_at_seconds, when in the dive a species was seen
-    // (issue #5092). Nullable, no backfill; the floor rises to 396.
-    // Numbered 396: main holds 394, and open work claims 388 and 390 to 395.
+    // v396: diver_settings.show_dive_country_flags, show_buddy_country_flags
+    // and show_trip_country_flags, seeded from show_country_flags (issue
+    // #5001). The floor does not move.
     396,
+    // v398: sightings.seen_at_seconds, when in the dive a species was seen
+    // (issue #5092). Nullable, no backfill; the floor rises to 398.
+    // Numbered 398: main holds 396, and open work claims 395 and 397.
+    398,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

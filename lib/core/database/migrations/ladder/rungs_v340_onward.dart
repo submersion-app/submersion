@@ -381,10 +381,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 394) await _assertTankPresetRatedCapacityColumn();
     if (from < 394) await reportProgress();
 
-    // v396 (issue #5092): sightings.seen_at_seconds, when in the dive the
-    // diver saw the species. Nullable, no backfill, re-asserted in
-    // beforeOpen. The floor rises to 396 (see minimumCompatibleSchemaVersion).
-    if (from < 396) await _assertSightingSeenAtColumn();
+    // v396 (issue #5001): a country flags switch for dives, buddies and
+    // trips, each seeded from show_country_flags, which now covers sites
+    // only. The copy runs here and never in beforeOpen, which would undo a
+    // switch changed later. The floor does not move.
+    if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
+
+    // v398 (issue #5092): sightings.seen_at_seconds, when in the dive the
+    // diver saw the species. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor rises to 398 (see minimumCompatibleSchemaVersion).
+    if (from < 398) await _assertSightingSeenAtColumn();
+    if (from < 398) await reportProgress();
   }
 }
