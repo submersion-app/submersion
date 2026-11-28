@@ -64750,6 +64750,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dati successivi usano ancora questo record.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Questo documento appartiene a una libreria di siti condivisa. Modificalo nella pagina del documento.';
+
+  @override
   String get changeLog_reverted => 'Ripristinato';
 
   @override

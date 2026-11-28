@@ -64363,6 +64363,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Későbbi adatok még használják ezt a rekordot.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Ez a dokumentum egy megosztott merülőhely-könyvtárhoz tartozik. A dokumentum oldalán módosítsd.';
+
+  @override
   String get changeLog_reverted => 'Visszaállítva';
 
   @override

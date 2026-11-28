@@ -64718,6 +64718,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dados posteriores ainda usam este registo.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Este documento pertence a uma biblioteca de locais partilhada. Altere-o na página do documento.';
+
+  @override
   String get changeLog_reverted => 'Revertido';
 
   @override

@@ -155,7 +155,29 @@ class LibraryDocumentRecord extends ClockedRecord {
   }
 
   /// The page list this record names, without the entries it cannot use.
+  /// Only a record with [pagesReadable] may be applied by it.
   List<LibraryPageRef> get pageRefs => LibraryPageRef.listFrom(fields['pages']);
+
+  /// Whether every entry of the page list can be read (true when the record
+  /// names no pages). A record with one this app cannot read is never
+  /// applied: its readable entries alone would drop that page here.
+  bool get pagesReadable {
+    final raw = fields['pages'];
+    if (raw == null) return true;
+    return raw is List && raw.every((e) => LibraryPageRef.tryParse(e) != null);
+  }
+
+  /// Every page file id the page list names, read or not: what keeps a file
+  /// from being collected, so an entry this app cannot read never lets its
+  /// file go.
+  Set<String> get namedPageFileIds {
+    final raw = fields['pages'];
+    return {
+      if (raw is List)
+        for (final e in raw)
+          if (e is Map && e['fileId'] is String) e['fileId'] as String,
+    };
+  }
 
   @override
   LibraryDocumentRecord withContent({

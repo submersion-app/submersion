@@ -265,6 +265,17 @@ extension _DocumentSync on SharedLibraryService {
       await _store.putDocumentState(state.copyWith(remoteModifiedTime: stamp));
       return false;
     }
+    // A page entry this app cannot read: applying the rest would drop that
+    // page here, so the record is not merged until it can all be read.
+    if (!remote.pagesReadable) {
+      _log.warning('Library document $id has a page it cannot read; skipped');
+      if (state != null) {
+        await _store.putDocumentState(
+          state.copyWith(remoteModifiedTime: stamp),
+        );
+      }
+      return false;
+    }
     final siteId = state?.siteId ?? remote.siteId;
     final outcome = mergeClockedRecords(local: local, remote: remote);
     final merged = outcome.merged;
@@ -350,9 +361,9 @@ extension _DocumentSync on SharedLibraryService {
     return row != null && row.sharedLibraryId == libraryId;
   }
 
-  /// The bytes of each page in [refs] this device does not hold yet, each
-  /// checked against the hash its signed record names. Null when one is
-  /// missing, unreadable or does not match.
+  /// The bytes of each page in [refs] this device does not hold yet. Every
+  /// page, held or fetched, is checked against the hash its signed record
+  /// names. Null when one is missing, unreadable or does not match.
   Future<Map<String, Uint8List>?> _fetchPages(
     SharedLibraryTransport t,
     _PageFiles pageFiles,
@@ -364,7 +375,17 @@ extension _DocumentSync on SharedLibraryService {
     final held = await _documentBridge.heldPageFileIds(libraryId: libraryId);
     final out = <String, Uint8List>{};
     for (final ref in refs) {
-      if (held.contains(ref.fileId)) continue;
+      if (held.contains(ref.fileId)) {
+        // Held here already, and still checked against the signed hash: a
+        // record naming a held file under another hash is not applied.
+        final bytes = await _documentBridge.heldPageBytes(
+          ref.fileId,
+          libraryId: libraryId,
+        );
+        if (bytes != null && sha256Hex(bytes) == ref.sha256) continue;
+        _log.warning('Held page file ${ref.fileId} does not match its record');
+        return null;
+      }
       final file = await pageFiles.find(ref.fileId);
       if (file == null) {
         _log.warning('Page file ${ref.fileId} of $documentId not there yet');
@@ -632,9 +653,7 @@ extension _DocumentSync on SharedLibraryService {
       if (!SharedLibraryTransport.isUnreadable(e)) rethrow;
       return null;
     }
-    final named = doc.deleted
-        ? const <String>{}
-        : {for (final r in doc.pageRefs) r.fileId};
+    final named = doc.deleted ? const <String>{} : doc.namedPageFileIds;
     _documentPageRefs[key] = (version: version, fileIds: named);
     return named;
   }

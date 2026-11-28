@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "Het record waar dit bij hoort bestaat niet meer.",
   "changeLog_block_alreadyRestored": "Dit record is al terug.",
   "changeLog_block_inUse": "Latere gegevens gebruiken dit record nog.",
+  "changeLog_block_sharedLibrary": "Dit document hoort bij een gedeelde bibliotheek met duiklocaties. Wijzig het op de pagina van het document.",
   "changeLog_reverted": "Teruggezet",
   "changeLog_revert_failed": "Kan deze wijziging niet terugzetten. Er is niets gewijzigd.",
   "changeLog_menu_settings": "Logboekinstellingen",

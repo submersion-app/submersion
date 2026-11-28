@@ -121,6 +121,94 @@ void main() {
     expect((await DocumentRepository().getPages(id)).single.bytes, [1, 2, 3]);
   });
 
+  test('a record whose page entry cannot be read keeps the pages held '
+      'here', () async {
+    await seedTestLibrary(cloud);
+    final id = await ownerShares();
+    final b = await libraryDevice(cloud, 'b', file: fileOf('b'));
+    await b.sync('L', diverId: 'd-b');
+    expect((await DocumentRepository().getPages(id)).single.bytes, [1, 2, 3]);
+
+    // Member a signs a version whose only page entry this app cannot read.
+    final t = transport();
+    final stored = await t.readDocument((await t.listDocuments()).single.id);
+    final entry = (stored.fields['pages']! as List).single as Map;
+    final later = DateTime.now().millisecondsSinceEpoch + 60000;
+    await t.writeDocument(
+      await signOwnFields(
+        LibraryDocumentRecord(
+          id: stored.id,
+          siteId: stored.siteId,
+          fields: {
+            ...stored.fields,
+            'pages': [
+              {...entry, 'sizeBytes': 'three'},
+            ],
+          },
+          clocks: {
+            ...stored.clocks,
+            'pages': FieldClock(hlc: Hlc(later, 0, 'a'), memberId: 'a'),
+          },
+          extra: stored.extra,
+        ),
+        libraryId: 'L',
+        memberId: 'a',
+        key: await testMemberKey('a'),
+      ),
+    );
+
+    expect(
+      (await b.sync('L', diverId: 'd-b')).status,
+      SharedLibrarySyncStatus.success,
+    );
+    expect((await DocumentRepository().getPages(id)).single.bytes, [1, 2, 3]);
+  });
+
+  test('a record naming a held page file under another hash is not '
+      'applied', () async {
+    await seedTestLibrary(cloud);
+    final id = await ownerShares();
+    final b = await libraryDevice(cloud, 'b', file: fileOf('b'));
+    await b.sync('L', diverId: 'd-b');
+
+    // Member a signs a version naming the same file under another hash.
+    final t = transport();
+    final stored = await t.readDocument((await t.listDocuments()).single.id);
+    final entry = (stored.fields['pages']! as List).single as Map;
+    final later = DateTime.now().millisecondsSinceEpoch + 60000;
+    await t.writeDocument(
+      await signOwnFields(
+        LibraryDocumentRecord(
+          id: stored.id,
+          siteId: stored.siteId,
+          fields: {
+            ...stored.fields,
+            'pages': [
+              {
+                ...entry,
+                'fileName': 'renamed.pdf',
+                'sha256': sha256Hex([9, 9]),
+              },
+            ],
+          },
+          clocks: {
+            ...stored.clocks,
+            'pages': FieldClock(hlc: Hlc(later, 0, 'a'), memberId: 'a'),
+          },
+          extra: stored.extra,
+        ),
+        libraryId: 'L',
+        memberId: 'a',
+        key: await testMemberKey('a'),
+      ),
+    );
+
+    await b.sync('L', diverId: 'd-b');
+    final page = (await DocumentRepository().getPages(id)).single;
+    expect(page.fileName, isNot('renamed.pdf'));
+    expect(page.bytes, [1, 2, 3]);
+  });
+
   test('concurrent page edits converge', () async {
     await seedTestLibrary(cloud, owners: {'a', 'b'});
     final id = await ownerShares(owners: {'a', 'b'});

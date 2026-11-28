@@ -149,6 +149,9 @@ class LibraryDocumentBridge {
         .where(doc.fields.containsKey)
         .toSet();
     final now = DateTime.now().millisecondsSinceEpoch;
+    if (names.contains('pages') && !doc.pagesReadable) {
+      throw StateError('document ${doc.id} names a page it cannot read');
+    }
     final pageRefs = names.contains('pages') ? doc.pageRefs : null;
     final pageBytes = pageRefs == null
         ? const <String, Uint8List>{}

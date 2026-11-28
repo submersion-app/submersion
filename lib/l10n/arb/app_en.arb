@@ -38268,6 +38268,8 @@
   "changeLog_block_parentGone": "The record this belongs to no longer exists.",
   "changeLog_block_alreadyRestored": "This record is already back.",
   "changeLog_block_inUse": "Later data still uses this record.",
+  "changeLog_block_sharedLibrary": "This document belongs to a shared site library. Change it on the document's page.",
+  "@changeLog_block_sharedLibrary": {"description": "Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here"},
   "changeLog_reverted": "Reverted",
   "changeLog_revert_failed": "Couldn't revert this change. Nothing was changed.",
   "changeLog_menu_settings": "Log settings",

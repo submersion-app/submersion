@@ -60754,6 +60754,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_block_inUse => '之后的数据仍在使用此记录。';
 
   @override
+  String get changeLog_block_sharedLibrary => '此文档属于共享潜点资料库。请在文档页面上更改。';
+
+  @override
   String get changeLog_reverted => '已还原';
 
   @override

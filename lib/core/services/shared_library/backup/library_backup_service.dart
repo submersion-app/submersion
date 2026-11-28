@@ -300,7 +300,7 @@ class LibraryBackupService {
             SharedLibraryTransport.pageFileIdOf(f),
         ]..sort();
       }
-      if (!doc.deleted) ids.addAll(doc.pageRefs.map((r) => r.fileId));
+      if (!doc.deleted) ids.addAll(doc.namedPageFileIds);
     }
     return ids.toList()..sort();
   }

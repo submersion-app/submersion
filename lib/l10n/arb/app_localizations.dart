@@ -101099,6 +101099,12 @@ abstract class AppLocalizations {
   /// **'Later data still uses this record.'**
   String get changeLog_block_inUse;
 
+  /// Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here
+  ///
+  /// In en, this message translates to:
+  /// **'This document belongs to a shared site library. Change it on the document\'s page.'**
+  String get changeLog_block_sharedLibrary;
+
   /// No description provided for @changeLog_reverted.
   ///
   /// In en, this message translates to:

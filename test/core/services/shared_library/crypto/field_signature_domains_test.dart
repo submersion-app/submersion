@@ -175,4 +175,40 @@ void main() {
       expect(checked.fields.containsKey('title'), isFalse);
     },
   );
+
+  test(
+    'twenty library documents verify across isolates, as sites do',
+    () async {
+      // From 16 records the check runs in Isolate.run: the records, their
+      // clocks and the keys cross the boundary as copies.
+      final signed = [
+        for (var i = 0; i < 20; i++)
+          await signOwnFields(
+            LibraryDocumentRecord(
+              id: 'doc$i',
+              siteId: 's1',
+              fields: {'title': 'Access $i'},
+              clocks: {'title': clock(10 + i)},
+            ),
+            libraryId: 'L',
+            memberId: 'm1',
+            key: key,
+          ),
+      ];
+      final checked = await dropUnverifiedAll(
+        [
+          for (final d in signed)
+            (d, LibraryDocumentRecord(id: d.id, siteId: 's1')),
+        ],
+        libraryId: 'L',
+        approvedKeys: {'m1': key.publicKey},
+      );
+      expect(checked, hasLength(20));
+      expect(checked, everyElement(isA<LibraryDocumentRecord>()));
+      expect(
+        [for (final d in checked) d.fields['title']],
+        [for (var i = 0; i < 20; i++) 'Access $i'],
+      );
+    },
+  );
 }

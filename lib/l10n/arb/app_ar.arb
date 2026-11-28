@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "لم يعد السجل الذي ينتمي إليه موجودًا.",
   "changeLog_block_alreadyRestored": "هذا السجل عاد بالفعل.",
   "changeLog_block_inUse": "لا تزال بيانات لاحقة تستخدم هذا السجل.",
+  "changeLog_block_sharedLibrary": "ينتمي هذا المستند إلى مكتبة مواقع مشتركة. غيّره من صفحة المستند.",
   "changeLog_reverted": "تم الإرجاع",
   "changeLog_revert_failed": "تعذر إرجاع هذا التغيير. لم يتغير شيء.",
   "changeLog_menu_settings": "إعدادات السجل",

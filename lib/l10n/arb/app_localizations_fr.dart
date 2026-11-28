@@ -64875,6 +64875,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Des données ultérieures utilisent encore cet enregistrement.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Ce document appartient à une bibliothèque de sites partagée. Modifiez-le sur la page du document.';
+
+  @override
   String get changeLog_reverted => 'Rétabli';
 
   @override

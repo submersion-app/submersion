@@ -25,6 +25,10 @@ enum ChangeLogBlock {
 
   /// Later data still uses a record the entry created.
   inUse,
+
+  /// The row belongs to a document shared through a shared site library
+  /// (issue #4713), which changes only through its library.
+  sharedLibrary,
 }
 
 /// One thing a revert would do: put a column back, or with no [column], bring

@@ -64354,6 +64354,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Latere gegevens gebruiken dit record nog.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Dit document hoort bij een gedeelde bibliotheek met duiklocaties. Wijzig het op de pagina van het document.';
+
+  @override
   String get changeLog_reverted => 'Teruggezet';
 
   @override

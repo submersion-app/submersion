@@ -63746,6 +63746,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_block_inUse => 'Later data still uses this record.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'This document belongs to a shared site library. Change it on the document\'s page.';
+
+  @override
   String get changeLog_reverted => 'Reverted';
 
   @override

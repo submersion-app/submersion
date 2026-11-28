@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "El registro al que pertenece ya no existe.",
   "changeLog_block_alreadyRestored": "Este registro ya está de vuelta.",
   "changeLog_block_inUse": "Datos posteriores todavía usan este registro.",
+  "changeLog_block_sharedLibrary": "Este documento pertenece a una biblioteca de sitios compartida. Cámbialo en la página del documento.",
   "changeLog_reverted": "Revertido",
   "changeLog_revert_failed": "No se pudo revertir este cambio. No se modificó nada.",
   "changeLog_menu_settings": "Ajustes del registro",

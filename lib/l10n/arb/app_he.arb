@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "הרשומה שאליה זה שייך כבר לא קיימת.",
   "changeLog_block_alreadyRestored": "הרשומה הזו כבר חזרה.",
   "changeLog_block_inUse": "נתונים מאוחרים יותר עדיין משתמשים ברשומה הזו.",
+  "changeLog_block_sharedLibrary": "המסמך הזה שייך לספריית אתרים משותפת. יש לשנות אותו בדף המסמך.",
   "changeLog_reverted": "הוחזר",
   "changeLog_revert_failed": "לא ניתן להחזיר את השינוי. שום דבר לא השתנה.",
   "changeLog_menu_settings": "הגדרות היומן",

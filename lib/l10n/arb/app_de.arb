@@ -18941,6 +18941,7 @@
   "changeLog_block_parentGone": "Der zugehörige Eintrag existiert nicht mehr.",
   "changeLog_block_alreadyRestored": "Dieser Eintrag ist bereits wieder da.",
   "changeLog_block_inUse": "Spätere Daten verwenden diesen Eintrag noch.",
+  "changeLog_block_sharedLibrary": "Dieses Dokument gehört zu einer geteilten Tauchplatz-Bibliothek. Ändere es auf der Seite des Dokuments.",
   "changeLog_reverted": "Zurückgesetzt",
   "changeLog_revert_failed": "Diese Änderung konnte nicht zurückgesetzt werden. Es wurde nichts geändert.",
   "changeLog_menu_settings": "Protokolleinstellungen",

@@ -65763,6 +65763,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_block_inUse => 'لا تزال بيانات لاحقة تستخدم هذا السجل.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'ينتمي هذا المستند إلى مكتبة مواقع مشتركة. غيّره من صفحة المستند.';
+
+  @override
   String get changeLog_reverted => 'تم الإرجاع';
 
   @override

@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "O registo a que pertence já não existe.",
   "changeLog_block_alreadyRestored": "Este registo já voltou.",
   "changeLog_block_inUse": "Dados posteriores ainda usam este registo.",
+  "changeLog_block_sharedLibrary": "Este documento pertence a uma biblioteca de locais partilhada. Altere-o na página do documento.",
   "changeLog_reverted": "Revertido",
   "changeLog_revert_failed": "Não foi possível reverter esta alteração. Nada foi alterado.",
   "changeLog_menu_settings": "Definições do registo",

@@ -18892,6 +18892,7 @@
   "changeLog_block_parentGone": "この項目が属する記録はもう存在しません。",
   "changeLog_block_alreadyRestored": "この記録はすでに復元されています。",
   "changeLog_block_inUse": "この記録は後のデータでまだ使用されています。",
+  "changeLog_block_sharedLibrary": "このドキュメントは共有サイトライブラリに属しています。ドキュメントのページで変更してください。",
   "changeLog_reverted": "取り消し済み",
   "changeLog_revert_failed": "この変更を取り消せませんでした。何も変更されていません。",
   "changeLog_menu_settings": "履歴の設定",

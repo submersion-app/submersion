@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "L'enregistrement auquel il appartient n'existe plus.",
   "changeLog_block_alreadyRestored": "Cet enregistrement est déjà revenu.",
   "changeLog_block_inUse": "Des données ultérieures utilisent encore cet enregistrement.",
+  "changeLog_block_sharedLibrary": "Ce document appartient à une bibliothèque de sites partagée. Modifiez-le sur la page du document.",
   "changeLog_reverted": "Rétabli",
   "changeLog_revert_failed": "Impossible de rétablir cette modification. Rien n'a été changé.",
   "changeLog_menu_settings": "Réglages du journal",

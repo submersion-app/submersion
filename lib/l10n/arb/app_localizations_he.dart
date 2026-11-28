@@ -63402,6 +63402,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'נתונים מאוחרים יותר עדיין משתמשים ברשומה הזו.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'המסמך הזה שייך לספריית אתרים משותפת. יש לשנות אותו בדף המסמך.';
+
+  @override
   String get changeLog_reverted => 'הוחזר';
 
   @override

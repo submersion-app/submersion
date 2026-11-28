@@ -62096,6 +62096,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_block_inUse => 'この記録は後のデータでまだ使用されています。';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'このドキュメントは共有サイトライブラリに属しています。ドキュメントのページで変更してください。';
+
+  @override
   String get changeLog_reverted => '取り消し済み';
 
   @override

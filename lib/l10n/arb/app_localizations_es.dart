@@ -64794,6 +64794,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Datos posteriores todavía usan este registro.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Este documento pertenece a una biblioteca de sitios compartida. Cámbialo en la página del documento.';
+
+  @override
   String get changeLog_reverted => 'Revertido';
 
   @override

@@ -18816,6 +18816,7 @@
   "changeLog_block_parentGone": "A rekord, amelyhez tartozik, már nem létezik.",
   "changeLog_block_alreadyRestored": "Ez a rekord már visszakerült.",
   "changeLog_block_inUse": "Későbbi adatok még használják ezt a rekordot.",
+  "changeLog_block_sharedLibrary": "Ez a dokumentum egy megosztott merülőhely-könyvtárhoz tartozik. A dokumentum oldalán módosítsd.",
   "changeLog_reverted": "Visszaállítva",
   "changeLog_revert_failed": "A változás nem állítható vissza. Semmi sem módosult.",
   "changeLog_menu_settings": "Napló beállításai",

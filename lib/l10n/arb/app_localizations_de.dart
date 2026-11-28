@@ -64615,6 +64615,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Spätere Daten verwenden diesen Eintrag noch.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Dieses Dokument gehört zu einer geteilten Tauchplatz-Bibliothek. Ändere es auf der Seite des Dokuments.';
+
+  @override
   String get changeLog_reverted => 'Zurückgesetzt';
 
   @override
