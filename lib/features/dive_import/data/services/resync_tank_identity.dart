@@ -68,6 +68,26 @@ List<Map<String, dynamic>> _backGasImportStarts(
 
 double? _bar(Object? value) => value is num ? value.toDouble() : null;
 
+/// Whether something says stored [row] is not the file tank with [serial]
+/// and start pressures [starts] (issue #4665): serials both name that
+/// differ, or, with no shared serial, a stored start pressure that agrees
+/// with none the file gives. A side with no serial or no start pressure is
+/// no evidence either way, so a file without pressures contradicts no
+/// pressure the diver typed in.
+bool contradictsStoredCylinder(
+  DiveTank row,
+  String? serial,
+  List<double?> starts,
+) {
+  final stored = normalizeTransmitterSerial(row.transmitterSerial);
+  if (stored != null && serial != null) return stored != serial;
+  final bar = row.startPressure;
+  final fileStarts = starts.whereType<double>();
+  return bar != null &&
+      fileStarts.isNotEmpty &&
+      !fileStarts.any((p) => sameCylinderStartPressure(bar, p));
+}
+
 /// Whether something positively says stored [row] is the file tank with
 /// [serial] and start pressure [starts] (issue #4665): the transmitter
 /// serial both name, or a start pressure that agrees while the serials do
@@ -153,9 +173,11 @@ Map<int, DiveTank> pairUnorderedTanks({
       [
         for (var k = 0; k < restRows.length; k++) (restRows[k], restIndexes[k]),
       ].every(
-        (pair) =>
-            !serialsConflict(pair.$1, pair.$2) &&
-            (pair.$1.startPressure == null || pressureAgrees(pair.$1, pair.$2)),
+        (pair) => !contradictsStoredCylinder(
+          pair.$1,
+          serials[pair.$2],
+          starts[pair.$2],
+        ),
       );
   if (inOrder) {
     return {

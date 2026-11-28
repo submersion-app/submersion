@@ -517,6 +517,15 @@ class DiveReimportService {
               ]))
             .get();
 
+    final serials = [
+      for (final t in tanksData)
+        normalizeTransmitterSerial(t['transmitterSerial'] as String?),
+    ];
+    final starts = storedStartCandidates(
+      rawDiveData: rawDiveData,
+      tanksData: tanksData,
+    );
+
     final matched = List<DiveTank?>.filled(tanksData.length, null);
     final claimed = <String>{};
 
@@ -525,6 +534,10 @@ class DiveReimportService {
       if (order is! int) continue;
       for (final row in existing) {
         if (row.tankOrder != order || claimed.contains(row.id)) continue;
+        // Subsurface and MacDive number tanks by file position, and the
+        // editor renumbers cylinders when one is removed: an order is taken
+        // only where nothing says the row is another cylinder (#4665).
+        if (contradictsStoredCylinder(row, serials[i], starts[i])) break;
         matched[i] = row;
         claimed.add(row.id);
         break;
@@ -535,14 +548,6 @@ class DiveReimportService {
       for (final row in existing)
         if (!claimed.contains(row.id)) row,
     ];
-    final serials = [
-      for (final t in tanksData)
-        normalizeTransmitterSerial(t['transmitterSerial'] as String?),
-    ];
-    final starts = storedStartCandidates(
-      rawDiveData: rawDiveData,
-      tanksData: tanksData,
-    );
     final placed = pairUnorderedTanks(
       fileIndexes: [
         for (var i = 0; i < tanksData.length; i++)

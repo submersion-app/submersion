@@ -85,6 +85,19 @@ the role.
    a later parser fix that moves a header start pressure by more than
    1 bar on such a dive without serials leaves that cylinder as it was.
 
+7. **An order is checked too.** Subsurface and MacDive number tanks by
+   file position, and the editor renumbers cylinders when one is removed,
+   so an `order` match can name another cylinder. An order match is taken
+   only where nothing contradicts it: serials both name that differ, or a
+   stored start pressure that agrees with none the file gives (a file with
+   no start pressures contradicts none). A contradicted match falls to the
+   identity pairing of point 6. The Hydrotank role on any pair also needs
+   positive evidence, a serial or an agreeing start pressure; lining up in
+   order is not enough. A start pressure the diver corrected by hand now
+   survives a resync, and the maintainer accepted the same cost for every
+   format: a parser fix that moves a header start pressure by more than
+   1 bar leaves that cylinder as it was.
+
 ## Known limit
 
 A diver who sets a Hydrotank back to back gas by hand sees it upgraded again

@@ -81,8 +81,8 @@ void main() {
   });
 
   test('clean pressures are written as the file has them', () async {
-    final tank = await resync(198.0, 92.0);
-    expect(tank.startPressure, 198.0);
+    final tank = await resync(200.5, 92.0);
+    expect(tank.startPressure, 200.5);
     expect(tank.endPressure, 92.0);
   });
 }

@@ -172,6 +172,63 @@ void main() {
     expect((await row('deco')).startPressure, 180.0);
   });
 
+  test(
+    'an order the editor renumbered does not pair another cylinder',
+    () async {
+      // Subsurface and MacDive number tanks by file position. The diver
+      // removed the first cylinder, and the editor renumbered the pony to 0,
+      // so the file's tank 0 names it by order while its pressure says no.
+      await seed('pony', 0, start: 150, end: 100);
+
+      await resync([
+        {'order': 0, 'startPressure': 200.0, 'endPressure': 50.0},
+        {'order': 1, 'startPressure': 150.0, 'endPressure': 110.0},
+      ]);
+
+      final pony = await row('pony');
+      expect(pony.startPressure, 150.0);
+      expect(pony.endPressure, 110.0);
+    },
+  );
+
+  test('a start pressure corrected by hand survives a resync', () async {
+    await seed('tank-a', 0, start: 180, end: 60);
+
+    await resync([
+      {'order': 0, 'startPressure': 200.0, 'endPressure': 50.0},
+    ]);
+
+    final all = await rows();
+    expect(all, hasLength(1));
+    expect(all.single.startPressure, 180.0);
+    expect(all.single.endPressure, 60.0);
+  });
+
+  test('an order match whose serials differ does not pair', () async {
+    await seed('tank-a', 0, start: 200, end: 60, serial: '111');
+
+    await resync([
+      {
+        'order': 0,
+        'startPressure': 200.0,
+        'endPressure': 50.0,
+        'transmitterSerial': '222',
+      },
+    ]);
+
+    expect((await row('tank-a')).endPressure, 60.0);
+  });
+
+  test('an order match with no stored start pressure still pairs', () async {
+    await seed('tank-a', 0);
+
+    await resync([
+      {'order': 0, 'startPressure': 200.0, 'endPressure': 50.0},
+    ]);
+
+    expect((await row('tank-a')).endPressure, 50.0);
+  });
+
   test('cylinders that line up in order pair by position', () async {
     await seed('a', 0, start: 200);
     await seed('b', 1, start: 200);
