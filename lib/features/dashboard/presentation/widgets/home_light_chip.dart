@@ -23,6 +23,9 @@ class HomeLightChip extends StatelessWidget {
   static const Color oceanFill = Color(0xFFE1F5EE);
   static const Color oceanInk = Color(0xFF085041);
 
+  /// The dark ocean's deepest tone, ringing loud chips on the light ocean.
+  static const Color oceanNavy = Color(0xFF0B2540);
+
   const HomeLightChip(
     this.light, {
     this.dense = false,
@@ -42,8 +45,25 @@ class HomeLightChip extends StatelessWidget {
     };
     final quiet =
         light.tone == HomeLightTone.ok || light.tone == HomeLightTone.neutral;
+    // On the ocean a warning or alert must outshine the quiet lights in
+    // both brightnesses: the light theme's bright fills, ringed in white on
+    // the dark ocean and in deep navy on the light one, so a fill or its
+    // ring always stands at 3:1 or more against the water.
+    final loud = switch (light.tone) {
+      HomeLightTone.alert => StatusColors.light.alert,
+      HomeLightTone.warn => StatusColors.light.warn,
+      _ => null,
+    };
+    final oceanRing = Theme.of(context).brightness == Brightness.dark
+        ? Colors.white
+        : oceanNavy;
     final (bg, fg, edge) = switch (swatch) {
       _ when onOcean && quiet => (oceanFill, oceanInk, oceanFill),
+      _ when onOcean && loud != null => (
+        loud.container,
+        loud.onContainer,
+        oceanRing,
+      ),
       final s? => (s.container, s.onContainer, s.outline),
       // Neutral is a wash of the preset's own text colour rather than
       // surfaceContainerHighest: the hand-built presets leave that role

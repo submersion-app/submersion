@@ -199,4 +199,60 @@ void main() {
     final fill = (box.decoration! as BoxDecoration).color!;
     expect(contrastRatio(text.style!.color!, fill), greaterThanOrEqualTo(4.5));
   });
+
+  // The ocean's darkest and lightest stops for each brightness, as
+  // OceanBackground paints them.
+  const oceans = {
+    Brightness.dark: [Color(0xFF0B2540), Color(0xFF041220)],
+    Brightness.light: [Color(0xFF00ACC1), Color(0xFF009688)],
+  };
+  for (final brightness in Brightness.values) {
+    for (final tone in [HomeLightTone.warn, HomeLightTone.alert]) {
+      testWidgets(
+        'a ${tone.name} chip stands off the ${brightness.name} ocean at 3:1',
+        (tester) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(brightness: brightness),
+              home: Scaffold(
+                body: HomeLightChip(
+                  HomeStatusLight(
+                    icon: Icons.warning_amber,
+                    label: 'Insurance expired',
+                    tone: tone,
+                    onTap: () {},
+                  ),
+                  dense: true,
+                  onOcean: true,
+                ),
+              ),
+            ),
+          );
+          final box = tester.widget<Container>(
+            find
+                .descendant(
+                  of: find.byType(HomeLightChip),
+                  matching: find.byType(Container),
+                )
+                .first,
+          );
+          final decoration = box.decoration! as BoxDecoration;
+          final fill = decoration.color!;
+          final edge = (decoration.border! as Border).top.color;
+          for (final ocean in oceans[brightness]!) {
+            final best = [
+              contrastRatio(fill, ocean),
+              contrastRatio(edge, ocean),
+            ].reduce((a, b) => a > b ? a : b);
+            expect(best, greaterThanOrEqualTo(3.0), reason: '$ocean');
+          }
+          final text = tester.widget<Text>(find.text('Insurance expired'));
+          expect(
+            contrastRatio(text.style!.color!, fill),
+            greaterThanOrEqualTo(4.5),
+          );
+        },
+      );
+    }
+  }
 }
