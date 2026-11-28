@@ -227,17 +227,7 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                       (a) => !a.isCustom && a.key == def.key,
                     )
                     case final attr? when attr.hasValue)
-                  _buildDetailRow(
-                    context,
-                    attributeLabel(context.l10n, def.key),
-                    formatAttributeValue(
-                      attr,
-                      def,
-                      units,
-                      context.l10n,
-                      workingPressureBar: equipment.workingPressureBar,
-                    ),
-                  ),
+                  _buildSpecRow(context, ref, equipment, def, attr, units),
               // The item's colour (issue #2326): its own row with a swatch,
               // only when the stored value is a colour code and the type has
               // a colour. On a type without one it shows as a custom field
@@ -476,6 +466,60 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
 
   /// Long values (e.g. free-text custom fields) wrap within the value
   /// column instead of overflowing the row.
+  /// A curated spec's row. A value the diver took as an estimate from a
+  /// similar catalogue model (issue #5145) reads "about", with the model
+  /// it came from beneath, until they type their own.
+  Widget _buildSpecRow(
+    BuildContext context,
+    WidgetRef ref,
+    EquipmentItem equipment,
+    EquipmentAttributeDef def,
+    EquipmentAttribute attr,
+    UnitFormatter units,
+  ) {
+    final l10n = context.l10n;
+    final shown = formatAttributeValue(
+      attr,
+      def,
+      units,
+      l10n,
+      workingPressureBar: equipment.workingPressureBar,
+    );
+    final estimate = equipment.catalogueAnswers.estimateFor(
+      def.key,
+      attr.valueNum,
+    );
+    if (estimate == null) {
+      return _buildDetailRow(context, attributeLabel(l10n, def.key), shown);
+    }
+    final theme = Theme.of(context);
+    final source = switch (ref
+        .watch(equipmentCatalogueProvider)
+        .value
+        ?.byId(estimate.from)) {
+      final record? => gearEstimateModelName(record),
+      null => estimate.from,
+    };
+    return DetailRow(
+      label: attributeLabel(l10n, def.key),
+      value: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.equipment_estimate_about(shown),
+            style: theme.textTheme.bodyMedium,
+          ),
+          Text(
+            l10n.equipment_estimate_source(source),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildDetailRow(
     BuildContext context,
     String label,
