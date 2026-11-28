@@ -72,8 +72,7 @@ import 'app_localizations_zh.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -81,8 +80,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -94,13 +92,12 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
@@ -115,7 +112,7 @@ abstract class AppLocalizations {
     Locale('ja'),
     Locale('nl'),
     Locale('pt'),
-    Locale('zh'),
+    Locale('zh')
   ];
 
   /// No description provided for @connections_action_centreHere.
@@ -1484,11 +1481,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Battery {percent}% of burn time ({minutes}′), reserve {reserve}%'**
-  String plannerMission_results_battery(
-    String minutes,
-    String percent,
-    String reserve,
-  );
+  String plannerMission_results_battery(String minutes, String percent, String reserve);
 
   /// No description provided for @plannerMission_results_bindsAt.
   ///
@@ -1530,12 +1523,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'out {outSpeed} {outMinutes}′, back {backSpeed} {backMinutes}′'**
-  String plannerMission_results_legLine(
-    String backMinutes,
-    String backSpeed,
-    String outMinutes,
-    String outSpeed,
-  );
+  String plannerMission_results_legLine(String backMinutes, String backSpeed, String outMinutes, String outSpeed);
 
   /// No description provided for @plannerMission_results_legRow.
   ///
@@ -1553,22 +1541,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Limited by {name}\'s {scooter} at {waypoint}: {factor}'**
-  String plannerMission_results_limitedBy(
-    String factor,
-    String name,
-    String scooter,
-    String waypoint,
-  );
+  String plannerMission_results_limitedBy(String factor, String name, String scooter, String waypoint);
 
   /// No description provided for @plannerMission_results_limitedByDiver.
   ///
   /// In en, this message translates to:
   /// **'Limited by {name} at {waypoint}: {factor}'**
-  String plannerMission_results_limitedByDiver(
-    String factor,
-    String name,
-    String waypoint,
-  );
+  String plannerMission_results_limitedByDiver(String factor, String name, String waypoint);
 
   /// No description provided for @plannerMission_results_listSeparator.
   ///
@@ -1586,11 +1565,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}: {status} ({exits})'**
-  String plannerMission_results_memberLineExits(
-    String exits,
-    String name,
-    String status,
-  );
+  String plannerMission_results_memberLineExits(String exits, String name, String status);
 
   /// No description provided for @plannerMission_results_noAbandonment.
   ///
@@ -1716,11 +1691,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{distance} at {depth}, heading {heading}'**
-  String plannerMission_route_legSummary(
-    String depth,
-    String distance,
-    String heading,
-  );
+  String plannerMission_route_legSummary(String depth, String distance, String heading);
 
   /// No description provided for @plannerMission_route_ownCurrent.
   ///
@@ -1852,11 +1823,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}: {speed}, {minutes} min burn'**
-  String plannerMission_team_scooterSummary(
-    String minutes,
-    String name,
-    String speed,
-  );
+  String plannerMission_team_scooterSummary(String minutes, String name, String speed);
 
   /// No description provided for @plannerMission_team_title.
   ///
@@ -2714,12 +2681,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label}: {value} of {limit} OTU, {percent} percent'**
-  String o2Toxicity_otuSemantics(
-    Object label,
-    Object value,
-    Object limit,
-    Object percent,
-  );
+  String o2Toxicity_otuSemantics(Object label, Object value, Object limit, Object percent);
 
   /// No description provided for @o2Toxicity_otuValueSemantics.
   ///
@@ -3025,10 +2987,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Dive times during this day. Sunrise {sunrise}, sunset {sunset}.'**
-  String trips_story_rhythm_semanticsSunriseSunset(
-    String sunrise,
-    String sunset,
-  );
+  String trips_story_rhythm_semanticsSunriseSunset(String sunrise, String sunset);
 
   /// No description provided for @trips_story_rhythm_semanticsSunrise.
   ///
@@ -6034,11 +5993,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'From {buddyName} ({current}/{total})'**
-  String buddies_edit_merge_fieldSourceLabel(
-    String buddyName,
-    int current,
-    int total,
-  );
+  String buddies_edit_merge_fieldSourceLabel(String buddyName, int current, int total);
 
   /// No description provided for @buddies_edit_merge_confirmTitle.
   ///
@@ -6710,10 +6665,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label} photo of {name}. Tap to view full screen'**
-  String certifications_detail_semanticLabel_photoTapToView(
-    Object label,
-    Object name,
-  );
+  String certifications_detail_semanticLabel_photoTapToView(Object label, Object name);
 
   /// No description provided for @certifications_detail_snackBar_deleted.
   ///
@@ -7667,10 +7619,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Replace all current items of \"{checklistName}\" with the items from \"{templateName}\"? This cannot be undone.'**
-  String checklists_replaceTemplate_content(
-    String checklistName,
-    String templateName,
-  );
+  String checklists_replaceTemplate_content(String checklistName, String templateName);
 
   /// No description provided for @checklists_replaceTemplate_confirm.
   ///
@@ -8300,11 +8249,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Air {air} mV, expected {expected} mV, linearity {percent}%'**
-  String preDive_runner_linearityLine(
-    String air,
-    String expected,
-    String percent,
-  );
+  String preDive_runner_linearityLine(String air, String expected, String percent);
 
   /// No description provided for @preDive_runner_sourceChanged.
   ///
@@ -10278,12 +10223,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Created plan: {depth}{depthSymbol} for {time}min on {gasMixName}'**
-  String decoCalculator_createdPlanSnackbar(
-    Object depth,
-    Object depthSymbol,
-    Object time,
-    Object gasMixName,
-  );
+  String decoCalculator_createdPlanSnackbar(Object depth, Object depthSymbol, Object time, Object gasMixName);
 
   /// No description provided for @decoCalculator_customMixTrimix.
   ///
@@ -11495,11 +11435,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Result: {runtime} total, max depth {maxDepth}, {bottomTime} bottom time'**
-  String diveLog_combine_resultSummary(
-    String runtime,
-    String maxDepth,
-    String bottomTime,
-  );
+  String diveLog_combine_resultSummary(String runtime, String maxDepth, String bottomTime);
 
   /// No description provided for @diveLog_combine_snackbar.
   ///
@@ -11721,11 +11657,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{algorithm} · analyzed at GF {low}/{high}'**
-  String diveLog_deco_gf_chipRecordedAlgorithm(
-    Object algorithm,
-    Object low,
-    Object high,
-  );
+  String diveLog_deco_gf_chipRecordedAlgorithm(Object algorithm, Object low, Object high);
 
   /// No description provided for @diveLog_deco_gf_semantics.
   ///
@@ -11809,12 +11741,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Heat map of compartments {first} to {last}, fast at the top and slow at the bottom, from {start} to {end} of the dive'**
-  String diveLog_deco_heatMapTimedSemantics(
-    int first,
-    int last,
-    String start,
-    String end,
-  );
+  String diveLog_deco_heatMapTimedSemantics(int first, int last, String start, String end);
 
   /// No description provided for @diveLog_deco_metricLoad.
   ///
@@ -14418,11 +14345,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'N₂ {n2}, He {he}, net {net}'**
-  String diveLog_tooltip_counterdiffusion_directions(
-    String n2,
-    String he,
-    String net,
-  );
+  String diveLog_tooltip_counterdiffusion_directions(String n2, String he, String net);
 
   /// No description provided for @diveLog_tooltip_counterdiffusion_in.
   ///
@@ -19312,20 +19235,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Your dive here: {entry} in, {exit} out} other{Your {count} dives here: {entry} in, {exit} out}}'**
-  String diveSites_edit_access_entrySuggestionPair(
-    int count,
-    String entry,
-    String exit,
-  );
+  String diveSites_edit_access_entrySuggestionPair(int count, String entry, String exit);
 
   /// Chip offering to fill a site's entry method when the logged dives record no exit method
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Your dive here: {entry}} other{Your {count} dives here: {entry}}}'**
-  String diveSites_edit_access_entrySuggestionEntryOnly(
-    int count,
-    String entry,
-  );
+  String diveSites_edit_access_entrySuggestionEntryOnly(int count, String entry);
 
   /// Site detail access card: entry method row label
   ///
@@ -19631,11 +19547,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'From {siteName} ({current}/{total})'**
-  String diveSites_edit_merge_fieldSourceLabel(
-    Object siteName,
-    int current,
-    int total,
-  );
+  String diveSites_edit_merge_fieldSourceLabel(Object siteName, int current, int total);
 
   /// No description provided for @diveSites_edit_merge_loadingErrorBody.
   ///
@@ -20397,11 +20309,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 site with coordinates is looked up again.} other{{count} sites with coordinates are looked up again.}} Country, region, town and body of water are replaced wherever they differ from the place name language ({language}), including values you typed yourself. This takes about {minutes, plural, =1{1 minute} other{{minutes} minutes}}.'**
-  String diveSites_refresh_confirm_body(
-    int count,
-    String language,
-    int minutes,
-  );
+  String diveSites_refresh_confirm_body(int count, String language, int minutes);
 
   /// No description provided for @diveSites_refresh_progress_title.
   ///
@@ -20599,11 +20507,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Sites linked: {linked}. Sites with details filled: {filled}. Not applied: {failed}.'**
-  String diveSites_gapReview_appliedSome(
-    Object failed,
-    Object filled,
-    Object linked,
-  );
+  String diveSites_gapReview_appliedSome(Object failed, Object filled, Object linked);
 
   /// No description provided for @diveSites_gapReview_error.
   ///
@@ -20903,10 +20807,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Selected coordinates: latitude {latitude}, longitude {longitude}'**
-  String diveSites_locationPicker_semantics_coordinates(
-    Object latitude,
-    Object longitude,
-  );
+  String diveSites_locationPicker_semantics_coordinates(Object latitude, Object longitude);
 
   /// No description provided for @diveSites_locationPicker_semantics_lookingUp.
   ///
@@ -25976,37 +25877,25 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{years} years, {months} months'**
-  String equipment_detail_durationYearsMonthsPluralPlural(
-    Object years,
-    Object months,
-  );
+  String equipment_detail_durationYearsMonthsPluralPlural(Object years, Object months);
 
   /// No description provided for @equipment_detail_durationYearsMonthsPluralSingular.
   ///
   /// In en, this message translates to:
   /// **'{years} years, {months} month'**
-  String equipment_detail_durationYearsMonthsPluralSingular(
-    Object years,
-    Object months,
-  );
+  String equipment_detail_durationYearsMonthsPluralSingular(Object years, Object months);
 
   /// No description provided for @equipment_detail_durationYearsMonthsSingularPlural.
   ///
   /// In en, this message translates to:
   /// **'{years} year, {months} months'**
-  String equipment_detail_durationYearsMonthsSingularPlural(
-    Object years,
-    Object months,
-  );
+  String equipment_detail_durationYearsMonthsSingularPlural(Object years, Object months);
 
   /// No description provided for @equipment_detail_durationYearsMonthsSingularSingular.
   ///
   /// In en, this message translates to:
   /// **'{years} year, {months} month'**
-  String equipment_detail_durationYearsMonthsSingularSingular(
-    Object years,
-    Object months,
-  );
+  String equipment_detail_durationYearsMonthsSingularSingular(Object years, Object months);
 
   /// No description provided for @equipment_detail_durationYearsPlural.
   ///
@@ -26204,11 +26093,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} dives, {remaining} left'**
-  String equipment_serviceClocks_divesUsedAndLeft(
-    int used,
-    int remaining,
-    int total,
-  );
+  String equipment_serviceClocks_divesUsedAndLeft(int used, int remaining, int total);
 
   /// No description provided for @cylinderConfigs_title.
   ///
@@ -26346,12 +26231,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'ppO2 {ppO2} at {depth}, above the {limit} {limitPpO2}'**
-  String tankMod_exceeds(
-    String ppO2,
-    String depth,
-    String limit,
-    String limitPpO2,
-  );
+  String tankMod_exceeds(String ppO2, String depth, String limit, String limitPpO2);
 
   /// Button that clears a MOD set by hand, back to the default.
   ///
@@ -26471,61 +26351,37 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} hours, {remaining} left'**
-  String equipment_serviceClocks_hoursUsedAndLeft(
-    String used,
-    String remaining,
-    String total,
-  );
+  String equipment_serviceClocks_hoursUsedAndLeft(String used, String remaining, String total);
 
   /// No description provided for @equipment_serviceClocks_saltHoursUsedAndLeft.
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} salt-water hours, {remaining} left'**
-  String equipment_serviceClocks_saltHoursUsedAndLeft(
-    String used,
-    String remaining,
-    String total,
-  );
+  String equipment_serviceClocks_saltHoursUsedAndLeft(String used, String remaining, String total);
 
   /// No description provided for @equipment_serviceClocks_coldDivesUsedAndLeft.
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} cold dives, {remaining} left'**
-  String equipment_serviceClocks_coldDivesUsedAndLeft(
-    String used,
-    String remaining,
-    String total,
-  );
+  String equipment_serviceClocks_coldDivesUsedAndLeft(String used, String remaining, String total);
 
   /// No description provided for @equipment_serviceClocks_o2HoursUsedAndLeft.
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} high-O2 hours, {remaining} left'**
-  String equipment_serviceClocks_o2HoursUsedAndLeft(
-    String used,
-    String remaining,
-    String total,
-  );
+  String equipment_serviceClocks_o2HoursUsedAndLeft(String used, String remaining, String total);
 
   /// No description provided for @equipment_serviceClocks_deepCyclesUsedAndLeft.
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} deep dives, {remaining} left'**
-  String equipment_serviceClocks_deepCyclesUsedAndLeft(
-    String used,
-    String remaining,
-    String total,
-  );
+  String equipment_serviceClocks_deepCyclesUsedAndLeft(String used, String remaining, String total);
 
   /// No description provided for @equipment_serviceClocks_cyclesUsedAndLeft.
   ///
   /// In en, this message translates to:
   /// **'{used} of {total} battery cycles, {remaining} left'**
-  String equipment_serviceClocks_cyclesUsedAndLeft(
-    String used,
-    String remaining,
-    String total,
-  );
+  String equipment_serviceClocks_cyclesUsedAndLeft(String used, String remaining, String total);
 
   /// No description provided for @equipment_serviceClocks_manageKinds.
   ///
@@ -27875,10 +27731,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Becomes {type}, {thickness}'**
-  String equipment_retypeOther_becomesWithThickness(
-    String type,
-    String thickness,
-  );
+  String equipment_retypeOther_becomesWithThickness(String type, String thickness);
 
   /// No description provided for @equipment_retypeOther_deselectAll.
   ///
@@ -29234,10 +29087,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ambient pressure at {depth}{depthSymbol}'**
-  String gasCalculators_consumption_ambientPressure(
-    Object depth,
-    Object depthSymbol,
-  );
+  String gasCalculators_consumption_ambientPressure(Object depth, Object depthSymbol);
 
   /// No description provided for @gasCalculators_consumption_avgDepth.
   ///
@@ -29285,12 +29135,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Tank capacity ({tankSize}{volumeSymbol} @ {fillPressure} {pressureSymbol})'**
-  String gasCalculators_consumption_tankCapacity(
-    Object tankSize,
-    Object volumeSymbol,
-    Object fillPressure,
-    Object pressureSymbol,
-  );
+  String gasCalculators_consumption_tankCapacity(Object tankSize, Object volumeSymbol, Object fillPressure, Object pressureSymbol);
 
   /// No description provided for @gasCalculators_consumption_title.
   ///
@@ -29560,33 +29405,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{where}: narcotic depth {depth} exceeds your END limit of {limit}.'**
-  String gasCalculators_mod_narcosisExceeded(
-    String where,
-    String depth,
-    String limit,
-  );
+  String gasCalculators_mod_narcosisExceeded(String where, String depth, String limit);
 
   /// No description provided for @gasCalculators_mod_densityWarn.
   ///
   /// In en, this message translates to:
   /// **'{where}: gas density {density} g/L at {temp} is above the recommended {limit} g/L.'**
-  String gasCalculators_mod_densityWarn(
-    String where,
-    String density,
-    String temp,
-    String limit,
-  );
+  String gasCalculators_mod_densityWarn(String where, String density, String temp, String limit);
 
   /// No description provided for @gasCalculators_mod_densityCritical.
   ///
   /// In en, this message translates to:
   /// **'{where}: gas density {density} g/L at {temp} is above the hard limit of {limit} g/L.'**
-  String gasCalculators_mod_densityCritical(
-    String where,
-    String density,
-    String temp,
-    String limit,
-  );
+  String gasCalculators_mod_densityCritical(String where, String density, String temp, String limit);
 
   /// No description provided for @gasCalculators_mod_targetBeyondDiluentMod.
   ///
@@ -29646,12 +29477,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Maximum Operating Depth: {depth} {unit} at {ppo2} bar ppO2 with {o2}% oxygen'**
-  String gasCalculators_mod_semanticsLabel(
-    String depth,
-    String unit,
-    String ppo2,
-    String o2,
-  );
+  String gasCalculators_mod_semanticsLabel(String depth, String unit, String ppo2, String o2);
 
   /// No description provided for @gasCalculators_mod_oxygenO2.
   ///
@@ -30773,11 +30599,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'O2 {o2} % · He {he} % · N2 {n2} %'**
-  String gasCalculators_density_loopComposition(
-    Object o2,
-    Object he,
-    Object n2,
-  );
+  String gasCalculators_density_loopComposition(Object o2, Object he, Object n2);
 
   /// No description provided for @gasCalculators_density_setpointCapped.
   ///
@@ -30843,10 +30665,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}, spotted {count} times'**
-  String marineLife_siteSection_spottedCountSemantics(
-    Object name,
-    Object count,
-  );
+  String marineLife_siteSection_spottedCountSemantics(Object name, Object count);
 
   /// No description provided for @marineLife_siteSection_spottedHere.
   ///
@@ -32610,12 +32429,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No photos were found between {startDate} {startTime} and {endDate} {endTime}.'**
-  String media_photoPicker_emptyMessage(
-    Object startDate,
-    Object startTime,
-    Object endDate,
-    Object endTime,
-  );
+  String media_photoPicker_emptyMessage(Object startDate, Object startTime, Object endDate, Object endTime);
 
   /// No description provided for @media_photoPicker_emptyTitle.
   ///
@@ -32741,11 +32555,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{fileCount, plural, =1{1 file} other{{fileCount} files}}, {diveCount, plural, =1{1 dive} other{{diveCount} dives}}, {unmatchedCount} unmatched'**
-  String media_photoPicker_files_summary(
-    int fileCount,
-    int diveCount,
-    Object unmatchedCount,
-  );
+  String media_photoPicker_files_summary(int fileCount, int diveCount, Object unmatchedCount);
 
   /// No description provided for @media_photoPicker_files_itemCount.
   ///
@@ -32781,11 +32591,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{date} · {start} – {end}'**
-  String media_photoPicker_files_diveGroupWindow(
-    String date,
-    String start,
-    String end,
-  );
+  String media_photoPicker_files_diveGroupWindow(String date, String start, String end);
 
   /// No description provided for @media_photoPicker_files_diveGroupStart.
   ///
@@ -34099,13 +33905,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{relinked} re-linked, {cloudBacked} cloud-backed, {reuploads} re-uploads queued, {failed} failed, {skipped} skipped'**
-  String media_repair_summary(
-    int relinked,
-    int cloudBacked,
-    int reuploads,
-    int failed,
-    int skipped,
-  );
+  String media_repair_summary(int relinked, int cloudBacked, int reuploads, int failed, int skipped);
 
   /// Empty state for the media library
   ///
@@ -34765,12 +34565,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Loop O₂ on {gas}: {atVo2} at this VO₂, {resting} at rest, {hardWork} at hard work'**
-  String plannerCanvas_scr_loopSummary(
-    String gas,
-    String atVo2,
-    String resting,
-    String hardWork,
-  );
+  String plannerCanvas_scr_loopSummary(String gas, String atVo2, String resting, String hardWork);
 
   /// No description provided for @plannerCanvas_scr_flowTooLow.
   ///
@@ -35502,20 +35297,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'An injection rate of {rate} cannot sustain the loop at this VO₂: {gas} needs more than {needed}.'**
-  String plannerCanvas_issue_scrFlowTooLow(
-    String rate,
-    String gas,
-    String needed,
-  );
+  String plannerCanvas_issue_scrFlowTooLow(String rate, String gas, String needed);
 
   /// No description provided for @plannerCanvas_issue_noEligibleBailoutGas.
   ///
   /// In en, this message translates to:
   /// **'No bailout gas reaches {depth}: the deepest MOD carried is {deepestMod}. Carry a gas usable at that depth; more of the same gas will not help.'**
-  String plannerCanvas_issue_noEligibleBailoutGas(
-    String depth,
-    String deepestMod,
-  );
+  String plannerCanvas_issue_noEligibleBailoutGas(String depth, String deepestMod);
 
   /// No description provided for @plannerCanvas_issue_noDecoGas.
   ///
@@ -37927,11 +37715,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{first} · {second} · {third}'**
-  String settings_navCustomization_subtitlePreview(
-    String first,
-    String second,
-    String third,
-  );
+  String settings_navCustomization_subtitlePreview(String first, String second, String third);
 
   /// SnackBar shown when persisting the nav order fails (e.g., database write error).
   ///
@@ -38459,11 +38243,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ownership of {library} was reset by {name} (key {fingerprint}). Until you accept, this device only reads the library.'**
-  String sharedLibrary_owner_resetPrompt(
-    String library,
-    String name,
-    String fingerprint,
-  );
+  String sharedLibrary_owner_resetPrompt(String library, String name, String fingerprint);
 
   /// No description provided for @sharedLibrary_owner_resetAccept.
   ///
@@ -39459,10 +39239,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Existing sync data was found in the cloud ({deviceCount} sync file(s)). Your first sync will combine that data with the {diveCount} dive(s) on this device, across every synced device.\n\nIf the same dives were added separately on each device, they will appear twice.'**
-  String settings_cloudSync_firstSync_dialogContent(
-    int deviceCount,
-    int diveCount,
-  );
+  String settings_cloudSync_firstSync_dialogContent(int deviceCount, int diveCount);
 
   /// No description provided for @settings_cloudSync_firstSync_dialogTitle.
   ///
@@ -39480,10 +39257,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Your data will not be moved off {fromName} -- it stays there until you delete it. After switching, this device\'s next sync combines its data with whatever already exists on {toName}. Your other devices keep using {fromName} until you switch each of them too.'**
-  String settings_cloudSync_switch_dialogContent(
-    String fromName,
-    String toName,
-  );
+  String settings_cloudSync_switch_dialogContent(String fromName, String toName);
 
   /// No description provided for @settings_cloudSync_moved_banner.
   ///
@@ -39609,9 +39383,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{deviceList} sync from a newer version of Submersion, so their latest changes are held for now.'**
-  String settings_cloudSync_peerRequiresUpdate_bannerNamedPlural(
-    Object deviceList,
-  );
+  String settings_cloudSync_peerRequiresUpdate_bannerNamedPlural(Object deviceList);
 
   /// No description provided for @settings_cloudSync_peerRequiresUpdate_updateAction.
   ///
@@ -39641,10 +39413,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{providerName} connection failed: {error}'**
-  String settings_cloudSync_provider_connectionFailed(
-    Object providerName,
-    Object error,
-  );
+  String settings_cloudSync_provider_connectionFailed(Object providerName, Object error);
 
   /// No description provided for @settings_cloudSync_dropbox_connect_codeLabel.
   ///
@@ -39908,33 +39677,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Keeps {keptKind, select, thisDevice{this device\'s} otherDevice{the other device\'s} other{{kept}\'s}} version. {discardedKind, select, thisDevice{This device\'s} otherDevice{The other device\'s} other{{discarded}\'s}} values for {fields} are discarded.'**
-  String settings_conflict_consequence_keep(
-    String kept,
-    String keptKind,
-    String discarded,
-    String discardedKind,
-    String fields,
-  );
+  String settings_conflict_consequence_keep(String kept, String keptKind, String discarded, String discardedKind, String fields);
 
   /// No description provided for @settings_conflict_consequence_keepBoth.
   ///
   /// In en, this message translates to:
   /// **'Keeps {localKind, select, thisDevice{this device\'s} otherDevice{the other device\'s} other{{local}\'s}} version and adds {remoteKind, select, thisDevice{this device\'s} otherDevice{the other device\'s} other{{remote}\'s}} version as a separate copy.'**
-  String settings_conflict_consequence_keepBoth(
-    String local,
-    String localKind,
-    String remote,
-    String remoteKind,
-  );
+  String settings_conflict_consequence_keepBoth(String local, String localKind, String remote, String remoteKind);
 
   /// No description provided for @settings_conflict_consequence_keepRecord.
   ///
   /// In en, this message translates to:
   /// **'Keeps the record, with {deviceKind, select, thisDevice{this device\'s} otherDevice{the other device\'s} other{{device}\'s}} values.'**
-  String settings_conflict_consequence_keepRecord(
-    String device,
-    String deviceKind,
-  );
+  String settings_conflict_consequence_keepRecord(String device, String deviceKind);
 
   /// No description provided for @settings_conflict_consequence_nothingLost.
   ///
@@ -47260,12 +47015,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Setpoint low {low} · high {high} · Dil MOD {dil} bar · switch {depth}'**
-  String settings_decompression_ccrPpO2LimitsSubtitleWithSwitch(
-    String low,
-    String high,
-    String dil,
-    String depth,
-  );
+  String settings_decompression_ccrPpO2LimitsSubtitleWithSwitch(String low, String high, String dil, String depth);
 
   /// No description provided for @settings_decompression_ccrDialog_info.
   ///
@@ -47925,11 +47675,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{attached} linked, {suggested} suggested, {skipped} already linked'**
-  String settings_lightroom_scan_summary(
-    int attached,
-    int suggested,
-    int skipped,
-  );
+  String settings_lightroom_scan_summary(int attached, int suggested, int skipped);
 
   /// No description provided for @settings_lightroom_subtitle.
   ///
@@ -49585,11 +49331,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Connected through {endpoint} ({type}) in {ms} ms'**
-  String settings_network_test_successProxy(
-    String endpoint,
-    String type,
-    int ms,
-  );
+  String settings_network_test_successProxy(String endpoint, String type, int ms);
 
   /// No description provided for @settings_network_test_successDirect.
   ///
@@ -50951,10 +50693,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Trend line chart showing {count} data points for {yAxisLabel}'**
-  String insights_chart_trendSemanticLabelWithAxis(
-    Object count,
-    Object yAxisLabel,
-  );
+  String insights_chart_trendSemanticLabelWithAxis(Object count, Object yAxisLabel);
 
   /// No description provided for @insights_conditions_appBar_title.
   ///
@@ -51914,12 +51653,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} of {total, plural, =1{1 dive} other{{total} dives}}. Average {group}, against {overall} across all your dives.'**
-  String insights_focus_summary(
-    int count,
-    int total,
-    String group,
-    String overall,
-  );
+  String insights_focus_summary(int count, int total, String group, String overall);
 
   /// No description provided for @insights_focus_summary_allShown.
   ///
@@ -52171,21 +51905,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Show the {count} dives with the {mode} {metric}'**
-  String insights_focus_sentence_ranked(
-    String count,
-    String mode,
-    String metric,
-  );
+  String insights_focus_sentence_ranked(String count, String mode, String metric);
 
   /// Dive focus sentence builder in threshold form. Each placeholder is replaced by a control; keep all three, in any order.
   ///
   /// In en, this message translates to:
   /// **'Show the dives with {metric} {mode} {value}'**
-  String insights_focus_sentence_threshold(
-    String metric,
-    String mode,
-    String value,
-  );
+  String insights_focus_sentence_threshold(String metric, String mode, String value);
 
   /// No description provided for @insights_focus_count_custom.
   ///
@@ -52275,69 +52001,37 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'All {count} were {value} ({baseline} of all your dives)'**
-  String insights_focus_standouts_categoryAll(
-    int count,
-    String value,
-    String baseline,
-  );
+  String insights_focus_standouts_categoryAll(int count, String value, String baseline);
 
   /// No description provided for @insights_focus_standouts_categorySome.
   ///
   /// In en, this message translates to:
   /// **'{count} of {total} were {value}, against {baseline} of all your dives'**
-  String insights_focus_standouts_categorySome(
-    int count,
-    int total,
-    String value,
-    String baseline,
-  );
+  String insights_focus_standouts_categorySome(int count, int total, String value, String baseline);
 
   /// No description provided for @insights_focus_standouts_categoryAllRecorded.
   ///
   /// In en, this message translates to:
   /// **'All {count} were {value} ({baseline} of the {coverage} with this recorded)'**
-  String insights_focus_standouts_categoryAllRecorded(
-    int count,
-    String value,
-    String baseline,
-    String coverage,
-  );
+  String insights_focus_standouts_categoryAllRecorded(int count, String value, String baseline, String coverage);
 
   /// No description provided for @insights_focus_standouts_categorySomeRecorded.
   ///
   /// In en, this message translates to:
   /// **'{count} of {total} were {value}, against {baseline} of the {coverage} with this recorded'**
-  String insights_focus_standouts_categorySomeRecorded(
-    int count,
-    int total,
-    String value,
-    String baseline,
-    String coverage,
-  );
+  String insights_focus_standouts_categorySomeRecorded(int count, int total, String value, String baseline, String coverage);
 
   /// No description provided for @insights_focus_standouts_categoryPartRecorded.
   ///
   /// In en, this message translates to:
   /// **'{count} of the {groupCoverage} with this recorded were {value}, against {baseline} of the {coverage} with this recorded'**
-  String insights_focus_standouts_categoryPartRecorded(
-    int count,
-    String groupCoverage,
-    String value,
-    String baseline,
-    String coverage,
-  );
+  String insights_focus_standouts_categoryPartRecorded(int count, String groupCoverage, String value, String baseline, String coverage);
 
   /// No description provided for @insights_focus_standouts_numeric.
   ///
   /// In en, this message translates to:
   /// **'{factor} {difference} {direction} ({group} vs {baseline})'**
-  String insights_focus_standouts_numeric(
-    String factor,
-    String difference,
-    String direction,
-    String group,
-    String baseline,
-  );
+  String insights_focus_standouts_numeric(String factor, String difference, String direction, String group, String baseline);
 
   /// No description provided for @insights_focus_direction_deeper.
   ///
@@ -52583,11 +52277,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} countries. Top: {topName} with {topCount} dives'**
-  String insights_geographic_countries_summary(
-    Object count,
-    Object topName,
-    Object topCount,
-  );
+  String insights_geographic_countries_summary(Object count, Object topName, Object topCount);
 
   /// No description provided for @insights_geographic_countries_title.
   ///
@@ -52617,11 +52307,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} regions. Top: {topName} with {topCount} dives'**
-  String insights_geographic_regions_summary(
-    Object count,
-    Object topName,
-    Object topCount,
-  );
+  String insights_geographic_regions_summary(Object count, Object topName, Object topCount);
 
   /// No description provided for @insights_geographic_regions_title.
   ///
@@ -52651,11 +52337,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} trips. Top: {topName} with {topCount} dives'**
-  String insights_geographic_trips_summary(
-    Object count,
-    Object topName,
-    Object topCount,
-  );
+  String insights_geographic_trips_summary(Object count, Object topName, Object topCount);
 
   /// No description provided for @insights_geographic_trips_title.
   ///
@@ -52697,11 +52379,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} sites. Best: {topName} with {topCount} species'**
-  String insights_marineLife_bestSites_summary(
-    Object count,
-    Object topName,
-    Object topCount,
-  );
+  String insights_marineLife_bestSites_summary(Object count, Object topName, Object topCount);
 
   /// No description provided for @insights_marineLife_bestSites_title.
   ///
@@ -52731,11 +52409,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} species. Most common: {topName} with {topCount} sightings'**
-  String insights_marineLife_mostCommon_summary(
-    Object count,
-    Object topName,
-    Object topCount,
-  );
+  String insights_marineLife_mostCommon_summary(Object count, Object topName, Object topCount);
 
   /// No description provided for @insights_marineLife_mostCommon_title.
   ///
@@ -52861,37 +52535,25 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{level} of ascent, reached {date}'**
-  String insights_profile_verticalDistance_stripAscent(
-    String level,
-    String date,
-  );
+  String insights_profile_verticalDistance_stripAscent(String level, String date);
 
   /// No description provided for @insights_profile_verticalDistance_stripDescent.
   ///
   /// In en, this message translates to:
   /// **'{level} of descent, reached {date}'**
-  String insights_profile_verticalDistance_stripDescent(
-    String level,
-    String date,
-  );
+  String insights_profile_verticalDistance_stripDescent(String level, String date);
 
   /// No description provided for @insights_profile_verticalDistance_stripPassed.
   ///
   /// In en, this message translates to:
   /// **'{landmark}: passed {date}'**
-  String insights_profile_verticalDistance_stripPassed(
-    String landmark,
-    String date,
-  );
+  String insights_profile_verticalDistance_stripPassed(String landmark, String date);
 
   /// No description provided for @insights_profile_verticalDistance_stripAhead.
   ///
   /// In en, this message translates to:
   /// **'{landmark}: {distance} to go'**
-  String insights_profile_verticalDistance_stripAhead(
-    String landmark,
-    String distance,
-  );
+  String insights_profile_verticalDistance_stripAhead(String landmark, String distance);
 
   /// No description provided for @insights_profile_verticalDistance_openDive.
   ///
@@ -52927,13 +52589,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Total ascent and descent {total} each. Next up: {up}, {upDistance} to go. Next down: {down}, {downDistance} to go.'**
-  String insights_profile_verticalDistance_semantics(
-    String total,
-    String up,
-    String upDistance,
-    String down,
-    String downDistance,
-  );
+  String insights_profile_verticalDistance_semantics(String total, String up, String upDistance, String down, String downDistance);
 
   /// No description provided for @insights_landmark_statueOfLiberty.
   ///
@@ -53419,24 +53075,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}, rank {rank}, {count} {label}'**
-  String insights_ranking_semanticLabel(
-    Object name,
-    Object rank,
-    Object count,
-    Object label,
-  );
+  String insights_ranking_semanticLabel(Object name, Object rank, Object count, Object label);
 
   /// No description provided for @insights_ranking_semanticLabelWithSubtitle.
   ///
   /// In en, this message translates to:
   /// **'{name}, {subtitle}, rank {rank}, {count} {label}'**
-  String insights_ranking_semanticLabelWithSubtitle(
-    Object name,
-    Object subtitle,
-    Object rank,
-    Object count,
-    Object label,
-  );
+  String insights_ranking_semanticLabelWithSubtitle(Object name, Object subtitle, Object rank, Object count, Object label);
 
   /// No description provided for @insights_records_appBar_title.
   ///
@@ -53694,61 +53339,37 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Your RMV improved: {recent} over the last 12 months, {percent}% lower than the year before ({previous})'**
-  String insights_observations_rmvTrend_improved(
-    String recent,
-    String previous,
-    String percent,
-  );
+  String insights_observations_rmvTrend_improved(String recent, String previous, String percent);
 
   /// RMV rose
   ///
   /// In en, this message translates to:
   /// **'Your RMV rose: {recent} over the last 12 months, {percent}% higher than the year before ({previous})'**
-  String insights_observations_rmvTrend_rose(
-    String recent,
-    String previous,
-    String percent,
-  );
+  String insights_observations_rmvTrend_rose(String recent, String previous, String percent);
 
   /// Average max depth rose; values are formatted depths
   ///
   /// In en, this message translates to:
   /// **'Over the last 12 months your average max depth was {recent}, {percent}% deeper than the year before ({previous})'**
-  String insights_observations_maxDepthTrend_deeper(
-    String recent,
-    String previous,
-    String percent,
-  );
+  String insights_observations_maxDepthTrend_deeper(String recent, String previous, String percent);
 
   /// Average max depth fell
   ///
   /// In en, this message translates to:
   /// **'Over the last 12 months your average max depth was {recent}, {percent}% shallower than the year before ({previous})'**
-  String insights_observations_maxDepthTrend_shallower(
-    String recent,
-    String previous,
-    String percent,
-  );
+  String insights_observations_maxDepthTrend_shallower(String recent, String previous, String percent);
 
   /// Average runtime rose; values are formatted minutes
   ///
   /// In en, this message translates to:
   /// **'Over the last 12 months your average dive time was {recent}, {percent}% longer than the year before ({previous})'**
-  String insights_observations_diveTimeTrend_longer(
-    String recent,
-    String previous,
-    String percent,
-  );
+  String insights_observations_diveTimeTrend_longer(String recent, String previous, String percent);
 
   /// Average runtime fell
   ///
   /// In en, this message translates to:
   /// **'Over the last 12 months your average dive time was {recent}, {percent}% shorter than the year before ({previous})'**
-  String insights_observations_diveTimeTrend_shorter(
-    String recent,
-    String previous,
-    String percent,
-  );
+  String insights_observations_diveTimeTrend_shorter(String recent, String previous, String percent);
 
   /// Average weight carried rose by a formatted weight
   ///
@@ -53784,10 +53405,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'You reached {count} logged dives on {date}'**
-  String insights_observations_diveCountMilestone_logged(
-    String count,
-    String date,
-  );
+  String insights_observations_diveCountMilestone_logged(String count, String date);
 
   /// Career hours underwater reached a milestone
   ///
@@ -53799,30 +53417,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'You passed {hours} logged hours underwater on {date}'**
-  String insights_observations_diveHoursMilestone_logged(
-    String hours,
-    String date,
-  );
+  String insights_observations_diveHoursMilestone_logged(String hours, String date);
 
   /// A new deepest dive; values are formatted depths
   ///
   /// In en, this message translates to:
   /// **'New deepest dive: {value} on {date}, beyond your previous {previous}'**
-  String insights_observations_deepestDive(
-    String value,
-    String date,
-    String previous,
-  );
+  String insights_observations_deepestDive(String value, String date, String previous);
 
   /// A new longest dive; values are formatted minutes
   ///
   /// In en, this message translates to:
   /// **'New longest dive: {value} on {date}, beyond your previous {previous}'**
-  String insights_observations_longestDive(
-    String value,
-    String date,
-    String previous,
-  );
+  String insights_observations_longestDive(String value, String date, String previous);
 
   /// First dive in a country
   ///
@@ -53852,21 +53459,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{site} hosted {dives} of your {total} dives in the last 12 months'**
-  String insights_observations_favouriteSite(
-    String site,
-    String dives,
-    String total,
-  );
+  String insights_observations_favouriteSite(String site, String dives, String total);
 
   /// One buddy was on a large share of recent dives
   ///
   /// In en, this message translates to:
   /// **'You dived with {buddyName} on {dives} of your {total} dives in the last 12 months'**
-  String insights_observations_regularBuddy(
-    String buddyName,
-    String dives,
-    String total,
-  );
+  String insights_observations_regularBuddy(String buddyName, String dives, String total);
 
   /// A month that led in several years; month is a full month name
   ///
@@ -53878,12 +53477,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Your average ascent rate over the last 12 months was {rate}, across {dives} dives. Common guidance is {low} to {high} or slower'**
-  String insights_observations_ascentRate(
-    String rate,
-    String dives,
-    String low,
-    String high,
-  );
+  String insights_observations_ascentRate(String rate, String dives, String low, String high);
 
   /// No description provided for @insights_records_milestones.
   ///
@@ -53901,11 +53495,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{title}: {value} at {siteName}'**
-  String insights_records_recordSemanticLabel(
-    Object title,
-    Object value,
-    Object siteName,
-  );
+  String insights_records_recordSemanticLabel(Object title, Object value, Object siteName);
 
   /// No description provided for @insights_records_retry.
   ///
@@ -54283,11 +53873,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{covered} of {total} calendar days ({percent})'**
-  String insights_timePatterns_calendarDays_coverage(
-    int covered,
-    int total,
-    String percent,
-  );
+  String insights_timePatterns_calendarDays_coverage(int covered, int total, String percent);
 
   /// The month or months with the most dives; several are joined with commas
   ///
@@ -54305,19 +53891,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{date}, {count, plural, =0{no dives} one{{count} dive} other{{count} dives}}'**
-  String insights_timePatterns_calendarDays_cellSemantics(
-    String date,
-    int count,
-  );
+  String insights_timePatterns_calendarDays_cellSemantics(String date, int count);
 
   /// Screen-reader label of a month or day-of-month total in the calendar days grid
   ///
   /// In en, this message translates to:
   /// **'{label}, {count, plural, =0{no dives} one{{count} dive} other{{count} dives}} in total'**
-  String insights_timePatterns_calendarDays_totalSemantics(
-    String label,
-    int count,
-  );
+  String insights_timePatterns_calendarDays_totalSemantics(String label, int count);
 
   /// Names a day of the month in a screen-reader label, for its column total
   ///
@@ -54527,12 +54107,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'ppO₂ {ppO2} at {depth} exceeds {limit}. MOD for this mix is {mod}.'**
-  String surfaceInterval_gasWarning_modExceeded(
-    Object ppO2,
-    Object depth,
-    Object limit,
-    Object mod,
-  );
+  String surfaceInterval_gasWarning_modExceeded(Object ppO2, Object depth, Object limit, Object mod);
 
   /// Accessibility label for helium slider
   ///
@@ -54628,12 +54203,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Minimum surface interval: {interval}. Current interval: {current}. NDL for second dive: {ndl}. {status}'**
-  String surfaceInterval_result_semantics(
-    Object interval,
-    Object current,
-    Object ndl,
-    Object status,
-  );
+  String surfaceInterval_result_semantics(Object interval, Object current, Object ndl, Object status);
 
   /// Accessibility label for second dive depth slider
   ///
@@ -55581,23 +55151,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{tideState} tide, {height}{depthSymbol}{nextExtreme}'**
-  String tides_semantic_currentTide(
-    Object tideState,
-    Object height,
-    Object depthSymbol,
-    Object nextExtreme,
-  );
+  String tides_semantic_currentTide(Object tideState, Object height, Object depthSymbol, Object nextExtreme);
 
   /// No description provided for @tides_semantic_extremeItem.
   ///
   /// In en, this message translates to:
   /// **'{typeLabel} tide at {time}, {height}{depthSymbol}'**
-  String tides_semantic_extremeItem(
-    Object typeLabel,
-    Object time,
-    Object height,
-    Object depthSymbol,
-  );
+  String tides_semantic_extremeItem(Object typeLabel, Object time, Object height, Object depthSymbol);
 
   /// No description provided for @tides_semantic_tideChart.
   ///
@@ -57349,21 +56909,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{minutes} min left before the trip (rated {rated} min, {consumed} min used since the last repack)'**
-  String trips_scrubber_remaining(
-    String minutes,
-    String rated,
-    String consumed,
-  );
+  String trips_scrubber_remaining(String minutes, String rated, String consumed);
 
   /// The scrubber's remaining minutes when no repack is recorded on or before the trip, so the used minutes count every loop dive on it.
   ///
   /// In en, this message translates to:
   /// **'{minutes} min left before the trip (rated {rated} min, {consumed} min used, no repack recorded)'**
-  String trips_scrubber_remainingNoRepack(
-    String minutes,
-    String rated,
-    String consumed,
-  );
+  String trips_scrubber_remainingNoRepack(String minutes, String rated, String consumed);
 
   /// No description provided for @trips_scrubber_expectedDives.
   ///
@@ -58959,10 +58511,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Rows {rows} and 1 more} other{Rows {rows} and {count} more}}'**
-  String universalImport_summary_unreadableDatesRowsMore(
-    int count,
-    String rows,
-  );
+  String universalImport_summary_unreadableDatesRowsMore(int count, String rows);
 
   /// Per-file summary line for a successfully imported file
   ///
@@ -60198,10 +59747,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Download progress: {status}{percent}'**
-  String diveComputer_downloadStep_progressSemanticLabel(
-    Object status,
-    Object percent,
-  );
+  String diveComputer_downloadStep_progressSemanticLabel(Object status, Object percent);
 
   /// No description provided for @diveComputer_downloadStep_retry.
   ///
@@ -60405,10 +59951,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Garmin watches are not downloaded over Bluetooth. Connect one by cable and choose Garmin in the USB list, or import their dives from {importPath} or {cloudPath}.'**
-  String diveComputer_list_helpGarminNoteWindows(
-    String importPath,
-    String cloudPath,
-  );
+  String diveComputer_list_helpGarminNoteWindows(String importPath, String cloudPath);
 
   /// No description provided for @diveComputer_list_helpTip1.
   ///
@@ -60804,11 +60347,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Ascent {from} → {to} at {rate}'**
-  String divePlanner_segmentEditor_derivedAscent(
-    Object from,
-    Object to,
-    Object rate,
-  );
+  String divePlanner_segmentEditor_derivedAscent(Object from, Object to, Object rate);
 
   /// No description provided for @divePlanner_segmentEditor_derivedAscentNoRate.
   ///
@@ -60820,11 +60359,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Descent {from} → {to} at {rate}'**
-  String divePlanner_segmentEditor_derivedDescent(
-    Object from,
-    Object to,
-    Object rate,
-  );
+  String divePlanner_segmentEditor_derivedDescent(Object from, Object to, Object rate);
 
   /// No description provided for @divePlanner_segmentEditor_derivedDescentNoRate.
   ///
@@ -61016,21 +60551,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Minimum reserve: {pressure} {pressureUnit}, {volume} {volumeUnit}. Turn the dive when reaching {pressure} {pressureUnit} remaining'**
-  String gasCalculators_rockBottom_resultSemantics(
-    Object pressure,
-    Object pressureUnit,
-    Object volume,
-    Object volumeUnit,
-  );
+  String gasCalculators_rockBottom_resultSemantics(Object pressure, Object pressureUnit, Object volume, Object volumeUnit);
 
   /// No description provided for @gasCalculators_rockBottom_safetyStopDuration.
   ///
   /// In en, this message translates to:
   /// **'3 minutes at {depth}{unit}'**
-  String gasCalculators_rockBottom_safetyStopDuration(
-    Object depth,
-    Object unit,
-  );
+  String gasCalculators_rockBottom_safetyStopDuration(Object depth, Object unit);
 
   /// No description provided for @gasCalculators_rockBottom_safetyStopGas.
   ///
@@ -61066,10 +60593,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Turn the dive when reaching {pressure} {pressureUnit} remaining'**
-  String gasCalculators_rockBottom_turnDive(
-    Object pressure,
-    Object pressureUnit,
-  );
+  String gasCalculators_rockBottom_turnDive(Object pressure, Object pressureUnit);
 
   /// No description provided for @gasCalculators_rockBottom_yourSac.
   ///
@@ -61735,11 +61259,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Delete \"{name}\" and its {count} cached tiles?\n\nThis will free up {size} of storage.'**
-  String maps_offline_deleteRegionMessage(
-    Object name,
-    Object count,
-    Object size,
-  );
+  String maps_offline_deleteRegionMessage(Object name, Object count, Object size);
 
   /// No description provided for @maps_offline_deleteRegionTitle.
   ///
@@ -61769,12 +61289,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Downloading {regionName}, {percent} percent complete, {downloaded} of {total} tiles'**
-  String maps_offline_downloadingAccessibility(
-    Object regionName,
-    Object percent,
-    Object downloaded,
-    Object total,
-  );
+  String maps_offline_downloadingAccessibility(Object regionName, Object percent, Object downloaded, Object total);
 
   /// No description provided for @maps_offline_error.
   ///
@@ -61834,23 +61349,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{size} | {count} tiles | Zoom {minZoom}-{maxZoom}'**
-  String maps_offline_regionInfo(
-    Object size,
-    Object count,
-    Object minZoom,
-    Object maxZoom,
-  );
+  String maps_offline_regionInfo(Object size, Object count, Object minZoom, Object maxZoom);
 
   /// No description provided for @maps_offline_regionSubtitle.
   ///
   /// In en, this message translates to:
   /// **'{size}, {count} tiles, zoom {minZoom} to {maxZoom}'**
-  String maps_offline_regionSubtitle(
-    Object size,
-    Object count,
-    Object minZoom,
-    Object maxZoom,
-  );
+  String maps_offline_regionSubtitle(Object size, Object count, Object minZoom, Object maxZoom);
 
   /// No description provided for @maps_offline_section_terrain.
   ///
@@ -63602,10 +63107,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Remove the raw download data kept for {count} dives from {computer}? Those dives can no longer be re-parsed when the dive parser improves. The dives and your edits stay as they are, and your other synced devices drop the data too.'**
-  String diveComputer_rawData_discardComputerMessage(
-    String computer,
-    int count,
-  );
+  String diveComputer_rawData_discardComputerMessage(String computer, int count);
 
   /// No description provided for @diveComputer_rawData_discardFailed.
   ///
@@ -64559,15 +64061,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Checked {checked} cloud objects ({originals, plural, =1{1 original} other{{originals} originals}}, {thumbs, plural, =1{1 thumbnail} other{{thumbs} thumbnails}}, {renditions, plural, =1{1 compressed version} other{{renditions} compressed versions}}): removed {removed} orphans, queued {repaired} repairs, aborted {aborted} stale uploads'**
-  String settings_mediaStorage_verify_summary(
-    int checked,
-    int originals,
-    int thumbs,
-    int renditions,
-    int removed,
-    int repaired,
-    int aborted,
-  );
+  String settings_mediaStorage_verify_summary(int checked, int originals, int thumbs, int renditions, int removed, int repaired, int aborted);
 
   /// No description provided for @settings_mediaStorage_verify_deferred.
   ///
@@ -65881,10 +65375,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Submersion uses {expected}, but you signed in as {signedIn}.'**
-  String settings_accounts_differentAccount_body(
-    String expected,
-    String signedIn,
-  );
+  String settings_accounts_differentAccount_body(String expected, String signedIn);
 
   /// Second paragraph of that dialog; signedIn is the other address
   ///
@@ -68026,10 +67517,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Wetsuit · {thickness} mm {style}'**
-  String insights_suitType_wetsuitThicknessStyle(
-    String thickness,
-    String style,
-  );
+  String insights_suitType_wetsuitThicknessStyle(String thickness, String style);
 
   /// A wetsuit bar on the Insights Suit Type chart with its thickness in mm and no style
   ///
@@ -68455,11 +67943,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{average} ({shallowest}-{deepest})'**
-  String diveLog_detail_sacSegments_depthWithRange(
-    String average,
-    String shallowest,
-    String deepest,
-  );
+  String diveLog_detail_sacSegments_depthWithRange(String average, String shallowest, String deepest);
 
   /// No description provided for @diveLog_detail_sacVolumeHint.
   ///
@@ -69581,12 +69065,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Cell {slot} output fell {percent} percent across {n} dives since {since}'**
-  String equipmentCondition_finding_cellOutputDeclining(
-    int slot,
-    String percent,
-    int n,
-    String since,
-  );
+  String equipmentCondition_finding_cellOutputDeclining(int slot, String percent, int n, String since);
 
   /// No description provided for @equipmentCondition_finding_cellOutputLow.
   ///
@@ -69598,75 +69077,43 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Cell {slot} disagreed with its peers by up to {bar} bar on {count} of the last {n} dives'**
-  String equipmentCondition_finding_cellDivergent(
-    int slot,
-    String bar,
-    int count,
-    int n,
-  );
+  String equipmentCondition_finding_cellDivergent(int slot, String bar, int count, int n);
 
   /// No description provided for @equipmentCondition_finding_cellCurrentLimited.
   ///
   /// In en, this message translates to:
   /// **'Cell {slot} read low at high ppO2 on {count} of the last {n} dives, up to {percent} percent of samples'**
-  String equipmentCondition_finding_cellCurrentLimited(
-    int slot,
-    int count,
-    int n,
-    String percent,
-  );
+  String equipmentCondition_finding_cellCurrentLimited(int slot, int count, int n, String percent);
 
   /// No description provided for @equipmentCondition_finding_transmitterDropoutRising.
   ///
   /// In en, this message translates to:
   /// **'Pressure dropped out for {recent} percent of the last 5 dives, up from {prior} percent over the {priorCount} before'**
-  String equipmentCondition_finding_transmitterDropoutRising(
-    String recent,
-    String prior,
-    int priorCount,
-  );
+  String equipmentCondition_finding_transmitterDropoutRising(String recent, String prior, int priorCount);
 
   /// No description provided for @equipmentCondition_finding_transmitterDropoutHigh.
   ///
   /// In en, this message translates to:
   /// **'Pressure dropped out for {recent} percent of the last {n} dives on average, {count} of them above 10 percent'**
-  String equipmentCondition_finding_transmitterDropoutHigh(
-    String recent,
-    int n,
-    int count,
-  );
+  String equipmentCondition_finding_transmitterDropoutHigh(String recent, int n, int count);
 
   /// No description provided for @equipmentCondition_finding_issueRecurring.
   ///
   /// In en, this message translates to:
   /// **'{tag} reported {count} times in the last {n} dives'**
-  String equipmentCondition_finding_issueRecurring(
-    String tag,
-    int count,
-    int n,
-  );
+  String equipmentCondition_finding_issueRecurring(String tag, int count, int n);
 
   /// No description provided for @equipmentCondition_finding_issueColdCorrelated.
   ///
   /// In en, this message translates to:
   /// **'{insideIssue} of {totalIssue} dives with an issue were colder than {threshold}, over {n} dives with this item'**
-  String equipmentCondition_finding_issueColdCorrelated(
-    int insideIssue,
-    int totalIssue,
-    String threshold,
-    int n,
-  );
+  String equipmentCondition_finding_issueColdCorrelated(int insideIssue, int totalIssue, String threshold, int n);
 
   /// No description provided for @equipmentCondition_finding_issueDeepCorrelated.
   ///
   /// In en, this message translates to:
   /// **'{insideIssue} of {totalIssue} dives with an issue went beyond {threshold}, over {n} dives with this item'**
-  String equipmentCondition_finding_issueDeepCorrelated(
-    int insideIssue,
-    int totalIssue,
-    String threshold,
-    int n,
-  );
+  String equipmentCondition_finding_issueDeepCorrelated(int insideIssue, int totalIssue, String threshold, int n);
 
   /// No description provided for @equipmentCondition_finding_incidentLinked.
   ///
@@ -69756,10 +69203,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{dives, plural, =1{1 dive could not be summarised} other{{dives} dives could not be summarised}}; condition findings could not be refreshed for {items, plural, =1{1 item} other{{items} items}}'**
-  String equipmentConditionSettings_rebuild_doneWithBothErrors(
-    int dives,
-    int items,
-  );
+  String equipmentConditionSettings_rebuild_doneWithBothErrors(int dives, int items);
 
   /// No description provided for @equipmentConditionSettings_rebuild_doneWithErrors.
   ///
@@ -70809,13 +70253,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{item} is on {diverA}\'s dive at {timeA} and {diverB}\'s dive at {timeB}.'**
-  String dataQuality_msg_shared_gear_overlap(
-    String item,
-    String diverA,
-    String timeA,
-    String diverB,
-    String timeB,
-  );
+  String dataQuality_msg_shared_gear_overlap(String item, String diverA, String timeA, String diverB, String timeB);
 
   /// Appended to the shared gear finding when the item has installed parts or components that are also on both dives.
   ///
@@ -70959,12 +70397,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Cylinder {tankNumber} is recorded as {o2}% O2 and {he}% He, which no gas can be. An older import most likely stored {gas} 100 times too high.'**
-  String dataQuality_msg_impossibleGasMixScaled(
-    int tankNumber,
-    String o2,
-    String he,
-    String gas,
-  );
+  String dataQuality_msg_impossibleGasMixScaled(int tankNumber, String o2, String he, String gas);
 
   /// No description provided for @dataQuality_msg_switchMod.
   ///
@@ -70988,12 +70421,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'cylinder {tankNumber} ({gas}) at {time}, {depth}'**
-  String dataQuality_msg_missingSwitchItem(
-    int tankNumber,
-    String gas,
-    String time,
-    String depth,
-  );
+  String dataQuality_msg_missingSwitchItem(int tankNumber, String gas, String time, String depth);
 
   /// Joins the switches listed in dataQuality_msg_missingSwitches.
   ///
@@ -71005,33 +70433,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No gas switch was recorded. The cylinder pressures show a change to cylinder {tankNumber} ({gas}) at {depth}, deeper than its MOD of {mod}, so no switch to it is suggested.'**
-  String dataQuality_msg_missingSwitchDeep(
-    int tankNumber,
-    String gas,
-    String depth,
-    String mod,
-  );
+  String dataQuality_msg_missingSwitchDeep(int tankNumber, String gas, String depth, String mod);
 
   /// A further sentence of the missing gas switch finding, after its switches or an earlier change: the pressures also show the diver changing to cylinder {tankNumber} at {depth}, deeper than {mod}, the maximum operating depth (MOD) of its gas {gas}.
   ///
   /// In en, this message translates to:
   /// **'The cylinder pressures also show a change to cylinder {tankNumber} ({gas}) at {depth}, deeper than its MOD of {mod}, so no switch to it is suggested.'**
-  String dataQuality_msg_missingSwitchDeepAlso(
-    int tankNumber,
-    String gas,
-    String depth,
-    String mod,
-  );
+  String dataQuality_msg_missingSwitchDeepAlso(int tankNumber, String gas, String depth, String mod);
 
   /// Missing gas switch finding on a dive with more than two cylinders: cylinder {tankNumber} started being breathed again at {time} (minutes:seconds from the start of the dive) after a pause, so another cylinder was breathed in between and no switch is suggested.
   ///
   /// In en, this message translates to:
   /// **'No gas switch was recorded. Cylinder {tankNumber} ({gas}) was breathed again from {time} after a pause, so another cylinder was breathed in between, and with more than two cylinders the pressures cannot show which. Add the switches in the dive editor.'**
-  String dataQuality_msg_missingSwitchUnplaced(
-    int tankNumber,
-    String gas,
-    String time,
-  );
+  String dataQuality_msg_missingSwitchUnplaced(int tankNumber, String gas, String time);
 
   /// No description provided for @dataQuality_detector_transmitter_role.
   ///
@@ -71043,11 +70457,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Tank {tankNumber} is marked {role} from its transmitter\'s name, but it lost {ocDrop} after the switch to open circuit and almost none on the loop, so it looks like the bailout. A bailout that was never breathed, or one breathed without a gas switch on the computer, cannot be detected this way.'**
-  String dataQuality_msg_transmitterRoleBailout(
-    int tankNumber,
-    String role,
-    String ocDrop,
-  );
+  String dataQuality_msg_transmitterRoleBailout(int tankNumber, String role, String ocDrop);
 
   /// No description provided for @dataQuality_msg_twinTanks.
   ///
@@ -71107,10 +70517,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Fix {computer}\'s clock by {offset}'**
-  String dataQuality_repairLabel_fixSourceClockNamed(
-    String computer,
-    String offset,
-  );
+  String dataQuality_repairLabel_fixSourceClockNamed(String computer, String offset);
 
   /// No description provided for @dataQuality_repairLabel_fixSourceClockAll.
   ///
@@ -83284,12 +82691,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{total, plural, one{Scanned {total} item in {seconds}s: {available} reachable, {unreachable} unreachable} other{Scanned {total} items in {seconds}s: {available} reachable, {unreachable} unreachable}}'**
-  String media_scan_summary(
-    int total,
-    String seconds,
-    int available,
-    int unreachable,
-  );
+  String media_scan_summary(int total, String seconds, int available, int unreachable);
 
   /// Network scan dialog: summary line extended with the skipped-rows tail
   ///
@@ -83445,11 +82847,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{min}-{max}{unit}'**
-  String insights_summary_depthBucket_range(
-    String min,
-    String max,
-    String unit,
-  );
+  String insights_summary_depthBucket_range(String min, String max, String unit);
 
   /// No description provided for @insights_summary_distributions_title.
   ///
@@ -83503,10 +82901,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label} surface interval: {value}'**
-  String insights_timePatterns_surfaceInterval_statLabel(
-    String label,
-    String value,
-  );
+  String insights_timePatterns_surfaceInterval_statLabel(String label, String value);
 
   /// No description provided for @insights_timePatterns_timeOfDay_afternoon.
   ///
@@ -83524,11 +82919,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 dive has no site location and uses default sunrise ({sunrise}) and sunset ({sunset}) times} other{{count} dives have no site location and use default sunrise ({sunrise}) and sunset ({sunset}) times}}'**
-  String insights_timePatterns_timeOfDay_defaultSunTimes(
-    int count,
-    String sunrise,
-    String sunset,
-  );
+  String insights_timePatterns_timeOfDay_defaultSunTimes(int count, String sunrise, String sunset);
 
   /// No description provided for @insights_timePatterns_timeOfDay_dusk.
   ///
@@ -83750,11 +83141,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Visibility {min} to {max} {unit}'**
-  String diveLog_filterChip_visibilityRange(
-    String min,
-    String max,
-    String unit,
-  );
+  String diveLog_filterChip_visibilityRange(String min, String max, String unit);
 
   /// No description provided for @diveLog_filterChip_visibilityMin.
   ///
@@ -84498,10 +83885,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Warning {warning}, critical {critical}'**
-  String settings_decompression_ascentRateThresholds_subtitle(
-    String critical,
-    String warning,
-  );
+  String settings_decompression_ascentRateThresholds_subtitle(String critical, String warning);
 
   /// No description provided for @settings_decompression_ascentRateWarning.
   ///
@@ -84597,11 +83981,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This will shift {count} {count, plural, =1{dive} other{dives}} by {hours} {hoursAbs, plural, =1{hour} other{hours}}. This cannot be undone automatically.'**
-  String settings_fixDiveTimes_confirmBody(
-    int count,
-    String hours,
-    int hoursAbs,
-  );
+  String settings_fixDiveTimes_confirmBody(int count, String hours, int hoursAbs);
 
   /// No description provided for @settings_fixDiveTimes_confirmTitle.
   ///
@@ -84769,21 +84149,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{This deletes 1 file ({size}) belonging to {name}.\n\nThat device is still part of this sync. If it comes back online it will rebuild from the backend rather than resurrect old data, but any changes it has not yet published will be lost. Your dive data on THIS device is not affected.} other{This deletes {count} files ({size}) belonging to {name}.\n\nThat device is still part of this sync. If it comes back online it will rebuild from the backend rather than resurrect old data, but any changes it has not yet published will be lost. Your dive data on THIS device is not affected.}}'**
-  String settings_syncDevices_removeDialog_bodyRisky(
-    int count,
-    String name,
-    String size,
-  );
+  String settings_syncDevices_removeDialog_bodyRisky(int count, String name, String size);
 
   /// Confirmation body when the peer is safe to remove.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{This deletes 1 file ({size}) belonging to {name}. It is left over from a library no device syncs from any more. Your dive data is not affected.} other{This deletes {count} files ({size}) belonging to {name}. They are left over from a library no device syncs from any more. Your dive data is not affected.}}'**
-  String settings_syncDevices_removeDialog_bodySafe(
-    int count,
-    String name,
-    String size,
-  );
+  String settings_syncDevices_removeDialog_bodySafe(int count, String name, String size);
 
   /// No description provided for @settings_syncDevices_removeDialog_title.
   ///
@@ -84837,11 +84209,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{deviceCount, plural, =1{1 device} other{{deviceCount} devices}}, {fileCount, plural, =1{1 file} other{{fileCount} files}}, {size}'**
-  String settings_syncDevices_summary(
-    int deviceCount,
-    int fileCount,
-    String size,
-  );
+  String settings_syncDevices_summary(int deviceCount, int fileCount, String size);
 
   /// How many of the listed devices are safe to remove, and how much space they hold.
   ///
@@ -84865,11 +84233,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 file} other{{count} files}}, {size} - {when}'**
-  String settings_syncDevices_tile_filesSizeSeen(
-    int count,
-    String size,
-    String when,
-  );
+  String settings_syncDevices_tile_filesSizeSeen(int count, String size, String when);
 
   /// Title-case fallback name for a device that published no name. The mid-sentence lowercase form is settings_cloudSync_peerNeedsAdopt_unnamedDevice.
   ///
@@ -84965,10 +84329,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Removed 1 file, but {trouble}. Try again while online.} other{Removed {count} files, but {trouble}. Try again while online.}}'**
-  String settings_syncMaintenance_removedFilesPartial(
-    int count,
-    String trouble,
-  );
+  String settings_syncMaintenance_removedFilesPartial(int count, String trouble);
 
   /// Clause spliced into the *Partial messages when some files could not be deleted.
   ///
@@ -85406,11 +84767,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{date} ({count} {photoLabel})'**
-  String trips_gallery_diveSection_subtitle(
-    Object date,
-    int count,
-    Object photoLabel,
-  );
+  String trips_gallery_diveSection_subtitle(Object date, int count, Object photoLabel);
 
   /// No description provided for @trips_gallery_thumbnail_photo.
   ///
@@ -85446,31 +84803,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name}, {startDate} to {endDate}'**
-  String trips_picker_tileSemantics(
-    Object name,
-    Object startDate,
-    Object endDate,
-  );
+  String trips_picker_tileSemantics(Object name, Object startDate, Object endDate);
 
   /// No description provided for @trips_picker_tileSemanticsSelected.
   ///
   /// In en, this message translates to:
   /// **'{name}, {startDate} to {endDate}, selected'**
-  String trips_picker_tileSemanticsSelected(
-    Object name,
-    Object startDate,
-    Object endDate,
-  );
+  String trips_picker_tileSemanticsSelected(Object name, Object startDate, Object endDate);
 
   /// No description provided for @trips_picker_tileSemanticsPacked.
   ///
   /// In en, this message translates to:
   /// **'{name}, {startDate} to {endDate}, already packed'**
-  String trips_picker_tileSemanticsPacked(
-    Object name,
-    Object startDate,
-    Object endDate,
-  );
+  String trips_picker_tileSemanticsPacked(Object name, Object startDate, Object endDate);
 
   /// No description provided for @divePlanner_quickPlan_subtitle.
   ///
@@ -85944,11 +85289,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{matched}/{total} headers matched ({percent}%)'**
-  String universalImport_preset_headersMatched(
-    int matched,
-    int total,
-    int percent,
-  );
+  String universalImport_preset_headersMatched(int matched, int total, int percent);
 
   /// No description provided for @universalImport_preset_noSignatureHeaders.
   ///
@@ -86362,12 +85703,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The {model} that answered reported serial number {reported}, not {stored}, so it is another computer and its dives were not imported. Turn off that computer\'s Bluetooth, keep {name} close to this device and download again.'**
-  String importWizard_dc_anotherUnitBody(
-    String name,
-    String model,
-    String reported,
-    String stored,
-  );
+  String importWizard_dc_anotherUnitBody(String name, String model, String reported, String stored);
 
   /// No description provided for @importWizard_dc_noNewDives.
   ///
@@ -86631,10 +85967,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Safety copy taken before the upgrade from schema v{fromVersion} to v{toVersion}.'**
-  String startup_failure_backupAvailable_preMigration(
-    Object fromVersion,
-    Object toVersion,
-  );
+  String startup_failure_backupAvailable_preMigration(Object fromVersion, Object toVersion);
 
   /// Button that swaps the offered backup in for the live database and restarts startup.
   ///
@@ -86982,10 +86315,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Your dive log was saved at schema v{databaseVersion} by a newer version of Submersion. This version opens files up to schema v{appVersion}.'**
-  String startup_versionMismatch_body(
-    Object databaseVersion,
-    Object appVersion,
-  );
+  String startup_versionMismatch_body(Object databaseVersion, Object appVersion);
 
   /// No description provided for @startup_versionMismatch_causes_lead.
   ///
@@ -88053,43 +87383,25 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This backup was made on {timestamp} by app {appVersion}, but its database migration metadata is incomplete.\n\nThe app cannot verify whether restoring this backup is safe, so restore is disabled.'**
-  String backup_restore_preMigration_incompleteMetadata(
-    String timestamp,
-    String appVersion,
-  );
+  String backup_restore_preMigration_incompleteMetadata(String timestamp, String appVersion);
 
   /// No description provided for @backup_restore_preMigration_newerApp.
   ///
   /// In en, this message translates to:
   /// **'This backup is newer than your app. Install a newer app version to restore it.\n\nBackup made on {timestamp} by app {appVersion} (database v{fromVersion}).'**
-  String backup_restore_preMigration_newerApp(
-    String timestamp,
-    String appVersion,
-    int fromVersion,
-  );
+  String backup_restore_preMigration_newerApp(String timestamp, String appVersion, int fromVersion);
 
   /// No description provided for @backup_restore_preMigration_safe.
   ///
   /// In en, this message translates to:
   /// **'This backup was made on {timestamp} by app {appVersion}, just before upgrading the database from v{fromVersion} to v{toVersion}.\n\nYour app\'s database schema matches this backup, so restore is safe.'**
-  String backup_restore_preMigration_safe(
-    String timestamp,
-    String appVersion,
-    int fromVersion,
-    int toVersion,
-  );
+  String backup_restore_preMigration_safe(String timestamp, String appVersion, int fromVersion, int toVersion);
 
   /// No description provided for @backup_restore_preMigration_warning.
   ///
   /// In en, this message translates to:
   /// **'This backup was made on {timestamp} by app {appVersion}, just before upgrading the database from v{fromVersion} to v{toVersion}.\n\nYou are running a newer app (database v{currentVersion}).\n\nRestoring now will re-run the v{fromVersion} to v{toVersion} database upgrade on your restored data, the same upgrade that was about to run originally. If that upgrade caused the problem, you will hit the same issue again.\n\nTo restore safely: install app {appVersion} or earlier, then restore this backup from that older app.'**
-  String backup_restore_preMigration_warning(
-    String timestamp,
-    String appVersion,
-    int fromVersion,
-    int toVersion,
-    int currentVersion,
-  );
+  String backup_restore_preMigration_warning(String timestamp, String appVersion, int fromVersion, int toVersion, int currentVersion);
 
   /// No description provided for @settings_cloudSync_progress_preparing.
   ///
@@ -88119,10 +87431,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Downloading library ({downloaded} of {total})'**
-  String settings_cloudSync_progress_downloadingLibrary(
-    int downloaded,
-    int total,
-  );
+  String settings_cloudSync_progress_downloadingLibrary(int downloaded, int total);
 
   /// No description provided for @settings_cloudSync_progress_importingLibrary.
   ///
@@ -88670,6 +87979,18 @@ abstract class AppLocalizations {
   /// **'Confirm all'**
   String get speciesReview_confirmAll;
 
+  /// No description provided for @speciesReview_confirmAllDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm all dives'**
+  String get speciesReview_confirmAllDives;
+
+  /// No description provided for @speciesReview_taggedInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  String speciesReview_taggedInDives(int species, int dives);
+
   /// No description provided for @speciesReview_add.
   ///
   /// In en, this message translates to:
@@ -88860,12 +88181,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Checked {photos} and {videos}. Tagged {species}; {toReview} to review.'**
-  String speciesReview_summary(
-    String photos,
-    String videos,
-    String species,
-    int toReview,
-  );
+  String speciesReview_summary(String photos, String videos, String species, int toReview);
 
   /// No description provided for @speciesReview_decided.
   ///
@@ -90401,12 +89717,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{label}: {actual} to {whatIf} ({delta})'**
-  String diveLab_verdict_item(
-    String label,
-    String actual,
-    String whatIf,
-    String delta,
-  );
+  String diveLab_verdict_item(String label, String actual, String whatIf, String delta);
 
   /// No description provided for @diveLab_flag_sacEstimated.
   ///
@@ -91174,10 +90485,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{chartTitle}. {description}'**
-  String insights_conditions_chart_semanticLabel(
-    String chartTitle,
-    String description,
-  );
+  String insights_conditions_chart_semanticLabel(String chartTitle, String description);
 
   /// Title of the chart of air temperature on each dive over time
   ///
@@ -91411,10 +90719,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value} over {dives}'**
-  String insights_conditions_waterTempBands_table_averageOver(
-    String value,
-    String dives,
-  );
+  String insights_conditions_waterTempBands_table_averageOver(String value, String dives);
 
   /// Screen-reader text for an average the band has no dives for, read in place of the value (the table itself shows --)
   ///
@@ -91426,13 +90731,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{band}: {dives}. Average {lane}: {consumption}. Average bottom time: {bottomTime}.'**
-  String insights_conditions_waterTempBands_table_rowSemanticLabel(
-    String band,
-    String dives,
-    String lane,
-    String consumption,
-    String bottomTime,
-  );
+  String insights_conditions_waterTempBands_table_rowSemanticLabel(String band, String dives, String lane, String consumption, String bottomTime);
 
   /// No description provided for @diveLog_filter_presetLast5Years.
   ///
@@ -92554,10 +91853,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Submersion keeps your dive log in {folder}, but there is no {filename} there now. If that folder is on a drive that is not connected, or in a synced folder that has not caught up, connect or sync it and try again. Nothing has been created or changed.'**
-  String startup_diveLogUnavailable_missing_body(
-    String folder,
-    String filename,
-  );
+  String startup_diveLogUnavailable_missing_body(String folder, String filename);
 
   /// No description provided for @startup_diveLogUnavailable_startNew.
   ///
@@ -92623,21 +91919,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{diveCount, plural, =1{1 dive} other{{diveCount} dives}}, {siteCount, plural, =1{1 site} other{{siteCount} sites}} - {size}'**
-  String backup_history_manualSubtitle(
-    int diveCount,
-    int siteCount,
-    String size,
-  );
+  String backup_history_manualSubtitle(int diveCount, int siteCount, String size);
 
   /// No description provided for @backup_history_manualSubtitleAuto.
   ///
   /// In en, this message translates to:
   /// **'{diveCount, plural, =1{1 dive} other{{diveCount} dives}}, {siteCount, plural, =1{1 site} other{{siteCount} sites}} - {size} (auto)'**
-  String backup_history_manualSubtitleAuto(
-    int diveCount,
-    int siteCount,
-    String size,
-  );
+  String backup_history_manualSubtitleAuto(int diveCount, int siteCount, String size);
 
   /// No description provided for @settings_manage_transmitters.
   ///
@@ -93219,11 +92507,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{date} • {size} • database v{version}'**
-  String backup_quarantined_detailWithVersion(
-    String date,
-    String size,
-    int version,
-  );
+  String backup_quarantined_detailWithVersion(String date, String size, int version);
 
   /// No description provided for @backup_quarantined_status_needsNewerApp.
   ///
@@ -93571,14 +92855,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{onLand} points on land, {below} of {total} below the seafloor{maxPart}, {unknown} unknown{coarsePart}'**
-  String navTrack_terrain_summary(
-    int onLand,
-    int below,
-    int total,
-    int unknown,
-    String maxPart,
-    String coarsePart,
-  );
+  String navTrack_terrain_summary(int onLand, int below, int total, int unknown, String maxPart, String coarsePart);
 
   /// No description provided for @navTrack_terrain_maxPart.
   ///
@@ -93776,11 +93053,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{underwater} samples underwater, {surface} surface samples, GPS fix {vector} from the reckoned end.'**
-  String navTrack_review_segmentSummaryWithFix(
-    int underwater,
-    int surface,
-    String vector,
-  );
+  String navTrack_review_segmentSummaryWithFix(int underwater, int surface, String vector);
 
   /// No description provided for @navTrack_review_trackSaveError.
   ///
@@ -97584,12 +96857,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{rule}: {field} {before} → {after}'**
-  String rules_change_line(
-    String rule,
-    String field,
-    String before,
-    String after,
-  );
+  String rules_change_line(String rule, String field, String before, String after);
 
   /// An append change in a change list
   ///
@@ -97931,12 +97199,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{text}\" is open-ended; write {field} {symbol} {day} instead'**
-  String query_error_openEndedDate(
-    String text,
-    String field,
-    String symbol,
-    String day,
-  );
+  String query_error_openEndedDate(String text, String field, String symbol, String day);
 
   /// Query error message. unit is what the diver typed; keep verbatim.
   ///
@@ -97960,11 +97223,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'\"{unit}\" is not a {dimension} unit; {field} is measured in {dimension}'**
-  String query_error_wrongUnitForField(
-    String unit,
-    String dimension,
-    String field,
-  );
+  String query_error_wrongUnitForField(String unit, String dimension, String field);
 
   /// Query error message.
   ///
@@ -99164,11 +98423,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Found your library in {account}, last changed {when} on {device}.'**
-  String settings_setUpDevice_sync_found(
-    String account,
-    String when,
-    String device,
-  );
+  String settings_setUpDevice_sync_found(String account, String when, String device);
 
   /// Step 2: a library exists, with no device or time known
   ///
@@ -99336,10 +98591,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{frequency}, while Submersion is open. The last {count} are kept here.'**
-  String settings_setUpDevice_backups_autoDetailDesktop(
-    String frequency,
-    int count,
-  );
+  String settings_setUpDevice_backups_autoDetailDesktop(String frequency, int count);
 
   /// Subtitle of Back up automatically in step 3 when every backup is kept; frequency is like Weekly
   ///
@@ -99351,9 +98603,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{frequency}, while Submersion is open. Every backup is kept here.'**
-  String settings_setUpDevice_backups_autoDetailDesktopKeepAll(
-    String frequency,
-  );
+  String settings_setUpDevice_backups_autoDetailDesktopKeepAll(String frequency);
 
   /// Step 3 switch: also copy each backup to an account
   ///
@@ -100757,10 +100007,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This track was imported from \"{expected}\", the chosen file is \"{actual}\". Update the track from it anyway?'**
-  String navTrack_detail_updateNameMismatchMessage(
-    String expected,
-    String actual,
-  );
+  String navTrack_detail_updateNameMismatchMessage(String expected, String actual);
 
   /// Dialog title when the file picked to update a track was recorded at another time than the track
   ///
@@ -100772,21 +100019,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This file was recorded on {fileDate}, the track on {trackDate}, so it may be a different dive. Update the track from it anyway?'**
-  String navTrack_detail_updateOtherRecordingMessage(
-    String fileDate,
-    String trackDate,
-  );
+  String navTrack_detail_updateOtherRecordingMessage(String fileDate, String trackDate);
 
   /// Tooltip of a marker the recording console set: its number, time, depth and distance into the dive
   ///
   /// In en, this message translates to:
   /// **'Marker {number}: {time}, {depth}, {distance}'**
-  String navTrack_marker_details(
-    int number,
-    String time,
-    String depth,
-    String distance,
-  );
+  String navTrack_marker_details(int number, String time, String depth, String distance);
 
   /// No description provided for @twinSet_title.
   ///
@@ -100882,12 +100121,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{a} is rated {aPressure} and {b} {bPressure}. A manifolded pair fills to one pressure.'**
-  String twinSet_pressureMismatchBody(
-    String a,
-    String aPressure,
-    String b,
-    String bPressure,
-  );
+  String twinSet_pressureMismatchBody(String a, String aPressure, String b, String bPressure);
 
   /// No description provided for @twinSet_continue.
   ///
@@ -100989,11 +100223,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{pressure} is above the working pressure of {name}, {workingPressure}.'**
-  String passport_logFill_overPressureBody(
-    String pressure,
-    String name,
-    String workingPressure,
-  );
+  String passport_logFill_overPressureBody(String pressure, String name, String workingPressure);
 
   /// No description provided for @passport_logFill_saveAnyway.
   ///
@@ -104608,8 +103838,7 @@ abstract class AppLocalizations {
   String get settings_homeHeader_description;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -104618,58 +103847,35 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) => <String>[
-    'ar',
-    'de',
-    'en',
-    'es',
-    'fr',
-    'he',
-    'hu',
-    'it',
-    'ja',
-    'nl',
-    'pt',
-    'zh',
-  ].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['ar', 'de', 'en', 'es', 'fr', 'he', 'hu', 'it', 'ja', 'nl', 'pt', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'ar':
-      return AppLocalizationsAr();
-    case 'de':
-      return AppLocalizationsDe();
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
-    case 'fr':
-      return AppLocalizationsFr();
-    case 'he':
-      return AppLocalizationsHe();
-    case 'hu':
-      return AppLocalizationsHu();
-    case 'it':
-      return AppLocalizationsIt();
-    case 'ja':
-      return AppLocalizationsJa();
-    case 'nl':
-      return AppLocalizationsNl();
-    case 'pt':
-      return AppLocalizationsPt();
-    case 'zh':
-      return AppLocalizationsZh();
+    case 'ar': return AppLocalizationsAr();
+    case 'de': return AppLocalizationsDe();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
+    case 'fr': return AppLocalizationsFr();
+    case 'he': return AppLocalizationsHe();
+    case 'hu': return AppLocalizationsHu();
+    case 'it': return AppLocalizationsIt();
+    case 'ja': return AppLocalizationsJa();
+    case 'nl': return AppLocalizationsNl();
+    case 'pt': return AppLocalizationsPt();
+    case 'zh': return AppLocalizationsZh();
   }
 
   throw FlutterError(
     'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
     'an issue with the localizations generation tool. Please file an issue '
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.',
+    'that was used.'
   );
 }

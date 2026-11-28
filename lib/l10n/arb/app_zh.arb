@@ -16671,6 +16671,8 @@
   "speciesReview_confirm": "确认",
   "speciesReview_remove": "移除",
   "speciesReview_confirmAll": "全部确认",
+  "speciesReview_confirmAllDives": "确认所有潜水",
+  "speciesReview_taggedInDives": "{dives, plural, other{{dives} 次潜水}}中有{species, plural, other{ {species} 个已标记物种}}",
   "speciesReview_add": "添加",
   "speciesReview_dismiss": "忽略{name}",
   "speciesReview_onPhotos": "{count, plural, =1{在 1 张照片中} other{在 {count} 张照片中}}",

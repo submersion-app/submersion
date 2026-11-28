@@ -16671,6 +16671,8 @@
   "speciesReview_confirm": "Conferma",
   "speciesReview_remove": "Rimuovi",
   "speciesReview_confirmAll": "Conferma tutte",
+  "speciesReview_confirmAllDives": "Conferma tutte le immersioni",
+  "speciesReview_taggedInDives": "{species, plural, =1{1 specie etichettata} other{{species} specie etichettate}} in {dives, plural, =1{1 immersione} other{{dives} immersioni}}",
   "speciesReview_add": "Aggiungi",
   "speciesReview_dismiss": "Ignora {name}",
   "speciesReview_onPhotos": "{count, plural, =1{in 1 foto} other{in {count} foto}}",

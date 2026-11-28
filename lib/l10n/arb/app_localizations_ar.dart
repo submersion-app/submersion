@@ -57547,6 +57547,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_confirmAll => 'تأكيد الكل';
 
   @override
+  String get speciesReview_confirmAllDives => 'تأكيد كل الغطسات';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species أنواع موسومة',
+      one: 'نوع موسوم واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives غطسات',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 في $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'إضافة';
 
   @override

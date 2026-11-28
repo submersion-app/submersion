@@ -16671,6 +16671,8 @@
   "speciesReview_confirm": "אישור",
   "speciesReview_remove": "הסרה",
   "speciesReview_confirmAll": "אישור הכול",
+  "speciesReview_confirmAllDives": "אישור כל הצלילות",
+  "speciesReview_taggedInDives": "{species, plural, =1{מין מתויג אחד} other{{species} מינים מתויגים}} ב{dives, plural, =1{צלילה אחת} other{־{dives} צלילות}}",
   "speciesReview_add": "הוספה",
   "speciesReview_dismiss": "דחיית {name}",
   "speciesReview_onPhotos": "{count, plural, =1{בתמונה אחת} other{ב-{count} תמונות}}",

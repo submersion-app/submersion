@@ -16671,6 +16671,8 @@
   "speciesReview_confirm": "Bevestigen",
   "speciesReview_remove": "Verwijderen",
   "speciesReview_confirmAll": "Alles bevestigen",
+  "speciesReview_confirmAllDives": "Alle duiken bevestigen",
+  "speciesReview_taggedInDives": "{species, plural, =1{1 gelabelde soort} other{{species} gelabelde soorten}} in {dives, plural, =1{1 duik} other{{dives} duiken}}",
   "speciesReview_add": "Toevoegen",
   "speciesReview_dismiss": "{name} negeren",
   "speciesReview_onPhotos": "{count, plural, =1{op 1 foto} other{op {count} foto's}}",

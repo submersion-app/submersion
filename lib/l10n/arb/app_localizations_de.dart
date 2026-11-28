@@ -56572,6 +56572,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesReview_confirmAll => 'Alle bestätigen';
 
   @override
+  String get speciesReview_confirmAllDives => 'Alle Tauchgänge bestätigen';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species markierte Arten',
+      one: '1 markierte Art',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives Tauchgängen',
+      one: '1 Tauchgang',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'Hinzufügen';
 
   @override

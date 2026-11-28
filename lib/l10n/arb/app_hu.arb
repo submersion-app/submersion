@@ -16671,6 +16671,8 @@
   "speciesReview_confirm": "Megerősítés",
   "speciesReview_remove": "Eltávolítás",
   "speciesReview_confirmAll": "Összes megerősítése",
+  "speciesReview_confirmAllDives": "Összes merülés megerősítése",
+  "speciesReview_taggedInDives": "{species, plural, =1{1 megjelölt faj} other{{species} megjelölt faj}} {dives, plural, =1{1 merülésben} other{{dives} merülésben}}",
   "speciesReview_add": "Hozzáadás",
   "speciesReview_dismiss": "{name} elvetése",
   "speciesReview_onPhotos": "{count, plural, =1{1 fotón} other{{count} fotón}}",

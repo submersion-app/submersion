@@ -16823,6 +16823,8 @@
   "speciesReview_confirm": "Bestätigen",
   "speciesReview_remove": "Entfernen",
   "speciesReview_confirmAll": "Alle bestätigen",
+  "speciesReview_confirmAllDives": "Alle Tauchgänge bestätigen",
+  "speciesReview_taggedInDives": "{species, plural, =1{1 markierte Art} other{{species} markierte Arten}} in {dives, plural, =1{1 Tauchgang} other{{dives} Tauchgängen}}",
   "speciesReview_add": "Hinzufügen",
   "speciesReview_dismiss": "{name} verwerfen",
   "speciesReview_onPhotos": "{count, plural, =1{auf 1 Foto} other{auf {count} Fotos}}",

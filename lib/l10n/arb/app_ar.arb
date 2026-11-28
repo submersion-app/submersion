@@ -16671,6 +16671,8 @@
   "speciesReview_confirm": "تأكيد",
   "speciesReview_remove": "إزالة",
   "speciesReview_confirmAll": "تأكيد الكل",
+  "speciesReview_confirmAllDives": "تأكيد كل الغطسات",
+  "speciesReview_taggedInDives": "{species, plural, =1{نوع موسوم واحد} other{{species} أنواع موسومة}} في {dives, plural, =1{غطسة واحدة} other{{dives} غطسات}}",
   "speciesReview_add": "إضافة",
   "speciesReview_dismiss": "تجاهل {name}",
   "speciesReview_onPhotos": "{count, plural, =1{في صورة واحدة} two{في صورتين} few{في {count} صور} many{في {count} صورة} other{في {count} صورة}}",

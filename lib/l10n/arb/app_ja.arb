@@ -16810,6 +16810,8 @@
   "speciesReview_confirm": "確定",
   "speciesReview_remove": "削除",
   "speciesReview_confirmAll": "すべて確定",
+  "speciesReview_confirmAllDives": "すべてのダイブを確定",
+  "speciesReview_taggedInDives": "{dives, plural, other{{dives}件のダイブ}}で{species, plural, other{{species}種がタグ付け済み}}",
   "speciesReview_add": "追加",
   "speciesReview_dismiss": "{name}を却下",
   "speciesReview_onPhotos": "{count, plural, =1{写真1枚} other{写真{count}枚}}",

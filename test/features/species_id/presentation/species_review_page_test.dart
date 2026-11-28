@@ -556,4 +556,138 @@ void main() {
     );
     expect(find.text('Nothing to review'), findsNothing);
   });
+
+  group('Confirm all, one place per section (issue #5127)', () {
+    ReviewRow tagRowOf(String diveId, String speciesId, String mediaId) =>
+        ReviewRow(
+          key: 's:$speciesId',
+          species: Species(
+            id: speciesId,
+            commonName: 'Fish $speciesId',
+            category: SpeciesCategory.fish,
+          ),
+          items: [
+            ReviewItem(
+              media: testMediaItem(id: mediaId, diveId: diveId),
+              tag: MediaSpeciesTag(
+                id: 't-$mediaId',
+                mediaId: mediaId,
+                speciesId: speciesId,
+                createdAt: DateTime.utc(2026),
+                unconfirmed: true,
+              ),
+            ),
+          ],
+        );
+
+    Future<void> pumpLog(WidgetTester tester, List<ReviewGroup> groups) async {
+      saver = _Saver();
+      await tester.pumpWidget(
+        await mediaTestApp(
+          overrides: [
+            speciesReviewProvider(
+              const LogReviewScope(),
+            ).overrideWith((ref) async => groups),
+            speciesReviewSaverProvider.overrideWithValue(saver),
+            recordedNearbyListProvider.overrideWith(
+              (ref, request) async => null,
+            ),
+          ],
+          home: const SpeciesReviewPage(scope: LogReviewScope()),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final d1 = ReviewGroup(
+      kind: ReviewGroupKind.dive,
+      diveId: 'd1',
+      diveNumber: 1,
+      tagged: [tagRowOf('d1', 'sp1', 'a'), tagRowOf('d1', 'sp2', 'b')],
+      suggested: const [],
+    );
+    final d2 = ReviewGroup(
+      kind: ReviewGroupKind.dive,
+      diveId: 'd2',
+      diveNumber: 2,
+      tagged: [tagRowOf('d2', 'sp3', 'c')],
+      suggested: const [],
+    );
+
+    testWidgets('a dive\'s Confirm all sits in its section heading', (
+      tester,
+    ) async {
+      await pump(tester, taggedRows: [tagRow]);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('species_review_tagged_heading_d1')),
+          matching: find.byKey(const ValueKey('species_review_confirm_all_d1')),
+        ),
+        findsOneWidget,
+      );
+      // One dive: nothing above it to confirm every dive.
+      expect(
+        find.byKey(const ValueKey('species_review_confirm_all_dives')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a dive\'s Confirm all confirms that dive\'s tags only', (
+      tester,
+    ) async {
+      await pumpLog(tester, [d1, d2]);
+
+      await tester.tap(
+        find.byKey(const ValueKey('species_review_confirm_all_d1')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(save());
+      await tester.pumpAndSettle();
+
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('s:sp1', 'a'), ReviewDecision.confirm);
+      expect(edits.decisionFor('s:sp2', 'b'), ReviewDecision.confirm);
+      expect(edits.decisionFor('s:sp3', 'c'), isNull);
+    });
+
+    testWidgets('over several dives, one button on top confirms them all', (
+      tester,
+    ) async {
+      await pumpLog(tester, [d1, d2]);
+
+      expect(find.text('3 tagged species in 2 dives'), findsOneWidget);
+      final all = find.byKey(
+        const ValueKey('species_review_confirm_all_dives'),
+      );
+      await tester.tap(all);
+      await tester.pumpAndSettle();
+
+      // Every tag decided: nothing left for it to do.
+      expect(tester.widget<TextButton>(all).onPressed, isNull);
+      await tester.tap(save());
+      await tester.pumpAndSettle();
+      final edits = saver.saved.single;
+      expect(edits.decisionFor('s:sp1', 'a'), ReviewDecision.confirm);
+      expect(edits.decisionFor('s:sp3', 'c'), ReviewDecision.confirm);
+    });
+
+    testWidgets('no button on top when only one dive has tags', (tester) async {
+      await pumpLog(tester, [
+        d1,
+        ReviewGroup(
+          kind: ReviewGroupKind.dive,
+          diveId: 'd2',
+          diveNumber: 2,
+          tagged: const [],
+          suggested: [suggestedRow],
+        ),
+      ]);
+
+      expect(
+        find.byKey(const ValueKey('species_review_confirm_all_dives')),
+        findsNothing,
+      );
+    });
+  });
 }
