@@ -90,6 +90,9 @@ class KeyNumbersPanel extends ConsumerWidget {
         for (final _ in enabled)
           _Tile(
             title: '',
+            // A tile still loading belongs to no area yet.
+            icon: Icons.more_horiz,
+            accentKey: HomeAccentKeys.dashboard,
             value: '',
             unit: '',
             semantics: '',
@@ -386,8 +389,8 @@ class _Tile extends StatelessWidget {
 
   const _Tile({
     required this.title,
-    this.icon = Icons.scuba_diving_outlined,
-    this.accentKey = HomeAccentKeys.dives,
+    required this.icon,
+    required this.accentKey,
     required this.value,
     required this.unit,
     required this.semantics,
