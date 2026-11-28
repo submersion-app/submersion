@@ -38,7 +38,6 @@ class DivesPerMonthPanel extends ConsumerWidget {
       icon: Icons.bar_chart,
       accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_divesPerMonth,
-      trailing: summary,
       // Said only once loaded: a total of 0 while loading would be untrue.
       semanticsValue: months.hasValue ? '$total' : '',
       onTap: () => context.push('/insights'),
@@ -47,17 +46,43 @@ class DivesPerMonthPanel extends ConsumerWidget {
         isEmpty: (m) => m.every((c) => c.count == 0),
         emptyText: l10n.dashboard_panel_noDives,
         emptyIcon: Icons.bar_chart,
-        builder: (m) => HomeBars(
-          [for (final c in m) c.count.toDouble()],
-          // The narrow standalone month (CLDR's one-letter form): the first
-          // character of the short name is the same for several months in
-          // some languages (1月, 10月, 11月 and 12月 in Chinese).
-          labels: [
-            for (final c in m)
-              DateFormat('LLLLL', locale).format(DateTime(c.year, c.month)),
-          ],
+        builder: (m) => _withSummary(
+          context,
+          summary,
+          HomeBars(
+            [for (final c in m) c.count.toDouble()],
+            // The narrow standalone month (CLDR's one-letter form): the first
+            // character of the short name is the same for several months in
+            // some languages (1月, 10月, 11月 and 12月 in Chinese).
+            labels: [
+              for (final c in m)
+                DateFormat('LLLLL', locale).format(DateTime(c.year, c.month)),
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// The year's total and busiest month over the bars, at the panel's full
+  /// width, where a trailing header would have to share it with the title.
+  Widget _withSummary(BuildContext context, String? summary, Widget bars) {
+    if (summary == null) return bars;
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          summary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Expanded(child: bars),
+      ],
     );
   }
 }

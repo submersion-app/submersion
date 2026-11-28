@@ -73,9 +73,12 @@ class HomePanel extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final accent = homeAccent(theme, accentKey);
+    // A tight line height keeps the title row as tall as the old small
+    // capitals one, so panels sized for it keep their content.
     final titleStyle = theme.textTheme.titleSmall?.copyWith(
       color: scheme.onSurface,
       fontWeight: FontWeight.w500,
+      height: 1.15,
     );
     final header = Row(
       children: [

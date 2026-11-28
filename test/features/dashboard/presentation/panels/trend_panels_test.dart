@@ -130,6 +130,14 @@ void main() {
         find.text('31 in the last 12 months · busiest Jul, 6'),
         findsOneWidget,
       );
+      // Over the bars at the panel's full width, not squeezed beside the
+      // title.
+      expect(
+        tester
+            .getRect(find.text('31 in the last 12 months · busiest Jul, 6'))
+            .bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(HomeBars)).top),
+      );
     });
 
     testWidgets('one active month names no busiest month', (tester) async {

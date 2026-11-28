@@ -484,6 +484,36 @@ void main() {
     expect(data.flagsCollection.isButton, isTrue);
     handle.dispose();
   });
+  testWidgets('five recent dives fit a medium panel without clipping', (
+    tester,
+  ) async {
+    final five = [
+      for (var i = 0; i < 5; i++)
+        Dive(
+          id: 'r$i',
+          dateTime: DateTime.utc(2026, 11, 8 - i, 10),
+          maxDepth: 18.0 + i,
+          runtime: const Duration(minutes: 50),
+          site: DiveSite(id: 's$i', name: 'Site $i'),
+        ),
+    ];
+    await pumpPanel(
+      tester,
+      const RecentDivesPanel(),
+      width: 600,
+      height: 180,
+      overrides: [recentDivesProvider.overrideWith((ref) async => five)],
+    );
+    final panel = tester.getRect(find.byType(RecentDivesPanel));
+    expect(tester.getRect(find.text('Site 4')).bottom, lessThan(panel.bottom));
+    // The title line is no taller than the old small capitals one, so a
+    // panel sized for five rows still has room for them with real fonts.
+    expect(
+      tester.getSize(find.text('Recent dives')).height,
+      lessThanOrEqualTo(17),
+    );
+  });
+
   testWidgets('latest vs average marks the average on each bar', (
     tester,
   ) async {
