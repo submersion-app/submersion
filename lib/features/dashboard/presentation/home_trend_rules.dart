@@ -49,12 +49,23 @@ class HomeShareShift {
 /// The change in share of [recent]'s largest segment against [prior], or
 /// null when either period has too few dives or the rounded change is 0.
 /// A label missing from [prior] counts as 0 there.
+///
+/// [recentDives] and [priorDives] are the periods' dive counts. Pass them
+/// where a dive can fall in several segments (a dive on two gases counts
+/// under both), or the segment counts would overstate the dives; without
+/// them the segment counts are summed.
 HomeShareShift? homeTopShareShift(
   List<DistributionSegment> recent,
-  List<DistributionSegment> prior,
-) {
+  List<DistributionSegment> prior, {
+  int? recentDives,
+  int? priorDives,
+}) {
   int total(List<DistributionSegment> s) => s.fold(0, (a, b) => a + b.count);
-  if (recent.isEmpty || !homeCanCompare(total(recent), total(prior))) {
+  if (recent.isEmpty ||
+      !homeCanCompare(
+        recentDives ?? total(recent),
+        priorDives ?? total(prior),
+      )) {
     return null;
   }
   final top = recent.reduce((a, b) => b.percentage > a.percentage ? b : a);

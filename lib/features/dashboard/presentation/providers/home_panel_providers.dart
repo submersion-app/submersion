@@ -151,21 +151,39 @@ DiveFilterState _rollingYearFilter({int yearsBack = 0}) {
 
 /// How the top share of [read] moved over the last 12 months against the
 /// 12 before, or null where [homeTopShareShift] says there is too little.
+/// With [diveCount], each period is gated on its dives rather than on the
+/// segments' counts, which overstate them where a dive falls in several.
 Future<HomeShareShift?> _shareShift(
-  Future<List<DistributionSegment>> Function(DiveFilterState filter) read,
-) async {
-  final recentF = read(_rollingYearFilter());
-  final priorF = read(_rollingYearFilter(yearsBack: 1));
-  return homeTopShareShift(await recentF, await priorF);
+  Future<List<DistributionSegment>> Function(DiveFilterState filter) read, {
+  Future<int> Function(DiveFilterState filter)? diveCount,
+}) async {
+  final recentFilter = _rollingYearFilter();
+  final priorFilter = _rollingYearFilter(yearsBack: 1);
+  final recentF = read(recentFilter);
+  final priorF = read(priorFilter);
+  final recentDivesF = diveCount?.call(recentFilter);
+  final priorDivesF = diveCount?.call(priorFilter);
+  return homeTopShareShift(
+    await recentF,
+    await priorF,
+    recentDives: await recentDivesF,
+    priorDives: await priorDivesF,
+  );
 }
 
 final homeGasMixShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges());
   final diverId = ref.watch(currentDiverIdProvider);
+  final dives = ref.watch(diveRepositoryProvider);
+  // A dive on two gases counts under both, so the gate counts dives.
   return _shareShift(
     (filter) =>
         repository.getGasMixDistribution(diverId: diverId, filter: filter),
+    diveCount: (filter) async => (await dives.getStatistics(
+      diverId: diverId,
+      filter: filter,
+    )).totalDives,
   );
 });
 

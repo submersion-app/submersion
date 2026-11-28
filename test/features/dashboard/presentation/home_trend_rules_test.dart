@@ -82,6 +82,19 @@ void main() {
       expect(shift?.points, 60);
     });
 
+    test('gates on dives, not gas uses, when dive counts are given', () {
+      // Four dives each on air and nitrox: eight uses, but four dives.
+      final recent = [_seg('Air', 4, 50), _seg('Nitrox', 4, 50)];
+      expect(
+        homeTopShareShift(recent, prior, recentDives: 4, priorDives: 30),
+        isNull,
+      );
+      expect(
+        homeTopShareShift(recent, prior, recentDives: 5, priorDives: 30),
+        isNotNull,
+      );
+    });
+
     test('is null when the share did not move', () {
       expect(
         homeTopShareShift([

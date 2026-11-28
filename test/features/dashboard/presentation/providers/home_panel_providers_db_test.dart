@@ -190,6 +190,29 @@ void main() {
       expect(await container.read(homeGasMixShiftProvider.future), isNull);
     });
 
+    test('four multi-gas dives in a year are too few to compare', () async {
+      await airDives(5, monthsBack: 15);
+      // Two of the five recent nitrox dives become air-and-nitrox dives,
+      // then one recent dive is removed: four dives, six gas uses.
+      for (final i in [0, 1]) {
+        await db
+            .into(db.diveTanks)
+            .insert(
+              DiveTanksCompanion(
+                id: Value('extra$i'),
+                diveId: Value('d$i'),
+                tankRole: const Value('backGas'),
+                o2Percent: const Value(21.0),
+                hePercent: const Value(0.0),
+                tankOrder: const Value(1),
+              ),
+            );
+      }
+      await (db.delete(db.diveTanks)..where((t) => t.diveId.equals('d4'))).go();
+      await (db.delete(db.dives)..where((t) => t.id.equals('d4'))).go();
+      expect(await container.read(homeGasMixShiftProvider.future), isNull);
+    });
+
     test('dive types give no shift on a log without types', () async {
       await airDives(5, monthsBack: 15);
       expect(await container.read(homeDiveTypesShiftProvider.future), isNull);
