@@ -4,11 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/core/constants/profile_zoom_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
 import 'package:submersion/features/settings/presentation/pages/section_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/section_country_flags_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -28,6 +30,7 @@ Widget _buildTestWidget(
       ...?overrides?.cast(),
     ],
     child: MaterialApp(
+      locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: SectionAppearancePage(
@@ -432,11 +435,14 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(400, 4000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      // Use buddies which has only 1 SwitchListTile (details pane only)
+      // Buddies has the details pane switch and its country flags switch.
       await tester.pumpWidget(_buildTestWidget('buddies'));
       await tester.pumpAndSettle();
 
-      final switchFinder = find.byType(SwitchListTile);
+      final switchFinder = find.widgetWithText(
+        SwitchListTile,
+        'Show Details Pane',
+      );
       expect(switchFinder, findsOneWidget);
 
       var switchWidget = tester.widget<SwitchListTile>(switchFinder);
@@ -1098,6 +1104,46 @@ void main() {
     });
   });
 
+  // The Zoom choice (issue #5069) replaces the Keep overlays in view switch.
+  group('SectionAppearancePage - Zoom choice', () {
+    for (final width in [400.0, 800.0]) {
+      testWidgets('Dive Profile shows the Zoom choice and its three values '
+          'at ${width.toInt()} px', (tester) async {
+        await tester.binding.setSurfaceSize(Size(width, 4000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(_buildTestWidget('dives'));
+        await tester.pumpAndSettle();
+
+        final tile = find.byKey(const ValueKey('settings-profile-zoom'));
+        expect(tile, findsOneWidget);
+        expect(find.text('Both axes, magnify overlays'), findsOneWidget);
+        expect(find.text('Keep overlays in view when zooming'), findsNothing);
+
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+        expect(find.text('Both axes, keep overlays in view'), findsOneWidget);
+        expect(find.text('Time only'), findsOneWidget);
+      });
+    }
+
+    testWidgets('choosing Time only saves it', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final notifier = MockSettingsNotifier();
+      await tester.pumpWidget(_buildTestWidget('dives', notifier: notifier));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('settings-profile-zoom')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Time only'));
+      await tester.pumpAndSettle();
+
+      expect(notifier.state.profileZoomTimeOnly, isTrue);
+      expect(notifier.state.profileZoomMode, ProfileZoomMode.timeOnly);
+      expect(find.text('Time only'), findsOneWidget);
+    });
+  });
+
   group('SectionAppearancePage - Gradient preset picker callbacks', () {
     testWidgets('gradient picker appears when card color is not none '
         'and tapping a preset fires onPresetSelected', (tester) async {
@@ -1345,6 +1391,36 @@ void main() {
 
       switchWidget = tester.widget<SwitchListTile>(gasTimelineSwitch);
       expect(switchWidget.value, isTrue);
+    });
+  });
+
+  group('SectionAppearancePage - Country flags switch (issue #5001)', () {
+    for (final key in ['sites', 'dives', 'buddies', 'trips']) {
+      testWidgets('the $key page has its own switch under List View', (
+        tester,
+      ) async {
+        await tester.binding.setSurfaceSize(const Size(400, 4000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        await tester.pumpWidget(_buildTestWidget(key));
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(ValueKey('section-country-flags-$key')),
+          findsOneWidget,
+        );
+        expect(find.byType(SectionCountryFlagsTile), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byType(SectionCountryFlagsTile)).dy,
+          lessThan(tester.getTopLeft(find.text('Table Mode')).dy),
+        );
+      });
+    }
+
+    testWidgets('the equipment page has none', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 4000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(_buildTestWidget('equipment'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SectionCountryFlagsTile), findsNothing);
     });
   });
 }

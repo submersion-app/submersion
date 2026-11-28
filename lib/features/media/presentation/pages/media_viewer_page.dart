@@ -32,10 +32,12 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/presentation/editing/photo_sitting_shown.dart';
 import 'package:submersion/features/media/presentation/editing/photo_viewer_editing.dart';
+import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/elapsed_time_format.dart';
 import 'package:submersion/features/media/presentation/helpers/media_share_helper.dart';
 import 'package:submersion/features/media/presentation/helpers/set_time_seed.dart';
+import 'package:submersion/features/media/presentation/helpers/video_diver_moves.dart';
 import 'package:submersion/features/media/presentation/helpers/viewer_audio.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -62,6 +64,7 @@ import 'package:submersion/features/media/presentation/widgets/people_tags/video
 import 'package:submersion/features/media/presentation/widgets/media_viewer_caption.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_list_sheet.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_unlink_strip.dart';
 import 'package:submersion/features/media/presentation/widgets/video_color_filter.dart';
 import 'package:submersion/features/media/presentation/widgets/video_controls_auto_hide.dart';
 import 'package:submersion/features/media/presentation/widgets/video_controls_bar.dart';
@@ -79,6 +82,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/features/media/presentation/match_confidence_display.dart';
+import 'package:submersion/features/species_id/presentation/providers/video_sighting_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_labels.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
@@ -92,6 +96,8 @@ part 'media_viewer_chrome.dart';
 part 'media_viewer_gallery.dart';
 part 'media_viewer_keyboard.dart';
 part 'media_viewer_perdix.dart';
+part 'media_viewer_sightings.dart';
+part 'media_viewer_unlink.dart';
 part 'media_viewer_video_item.dart';
 part 'media_viewer_write_metadata.dart';
 
@@ -124,6 +130,12 @@ class MediaViewerPage extends ConsumerStatefulWidget {
   /// moment (issue #5027). Applied once, to that item only.
   final Duration? initialVideoPosition;
 
+  /// The species a sighting row opened the viewer on (issue #5084): each
+  /// video starts at its first sighting, and its bar marks them all.
+  final String? focusSpeciesId;
+
+  /// What Unlink unlinks the item from (issue #5126); null offers none.
+  final ViewerUnlinkScope? unlinkScope;
   const MediaViewerPage({
     super.key,
     required this.mediaList,
@@ -131,6 +143,8 @@ class MediaViewerPage extends ConsumerStatefulWidget {
     this.showGoToDive = false,
     this.captionFor,
     this.initialVideoPosition,
+    this.focusSpeciesId,
+    this.unlinkScope,
   });
 
   @override
@@ -170,7 +184,12 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
   /// SiteMediaViewerPage, and the library view), which is what the per-caller
   /// guards kept missing.
   List<MediaItem> get _pageableMedia =>
-      widget.mediaList.where((m) => !m.isDocument).toList();
+      withoutUnlinked(widget.mediaList).where((m) => !m.isDocument).toList();
+
+  @override
+  ViewerUnlinkScope? get unlinkScope => widget.unlinkScope;
+  @override
+  void onPhotoUnlinked(String mediaId) => _closeWhenEmptied();
 
   final _metadataWriter = MetadataWriteService();
 
@@ -239,6 +258,8 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
       if (start != null && !_startApplied && mediaId == widget.initialMediaId) {
         _startApplied = true;
         unawaited(controller.seekTo(start));
+      } else {
+        unawaited(_seekToFirstSighting(mediaId, controller));
       }
     }
   }
@@ -480,6 +501,8 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                     RepaintBoundary(
                       key: galleryBoundaryKey,
                       child: _PhotoGallery(
+                        focusSpeciesId: widget.focusSpeciesId,
+                        dimmed: photoUnlinkHeld,
                         mediaList: shownMediaList(mediaList, heldProfile),
                         pagingLocked: photoUnlocked,
                         pageController: _pageController,
@@ -512,7 +535,7 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                         audio: _audio,
                         currentIndex: currentIndex,
                         people: peopleSession,
-                        identificationsEditable: !photoLocked,
+                        identificationsEditable: photoEditable,
                         hideIdentifications: pickingWhite,
                         videoControlsInset: panelShown ? _bottomPanelHeight : 0,
                       ),
@@ -652,7 +675,7 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                           settings: units.settings,
                           diveProfile: diveProfile,
                           profileLength: profileLength,
-                          photoLocked: photoLocked,
+                          photoLocked: !photoEditable,
                           siteName: diveAsync.whenOrNull(
                             data: (dive) => dive?.site?.name,
                           ),
@@ -661,6 +684,7 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                       ],
                     ],
 
+                    ?_unlinkStrip(context, panelShown: panelShown),
                     // People tag mode's hint and actions (issue #1745).
                     if (taggingPeople)
                       peopleTagHint(

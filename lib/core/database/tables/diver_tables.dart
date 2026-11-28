@@ -352,8 +352,24 @@ class DiverSettings extends Table {
   BoolColumn get showMapBackgroundOnSiteCards =>
       boolean().withDefault(const Constant(false))();
 
-  /// A small flag beside site locations and trips (v360, issue #4426).
+  /// A small flag beside site locations (v360, issue #4426). Covered every
+  /// flag until v396; now the Sites switch only (issue #5001).
   BoolColumn get showCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag beside each dive's site location (v396, issue #5001),
+  /// seeded from [showCountryFlags] on upgrade.
+  BoolColumn get showDiveCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag badge on each buddy's photo (v396, issue #5001), seeded
+  /// from [showCountryFlags] on upgrade.
+  BoolColumn get showBuddyCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// The flags of each trip's countries (v396, issue #5001), seeded from
+  /// [showCountryFlags] on upgrade.
+  BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
   // Dive profile markers
   BoolColumn get showMaxDepthMarker =>
@@ -457,6 +473,13 @@ class DiverSettings extends Table {
   /// SettingsNotifier). Null reads as off and 100.
   BoolColumn get profileMetricsFollowViewport => boolean().nullable()();
   RealColumn get pscrRatio => real().nullable()();
+
+  /// v389 (issue #5069): the profile chart zooms time alone. Pairs with
+  /// [profileMetricsFollowViewport] as one Zoom choice, so it has the same
+  /// shape: nullable ON PURPOSE, null marking a row that has never held a
+  /// value, adopted from this device's pref like the pair above. Null reads
+  /// as off.
+  BoolColumn get profileZoomTimeOnly => boolean().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();
