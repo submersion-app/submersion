@@ -3701,6 +3701,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'Perfil';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'Vincular';
 
   @override
@@ -12048,6 +12053,142 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveSites_detail_section_access => 'Acceso y logística';
 
   @override
+  String get diveSites_detail_section_contact => 'Contacto';
+
+  @override
+  String get diveSites_detail_section_openingHours => 'Horario';
+
+  @override
+  String get diveSites_contact_mapsFailed => 'No se pudieron abrir los mapas';
+
+  @override
+  String get diveSites_contact_linkFailed => 'No se pudo abrir el enlace';
+
+  @override
+  String get diveSites_contact_directions => 'Cómo llegar';
+
+  @override
+  String get diveSites_contact_address => 'Dirección';
+
+  @override
+  String get diveSites_contact_phone => 'Teléfono';
+
+  @override
+  String get diveSites_contact_email => 'Correo';
+
+  @override
+  String get diveSites_contact_website => 'Sitio web';
+
+  @override
+  String get diveSites_hours_alwaysOpen => 'Abierto 24/7';
+
+  @override
+  String get diveSites_hours_addSchedule => 'Añadir horario';
+
+  @override
+  String get diveSites_hours_scheduleName => 'Nombre';
+
+  @override
+  String get diveSites_hours_scheduleName_hint => 'Verano';
+
+  @override
+  String get diveSites_hours_seasonal => 'Por temporada';
+
+  @override
+  String get diveSites_hours_seasonFrom => 'Desde';
+
+  @override
+  String get diveSites_hours_seasonTo => 'Hasta';
+
+  @override
+  String get diveSites_hours_deleteSchedule => 'Eliminar horario';
+
+  @override
+  String get diveSites_hours_closed => 'Cerrado';
+
+  @override
+  String get diveSites_hours_open24h => 'Abierto 24 horas';
+
+  @override
+  String get diveSites_hours_kindHours => 'Horas';
+
+  @override
+  String get diveSites_hours_addRange => 'Añadir horas';
+
+  @override
+  String get diveSites_hours_removeRange => 'Quitar horas';
+
+  @override
+  String get diveSites_hours_copyDay => 'Copiar a otros días';
+
+  @override
+  String diveSites_hours_copyTitle(String day) {
+    return 'Copiar $day a';
+  }
+
+  @override
+  String get diveSites_hours_selectAll => 'Seleccionar todo';
+
+  @override
+  String get diveSites_hours_copy => 'Copiar';
+
+  @override
+  String get diveSites_hours_note => 'Nota';
+
+  @override
+  String get diveSites_hours_note_hint =>
+      'Reserva turnos por teléfono, cerrado en festivos';
+
+  @override
+  String get diveSites_hours_invalid =>
+      'Algunas horas se solapan o cierran antes de abrir';
+
+  @override
+  String get diveSites_hours_noSchedule => 'Aún no hay horario semanal';
+
+  @override
+  String diveSites_hours_openUntil(String time) {
+    return 'Abierto ahora, cierra a las $time';
+  }
+
+  @override
+  String get diveSites_hours_openNoClose => 'Abierto ahora';
+
+  @override
+  String diveSites_hours_closedOpensAt(String when) {
+    return 'Cerrado, abre $when';
+  }
+
+  @override
+  String diveSites_hours_closedForSeason(String date) {
+    return 'Cerrado por temporada, abre el $date';
+  }
+
+  @override
+  String get diveSites_hours_closedNow => 'Cerrado';
+
+  @override
+  String diveSites_hours_span(String from, String to) {
+    return '$from a $to';
+  }
+
+  @override
+  String diveSites_hours_namedSeason(String name, String season) {
+    return '$name, $season';
+  }
+
+  @override
+  String diveSites_merge_hoursSchedules(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horarios',
+      one: '$count horario',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveSites_detail_section_altitude => 'Altitud';
 
   @override
@@ -12162,6 +12303,40 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
       'Disponibilidad de estacionamiento, tarifas, consejos';
+
+  @override
+  String get diveSites_edit_contact_address_label => 'Dirección';
+
+  @override
+  String get diveSites_edit_contact_address_hint =>
+      'Calle, localidad y código postal';
+
+  @override
+  String get diveSites_edit_contact_phone_label => 'Teléfono';
+
+  @override
+  String get diveSites_edit_contact_phone_hint =>
+      'Número de reservas o del propietario';
+
+  @override
+  String get diveSites_edit_contact_email_label => 'Correo';
+
+  @override
+  String get diveSites_edit_contact_email_hint => 'name@example.com';
+
+  @override
+  String get diveSites_edit_contact_website_label => 'Sitio web';
+
+  @override
+  String get diveSites_edit_contact_website_hint => 'example.com';
+
+  @override
+  String get diveSites_edit_contact_emailInvalid =>
+      'Introduce un correo como name@example.com';
+
+  @override
+  String get diveSites_edit_contact_websiteInvalid =>
+      'Introduce una dirección web como example.com';
 
   @override
   String get diveSites_edit_access_parkingInfo_label =>
@@ -17478,6 +17653,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_list_collapseAllGroups => 'Contraer todo';
 
   @override
+  String get equipment_list_showParts => 'Mostrar piezas';
+
+  @override
+  String get equipment_list_hideParts => 'Ocultar piezas';
+
+  @override
+  String equipment_list_partCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas',
+      one: '1 pieza',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get equipment_location_activeFilter => 'Ubicación';
 
   @override
@@ -17494,6 +17686,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get equipment_arrange_groupByLocationSubtitle =>
       'Un encabezado por lugar, solo en esta página';
+
+  @override
+  String get equipment_arrange_nestParts =>
+      'Mostrar las piezas bajo su conjunto';
+
+  @override
+  String get equipment_arrange_nestPartsSubtitle =>
+      'Pliega las piezas de cada conjunto bajo él';
 
   @override
   String get equipment_locations_title => 'Ubicaciones';
@@ -23867,6 +24067,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Entrada y salida, aparcamiento, amarre, notas de acceso';
 
   @override
+  String get siteDetailSection_contact_description =>
+      'Dirección, teléfono, correo y sitio web';
+
+  @override
+  String get siteDetailSection_openingHours_description =>
+      'Días y horas de apertura, por temporada';
+
+  @override
   String get siteDetailSection_notes_description => 'Tus notas sobre el sitio';
 
   @override
@@ -27230,6 +27438,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_parkingInfo => 'Aparcamiento';
 
   @override
+  String get settings_conflict_field_address => 'Dirección';
+
+  @override
+  String get settings_conflict_field_openingHours => 'Horario';
+
+  @override
   String get settings_conflict_field_passportId => 'Pasaporte de botella';
 
   @override
@@ -27724,7 +27938,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mapa detrás de las tarjetas de puntos de buceo';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'Banderas de países';
+  String get settings_conflict_field_showCountryFlags =>
+      'Banderas de países (puntos de buceo)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'Banderas de países (inmersiones)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'Banderas de países (compañeros)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'Banderas de países (viajes)';
 
   @override
   String get settings_conflict_field_countryCode => 'Código de país';
@@ -40440,8 +40667,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_appearance_countryFlags_title => 'Banderas de países';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'Muestra una pequeña bandera junto a la ubicación de los sitios y los viajes';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'Muestra una pequeña bandera junto a la ubicación de cada punto de buceo';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'Muestra una pequeña bandera junto a la ubicación del punto de buceo de cada inmersión';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'Muestra una pequeña bandera sobre la foto de cada compañero';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'Muestra las banderas de los países de cada viaje';
 
   @override
   String get settings_appearance_mapStyle => 'Estilo del Mapa';
@@ -47275,6 +47514,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_siteField_mooringNumber => 'Número de amarre';
 
   @override
+  String get enum_siteField_address => 'Dirección';
+
+  @override
+  String get enum_siteField_phone => 'Teléfono';
+
+  @override
+  String get enum_siteField_email => 'Correo';
+
+  @override
+  String get enum_siteField_website => 'Sitio web';
+
+  @override
   String get enum_siteField_hazards => 'Peligros';
 
   @override
@@ -47348,6 +47599,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get enum_siteField_mooringNumber_short => 'Amarre';
+
+  @override
+  String get enum_siteField_address_short => 'Dirección';
+
+  @override
+  String get enum_siteField_phone_short => 'Teléfono';
+
+  @override
+  String get enum_siteField_email_short => 'Correo';
+
+  @override
+  String get enum_siteField_website_short => 'Web';
 
   @override
   String get enum_siteField_hazards_short => 'Peligros';
@@ -53619,6 +53882,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String diveLog_listPage_semanticsDiveAtSite(int diveNumber, String siteName) {
     return 'Inmersión $diveNumber en $siteName';
+  }
+
+  @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName, $country';
   }
 
   @override
@@ -67117,4 +67385,30 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compacto es una barra estrecha con luces de estado. Banner es el banner de bienvenida con tus totales de inmersión. Se guarda en este dispositivo.';
+
+  @override
+  String get popOut_openProfileWindow => 'Abrir en una ventana nueva';
+
+  @override
+  String get popOut_pin => 'Fijar a esta inmersión';
+
+  @override
+  String get popOut_unpin => 'Seguir la ventana principal';
+
+  @override
+  String get popOut_selectDivePlaceholder =>
+      'Selecciona una inmersión en la ventana principal';
+
+  @override
+  String get popOut_lockedPlaceholder =>
+      'Desbloquea Submersion en la ventana principal';
+
+  @override
+  String popOut_windowTitle(String dive) {
+    return 'Perfil: $dive';
+  }
+
+  @override
+  String get popOut_connectFailed =>
+      'Esta ventana no pudo acceder al registro. Ciérrala e inténtalo de nuevo.';
 }

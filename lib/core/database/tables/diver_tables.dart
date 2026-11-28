@@ -352,8 +352,24 @@ class DiverSettings extends Table {
   BoolColumn get showMapBackgroundOnSiteCards =>
       boolean().withDefault(const Constant(false))();
 
-  /// A small flag beside site locations and trips (v360, issue #4426).
+  /// A small flag beside site locations (v360, issue #4426). Covered every
+  /// flag until v396; now the Sites switch only (issue #5001).
   BoolColumn get showCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag beside each dive's site location (v396, issue #5001),
+  /// seeded from [showCountryFlags] on upgrade.
+  BoolColumn get showDiveCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag badge on each buddy's photo (v396, issue #5001), seeded
+  /// from [showCountryFlags] on upgrade.
+  BoolColumn get showBuddyCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// The flags of each trip's countries (v396, issue #5001), seeded from
+  /// [showCountryFlags] on upgrade.
+  BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
   // Dive profile markers
   BoolColumn get showMaxDepthMarker =>
@@ -536,7 +552,7 @@ class DiverSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get defaultShowComputerRmv =>
       boolean().withDefault(const Constant(false))();
-  // v395: default visibility for the trim line on the dive profile, the
+  // v397: default visibility for the trim line on the dive profile, the
   // angle a computer such as the Halcyon Symbios logs (issue #5098).
   BoolColumn get defaultShowTrim =>
       boolean().withDefault(const Constant(false))();
@@ -608,7 +624,7 @@ class DiverSettings extends Table {
   IntColumn get profileColorAveloBuoyancy => integer().nullable()();
   IntColumn get profileColorAveloGasRemaining => integer().nullable()();
   IntColumn get profileColorComputerRmv => integer().nullable()();
-  // v395: the trim line (issue #5098).
+  // v397: the trim line (issue #5098).
   IntColumn get profileColorTrim => integer().nullable()();
   // coverage:ignore-end
   // Data source badge visibility (v55)

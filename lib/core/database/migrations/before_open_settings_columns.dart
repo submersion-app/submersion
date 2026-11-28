@@ -71,13 +71,17 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // on diver_settings (issue #4664).
     await _assertAveloLineColumns();
 
-    // v395 backstop: the trim line's visibility and colour columns on
+    // v397 backstop: the trim line's visibility and colour columns on
     // diver_settings (issue #5098).
     await _assertTrimLineColumns();
 
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();
+
+    // v396 backstop: the Dives, Buddies and Trips country flag switches
+    // (issue #5001). Columns only; the copy belongs to the rung.
+    await _assertCountryFlagSwitchColumns();
 
     // v371 backstop: diver_settings.favourite_dive_type_ids (issue #4413).
     await _assertFavouriteDiveTypeIdsColumn();
