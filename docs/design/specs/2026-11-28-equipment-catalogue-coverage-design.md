@@ -5,6 +5,7 @@ Status: approved by the maintainer, 2026-11-28
 Program: `2026-11-27-equipment-catalogue-program.md`
 Builds on: `2026-11-27-equipment-catalogue-foundation-design.md` (phase 1, PR #5125)
 Release: v1.8.7
+Issue: #5145
 
 ## Intent
 
