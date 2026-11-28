@@ -3711,6 +3711,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'Profil';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'Lier';
 
   @override
@@ -22288,6 +22293,49 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déplacé vers une autre plongée depuis le déverrouillage. Annulez, puis déverrouillez à nouveau.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'Dissocier de la plongée';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'Dissocier du site';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'Dissocier de l\'équipement';
+
+  @override
+  String get media_viewer_unlink => 'Dissocier';
+
+  @override
+  String get media_viewer_unlinkHeldDive =>
+      'Sera dissocié de cette plongée à l\'enregistrement';
+
+  @override
+  String get media_viewer_unlinkHeldSite =>
+      'Sera dissocié de ce site à l\'enregistrement';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'Sera dissocié de cet équipement à l\'enregistrement';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary =>
+      'Sera retiré de votre bibliothèque à l\'enregistrement';
+
+  @override
+  String get media_viewer_unlinkUndo => 'Annuler';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'Retire ce média de votre bibliothèque, ainsi que ses copies cloud et miniatures, sauf si un site de plongée ou un équipement l\'utilise encore. Votre fichier original n\'est pas affecté.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'Retire ce média de votre bibliothèque, ainsi que ses copies cloud et miniatures, sauf si une plongée ou un équipement l\'utilise encore. Votre fichier original n\'est pas affecté.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'Retire ce média de votre bibliothèque, ainsi que ses copies cloud et miniatures, sauf si une plongée ou un site de plongée l\'utilise encore. Votre fichier original n\'est pas affecté.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'Le fichier localisé a été modifié ou déplacé depuis. Localisez-le à nouveau ou annulez.';
 
@@ -27975,7 +28023,20 @@ class AppLocalizationsFr extends AppLocalizations {
       'Carte derrière les cartes de site';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'Drapeaux des pays';
+  String get settings_conflict_field_showCountryFlags =>
+      'Drapeaux des pays (sites)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'Drapeaux des pays (plongées)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'Drapeaux des pays (binômes)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'Drapeaux des pays (voyages)';
 
   @override
   String get settings_conflict_field_countryCode => 'Code pays';
@@ -40712,8 +40773,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_appearance_countryFlags_title => 'Drapeaux des pays';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'Affiche un petit drapeau à côté de l\'emplacement des sites et des voyages';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'Affiche un petit drapeau à côté de l\'emplacement de chaque site';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'Affiche un petit drapeau à côté de l\'emplacement du site de chaque plongée';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'Affiche un petit drapeau sur la photo de chaque binôme';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'Affiche les drapeaux des pays de chaque voyage';
 
   @override
   String get settings_appearance_mapStyle => 'Style de carte';
@@ -54086,6 +54159,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName, $country';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Brouillon de plongée à $siteName';
   }
@@ -57141,6 +57219,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_editCard_color => 'Couleur';
+
+  @override
+  String get media_editCard_unlink => 'Dissocier';
 
   @override
   String get media_editCard_details => 'Détails';

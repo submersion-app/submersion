@@ -3632,6 +3632,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'פרופיל';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'קישור';
 
   @override
@@ -21756,6 +21761,45 @@ class AppLocalizationsHe extends AppLocalizations {
       'הועבר לצלילה אחרת מאז ביטול הנעילה. בטל, ואז בטל שוב את הנעילה.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'בטל קישור לצלילה';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'בטל קישור לאתר';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'בטל קישור לציוד';
+
+  @override
+  String get media_viewer_unlink => 'בטל קישור';
+
+  @override
+  String get media_viewer_unlinkHeldDive => 'הקישור לצלילה זו יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldSite => 'הקישור לאתר זה יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldGear => 'הקישור לפריט ציוד זה יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary => 'יוסר מהספרייה שלך בשמירה';
+
+  @override
+  String get media_viewer_unlinkUndo => 'ביטול';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'מסיר פריט זה מהספרייה שלך, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם אתר צלילה או פריט ציוד עדיין משתמשים בו. קובץ המקור שלך לא ייפגע.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'מסיר פריט זה מהספרייה שלך, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה או פריט ציוד עדיין משתמשים בו. קובץ המקור שלך לא ייפגע.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'מסיר פריט זה מהספרייה שלך, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה או אתר צלילה עדיין משתמשים בו. קובץ המקור שלך לא ייפגע.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'הקובץ שאותר השתנה או הועבר מאז. אתר אותו שוב או בטל.';
 
@@ -27223,7 +27267,19 @@ class AppLocalizationsHe extends AppLocalizations {
       'מפה מאחורי כרטיסי האתרים';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'דגלי מדינות';
+  String get settings_conflict_field_showCountryFlags => 'דגלי מדינות (אתרים)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'דגלי מדינות (צלילות)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'דגלי מדינות (חברי צלילה)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'דגלי מדינות (טיולים)';
 
   @override
   String get settings_conflict_field_countryCode => 'קוד מדינה';
@@ -39629,8 +39685,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_appearance_countryFlags_title => 'דגלי מדינות';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'הצגת דגל קטן ליד מיקום האתרים והטיולים';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'הצגת דגל קטן ליד מיקום כל אתר';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'הצגת דגל קטן ליד מיקום האתר של כל צלילה';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'הצגת דגל קטן על התמונה של כל חבר צלילה';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'הצגת הדגלים של מדינות כל טיול';
 
   @override
   String get settings_appearance_mapStyle => 'סגנון מפה';
@@ -52830,6 +52898,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName, $country';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'טיוטת צלילה ב-$siteName';
   }
@@ -55837,6 +55910,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_editCard_color => 'צבע';
+
+  @override
+  String get media_editCard_unlink => 'בטל קישור';
 
   @override
   String get media_editCard_details => 'פרטים';
