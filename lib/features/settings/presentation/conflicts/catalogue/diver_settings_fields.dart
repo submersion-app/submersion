@@ -81,6 +81,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_ccrSetpointLow,
     FieldKind.partialPressure,
   ),
+  'ccrSetpointSwitchDepth': ConflictField(
+    (l) => l.settings_conflict_field_ccrSetpointSwitchDepth,
+    FieldKind.depth,
+  ),
   'certificationListViewMode': ConflictField(
     (l) => l.settings_appearance_listView_certifications,
     FieldKind.enumValue,
@@ -654,6 +658,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_appearance_metricsFollowViewport,
     FieldKind.boolean,
   ),
+  'profileZoomTimeOnly': ConflictField(
+    (l) => l.settings_appearance_zoomTimeOnly_conflict,
+    FieldKind.boolean,
+  ),
   'pscrRatio': ConflictField(
     (l) => l.plannerCanvas_pscr_ratio,
     FieldKind.number,
@@ -760,6 +768,18 @@ final Map<String, ConflictField> diverSettingsFields = {
   ),
   'showCountryFlags': ConflictField(
     (l) => l.settings_conflict_field_showCountryFlags,
+    FieldKind.boolean,
+  ),
+  'showDiveCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showDiveCountryFlags,
+    FieldKind.boolean,
+  ),
+  'showBuddyCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showBuddyCountryFlags,
+    FieldKind.boolean,
+  ),
+  'showTripCountryFlags': ConflictField(
+    (l) => l.settings_conflict_field_showTripCountryFlags,
     FieldKind.boolean,
   ),
   'showMaxDepthMarker': ConflictField(

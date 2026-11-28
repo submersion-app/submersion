@@ -61,6 +61,7 @@ import 'package:submersion/features/gas_calculators/domain/blending/blender_pref
 import 'package:submersion/core/constants/o2_cell_unit.dart';
 import 'package:submersion/core/data/visibility/item_sharing.dart';
 import 'package:submersion/features/divers/presentation/providers/item_shares_providers.dart';
+import 'package:submersion/core/constants/profile_zoom_mode.dart';
 
 import '../../../../helpers/shared_items_fixture.dart';
 
@@ -181,6 +182,9 @@ class _FakeAppSettingsRepository implements AppSettingsRepository {
 class _MockSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _MockSettingsNotifier() : super(const AppSettings());
+
+  @override
+  Future<void> reload() async {}
 
   /// Already "loaded": the mock's state is supplied up front.
   @override
@@ -513,9 +517,11 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
     required double setpointLow,
     required double setpointHigh,
     required double diluentModPpO2,
+    double? setpointSwitchDepth,
   }) async => state = state.copyWith(
     ccrSetpointLow: setpointLow,
     ccrSetpointHigh: setpointHigh,
+    ccrSetpointSwitchDepth: setpointSwitchDepth,
     ccrDiluentModPpO2: diluentModPpO2,
   );
   @override
@@ -781,6 +787,15 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setShowCountryFlags(bool value) async =>
       state = state.copyWith(showCountryFlags: value);
   @override
+  Future<void> setShowDiveCountryFlags(bool value) async =>
+      state = state.copyWith(showDiveCountryFlags: value);
+  @override
+  Future<void> setShowBuddyCountryFlags(bool value) async =>
+      state = state.copyWith(showBuddyCountryFlags: value);
+  @override
+  Future<void> setShowTripCountryFlags(bool value) async =>
+      state = state.copyWith(showTripCountryFlags: value);
+  @override
   Future<void> setTissueColorScheme(TissueColorScheme scheme) async =>
       state = state.copyWith(tissueColorScheme: scheme);
   @override
@@ -1009,6 +1024,15 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setProfileMetricsFollowViewport(bool value) async =>
       state = state.copyWith(profileMetricsFollowViewport: value);
+
+  @override
+  Future<void> setProfileZoomMode(ProfileZoomMode mode) async =>
+      state = state.copyWith(
+        profileZoomTimeOnly: mode == ProfileZoomMode.timeOnly,
+        profileMetricsFollowViewport: mode == ProfileZoomMode.timeOnly
+            ? state.profileMetricsFollowViewport
+            : mode == ProfileZoomMode.keepOverlaysInView,
+      );
 
   @override
   Future<void> setPerdixOverlayEnabled(bool value) async =>
