@@ -3698,6 +3698,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'Profil';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'Verknüpfen';
 
   @override
@@ -27961,7 +27966,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Karte hinter Tauchplatzkarten';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'Länderflaggen';
+  String get settings_conflict_field_showCountryFlags =>
+      'Länderflaggen (Tauchplätze)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'Länderflaggen (Tauchgänge)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'Länderflaggen (Tauchpartner)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'Länderflaggen (Reisen)';
 
   @override
   String get settings_conflict_field_countryCode => 'Ländercode';
@@ -40627,8 +40645,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_appearance_countryFlags_title => 'Länderflaggen';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'Zeigt eine kleine Flagge neben dem Ort von Tauchplätzen und Reisen';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'Zeigt eine kleine Flagge neben dem Ort jedes Tauchplatzes';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'Zeigt eine kleine Flagge neben dem Tauchplatz jedes Tauchgangs';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'Zeigt eine kleine Flagge auf dem Foto jedes Tauchpartners';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'Zeigt die Flaggen der Länder jeder Reise';
 
   @override
   String get settings_appearance_mapStyle => 'Kartenstil';
@@ -53797,6 +53827,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String diveLog_listPage_semanticsDiveAtSite(int diveNumber, String siteName) {
     return 'Tauchgang $diveNumber bei $siteName';
+  }
+
+  @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName, $country';
   }
 
   @override
@@ -67248,4 +67283,29 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Kompakt ist eine schmale Leiste mit Statusanzeigen. Banner ist das Begrüßungsbanner mit deinen Tauchsummen. Wird auf diesem Gerät gespeichert.';
+
+  @override
+  String get popOut_openProfileWindow => 'In neuem Fenster öffnen';
+
+  @override
+  String get popOut_pin => 'An diesen Tauchgang anheften';
+
+  @override
+  String get popOut_unpin => 'Dem Hauptfenster folgen';
+
+  @override
+  String get popOut_selectDivePlaceholder =>
+      'Wähle einen Tauchgang im Hauptfenster';
+
+  @override
+  String get popOut_lockedPlaceholder => 'Entsperre Submersion im Hauptfenster';
+
+  @override
+  String popOut_windowTitle(String dive) {
+    return 'Profil: $dive';
+  }
+
+  @override
+  String get popOut_connectFailed =>
+      'Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut.';
 }

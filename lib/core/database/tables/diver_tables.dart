@@ -352,8 +352,24 @@ class DiverSettings extends Table {
   BoolColumn get showMapBackgroundOnSiteCards =>
       boolean().withDefault(const Constant(false))();
 
-  /// A small flag beside site locations and trips (v360, issue #4426).
+  /// A small flag beside site locations (v360, issue #4426). Covered every
+  /// flag until v396; now the Sites switch only (issue #5001).
   BoolColumn get showCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag beside each dive's site location (v396, issue #5001),
+  /// seeded from [showCountryFlags] on upgrade.
+  BoolColumn get showDiveCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag badge on each buddy's photo (v396, issue #5001), seeded
+  /// from [showCountryFlags] on upgrade.
+  BoolColumn get showBuddyCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// The flags of each trip's countries (v396, issue #5001), seeded from
+  /// [showCountryFlags] on upgrade.
+  BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
   // Dive profile markers
   BoolColumn get showMaxDepthMarker =>
@@ -623,7 +639,7 @@ class DiverSettings extends Table {
   TextColumn get siteDetailSections => text().nullable()();
   // Site detail page layout: detailed | list (v218). Null reads as detailed.
   TextColumn get siteDetailLayout => text().nullable()();
-  // Gear item page card order and visibility (v397, issue #4975): JSON array
+  // Gear item page card order and visibility (v398, issue #4975): JSON array
   // of {id, visible}. Null reads as the defaults.
   TextColumn get equipmentDetailSections => text().nullable()();
   // Table view profile panel default visibility (v61)
