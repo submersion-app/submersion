@@ -357,6 +357,11 @@ extension RungsFromV340 on AppDatabase {
     if (from < 387) await _assertCcrSetpointSwitchColumns();
     if (from < 387) await reportProgress();
 
+    // v388 (issue #5073): a dive site's address, phone, email, website and
+    // opening hours. Nullable, no backfill, re-asserted in beforeOpen; the
+    // floor does not move.
+    if (from < 388) await _assertSiteContactHoursColumns();
+    if (from < 388) await reportProgress();
     // v389 (issue #5069): diver_settings.profile_zoom_time_only, the profile
     // chart's Time only zoom choice. Nullable, no backfill, re-asserted in
     // beforeOpen; the floor does not move. Numbered 389 because open work
@@ -376,17 +381,24 @@ extension RungsFromV340 on AppDatabase {
     if (from < 394) await _assertTankPresetRatedCapacityColumn();
     if (from < 394) await reportProgress();
 
-    // v395 (issue #5040): a dive reads its site's altitude and water type
+    // v396 (issue #5001): a country flags switch for dives, buddies and
+    // trips, each seeded from show_country_flags, which now covers sites
+    // only. The copy runs here and never in beforeOpen, which would undo a
+    // switch changed later. The floor does not move.
+    if (from < 396) await _seedCountryFlagSwitches();
+    if (from < 396) await reportProgress();
+
+    // v398 (issue #5040): a dive reads its site's altitude and water type
     // rather than a copy, so the copies linking a site made (a value equal
     // to the site's) are cleared, and an empty entry or exit method is
     // filled from a site that lists exactly one, as linking it does. The
-    // floor rises to 395 (see minimumCompatibleSchemaVersion). Neither
+    // floor rises to 398 (see minimumCompatibleSchemaVersion). Neither
     // column joins changeLogRewrittenColumns (see
     // site_derived_dive_values.dart). The clear runs again after each
-    // inbound sync apply; the fill runs here only. Numbered 395 because
-    // main and open work hold 388 to 394.
-    if (from < 395) await clearSiteCopiedDiveValues(this);
-    if (from < 395) await fillDiveEntryExitFromSites(this);
-    if (from < 395) await reportProgress();
+    // inbound sync apply; the fill runs here only. Numbered 398 because
+    // main and open work hold 388 to 397.
+    if (from < 398) await clearSiteCopiedDiveValues(this);
+    if (from < 398) await fillDiveEntryExitFromSites(this);
+    if (from < 398) await reportProgress();
   }
 }
