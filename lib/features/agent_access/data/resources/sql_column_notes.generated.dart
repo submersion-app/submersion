@@ -836,6 +836,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'date': 'Unix timestamp',
     'planned_dives': 'the day\'s planned dives for the fill forecast',
   },
+  'trip_site_wishes': {
+    'checked_off_at': 'When the diver ticked the wish off by hand',
+  },
   'trips': {
     'divers_sharing_cylinders': 'the fill forecast\'s inputs: how many divers breathe from the trip\'s cylinders, and a dives-per-day target (null derives it)',
     'end_date': 'Unix timestamp',

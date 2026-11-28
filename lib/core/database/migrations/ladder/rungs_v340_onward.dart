@@ -387,5 +387,11 @@ extension RungsFromV340 on AppDatabase {
     // switch changed later. The floor does not move.
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
+
+    // v397: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced table, re-asserted in beforeOpen; the floor does
+    // not move.
+    if (from < 397) await _assertTripSiteWishesTable();
+    if (from < 397) await reportProgress();
   }
 }

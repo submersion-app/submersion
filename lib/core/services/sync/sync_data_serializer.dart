@@ -319,6 +319,7 @@ class SyncData {
   final List<Map<String, dynamic>> liveaboardDetails;
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
+  final List<Map<String, dynamic>> tripSiteWishes;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
   final List<Map<String, dynamic>> checklistTemplates;
@@ -481,6 +482,7 @@ class SyncData {
     this.liveaboardDetails = const [],
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
+    this.tripSiteWishes = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
     this.checklistTemplates = const [],
@@ -627,6 +629,7 @@ class SyncData {
     'liveaboardDetails': liveaboardDetails,
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
+    'tripSiteWishes': tripSiteWishes,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
     'checklistTemplates': checklistTemplates,
@@ -780,6 +783,7 @@ class SyncData {
       liveaboardDetails: _parseList(json['liveaboardDetails']),
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
+      tripSiteWishes: _parseList(json['tripSiteWishes']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
       checklistTemplates: _parseList(json['checklistTemplates']),
@@ -1305,6 +1309,7 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
+    (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
       key: 'tripCylinderEvents',
@@ -2894,6 +2899,10 @@ class SyncDataSerializer {
         'tripDayWeather',
         () => _exportTripDayWeather(hlcSince),
       ),
+      tripSiteWishes: await _safeExport(
+        'tripSiteWishes',
+        () => _exportTripSiteWishes(hlcSince),
+      ),
       tripCylinders: await _safeExport(
         'tripCylinders',
         () => _exportTripCylinders(hlcSince),
@@ -4009,6 +4018,11 @@ class SyncDataSerializer {
           _db.tripDayWeather,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'tripSiteWishes':
+        final row = await (_db.select(
+          _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'tripCylinders':
         final row = await (_db.select(
           _db.tripCylinders,
@@ -4736,6 +4750,11 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         final rows = await (_db.select(
           _db.tripDayWeather,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripSiteWishes':
+        final rows = await (_db.select(
+          _db.tripSiteWishes,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'tripCylinders':
@@ -6361,6 +6380,13 @@ class SyncDataSerializer {
               TripDayWeatherData.fromJson(data).toCompanion(false),
             );
         return;
+      case 'tripSiteWishes':
+        await _db
+            .into(_db.tripSiteWishes)
+            .insertOnConflictUpdate(
+              TripSiteWishRow.fromJson(data).toCompanion(false),
+            );
+        return;
       case 'tripCylinders':
         await _db
             .into(_db.tripCylinders)
@@ -7646,6 +7672,16 @@ class SyncDataSerializer {
             _db.tripDayWeather,
             records
                 .map((r) => TripDayWeatherData.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
+      case 'tripSiteWishes':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripSiteWishes,
+            records
+                .map((r) => TripSiteWishRow.fromJson(r).toCompanion(false))
                 .toList(),
           ),
         );
@@ -8973,6 +9009,8 @@ class SyncDataSerializer {
         return plain(_db.tripItineraryDays, _db.tripItineraryDays.id);
       case 'tripDayWeather':
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
+      case 'tripSiteWishes':
+        return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
       case 'tripCylinders':
         return plain(_db.tripCylinders, _db.tripCylinders.id);
       case 'tripCylinderEvents':
@@ -9568,6 +9606,8 @@ class SyncDataSerializer {
         return _db.tripItineraryDays;
       case 'tripDayWeather':
         return _db.tripDayWeather;
+      case 'tripSiteWishes':
+        return _db.tripSiteWishes;
       case 'tripCylinders':
         return _db.tripCylinders;
       case 'tripCylinderEvents':
@@ -10075,6 +10115,11 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         await (_db.delete(
           _db.tripDayWeather,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripSiteWishes':
+        await (_db.delete(
+          _db.tripSiteWishes,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripCylinders':
@@ -11250,6 +11295,17 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.tripDayWeather);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportTripSiteWishes(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripSiteWishes);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }

@@ -19581,5 +19581,22 @@
   "popOut_selectDivePlaceholder": "Seleziona un'immersione nella finestra principale",
   "popOut_lockedPlaceholder": "Sblocca Submersion nella finestra principale",
   "popOut_windowTitle": "Profilo: {dive}",
-  "popOut_connectFailed": "Questa finestra non ha potuto raggiungere il logbook. Chiudila e riprova."
+  "popOut_connectFailed": "Questa finestra non ha potuto raggiungere il logbook. Chiudila e riprova.",
+  "trips_siteWishes_title": "Siti da immergere",
+  "trips_siteWishes_progress": "{done} di {total} fatti",
+  "trips_siteWishes_add": "Aggiungi sito",
+  "trips_siteWishes_empty": "Aggiungi i siti in cui speri di immergerti in questo viaggio. Pianifica un'immersione da uno qualsiasi; viene spuntato appena registri un'immersione lì.",
+  "trips_siteWishes_errorLoading": "Impossibile caricare i siti da immergere",
+  "trips_siteWishes_state_wished": "Non ancora pianificato",
+  "trips_siteWishes_state_planned": "Pianificato per il {date}",
+  "trips_siteWishes_state_checkedOff": "Spuntato",
+  "trips_siteWishes_state_dived": "Immersione il {date}",
+  "trips_siteWishes_state_divedTimes": "{count, plural, =1{Immersione una volta} other{Immersione {count} volte}}",
+  "trips_siteWishes_divedTooltip": "Un'immersione registrata qui lo spunta",
+  "trips_siteWishes_menuTooltip": "Opzioni del sito",
+  "trips_siteWishes_planDive": "Pianifica un'immersione qui",
+  "trips_siteWishes_openDive": "Apri immersione",
+  "trips_siteWishes_openPlannedDive": "Apri immersione pianificata",
+  "trips_siteWishes_openSite": "Apri sito",
+  "trips_siteWishes_remove": "Rimuovi dalla lista"
 }

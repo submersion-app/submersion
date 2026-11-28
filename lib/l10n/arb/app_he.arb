@@ -19581,5 +19581,22 @@
   "popOut_selectDivePlaceholder": "בחרו צלילה בחלון הראשי",
   "popOut_lockedPlaceholder": "בטלו את נעילת Submersion בחלון הראשי",
   "popOut_windowTitle": "פרופיל: {dive}",
-  "popOut_connectFailed": "החלון הזה לא הצליח לגשת ליומן. סגרו אותו ונסו שוב."
+  "popOut_connectFailed": "החלון הזה לא הצליח לגשת ליומן. סגרו אותו ונסו שוב.",
+  "trips_siteWishes_title": "אתרים לצלילה",
+  "trips_siteWishes_progress": "{done} מתוך {total} בוצעו",
+  "trips_siteWishes_add": "הוסף אתר",
+  "trips_siteWishes_empty": "הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. תכנן צלילה מכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.",
+  "trips_siteWishes_errorLoading": "לא ניתן לטעון את האתרים לצלילה",
+  "trips_siteWishes_state_wished": "טרם תוכנן",
+  "trips_siteWishes_state_planned": "מתוכנן ל-{date}",
+  "trips_siteWishes_state_checkedOff": "סומן",
+  "trips_siteWishes_state_dived": "נצלל ב-{date}",
+  "trips_siteWishes_state_divedTimes": "{count, plural, =1{נצלל פעם אחת} other{נצלל {count} פעמים}}",
+  "trips_siteWishes_divedTooltip": "צלילה שתועדה כאן מסמנת זאת",
+  "trips_siteWishes_menuTooltip": "אפשרויות אתר",
+  "trips_siteWishes_planDive": "תכנן צלילה כאן",
+  "trips_siteWishes_openDive": "פתח צלילה",
+  "trips_siteWishes_openPlannedDive": "פתח צלילה מתוכננת",
+  "trips_siteWishes_openSite": "פתח אתר",
+  "trips_siteWishes_remove": "הסר מהרשימה"
 }

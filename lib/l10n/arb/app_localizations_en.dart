@@ -66370,4 +66370,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'This window could not reach the logbook. Close it and try again.';
+
+  @override
+  String get trips_siteWishes_title => 'Sites to dive';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Add site';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Could not load the sites to dive';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Not planned yet';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Planned for $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Checked off';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Dived on $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dived $count times',
+      one: 'Dived once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'A dive logged here ticks this off';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Site options';
+
+  @override
+  String get trips_siteWishes_planDive => 'Plan a dive here';
+
+  @override
+  String get trips_siteWishes_openDive => 'Open dive';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Open planned dive';
+
+  @override
+  String get trips_siteWishes_openSite => 'Open site';
+
+  @override
+  String get trips_siteWishes_remove => 'Remove from list';
 }

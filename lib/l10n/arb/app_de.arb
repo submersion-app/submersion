@@ -19706,5 +19706,22 @@
   "popOut_selectDivePlaceholder": "Wähle einen Tauchgang im Hauptfenster",
   "popOut_lockedPlaceholder": "Entsperre Submersion im Hauptfenster",
   "popOut_windowTitle": "Profil: {dive}",
-  "popOut_connectFailed": "Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut."
+  "popOut_connectFailed": "Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut.",
+  "trips_siteWishes_title": "Tauchplätze auf der Wunschliste",
+  "trips_siteWishes_progress": "{done} von {total} erledigt",
+  "trips_siteWishes_add": "Platz hinzufügen",
+  "trips_siteWishes_empty": "Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Plane von jedem aus einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.",
+  "trips_siteWishes_errorLoading": "Die Wunschliste konnte nicht geladen werden",
+  "trips_siteWishes_state_wished": "Noch nicht geplant",
+  "trips_siteWishes_state_planned": "Geplant für {date}",
+  "trips_siteWishes_state_checkedOff": "Abgehakt",
+  "trips_siteWishes_state_dived": "Betaucht am {date}",
+  "trips_siteWishes_state_divedTimes": "{count, plural, =1{Einmal betaucht} other{{count}-mal betaucht}}",
+  "trips_siteWishes_divedTooltip": "Ein hier eingetragener Tauchgang hakt dies ab",
+  "trips_siteWishes_menuTooltip": "Optionen für den Platz",
+  "trips_siteWishes_planDive": "Hier einen Tauchgang planen",
+  "trips_siteWishes_openDive": "Tauchgang öffnen",
+  "trips_siteWishes_openPlannedDive": "Geplanten Tauchgang öffnen",
+  "trips_siteWishes_openSite": "Platz öffnen",
+  "trips_siteWishes_remove": "Von der Liste entfernen"
 }

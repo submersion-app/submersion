@@ -40,6 +40,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
 import 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -82,6 +83,7 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
 export 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -235,6 +237,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LiveaboardDetailRecords,
     TripItineraryDays,
     TripDayWeather,
+    // A trip's site wish list (v397)
+    TripSiteWishes,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -338,7 +342,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 396;
+  static const int currentSchemaVersion = 397;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1847,6 +1851,9 @@ class AppDatabase extends _$AppDatabase {
     // and show_trip_country_flags, seeded from show_country_flags (issue
     // #5001). The floor does not move.
     396,
+    // v397: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced entity; the floor does not move.
+    397,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -64655,4 +64655,69 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'このウィンドウからログブックにアクセスできませんでした。閉じてからもう一度お試しください。';
+
+  @override
+  String get trips_siteWishes_title => '潜りたいポイント';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$total件中$done件完了';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'ポイントを追加';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'この旅行で潜りたいポイントを追加しましょう。どのポイントからでもダイブを計画でき、そこでダイブを記録するとチェックされます。';
+
+  @override
+  String get trips_siteWishes_errorLoading => '潜りたいポイントを読み込めませんでした';
+
+  @override
+  String get trips_siteWishes_state_wished => '未計画';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return '$dateに計画';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'チェック済み';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return '$dateに潜水';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count回潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip => 'ここで記録したダイブでチェックされます';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'ポイントのオプション';
+
+  @override
+  String get trips_siteWishes_planDive => 'ここでダイブを計画';
+
+  @override
+  String get trips_siteWishes_openDive => 'ダイブを開く';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => '計画したダイブを開く';
+
+  @override
+  String get trips_siteWishes_openSite => 'ポイントを開く';
+
+  @override
+  String get trips_siteWishes_remove => 'リストから削除';
 }

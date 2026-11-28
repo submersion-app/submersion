@@ -105252,6 +105252,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This window could not reach the logbook. Close it and try again.'**
   String get popOut_connectFailed;
+
+  /// Trip Dives tab: heading of the site wish list, the sites the diver hopes to dive on the trip
+  ///
+  /// In en, this message translates to:
+  /// **'Sites to dive'**
+  String get trips_siteWishes_title;
+
+  /// Trip site wish list: how many sites are dived or ticked off
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String trips_siteWishes_progress(int done, int total);
+
+  /// No description provided for @trips_siteWishes_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add site'**
+  String get trips_siteWishes_add;
+
+  /// No description provided for @trips_siteWishes_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the sites you hope to dive on this trip. Plan a dive from any of them; each is ticked off once you log a dive there.'**
+  String get trips_siteWishes_empty;
+
+  /// No description provided for @trips_siteWishes_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the sites to dive'**
+  String get trips_siteWishes_errorLoading;
+
+  /// No description provided for @trips_siteWishes_state_wished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not planned yet'**
+  String get trips_siteWishes_state_wished;
+
+  /// Trip site wish list: a site with a planned dive; date is a short month and day
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for {date}'**
+  String trips_siteWishes_state_planned(String date);
+
+  /// No description provided for @trips_siteWishes_state_checkedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked off'**
+  String get trips_siteWishes_state_checkedOff;
+
+  /// Trip site wish list: a site dived once on the trip; date is a short month and day
+  ///
+  /// In en, this message translates to:
+  /// **'Dived on {date}'**
+  String trips_siteWishes_state_dived(String date);
+
+  /// Trip site wish list: a site dived more than once on the trip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Dived once} other{Dived {count} times}}'**
+  String trips_siteWishes_state_divedTimes(int count);
+
+  /// No description provided for @trips_siteWishes_divedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive logged here ticks this off'**
+  String get trips_siteWishes_divedTooltip;
+
+  /// No description provided for @trips_siteWishes_menuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Site options'**
+  String get trips_siteWishes_menuTooltip;
+
+  /// No description provided for @trips_siteWishes_planDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a dive here'**
+  String get trips_siteWishes_planDive;
+
+  /// No description provided for @trips_siteWishes_openDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Open dive'**
+  String get trips_siteWishes_openDive;
+
+  /// No description provided for @trips_siteWishes_openPlannedDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Open planned dive'**
+  String get trips_siteWishes_openPlannedDive;
+
+  /// No description provided for @trips_siteWishes_openSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Open site'**
+  String get trips_siteWishes_openSite;
+
+  /// No description provided for @trips_siteWishes_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from list'**
+  String get trips_siteWishes_remove;
 }
 
 class _AppLocalizationsDelegate

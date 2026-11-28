@@ -159,6 +159,15 @@ const List<DiverDeleteStep> diverTripAndSiteSteps = [
     where: _ofDiverTrips,
   ),
   (table: 'trip_equipment', entityType: 'tripEquipment', where: _ofDiverTrips),
+  // The wishes on the diver's trips, and any other trip's wishes for the
+  // diver's sites: they would cascade, which logs nothing.
+  (
+    table: 'trip_site_wishes',
+    entityType: 'tripSiteWishes',
+    where:
+        '$_ofDiverTrips OR '
+        'site_id IN (SELECT id FROM dive_sites WHERE diver_id = ?1)',
+  ),
   // The diver's own hides, and every profile's hides of the diver's trips
   // and sites (issue #2594). They would cascade; deleting them first
   // tombstones them.

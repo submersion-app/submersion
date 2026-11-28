@@ -19581,5 +19581,22 @@
   "popOut_selectDivePlaceholder": "请在主窗口中选择一次潜水",
   "popOut_lockedPlaceholder": "请在主窗口中解锁 Submersion",
   "popOut_windowTitle": "剖面图：{dive}",
-  "popOut_connectFailed": "此窗口无法访问日志。请关闭后重试。"
+  "popOut_connectFailed": "此窗口无法访问日志。请关闭后重试。",
+  "trips_siteWishes_title": "想潜的潜点",
+  "trips_siteWishes_progress": "已完成 {done}/{total}",
+  "trips_siteWishes_add": "添加潜点",
+  "trips_siteWishes_empty": "添加你希望在这次旅行中潜水的潜点。可以从任意潜点计划潜水；在那里记录潜水后即会勾选。",
+  "trips_siteWishes_errorLoading": "无法加载想潜的潜点",
+  "trips_siteWishes_state_wished": "尚未计划",
+  "trips_siteWishes_state_planned": "计划于 {date}",
+  "trips_siteWishes_state_checkedOff": "已勾选",
+  "trips_siteWishes_state_dived": "已于 {date} 潜水",
+  "trips_siteWishes_state_divedTimes": "{count, plural, other{已潜水 {count} 次}}",
+  "trips_siteWishes_divedTooltip": "在此记录的潜水会勾选此项",
+  "trips_siteWishes_menuTooltip": "潜点选项",
+  "trips_siteWishes_planDive": "在此计划潜水",
+  "trips_siteWishes_openDive": "打开潜水",
+  "trips_siteWishes_openPlannedDive": "打开计划的潜水",
+  "trips_siteWishes_openSite": "打开潜点",
+  "trips_siteWishes_remove": "从列表中移除"
 }

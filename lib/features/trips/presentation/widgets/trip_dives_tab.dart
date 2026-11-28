@@ -15,6 +15,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/side_trip_tag.dart';
+import 'package:submersion/features/trips/presentation/widgets/site_wishes/trip_site_wish_section.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The Dives tab: every dive on the trip in time order, each opening its
 /// dive (#2845 put it on every trip; it was the liveaboard layout's).
@@ -79,32 +81,34 @@ class TripDivesTab extends ConsumerWidget {
             ),
           );
 
+    final wishes = TripSiteWishSection(tripId: tripId);
     return divesAsync.when(
       data: (stored) {
         final dives = [...stored, ...held];
-        if (dives.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(context.l10n.trips_detail_dives_empty),
-                ?scanButton,
-              ],
-            ),
-          );
-        }
         // Entry-time order, as the story and the dive list order them.
         final sortedDives = List.of(
           dives,
         )..sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
+        // The site wish list heads the tab, with or without dives: before a
+        // trip it is most of what there is to see.
+        const lead = 2;
         return ListView.builder(
           padding: const EdgeInsets.only(bottom: 16),
-          itemCount: sortedDives.length + 1,
+          itemCount: lead + (sortedDives.isEmpty ? 1 : sortedDives.length),
           itemBuilder: (context, index) {
-            if (index == 0) {
+            if (index == 0) return wishes;
+            if (index == 1) {
               return scanButton ?? const SizedBox(height: 16);
             }
-            final dive = sortedDives[index - 1];
+            if (sortedDives.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(Spacing.s16),
+                child: Center(
+                  child: Text(context.l10n.trips_detail_dives_empty),
+                ),
+              );
+            }
+            final dive = sortedDives[index - lead];
             final isHeld = heldIds.contains(dive.id);
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

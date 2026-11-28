@@ -19581,5 +19581,22 @@
   "popOut_selectDivePlaceholder": "Selecione um mergulho na janela principal",
   "popOut_lockedPlaceholder": "Desbloqueie o Submersion na janela principal",
   "popOut_windowTitle": "Perfil: {dive}",
-  "popOut_connectFailed": "Esta janela não conseguiu acessar o logbook. Feche-a e tente novamente."
+  "popOut_connectFailed": "Esta janela não conseguiu acessar o logbook. Feche-a e tente novamente.",
+  "trips_siteWishes_title": "Pontos para mergulhar",
+  "trips_siteWishes_progress": "{done} de {total} feitos",
+  "trips_siteWishes_add": "Adicionar ponto",
+  "trips_siteWishes_empty": "Adicione os pontos onde espera mergulhar nesta viagem. Planeie um mergulho a partir de qualquer um; fica marcado assim que registar um mergulho lá.",
+  "trips_siteWishes_errorLoading": "Não foi possível carregar os pontos para mergulhar",
+  "trips_siteWishes_state_wished": "Ainda não planeado",
+  "trips_siteWishes_state_planned": "Planeado para {date}",
+  "trips_siteWishes_state_checkedOff": "Marcado",
+  "trips_siteWishes_state_dived": "Mergulhado a {date}",
+  "trips_siteWishes_state_divedTimes": "{count, plural, =1{Mergulhado uma vez} other{Mergulhado {count} vezes}}",
+  "trips_siteWishes_divedTooltip": "Um mergulho registado aqui marca isto",
+  "trips_siteWishes_menuTooltip": "Opções do ponto",
+  "trips_siteWishes_planDive": "Planear um mergulho aqui",
+  "trips_siteWishes_openDive": "Abrir mergulho",
+  "trips_siteWishes_openPlannedDive": "Abrir mergulho planeado",
+  "trips_siteWishes_openSite": "Abrir ponto",
+  "trips_siteWishes_remove": "Remover da lista"
 }

@@ -67394,4 +67394,72 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Questa finestra non ha potuto raggiungere il logbook. Chiudila e riprova.';
+
+  @override
+  String get trips_siteWishes_title => 'Siti da immergere';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done di $total fatti';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Aggiungi sito';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Aggiungi i siti in cui speri di immergerti in questo viaggio. Pianifica un\'immersione da uno qualsiasi; viene spuntato appena registri un\'immersione lì.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Impossibile caricare i siti da immergere';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Non ancora pianificato';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Pianificato per il $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Spuntato';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Immersione il $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Immersione $count volte',
+      one: 'Immersione una volta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Un\'immersione registrata qui lo spunta';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Opzioni del sito';
+
+  @override
+  String get trips_siteWishes_planDive => 'Pianifica un\'immersione qui';
+
+  @override
+  String get trips_siteWishes_openDive => 'Apri immersione';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Apri immersione pianificata';
+
+  @override
+  String get trips_siteWishes_openSite => 'Apri sito';
+
+  @override
+  String get trips_siteWishes_remove => 'Rimuovi dalla lista';
 }

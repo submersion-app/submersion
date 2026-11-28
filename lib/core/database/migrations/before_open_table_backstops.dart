@@ -179,5 +179,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v383 backstop: species covers and practice (issue #5027; synced,
     // idempotent).
     await _assertSpeciesRevampSchema();
+
+    // v397 backstop: a trip's site wish list (synced, idempotent).
+    await _assertTripSiteWishesTable();
   }
 }

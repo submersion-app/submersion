@@ -19581,5 +19581,22 @@
   "popOut_selectDivePlaceholder": "Selecciona una inmersión en la ventana principal",
   "popOut_lockedPlaceholder": "Desbloquea Submersion en la ventana principal",
   "popOut_windowTitle": "Perfil: {dive}",
-  "popOut_connectFailed": "Esta ventana no pudo acceder al registro. Ciérrala e inténtalo de nuevo."
+  "popOut_connectFailed": "Esta ventana no pudo acceder al registro. Ciérrala e inténtalo de nuevo.",
+  "trips_siteWishes_title": "Sitios por bucear",
+  "trips_siteWishes_progress": "{done} de {total} hechos",
+  "trips_siteWishes_add": "Añadir sitio",
+  "trips_siteWishes_empty": "Añade los sitios que esperas bucear en este viaje. Planifica una inmersión desde cualquiera de ellos; se marca en cuanto registres una inmersión allí.",
+  "trips_siteWishes_errorLoading": "No se pudieron cargar los sitios por bucear",
+  "trips_siteWishes_state_wished": "Sin planificar",
+  "trips_siteWishes_state_planned": "Planificado para el {date}",
+  "trips_siteWishes_state_checkedOff": "Marcado",
+  "trips_siteWishes_state_dived": "Buceado el {date}",
+  "trips_siteWishes_state_divedTimes": "{count, plural, =1{Buceado una vez} other{Buceado {count} veces}}",
+  "trips_siteWishes_divedTooltip": "Una inmersión registrada aquí lo marca",
+  "trips_siteWishes_menuTooltip": "Opciones del sitio",
+  "trips_siteWishes_planDive": "Planificar una inmersión aquí",
+  "trips_siteWishes_openDive": "Abrir inmersión",
+  "trips_siteWishes_openPlannedDive": "Abrir inmersión planificada",
+  "trips_siteWishes_openSite": "Abrir sitio",
+  "trips_siteWishes_remove": "Quitar de la lista"
 }
