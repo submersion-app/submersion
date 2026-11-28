@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -155,6 +156,106 @@ void main() {
   // DateFormatPreference like the rest of the PDF exports did (#964). Asserted
   // on the header string rather than on the saved PDF because the slate embeds
   // a subset font, whose glyph-indexed text pdfVisibleText cannot read back.
+  test('the header runtime matches the table below it', () {
+    // 40 m: the 2'13" descent leaves the dive surfacing 13 s past a minute,
+    // which a runtime rounded up would print a minute late.
+    final plan = _plan().copyWith(
+      mode: domain.PlanMode.oc,
+      gfLow: 50,
+      gfHigh: 85,
+      segments: [
+        PlanSegment.travel(
+          id: 'down',
+          fromDepth: 0,
+          targetDepth: 40,
+          tankId: 'tank-1',
+          gasMix: _air,
+          order: 0,
+          ratePerMinute: 18,
+        ),
+        PlanSegment.hold(
+          id: 'bottom',
+          depth: 40,
+          durationMinutes: 25,
+          tankId: 'tank-1',
+          gasMix: _air,
+          order: 1,
+        ),
+      ],
+      tanks: const [
+        DiveTank(
+          id: 'tank-1',
+          volume: 11.1,
+          startPressure: 207,
+          gasMix: _air,
+          role: TankRole.backGas,
+        ),
+        _decoTank,
+      ],
+    );
+    final outcome = const PlanEngine().compute(plan);
+    final table = scheduleLines(outcome.schedule).last.runtimeMinutes;
+    expect(outcome.runtimeSeconds % 60, inExclusiveRange(0, 30));
+
+    final line = planSlateHeaderLine(
+      plan,
+      outcome,
+      const UnitFormatter(AppSettings()),
+      _labels,
+      gfLow: 50,
+      gfHigh: 85,
+    );
+
+    expect(line, contains('RT $table min'));
+  });
+
+  test("the bailout line's TTS matches its table", () {
+    const worst = BailoutPoint(
+      runtimeSeconds: 1355,
+      depthMeters: 40,
+      ttsSeconds: 845,
+      litersRequired: 1500,
+      schedule: DecoSchedule(stops: [], ttsSeconds: 845),
+    );
+    const bailout = BailoutOutcome(
+      worstCaseCnsEnd: 0,
+      points: [worst],
+      worstCase: worst,
+      availableLiters: 2000,
+      worstCaseRows: [
+        PlanScheduleRow(
+          kind: PlanScheduleRowKind.level,
+          depthMeters: 40,
+          durationSeconds: 1355,
+          runtimeSeconds: 1355,
+          gasFO2: 0.21,
+          gasFHe: 0,
+        ),
+        PlanScheduleRow(
+          kind: PlanScheduleRowKind.ascent,
+          depthMeters: 0,
+          durationSeconds: 845,
+          runtimeSeconds: 2200,
+          gasFO2: 0.21,
+          gasFHe: 0,
+        ),
+      ],
+      ccrRows: [],
+      bailoutTanks: [],
+      bailoutTankUsages: [],
+      ceilingTrace: [],
+      ocStops: [],
+    );
+
+    final line = planSlateBailoutLine(
+      bailout,
+      const UnitFormatter(AppSettings()),
+      _labels,
+    );
+
+    expect(line, startsWith('TTS 14 min @'));
+  });
+
   test('the header dates the plan the way the diver reads it', () {
     const engine = PlanEngine();
     final plan = _plan();

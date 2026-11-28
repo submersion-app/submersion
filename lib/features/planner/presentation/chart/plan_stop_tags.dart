@@ -31,7 +31,7 @@ class PlanStopTag {
       other is PlanStopTag &&
       other.marker.timeSeconds == marker.timeSeconds &&
       other.marker.depth == marker.depth &&
-      other.marker.durationSeconds == marker.durationSeconds &&
+      other.marker.minutes == marker.minutes &&
       other.marker.isGasSwitchOnly == marker.isGasSwitchOnly &&
       other.label == label &&
       other.change == change &&
@@ -41,7 +41,7 @@ class PlanStopTag {
   int get hashCode => Object.hash(
     marker.timeSeconds,
     marker.depth,
-    marker.durationSeconds,
+    marker.minutes,
     marker.isGasSwitchOnly,
     label,
     change,
@@ -64,15 +64,9 @@ final planChartStopTagsProvider = Provider<List<PlanStopTag>>((ref) {
   );
 });
 
-/// The whole minutes a stop of [seconds] is shown with: at least one for a
-/// stop held at all, as the runtime table prints it, so a short gas switch
-/// stop never reads as 0.
-int planStopMinutes(int seconds) =>
-    seconds > 0 && seconds < 60 ? 1 : seconds ~/ 60;
-
-/// A stop's time as the chart and the readouts show it, with the minute mark
-/// the readouts and the runtime table use.
-String planStopDurationText(int seconds) => '${planStopMinutes(seconds)}′';
+/// A stop's time as the chart and the readouts show it: the minutes its line
+/// in the runtime table prints, with the table's minute mark (#5038).
+String planStopDurationText(CanvasMarker marker) => '${marker.minutes}′';
 
 /// The stop tags to draw: the [preview]'s stops when a contingency is
 /// previewed, compared with [series], else [series]'s own. Changes come from
@@ -82,9 +76,9 @@ List<PlanStopTag> planStopTags({
   PlanCanvasSeries? preview,
   required String Function(double meters) formatDepth,
 }) {
-  int minutes(CanvasMarker m) => planStopMinutes(m.durationSeconds);
+  int minutes(CanvasMarker m) => m.minutes;
   String label(CanvasMarker m) =>
-      '${formatDepth(m.depth)} ${planStopDurationText(m.durationSeconds)}';
+      '${formatDepth(m.depth)} ${planStopDurationText(m)}';
 
   if (preview == null) {
     return [

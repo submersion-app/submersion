@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -84,7 +85,9 @@ class LinkPlanSheet extends ConsumerWidget {
     final subtitleParts = <String>[
       units.formatDate(plan.updatedAt),
       if (plan.maxDepth != null) units.formatDepth(plan.maxDepth!),
-      if (plan.runtimeSeconds != null) '${(plan.runtimeSeconds! / 60).ceil()}′',
+      // As the planner prints it (#5038).
+      if (plan.runtimeSeconds != null)
+        '${ScheduleLine.minutesOf(plan.runtimeSeconds!)}′',
       if (elsewhere) ?planLinkBadge(context.l10n, plan, units),
     ];
     return ListTile(

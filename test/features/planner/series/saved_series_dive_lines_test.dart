@@ -21,6 +21,7 @@ void main() {
     bool linkedDiveIsPlanned = false,
     bool linkedDiveExists = true,
     int? linkedDiveNumber,
+    int? runtimeSeconds,
   }) => DivePlanSummary(
     id: id,
     name: 'Reef day',
@@ -30,6 +31,7 @@ void main() {
     linkedDiveIsPlanned: linkedDiveIsPlanned,
     linkedDiveExists: linkedDiveExists,
     linkedDiveNumber: linkedDiveNumber,
+    runtimeSeconds: runtimeSeconds,
   );
 
   Future<void> pump(WidgetTester tester, List<DivePlanSummary> dives) async {
@@ -153,5 +155,61 @@ void main() {
     expect(none, startsWith('2 dives'));
     expect(some, startsWith('1 of 3 dived'));
     expect(gone, startsWith('3 dives'));
+  });
+
+  testWidgets('a runtime prints to the nearest minute, as the table does', (
+    tester,
+  ) async {
+    late String subtitle;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Builder(
+          builder: (context) {
+            final plan = dive('a', runtimeSeconds: 40 * 60 + 13);
+            subtitle = savedPlanRowSubtitle(
+              context,
+              SavedPlanRow(plan: plan, dives: [plan]),
+              const UnitFormatter(AppSettings()),
+            );
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(subtitle, contains('40′'));
+    expect(subtitle, isNot(contains('41′')));
+  });
+
+  testWidgets("a series row's runtime is its dives' printed minutes added up", (
+    tester,
+  ) async {
+    late String subtitle;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Builder(
+          builder: (context) {
+            // Each dive prints 20′; their seconds add up to 40′40″.
+            final first = dive('a', runtimeSeconds: 20 * 60 + 20);
+            final second = dive('b', runtimeSeconds: 20 * 60 + 20);
+            subtitle = savedPlanRowSubtitle(
+              context,
+              SavedPlanRow(plan: first, dives: [first, second]),
+              const UnitFormatter(AppSettings()),
+            );
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(subtitle, contains('40′'));
+    expect(subtitle, isNot(contains('41′')));
   });
 }

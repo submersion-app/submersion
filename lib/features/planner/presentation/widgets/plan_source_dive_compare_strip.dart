@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/source_dive_deco_provider.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -27,10 +29,12 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
 
+    // The plan's figures in its runtime table's minutes (#5038).
+    final planned = planScheduleMinutes(outcome);
     final rows = <_CompareRow>[
       _CompareRow(
         label: context.l10n.plannerCanvas_compare_runtime,
-        planned: '${(outcome.runtimeSeconds / 60).round()}′',
+        planned: '${planned.runtime}′',
         actual: dive.measuredRuntime == null
             ? '--'
             : '${dive.measuredRuntime!.inMinutes}′',
@@ -42,7 +46,7 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
       ),
       _CompareRow(
         label: context.l10n.divePlanner_label_tts,
-        planned: '${(outcome.ttsAtBottom / 60).round()}′',
+        planned: '${planned.tts}′',
         actual: actualTtsSeconds == null
             ? '--'
             : '${(actualTtsSeconds / 60).round()}′',
@@ -52,7 +56,9 @@ class PlanSourceDiveCompareStrip extends ConsumerWidget {
       // here to vary, so the deco figure is the one that isolates the change.
       _CompareRow(
         label: context.l10n.plannerCanvas_compare_deco,
-        planned: '${(outcome.totalDecoSeconds / 60).round()}′',
+        // Time at the stops, as the logged dive's deco is measured, not the
+        // table's stop lines with their travel: like is compared with like.
+        planned: '${ScheduleLine.minutesOf(outcome.totalDecoSeconds)}′',
         actual: actualDecoSeconds == null
             ? '--'
             : '${(actualDecoSeconds / 60).round()}′',

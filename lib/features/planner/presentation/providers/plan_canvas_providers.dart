@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -21,6 +23,8 @@ import 'package:submersion/features/planner/domain/services/plan_best_mix.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
@@ -131,12 +135,16 @@ class CanvasMarker {
   /// plan's switch stop and not with a deco stop at the same depth.
   final bool isGasSwitchOnly;
 
+  /// A stop's whole minutes as the runtime table prints its line (#5038).
+  final int minutes;
+
   const CanvasMarker(
     this.timeSeconds,
     this.depth,
     this.label, {
     this.durationSeconds = 0,
     this.isGasSwitchOnly = false,
+    this.minutes = 0,
   });
 }
 
@@ -209,6 +217,12 @@ final planLiveCanvasSeriesProvider = Provider<PlanCanvasSeries>((ref) {
   );
 });
 
+/// [stop]'s printed minutes from [tableMinutes], else its own time to the
+/// nearest minute, at least one.
+int _stopMinutes(Map<int, int> tableMinutes, PlanStop stop) =>
+    tableMinutes[stop.arrivalRuntimeSeconds + stop.durationSeconds] ??
+    math.max(1, ScheduleLine.minutesOf(stop.durationSeconds));
+
 /// The worst-case bailout picture as chart series: CCR up to the worst-case
 /// instant ([BailoutOutcome.ccrRows]), then the OC ascent it was sized from
 /// ([BailoutOutcome.worstCase].schedule.stops) -- built from the same two
@@ -251,6 +265,10 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
   // travel between stops into the stop (#3138), so it is not read from there.
   stretches.addAll(bailout.ocTravel);
 
+  final tableMinutes = scheduleMinutes(
+    bailout.worstCaseRows,
+    ascentStartSeconds: bailout.worstCase.runtimeSeconds,
+  ).stopMinutes;
   for (final stop in bailout.ocStops) {
     profile.add(
       CanvasPoint(stop.arrivalRuntimeSeconds.toDouble(), stop.depthMeters),
@@ -269,6 +287,7 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
         '',
         durationSeconds: stop.durationSeconds,
         isGasSwitchOnly: stop.isGasSwitchOnly,
+        minutes: _stopMinutes(tableMinutes, stop),
       ),
     );
     stretches.add((
@@ -367,6 +386,10 @@ PlanCanvasSeries buildCanvasSeries({
 
   // Computed ascent tail: travel to each stop, hold, then surface.
   final stopLabels = <CanvasMarker>[];
+  final tableMinutes = scheduleMinutes(
+    outcome.schedule,
+    ascentStartSeconds: outcome.runtimeSeconds - outcome.ttsAtBottom,
+  ).stopMinutes;
   for (final stop in outcome.stops) {
     profile.add(
       CanvasPoint(stop.arrivalRuntimeSeconds.toDouble(), stop.depthMeters),
@@ -384,6 +407,7 @@ PlanCanvasSeries buildCanvasSeries({
         '',
         durationSeconds: stop.durationSeconds,
         isGasSwitchOnly: stop.isGasSwitchOnly,
+        minutes: _stopMinutes(tableMinutes, stop),
       ),
     );
   }

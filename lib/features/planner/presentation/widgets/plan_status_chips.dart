@@ -113,7 +113,8 @@ class PlanStatusChips extends ConsumerWidget {
     final cnsThreshold = ref.watch(cnsWarningThresholdProvider);
     final theme = Theme.of(context);
 
-    String minutes(int seconds) => '${(seconds / 60).ceil()}′';
+    // The runtime table's whole minutes, so the chips add up with it (#5038).
+    String minutes(int minutes) => '$minutes′';
     Widget dimmed(Widget child) =>
         figures.stale ? Opacity(opacity: 0.5, child: child) : child;
 
@@ -131,7 +132,7 @@ class PlanStatusChips extends ConsumerWidget {
         dimmed(
           PlanChip(
             label: context.l10n.divePlanner_label_runtime,
-            value: minutes(figures.runtimeSeconds),
+            value: minutes(figures.runtimeMinutes),
             emphasized: true,
           ),
         ),
@@ -139,21 +140,21 @@ class PlanStatusChips extends ConsumerWidget {
           dimmed(
             PlanChip(
               label: context.l10n.divePlanner_label_tts,
-              value: minutes(figures.ttsSeconds),
+              value: minutes(figures.ttsMinutes),
             ),
           )
         else
           dimmed(
             PlanChip(
               label: context.l10n.divePlanner_label_ndl,
-              value: minutes(figures.ndlSeconds.clamp(0, 1 << 30)),
+              value: minutes(figures.ndlMinutes.clamp(0, 1 << 30)),
             ),
           ),
         if (figures.decoSeconds > 0)
           dimmed(
             PlanChip(
               label: context.l10n.divePlanner_label_deco,
-              value: minutes(figures.decoSeconds),
+              value: minutes(figures.decoMinutes),
             ),
           ),
         dimmed(

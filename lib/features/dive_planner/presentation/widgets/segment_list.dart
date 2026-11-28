@@ -14,6 +14,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/tank_role_resolver.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
@@ -70,9 +71,19 @@ class SegmentList extends ConsumerWidget {
         gasSwitchStopSeconds: config.gasSwitchStopSeconds,
       ),
     );
-    int runtimeSecondsFor(String segmentId) => adjustedLegs
-        .firstWhere((l) => l.segment.id == segmentId)
-        .runtimeSeconds;
+    // Each leg's RT as the runtime table prints it (#5038): a leg that takes
+    // any time moves the printed runtime on by at least a minute.
+    final printedMinutes = <String, int>{};
+    var previousMinutes = 0;
+    for (final leg in adjustedLegs) {
+      previousMinutes = printedRuntimeMinutes(
+        previousMinutes: previousMinutes,
+        runtimeSeconds: leg.runtimeSeconds,
+        durationSeconds: leg.durationSeconds,
+      );
+      printedMinutes[leg.segment.id] = previousMinutes;
+    }
+    int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
 
     return Card(
       child: Padding(
@@ -109,7 +120,7 @@ class SegmentList extends ConsumerWidget {
                 _SegmentTile(
                   key: ValueKey(leg.segment.id),
                   leg: leg,
-                  runtimeSeconds: runtimeSecondsFor(leg.segment.id),
+                  runtimeMinutes: runtimeMinutesFor(leg.segment.id),
                   switchedGas:
                       index > 0 && legs[index - 1].tankId != leg.tankId,
                   units: units,
@@ -136,7 +147,7 @@ class SegmentList extends ConsumerWidget {
                   return _SegmentTile(
                     key: ValueKey(segment.id),
                     leg: leg,
-                    runtimeSeconds: runtimeSecondsFor(segment.id),
+                    runtimeMinutes: runtimeMinutesFor(segment.id),
                     // A gas switch is not a segment: it is this leg
                     // breathing a different tank than the one before it.
                     switchedGas:
@@ -246,12 +257,12 @@ class SegmentList extends ConsumerWidget {
 class _SegmentTile extends StatelessWidget {
   final ResolvedLeg leg;
 
-  /// Elapsed dive time at the end of this leg, same convention as
-  /// [ResolvedLeg.runtimeSeconds] -- but taken from a second chain that
-  /// also carries the configured gas-switch stop time (#3263), so this
-  /// matches the computed deco schedule's RT column even when [leg]'s own
-  /// runtimeSeconds, resolved from the plain authored segments, does not.
-  final int runtimeSeconds;
+  /// Elapsed dive time at the end of this leg in the whole minutes the
+  /// runtime table prints, taken from a second chain that also carries the
+  /// configured gas-switch stop time (#3263), so this matches the computed
+  /// deco schedule's RT column even when [leg]'s own runtimeSeconds, resolved
+  /// from the plain authored segments, does not.
+  final int runtimeMinutes;
   final bool switchedGas;
   final UnitFormatter units;
   final int index;
@@ -266,7 +277,7 @@ class _SegmentTile extends StatelessWidget {
   const _SegmentTile({
     super.key,
     required this.leg,
-    required this.runtimeSeconds,
+    required this.runtimeMinutes,
     required this.switchedGas,
     required this.units,
     required this.index,
@@ -353,11 +364,10 @@ class _SegmentTile extends StatelessWidget {
   ///
   /// Runtime is the slate's RT column: elapsed dive time at the end of this
   /// leg, so the diver can read off when they leave each depth without adding
-  /// the durations up in their head. Ceiled to whole minutes to match the
-  /// computed deco schedule's RT column.
+  /// the durations up in their head, printed as the runtime table prints it
+  /// (#5038).
   String _formatSubtitle(AppLocalizations l10n) {
-    final runtime = (runtimeSeconds / 60).ceil();
-    final rt = '${l10n.plannerCanvas_table_runtime} $runtime\u2032';
+    final rt = '${l10n.plannerCanvas_table_runtime} $runtimeMinutes\u2032';
     final gas = switchedGas
         ? l10n.divePlanner_segmentList_gasSwitch(segment.gasMix.name)
         : segment.gasMix.name;

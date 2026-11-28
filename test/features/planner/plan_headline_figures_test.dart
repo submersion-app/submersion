@@ -6,7 +6,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_headline_figures.dart';
@@ -225,5 +228,65 @@ void main() {
     expect(figures.isBailout, isFalse);
     expect(figures.stale, isFalse);
     expect(figures.cnsEnd, container.read(activePlanOutcomeProvider).cnsEnd);
+  });
+
+  int tableRuntime(List<PlanScheduleRow> rows) =>
+      scheduleLines(rows).last.runtimeMinutes;
+
+  testWidgets("the plan's minutes add up with its table and tags", (
+    tester,
+  ) async {
+    final container = await _mount(tester, _plan(depth: 45, minutes: 30));
+    final listener = container.listen(planChartStopTagsProvider, (_, _) {});
+    addTearDown(listener.close);
+
+    final figures = container.read(planHeadlineFiguresProvider);
+    final outcome = container.read(activePlanOutcomeProvider);
+    final tags = container.read(planChartStopTagsProvider);
+    expect(tags, isNotEmpty);
+    expect(figures.runtimeMinutes, tableRuntime(outcome.schedule));
+    expect(
+      figures.decoMinutes,
+      tags
+          .where((tag) => !tag.marker.isGasSwitchOnly)
+          .fold(0, (sum, tag) => sum + tag.marker.minutes),
+    );
+    expect(
+      figures.ttsMinutes,
+      figures.runtimeMinutes -
+          ScheduleLine.minutesOf(outcome.runtimeSeconds - outcome.ttsAtBottom),
+    );
+  });
+
+  testWidgets("the bailout's minutes add up with its table and tags", (
+    tester,
+  ) async {
+    final container = await _mount(tester, _plan(), bailoutView: true);
+    final listener = container.listen(planChartStopTagsProvider, (_, _) {});
+    addTearDown(listener.close);
+
+    final picture = container.read(planChartBailoutProvider).picture!;
+    final figures = container.read(planHeadlineFiguresProvider);
+    final tags = container.read(planChartStopTagsProvider);
+    expect(figures.runtimeMinutes, tableRuntime(picture.worstCaseRows));
+    expect(
+      figures.decoMinutes,
+      tags
+          .where((tag) => !tag.marker.isGasSwitchOnly)
+          .fold(0, (sum, tag) => sum + tag.marker.minutes),
+    );
+    expect(
+      figures.ttsMinutes,
+      figures.runtimeMinutes -
+          ScheduleLine.minutesOf(picture.worstCase.runtimeSeconds),
+    );
+  });
+
+  testWidgets('NDL is shown rounded down', (tester) async {
+    final container = await _mount(tester, _plan(depth: 15, minutes: 20));
+
+    final figures = container.read(planHeadlineFiguresProvider);
+    expect(figures.ndlSeconds, greaterThan(60));
+    expect(figures.ndlMinutes, figures.ndlSeconds ~/ 60);
   });
 }

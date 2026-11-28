@@ -112,10 +112,7 @@ class _PlanStopListState extends State<PlanStopList> {
           cell(
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 6),
-              child: Text(
-                planStopDurationText(tag.marker.durationSeconds),
-                style: rowStyle,
-              ),
+              child: Text(planStopDurationText(tag.marker), style: rowStyle),
             ),
             AlignmentDirectional.centerEnd,
           ),
