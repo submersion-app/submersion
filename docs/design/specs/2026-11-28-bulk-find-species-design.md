@@ -9,9 +9,11 @@ start the run by hand.
 
 ## Scope
 
-Issue #5127 is delivered in two parts.
+Issue #5127 was planned in two parts; both ship in one PR, together with
+the fix for #5147 (photos from a URL, a manifest or a Synology share could
+not be read by species ID).
 
-**Part 1 (this change):**
+**Part 1:**
 
 1. Start one run over many dives from three places:
    - the dive list selection (new bulk action),
@@ -31,7 +33,7 @@ Issue #5127 is delivered in two parts.
    so far in that entry; starting again makes a new entry.
 5. A notice when the run ends, wherever the diver is.
 
-**Part 2 (follow-up PR, same issue):**
+**Part 2:**
 
 - Resume an interrupted run after the app restarts.
 - "Download for species ID only": fetch a missing original, analyse it,
@@ -40,6 +42,14 @@ Issue #5127 is delivered in two parts.
 - A Home notice when new photos or videos arrive that the installed model
   has not looked at (after a manifest poll or a dive computer import), with
   Find species for exactly those dives. Never starts a run by itself.
+
+**Added while building it:**
+
+- Look at everything again (as Check again does on one dive) from every
+  entry point.
+- The progress as a strip above every page, not only a card on Home.
+- Species to review: Confirm all sits in each section's heading, and once
+  at the top over every dive.
 
 ## Current design (what is reused)
 
@@ -184,6 +194,64 @@ dive of the current diver with a photo or video
 - End notice: a snack bar through the app's root `ScaffoldMessenger`
   (`app.dart`, like the background import notice), with the summary and a
   Review action to Species to review when there is something to review.
+
+### Photos on the network (#5147)
+
+`identificationImageOf` read a local file, else the bytes the viewer would
+show (`mediaBytesProvider`), which never fetches network sources. It now
+falls back to `fetchIdentificationBytes`: for a `networkUrl` or
+`manifestEntry` item it fetches the URL the photo is shown from through
+`NetworkUrlResolver.fetch`, with the same session or saved credentials as
+the viewer. For a Synology share that is the original where the share
+allows downloads and the XL thumbnail where it is view-only. The bytes stay
+in memory; the fetch is capped at 64 MB while it streams and given up on
+after 45 s; anything that is not an image counts as unreadable.
+
+### Resume after a restart
+
+Before each dive the batch hands its store the planned dive list (the same
+list object for the whole batch) and how many dives are finished, with its
+choices (`onDeviceOnly`, `fresh`, `discardDownloads`). The store
+(`SpeciesBatchResumeStore`, shared preferences, this device only) writes the
+list with the open logbook's path once per batch and afterwards only the
+count, so a 15,000-dive run is not written out again before every dive.
+Finishing, cancelling or another logbook clears it; closing the app does
+not. At the next start (`app.dart`) the batch carries on with the dives not
+finished, when the same logbook is open and a model is installed, and says
+so in a snack bar. It files under a new History entry: the interrupted part
+keeps its own.
+
+### Download only to look, and delete again
+
+A third choice in the confirmation, and a button in the single dive's
+download dialog. Before each item `DiveSpeciesRun` asks `holdDownloads`,
+which notes which of the item's download spots hold something
+(`downloadSpotsOf`: the media store cache's original and rendition by
+content hash, and a network video's cache file). Once the item is looked at
+(not when it is put back for heat or the background) whatever came
+meanwhile is removed; what was there before stays. A spot that cannot be
+asked about counts as held, so nothing is removed on a guess. Photo library
+originals stay with the system: the app cannot remove those.
+
+### Undo by dive
+
+A run files one entry for all its dives; the entry page offers "Undo for
+some dives" when the entry touched at least two dives. The picker lists the
+dives (`countEventsByRoot`, records an undo of the entry already took back
+left out) lazily, names each row as it is shown, and has Select all. The
+undo goes through `planOperation(onlyRoots:)`. The entry shows as undone
+once nothing outside the chosen dives is left to undo
+(`hasOpenEventsOutside`), so dives undone one by one end in an undone entry.
+
+### Home: new photos and videos
+
+`SpeciesNewMediaCard` offers the dives with photos or videos added since a
+moment kept on this device. The first time it only notes the moment, so an
+existing logbook is not offered as new. It counts with the batch planner,
+so it says how many items of those dives are still to look at. Find species
+opens the usual confirmation for exactly those dives; Not now, or a run
+started from it, moves the moment on. It is hidden while a batch runs and
+without a model.
 
 ## Edge cases
 
