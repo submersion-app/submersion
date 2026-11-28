@@ -31,13 +31,38 @@ void main() {
     await tester.pump();
   }
 
-  Widget rail({required bool extended}) => NavigationRail(
-    extended: extended,
-    selectedIndex: 0,
-    trailing: const SpeciesBatchRailPill(),
-    destinations: const [
-      NavigationRailDestination(icon: Icon(Icons.home), label: Text('Home')),
-      NavigationRailDestination(icon: Icon(Icons.list), label: Text('Dives')),
+  // As the main scaffold builds it: a rail too long for the window,
+  // scrolling, with the pill pinned below it.
+  Widget rail({required bool extended}) => Row(
+    children: [
+      Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: SizedBox(
+                height: 2000,
+                child: NavigationRail(
+                  extended: extended,
+                  minExtendedWidth: kRailExtendedWidth,
+                  selectedIndex: 0,
+                  destinations: const [
+                    NavigationRailDestination(
+                      icon: Icon(Icons.home),
+                      label: Text('Home'),
+                    ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.list),
+                      label: Text('Dives'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SpeciesBatchRailPill(extended: extended),
+        ],
+      ),
+      const Expanded(child: SizedBox()),
     ],
   );
 
@@ -55,6 +80,18 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Species 13%'), findsOne);
+    });
+
+    testWidgets('shows on screen however long the rail is', (tester) async {
+      await pump(tester, rail(extended: true));
+      await tester.pumpAndSettle();
+
+      final pill = tester.getRect(
+        find.byKey(const ValueKey('species_batch_rail_pill')),
+      );
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(pill.bottom, lessThanOrEqualTo(screen.height));
+      expect(pill.width, lessThanOrEqualTo(kRailExtendedWidth));
     });
 
     testWidgets('a closed rail shows only the ring, the rest in its tooltip', (

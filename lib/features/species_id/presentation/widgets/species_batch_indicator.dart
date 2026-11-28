@@ -34,10 +34,19 @@ Future<void> showSpeciesBatchSheet(BuildContext context) =>
 
 int _percent(SpeciesBatchProgress p) => (p.fraction * 100).floor();
 
-/// The pill at the foot of the navigation rail: icon, ring and percentage,
-/// with its label once the rail is open. Draws nothing while no run goes.
+/// The navigation rail's widths, open (its `minExtendedWidth` in the main
+/// scaffold) and closed (Material's default).
+const double kRailExtendedWidth = 190;
+const double kRailCollapsedWidth = 80;
+
+/// The pill at the foot of the navigation rail, pinned below its scroll:
+/// ring and percentage, with its label while the rail is [extended]. Draws
+/// nothing while no run goes.
 class SpeciesBatchRailPill extends ConsumerWidget {
-  const SpeciesBatchRailPill({super.key});
+  const SpeciesBatchRailPill({super.key, required this.extended});
+
+  /// Whether the rail shows its labels, so the pill has room for its own.
+  final bool extended;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,15 +67,16 @@ class SpeciesBatchRailPill extends ConsumerWidget {
         value: progress.itemsTotal == 0 ? null : progress.fraction,
       ),
     );
-    // The rail's width animates between its collapsed and extended sizes:
-    // the label shows only once it is fully open.
-    final extended = NavigationRail.extendedAnimation(context);
-    return Padding(
+    // No wider than the rail above it, open or closed: a long translation
+    // is cut short rather than widening the navigation.
+    return ConstrainedBox(
       key: const ValueKey('species_batch_rail_pill'),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: AnimatedBuilder(
-        animation: extended,
-        builder: (context, _) => Tooltip(
+      constraints: BoxConstraints(
+        maxWidth: extended ? kRailExtendedWidth : kRailCollapsedWidth,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+        child: Tooltip(
           message: tooltip,
           child: Material(
             color: progress.paused
@@ -81,17 +91,19 @@ class SpeciesBatchRailPill extends ConsumerWidget {
                   horizontal: 12,
                   vertical: 8,
                 ),
-                child: extended.value == 1
+                child: extended
                     ? Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           ring,
                           const SizedBox(width: 10),
-                          Text(
-                            l10n.speciesBatch_pill(_percent(progress)),
-                            style: theme.textTheme.labelLarge,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          Flexible(
+                            child: Text(
+                              l10n.speciesBatch_pill(_percent(progress)),
+                              style: theme.textTheme.labelLarge,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       )

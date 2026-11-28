@@ -340,79 +340,100 @@ class _MainScaffoldState extends ConsumerState<MainScaffold> {
           child: SafeArea(
             child: Row(
               children: [
-                // Wrap in a scrollable container so the rail doesn't overflow
-                // on short screens (e.g. phone landscape with 13 destinations).
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(
-                          child: NavigationRail(
-                            extended: showExtended,
-                            minExtendedWidth: 190,
-                            trailing: const Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                // Find species over many dives, from every
-                                // page (issue #5127).
-                                SpeciesBatchRailPill(),
-                                DemoExitRailButton(),
-                              ],
-                            ),
-                            trailingAtBottom: true,
-                            leading: isDesktopExtended
-                                ? IconButton(
-                                    icon: Icon(
-                                      isCollapsed
-                                          ? Icons.keyboard_double_arrow_right
-                                          : Icons.keyboard_double_arrow_left,
-                                    ),
-                                    tooltip: isCollapsed
-                                        ? context.l10n.nav_tooltip_expandMenu
-                                        : context.l10n.nav_tooltip_collapseMenu,
-                                    onPressed: () {
-                                      setState(() {
-                                        _isCollapsedOverride = !isCollapsed;
-                                      });
-                                    },
-                                  )
-                                : null,
-                            selectedIndex: selectedIndex,
-                            onDestinationSelected: (index) =>
-                                _onDestinationSelected(
-                                  index,
-                                  destinations: railDestinations,
-                                ),
-                            destinations: [
-                              for (final destination in railDestinations)
-                                NavigationRailDestination(
-                                  icon: _railIcon(
-                                    Icon(
-                                      destination.icon,
-                                      color: navAccent(destination.accentId),
-                                    ),
-                                    label: destination.label(context.l10n),
-                                    labelsHidden: !showExtended,
+                Column(
+                  children: [
+                    Expanded(
+                      child:
+                          // Wrap in a scrollable container so the rail doesn't overflow
+                          // on short screens (e.g. phone landscape with 13 destinations).
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              return SingleChildScrollView(
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: constraints.maxHeight,
                                   ),
-                                  selectedIcon: _railIcon(
-                                    Icon(
-                                      destination.selectedIcon,
-                                      color: navAccent(destination.accentId),
+                                  child: IntrinsicHeight(
+                                    child: NavigationRail(
+                                      extended: showExtended,
+                                      minExtendedWidth: 190,
+                                      trailing: const DemoExitRailButton(),
+                                      trailingAtBottom: true,
+                                      leading: isDesktopExtended
+                                          ? IconButton(
+                                              icon: Icon(
+                                                isCollapsed
+                                                    ? Icons
+                                                          .keyboard_double_arrow_right
+                                                    : Icons
+                                                          .keyboard_double_arrow_left,
+                                              ),
+                                              tooltip: isCollapsed
+                                                  ? context
+                                                        .l10n
+                                                        .nav_tooltip_expandMenu
+                                                  : context
+                                                        .l10n
+                                                        .nav_tooltip_collapseMenu,
+                                              onPressed: () {
+                                                setState(() {
+                                                  _isCollapsedOverride =
+                                                      !isCollapsed;
+                                                });
+                                              },
+                                            )
+                                          : null,
+                                      selectedIndex: selectedIndex,
+                                      onDestinationSelected: (index) =>
+                                          _onDestinationSelected(
+                                            index,
+                                            destinations: railDestinations,
+                                          ),
+                                      destinations: [
+                                        for (final destination
+                                            in railDestinations)
+                                          NavigationRailDestination(
+                                            icon: _railIcon(
+                                              Icon(
+                                                destination.icon,
+                                                color: navAccent(
+                                                  destination.accentId,
+                                                ),
+                                              ),
+                                              label: destination.label(
+                                                context.l10n,
+                                              ),
+                                              labelsHidden: !showExtended,
+                                            ),
+                                            selectedIcon: _railIcon(
+                                              Icon(
+                                                destination.selectedIcon,
+                                                color: navAccent(
+                                                  destination.accentId,
+                                                ),
+                                              ),
+                                              label: destination.label(
+                                                context.l10n,
+                                              ),
+                                              labelsHidden: !showExtended,
+                                            ),
+                                            label: Text(
+                                              destination.label(context.l10n),
+                                            ),
+                                          ),
+                                      ],
                                     ),
-                                    label: destination.label(context.l10n),
-                                    labelsHidden: !showExtended,
                                   ),
-                                  label: Text(destination.label(context.l10n)),
                                 ),
-                            ],
+                              );
+                            },
                           ),
-                        ),
-                      ),
-                    );
-                  },
+                    ),
+                    // Find species over many dives (issue #5127), pinned
+                    // below the rail's scroll so it shows however many
+                    // destinations the rail holds.
+                    SpeciesBatchRailPill(extended: showExtended),
+                  ],
                 ),
                 const VerticalDivider(thickness: 1, width: 1),
                 Expanded(

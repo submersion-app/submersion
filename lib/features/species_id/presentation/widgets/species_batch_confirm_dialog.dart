@@ -8,6 +8,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// More items than this and the confirmation says the run takes a while.
 const int kSpeciesBatchLongRun = 500;
 
+/// The confirmation's width, where the screen has room for it.
+const double kSpeciesBatchDialogWidth = 480;
+
 /// What the diver chose in [SpeciesBatchConfirmDialog]. [fresh] looks at
 /// every photo and video again, as Check again does on one dive.
 typedef SpeciesBatchChoice = ({
@@ -78,102 +81,109 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
         _counted && (_failure != null || (plan.isEmpty && !canRecheck));
     return AlertDialog(
       title: Text(l10n.speciesReview_find),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_failure != null)
-              Text(l10n.speciesBatch_countFailed)
-            else if (!_counted)
-              Row(
-                key: const ValueKey('species_batch_counting'),
-                children: [
-                  const SizedBox.square(
-                    dimension: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      l10n.speciesBatch_counting(
-                        _plan.divesAsked,
-                        widget.diveCount,
+      // A fixed width, narrower where the screen is: the dialog does not
+      // jump as counting fills it in or a choice adds a note, and long
+      // lines wrap instead of widening it.
+      content: SizedBox(
+        width: kSpeciesBatchDialogWidth,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_failure != null)
+                Text(l10n.speciesBatch_countFailed)
+              else if (!_counted)
+                Row(
+                  key: const ValueKey('species_batch_counting'),
+                  children: [
+                    const SizedBox.square(
+                      dimension: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        l10n.speciesBatch_counting(
+                          _plan.divesAsked,
+                          widget.diveCount,
+                        ),
                       ),
+                    ),
+                  ],
+                )
+              else ...[
+                if (plan.isEmpty)
+                  Text(
+                    l10n.speciesBatch_nothingToDo,
+                    key: const ValueKey('species_batch_nothing'),
+                  )
+                else
+                  Text(
+                    plan.toLookAt == 0
+                        ? l10n.speciesBatch_applyOnly(
+                            l10n.speciesBatch_dives(plan.dives.length),
+                          )
+                        : l10n.speciesBatch_toLookAt(
+                            l10n.speciesBatch_dives(plan.dives.length),
+                            l10n.speciesBatch_items(plan.toLookAt),
+                          ),
+                    key: const ValueKey('species_batch_summary'),
+                  ),
+                if (canRecheck) ...[
+                  const SizedBox(height: 8),
+                  CheckboxListTile(
+                    key: const ValueKey('species_batch_recheck'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _recheck,
+                    onChanged: (v) => setState(() => _recheck = v ?? false),
+                    title: Text(l10n.speciesBatch_recheck),
+                  ),
+                  if (fresh)
+                    Text(
+                      l10n.speciesBatch_recheckNote,
+                      key: const ValueKey('species_batch_recheck_note'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+                if (!plan.isEmpty && plan.notOnDevice > 0) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.speciesBatch_notOnDevice(plan.notOnDevice)),
+                  RadioGroup<bool>(
+                    groupValue: _onDeviceOnly,
+                    onChanged: (v) =>
+                        setState(() => _onDeviceOnly = v ?? false),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        RadioListTile<bool>(
+                          key: const ValueKey('species_batch_download'),
+                          contentPadding: EdgeInsets.zero,
+                          value: false,
+                          title: Text(l10n.speciesBatch_downloadThem),
+                        ),
+                        RadioListTile<bool>(
+                          key: const ValueKey('species_batch_on_device_only'),
+                          contentPadding: EdgeInsets.zero,
+                          value: true,
+                          title: Text(l10n.speciesBatch_onDeviceOnly),
+                        ),
+                      ],
                     ),
                   ),
                 ],
-              )
-            else ...[
-              if (plan.isEmpty)
-                Text(
-                  l10n.speciesBatch_nothingToDo,
-                  key: const ValueKey('species_batch_nothing'),
-                )
-              else
-                Text(
-                  plan.toLookAt == 0
-                      ? l10n.speciesBatch_applyOnly(
-                          l10n.speciesBatch_dives(plan.dives.length),
-                        )
-                      : l10n.speciesBatch_toLookAt(
-                          l10n.speciesBatch_dives(plan.dives.length),
-                          l10n.speciesBatch_items(plan.toLookAt),
-                        ),
-                  key: const ValueKey('species_batch_summary'),
-                ),
-              if (canRecheck) ...[
-                const SizedBox(height: 8),
-                CheckboxListTile(
-                  key: const ValueKey('species_batch_recheck'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _recheck,
-                  onChanged: (v) => setState(() => _recheck = v ?? false),
-                  title: Text(l10n.speciesBatch_recheck),
-                ),
-                if (fresh)
+                if (plan.toLookAt > kSpeciesBatchLongRun) ...[
+                  const SizedBox(height: 12),
                   Text(
-                    l10n.speciesBatch_recheckNote,
-                    key: const ValueKey('species_batch_recheck_note'),
+                    l10n.speciesBatch_takesAWhile,
+                    key: const ValueKey('species_batch_takes_a_while'),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
-              ],
-              if (!plan.isEmpty && plan.notOnDevice > 0) ...[
-                const SizedBox(height: 12),
-                Text(l10n.speciesBatch_notOnDevice(plan.notOnDevice)),
-                RadioGroup<bool>(
-                  groupValue: _onDeviceOnly,
-                  onChanged: (v) => setState(() => _onDeviceOnly = v ?? false),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      RadioListTile<bool>(
-                        key: const ValueKey('species_batch_download'),
-                        contentPadding: EdgeInsets.zero,
-                        value: false,
-                        title: Text(l10n.speciesBatch_downloadThem),
-                      ),
-                      RadioListTile<bool>(
-                        key: const ValueKey('species_batch_on_device_only'),
-                        contentPadding: EdgeInsets.zero,
-                        value: true,
-                        title: Text(l10n.speciesBatch_onDeviceOnly),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              if (plan.toLookAt > kSpeciesBatchLongRun) ...[
-                const SizedBox(height: 12),
-                Text(
-                  l10n.speciesBatch_takesAWhile,
-                  key: const ValueKey('species_batch_takes_a_while'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
+                ],
               ],
             ],
-          ],
+          ),
         ),
       ),
       actions: [
