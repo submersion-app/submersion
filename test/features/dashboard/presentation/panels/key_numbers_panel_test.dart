@@ -628,14 +628,14 @@ void main() {
       await _pump(
         tester,
         width: 1280,
-        numbers: HomeKeyNumbers(
+        numbers: const HomeKeyNumbers(
           careerDives: 412,
           careerTimeSeconds: 386 * 3600,
           daysSinceLastDive: 12,
           lastDiveId: 'd412',
           lastDiveSite: 'Salt Pier',
           lastDiveMaxDepth: 18.4,
-          lastDiveRuntime: const Duration(minutes: 52),
+          lastDiveRuntime: Duration(minutes: 52),
         ),
       );
       expect(find.text("Salt Pier · 18.4m · 52'"), findsOneWidget);
