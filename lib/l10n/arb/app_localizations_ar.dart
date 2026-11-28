@@ -3803,6 +3803,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'ملف شخصي';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name، $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'ربط';
 
   @override
@@ -22630,6 +22635,46 @@ class AppLocalizationsAr extends AppLocalizations {
       'نُقل إلى غطسة أخرى منذ إلغاء القفل. ألغِ، ثم ألغِ القفل مرة أخرى.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'إلغاء الربط بالغطسة';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'إلغاء الربط بالموقع';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'إلغاء الربط بالمعدات';
+
+  @override
+  String get media_viewer_unlink => 'إلغاء الربط';
+
+  @override
+  String get media_viewer_unlinkHeldDive => 'سيُلغى ربطه بهذه الغطسة عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkHeldSite => 'سيُلغى ربطه بهذا الموقع عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'سيُلغى ربطه بقطعة المعدات هذه عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary => 'سيُزال من مكتبتك عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkUndo => 'تراجع';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'يزيل هذا العنصر من مكتبتك مع نسخه السحابية وصوره المصغرة، ما لم يكن لا يزال مستخدمًا في موقع غوص أو قطعة معدات. لن يتأثر ملفك الأصلي.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'يزيل هذا العنصر من مكتبتك مع نسخه السحابية وصوره المصغرة، ما لم يكن لا يزال مستخدمًا في غطسة أو قطعة معدات. لن يتأثر ملفك الأصلي.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'يزيل هذا العنصر من مكتبتك مع نسخه السحابية وصوره المصغرة، ما لم يكن لا يزال مستخدمًا في غطسة أو موقع غوص. لن يتأثر ملفك الأصلي.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'تغيّر الملف المحدد أو نُقل منذ ذلك الحين. حدّد موقعه مرة أخرى أو ألغِ.';
 
@@ -28243,7 +28288,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'خريطة خلف بطاقات المواقع';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'أعلام الدول';
+  String get settings_conflict_field_showCountryFlags =>
+      'أعلام الدول (المواقع)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'أعلام الدول (الغوصات)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'أعلام الدول (الرفاق)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'أعلام الدول (الرحلات)';
 
   @override
   String get settings_conflict_field_countryCode => 'رمز الدولة';
@@ -41147,8 +41205,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_countryFlags_title => 'أعلام الدول';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'عرض علم صغير بجانب مواقع الغوص والرحلات';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'عرض علم صغير بجانب موقع كل موقع غوص';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'عرض علم صغير بجانب موقع غوص كل غوصة';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'عرض علم صغير على صورة كل رفيق';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'عرض أعلام دول كل رحلة';
 
   @override
   String get settings_appearance_mapStyle => 'نمط الخريطة';
@@ -54568,6 +54638,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName، $country';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'مسودة غوصة في $siteName';
   }
@@ -57692,6 +57767,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_editCard_color => 'اللون';
+
+  @override
+  String get media_editCard_unlink => 'إلغاء الربط';
 
   @override
   String get media_editCard_details => 'التفاصيل';

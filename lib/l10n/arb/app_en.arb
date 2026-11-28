@@ -2145,6 +2145,8 @@
   "buddies_linkText_undone": "Buddy links removed",
   "buddies_linkText_useSuggestion": "Use",
   "buddies_linkedProfile_chip": "Profile",
+  "buddies_listTile_semanticsWithCountry": "{name}, {country}",
+  "@buddies_listTile_semanticsWithCountry": {"description": "Screen-reader label for a buddy row whose country shows only as a flag on the photo (issue #5001).", "placeholders": {"name": {"type": "String"}, "country": {"type": "String"}}},
   "buddies_linkedProfile_link": "Link",
   "buddies_linkedProfile_notNow": "Not now",
   "buddies_linkedProfile_pickerTitle": "Link to a profile",
@@ -11948,11 +11950,11 @@
   "marineLife_siteSection_editExpectedTooltip": "Edit expected species",
   "marineLife_siteSection_errorLoadingExpected": "Error loading expected species",
   "marineLife_siteSection_errorLoadingSightings": "Error loading sightings",
-  "marineLife_siteSection_expectedSpecies": "Expected Species",
+  "marineLife_siteSection_expectedSpecies": "Expected species",
   "marineLife_siteSection_noExpected": "No expected species added",
   "marineLife_siteSection_noSpotted": "No species spotted yet",
   "marineLife_siteSection_spottedCountSemantics": "{name}, spotted {count} times",
-  "marineLife_siteSection_spottedHere": "Spotted Here",
+  "marineLife_siteSection_spottedHere": "Spotted here",
   "marineLife_siteSection_title": "Species",
   "marineLife_speciesDetail_backTooltip": "Back",
   "marineLife_speciesDetail_depthRangeTitle": "Depth Range",
@@ -13997,6 +13999,54 @@
   "media_viewer_movedWhileEditing": "Moved to another dive since you unlocked it. Cancel, then unlock it again.",
   "@media_viewer_movedWhileEditing": {
     "description": "Shown when Save is refused because the photo or video being edited was moved to another dive (on another device, or by a sync) after the diver unlocked it. Cancel ends the sitting; unlocking again starts one on the new dive."
+  },
+  "media_viewer_unlinkFromDive": "Unlink from dive",
+  "@media_viewer_unlinkFromDive": {
+    "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
+  },
+  "media_viewer_unlinkFromSite": "Unlink from site",
+  "@media_viewer_unlinkFromSite": {
+    "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
+  },
+  "media_viewer_unlinkFromGear": "Unlink from gear",
+  "@media_viewer_unlinkFromGear": {
+    "description": "Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save."
+  },
+  "media_viewer_unlink": "Unlink",
+  "@media_viewer_unlink": {
+    "description": "Media viewer editing bar action, opened from the media library or map: removes the item from the library at Save."
+  },
+  "media_viewer_unlinkHeldDive": "Will be unlinked from this dive when you save",
+  "@media_viewer_unlinkHeldDive": {
+    "description": "Strip over a photo whose unlink from its dive is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldSite": "Will be unlinked from this site when you save",
+  "@media_viewer_unlinkHeldSite": {
+    "description": "Strip over an item whose unlink from its site is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldGear": "Will be unlinked from this gear item when you save",
+  "@media_viewer_unlinkHeldGear": {
+    "description": "Strip over an item whose unlink from its gear item is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldLibrary": "Will be removed from your library when you save",
+  "@media_viewer_unlinkHeldLibrary": {
+    "description": "Strip over an item whose removal from the library is held until the diver saves."
+  },
+  "media_viewer_unlinkUndo": "Undo",
+  "@media_viewer_unlinkUndo": {
+    "description": "Button on that strip: drops the held unlink and keeps the item."
+  },
+  "media_viewer_unlinkConfirmDiveBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmDiveBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its dive. An item a dive site or gear item still uses is kept, with only its dive link cleared."
+  },
+  "media_viewer_unlinkConfirmSiteBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmSiteBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its site. An item a dive or gear item still uses is kept, with only its site link cleared."
+  },
+  "media_viewer_unlinkConfirmGearBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmGearBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its gear item. An item a dive or dive site still uses is kept, with only its gear link cleared."
   },
   "media_viewer_locatedFileChanged": "The file you located has changed or moved since. Locate it again, or cancel.",
   "@media_viewer_locatedFileChanged": {
@@ -16761,7 +16811,10 @@
   "settings_conflict_field_cardPhotoOverlayDark": "Dive card photo overlay (dark theme)",
   "settings_conflict_field_cardPhotoOverlayLight": "Dive card photo overlay (light theme)",
   "settings_conflict_field_showMapBackgroundOnSiteCards": "Map behind site cards",
-  "settings_conflict_field_showCountryFlags": "Country flags",
+  "settings_conflict_field_showCountryFlags": "Country flags (sites)",
+  "settings_conflict_field_showDiveCountryFlags": "Country flags (dives)",
+  "settings_conflict_field_showBuddyCountryFlags": "Country flags (buddies)",
+  "settings_conflict_field_showTripCountryFlags": "Country flags (trips)",
   "settings_conflict_field_countryCode": "Country code",
   "settings_conflict_field_showMaxDepthMarker": "Profile shows maximum depth",
   "settings_conflict_field_pinProfileOnScroll": "Pin profile when scrolling",
@@ -24551,7 +24604,10 @@
   "settings_appearance_trendGaps": "Collapse gaps in trend charts",
   "settings_appearance_trendGaps_subtitle": "Show long breaks in diving as a narrow hatched band",
   "settings_appearance_countryFlags_title": "Country flags",
-  "settings_appearance_countryFlags_subtitle": "Show a small flag beside site locations and trips",
+  "settings_appearance_countryFlags_subtitle_sites": "Show a small flag beside each site's location",
+  "settings_appearance_countryFlags_subtitle_dives": "Show a small flag beside each dive's site location",
+  "settings_appearance_countryFlags_subtitle_buddies": "Show a small flag on each buddy's photo",
+  "settings_appearance_countryFlags_subtitle_trips": "Show the flags of each trip's countries",
   "settings_appearance_mapStyle": "Map Style",
   "settings_appearance_mapStyle_openStreetMap": "Street Map",
   "settings_appearance_mapStyle_openTopoMap": "Topographic",
@@ -31695,6 +31751,8 @@
   "explore_unplaced_reason_unknownTime": "Could not read this time",
   "explore_unresolved_noCandidates": "No match in your logbook",
   "diveLog_listPage_semanticsDiveAtSite": "Dive {diveNumber} at {siteName}",
+  "diveLog_listPage_siteWithCountry": "{siteName}, {country}",
+  "@diveLog_listPage_siteWithCountry": {"description": "A dive row's site with its country, for the screen-reader label when the row shows the country only as a flag (issue #5001).", "placeholders": {"siteName": {"type": "String"}, "country": {"type": "String"}}},
   "diveLog_listPage_semanticsDraftDiveAtSite": "Draft dive at {siteName}",
   "@diveLog_listPage_semanticsDraftDiveAtSite": {
     "placeholders": {
@@ -34066,6 +34124,10 @@
   "media_editCard_color": "Color",
   "@media_editCard_color": {
     "description": "What a photo's editing sitting changed, in its History entry: its colour adjustment."
+  },
+  "media_editCard_unlink": "Unlink",
+  "@media_editCard_unlink": {
+    "description": "What a photo's editing sitting changed, in its History entry: it was unlinked."
   },
   "media_editCard_details": "Details",
   "@media_editCard_details": {

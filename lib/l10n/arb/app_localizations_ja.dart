@@ -3566,6 +3566,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'プロフィール';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name、$country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'リンク';
 
   @override
@@ -21431,6 +21436,45 @@ class AppLocalizationsJa extends AppLocalizations {
       'ロックを解除した後に別のダイブへ移動されました。キャンセルしてから、もう一度ロックを解除してください。';
 
   @override
+  String get media_viewer_unlinkFromDive => 'ダイブとのリンクを解除';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'ポイントとのリンクを解除';
+
+  @override
+  String get media_viewer_unlinkFromGear => '器材とのリンクを解除';
+
+  @override
+  String get media_viewer_unlink => 'リンクを解除';
+
+  @override
+  String get media_viewer_unlinkHeldDive => '保存するとこのダイブとのリンクが解除されます';
+
+  @override
+  String get media_viewer_unlinkHeldSite => '保存するとこのポイントとのリンクが解除されます';
+
+  @override
+  String get media_viewer_unlinkHeldGear => '保存するとこの器材とのリンクが解除されます';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary => '保存するとライブラリから削除されます';
+
+  @override
+  String get media_viewer_unlinkUndo => '元に戻す';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'このアイテムを、クラウド上のコピーやサムネイルとともにライブラリから削除します。ダイブサイトまたは器材で使用中の場合は残ります。元のファイルには影響しません。';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'このアイテムを、クラウド上のコピーやサムネイルとともにライブラリから削除します。ダイブまたは器材で使用中の場合は残ります。元のファイルには影響しません。';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'このアイテムを、クラウド上のコピーやサムネイルとともにライブラリから削除します。ダイブまたはダイブサイトで使用中の場合は残ります。元のファイルには影響しません。';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       '指定したファイルはその後変更または移動されています。もう一度指定するか、キャンセルしてください。';
 
@@ -26715,7 +26759,16 @@ class AppLocalizationsJa extends AppLocalizations {
       'サイトカードの背景に地図';
 
   @override
-  String get settings_conflict_field_showCountryFlags => '国旗';
+  String get settings_conflict_field_showCountryFlags => '国旗（サイト）';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags => '国旗（ダイブ）';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags => '国旗（バディ）';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
 
   @override
   String get settings_conflict_field_countryCode => '国コード';
@@ -38857,8 +38910,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_countryFlags_title => '国旗';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'サイトの場所とトリップの横に小さな国旗を表示';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      '各サイトの場所の横に小さな国旗を表示';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      '各ダイブのサイトの場所の横に小さな国旗を表示';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      '各バディの写真に小さな国旗を表示';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips => '各トリップの国の国旗を表示';
 
   @override
   String get settings_appearance_mapStyle => '地図のスタイル';
@@ -51666,6 +51730,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName、$country';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteNameでの下書きのダイブ';
   }
@@ -54519,6 +54588,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_editCard_color => '色';
+
+  @override
+  String get media_editCard_unlink => 'リンクを解除';
 
   @override
   String get media_editCard_details => '詳細';

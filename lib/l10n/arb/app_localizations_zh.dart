@@ -3496,6 +3496,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get buddies_linkedProfile_chip => '个人资料';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name、$country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => '关联';
 
   @override
@@ -21120,6 +21125,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_viewer_movedWhileEditing => '自解锁后已移至另一次潜水。请取消，然后重新解锁。';
 
   @override
+  String get media_viewer_unlinkFromDive => '取消与潜水的关联';
+
+  @override
+  String get media_viewer_unlinkFromSite => '取消与潜点的关联';
+
+  @override
+  String get media_viewer_unlinkFromGear => '取消与装备的关联';
+
+  @override
+  String get media_viewer_unlink => '取消关联';
+
+  @override
+  String get media_viewer_unlinkHeldDive => '保存时将取消与此潜水的关联';
+
+  @override
+  String get media_viewer_unlinkHeldSite => '保存时将取消与此潜点的关联';
+
+  @override
+  String get media_viewer_unlinkHeldGear => '保存时将取消与此装备的关联';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary => '保存时将从您的媒体库中移除';
+
+  @override
+  String get media_viewer_unlinkUndo => '撤消';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      '从您的媒体库中移除此项目，包括其云端副本和缩略图，除非潜点或装备仍在使用它。您的原始文件不受影响。';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      '从您的媒体库中移除此项目，包括其云端副本和缩略图，除非潜水或装备仍在使用它。您的原始文件不受影响。';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      '从您的媒体库中移除此项目，包括其云端副本和缩略图，除非潜水或潜点仍在使用它。您的原始文件不受影响。';
+
+  @override
   String get media_viewer_locatedFileChanged => '找到的文件此后已更改或移动。请重新查找，或取消。';
 
   @override
@@ -26301,7 +26345,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '潜水点卡片背景地图';
 
   @override
-  String get settings_conflict_field_showCountryFlags => '国家/地区旗帜';
+  String get settings_conflict_field_showCountryFlags => '国家/地区旗帜（潜水点）';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags => '国家/地区旗帜（潜水）';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags => '国家/地区旗帜（潜伴）';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags => '国家/地区旗帜（旅行）';
 
   @override
   String get settings_conflict_field_countryCode => '国家/地区代码';
@@ -38165,7 +38218,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_countryFlags_title => '国家/地区旗帜';
 
   @override
-  String get settings_appearance_countryFlags_subtitle => '在潜点位置和旅行旁显示小旗帜';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      '在每个潜水点的位置旁显示小旗帜';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      '在每次潜水的潜水点位置旁显示小旗帜';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      '在每位潜伴的照片上显示小旗帜';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      '显示每次旅行所到国家/地区的旗帜';
 
   @override
   String get settings_appearance_mapStyle => '地图样式';
@@ -50522,6 +50588,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName、$country';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return '$siteName 的潜水草稿';
   }
@@ -53283,6 +53354,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_editCard_color => '颜色';
+
+  @override
+  String get media_editCard_unlink => '取消关联';
 
   @override
   String get media_editCard_details => '详情';

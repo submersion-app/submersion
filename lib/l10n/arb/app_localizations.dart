@@ -5622,6 +5622,12 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get buddies_linkedProfile_chip;
 
+  /// Screen-reader label for a buddy row whose country shows only as a flag on the photo (issue #5001).
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, {country}'**
+  String buddies_listTile_semanticsWithCountry(String name, String country);
+
   /// No description provided for @buddies_linkedProfile_link.
   ///
   /// In en, this message translates to:
@@ -31280,7 +31286,7 @@ abstract class AppLocalizations {
   /// No description provided for @marineLife_siteSection_expectedSpecies.
   ///
   /// In en, this message translates to:
-  /// **'Expected Species'**
+  /// **'Expected species'**
   String get marineLife_siteSection_expectedSpecies;
 
   /// No description provided for @marineLife_siteSection_noExpected.
@@ -31307,7 +31313,7 @@ abstract class AppLocalizations {
   /// No description provided for @marineLife_siteSection_spottedHere.
   ///
   /// In en, this message translates to:
-  /// **'Spotted Here'**
+  /// **'Spotted here'**
   String get marineLife_siteSection_spottedHere;
 
   /// No description provided for @marineLife_siteSection_title.
@@ -34970,6 +34976,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved to another dive since you unlocked it. Cancel, then unlock it again.'**
   String get media_viewer_movedWhileEditing;
+
+  /// Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from dive'**
+  String get media_viewer_unlinkFromDive;
+
+  /// Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from site'**
+  String get media_viewer_unlinkFromSite;
+
+  /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from gear'**
+  String get media_viewer_unlinkFromGear;
+
+  /// Media viewer editing bar action, opened from the media library or map: removes the item from the library at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get media_viewer_unlink;
+
+  /// Strip over a photo whose unlink from its dive is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this dive when you save'**
+  String get media_viewer_unlinkHeldDive;
+
+  /// Strip over an item whose unlink from its site is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this site when you save'**
+  String get media_viewer_unlinkHeldSite;
+
+  /// Strip over an item whose unlink from its gear item is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this gear item when you save'**
+  String get media_viewer_unlinkHeldGear;
+
+  /// Strip over an item whose removal from the library is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed from your library when you save'**
+  String get media_viewer_unlinkHeldLibrary;
+
+  /// Button on that strip: drops the held unlink and keeps the item.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get media_viewer_unlinkUndo;
+
+  /// Body of the media viewer's question before it holds unlinking the one item on screen from its dive. An item a dive site or gear item still uses is kept, with only its dive link cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmDiveBody;
+
+  /// Body of the media viewer's question before it holds unlinking the one item on screen from its site. An item a dive or gear item still uses is kept, with only its site link cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmSiteBody;
+
+  /// Body of the media viewer's question before it holds unlinking the one item on screen from its gear item. An item a dive or dive site still uses is kept, with only its gear link cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmGearBody;
 
   /// Shown when Save is refused because the file found with Locate file was deleted, moved or edited after it was found. Locating it again holds the file as it is now; Cancel drops the relink.
   ///
@@ -44055,8 +44133,26 @@ abstract class AppLocalizations {
   /// No description provided for @settings_conflict_field_showCountryFlags.
   ///
   /// In en, this message translates to:
-  /// **'Country flags'**
+  /// **'Country flags (sites)'**
   String get settings_conflict_field_showCountryFlags;
+
+  /// No description provided for @settings_conflict_field_showDiveCountryFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Country flags (dives)'**
+  String get settings_conflict_field_showDiveCountryFlags;
+
+  /// No description provided for @settings_conflict_field_showBuddyCountryFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Country flags (buddies)'**
+  String get settings_conflict_field_showBuddyCountryFlags;
+
+  /// No description provided for @settings_conflict_field_showTripCountryFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Country flags (trips)'**
+  String get settings_conflict_field_showTripCountryFlags;
 
   /// No description provided for @settings_conflict_field_countryCode.
   ///
@@ -63508,11 +63604,29 @@ abstract class AppLocalizations {
   /// **'Country flags'**
   String get settings_appearance_countryFlags_title;
 
-  /// No description provided for @settings_appearance_countryFlags_subtitle.
+  /// No description provided for @settings_appearance_countryFlags_subtitle_sites.
   ///
   /// In en, this message translates to:
-  /// **'Show a small flag beside site locations and trips'**
-  String get settings_appearance_countryFlags_subtitle;
+  /// **'Show a small flag beside each site\'s location'**
+  String get settings_appearance_countryFlags_subtitle_sites;
+
+  /// No description provided for @settings_appearance_countryFlags_subtitle_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a small flag beside each dive\'s site location'**
+  String get settings_appearance_countryFlags_subtitle_dives;
+
+  /// No description provided for @settings_appearance_countryFlags_subtitle_buddies.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a small flag on each buddy\'s photo'**
+  String get settings_appearance_countryFlags_subtitle_buddies;
+
+  /// No description provided for @settings_appearance_countryFlags_subtitle_trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the flags of each trip\'s countries'**
+  String get settings_appearance_countryFlags_subtitle_trips;
 
   /// No description provided for @settings_appearance_mapStyle.
   ///
@@ -84642,6 +84756,12 @@ abstract class AppLocalizations {
   /// **'Dive {diveNumber} at {siteName}'**
   String diveLog_listPage_semanticsDiveAtSite(int diveNumber, String siteName);
 
+  /// A dive row's site with its country, for the screen-reader label when the row shows the country only as a flag (issue #5001).
+  ///
+  /// In en, this message translates to:
+  /// **'{siteName}, {country}'**
+  String diveLog_listPage_siteWithCountry(String siteName, String country);
+
   /// No description provided for @diveLog_listPage_semanticsDraftDiveAtSite.
   ///
   /// In en, this message translates to:
@@ -88937,6 +89057,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Color'**
   String get media_editCard_color;
+
+  /// What a photo's editing sitting changed, in its History entry: it was unlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get media_editCard_unlink;
 
   /// What a photo's editing sitting changed, in its History entry: a site attachment's category and display size.
   ///

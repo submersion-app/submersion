@@ -3677,6 +3677,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get buddies_linkedProfile_chip => 'Profiel';
 
   @override
+  String buddies_listTile_semanticsWithCountry(String name, String country) {
+    return '$name, $country';
+  }
+
+  @override
   String get buddies_linkedProfile_link => 'Koppelen';
 
   @override
@@ -22108,6 +22113,49 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verplaatst naar een andere duik sinds je het ontgrendelde. Annuleer en ontgrendel het opnieuw.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'Ontkoppelen van duik';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'Ontkoppelen van duikstek';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'Ontkoppelen van uitrusting';
+
+  @override
+  String get media_viewer_unlink => 'Ontkoppelen';
+
+  @override
+  String get media_viewer_unlinkHeldDive =>
+      'Wordt bij opslaan ontkoppeld van deze duik';
+
+  @override
+  String get media_viewer_unlinkHeldSite =>
+      'Wordt bij opslaan ontkoppeld van deze duikstek';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'Wordt bij opslaan ontkoppeld van dit uitrustingsstuk';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary =>
+      'Wordt bij opslaan uit je bibliotheek verwijderd';
+
+  @override
+  String get media_viewer_unlinkUndo => 'Ongedaan maken';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'Verwijdert dit item uit je bibliotheek, samen met de cloudkopieën en miniaturen, tenzij een duikstek of uitrustingsstuk het nog gebruikt. Je originele bestand blijft ongemoeid.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'Verwijdert dit item uit je bibliotheek, samen met de cloudkopieën en miniaturen, tenzij een duik of uitrustingsstuk het nog gebruikt. Je originele bestand blijft ongemoeid.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'Verwijdert dit item uit je bibliotheek, samen met de cloudkopieën en miniaturen, tenzij een duik of duikstek het nog gebruikt. Je originele bestand blijft ongemoeid.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'Het gevonden bestand is sindsdien gewijzigd of verplaatst. Zoek het opnieuw of annuleer.';
 
@@ -27741,7 +27789,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kaart achter stekkaarten';
 
   @override
-  String get settings_conflict_field_showCountryFlags => 'Landvlaggen';
+  String get settings_conflict_field_showCountryFlags =>
+      'Landvlaggen (duikstekken)';
+
+  @override
+  String get settings_conflict_field_showDiveCountryFlags =>
+      'Landvlaggen (duiken)';
+
+  @override
+  String get settings_conflict_field_showBuddyCountryFlags =>
+      'Landvlaggen (buddies)';
+
+  @override
+  String get settings_conflict_field_showTripCountryFlags =>
+      'Landvlaggen (reizen)';
 
   @override
   String get settings_conflict_field_countryCode => 'Landcode';
@@ -40334,8 +40395,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_appearance_countryFlags_title => 'Landvlaggen';
 
   @override
-  String get settings_appearance_countryFlags_subtitle =>
-      'Toon een kleine vlag naast de locatie van duikstekken en reizen';
+  String get settings_appearance_countryFlags_subtitle_sites =>
+      'Toon een kleine vlag naast de locatie van elke duikstek';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_dives =>
+      'Toon een kleine vlag naast de duikstek van elke duik';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_buddies =>
+      'Toon een kleine vlag op de foto van elke buddy';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_trips =>
+      'Toon de vlaggen van de landen van elke reis';
 
   @override
   String get settings_appearance_mapStyle => 'Kaartstijl';
@@ -53470,6 +53543,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_listPage_siteWithCountry(String siteName, String country) {
+    return '$siteName, $country';
+  }
+
+  @override
   String diveLog_listPage_semanticsDraftDiveAtSite(String siteName) {
     return 'Conceptduik bij $siteName';
   }
@@ -56500,6 +56578,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_editCard_color => 'Kleur';
+
+  @override
+  String get media_editCard_unlink => 'Ontkoppelen';
 
   @override
   String get media_editCard_details => 'Details';
