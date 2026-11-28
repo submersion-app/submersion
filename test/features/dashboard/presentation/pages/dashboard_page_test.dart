@@ -24,9 +24,7 @@ import 'package:submersion/features/dashboard/presentation/widgets/hero_header.d
 import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_banner_row.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_status_lights.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
