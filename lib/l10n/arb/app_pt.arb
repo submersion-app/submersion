@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "Ainda não há mergulhos",
   "dashboard_panel_gasMix": "Misturas",
   "dashboard_panel_diveTypes": "Tipos de mergulho",
+  "dashboard_panel_avgValue": "média {value}",
+  "dashboard_panel_monthsActive": "{active} de {months} meses",
   "dashboard_panel_shareShiftUp": "{label} subiu {points} pontos nos últimos 12 meses",
   "dashboard_panel_shareShiftDown": "{label} caiu {points} pontos nos últimos 12 meses",
   "dashboard_panel_depthMost": "Mais: {band}",

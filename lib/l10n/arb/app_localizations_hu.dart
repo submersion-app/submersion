@@ -66175,6 +66175,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Merüléstípusok';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'átl. $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active/$months hónap';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '$label $points ponttal nőtt az elmúlt 12 hónapban';
   }

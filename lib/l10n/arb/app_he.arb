@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "עדיין אין צלילות",
   "dashboard_panel_gasMix": "תערובות גז",
   "dashboard_panel_diveTypes": "סוגי צלילה",
+  "dashboard_panel_avgValue": "ממוצע {value}",
+  "dashboard_panel_monthsActive": "{active} מתוך {months} חודשים",
   "dashboard_panel_shareShiftUp": "{label} עלה ב-{points} נקודות ב-12 החודשים האחרונים",
   "dashboard_panel_shareShiftDown": "{label} ירד ב-{points} נקודות ב-12 החודשים האחרונים",
   "dashboard_panel_depthMost": "הכי הרבה: {band}",

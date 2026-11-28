@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "Még nincs merülés",
   "dashboard_panel_gasMix": "Gázkeverékek",
   "dashboard_panel_diveTypes": "Merüléstípusok",
+  "dashboard_panel_avgValue": "átl. {value}",
+  "dashboard_panel_monthsActive": "{active}/{months} hónap",
   "dashboard_panel_shareShiftUp": "{label} {points} ponttal nőtt az elmúlt 12 hónapban",
   "dashboard_panel_shareShiftDown": "{label} {points} ponttal csökkent az elmúlt 12 hónapban",
   "dashboard_panel_depthMost": "Legtöbb: {band}",

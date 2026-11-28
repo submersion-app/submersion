@@ -28,7 +28,11 @@ class ActivityCalendarPanel extends ConsumerWidget {
         if (!e.key.isBefore(from)) e.key: e.value,
     };
     final dives = shown.values.fold(0, (a, b) => a + b);
-    final summary = l10n.dashboard_panel_activitySummary(dives, shown.length);
+    final active = {for (final d in shown.keys) (d.year, d.month)}.length;
+    final summary = [
+      l10n.dashboard_panel_activitySummary(dives, shown.length),
+      l10n.dashboard_panel_monthsActive(active, months),
+    ].join(' · ');
     return HomePanel(
       icon: Icons.calendar_month_outlined,
       accentKey: HomeAccentKeys.insights,

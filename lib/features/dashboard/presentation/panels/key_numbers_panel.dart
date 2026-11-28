@@ -217,6 +217,12 @@ class KeyNumbersPanel extends ConsumerWidget {
           value: '$days',
           unit: l10n.dashboard_key_daysUnit(days),
           comparison: where.isEmpty ? null : where,
+          // Its depth and runtime join the line only where they fit: the
+          // site and date matter more.
+          comparisonExtra: [
+            if (n.lastDiveMaxDepth case final d?) units.formatDepth(d),
+            if (n.lastDiveRuntime case final r?) "${r.inMinutes}'",
+          ].join(' · '),
           semantics: '$days ${l10n.dashboard_key_daysUnit(days)}',
           onTap: () => context.push('/dives/${n.lastDiveId}'),
         );
@@ -357,6 +363,10 @@ class _Tile extends StatelessWidget {
   final String value;
   final String unit;
   final String? comparison;
+
+  /// More for the comparison line, shown after it only when the whole line
+  /// fits the tile's width; dropped otherwise.
+  final String? comparisonExtra;
   final List<double>? series;
   final String semantics;
 
@@ -380,6 +390,7 @@ class _Tile extends StatelessWidget {
     required this.unit,
     required this.semantics,
     this.comparison,
+    this.comparisonExtra,
     this.series,
     this.onTap,
     this.child,
@@ -396,6 +407,7 @@ class _Tile extends StatelessWidget {
     unit: unit,
     semantics: semantics,
     comparison: comparison,
+    comparisonExtra: comparisonExtra,
     series: series,
     onTap: onTap,
     highlight: highlight,
@@ -441,10 +453,11 @@ class _Tile extends StatelessWidget {
                   ),
         ),
         if (comparison != null)
-          Text(
-            comparison!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          _FitOrDrop(
+            short: comparison!,
+            full: (comparisonExtra ?? '').isEmpty
+                ? null
+                : '${comparison!} · ${comparisonExtra!}',
             style: theme.textTheme.labelSmall?.copyWith(
               color: highlight ? theme.colorScheme.primary : muted,
             ),
@@ -608,3 +621,37 @@ String homeKeyNumberLabel(
   HomeKeyNumber.avgDepth => l10n.dashboard_key_avgDepth,
   HomeKeyNumber.species => l10n.dashboard_key_species,
 };
+
+/// One line of text: [full] where it fits the width on one line, else
+/// [short] (elided if even that is too long).
+class _FitOrDrop extends StatelessWidget {
+  final String short;
+  final String? full;
+  final TextStyle? style;
+
+  const _FitOrDrop({required this.short, required this.full, this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    Text line(String text) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final full = this.full;
+    if (full == null) return line(short);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: full,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          ),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: box.maxWidth);
+        final fits = !painter.didExceedMaxLines;
+        painter.dispose();
+        return line(fits ? full : short);
+      },
+    );
+  }
+}

@@ -19496,6 +19496,8 @@
   "dashboard_panel_noDives": "Noch keine Tauchgänge",
   "dashboard_panel_gasMix": "Gasgemische",
   "dashboard_panel_diveTypes": "Tauchgangsarten",
+  "dashboard_panel_avgValue": "Ø {value}",
+  "dashboard_panel_monthsActive": "{active} von {months} Monaten",
   "dashboard_panel_shareShiftUp": "{label} plus {points} Punkte in den letzten 12 Monaten",
   "dashboard_panel_shareShiftDown": "{label} minus {points} Punkte in den letzten 12 Monaten",
   "dashboard_panel_depthMost": "Am häufigsten: {band}",

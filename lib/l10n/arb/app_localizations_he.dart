@@ -65209,6 +65209,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'סוגי צלילה';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'ממוצע $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active מתוך $months חודשים';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '$label עלה ב-$points נקודות ב-12 החודשים האחרונים';
   }

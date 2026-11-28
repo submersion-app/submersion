@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "Ancora nessuna immersione",
   "dashboard_panel_gasMix": "Miscele",
   "dashboard_panel_diveTypes": "Tipi di immersione",
+  "dashboard_panel_avgValue": "media {value}",
+  "dashboard_panel_monthsActive": "{active} mesi su {months}",
   "dashboard_panel_shareShiftUp": "{label} su di {points} punti negli ultimi 12 mesi",
   "dashboard_panel_shareShiftDown": "{label} giù di {points} punti negli ultimi 12 mesi",
   "dashboard_panel_depthMost": "Più: {band}",

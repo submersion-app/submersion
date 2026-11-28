@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -11,16 +12,17 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Up to three names with dive counts, each with a bar against the first.
-Widget _ranking(List<(String, int)> rows) {
+/// Up to three names with dive counts and when they were last dived, each
+/// with a bar against the first.
+Widget _ranking(UnitFormatter units, List<(String, int, DateTime?)> rows) {
   final top = rows.isEmpty ? 1 : rows.first.$2;
   return Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (final (name, count) in rows.take(3))
+      for (final (name, count, last) in rows.take(3))
         HomeBarRow(
           label: name,
-          value: '$count',
+          value: last == null ? '$count' : '$count · ${units.formatDate(last)}',
           fraction: top == 0 ? 0 : count / top,
         ),
     ],
@@ -50,8 +52,9 @@ class TopSitesPanel extends ConsumerWidget {
         isEmpty: (s) => s.topSites.isEmpty,
         emptyText: l10n.dashboard_panel_noDives,
         emptyIcon: Icons.location_on_outlined,
-        builder: (s) => _ranking([
-          for (final site in s.topSites) (site.siteName, site.diveCount),
+        builder: (s) => _ranking(ref.watch(unitFormatterProvider), [
+          for (final site in s.topSites)
+            (site.siteName, site.diveCount, site.lastDiveDate),
         ]),
       ),
     );
@@ -85,7 +88,9 @@ class TopBuddiesPanel extends ConsumerWidget {
                 onTap: () => context.push('/buddies/new'),
               )
             : null,
-        builder: (b) => _ranking([for (final r in b) (r.name, r.count)]),
+        builder: (b) => _ranking(ref.watch(unitFormatterProvider), [
+          for (final r in b) (r.name, r.count, r.date),
+        ]),
       ),
     );
   }

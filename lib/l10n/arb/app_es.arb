@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "Aún no hay inmersiones",
   "dashboard_panel_gasMix": "Mezclas de gas",
   "dashboard_panel_diveTypes": "Tipos de inmersión",
+  "dashboard_panel_avgValue": "media {value}",
+  "dashboard_panel_monthsActive": "{active} de {months} meses",
   "dashboard_panel_shareShiftUp": "{label} sube {points} puntos en los últimos 12 meses",
   "dashboard_panel_shareShiftDown": "{label} baja {points} puntos en los últimos 12 meses",
   "dashboard_panel_depthMost": "Más: {band}",

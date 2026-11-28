@@ -66170,6 +66170,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Duiktypes';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'gem. $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active van $months maanden';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '$label $points punten hoger in de afgelopen 12 maanden';
   }

@@ -19370,6 +19370,8 @@
   "dashboard_panel_noDives": "ダイブはまだありません",
   "dashboard_panel_gasMix": "混合ガス",
   "dashboard_panel_diveTypes": "ダイブの種類",
+  "dashboard_panel_avgValue": "平均 {value}",
+  "dashboard_panel_monthsActive": "{months}か月中{active}か月",
   "dashboard_panel_shareShiftUp": "過去12か月で{label}が{points}ポイント増加",
   "dashboard_panel_shareShiftDown": "過去12か月で{label}が{points}ポイント減少",
   "dashboard_panel_depthMost": "最多: {band}",

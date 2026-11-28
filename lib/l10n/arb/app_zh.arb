@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "还没有潜水",
   "dashboard_panel_gasMix": "气体混合",
   "dashboard_panel_diveTypes": "潜水类型",
+  "dashboard_panel_avgValue": "平均 {value}",
+  "dashboard_panel_monthsActive": "{months} 个月中的 {active} 个月",
   "dashboard_panel_shareShiftUp": "过去 12 个月{label}上升 {points} 个百分点",
   "dashboard_panel_shareShiftDown": "过去 12 个月{label}下降 {points} 个百分点",
   "dashboard_panel_depthMost": "最多：{band}",

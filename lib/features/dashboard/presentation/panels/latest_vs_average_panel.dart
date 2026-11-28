@@ -67,6 +67,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
                 : units.formatDepth(avg!.averages.maxDepth),
           ),
           fraction: fraction(depth, avg?.averages.maxDepth),
+          marker: avg?.averages.maxDepth == null ? null : 0.5,
         ),
       );
     }
@@ -84,6 +85,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
             runtime.inSeconds.toDouble(),
             avgSeconds?.toDouble(),
           ),
+          marker: avgSeconds == null ? null : 0.5,
         ),
       );
     }
@@ -99,6 +101,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
             avg?.sac == null ? null : fmt(avg!.sac!),
           ),
           fraction: fraction(point.value, avg?.sac),
+          marker: avg?.sac == null ? null : 0.5,
         ),
       );
     }

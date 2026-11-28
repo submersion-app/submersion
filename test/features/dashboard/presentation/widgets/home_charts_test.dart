@@ -160,6 +160,30 @@ void main() {
     });
   });
 
+  testWidgets('a bar row with a marker draws a tick, without none', (
+    tester,
+  ) async {
+    Future<void> row(double? marker) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: HomeBarRow(
+              label: 'Depth',
+              value: '18m',
+              fraction: 0.4,
+              marker: marker,
+            ),
+          ),
+        ),
+      ),
+    );
+    await row(0.5);
+    expect(find.byKey(HomeBarRow.markerKey), findsOneWidget);
+    await row(null);
+    expect(find.byKey(HomeBarRow.markerKey), findsNothing);
+  });
+
   testWidgets('bars show a value over each bar', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

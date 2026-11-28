@@ -66572,6 +66572,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Tipi di immersione';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'media $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active mesi su $months';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '$label su di $points punti negli ultimi 12 mesi';
   }

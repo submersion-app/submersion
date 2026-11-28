@@ -67592,6 +67592,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'أنواع الغطس';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active من $months أشهر';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '$label ارتفع $points نقطة في آخر 12 شهرًا';
   }

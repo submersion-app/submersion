@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/panels/activity_calendar_panel.dart';
@@ -57,7 +58,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('3 dives · 2 days'), findsOneWidget);
+      expect(find.text('3 dives · 2 days · 2 of 12 months'), findsOneWidget);
       await tester.tap(find.byType(ActivityCalendarPanel));
       await tester.pumpAndSettle();
       expect(nav.location, '/dives');
@@ -214,6 +215,48 @@ void main() {
       );
       expect(find.text('RMV trend'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('heads the line with its average and the change', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 10; i++)
+                TrendDataPoint(
+                  date: DateTime(2026, 1, 1 + i),
+                  value: i < 5 ? 16 : 14,
+                ),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^avg 15.* · -2')), findsOneWidget);
+    });
+
+    testWidgets('nine points give an average and no change', (tester) async {
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 9; i++)
+                TrendDataPoint(date: DateTime(2026, 1, 1 + i), value: 15),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^avg 15')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^avg 15.* · ')), findsNothing);
     });
 
     testWidgets('no gas data says so', (tester) async {
@@ -551,6 +594,51 @@ void main() {
       await tester.tap(find.byType(TopSitesPanel));
       await tester.pumpAndSettle();
       expect(nav.location, '/sites');
+    });
+
+    testWidgets('top sites and buddies say when they were last dived', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const Column(
+          children: [
+            Expanded(child: TopSitesPanel()),
+            Expanded(child: TopBuddiesPanel()),
+          ],
+        ),
+        width: 500,
+        height: 400,
+        overrides: [
+          diveStatisticsProvider.overrideWith(
+            (ref) async => _stats(
+              sites: [
+                TopSiteStat(
+                  siteId: 's',
+                  siteName: 'Salt Pier',
+                  diveCount: 38,
+                  lastDiveDate: DateTime.utc(2026, 5, 9),
+                ),
+              ],
+            ),
+          ),
+          homeTopBuddiesProvider.overrideWith(
+            (ref) async => [
+              RankingItem(
+                id: 'b',
+                name: 'Sam',
+                count: 21,
+                date: DateTime.utc(2026, 4, 3),
+              ),
+              RankingItem(id: 'c', name: 'Jo', count: 4),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^38 · .*2026')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^21 · .*2026')), findsOneWidget);
+      // No date, just the count.
+      expect(find.text('4'), findsOneWidget);
     });
 
     testWidgets('top buddies with none says so', (tester) async {

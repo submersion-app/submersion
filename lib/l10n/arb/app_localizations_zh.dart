@@ -62372,6 +62372,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_diveTypes => '潜水类型';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$months 个月中的 $active 个月';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '过去 12 个月$label上升 $points 个百分点';
   }

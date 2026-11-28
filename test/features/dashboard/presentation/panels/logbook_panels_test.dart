@@ -484,6 +484,30 @@ void main() {
     expect(data.flagsCollection.isButton, isTrue);
     handle.dispose();
   });
+  testWidgets('latest vs average marks the average on each bar', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const LatestVsAveragePanel(),
+      overrides: [
+        recentDivesProvider.overrideWith((ref) async => _dives),
+        homeAveragesProvider.overrideWith(
+          (ref) async => (
+            averages: const HomeAverages(
+              maxDepth: 20,
+              runtimeSeconds: 2800,
+              diveCount: 10,
+            ),
+            sac: null,
+          ),
+        ),
+        homeSacSeriesProvider.overrideWith((ref) async => []),
+      ],
+    );
+    expect(find.byKey(HomeBarRow.markerKey), findsNWidgets(2));
+  });
+
   testWidgets("latest vs average shows gas in the diver's unit", (
     tester,
   ) async {

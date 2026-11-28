@@ -63871,6 +63871,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'ダイブの種類';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$monthsか月中$activeか月';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '過去12か月で$labelが$pointsポイント増加';
   }

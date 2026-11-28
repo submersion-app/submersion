@@ -103976,6 +103976,18 @@ abstract class AppLocalizations {
   /// **'Dive types'**
   String get dashboard_panel_diveTypes;
 
+  /// Home SAC or RMV trend panel header: the average of the dives shown, value with its unit, e.g. avg 15.2 L/min
+  ///
+  /// In en, this message translates to:
+  /// **'avg {value}'**
+  String dashboard_panel_avgValue(String value);
+
+  /// Home Activity panel header, after the dive and day counts: how many of the months shown had a dive
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {months} months'**
+  String dashboard_panel_monthsActive(int active, int months);
+
   /// Home Gas mix and Dive types panels: the top segment's share rose this many percentage points over the last 12 months against the 12 before
   ///
   /// In en, this message translates to:

@@ -65552,6 +65552,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Dive types';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'avg $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active of $months months';
+  }
+
+  @override
   String dashboard_panel_shareShiftUp(String label, int points) {
     return '$label up $points points in the last 12 months';
   }

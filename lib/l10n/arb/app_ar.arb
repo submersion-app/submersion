@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "لا توجد غطسات بعد",
   "dashboard_panel_gasMix": "خلائط الغاز",
   "dashboard_panel_diveTypes": "أنواع الغطس",
+  "dashboard_panel_avgValue": "المتوسط {value}",
+  "dashboard_panel_monthsActive": "{active} من {months} أشهر",
   "dashboard_panel_shareShiftUp": "{label} ارتفع {points} نقطة في آخر 12 شهرًا",
   "dashboard_panel_shareShiftDown": "{label} انخفض {points} نقطة في آخر 12 شهرًا",
   "dashboard_panel_depthMost": "الأكثر: {band}",

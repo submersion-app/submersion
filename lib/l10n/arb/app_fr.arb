@@ -19371,6 +19371,8 @@
   "dashboard_panel_noDives": "Aucune plongée pour l'instant",
   "dashboard_panel_gasMix": "Mélanges",
   "dashboard_panel_diveTypes": "Types de plongée",
+  "dashboard_panel_avgValue": "moy. {value}",
+  "dashboard_panel_monthsActive": "{active} mois sur {months}",
   "dashboard_panel_shareShiftUp": "{label} en hausse de {points} points sur les 12 derniers mois",
   "dashboard_panel_shareShiftDown": "{label} en baisse de {points} points sur les 12 derniers mois",
   "dashboard_panel_depthMost": "Le plus : {band}",

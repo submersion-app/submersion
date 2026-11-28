@@ -601,4 +601,51 @@ void main() {
     expect(start.left, lessThan(tester.getRect(now).left));
     expect(tester.takeException(), isNull);
   });
+
+  group('last dive', () {
+    final withNumbers = HomeKeyNumbers(
+      careerDives: _full.careerDives,
+      careerTimeSeconds: _full.careerTimeSeconds,
+      divesThisYear: _full.divesThisYear,
+      timeThisYearSeconds: _full.timeThisYearSeconds,
+      monthlySeries: _full.monthlySeries,
+      daysSinceLastDive: 12,
+      lastDiveId: 'd412',
+      lastDiveSite: 'Salt Pier',
+      lastDiveMaxDepth: 18.4,
+      lastDiveRuntime: const Duration(minutes: 52),
+      avgSac: _full.avgSac,
+      avgSacChange: _full.avgSacChange,
+      sacSeries: _full.sacSeries,
+      nextTrip: _full.nextTrip,
+      species: _full.species,
+    );
+
+    testWidgets('adds its depth and runtime where the tile has room', (
+      tester,
+    ) async {
+      // Three tiles share a desktop row, so each has room for the line.
+      await _pump(
+        tester,
+        width: 1280,
+        numbers: HomeKeyNumbers(
+          careerDives: 412,
+          careerTimeSeconds: 386 * 3600,
+          daysSinceLastDive: 12,
+          lastDiveId: 'd412',
+          lastDiveSite: 'Salt Pier',
+          lastDiveMaxDepth: 18.4,
+          lastDiveRuntime: const Duration(minutes: 52),
+        ),
+      );
+      expect(find.text("Salt Pier · 18.4m · 52'"), findsOneWidget);
+    });
+
+    testWidgets('a narrow tile keeps the site and drops them', (tester) async {
+      await _pump(tester, width: 390, numbers: withNumbers, textScale: 2);
+      expect(find.textContaining('52'), findsNothing);
+      expect(find.textContaining('Salt Pier'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }

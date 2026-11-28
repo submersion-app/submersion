@@ -266,12 +266,19 @@ class HomeBarRow extends StatelessWidget {
   /// replaces [tone]'s.
   final Color? color;
 
+  /// A tick across the track at this fraction (0 to 1), such as where the
+  /// average sits. Null draws none.
+  final double? marker;
+
+  static const Key markerKey = ValueKey('home-bar-marker');
+
   const HomeBarRow({
     required this.label,
     required this.value,
     required this.fraction,
     this.tone = HomeBarTone.accent,
     this.color,
+    this.marker,
     super.key,
   });
 
@@ -327,13 +334,38 @@ class HomeBarRow extends StatelessWidget {
           ),
           if (fraction case final f?) ...[
             const SizedBox(height: 3),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: f.isNaN ? 0 : f.clamp(0.0, 1.0),
-                minHeight: 4,
-                color: barColor,
-                backgroundColor: scheme.outlineVariant.withValues(alpha: 0.5),
+            SizedBox(
+              height: 8,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: LinearProgressIndicator(
+                      value: f.isNaN ? 0 : f.clamp(0.0, 1.0),
+                      minHeight: 4,
+                      color: barColor,
+                      backgroundColor: scheme.outlineVariant.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                  ),
+                  if (marker case final m?)
+                    Align(
+                      // Bars fill from the start, so the tick follows the
+                      // reading direction too.
+                      alignment: AlignmentDirectional(
+                        m.clamp(0.0, 1.0) * 2 - 1,
+                        0,
+                      ),
+                      child: Container(
+                        key: markerKey,
+                        width: 2,
+                        height: 8,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
