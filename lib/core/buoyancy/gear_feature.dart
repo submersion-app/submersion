@@ -46,7 +46,10 @@ class GearFeature extends Equatable {
   /// [EquipmentType.tank] (tanks are modeled from the tank list).
   ///
   /// The prior is resolved through a strict ladder:
-  /// 1. Explicit [buoyancyKg] -> strength 8.0 (user told us the answer).
+  /// 1. Explicit [buoyancyKg] -> strength 8.0 (user told us the answer),
+  ///    unless [buoyancyIsEstimate]: a figure borrowed from a similar
+  ///    catalogue model (issue #5145) is evidence, not the answer, and takes
+  ///    the attribute tier's strength 4.0.
   /// 2. Attribute-derived physics prior from [traits] -> strength 4.0.
   /// 3. Legacy thickness parsed from [thickness]/[size]/[name] strings
   ///    (wetsuits only) -> strength 4.0 (parsed text carries real info).
@@ -60,6 +63,7 @@ class GearFeature extends Equatable {
     double? buoyancyKg,
     double? weightKg,
     GearBuoyancyTraits? traits,
+    bool buoyancyIsEstimate = false,
   }) {
     if (type == EquipmentType.weights || type == EquipmentType.tank) {
       throw ArgumentError('EquipmentType.${type.name} is not a gear feature');
@@ -72,7 +76,11 @@ class GearFeature extends Equatable {
     // no finiteness guard, so a value like 1e309 arrives here as Infinity.
     // Non-finite user numbers are treated as absent, never as a spec.
     final userBuoyancy = _finiteOrNull(buoyancyKg);
-    if (userBuoyancy != null) {
+    if (userBuoyancy != null && buoyancyIsEstimate) {
+      prior = userBuoyancy;
+      strength = _attributeStrength;
+      hasUserSpec = false;
+    } else if (userBuoyancy != null) {
       prior = userBuoyancy;
       strength = _metadataStrength;
       hasUserSpec = true;

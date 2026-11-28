@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
@@ -126,7 +127,9 @@ CatalogueOffer offerFor(
             fieldName: key,
             itemValue: mine,
             recordValue: theirs,
-            startTicked: mine == null,
+            // An estimate borrowed from a similar model (issue #5145) gives
+            // way to this model's own figure, as an empty field would.
+            startTicked: mine == null || isGearValueEstimated(working, key),
           ),
   ];
   return CatalogueOffer(
