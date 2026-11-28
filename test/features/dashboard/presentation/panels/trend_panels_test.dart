@@ -703,14 +703,13 @@ void main() {
         // MaterialApp animates from the previous theme: let it land.
         await tester.pump(const Duration(seconds: 1));
         final ring = tester.widget<HomeShareRing>(find.byType(HomeShareRing));
+        final fill = homePanelFill(
+          Theme.of(tester.element(find.byType(HomeShareRing))),
+        );
         for (final c in ring.colors) {
+          // As painted: a translucent colour shows the panel through it.
           expect(
-            contrastRatio(
-              c,
-              homePanelFill(
-                Theme.of(tester.element(find.byType(HomeShareRing))),
-              ),
-            ),
+            contrastRatio(Color.alphaBlend(c, fill), fill),
             greaterThanOrEqualTo(3.0),
             reason: '${preset.id} ${b.name} $c',
           );
