@@ -1,5 +1,4 @@
-import 'dart:ui' show Locale;
-
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -10,6 +9,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_units.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -125,5 +125,30 @@ void main() {
     );
     expect(saved.where((a) => a.isCustom).single.valueText, 'about 100');
     expect(saved.firstWhere((a) => a.key == 'internal_volume_ml').valueNum, 95);
+  });
+
+  testWidgets('the number fields show their helper to the diver', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: EquipmentAttributeFormSection(
+              type: EquipmentType.bcd,
+              values: const {},
+              units: const UnitFormatter(AppSettings()),
+              onChanged: (_) {},
+              onCleared: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.attrHelper_pocket_capacity_kg), findsOneWidget);
   });
 }
