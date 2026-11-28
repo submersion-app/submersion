@@ -86,7 +86,7 @@ void main() {
         width: 390,
         overrides: [homeActivityDaysProvider.overrideWith((ref) async => {})],
       );
-      expect(find.text('ACTIVITY, 6 MONTHS'), findsOneWidget);
+      expect(find.text('Activity, 6 months'), findsOneWidget);
     });
   });
 
@@ -103,7 +103,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('DIVES PER MONTH'), findsOneWidget);
+      expect(find.text('Dives per month'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -173,7 +173,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('RMV TREND'), findsOneWidget);
+      expect(find.text('RMV trend'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -407,7 +407,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('DIVE TYPES'), findsOneWidget);
+      expect(find.text('Dive types'), findsOneWidget);
       expect(find.text('60%'), findsOneWidget);
     });
   });

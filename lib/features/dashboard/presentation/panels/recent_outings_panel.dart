@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/outing_card.dart';
@@ -48,6 +49,8 @@ class RecentOutingsPanel extends ConsumerWidget {
     }
 
     return HomePanel(
+      icon: Icons.explore_outlined,
+      accentKey: HomeAccentKeys.dives,
       title: l10n.dashboard_panel_recentOutings,
       trailing: summary,
       semanticsValue: summary ?? '',

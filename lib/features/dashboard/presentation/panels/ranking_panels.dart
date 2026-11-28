@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -35,6 +36,8 @@ class TopSitesPanel extends ConsumerWidget {
     final stats = ref.watch(diveStatisticsProvider);
     final first = stats.value?.topSites.firstOrNull;
     return HomePanel(
+      icon: Icons.location_on_outlined,
+      accentKey: HomeAccentKeys.sites,
       title: l10n.dashboard_panel_topSites,
       semanticsValue: first == null
           ? ''
@@ -63,6 +66,8 @@ class TopBuddiesPanel extends ConsumerWidget {
     final buddies = ref.watch(homeTopBuddiesProvider);
     final first = buddies.value?.firstOrNull;
     return HomePanel(
+      icon: Icons.people_outlined,
+      accentKey: HomeAccentKeys.buddies,
       title: l10n.dashboard_panel_topBuddies,
       semanticsValue: first == null ? '' : '${first.name} ${first.count}',
       onTap: () => context.push('/buddies'),

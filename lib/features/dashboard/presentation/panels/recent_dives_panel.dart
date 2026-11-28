@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -71,6 +72,8 @@ class RecentDivesPanel extends ConsumerWidget {
     }
 
     return HomePanel(
+      icon: Icons.scuba_diving_outlined,
+      accentKey: HomeAccentKeys.dives,
       title: l10n.dashboard_panel_recentDives,
       semanticsValue: [
         for (final d in dives.value ?? const <Dive>[])

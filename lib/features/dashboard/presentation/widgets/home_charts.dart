@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 
 // Small charts for the Home panels. Plain painters rather than a charting
 // package: at this size a chart needs no axes, legends or touch handling,
@@ -60,7 +61,8 @@ class HomeSparkline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
+    final color =
+        HomePanel.accentOf(context) ?? Theme.of(context).colorScheme.primary;
     return CustomPaint(
       size: Size.infinite,
       painter: _SparklinePainter(
@@ -153,7 +155,7 @@ class HomeBars extends StatelessWidget {
             size: Size.infinite,
             painter: _BarsPainter(
               values,
-              theme.colorScheme.primary,
+              HomePanel.accentOf(context) ?? theme.colorScheme.primary,
               colors: colors,
             ),
           ),
@@ -252,7 +254,7 @@ class HomeBarRow extends StatelessWidget {
     final barColor =
         color ??
         switch (tone) {
-          HomeBarTone.accent => scheme.primary,
+          HomeBarTone.accent => HomePanel.accentOf(context) ?? scheme.primary,
           HomeBarTone.ok => status.ok.outline,
           HomeBarTone.warn => status.warn.outline,
           HomeBarTone.alert => status.alert.outline,
@@ -357,7 +359,7 @@ class HomeDayGrid extends StatelessWidget {
             from: from,
             weeks: weeks,
             empty: scheme.outlineVariant.withValues(alpha: 0.5),
-            filled: scheme.primary,
+            filled: HomePanel.accentOf(context) ?? scheme.primary,
           ),
         );
       },

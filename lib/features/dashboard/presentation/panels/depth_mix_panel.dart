@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -27,6 +28,8 @@ class DepthMixPanel extends ConsumerWidget {
       stats.value?.depthDistribution ?? const <DepthRangeStat>[],
     );
     return HomePanel(
+      icon: Icons.stacked_bar_chart,
+      accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_depthMix,
       semanticsValue: [
         for (final b in bands)

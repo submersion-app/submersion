@@ -344,7 +344,7 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('RECENT MEDIA'));
+    await tester.tap(find.text('Recent media'));
     await tester.pumpAndSettle();
     expect(nav.location, '/media');
   });

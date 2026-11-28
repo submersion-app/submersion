@@ -359,7 +359,7 @@ void main() {
           homeTripChecklistProvider.overrideWith((ref) async => null),
         ],
       );
-      expect(find.text('NEXT TRIP'), findsNothing);
+      expect(find.text('Next trip'), findsNothing);
     });
   });
 }

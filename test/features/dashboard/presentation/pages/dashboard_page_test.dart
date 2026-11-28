@@ -217,9 +217,9 @@ void main() {
     expect(find.byType(HomeHeaderBar), findsOneWidget);
     expect(find.byType(KeyNumbersPanel, skipOffstage: false), findsOneWidget);
     expect(find.byType(RecentDivesPanel, skipOffstage: false), findsOneWidget);
-    expect(find.text('GAS MIX', skipOffstage: false), findsOneWidget);
+    expect(find.text('Gas mix', skipOffstage: false), findsOneWidget);
     // Not in Balanced.
-    expect(find.text('TOP BUDDIES', skipOffstage: false), findsNothing);
+    expect(find.text('Top buddies', skipOffstage: false), findsNothing);
   });
 
   testWidgets('a hidden panel is absent and its data is never read', (
@@ -232,7 +232,7 @@ void main() {
         hiddenHomePanels: {'onThisDay', 'gasMix'},
       ),
     );
-    expect(find.text('GAS MIX', skipOffstage: false), findsNothing);
+    expect(find.text('Gas mix', skipOffstage: false), findsNothing);
     expect(builds['gasMix'], isNull);
     expect(builds['onThisDay'], isNull);
     expect(find.byType(RecentDivesPanel, skipOffstage: false), findsOneWidget);
@@ -330,7 +330,7 @@ void main() {
     );
     expect(first.top, lessThan(dives.top));
     expect(
-      tester.getRect(find.text('RECENT OUTINGS')).top,
+      tester.getRect(find.text('Recent outings')).top,
       greaterThan(first.top),
     );
   });

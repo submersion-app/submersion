@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 
 /// The painter [chart] draws with, after pumping it at a fixed size.
 Future<CustomPainter> _paint(
@@ -100,6 +102,61 @@ void main() {
         const HomeSparkline(values, invert: true),
       );
       expect(after.shouldRepaint(before), isTrue);
+    });
+  });
+
+  group('charts inside a panel paint in its accent', () {
+    Future<void> inPanel(WidgetTester tester, Widget chart) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: 300,
+                height: 160,
+                child: HomePanel(
+                  title: 'Chart',
+                  icon: Icons.bar_chart,
+                  accentKey: HomeAccentKeys.equipment,
+                  semanticsValue: '',
+                  child: chart,
+                ),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('bars', (tester) async {
+      await inPanel(tester, const HomeBars([1, 2]));
+      final painter = tester
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byType(HomeBars),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .painter!;
+      final theme = Theme.of(tester.element(find.byType(HomeBars)));
+      expect(
+        (painter as dynamic).color,
+        homeAccent(theme, HomeAccentKeys.equipment),
+      );
+    });
+
+    testWidgets('a sparkline', (tester) async {
+      await inPanel(tester, const HomeSparkline([1, 2, 3]));
+      final painter = tester
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byType(HomeSparkline),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .painter!;
+      final theme = Theme.of(tester.element(find.byType(HomeSparkline)));
+      expect(
+        (painter as dynamic).color,
+        homeAccent(theme, HomeAccentKeys.equipment),
+      );
     });
   });
 

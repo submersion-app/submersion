@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -33,6 +34,8 @@ class SacTrendPanel extends ConsumerWidget {
         ? units.formatSac(points.last.value)
         : units.formatRmv(points.last.value);
     return HomePanel(
+      icon: Icons.air,
+      accentKey: HomeAccentKeys.insights,
       title: sac
           ? l10n.dashboard_panel_sacTrend
           : l10n.dashboard_panel_rmvTrend,

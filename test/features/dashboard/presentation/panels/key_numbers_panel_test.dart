@@ -117,20 +117,20 @@ void main() {
   testWidgets('desktop shows the six default tiles', (tester) async {
     await _pump(tester, width: 1280);
     for (final title in [
-      'DIVES',
-      'TIME UNDER',
-      'LAST DIVE',
-      'AVG RMV',
-      'SPECIES',
-      'NEXT TRIP',
+      'Dives',
+      'Time under',
+      'Last dive',
+      'Avg RMV',
+      'Species',
+      'Next trip',
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
-    expect(find.text('DEEPEST THIS YEAR'), findsNothing);
+    expect(find.text('Deepest this year'), findsNothing);
     // In the deepest tile's old place: after the gas tile, before the trip.
-    final species = tester.getTopLeft(find.text('SPECIES')).dx;
-    expect(species, greaterThan(tester.getTopLeft(find.text('AVG RMV')).dx));
-    expect(species, lessThan(tester.getTopLeft(find.text('NEXT TRIP')).dx));
+    final species = tester.getTopLeft(find.text('Species')).dx;
+    expect(species, greaterThan(tester.getTopLeft(find.text('Avg RMV')).dx));
+    expect(species, lessThan(tester.getTopLeft(find.text('Next trip')).dx));
     expect(find.text('412'), findsOneWidget);
     expect(find.text('+47 this year'), findsOneWidget);
   });
@@ -202,11 +202,11 @@ void main() {
       width: 1280,
       numbers: const HomeKeyNumbers(careerDives: 0, careerTimeSeconds: 0),
     );
-    expect(find.text('DIVES'), findsOneWidget);
-    expect(find.text('TIME UNDER'), findsOneWidget);
-    expect(find.text('LAST DIVE'), findsNothing);
-    expect(find.text('AVG RMV'), findsNothing);
-    expect(find.text('NEXT TRIP'), findsNothing);
+    expect(find.text('Dives'), findsOneWidget);
+    expect(find.text('Time under'), findsOneWidget);
+    expect(find.text('Last dive'), findsNothing);
+    expect(find.text('Avg RMV'), findsNothing);
+    expect(find.text('Next trip'), findsNothing);
   });
 
   testWidgets('switching tiles on shows them', (tester) async {
@@ -215,8 +215,8 @@ void main() {
       width: 1280,
       settings: const AppSettings(hiddenHomeKeyNumbers: {}),
     );
-    expect(find.text('DEEPEST THIS YEAR'), findsOneWidget);
-    expect(find.text('AVG DEPTH'), findsOneWidget);
+    expect(find.text('Deepest this year'), findsOneWidget);
+    expect(find.text('Avg depth'), findsOneWidget);
   });
 
   testWidgets('imperial units show feet', (tester) async {
@@ -243,7 +243,7 @@ void main() {
         sacLane: GasConsumptionLane.sac,
       ),
     );
-    expect(find.text('AVG SAC'), findsOneWidget);
+    expect(find.text('Avg SAC'), findsOneWidget);
     expect(find.textContaining('bar/min'), findsOneWidget);
   });
 
@@ -405,7 +405,7 @@ void main() {
       ],
     );
     expect(find.text('Blue Hole'), findsOneWidget);
-    await tester.tap(find.text('DEEPEST THIS YEAR'));
+    await tester.tap(find.text('Deepest this year'));
     await tester.pumpAndSettle();
     expect(nav.location, '/dives/d400');
   });
@@ -422,7 +422,7 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('TIME UNDER'));
+    await tester.tap(find.text('Time under'));
     await tester.pumpAndSettle();
     expect(nav.location, '/dives');
   });
@@ -495,12 +495,12 @@ void main() {
       await _pump(tester, width: 390, settings: five);
       final panel = tester.getRect(find.byType(KeyNumbersPanel));
       final dives = tester.getRect(
-        find.ancestor(of: find.text('DIVES'), matching: find.byType(HomePanel)),
+        find.ancestor(of: find.text('Dives'), matching: find.byType(HomePanel)),
       );
       expect(dives.width, closeTo(panel.width, 1));
       for (final pair in [
-        ['TIME UNDER', 'LAST DIVE'],
-        ['AVG RMV', 'SPECIES'],
+        ['Time under', 'Last dive'],
+        ['Avg RMV', 'Species'],
       ]) {
         final a = tester.getRect(
           find.ancestor(
@@ -564,11 +564,11 @@ void main() {
       ),
     );
     final dives = tester.getRect(
-      find.ancestor(of: find.text('DIVES'), matching: find.byType(HomePanel)),
+      find.ancestor(of: find.text('Dives'), matching: find.byType(HomePanel)),
     );
     final time = tester.getRect(
       find.ancestor(
-        of: find.text('TIME UNDER'),
+        of: find.text('Time under'),
         matching: find.byType(HomePanel),
       ),
     );

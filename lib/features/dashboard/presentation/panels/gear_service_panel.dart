@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -39,6 +40,8 @@ class GearServicePanel extends ConsumerWidget {
         ? ServiceDueFilter.dueSoon
         : null;
     return HomePanel(
+      icon: Icons.build_outlined,
+      accentKey: HomeAccentKeys.equipment,
       title: l10n.dashboard_panel_gearService,
       // Nothing is said until the clocks have loaded: the empty text read
       // out while loading, or after a failed read, would be untrue.

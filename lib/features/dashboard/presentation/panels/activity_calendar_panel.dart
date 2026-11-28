@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -29,6 +30,8 @@ class ActivityCalendarPanel extends ConsumerWidget {
     final dives = shown.values.fold(0, (a, b) => a + b);
     final summary = l10n.dashboard_panel_activitySummary(dives, shown.length);
     return HomePanel(
+      icon: Icons.calendar_month_outlined,
+      accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_activity(months),
       trailing: days.hasValue ? summary : null,
       // Said only once loaded: "0 dives" while loading would be untrue.

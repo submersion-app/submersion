@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -22,6 +23,8 @@ class DivesPerMonthPanel extends ConsumerWidget {
       (a, m) => a + m.count,
     );
     return HomePanel(
+      icon: Icons.bar_chart,
+      accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_divesPerMonth,
       // Said only once loaded: a total of 0 while loading would be untrue.
       semanticsValue: months.hasValue ? '$total' : '',
