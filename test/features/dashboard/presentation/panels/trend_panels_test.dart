@@ -82,6 +82,35 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('never counts more active months than the window shows', (
+      tester,
+    ) async {
+      // A dive in every calendar month the window touches: the window
+      // starts the day after today a year back, so it spans 13 of them.
+      final now = DateTime.now();
+      await pumpPanel(
+        tester,
+        const ActivityCalendarPanel(),
+        width: 800,
+        overrides: [
+          homeActivityDaysProvider.overrideWith(
+            (ref) async => {
+              for (var m = 0; m <= 12; m++)
+                // The oldest on the last day of its month, inside the
+                // window whenever today is not the month's last day.
+                m == 12
+                        ? DateTime(now.year, now.month - 11, 0)
+                        : DateTime(now.year, now.month - m, 1):
+                    1,
+              DateTime(now.year, now.month, now.day): 1,
+            },
+          ),
+        ],
+      );
+      expect(find.textContaining('13 of 12'), findsNothing);
+      expect(find.textContaining('12 of 12 months'), findsOneWidget);
+    });
+
     testWidgets('a phone shows six months', (tester) async {
       await pumpPanel(
         tester,
@@ -270,6 +299,28 @@ void main() {
       // The title is in the panel's own label, not spoken twice.
       expect(find.bySemanticsLabel('RMV trend'), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('a change that rounds to nothing is left out', (tester) async {
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 10; i++)
+                TrendDataPoint(
+                  date: DateTime(2026, 1, 1 + i),
+                  value: i < 5 ? 15.0 : 15.01,
+                ),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^avg 15')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^avg 15.* · ')), findsNothing);
     });
 
     testWidgets('nine points give an average and no change', (tester) async {

@@ -76,6 +76,9 @@ class SacTrendPanel extends ConsumerWidget {
     // reads 0 rather than +0 or -0.
     final scale = math.pow(10, decimals);
     final rounded = (change * scale).round() / scale;
+    // A change too small to show says nothing, as the other comparisons
+    // leave theirs out.
+    if (rounded == 0) return average;
     final sign = rounded > 0 ? '+' : '';
     return '$average · $sign${formatFixedForDisplay(rounded, decimals)}';
   }

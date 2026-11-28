@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -28,7 +30,13 @@ class ActivityCalendarPanel extends ConsumerWidget {
         if (!e.key.isBefore(from)) e.key: e.value,
     };
     final dives = shown.values.fold(0, (a, b) => a + b);
-    final active = {for (final d in shown.keys) (d.year, d.month)}.length;
+    // The window starts the day after today a year back, so it touches 13
+    // calendar months; the first and last are partial pieces of the same
+    // month of the year, counted once.
+    final active = math.min(
+      {for (final d in shown.keys) (d.year, d.month)}.length,
+      months,
+    );
     final summary = [
       l10n.dashboard_panel_activitySummary(dives, shown.length),
       l10n.dashboard_panel_monthsActive(active, months),
