@@ -51,7 +51,8 @@ extension _ViewerChrome on _MediaViewerPageState {
           onShowInfo: () => showMediaInfoSheet(
             context,
             currentItem,
-            readOnly: photoLocked,
+            // Read-only too while an Unlink is held: the item is going.
+            readOnly: !photoEditable,
             sitting: photoSitting,
           ),
           // A photo held only in a dive's sitting has no row for the store to
@@ -79,7 +80,16 @@ extension _ViewerChrome on _MediaViewerPageState {
               !scratch && !photoUnlocked && canUnlock(currentItem, storedPhoto)
               ? () => unlockPhoto(storedPhoto!)
               : null,
-          // A file not kept offers its species, and nothing else.
+          // A file not kept has no link of the logbook's to undo.
+          onUnlinkMedia: !scratch && canUnlinkPhoto(currentItem)
+              ? () => unawaited(unlinkPhotoHeld(currentItem))
+              : null,
+          unlinkLabel: switch (unlinkScope) {
+            final scope? => _unlinkLabelFor(context, scope),
+            null => null,
+          },
+          // A file not kept offers its species, and nothing else. Off while
+          // an Unlink is held: the photo is about to go.
           writeControls: _namesEditable(currentItem),
           editBar: photoUnlocked
               ? MediaViewerEditBar(

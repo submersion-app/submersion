@@ -12,7 +12,7 @@ extension _ViewerPaging on _MediaViewerPageState {
   /// SiteMediaViewerPage, and the library view), which is what the per-caller
   /// guards kept missing.
   List<MediaItem> get _pageableMedia =>
-      widget.mediaList.where((m) => !m.isDocument).toList();
+      withoutUnlinked(widget.mediaList).where((m) => !m.isDocument).toList();
 
   /// Steps [delta] pages from the last page *requested*, not the last one
   /// settled on.

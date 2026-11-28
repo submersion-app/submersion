@@ -1,5 +1,17 @@
 part of 'media_viewer_page.dart';
 
+/// What the Identify viewer (issue #5122) keeps: each scratch file's sitting
+/// by id, the files kept, and whether a keep is running.
+mixin _ViewerScratchState on ConsumerState<MediaViewerPage> {
+  final Map<String, EditSession<PhotoRecord>> _scratchSittings = {};
+  Set<String> _scratchKept = const {};
+  bool _scratchKeeping = false;
+
+  /// Records [ids] as kept: their banner says so.
+  void _markScratchKept(Set<String> ids) =>
+      setState(() => _scratchKept = {..._scratchKept, ...ids});
+}
+
 /// The viewer over files the diver has not kept: the Identify viewer
 /// (issue #5122). See [ViewerScratch].
 extension _ViewerScratchMode on _MediaViewerPageState {
@@ -21,7 +33,7 @@ extension _ViewerScratchMode on _MediaViewerPageState {
   /// Identify viewer, only until it is kept: the kept file's tags live in
   /// the logbook from then on, and a change here would be lost.
   bool _namesEditable(MediaItem item) =>
-      widget.scratch == null ? !photoLocked : !_scratchKept.contains(item.id);
+      widget.scratch == null ? photoEditable : !_scratchKept.contains(item.id);
 
   /// The species tagged on each file not kept yet.
   ScratchTags _heldScratchTags() => {
@@ -94,8 +106,9 @@ extension _ViewerScratchMode on _MediaViewerPageState {
   }
 
   /// "Not in your library", with Keep, over a file not kept; a line saying
-  /// so once it is.
-  Widget _scratchBanner(BuildContext context, MediaItem current) {
+  /// so once it is. Null outside the Identify viewer.
+  Widget? _scratchBanner(BuildContext context, MediaItem current) {
+    if (widget.scratch == null) return null;
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final kept = _scratchKept.contains(current.id);
