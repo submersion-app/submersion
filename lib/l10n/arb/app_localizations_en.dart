@@ -56186,6 +56186,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => 'New photos and videos';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$items in $dives not yet checked for species.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Find species';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Not now';
+
+  @override
   String media_species_confirmTag(String name) {
     return 'Confirm $name';
   }

@@ -3,12 +3,15 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/dive_media_batch_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_planner.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_resume_store.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_run.dart';
+import 'package:submersion/features/species_id/data/services/species_new_media.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -112,4 +115,37 @@ final speciesBatchProgressProvider = Provider<SpeciesBatchProgress?>((ref) {
 final speciesBatchAvailableProvider = Provider<bool>((ref) {
   if (!marineLifeIdEnabled) return false;
   return ref.watch(installedSpeciesPackProvider).value != null;
+});
+
+/// The moment from which media counts as new for Home's hint (issue #5127).
+final speciesNewMediaMarkProvider = Provider<SpeciesNewMediaMark>(
+  (ref) => SpeciesNewMediaMark(ref.watch(sharedPreferencesProvider)),
+);
+
+/// Photos and videos added since Home last offered them and not yet checked
+/// for species (issue #5127), or null: none, no model here, or a run over
+/// many dives going, which looks at them anyway. Home only offers them; it
+/// never starts a run.
+final speciesNewMediaProvider = FutureProvider.autoDispose<SpeciesNewMedia?>((
+  ref,
+) async {
+  if (!ref.watch(speciesBatchAvailableProvider)) return null;
+  final running = ref.watch(
+    speciesBatchRunProvider.select((s) => s?.isActive ?? false),
+  );
+  if (running) return null;
+  ref.invalidateSelfWhen(ref.read(mediaRepositoryProvider).watchMediaChanges());
+  // A dive's own run looks at some of them meanwhile.
+  ref.invalidateSelfWhen(
+    ref.read(mediaIdentificationRepositoryProvider).watchChanges(),
+  );
+  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+  if (diverId == null) return null;
+  final media = ref.read(diveMediaBatchRepositoryProvider);
+  return findNewMedia(
+    mark: ref.read(speciesNewMediaMarkProvider),
+    diveIdsAddedAfter: (after) =>
+        media.diveIdsWithMedia(diverId: diverId, addedAfter: after),
+    plan: ref.read(speciesBatchPlannerProvider).plan,
+  );
 });

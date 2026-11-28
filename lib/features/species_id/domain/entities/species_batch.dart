@@ -256,3 +256,18 @@ DiveRunSummary addSummaries(DiveRunSummary a, DiveRunSummary b) {
     taggedSpeciesIds: ids,
   );
 }
+
+/// Photos and videos added since Home last offered them, not yet checked
+/// for species (issue #5127): what Home's hint offers to look at.
+class SpeciesNewMedia extends Equatable {
+  const SpeciesNewMedia({required this.diveIds, required this.items});
+
+  /// The dives with something to look at, newest first.
+  final List<String> diveIds;
+
+  /// The photos and videos to look at in them.
+  final int items;
+
+  @override
+  List<Object?> get props => [diveIds, items];
+}

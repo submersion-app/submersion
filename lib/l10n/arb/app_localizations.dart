@@ -89077,6 +89077,30 @@ abstract class AppLocalizations {
   /// **'Carrying on the search for species where it stopped, in {dives}. Its progress stays in view on every page.'**
   String speciesBatch_resumed(String dives);
 
+  /// No description provided for @speciesBatch_newMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New photos and videos'**
+  String get speciesBatch_newMediaTitle;
+
+  /// No description provided for @speciesBatch_newMediaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{items} in {dives} not yet checked for species.'**
+  String speciesBatch_newMediaBody(String items, String dives);
+
+  /// No description provided for @speciesBatch_newMediaFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species'**
+  String get speciesBatch_newMediaFind;
+
+  /// No description provided for @speciesBatch_newMediaDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get speciesBatch_newMediaDismiss;
+
   /// No description provided for @media_species_confirmTag.
   ///
   /// In en, this message translates to:

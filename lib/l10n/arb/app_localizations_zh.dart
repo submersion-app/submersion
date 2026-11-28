@@ -53490,6 +53490,20 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => '新的照片和视频';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives中的$items尚未检查物种。';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => '查找物种';
+
+  @override
+  String get speciesBatch_newMediaDismiss => '暂不';
+
+  @override
   String media_species_confirmTag(String name) {
     return '确认$name';
   }

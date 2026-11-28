@@ -25,7 +25,10 @@ class _Repository extends DiveMediaBatchRepository {
   String? askedFor;
 
   @override
-  Future<List<String>> diveIdsWithMedia({String? diverId}) async {
+  Future<List<String>> diveIdsWithMedia({
+    String? diverId,
+    int? addedAfter,
+  }) async {
     askedFor = diverId;
     if (failure != null) throw failure!;
     return ids;

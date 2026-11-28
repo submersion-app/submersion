@@ -57957,6 +57957,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => 'صور ومقاطع فيديو جديدة';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$items في $dives لم يُتحقق منها بعد بحثًا عن الأنواع.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'العثور على الأنواع';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'ليس الآن';
+
+  @override
   String media_species_confirmTag(String name) {
     return 'تأكيد $name';
   }

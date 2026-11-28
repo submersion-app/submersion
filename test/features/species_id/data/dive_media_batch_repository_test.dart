@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/repositories/dive_media_batch_repository.dart';
 
@@ -78,6 +79,32 @@ void main() {
       await insertTestMedia(id: 'x', diveId: 'x1');
 
       expect(await repository.diveIdsWithMedia(), ['x1', 'd1']);
+    });
+
+    test('only media added after a moment, when asked', () async {
+      await insertTestMedia(id: 'old', diveId: 'd1');
+      await insertTestMedia(id: 'new', diveId: 'd2');
+      await insertTestMedia(
+        id: 'sig',
+        diveId: 'd3',
+        fileType: 'instructor_signature',
+      );
+      final db = DatabaseService.instance.database;
+      await db.customStatement(
+        "UPDATE media SET created_at = 1000 WHERE id = 'old'",
+      );
+      await db.customStatement(
+        "UPDATE media SET created_at = 3000 WHERE id IN ('new', 'sig')",
+      );
+
+      expect(
+        await repository.diveIdsWithMedia(diverId: 'me', addedAfter: 2000),
+        ['d2'],
+      );
+      expect(
+        await repository.diveIdsWithMedia(diverId: 'me', addedAfter: 3000),
+        isEmpty,
+      );
     });
   });
 }

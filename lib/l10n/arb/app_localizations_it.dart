@@ -57070,6 +57070,20 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => 'Nuove foto e video';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$items in $dives non ancora controllati per le specie.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Trova specie';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Non ora';
+
+  @override
   String media_species_confirmTag(String name) {
     return 'Conferma $name';
   }

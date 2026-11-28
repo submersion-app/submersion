@@ -54733,6 +54733,20 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => '新しい写真と動画';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$divesの$itemsはまだ種のチェックをしていません。';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => '種を検出';
+
+  @override
+  String get speciesBatch_newMediaDismiss => '後で';
+
+  @override
   String media_species_confirmTag(String name) {
     return '$nameを確認';
   }

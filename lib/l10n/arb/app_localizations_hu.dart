@@ -56733,6 +56733,20 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => 'Új fotók és videók';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$items ($dives) még nincs fajokra ellenőrizve.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Fajok keresése';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Most nem';
+
+  @override
   String media_species_confirmTag(String name) {
     return '$name megerősítése';
   }

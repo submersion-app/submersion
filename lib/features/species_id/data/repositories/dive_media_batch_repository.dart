@@ -50,8 +50,13 @@ class DiveMediaBatchRepository {
 
   /// The dives with a photo or video, newest first, so a run over the whole
   /// logbook starts with the dives the diver remembers best. [diverId]
-  /// keeps it to that diver's dives.
-  Future<List<String>> diveIdsWithMedia({String? diverId}) async {
+  /// keeps it to that diver's dives, and [addedAfter] (epoch millis) to the
+  /// dives with a photo or video added since: the new media Home offers to
+  /// look at.
+  Future<List<String>> diveIdsWithMedia({
+    String? diverId,
+    int? addedAfter,
+  }) async {
     final db = _db;
     // Not a list of photo spellings: every legacy one reads as a photo.
     final notBrowsed = List.filled(
@@ -62,11 +67,13 @@ class DiveMediaBatchRepository {
         .customSelect(
           'SELECT d.id AS id FROM dives d '
           'WHERE EXISTS (SELECT 1 FROM media m WHERE m.dive_id = d.id '
-          'AND m.file_type NOT IN ($notBrowsed)) '
+          'AND m.file_type NOT IN ($notBrowsed)'
+          '${addedAfter == null ? '' : ' AND m.created_at > ?'}) '
           '${diverId == null ? '' : 'AND d.diver_id = ? '}'
           'ORDER BY d.dive_date_time DESC, d.id',
           variables: [
             for (final t in kNonBrowsableFileTypes) Variable.withString(t),
+            if (addedAfter != null) Variable.withInt(addedAfter),
             if (diverId != null) Variable.withString(diverId),
           ],
           readsFrom: {db.dives, db.media},

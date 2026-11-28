@@ -56715,6 +56715,20 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => 'Nieuwe foto\'s en video\'s';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$items in $dives nog niet op soorten gecontroleerd.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Soorten zoeken';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Niet nu';
+
+  @override
   String media_species_confirmTag(String name) {
     return '$name bevestigen';
   }

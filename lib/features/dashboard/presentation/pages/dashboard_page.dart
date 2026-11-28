@@ -46,6 +46,7 @@ import 'package:submersion/features/insights/presentation/providers/insights_pro
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/home_species_banner.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_progress_card.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_new_media_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Home as a technical dashboard (issue #4824): a slim header with the
@@ -190,6 +191,13 @@ class DashboardPage extends ConsumerWidget {
                     // The species model offer, for a diver who would
                     // otherwise never hear of it (issue #4881).
                     const SliverToBoxAdapter(child: HomeSpeciesBanner()),
+                    // New photos and videos not yet checked for species
+                    // (issue #5127): an offer, never a run of its own.
+                    const SliverToBoxAdapter(
+                      child: SpeciesNewMediaCard(
+                        margin: EdgeInsets.fromLTRB(12, 12, 12, 0),
+                      ),
+                    ),
                     // Find species over many dives, while it runs (issue
                     // #5127): draws nothing otherwise.
                     const SliverToBoxAdapter(

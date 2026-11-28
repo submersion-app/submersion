@@ -55873,6 +55873,20 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get speciesBatch_newMediaTitle => 'תמונות וסרטונים חדשים';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$items ב$dives עדיין לא נבדקו לזיהוי מינים.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'מציאת מינים';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'לא עכשיו';
+
+  @override
   String media_species_confirmTag(String name) {
     return 'אישור $name';
   }
