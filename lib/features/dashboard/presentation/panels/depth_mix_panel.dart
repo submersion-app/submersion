@@ -40,6 +40,7 @@ class DepthMixPanel extends ConsumerWidget {
         value: stats,
         isEmpty: (s) => s.depthDistribution.every((b) => b.count == 0),
         emptyText: l10n.dashboard_panel_noDives,
+        emptyIcon: Icons.stacked_bar_chart,
         builder: (s) {
           final bands = trimmedDepthBands(s.depthDistribution);
           // Trimming only drops bands from the deep end, so each keeps its

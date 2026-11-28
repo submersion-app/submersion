@@ -41,6 +41,7 @@ class LatestProfilePanel extends ConsumerWidget {
         value: latest,
         isEmpty: (v) => v == null || v.points.length < 2,
         emptyText: l10n.dashboard_recentDives_noProfileData,
+        emptyIcon: Icons.show_chart,
         // Against the sample times: a profile whose samples are unevenly
         // spaced keeps its true shape.
         builder: (v) => HomeSparkline(

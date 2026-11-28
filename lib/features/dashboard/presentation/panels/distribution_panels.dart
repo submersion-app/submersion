@@ -48,6 +48,7 @@ class _SharesPanel extends StatelessWidget {
         value: value,
         isEmpty: (s) => s.isEmpty,
         emptyText: l10n.dashboard_panel_noDives,
+        emptyIcon: icon,
         builder: (_) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [

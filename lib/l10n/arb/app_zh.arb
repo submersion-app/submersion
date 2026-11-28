@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "还没有记录潜伴",
   "dashboard_panel_gearService": "装备保养",
   "dashboard_panel_noGear": "添加装备以跟踪其保养",
+  "dashboard_panel_addGear": "添加装备",
+  "dashboard_panel_addBuddy": "添加潜伴",
   "dashboard_panel_overdue": "已逾期",
   "dashboard_panel_daysLeft": "{days} 天",
   "dashboard_panel_divesLeft": "{count} 次潜水",

@@ -66717,6 +66717,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajoutez du matériel pour suivre son entretien';
 
   @override
+  String get dashboard_panel_addGear => 'Ajouter un équipement';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Ajouter un binôme';
+
+  @override
   String get dashboard_panel_overdue => 'En retard';
 
   @override

@@ -62387,6 +62387,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_noGear => '添加装备以跟踪其保养';
 
   @override
+  String get dashboard_panel_addGear => '添加装备';
+
+  @override
+  String get dashboard_panel_addBuddy => '添加潜伴';
+
+  @override
   String get dashboard_panel_overdue => '已逾期';
 
   @override

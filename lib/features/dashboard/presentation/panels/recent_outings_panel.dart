@@ -59,6 +59,7 @@ class RecentOutingsPanel extends ConsumerWidget {
         value: outings,
         isEmpty: (o) => o.isEmpty,
         emptyText: l10n.dashboard_outings_empty,
+        emptyIcon: Icons.explore_outlined,
         builder: (shown) {
           // One depth scale across the cards, the deepest dive shown.
           final scale = shown

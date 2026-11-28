@@ -66445,6 +66445,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausrüstung hinzufügen, um die Wartung zu verfolgen';
 
   @override
+  String get dashboard_panel_addGear => 'Ausrüstung hinzufügen';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Buddy hinzufügen';
+
+  @override
   String get dashboard_panel_overdue => 'Überfällig';
 
   @override

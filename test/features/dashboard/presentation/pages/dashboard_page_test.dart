@@ -21,6 +21,7 @@ import 'package:submersion/features/dashboard/presentation/providers/home_outing
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_banner_row.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
@@ -210,6 +211,41 @@ Future<void> pumpHome(
 }
 
 void main() {
+  group('empty states', () {
+    Finder actionsOutsideFirstDive() => find.byWidgetPredicate(
+      (w) => w is FilledButton || w is ButtonStyleButton,
+      skipOffstage: false,
+    );
+
+    testWidgets('empty log shows no actions on dive-driven panels', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        dives: 0,
+        extra: [homeHasGearProvider.overrideWith((ref) async => false)],
+      );
+      expect(find.text('Add gear', skipOffstage: false), findsNothing);
+      expect(find.text('Add a buddy', skipOffstage: false), findsNothing);
+      final buttons = actionsOutsideFirstDive().evaluate().where(
+        (e) =>
+            e.findAncestorWidgetOfExactType<FirstDivePanel>() == null &&
+            e.findAncestorWidgetOfExactType<HomePanel>() != null,
+      );
+      expect(buttons, isEmpty);
+    });
+
+    testWidgets('with dives, the gear panel invites the diver to add gear', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        extra: [homeHasGearProvider.overrideWith((ref) async => false)],
+      );
+      expect(find.text('Add gear', skipOffstage: false), findsOneWidget);
+    });
+  });
+
   testWidgets('nothing stored shows the header and the Balanced panels', (
     tester,
   ) async {

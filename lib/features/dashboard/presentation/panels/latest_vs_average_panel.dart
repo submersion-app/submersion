@@ -39,6 +39,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
           value: divesAsync,
           isEmpty: (_) => true,
           emptyText: l10n.dashboard_recentDives_empty,
+          emptyIcon: Icons.compare_arrows,
           builder: (_) => const SizedBox.shrink(),
         ),
       );

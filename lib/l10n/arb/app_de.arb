@@ -19501,6 +19501,8 @@
   "dashboard_panel_noBuddies": "Noch keine Buddys erfasst",
   "dashboard_panel_gearService": "Ausrüstungswartung",
   "dashboard_panel_noGear": "Ausrüstung hinzufügen, um die Wartung zu verfolgen",
+  "dashboard_panel_addGear": "Ausrüstung hinzufügen",
+  "dashboard_panel_addBuddy": "Buddy hinzufügen",
   "dashboard_panel_overdue": "Überfällig",
   "dashboard_panel_daysLeft": "{days} T",
   "dashboard_panel_divesLeft": "{count, plural, =1{1 Tauchgang} other{{count} Tauchgänge}}",

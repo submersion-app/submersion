@@ -19375,6 +19375,8 @@
   "dashboard_panel_noBuddies": "記録されたバディはまだいません",
   "dashboard_panel_gearService": "器材のメンテナンス",
   "dashboard_panel_noGear": "器材を追加するとメンテナンスを管理できます",
+  "dashboard_panel_addGear": "器材を追加",
+  "dashboard_panel_addBuddy": "バディを追加",
   "dashboard_panel_overdue": "期限切れ",
   "dashboard_panel_daysLeft": "{days}日",
   "dashboard_panel_divesLeft": "{count, plural, =1{1本} other{{count}本}}",

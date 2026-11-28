@@ -66588,6 +66588,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiungi attrezzatura per seguirne la manutenzione';
 
   @override
+  String get dashboard_panel_addGear => 'Aggiungi attrezzatura';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Aggiungi un compagno';
+
+  @override
   String get dashboard_panel_overdue => 'Scaduta';
 
   @override

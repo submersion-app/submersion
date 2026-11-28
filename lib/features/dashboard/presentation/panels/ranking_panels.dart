@@ -5,6 +5,7 @@ import 'package:submersion/features/dashboard/presentation/home_panel_accent.dar
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
@@ -48,6 +49,7 @@ class TopSitesPanel extends ConsumerWidget {
         value: stats,
         isEmpty: (s) => s.topSites.isEmpty,
         emptyText: l10n.dashboard_panel_noDives,
+        emptyIcon: Icons.location_on_outlined,
         builder: (s) => _ranking([
           for (final site in s.topSites) (site.siteName, site.diveCount),
         ]),
@@ -76,6 +78,13 @@ class TopBuddiesPanel extends ConsumerWidget {
         value: buddies,
         isEmpty: (b) => b.isEmpty,
         emptyText: l10n.dashboard_panel_noBuddies,
+        emptyIcon: Icons.people_outlined,
+        emptyAction: homeLogHasDives(ref)
+            ? HomePanelEmptyAction(
+                label: l10n.dashboard_panel_addBuddy,
+                onTap: () => context.push('/buddies/new'),
+              )
+            : null,
         builder: (b) => _ranking([for (final r in b) (r.name, r.count)]),
       ),
     );

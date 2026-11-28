@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "Ainda não há duplas registradas",
   "dashboard_panel_gearService": "Manutenção do equipamento",
   "dashboard_panel_noGear": "Adicione equipamento para acompanhar a manutenção",
+  "dashboard_panel_addGear": "Adicionar equipamento",
+  "dashboard_panel_addBuddy": "Adicionar um parceiro",
   "dashboard_panel_overdue": "Atrasado",
   "dashboard_panel_daysLeft": "{days} d",
   "dashboard_panel_divesLeft": "{count, plural, =1{{count} mergulho} other{{count} mergulhos}}",

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A row's height in logical pixels: fixed per class, grown with the text
@@ -188,11 +189,19 @@ class _Overflowing extends StatelessWidget {
 }
 
 /// An always-on panel's content for an [AsyncValue]: a quiet bar while
-/// loading, one line on error, [emptyText] when [isEmpty], else [builder].
+/// loading, one line on error, the empty invitation when [isEmpty], else
+/// [builder]. With an [emptyIcon] the invitation is a [HomePanelEmpty]
+/// (with [emptyAction]'s button where there is one); without, one line.
 class HomePanelAsync<T> extends StatelessWidget {
   final AsyncValue<T> value;
   final bool Function(T value) isEmpty;
   final String emptyText;
+
+  /// The empty invitation's icon, normally the panel's own.
+  final IconData? emptyIcon;
+
+  /// What the diver can do about the emptiness, if anything.
+  final HomePanelEmptyAction? emptyAction;
   final Widget Function(T value) builder;
 
   const HomePanelAsync({
@@ -200,6 +209,8 @@ class HomePanelAsync<T> extends StatelessWidget {
     required this.isEmpty,
     required this.emptyText,
     required this.builder,
+    this.emptyIcon,
+    this.emptyAction,
     super.key,
   });
 
@@ -210,12 +221,18 @@ class HomePanelAsync<T> extends StatelessWidget {
     );
     return value.when(
       skipLoadingOnReload: true,
-      data: (v) => isEmpty(v)
-          ? Align(
+      data: (v) => !isEmpty(v)
+          ? builder(v)
+          : emptyIcon != null
+          ? HomePanelEmpty(
+              icon: emptyIcon!,
+              text: emptyText,
+              action: emptyAction,
+            )
+          : Align(
               alignment: Alignment.centerLeft,
               child: Text(emptyText, style: muted, maxLines: 2),
-            )
-          : builder(v),
+            ),
       loading: () => const Align(
         alignment: Alignment.topCenter,
         child: LinearProgressIndicator(minHeight: 2),

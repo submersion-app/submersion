@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "Nog geen buddy's vastgelegd",
   "dashboard_panel_gearService": "Onderhoud uitrusting",
   "dashboard_panel_noGear": "Voeg uitrusting toe om het onderhoud bij te houden",
+  "dashboard_panel_addGear": "Uitrusting toevoegen",
+  "dashboard_panel_addBuddy": "Buddy toevoegen",
   "dashboard_panel_overdue": "Achterstallig",
   "dashboard_panel_daysLeft": "{days} d",
   "dashboard_panel_divesLeft": "{count, plural, =1{1 duik} other{{count} duiken}}",

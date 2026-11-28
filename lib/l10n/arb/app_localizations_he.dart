@@ -65224,6 +65224,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_noGear => 'הוסף ציוד כדי לעקוב אחר התחזוקה שלו';
 
   @override
+  String get dashboard_panel_addGear => 'הוספת ציוד';
+
+  @override
+  String get dashboard_panel_addBuddy => 'הוספת שותף';
+
+  @override
   String get dashboard_panel_overdue => 'באיחור';
 
   @override

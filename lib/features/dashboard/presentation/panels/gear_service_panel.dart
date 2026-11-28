@@ -7,6 +7,7 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/presentation/equipment_service_navigation.dart';
@@ -66,6 +67,15 @@ class GearServicePanel extends ConsumerWidget {
         value: bars,
         isEmpty: (b) => b.isEmpty,
         emptyText: emptyText,
+        emptyIcon: Icons.build_outlined,
+        // Only a diver with dives is asked to add gear here: on an empty
+        // log the first-dive panel holds the one action on the page.
+        emptyAction: !hasGear && homeLogHasDives(ref)
+            ? HomePanelEmptyAction(
+                label: l10n.dashboard_panel_addGear,
+                onTap: () => context.push('/equipment/new'),
+              )
+            : null,
         builder: (b) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [

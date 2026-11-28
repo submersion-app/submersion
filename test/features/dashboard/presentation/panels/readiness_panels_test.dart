@@ -10,6 +10,8 @@ import 'package:submersion/features/dashboard/presentation/panels/next_trip_pane
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/document_l10n.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
@@ -50,6 +52,14 @@ final _trip = Trip(
   endDate: DateTime.now().add(const Duration(days: 30)),
   createdAt: DateTime(2026),
   updatedAt: DateTime(2026),
+);
+
+DiveStatistics _stats(int dives) => DiveStatistics(
+  totalDives: dives,
+  totalTimeSeconds: dives * 3000,
+  maxDepth: 30,
+  avgMaxDepth: 20,
+  totalSites: dives == 0 ? 0 : 1,
 );
 
 void main() {
@@ -130,12 +140,31 @@ void main() {
         overrides: [
           homeGearServiceProvider.overrideWith((ref) async => []),
           homeHasGearProvider.overrideWith((ref) async => false),
+          diveStatisticsProvider.overrideWith((ref) async => _stats(12)),
         ],
       );
       expect(find.text('Add gear to track its service'), findsOneWidget);
+      // With dives logged, the invitation carries its button.
+      expect(find.widgetWithText(FilledButton, 'Add gear'), findsOneWidget);
       await tester.tap(find.byType(GearServicePanel));
       await tester.pumpAndSettle();
       expect(nav.location, '/equipment/new');
+    });
+
+    testWidgets('with an empty log the invitation has no button', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const GearServicePanel(),
+        overrides: [
+          homeGearServiceProvider.overrideWith((ref) async => []),
+          homeHasGearProvider.overrideWith((ref) async => false),
+          diveStatisticsProvider.overrideWith((ref) async => _stats(0)),
+        ],
+      );
+      expect(find.text('Add gear to track its service'), findsOneWidget);
+      expect(find.byType(FilledButton), findsNothing);
     });
 
     testWidgets('gear with no service schedule is not told to add gear', (

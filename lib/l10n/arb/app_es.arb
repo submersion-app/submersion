@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "Aún no hay compañeros registrados",
   "dashboard_panel_gearService": "Mantenimiento del equipo",
   "dashboard_panel_noGear": "Añade equipo para seguir su mantenimiento",
+  "dashboard_panel_addGear": "Añadir equipo",
+  "dashboard_panel_addBuddy": "Añadir un compañero",
   "dashboard_panel_overdue": "Vencido",
   "dashboard_panel_daysLeft": "{days} d",
   "dashboard_panel_divesLeft": "{count, plural, =1{1 inmersión} other{{count} inmersiones}}",

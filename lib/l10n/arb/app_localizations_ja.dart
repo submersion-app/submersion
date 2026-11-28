@@ -63886,6 +63886,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_noGear => '器材を追加するとメンテナンスを管理できます';
 
   @override
+  String get dashboard_panel_addGear => '器材を追加';
+
+  @override
+  String get dashboard_panel_addBuddy => 'バディを追加';
+
+  @override
   String get dashboard_panel_overdue => '期限切れ';
 
   @override

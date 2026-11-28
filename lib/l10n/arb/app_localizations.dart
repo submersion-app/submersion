@@ -104006,6 +104006,18 @@ abstract class AppLocalizations {
   /// **'Add gear to track its service'**
   String get dashboard_panel_noGear;
 
+  /// Home: button on the empty Gear service panel that opens the new-gear form
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear'**
+  String get dashboard_panel_addGear;
+
+  /// Home: button on the empty Top buddies panel that opens the new-buddy form
+  ///
+  /// In en, this message translates to:
+  /// **'Add a buddy'**
+  String get dashboard_panel_addBuddy;
+
   /// No description provided for @dashboard_panel_overdue.
   ///
   /// In en, this message translates to:

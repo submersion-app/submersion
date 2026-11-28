@@ -67607,6 +67607,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_noGear => 'أضف معدات لتتبع صيانتها';
 
   @override
+  String get dashboard_panel_addGear => 'إضافة معدات';
+
+  @override
+  String get dashboard_panel_addBuddy => 'إضافة رفيق';
+
+  @override
   String get dashboard_panel_overdue => 'متأخرة';
 
   @override

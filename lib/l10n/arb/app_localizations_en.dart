@@ -65567,6 +65567,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_noGear => 'Add gear to track its service';
 
   @override
+  String get dashboard_panel_addGear => 'Add gear';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Add a buddy';
+
+  @override
   String get dashboard_panel_overdue => 'Overdue';
 
   @override

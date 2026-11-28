@@ -72,6 +72,7 @@ class ComingDuePanel extends ConsumerWidget {
         value: items,
         isEmpty: (i) => i.isEmpty,
         emptyText: l10n.dashboard_panel_nothingDue,
+        emptyIcon: Icons.event_outlined,
         builder: (list) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [

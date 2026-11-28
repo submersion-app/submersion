@@ -66556,6 +66556,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adicione equipamento para acompanhar a manutenção';
 
   @override
+  String get dashboard_panel_addGear => 'Adicionar equipamento';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Adicionar um parceiro';
+
+  @override
   String get dashboard_panel_overdue => 'Atrasado';
 
   @override

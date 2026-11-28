@@ -33,6 +33,7 @@ class DivesPerMonthPanel extends ConsumerWidget {
         value: months,
         isEmpty: (m) => m.every((c) => c.count == 0),
         emptyText: l10n.dashboard_panel_noDives,
+        emptyIcon: Icons.bar_chart,
         builder: (m) => HomeBars(
           [for (final c in m) c.count.toDouble()],
           // The narrow standalone month (CLDR's one-letter form): the first

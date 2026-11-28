@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "Aucun binôme enregistré",
   "dashboard_panel_gearService": "Entretien du matériel",
   "dashboard_panel_noGear": "Ajoutez du matériel pour suivre son entretien",
+  "dashboard_panel_addGear": "Ajouter un équipement",
+  "dashboard_panel_addBuddy": "Ajouter un binôme",
   "dashboard_panel_overdue": "En retard",
   "dashboard_panel_daysLeft": "{days} j",
   "dashboard_panel_divesLeft": "{count, plural, =1{{count} plongée} other{{count} plongées}}",

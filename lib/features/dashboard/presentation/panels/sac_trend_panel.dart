@@ -48,6 +48,7 @@ class SacTrendPanel extends ConsumerWidget {
         value: series,
         isEmpty: (p) => p.isEmpty,
         emptyText: l10n.dashboard_panel_noSac,
+        emptyIcon: Icons.air,
         builder: (_) => HomeSparkline(shown, fill: true),
       ),
     );

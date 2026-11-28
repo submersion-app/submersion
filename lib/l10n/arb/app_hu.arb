@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "Még nincs rögzített társ",
   "dashboard_panel_gearService": "Felszerelés karbantartása",
   "dashboard_panel_noGear": "Adj hozzá felszerelést a karbantartás követéséhez",
+  "dashboard_panel_addGear": "Felszerelés hozzáadása",
+  "dashboard_panel_addBuddy": "Társ hozzáadása",
   "dashboard_panel_overdue": "Lejárt",
   "dashboard_panel_daysLeft": "{days} n",
   "dashboard_panel_divesLeft": "{count, plural, =1{1 merülés} other{{count} merülés}}",

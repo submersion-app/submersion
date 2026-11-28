@@ -66186,6 +66186,12 @@ class AppLocalizationsNl extends AppLocalizations {
       'Voeg uitrusting toe om het onderhoud bij te houden';
 
   @override
+  String get dashboard_panel_addGear => 'Uitrusting toevoegen';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Buddy toevoegen';
+
+  @override
   String get dashboard_panel_overdue => 'Achterstallig';
 
   @override

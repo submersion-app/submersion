@@ -66191,6 +66191,12 @@ class AppLocalizationsHu extends AppLocalizations {
       'Adj hozzá felszerelést a karbantartás követéséhez';
 
   @override
+  String get dashboard_panel_addGear => 'Felszerelés hozzáadása';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Társ hozzáadása';
+
+  @override
   String get dashboard_panel_overdue => 'Lejárt';
 
   @override

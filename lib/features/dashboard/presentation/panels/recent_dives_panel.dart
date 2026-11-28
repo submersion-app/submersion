@@ -86,6 +86,7 @@ class RecentDivesPanel extends ConsumerWidget {
         value: dives,
         isEmpty: (d) => d.isEmpty,
         emptyText: l10n.dashboard_recentDives_empty,
+        emptyIcon: Icons.scuba_diving_outlined,
         builder: (list) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [

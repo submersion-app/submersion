@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "עדיין לא נרשמו שותפים",
   "dashboard_panel_gearService": "תחזוקת ציוד",
   "dashboard_panel_noGear": "הוסף ציוד כדי לעקוב אחר התחזוקה שלו",
+  "dashboard_panel_addGear": "הוספת ציוד",
+  "dashboard_panel_addBuddy": "הוספת שותף",
   "dashboard_panel_overdue": "באיחור",
   "dashboard_panel_daysLeft": "{days} י'",
   "dashboard_panel_divesLeft": "{count, plural, =1{צלילה אחת} other{{count} צלילות}}",

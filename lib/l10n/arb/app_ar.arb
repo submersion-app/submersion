@@ -19376,6 +19376,8 @@
   "dashboard_panel_noBuddies": "لم يُسجَّل رفاق بعد",
   "dashboard_panel_gearService": "صيانة المعدات",
   "dashboard_panel_noGear": "أضف معدات لتتبع صيانتها",
+  "dashboard_panel_addGear": "إضافة معدات",
+  "dashboard_panel_addBuddy": "إضافة رفيق",
   "dashboard_panel_overdue": "متأخرة",
   "dashboard_panel_daysLeft": "{days} ي",
   "dashboard_panel_divesLeft": "{count, plural, =1{غطسة واحدة} two{غطستان} few{{count} غطسات} many{{count} غطسة} other{{count} غطسة}}",

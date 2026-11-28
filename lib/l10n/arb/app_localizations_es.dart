@@ -66625,6 +66625,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'Añade equipo para seguir su mantenimiento';
 
   @override
+  String get dashboard_panel_addGear => 'Añadir equipo';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Añadir un compañero';
+
+  @override
   String get dashboard_panel_overdue => 'Vencido';
 
   @override
