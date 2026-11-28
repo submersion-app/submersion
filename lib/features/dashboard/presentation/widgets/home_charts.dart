@@ -377,23 +377,15 @@ class HomeBarRow extends StatelessWidget {
           ),
           if (fraction case final f?) ...[
             const SizedBox(height: 3),
-            SizedBox(
-              height: 8,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: f.isNaN ? 0 : f.clamp(0.0, 1.0),
-                      minHeight: 4,
-                      color: barColor,
-                      backgroundColor: scheme.outlineVariant.withValues(
-                        alpha: 0.5,
-                      ),
-                    ),
-                  ),
-                  if (marker case final m?)
+            // Only a row with a marker takes the taller track it needs, so
+            // panels sized for plain rows keep every row in view.
+            if (marker case final m?)
+              SizedBox(
+                height: 8,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _track(f, barColor, scheme),
                     Align(
                       // Bars fill from the start, so the tick follows the
                       // reading direction too.
@@ -408,14 +400,26 @@ class HomeBarRow extends StatelessWidget {
                         color: scheme.onSurface,
                       ),
                     ),
-                ],
-              ),
-            ),
+                  ],
+                ),
+              )
+            else
+              _track(f, barColor, scheme),
           ],
         ],
       ),
     );
   }
+
+  Widget _track(double f, Color color, ColorScheme scheme) => ClipRRect(
+    borderRadius: BorderRadius.circular(3),
+    child: LinearProgressIndicator(
+      value: f.isNaN ? 0 : f.clamp(0.0, 1.0),
+      minHeight: 4,
+      color: color,
+      backgroundColor: scheme.outlineVariant.withValues(alpha: 0.5),
+    ),
+  );
 }
 
 /// One cell per day from [from] to [to], weeks as columns (Monday on top),

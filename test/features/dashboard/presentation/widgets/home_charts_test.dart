@@ -184,6 +184,36 @@ void main() {
     expect(find.byKey(HomeBarRow.markerKey), findsNothing);
   });
 
+  testWidgets('a bar row without a marker keeps its plain height', (
+    tester,
+  ) async {
+    Future<double> rowHeight(double? marker) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: HomeBarRow(
+                  label: 'Depth',
+                  value: '18m',
+                  fraction: 0.4,
+                  marker: marker,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(HomeBarRow)).height;
+    }
+
+    final plain = await rowHeight(null);
+    final marked = await rowHeight(0.5);
+    expect(marked - plain, 4);
+  });
+
   testWidgets('bars show a value over each bar', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
