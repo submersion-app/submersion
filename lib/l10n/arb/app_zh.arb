@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "这些潜水的所有照片和视频都已检查过。",
   "speciesBatch_notOnDevice": "{count, plural, =1{其中 1 个不在此设备上。} other{其中 {count} 个不在此设备上。}}",
   "speciesBatch_downloadThem": "下载并检查",
+  "speciesBatch_downloadAndDiscard": "下载、检查后再删除",
+  "speciesBatch_downloadAndDiscardNote": "每个下载的副本会在其照片或视频检查完后立即删除。原本已有的副本会保留。照片图库中的原件由系统管理。",
   "speciesBatch_onDeviceOnly": "仅限此设备上已有的",
   "speciesBatch_takesAWhile": "这可能需要一些时间。请保持应用打开：应用在后台时查找会暂停。",
   "speciesBatch_start": "开始",

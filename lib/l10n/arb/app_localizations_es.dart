@@ -57048,6 +57048,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Descargar y examinar';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Descargar, revisar y volver a borrar';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Cada copia descargada se borra en cuanto se revisa su foto o vídeo. Las copias que ya estaban aquí se conservan. El sistema gestiona los originales de la fototeca.';
+
+  @override
   String get speciesBatch_onDeviceOnly =>
       'Solo lo que está en este dispositivo';
 

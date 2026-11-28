@@ -56995,6 +56995,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Scarica ed esamina';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Scarica, controlla e poi elimina';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Ogni copia scaricata viene eliminata appena la sua foto o il suo video è controllato. Le copie già presenti restano. Gli originali della libreria foto li gestisce il sistema.';
+
+  @override
   String get speciesBatch_onDeviceOnly =>
       'Solo ciò che è su questo dispositivo';
 

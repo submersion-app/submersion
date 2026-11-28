@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "Todas las fotos y vídeos de estas inmersiones ya están revisados.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 de ellos no está en este dispositivo.} other{{count} de ellos no están en este dispositivo.}}",
   "speciesBatch_downloadThem": "Descargar y examinar",
+  "speciesBatch_downloadAndDiscard": "Descargar, revisar y volver a borrar",
+  "speciesBatch_downloadAndDiscardNote": "Cada copia descargada se borra en cuanto se revisa su foto o vídeo. Las copias que ya estaban aquí se conservan. El sistema gestiona los originales de la fototeca.",
   "speciesBatch_onDeviceOnly": "Solo lo que está en este dispositivo",
   "speciesBatch_takesAWhile": "Puede tardar un rato. La app debe seguir abierta: la búsqueda se pausa mientras está en segundo plano.",
   "speciesBatch_start": "Iniciar",

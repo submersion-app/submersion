@@ -57880,6 +57880,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesBatch_downloadThem => 'تنزيلها وفحصها';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'التنزيل والتحقق ثم الحذف مجددًا';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'تُحذف كل نسخة منزّلة فور التحقق من صورتها أو مقطعها. تبقى النسخ التي كانت هنا من قبل. يدير النظام الأصول في مكتبة الصور.';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'فقط ما هو موجود على هذا الجهاز';
 
   @override

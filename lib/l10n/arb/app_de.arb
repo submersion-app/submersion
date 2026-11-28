@@ -16873,6 +16873,8 @@
   "speciesBatch_nothingToDo": "Alle Fotos und Videos dieser Tauchgänge sind bereits geprüft.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 davon ist nicht auf diesem Gerät.} other{{count} davon sind nicht auf diesem Gerät.}}",
   "speciesBatch_downloadThem": "Herunterladen und untersuchen",
+  "speciesBatch_downloadAndDiscard": "Herunterladen, untersuchen und wieder löschen",
+  "speciesBatch_downloadAndDiscardNote": "Jede heruntergeladene Kopie wird gelöscht, sobald ihr Foto oder Video untersucht ist. Kopien, die schon da waren, bleiben. Originale in der Fotomediathek verwaltet das System.",
   "speciesBatch_onDeviceOnly": "Nur, was auf diesem Gerät ist",
   "speciesBatch_takesAWhile": "Das kann eine Weile dauern. Lass die App offen: Im Hintergrund pausiert die Suche.",
   "speciesBatch_start": "Starten",

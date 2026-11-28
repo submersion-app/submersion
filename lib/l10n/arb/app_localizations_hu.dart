@@ -56660,6 +56660,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Letöltés és vizsgálat';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Letöltés, ellenőrzés, majd törlés';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Minden letöltött másolat törlődik, amint a fotó vagy videó ellenőrzése kész. A már itt lévő másolatok megmaradnak. A fotótár eredetijeit a rendszer kezeli.';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'Csak ami ezen az eszközön van';
 
   @override

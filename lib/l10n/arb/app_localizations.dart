@@ -88975,6 +88975,18 @@ abstract class AppLocalizations {
   /// **'Download and look at them'**
   String get speciesBatch_downloadThem;
 
+  /// No description provided for @speciesBatch_downloadAndDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Download, check, then delete again'**
+  String get speciesBatch_downloadAndDiscard;
+
+  /// No description provided for @speciesBatch_downloadAndDiscardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.'**
+  String get speciesBatch_downloadAndDiscardNote;
+
   /// No description provided for @speciesBatch_onDeviceOnly.
   ///
   /// In en, this message translates to:

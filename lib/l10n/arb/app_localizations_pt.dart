@@ -56977,6 +56977,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Baixar e examinar';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Transferir, verificar e voltar a apagar';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Cada cópia transferida é apagada assim que a foto ou o vídeo é verificado. As cópias que já estavam aqui ficam. Os originais da fototeca são geridos pelo sistema.';
+
+  @override
   String get speciesBatch_onDeviceOnly =>
       'Somente o que está neste dispositivo';
 

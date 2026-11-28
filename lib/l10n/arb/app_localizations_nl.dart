@@ -56641,6 +56641,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Downloaden en bekijken';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Downloaden, controleren en weer verwijderen';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Elke gedownloade kopie wordt verwijderd zodra de foto of video is gecontroleerd. Kopieën die er al waren, blijven. Originelen in de fotobibliotheek beheert het systeem.';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'Alleen wat op dit apparaat staat';
 
   @override

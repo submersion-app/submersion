@@ -6,13 +6,16 @@ import 'package:submersion/features/media/data/services/asset_resolution_service
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_location.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/species_id/data/repositories/dive_place_repository.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/run_media_resolvers.dart';
+import 'package:submersion/features/species_id/data/services/transient_downloads.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -49,6 +52,32 @@ final libraryOriginalHereProvider = Provider<Future<bool> Function(MediaItem)>(
     }
   },
 );
+
+/// Notes what reading an item for a Find species run may download, and
+/// hands back what deletes what came meanwhile (issue #5127): a copy from
+/// the media store's cache, or a network video's file. What was there
+/// before, the diver's own copy, stays.
+final speciesRunDownloadsProvider =
+    Provider<Future<Future<void> Function()> Function(MediaItem)>(
+      (ref) => (item) async {
+        final cache = (await ref.read(mediaStoreRuntimeProvider.future))?.cache;
+        return holdDownloads(
+          await downloadSpotsOf(
+            item,
+            cached: (hash, kind) async =>
+                await cache?.contains(hash, kind) ?? false,
+            removeCached: (hash, kind) async => cache?.remove(hash, kind),
+            networkVideoFile: (item) async {
+              if (!isNetworkVideo(item)) return null;
+              final url = Uri.tryParse(item.url!);
+              return url == null
+                  ? null
+                  : ref.read(networkVideoCacheProvider).cachedFileOf(url);
+            },
+          ),
+        );
+      },
+    );
 
 /// Where a dive is, for a Find species run (issue #4727).
 final divePlaceRepositoryProvider = Provider<DivePlaceRepository>(
@@ -110,6 +139,7 @@ final diveSpeciesRunProvider =
                 ),
               );
         },
+        holdDownloads: (item) => ref.read(speciesRunDownloadsProvider)(item),
         databaseGeneration: () => DatabaseService.instance.generation,
         inForeground: () =>
             WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,

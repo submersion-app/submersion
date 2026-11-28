@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "Toutes les photos et vidéos de ces plongées ont déjà été vérifiées.",
   "speciesBatch_notOnDevice": "{count, plural, =1{{count} n'est pas sur cet appareil.} other{{count} ne sont pas sur cet appareil.}}",
   "speciesBatch_downloadThem": "Télécharger et examiner",
+  "speciesBatch_downloadAndDiscard": "Télécharger, vérifier puis supprimer",
+  "speciesBatch_downloadAndDiscardNote": "Chaque copie téléchargée est supprimée dès que sa photo ou sa vidéo est vérifiée. Les copies déjà présentes restent. Le système gère les originaux de la photothèque.",
   "speciesBatch_onDeviceOnly": "Uniquement ce qui est sur cet appareil",
   "speciesBatch_takesAWhile": "Cela peut prendre un moment. L'application doit rester ouverte : la recherche se met en pause lorsqu'elle est en arrière-plan.",
   "speciesBatch_start": "Démarrer",

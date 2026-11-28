@@ -56863,6 +56863,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Herunterladen und untersuchen';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Herunterladen, untersuchen und wieder löschen';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Jede heruntergeladene Kopie wird gelöscht, sobald ihr Foto oder Video untersucht ist. Kopien, die schon da waren, bleiben. Originale in der Fotomediathek verwaltet das System.';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'Nur, was auf diesem Gerät ist';
 
   @override

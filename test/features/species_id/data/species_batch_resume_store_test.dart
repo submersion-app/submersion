@@ -56,8 +56,18 @@ void main() {
         dives: kept.dives,
         onDeviceOnly: true,
         fresh: false,
+        discardDownloads: false,
       ), database: () async => '/logbook.db');
       expect(store.read(), kept);
+
+      await store.remember((
+        dives: kept.dives,
+        onDeviceOnly: false,
+        fresh: false,
+        discardDownloads: true,
+      ), database: () async => '/logbook.db');
+      expect(store.read()!.discardDownloads, isTrue);
+      expect(store.read()!.onDeviceOnly, isFalse);
 
       await store.remember(null, database: () async => '/logbook.db');
       expect(store.read(), isNull);

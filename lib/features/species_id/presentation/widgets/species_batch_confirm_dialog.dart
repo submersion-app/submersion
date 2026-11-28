@@ -11,12 +11,26 @@ const int kSpeciesBatchLongRun = 500;
 /// The confirmation's width, where the screen has room for it.
 const double kSpeciesBatchDialogWidth = 480;
 
+/// What a run does with media not on this device.
+enum SpeciesBatchDownloads {
+  /// Downloads them and keeps the copies, as viewing them would.
+  keep,
+
+  /// Downloads them only to look, deleting each copy once looked at.
+  discard,
+
+  /// Leaves them out.
+  skip,
+}
+
 /// What the diver chose in [SpeciesBatchConfirmDialog]. [fresh] looks at
 /// every photo and video again, as Check again does on one dive.
+/// [discardDownloads] deletes again what the run downloaded only to look.
 typedef SpeciesBatchChoice = ({
   SpeciesBatchPlan plan,
   bool onDeviceOnly,
   bool fresh,
+  bool discardDownloads,
 });
 
 /// The confirmation before Find species over many dives (issue #5127). It
@@ -48,7 +62,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
   SpeciesBatchPlan _plan = const SpeciesBatchPlan();
   var _counted = false;
   Object? _failure;
-  var _onDeviceOnly = false;
+  var _downloads = SpeciesBatchDownloads.keep;
   var _recheck = false;
 
   @override
@@ -150,28 +164,43 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                 if (!plan.isEmpty && plan.notOnDevice > 0) ...[
                   const SizedBox(height: 12),
                   Text(l10n.speciesBatch_notOnDevice(plan.notOnDevice)),
-                  RadioGroup<bool>(
-                    groupValue: _onDeviceOnly,
-                    onChanged: (v) =>
-                        setState(() => _onDeviceOnly = v ?? false),
+                  RadioGroup<SpeciesBatchDownloads>(
+                    groupValue: _downloads,
+                    onChanged: (v) => setState(
+                      () => _downloads = v ?? SpeciesBatchDownloads.keep,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        RadioListTile<bool>(
+                        RadioListTile<SpeciesBatchDownloads>(
                           key: const ValueKey('species_batch_download'),
                           contentPadding: EdgeInsets.zero,
-                          value: false,
+                          value: SpeciesBatchDownloads.keep,
                           title: Text(l10n.speciesBatch_downloadThem),
                         ),
-                        RadioListTile<bool>(
+                        RadioListTile<SpeciesBatchDownloads>(
+                          key: const ValueKey('species_batch_download_discard'),
+                          contentPadding: EdgeInsets.zero,
+                          value: SpeciesBatchDownloads.discard,
+                          title: Text(l10n.speciesBatch_downloadAndDiscard),
+                        ),
+                        RadioListTile<SpeciesBatchDownloads>(
                           key: const ValueKey('species_batch_on_device_only'),
                           contentPadding: EdgeInsets.zero,
-                          value: true,
+                          value: SpeciesBatchDownloads.skip,
                           title: Text(l10n.speciesBatch_onDeviceOnly),
                         ),
                       ],
                     ),
                   ),
+                  if (_downloads == SpeciesBatchDownloads.discard)
+                    Text(
+                      l10n.speciesBatch_downloadAndDiscardNote,
+                      key: const ValueKey(
+                        'species_batch_download_discard_note',
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                 ],
                 if (plan.toLookAt > kSpeciesBatchLongRun) ...[
                   const SizedBox(height: 12),
@@ -202,8 +231,13 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
             onPressed: canStart
                 ? () => Navigator.of(context).pop<SpeciesBatchChoice>((
                     plan: plan,
-                    onDeviceOnly: plan.notOnDevice > 0 && _onDeviceOnly,
+                    onDeviceOnly:
+                        plan.notOnDevice > 0 &&
+                        _downloads == SpeciesBatchDownloads.skip,
                     fresh: fresh,
+                    discardDownloads:
+                        plan.notOnDevice > 0 &&
+                        _downloads == SpeciesBatchDownloads.discard,
                   ))
                 : null,
             child: Text(l10n.speciesBatch_start),

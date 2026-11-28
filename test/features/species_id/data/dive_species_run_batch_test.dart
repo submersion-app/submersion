@@ -186,4 +186,108 @@ void main() {
     await done;
     expect(run.isQueuedOrRunning('d1'), isFalse);
   });
+  group('downloading only to look, and deleting again', () {
+    late List<String> events;
+    late Map<String, List<RunItemOutcome>> outcomes;
+    late DiveSpeciesRun held;
+
+    setUp(() {
+      events = [];
+      outcomes = {};
+      held = DiveSpeciesRun(
+        mediaForDive: (_) async => [item('p1'), item('p2')],
+        diveLocation: (_) async => (exists: true, site: null, entry: null),
+        request: (item, _) async {
+          events.add('ask ${item.id}');
+          final queued = outcomes[item.id];
+          return queued == null || queued.isEmpty
+              ? RunItemOutcome.done
+              : queued.removeAt(0);
+        },
+        cancel: (_) {},
+        applyAll: (_, _) async => 0,
+        holdDownloads: (item) async {
+          events.add('hold ${item.id}');
+          return () async => events.add('release ${item.id}');
+        },
+        databaseGeneration: () => 0,
+      );
+    });
+    tearDown(() => held.dispose());
+
+    test('each item is noted before it is asked and cleared once looked '
+        'at', () async {
+      await held.start('d1', discardDownloads: true);
+
+      expect(events, [
+        'hold p1',
+        'ask p1',
+        'release p1',
+        'hold p2',
+        'ask p2',
+        'release p2',
+      ]);
+    });
+
+    test('an item put back keeps its download until it is looked at', () async {
+      outcomes['p1'] = [RunItemOutcome.notForeground];
+
+      await held.start('d1', discardDownloads: true);
+
+      expect(events.take(4), ['hold p1', 'ask p1', 'ask p1', 'release p1']);
+    });
+
+    test('without the choice nothing is noted or cleared', () async {
+      await held.start('d1');
+
+      expect(events, ['ask p1', 'ask p2']);
+    });
+
+    test('a cancelled run still clears the item in progress', () async {
+      held.dispose();
+      late DiveSpeciesRun cancelling;
+      cancelling = DiveSpeciesRun(
+        mediaForDive: (_) async => [item('p1'), item('p2')],
+        diveLocation: (_) async => (exists: true, site: null, entry: null),
+        request: (item, _) async {
+          events.add('ask ${item.id}');
+          cancelling.cancel('d1');
+          return RunItemOutcome.done;
+        },
+        cancel: (_) {},
+        applyAll: (_, _) async => 0,
+        holdDownloads: (item) async {
+          events.add('hold ${item.id}');
+          return () async => events.add('release ${item.id}');
+        },
+        databaseGeneration: () => 0,
+      );
+      held = cancelling;
+
+      await cancelling.start('d1', discardDownloads: true);
+
+      expect(events, ['hold p1', 'ask p1', 'release p1']);
+    });
+
+    test('noting what is there failing costs nothing', () async {
+      held.dispose();
+      held = DiveSpeciesRun(
+        mediaForDive: (_) async => [item('p1')],
+        diveLocation: (_) async => (exists: true, site: null, entry: null),
+        request: (item, _) async {
+          events.add('ask ${item.id}');
+          return RunItemOutcome.done;
+        },
+        cancel: (_) {},
+        applyAll: (_, _) async => 0,
+        holdDownloads: (_) async => throw StateError('cache gone'),
+        databaseGeneration: () => 0,
+      );
+
+      await held.start('d1', discardDownloads: true);
+
+      expect(events, ['ask p1']);
+      expect(held.stateOf('d1')!.phase, DiveRunPhase.finished);
+    });
+  });
 }

@@ -145,6 +145,11 @@ class MediaCacheStore {
     });
   }
 
+  /// Whether an entry for [contentHash] is indexed. Unlike [get], it leaves
+  /// the entry's LRU timestamp alone: asking is not using it.
+  Future<bool> contains(String contentHash, MediaCacheKind kind) async =>
+      await _relativePathOf(contentHash, kind) != null;
+
   /// Removes the entry for [contentHash], file and index row. A no-op when
   /// there is none.
   Future<void> remove(String contentHash, MediaCacheKind kind) async {

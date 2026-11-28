@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "Todas as fotos e vídeos destes mergulhos já foram verificados.",
   "speciesBatch_notOnDevice": "{count, plural, =1{{count} deles não está neste dispositivo.} other{{count} deles não estão neste dispositivo.}}",
   "speciesBatch_downloadThem": "Baixar e examinar",
+  "speciesBatch_downloadAndDiscard": "Transferir, verificar e voltar a apagar",
+  "speciesBatch_downloadAndDiscardNote": "Cada cópia transferida é apagada assim que a foto ou o vídeo é verificado. As cópias que já estavam aqui ficam. Os originais da fototeca são geridos pelo sistema.",
   "speciesBatch_onDeviceOnly": "Somente o que está neste dispositivo",
   "speciesBatch_takesAWhile": "Isso pode demorar. O app precisa continuar aberto: a busca fica em pausa enquanto o app está em segundo plano.",
   "speciesBatch_start": "Iniciar",

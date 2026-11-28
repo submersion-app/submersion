@@ -54663,6 +54663,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesBatch_downloadThem => 'ダウンロードして調べる';
 
   @override
+  String get speciesBatch_downloadAndDiscard => 'ダウンロードしてチェックし、その後削除';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'ダウンロードしたコピーは、その写真や動画のチェックが終わるとすぐに削除されます。もともとあったコピーは残ります。写真ライブラリのオリジナルはシステムが管理します。';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'このデバイスにあるものだけ';
 
   @override

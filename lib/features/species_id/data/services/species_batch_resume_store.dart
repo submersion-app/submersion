@@ -46,6 +46,7 @@ class SpeciesBatchResumeStore {
         dives: remaining.dives,
         onDeviceOnly: remaining.onDeviceOnly,
         fresh: remaining.fresh,
+        discardDownloads: remaining.discardDownloads,
         database: await database(),
       ),
     );
@@ -81,6 +82,7 @@ Future<int?> resumeSpeciesBatch({
     kept.plan,
     onDeviceOnly: kept.onDeviceOnly,
     fresh: kept.fresh,
+    discardDownloads: kept.discardDownloads,
   );
   return started ? kept.dives.length : null;
 }

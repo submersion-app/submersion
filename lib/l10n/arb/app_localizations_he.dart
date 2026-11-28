@@ -55802,6 +55802,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesBatch_downloadThem => 'הורדה ובדיקה';
 
   @override
+  String get speciesBatch_downloadAndDiscard => 'להוריד, לבדוק ואז למחוק שוב';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'כל עותק שהורד נמחק ברגע שהתמונה או הסרטון שלו נבדקו. עותקים שכבר היו כאן נשארים. את המקורות בספריית התמונות מנהלת המערכת.';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'רק מה שנמצא במכשיר זה';
 
   @override

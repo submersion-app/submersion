@@ -23,6 +23,7 @@ void main() {
   late DiveSpeciesRun runs;
   late SpeciesBatchRun batch;
   late List<SpeciesBatchRemaining?> remembered;
+  late List<String> heldFor;
 
   MediaItem item(String id, String diveId) => MediaItem(
     id: id,
@@ -63,6 +64,7 @@ void main() {
     afterApply = null;
     gate = null;
     remembered = [];
+    heldFor = [];
     runs = DiveSpeciesRun(
       mediaForDive: (diveId) async => media[diveId] ?? const [],
       diveLocation: (_) async => (exists: true, site: null, entry: null),
@@ -77,6 +79,10 @@ void main() {
         applied.add((diveId: items.first.mediaId, operationId: operationId));
         afterApply?.call();
         return {for (final i in items) ...?speciesOf[i.mediaId]};
+      },
+      holdDownloads: (item) async {
+        heldFor.add(item.id);
+        return () async {};
       },
       databaseGeneration: () => generation,
     );
@@ -104,6 +110,18 @@ void main() {
     expect(s.divesDone, 3);
     expect(s.itemsDone, 6);
     expect(s.summary.photos, 6);
+  });
+
+  test('deleting downloads again reaches the run of every dive', () async {
+    batch.start(plan(['d1', 'd2']), discardDownloads: true);
+    await batch.done;
+    expect(heldFor, ['a1', 'a2', 'b1']);
+  });
+
+  test('without the choice no download is noted', () async {
+    batch.start(plan(['d1', 'd2']));
+    await batch.done;
+    expect(heldFor, isEmpty);
   });
 
   test('a species tagged on several dives counts once', () async {
@@ -299,6 +317,14 @@ void main() {
       await batch.done;
 
       expect(remembered.first!.fresh, isTrue);
+    });
+
+    test('deleting again what it downloaded is kept too', () async {
+      batch.start(plan(['d1']), discardDownloads: true);
+      await batch.done;
+
+      expect(remembered.first!.discardDownloads, isTrue);
+      expect(remembered.first!.onDeviceOnly, isFalse);
     });
 
     test('a cancelled batch keeps nothing', () async {

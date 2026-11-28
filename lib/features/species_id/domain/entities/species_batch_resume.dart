@@ -12,6 +12,7 @@ class SpeciesBatchResume extends Equatable {
     required this.dives,
     required this.onDeviceOnly,
     required this.fresh,
+    this.discardDownloads = false,
     required this.database,
   });
 
@@ -26,6 +27,9 @@ class SpeciesBatchResume extends Equatable {
   /// Every photo and video is looked at again from the start.
   final bool fresh;
 
+  /// What was downloaded only to look is deleted again.
+  final bool discardDownloads;
+
   /// The path of the logbook the dives belong to. Another one open at the
   /// next start means nothing is resumed.
   final String database;
@@ -38,6 +42,7 @@ class SpeciesBatchResume extends Equatable {
     'database': database,
     'onDeviceOnly': onDeviceOnly,
     'fresh': fresh,
+    'discardDownloads': discardDownloads,
     'dives': [
       for (final d in dives)
         {'id': d.diveId, 'items': d.items, 'toLookAt': d.toLookAt},
@@ -73,10 +78,17 @@ class SpeciesBatchResume extends Equatable {
       dives: dives,
       onDeviceOnly: decoded['onDeviceOnly'] == true,
       fresh: decoded['fresh'] == true,
+      discardDownloads: decoded['discardDownloads'] == true,
       database: database,
     );
   }
 
   @override
-  List<Object?> get props => [dives, onDeviceOnly, fresh, database];
+  List<Object?> get props => [
+    dives,
+    onDeviceOnly,
+    fresh,
+    discardDownloads,
+    database,
+  ];
 }

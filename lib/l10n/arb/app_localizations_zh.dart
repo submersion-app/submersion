@@ -53421,6 +53421,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesBatch_downloadThem => '下载并检查';
 
   @override
+  String get speciesBatch_downloadAndDiscard => '下载、检查后再删除';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      '每个下载的副本会在其照片或视频检查完后立即删除。原本已有的副本会保留。照片图库中的原件由系统管理。';
+
+  @override
   String get speciesBatch_onDeviceOnly => '仅限此设备上已有的';
 
   @override

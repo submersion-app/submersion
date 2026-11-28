@@ -1,0 +1,168 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/species_id/data/services/transient_downloads.dart';
+
+/// Downloading for species ID only, and deleting again (issue #5127).
+void main() {
+  group('holdDownloads', () {
+    late Set<String> present;
+    late List<String> removed;
+
+    DownloadSpot spot(String name, {bool failsToAsk = false}) => DownloadSpot(
+      exists: () async {
+        if (failsToAsk) throw StateError('no access');
+        return present.contains(name);
+      },
+      remove: () async {
+        removed.add(name);
+        present.remove(name);
+      },
+    );
+
+    setUp(() {
+      present = {};
+      removed = [];
+    });
+
+    test('takes away only what came while the item was looked at', () async {
+      present = {'before'};
+      final release = await holdDownloads([spot('before'), spot('new')]);
+
+      present.add('new');
+      await release();
+
+      expect(removed, ['new']);
+      expect(present, {'before'});
+    });
+
+    test('a spot still empty afterwards is left alone', () async {
+      final release = await holdDownloads([spot('never')]);
+
+      await release();
+
+      expect(removed, isEmpty);
+    });
+
+    test('a spot that cannot be asked about is never removed', () async {
+      final release = await holdDownloads([spot('x', failsToAsk: true)]);
+      present.add('x');
+
+      await release();
+
+      expect(removed, isEmpty);
+    });
+
+    test('a failing removal is swallowed and the rest still go', () async {
+      final release = await holdDownloads([
+        DownloadSpot(
+          exists: () async => present.contains('a'),
+          remove: () async => throw const FileSystemException('locked'),
+        ),
+        spot('b'),
+      ]);
+      present.addAll({'a', 'b'});
+
+      await release();
+
+      expect(removed, ['b']);
+    });
+  });
+
+  group('downloadSpotsOf', () {
+    late Directory dir;
+
+    setUp(() async {
+      dir = await Directory.systemTemp.createTemp('transient_downloads');
+    });
+    tearDown(() async {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+
+    MediaItem item({
+      MediaType type = MediaType.photo,
+      MediaSourceType source = MediaSourceType.localFile,
+      String? hash,
+      String? url,
+    }) => MediaItem(
+      id: 'm',
+      mediaType: type,
+      sourceType: source,
+      contentHash: hash,
+      url: url,
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+
+    test(
+      'a stored copy: its original and its rendition in the cache',
+      () async {
+        final asked = <(String, MediaCacheKind)>[];
+        final gone = <(String, MediaCacheKind)>[];
+        final spots = await downloadSpotsOf(
+          item(hash: 'h1'),
+          cached: (hash, kind) async {
+            asked.add((hash, kind));
+            return false;
+          },
+          removeCached: (hash, kind) async => gone.add((hash, kind)),
+          networkVideoFile: (_) async => null,
+        );
+
+        expect(spots, hasLength(2));
+        for (final s in spots) {
+          await s.exists();
+          await s.remove();
+        }
+        expect(asked, [
+          ('h1', MediaCacheKind.original),
+          ('h1', MediaCacheKind.rendition),
+        ]);
+        expect(gone, asked);
+      },
+    );
+
+    test('a network video: its file in the video cache', () async {
+      final file = File(p.join(dir.path, 'v.mp4'));
+      final spots = await downloadSpotsOf(
+        item(
+          type: MediaType.video,
+          source: MediaSourceType.manifestEntry,
+          url: 'https://h.example/v.mp4',
+        ),
+        cached: (_, _) async => false,
+        removeCached: (_, _) async {},
+        networkVideoFile: (asked) async {
+          expect(asked.url, 'https://h.example/v.mp4');
+          return file;
+        },
+      );
+
+      expect(spots, hasLength(1));
+      expect(await spots.single.exists(), isFalse);
+      await file.writeAsBytes([1]);
+      expect(await spots.single.exists(), isTrue);
+      await spots.single.remove();
+      expect(await file.exists(), isFalse);
+    });
+
+    test(
+      'a local photo with no stored copy has nothing to take away',
+      () async {
+        final spots = await downloadSpotsOf(
+          item(),
+          cached: (_, _) async => false,
+          removeCached: (_, _) async {},
+          networkVideoFile: (_) async => null,
+        );
+
+        expect(spots, isEmpty);
+      },
+    );
+  });
+}

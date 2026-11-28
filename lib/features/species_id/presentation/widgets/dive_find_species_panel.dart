@@ -272,31 +272,42 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
           : await ref.read(diveMediaUpToDateProvider(dive.id).future),
       libraryOriginalHere: ref.read(libraryOriginalHereProvider),
     );
+    var discard = false;
     if (missing > 0) {
       if (!context.mounted) return;
       final l10n = context.l10n;
-      final go = await showDialog<bool>(
+      // Null for Cancel; true to delete again what is downloaded only to
+      // look (issue #5127).
+      final choice = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           content: Text(l10n.speciesReview_downloadBody(missing)),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.common_action_cancel),
+            ),
+            TextButton(
+              key: const ValueKey('dive_species_download_discard'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.speciesBatch_downloadAndDiscard),
             ),
             FilledButton(
               key: const ValueKey('dive_species_download'),
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(context).pop(false),
               child: Text(l10n.speciesReview_downloadAndFind),
             ),
           ],
         ),
       );
-      if (go != true) return;
+      if (choice == null) return;
+      discard = choice;
     }
     // Not awaited: the run outlives the tap; its own start dedups.
     unawaited(
-      ref.read(diveSpeciesRunProvider.notifier).start(dive.id, fresh: fresh),
+      ref
+          .read(diveSpeciesRunProvider.notifier)
+          .start(dive.id, fresh: fresh, discardDownloads: discard),
     );
   }
 

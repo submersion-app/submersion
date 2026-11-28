@@ -47,6 +47,7 @@ Future<BulkActionOutcome> findSpeciesInDives(
         choice.plan,
         onDeviceOnly: choice.onDeviceOnly,
         fresh: choice.fresh,
+        discardDownloads: choice.discardDownloads,
       );
   if (!started) {
     messenger?.showSnackBar(

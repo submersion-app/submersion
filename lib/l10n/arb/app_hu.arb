@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "Ezeknek a merüléseknek minden fotója és videója már át van vizsgálva.",
   "speciesBatch_notOnDevice": "{count, plural, other{Ebből {count} nincs ezen az eszközön.}}",
   "speciesBatch_downloadThem": "Letöltés és vizsgálat",
+  "speciesBatch_downloadAndDiscard": "Letöltés, ellenőrzés, majd törlés",
+  "speciesBatch_downloadAndDiscardNote": "Minden letöltött másolat törlődik, amint a fotó vagy videó ellenőrzése kész. A már itt lévő másolatok megmaradnak. A fotótár eredetijeit a rendszer kezeli.",
   "speciesBatch_onDeviceOnly": "Csak ami ezen az eszközön van",
   "speciesBatch_takesAWhile": "Ez eltarthat egy ideig. Az alkalmazásnak nyitva kell maradnia: a keresés szünetel, amíg az alkalmazás a háttérben van.",
   "speciesBatch_start": "Indítás",

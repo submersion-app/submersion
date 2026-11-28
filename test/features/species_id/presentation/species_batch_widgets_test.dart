@@ -110,6 +110,34 @@ void main() {
       expect(popped, isTrue);
       expect(chosen!.plan.dives, hasLength(2));
       expect(chosen!.onDeviceOnly, isFalse);
+      expect(chosen!.discardDownloads, isFalse);
+    });
+
+    testWidgets('offers to download, look and delete again', (tester) async {
+      await open(tester, diveCount: 1);
+      plans.add(
+        SpeciesBatchPlan(
+          dives: [_dive('d1', 4)],
+          notOnDevice: 3,
+          divesAsked: 1,
+        ),
+      );
+      await plans.close();
+      await tester.pump();
+
+      await tester.tap(
+        find.byKey(const ValueKey('species_batch_download_discard')),
+      );
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('species_batch_download_discard_note')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('species_batch_start')));
+      await tester.pumpAndSettle();
+
+      expect(chosen!.discardDownloads, isTrue);
+      expect(chosen!.onDeviceOnly, isFalse);
     });
 
     testWidgets('offers looking only at what is on this device', (
@@ -135,6 +163,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(chosen!.onDeviceOnly, isTrue);
+      expect(chosen!.discardDownloads, isFalse);
     });
 
     testWidgets('no download choice when everything is here', (tester) async {

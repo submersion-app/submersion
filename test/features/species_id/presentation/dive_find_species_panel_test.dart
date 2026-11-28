@@ -47,15 +47,20 @@ class _RecordingRun extends _FixedRun {
   /// Whether each started run was a fresh one (issue #4825).
   final fresh = <bool>[];
 
+  /// Whether each started run deletes its downloads again (issue #5127).
+  final discard = <bool>[];
+
   @override
   Future<void> start(
     String diveId, {
     bool fresh = false,
     bool onDeviceOnly = false,
+    bool discardDownloads = false,
     Future<String> Function()? operationId,
   }) async {
     started.add(diveId);
     this.fresh.add(fresh);
+    discard.add(discardDownloads);
   }
 }
 
@@ -467,6 +472,23 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('dive_species_download')));
       await tester.pumpAndSettle();
       expect(run.started, ['d1']);
+      expect(run.discard, [false]);
+    });
+
+    testWidgets('Download, look and delete again starts a run that deletes '
+        'its downloads (issue #5127)', (tester) async {
+      final run = _RecordingRun();
+      await pumpCard(tester, installed: pack, run: run, media: [away]);
+
+      await tester.tap(find.byKey(const ValueKey('dive_species_find')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('dive_species_download_discard')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(run.started, ['d1']);
+      expect(run.discard, [true]);
     });
 
     testWidgets('a library photo held only in iCloud is counted too', (

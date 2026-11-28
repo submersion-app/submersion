@@ -12,6 +12,7 @@ typedef SpeciesBatchRemaining = ({
   List<PlannedDive> dives,
   bool onDeviceOnly,
   bool fresh,
+  bool discardDownloads,
 });
 
 /// Find species over many dives (issue #5127): a selection, a trip or the
@@ -52,6 +53,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   final _pending = Queue<PlannedDive>();
   final _pendingIds = <String>{};
   var _onDeviceOnly = false;
+  var _discardDownloads = false;
   var _fresh = false;
   var _cancelled = false;
   var _disposed = false;
@@ -78,10 +80,14 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   /// [fresh] looks at every photo and video again from the start, as Check
   /// again does on one dive: dismissed suggestions come back and nothing is
   /// tagged on its own.
+  ///
+  /// [discardDownloads] deletes again what it downloaded only to look, once
+  /// each photo or video was looked at.
   bool start(
     SpeciesBatchPlan plan, {
     bool onDeviceOnly = false,
     bool fresh = false,
+    bool discardDownloads = false,
   }) {
     if (_disposed || (state?.isActive ?? false)) return false;
     _fresh = fresh;
@@ -92,6 +98,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       ..clear()
       ..addAll([for (final d in plan.dives) d.diveId]);
     _onDeviceOnly = onDeviceOnly;
+    _discardDownloads = discardDownloads;
     _cancelled = false;
     state = SpeciesBatchRunState(
       diveCount: plan.dives.length,
@@ -166,6 +173,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
         dive.diveId,
         fresh: _fresh,
         onDeviceOnly: _onDeviceOnly,
+        discardDownloads: _discardDownloads,
         operationId: _operationForApply,
       );
       if (_disposed) return;
@@ -213,7 +221,12 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
       await remember(
         dives == null
             ? null
-            : (dives: dives, onDeviceOnly: _onDeviceOnly, fresh: _fresh),
+            : (
+                dives: dives,
+                onDeviceOnly: _onDeviceOnly,
+                fresh: _fresh,
+                discardDownloads: _discardDownloads,
+              ),
       );
     } on Object catch (e) {
       _log.debug('Could not keep the batch for a restart', error: e);

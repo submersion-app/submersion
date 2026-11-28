@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "כל התמונות והסרטונים של הצלילות האלה כבר נבדקו.",
   "speciesBatch_notOnDevice": "{count, plural, =1{אחד מהם אינו במכשיר זה.} other{{count} מהם אינם במכשיר זה.}}",
   "speciesBatch_downloadThem": "הורדה ובדיקה",
+  "speciesBatch_downloadAndDiscard": "להוריד, לבדוק ואז למחוק שוב",
+  "speciesBatch_downloadAndDiscardNote": "כל עותק שהורד נמחק ברגע שהתמונה או הסרטון שלו נבדקו. עותקים שכבר היו כאן נשארים. את המקורות בספריית התמונות מנהלת המערכת.",
   "speciesBatch_onDeviceOnly": "רק מה שנמצא במכשיר זה",
   "speciesBatch_takesAWhile": "זה עשוי להימשך זמן מה. יש להשאיר את האפליקציה פתוחה: החיפוש מושהה כשהאפליקציה ברקע.",
   "speciesBatch_start": "התחלה",

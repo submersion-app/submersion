@@ -57113,6 +57113,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Télécharger et examiner';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Télécharger, vérifier puis supprimer';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Chaque copie téléchargée est supprimée dès que sa photo ou sa vidéo est vérifiée. Les copies déjà présentes restent. Le système gère les originaux de la photothèque.';
+
+  @override
   String get speciesBatch_onDeviceOnly =>
       'Uniquement ce qui est sur cet appareil';
 

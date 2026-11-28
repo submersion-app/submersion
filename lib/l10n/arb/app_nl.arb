@@ -16721,6 +16721,8 @@
   "speciesBatch_nothingToDo": "Alle foto's en video's van deze duiken zijn al gecontroleerd.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 daarvan staat niet op dit apparaat.} other{{count} daarvan staan niet op dit apparaat.}}",
   "speciesBatch_downloadThem": "Downloaden en bekijken",
+  "speciesBatch_downloadAndDiscard": "Downloaden, controleren en weer verwijderen",
+  "speciesBatch_downloadAndDiscardNote": "Elke gedownloade kopie wordt verwijderd zodra de foto of video is gecontroleerd. Kopieën die er al waren, blijven. Originelen in de fotobibliotheek beheert het systeem.",
   "speciesBatch_onDeviceOnly": "Alleen wat op dit apparaat staat",
   "speciesBatch_takesAWhile": "Dit kan even duren. De app moet geopend blijven: het zoeken wordt gepauzeerd zolang de app op de achtergrond staat.",
   "speciesBatch_start": "Starten",

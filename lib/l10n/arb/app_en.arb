@@ -33933,6 +33933,8 @@
   "speciesBatch_notOnDevice": "{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}",
   "@speciesBatch_notOnDevice": {"placeholders": {"count": {"type": "int"}}},
   "speciesBatch_downloadThem": "Download and look at them",
+  "speciesBatch_downloadAndDiscard": "Download, check, then delete again",
+  "speciesBatch_downloadAndDiscardNote": "Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.",
   "speciesBatch_onDeviceOnly": "Only what is on this device",
   "speciesBatch_takesAWhile": "This can take a while. Keep the app open: the search pauses while the app is in the background.",
   "speciesBatch_start": "Start",

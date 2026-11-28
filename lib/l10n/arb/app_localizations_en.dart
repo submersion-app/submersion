@@ -56112,6 +56112,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speciesBatch_downloadThem => 'Download and look at them';
 
   @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Download, check, then delete again';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.';
+
+  @override
   String get speciesBatch_onDeviceOnly => 'Only what is on this device';
 
   @override
