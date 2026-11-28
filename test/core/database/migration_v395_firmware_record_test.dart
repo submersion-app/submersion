@@ -53,6 +53,17 @@ void main() {
     },
   );
 
+  test(
+    'a database a main build took past v395 gets the column at open',
+    () async {
+      // Main shipped v396 before this rung landed, so a database at 396 never
+      // runs `from < 395`; beforeOpen adds the column.
+      final db = AppDatabase(dbAt(396));
+      addTearDown(db.close);
+      expect(await stored(db), {'firmware_version': null});
+    },
+  );
+
   test('a database already carrying the column keeps its value', () async {
     final db = AppDatabase(dbAt(394, withColumn: true));
     addTearDown(db.close);
