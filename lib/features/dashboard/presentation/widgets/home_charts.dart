@@ -156,10 +156,53 @@ class HomeBars extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
       fontSize: 9,
     );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final showValues =
+            valueLabels.isNotEmpty &&
+            _valuesFit(context, labelStyle, box.maxWidth);
+        return _column(context, labelStyle, showValues: showValues);
+      },
+    );
+  }
+
+  /// Whether every value label fits its bar's column: a clipped count
+  /// ("4512" cut to "45") reads as a different number, so where one does
+  /// not fit, none are drawn.
+  bool _valuesFit(BuildContext context, TextStyle? style, double width) {
+    if (values.isEmpty || !width.isFinite) return true;
+    final column = width / values.length;
+    final painter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    try {
+      for (final v in valueLabels) {
+        painter
+          ..text = TextSpan(
+            text: v,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          )
+          ..layout();
+        if (painter.width > column) return false;
+      }
+      return true;
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  Widget _column(
+    BuildContext context,
+    TextStyle? labelStyle, {
+    required bool showValues,
+  }) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (valueLabels.isNotEmpty) ...[
+        if (showValues) ...[
           Row(
             textDirection: TextDirection.ltr,
             children: [

@@ -204,6 +204,29 @@ void main() {
     expect(find.text('8'), findsOneWidget);
   });
 
+  testWidgets('counts too wide for their bars are left out, not cut', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 120,
+            height: 100,
+            child: HomeBars(
+              [4512, 3021, 2210, 1980, 873, 412, 37],
+              valueLabels: ['4512', '3021', '2210', '1980', '873', '412', '37'],
+            ),
+          ),
+        ),
+      ),
+    );
+    // A clipped "4512" would read as 45: no count is better than a wrong one.
+    expect(find.text('4512'), findsNothing);
+    expect(find.text('37'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('bars repaint when only their colours change', (tester) async {
     final before = await _paint(
       tester,

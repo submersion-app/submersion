@@ -338,6 +338,32 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a phone half-width panel with thousands of dives shows no '
+        'cut-off counts', (tester) async {
+      await pumpPanel(
+        tester,
+        const DepthMixPanel(),
+        width: 160,
+        overrides: [
+          diveStatisticsProvider.overrideWith(
+            (ref) async => _stats(
+              depths: [
+                for (var i = 0; i < 7; i++)
+                  DepthRangeStat(
+                    label: '${i * 10}-${i * 10 + 10}',
+                    minDepth: i * 10,
+                    maxDepth: i * 10 + 10,
+                    count: 4512 - i * 600,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+      expect(find.text('4512'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('labels bands in feet for an imperial diver', (tester) async {
       await pumpPanel(
         tester,
