@@ -19487,5 +19487,11 @@
   "equipment_manufacturer_unlink": "カタログとのリンクを解除",
   "settings_equipmentCatalogue_title": "器材カタログの更新をダウンロード",
   "settings_equipmentCatalogue_subtitle": "GitHubの確認は1日1回まで。あなたや器材に関する情報は送信されません。",
-  "equipment_manufacturer_checked": "{date}に確認"
+  "equipment_manufacturer_checked": "{date}に確認",
+  "attrLabel_environmentally_sealed": "環境シール",
+  "attrLabel_lp_ports": "中圧ポート",
+  "attrLabel_hp_ports": "高圧ポート",
+  "attrLabel_internal_volume_ml": "内容積 (mL)",
+  "attrHelper_burn_time_h": "最大出力時、メーカー公表値",
+  "attrHelper_pocket_capacity_kg": "ポケットに入る重量"
 }

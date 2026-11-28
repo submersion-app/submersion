@@ -66908,4 +66908,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'Geprüft am $date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Umweltversiegelt';
+
+  @override
+  String get attrLabel_lp_ports => 'ND-Anschlüsse';
+
+  @override
+  String get attrLabel_hp_ports => 'HD-Anschlüsse';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Innenvolumen (ml)';
+
+  @override
+  String get attrHelper_burn_time_h => 'Bei voller Leistung, laut Hersteller';
+
+  @override
+  String get attrHelper_pocket_capacity_kg =>
+      'Das Gewicht, das die Taschen fassen';
 }

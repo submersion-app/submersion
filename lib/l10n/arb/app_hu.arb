@@ -19488,5 +19488,11 @@
   "equipment_manufacturer_unlink": "Leválasztás a katalógusról",
   "settings_equipmentCatalogue_title": "A felszereléskatalógus frissítéseinek letöltése",
   "settings_equipmentCatalogue_subtitle": "Legfeljebb naponta egyszer ellenőrzi a GitHubot. Rólad vagy a felszerelésedről semmit nem küld.",
-  "equipment_manufacturer_checked": "Ellenőrizve: {date}"
+  "equipment_manufacturer_checked": "Ellenőrizve: {date}",
+  "attrLabel_environmentally_sealed": "Környezettől zárt",
+  "attrLabel_lp_ports": "Kisnyomású portok",
+  "attrLabel_hp_ports": "Nagynyomású portok",
+  "attrLabel_internal_volume_ml": "Belső térfogat (ml)",
+  "attrHelper_burn_time_h": "Teljes teljesítményen, a gyártó szerint",
+  "attrHelper_pocket_capacity_kg": "A zsebek által tartott súly"
 }

@@ -19488,5 +19488,11 @@
   "equipment_manufacturer_unlink": "Ontkoppelen van catalogus",
   "settings_equipmentCatalogue_title": "Updates van de uitrustingscatalogus downloaden",
   "settings_equipmentCatalogue_subtitle": "Controleert GitHub hooguit eenmaal per dag. Er wordt niets over jou of je uitrusting verzonden.",
-  "equipment_manufacturer_checked": "Gecontroleerd op {date}"
+  "equipment_manufacturer_checked": "Gecontroleerd op {date}",
+  "attrLabel_environmentally_sealed": "Omgevingsafgesloten",
+  "attrLabel_lp_ports": "LD-poorten",
+  "attrLabel_hp_ports": "HD-poorten",
+  "attrLabel_internal_volume_ml": "Binnenvolume (ml)",
+  "attrHelper_burn_time_h": "Op vol vermogen, volgens de fabrikant",
+  "attrHelper_pocket_capacity_kg": "Het gewicht dat de zakken bevatten"
 }

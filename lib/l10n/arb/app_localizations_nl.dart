@@ -66646,4 +66646,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'Gecontroleerd op $date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Omgevingsafgesloten';
+
+  @override
+  String get attrLabel_lp_ports => 'LD-poorten';
+
+  @override
+  String get attrLabel_hp_ports => 'HD-poorten';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Binnenvolume (ml)';
+
+  @override
+  String get attrHelper_burn_time_h => 'Op vol vermogen, volgens de fabrikant';
+
+  @override
+  String get attrHelper_pocket_capacity_kg =>
+      'Het gewicht dat de zakken bevatten';
 }

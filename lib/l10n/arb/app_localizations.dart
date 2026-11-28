@@ -104688,6 +104688,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checked {date}'**
   String equipment_manufacturer_checked(String date);
+
+  /// No description provided for @attrLabel_environmentally_sealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Environmentally sealed'**
+  String get attrLabel_environmentally_sealed;
+
+  /// No description provided for @attrLabel_lp_ports.
+  ///
+  /// In en, this message translates to:
+  /// **'LP ports'**
+  String get attrLabel_lp_ports;
+
+  /// No description provided for @attrLabel_hp_ports.
+  ///
+  /// In en, this message translates to:
+  /// **'HP ports'**
+  String get attrLabel_hp_ports;
+
+  /// No description provided for @attrLabel_internal_volume_ml.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal volume (mL)'**
+  String get attrLabel_internal_volume_ml;
+
+  /// No description provided for @attrHelper_burn_time_h.
+  ///
+  /// In en, this message translates to:
+  /// **'At full power, as the maker states it'**
+  String get attrHelper_burn_time_h;
+
+  /// No description provided for @attrHelper_pocket_capacity_kg.
+  ///
+  /// In en, this message translates to:
+  /// **'The weight its pockets hold'**
+  String get attrHelper_pocket_capacity_kg;
 }
 
 class _AppLocalizationsDelegate

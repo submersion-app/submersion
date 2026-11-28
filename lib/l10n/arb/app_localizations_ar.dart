@@ -68090,4 +68090,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'تم التحقق في $date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'محكم بيئيًا';
+
+  @override
+  String get attrLabel_lp_ports => 'منافذ الضغط المنخفض';
+
+  @override
+  String get attrLabel_hp_ports => 'منافذ الضغط العالي';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'الحجم الداخلي (مل)';
+
+  @override
+  String get attrHelper_burn_time_h => 'بالقدرة الكاملة، كما يذكر المصنّع';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'الوزن الذي تحمله الجيوب';
 }

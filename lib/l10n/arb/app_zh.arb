@@ -19488,5 +19488,11 @@
   "equipment_manufacturer_unlink": "取消与目录的关联",
   "settings_equipmentCatalogue_title": "下载装备目录更新",
   "settings_equipmentCatalogue_subtitle": "每天最多检查一次 GitHub。不会发送任何关于你或你的装备的信息。",
-  "equipment_manufacturer_checked": "核实于{date}"
+  "equipment_manufacturer_checked": "核实于{date}",
+  "attrLabel_environmentally_sealed": "环境密封",
+  "attrLabel_lp_ports": "低压接口",
+  "attrLabel_hp_ports": "高压接口",
+  "attrLabel_internal_volume_ml": "内部容积 (mL)",
+  "attrHelper_burn_time_h": "全功率下，按制造商标称",
+  "attrHelper_pocket_capacity_kg": "口袋可容纳的重量"
 }

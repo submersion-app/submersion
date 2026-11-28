@@ -19488,5 +19488,11 @@
   "equipment_manufacturer_unlink": "Scollega dal catalogo",
   "settings_equipmentCatalogue_title": "Scarica gli aggiornamenti del catalogo attrezzatura",
   "settings_equipmentCatalogue_subtitle": "Controlla GitHub al massimo una volta al giorno. Non viene inviato nulla su di te o sulla tua attrezzatura.",
-  "equipment_manufacturer_checked": "Verificato il {date}"
+  "equipment_manufacturer_checked": "Verificato il {date}",
+  "attrLabel_environmentally_sealed": "Sigillato ambientale",
+  "attrLabel_lp_ports": "Porte BP",
+  "attrLabel_hp_ports": "Porte AP",
+  "attrLabel_internal_volume_ml": "Volume interno (ml)",
+  "attrHelper_burn_time_h": "A piena potenza, secondo il produttore",
+  "attrHelper_pocket_capacity_kg": "Il peso che contengono le tasche"
 }

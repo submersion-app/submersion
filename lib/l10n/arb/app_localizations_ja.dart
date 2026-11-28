@@ -64331,4 +64331,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return '$dateに確認';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => '環境シール';
+
+  @override
+  String get attrLabel_lp_ports => '中圧ポート';
+
+  @override
+  String get attrLabel_hp_ports => '高圧ポート';
+
+  @override
+  String get attrLabel_internal_volume_ml => '内容積 (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => '最大出力時、メーカー公表値';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'ポケットに入る重量';
 }

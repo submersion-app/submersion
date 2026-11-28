@@ -62821,4 +62821,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return '核实于$date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => '环境密封';
+
+  @override
+  String get attrLabel_lp_ports => '低压接口';
+
+  @override
+  String get attrLabel_hp_ports => '高压接口';
+
+  @override
+  String get attrLabel_internal_volume_ml => '内部容积 (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => '全功率下，按制造商标称';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => '口袋可容纳的重量';
 }

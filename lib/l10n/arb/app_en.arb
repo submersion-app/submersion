@@ -38864,5 +38864,11 @@
   "settings_equipmentCatalogue_title": "Download equipment catalogue updates",
   "settings_equipmentCatalogue_subtitle": "Checks GitHub at most once a day. Nothing about you or your gear is sent.",
   "equipment_manufacturer_checked": "Checked {date}",
-  "@equipment_manufacturer_checked": {"placeholders": {"date": {"type": "String"}}}
+  "@equipment_manufacturer_checked": {"placeholders": {"date": {"type": "String"}}},
+  "attrLabel_environmentally_sealed": "Environmentally sealed",
+  "attrLabel_lp_ports": "LP ports",
+  "attrLabel_hp_ports": "HP ports",
+  "attrLabel_internal_volume_ml": "Internal volume (mL)",
+  "attrHelper_burn_time_h": "At full power, as the maker states it",
+  "attrHelper_pocket_capacity_kg": "The weight its pockets hold"
 }

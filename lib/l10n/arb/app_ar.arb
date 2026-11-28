@@ -19488,5 +19488,11 @@
   "equipment_manufacturer_unlink": "إلغاء الربط بالكتالوج",
   "settings_equipmentCatalogue_title": "تنزيل تحديثات كتالوج المعدات",
   "settings_equipmentCatalogue_subtitle": "يتحقق من GitHub مرة واحدة يوميًا على الأكثر. لا يُرسل أي شيء عنك أو عن معداتك.",
-  "equipment_manufacturer_checked": "تم التحقق في {date}"
+  "equipment_manufacturer_checked": "تم التحقق في {date}",
+  "attrLabel_environmentally_sealed": "محكم بيئيًا",
+  "attrLabel_lp_ports": "منافذ الضغط المنخفض",
+  "attrLabel_hp_ports": "منافذ الضغط العالي",
+  "attrLabel_internal_volume_ml": "الحجم الداخلي (مل)",
+  "attrHelper_burn_time_h": "بالقدرة الكاملة، كما يذكر المصنّع",
+  "attrHelper_pocket_capacity_kg": "الوزن الذي تحمله الجيوب"
 }

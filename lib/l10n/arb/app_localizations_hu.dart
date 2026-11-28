@@ -66653,4 +66653,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'Ellenőrizve: $date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Környezettől zárt';
+
+  @override
+  String get attrLabel_lp_ports => 'Kisnyomású portok';
+
+  @override
+  String get attrLabel_hp_ports => 'Nagynyomású portok';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Belső térfogat (ml)';
+
+  @override
+  String get attrHelper_burn_time_h =>
+      'Teljes teljesítményen, a gyártó szerint';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'A zsebek által tartott súly';
 }

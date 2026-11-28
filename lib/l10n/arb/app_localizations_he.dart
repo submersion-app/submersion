@@ -65685,4 +65685,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'נבדק ב-$date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'אטום סביבתית';
+
+  @override
+  String get attrLabel_lp_ports => 'יציאות לחץ נמוך';
+
+  @override
+  String get attrLabel_hp_ports => 'יציאות לחץ גבוה';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'נפח פנימי (מ\"ל)';
+
+  @override
+  String get attrHelper_burn_time_h => 'בעוצמה מלאה, לפי היצרן';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'המשקל שהכיסים מחזיקים';
 }

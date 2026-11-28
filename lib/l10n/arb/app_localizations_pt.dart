@@ -67019,4 +67019,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'Verificado em $date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Selado ambientalmente';
+
+  @override
+  String get attrLabel_lp_ports => 'Saídas de baixa pressão';
+
+  @override
+  String get attrLabel_hp_ports => 'Saídas de alta pressão';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Volume interno (ml)';
+
+  @override
+  String get attrHelper_burn_time_h =>
+      'Na potência máxima, segundo o fabricante';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'O peso que os bolsos comportam';
 }

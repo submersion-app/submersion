@@ -364,6 +364,25 @@ abstract final class EquipmentAttributeCatalog {
   );
   // A video light (#1997) is specced like a dive light, so it shares the
   // light's definitions: one key, one label, one filter.
+  // Burn time at full power: a DPV's and a light's, as makers state it.
+  static const _burnTime = EquipmentAttributeDef(
+    key: 'burn_time_h',
+    kind: AttributeKind.number,
+    dimension: AttributeDimension.durationH,
+  );
+  // A first stage's (or a regulator set's) published facts (issue #5145).
+  static const _environmentallySealed = EquipmentAttributeDef(
+    key: 'environmentally_sealed',
+    kind: AttributeKind.flag,
+  );
+  static const _lpPorts = EquipmentAttributeDef(
+    key: 'lp_ports',
+    kind: AttributeKind.number,
+  );
+  static const _hpPorts = EquipmentAttributeDef(
+    key: 'hp_ports',
+    kind: AttributeKind.number,
+  );
   static const _lumens = EquipmentAttributeDef(
     key: 'lumens',
     kind: AttributeKind.number,
@@ -536,8 +555,20 @@ abstract final class EquipmentAttributeCatalog {
         dimension: AttributeDimension.depthM,
       ),
     ],
-    EquipmentType.regulator: [_connection, _coldWaterRated],
-    EquipmentType.firstStage: [_connection, _coldWaterRated],
+    EquipmentType.regulator: [
+      _connection,
+      _coldWaterRated,
+      _environmentallySealed,
+      _lpPorts,
+      _hpPorts,
+    ],
+    EquipmentType.firstStage: [
+      _connection,
+      _coldWaterRated,
+      _environmentallySealed,
+      _lpPorts,
+      _hpPorts,
+    ],
     EquipmentType.secondStage: [_coldWaterRated],
     EquipmentType.hose: [
       // LP (low pressure, a regulator hose), HP (high pressure, to an SPG or
@@ -564,6 +595,13 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['jacket', 'back_inflate', 'wing', 'sidemount'],
       ),
       _liftCapacity,
+      // Integrated weight pockets: what they hold (issue #5145). The key is
+      // the weight pocket's, which means the same.
+      EquipmentAttributeDef(
+        key: 'pocket_capacity_kg',
+        kind: AttributeKind.number,
+        dimension: AttributeDimension.massKg,
+      ),
     ],
     EquipmentType.backplate: [
       EquipmentAttributeDef(
@@ -711,6 +749,11 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['single', 'twin', 'frameless'],
       ),
       EquipmentAttributeDef(key: 'prescription', kind: AttributeKind.flag),
+      // The low-volume figure mask makers publish, in millilitres.
+      EquipmentAttributeDef(
+        key: 'internal_volume_ml',
+        kind: AttributeKind.number,
+      ),
     ],
     EquipmentType.snorkel: [
       EquipmentAttributeDef(
@@ -727,7 +770,7 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['belt', 'integrated', 'trim', 'ankle'],
       ),
     ],
-    EquipmentType.light: [_lumens, _beamType],
+    EquipmentType.light: [_lumens, _beamType, _burnTime, _depthRating],
     EquipmentType.camera: [_depthRating],
     // The camera's parts (#1997).
     EquipmentType.lens: [
@@ -793,11 +836,7 @@ abstract final class EquipmentAttributeCatalog {
       // because that is how every scooter's burn time is specced -- "90 min",
       // not "1.5 h" (issue #1096). The rebreather's scrubber duration keeps
       // hours: those are quoted as "3 h", not "180 min".
-      EquipmentAttributeDef(
-        key: 'burn_time_h',
-        kind: AttributeKind.number,
-        dimension: AttributeDimension.durationH,
-      ),
+      _burnTime,
       EquipmentAttributeDef(
         key: 'battery_type',
         kind: AttributeKind.choice,

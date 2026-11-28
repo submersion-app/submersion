@@ -66024,4 +66024,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return 'Checked $date';
   }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Environmentally sealed';
+
+  @override
+  String get attrLabel_lp_ports => 'LP ports';
+
+  @override
+  String get attrLabel_hp_ports => 'HP ports';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Internal volume (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => 'At full power, as the maker states it';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'The weight its pockets hold';
 }
