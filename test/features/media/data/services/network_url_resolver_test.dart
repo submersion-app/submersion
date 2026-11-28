@@ -15,6 +15,63 @@ class _StubCreds implements NetworkCredentialsService {
 }
 
 void main() {
+  group('NetworkUrlResolver.fetch with a size limit (issue #5127)', () {
+    NetworkUrlResolver resolver(http.StreamedResponse Function() answer) =>
+        NetworkUrlResolver(
+          client: MockClient.streaming((request, body) async => answer()),
+          credentials: _StubCreds(null),
+        );
+
+    http.StreamedResponse streamed(
+      List<int> bytes, {
+      bool declareLength = true,
+      int status = 200,
+    }) => http.StreamedResponse(
+      Stream.fromIterable([
+        for (var i = 0; i < bytes.length; i += 4)
+          bytes.sublist(i, i + 4 > bytes.length ? bytes.length : i + 4),
+      ]),
+      status,
+      contentLength: declareLength ? bytes.length : null,
+      headers: {'content-type': 'image/jpeg'},
+    );
+
+    final url = Uri.parse('https://example.com/a.jpg');
+
+    test('an answer within the limit is read whole', () async {
+      final result = await resolver(
+        () => streamed(List.filled(10, 1)),
+      ).fetch(url, maxBytes: 10);
+
+      expect((result as NetworkBytesOk).bytes, List.filled(10, 1));
+      expect(result.contentType, 'image/jpeg');
+    });
+
+    test('a server saying it is larger is not read', () async {
+      final result = await resolver(
+        () => streamed(List.filled(11, 1)),
+      ).fetch(url, maxBytes: 10);
+
+      expect(result, isA<NetworkBytesError>());
+    });
+
+    test('an answer of no stated size stops once past the limit', () async {
+      final result = await resolver(
+        () => streamed(List.filled(40, 1), declareLength: false),
+      ).fetch(url, maxBytes: 10);
+
+      expect(result, isA<NetworkBytesError>());
+    });
+
+    test('a refusal is still told as one', () async {
+      final result = await resolver(
+        () => streamed(const [], status: 401),
+      ).fetch(url, maxBytes: 10);
+
+      expect(result, isA<NetworkBytesUnauthenticated>());
+    });
+  });
+
   group('NetworkUrlResolver.fetch', () {
     test('returns BytesData on 200', () async {
       final body = utf8.encode('hello');

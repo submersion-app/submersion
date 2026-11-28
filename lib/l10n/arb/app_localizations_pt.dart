@@ -57060,7 +57060,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$items em $dives ainda não verificados quanto a espécies.';
+    return '$dives com novas fotos e vídeos: $items ainda não verificados quanto a espécies.';
   }
 
   @override

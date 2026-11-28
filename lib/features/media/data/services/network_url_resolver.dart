@@ -55,9 +55,14 @@ class NetworkUrlResolver {
   final NetworkCredentialsService _credentials;
   final int _maxRedirects;
 
+  /// [maxBytes] stops reading once the answer grows past it, or before it
+  /// starts when the server says it is larger: a caller that wants only a
+  /// photo is never made to hold a file of any size (issue #5127). Without
+  /// it the whole answer is read, as before.
   Future<NetworkBytesResult> fetch(
     Uri uri, {
     Map<String, String>? extraHeaders,
+    int? maxBytes,
   }) async {
     var current = uri;
     for (var hop = 0; hop <= _maxRedirects; hop++) {
@@ -72,7 +77,11 @@ class NetworkUrlResolver {
       final headers = <String, String>{...?extraHeaders, ...?auth};
       final http.Response response;
       try {
-        response = await _client.get(current, headers: headers);
+        response = maxBytes == null
+            ? await _client.get(current, headers: headers)
+            : await _getCapped(current, headers, maxBytes);
+      } on _TooLarge {
+        return const NetworkBytesError('larger than allowed');
       } catch (e) {
         return NetworkBytesError('transport: $e');
       }
@@ -99,6 +108,35 @@ class NetworkUrlResolver {
     return const NetworkBytesError('Too many redirects');
   }
 
+  /// A GET whose body is read only up to [maxBytes]; [_TooLarge] past it.
+  /// Breaking out of the read cancels the transfer.
+  Future<http.Response> _getCapped(
+    Uri url,
+    Map<String, String> headers,
+    int maxBytes,
+  ) async {
+    final request = http.Request('GET', url)..headers.addAll(headers);
+    final streamed = await _client.send(request);
+    final declared = streamed.contentLength;
+    final ok = streamed.statusCode >= 200 && streamed.statusCode < 300;
+    if (ok && declared != null && declared > maxBytes) {
+      // Not read at all: cancelling the subscription drops the transfer.
+      await streamed.stream.listen(null).cancel();
+      throw const _TooLarge();
+    }
+    final body = BytesBuilder(copy: false);
+    await for (final chunk in streamed.stream) {
+      body.add(chunk);
+      if (ok && body.length > maxBytes) throw const _TooLarge();
+    }
+    return http.Response.bytes(
+      body.takeBytes(),
+      streamed.statusCode,
+      headers: streamed.headers,
+      request: streamed.request,
+    );
+  }
+
   /// Parses an HTTP `Last-Modified` header into a UTC [DateTime].
   ///
   /// `HttpDate.parse` accepts the RFC 1123, RFC 850, and asctime formats
@@ -115,4 +153,9 @@ class NetworkUrlResolver {
       return null;
     }
   }
+}
+
+/// An answer grew past what the caller allows.
+class _TooLarge implements Exception {
+  const _TooLarge();
 }

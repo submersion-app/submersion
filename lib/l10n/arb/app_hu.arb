@@ -16740,7 +16740,7 @@
   "speciesBatch_started": "Fajok keresése: {dives}. Az előrehaladás minden oldalon látható marad.",
   "speciesBatch_resumed": "A fajok keresése onnan folytatódik, ahol abbamaradt: {dives}. Az előrehaladás minden oldalon látható marad.",
   "speciesBatch_newMediaTitle": "Új fotók és videók",
-  "speciesBatch_newMediaBody": "{items} ({dives}) még nincs fajokra ellenőrizve.",
+  "speciesBatch_newMediaBody": "{dives} új fotókkal és videókkal: {items} még nincs fajokra ellenőrizve.",
   "speciesBatch_newMediaFind": "Fajok keresése",
   "speciesBatch_newMediaDismiss": "Most nem",
   "media_people_me": "Én",

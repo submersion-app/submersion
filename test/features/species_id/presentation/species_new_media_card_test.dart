@@ -138,7 +138,10 @@ void main() {
 
     expect(find.text('New photos and videos'), findsOne);
     expect(
-      find.text('2 photos and videos in 2 dives not yet checked for species.'),
+      find.text(
+        '2 dives with new photos and videos: 2 photos and videos not yet '
+        'checked for species.',
+      ),
       findsOne,
     );
     expect(repository.askedAfter, [1000]);

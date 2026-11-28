@@ -16740,7 +16740,7 @@
   "speciesBatch_started": "Soorten zoeken in {dives}. De voortgang blijft op elke pagina zichtbaar.",
   "speciesBatch_resumed": "Het zoeken naar soorten gaat verder waar het stopte, in {dives}. De voortgang blijft op elke pagina zichtbaar.",
   "speciesBatch_newMediaTitle": "Nieuwe foto's en video's",
-  "speciesBatch_newMediaBody": "{items} in {dives} nog niet op soorten gecontroleerd.",
+  "speciesBatch_newMediaBody": "{dives} met nieuwe foto's en video's: {items} nog niet op soorten gecontroleerd.",
   "speciesBatch_newMediaFind": "Soorten zoeken",
   "speciesBatch_newMediaDismiss": "Niet nu",
   "media_people_me": "Ik",

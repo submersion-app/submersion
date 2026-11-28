@@ -54740,7 +54740,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$divesの$itemsはまだ種のチェックをしていません。';
+    return '新しい写真と動画がある$dives：$itemsはまだ種のチェックをしていません。';
   }
 
   @override

@@ -16740,7 +16740,7 @@
   "speciesBatch_started": "מחפש מינים ב{dives}. ההתקדמות נשארת גלויה בכל עמוד.",
   "speciesBatch_resumed": "החיפוש אחר מינים ממשיך מהמקום שבו נעצר, ב{dives}. ההתקדמות נשארת גלויה בכל עמוד.",
   "speciesBatch_newMediaTitle": "תמונות וסרטונים חדשים",
-  "speciesBatch_newMediaBody": "{items} ב{dives} עדיין לא נבדקו לזיהוי מינים.",
+  "speciesBatch_newMediaBody": "{dives} עם תמונות וסרטונים חדשים: {items} עדיין לא נבדקו לזיהוי מינים.",
   "speciesBatch_newMediaFind": "מציאת מינים",
   "speciesBatch_newMediaDismiss": "לא עכשיו",
   "media_people_me": "אני",

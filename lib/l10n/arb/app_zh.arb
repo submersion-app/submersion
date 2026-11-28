@@ -16740,7 +16740,7 @@
   "speciesBatch_started": "正在{dives}中查找物种。进度在每个页面上都会显示。",
   "speciesBatch_resumed": "从中断处继续在{dives}中查找物种。进度在每个页面上都会显示。",
   "speciesBatch_newMediaTitle": "新的照片和视频",
-  "speciesBatch_newMediaBody": "{dives}中的{items}尚未检查物种。",
+  "speciesBatch_newMediaBody": "有新照片和视频的{dives}：{items}尚未检查物种。",
   "speciesBatch_newMediaFind": "查找物种",
   "speciesBatch_newMediaDismiss": "暂不",
   "media_people_me": "我",

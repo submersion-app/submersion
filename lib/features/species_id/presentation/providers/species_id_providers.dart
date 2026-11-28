@@ -463,7 +463,9 @@ Future<IdentificationImage?> identificationImageOf(
   // with the viewer's credentials, kept in memory only (issue #5147).
   final fetched = await fetchIdentificationBytes(
     item,
-    fetch: ref.read(networkUrlResolverProvider).fetch,
+    fetch: (uri) => ref
+        .read(networkUrlResolverProvider)
+        .fetch(uri, maxBytes: kIdentificationFetchMaxBytes),
   );
   return fetched == null ? null : IdentificationImage.bytes(fetched);
 }

@@ -50,7 +50,7 @@ class SpeciesNewMediaCard extends ConsumerWidget {
             Text(
               l10n.speciesBatch_newMediaBody(
                 l10n.speciesBatch_items(hint.items),
-                l10n.speciesBatch_inDives(hint.diveIds.length),
+                l10n.speciesBatch_dives(hint.diveIds.length),
               ),
             ),
             Align(

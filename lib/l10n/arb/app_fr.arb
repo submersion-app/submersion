@@ -16740,7 +16740,7 @@
   "speciesBatch_started": "Recherche des espèces dans {dives}. La progression reste visible sur chaque page.",
   "speciesBatch_resumed": "La recherche des espèces reprend là où elle s’était arrêtée, dans {dives}. La progression reste visible sur chaque page.",
   "speciesBatch_newMediaTitle": "Nouvelles photos et vidéos",
-  "speciesBatch_newMediaBody": "{items} dans {dives} pas encore vérifiées pour les espèces.",
+  "speciesBatch_newMediaBody": "{dives} avec de nouvelles photos et vidéos : {items} pas encore vérifiées pour les espèces.",
   "speciesBatch_newMediaFind": "Trouver les espèces",
   "speciesBatch_newMediaDismiss": "Plus tard",
   "media_people_me": "Moi",

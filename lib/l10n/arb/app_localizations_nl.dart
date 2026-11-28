@@ -56722,7 +56722,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$items in $dives nog niet op soorten gecontroleerd.';
+    return '$dives met nieuwe foto\'s en video\'s: $items nog niet op soorten gecontroleerd.';
   }
 
   @override

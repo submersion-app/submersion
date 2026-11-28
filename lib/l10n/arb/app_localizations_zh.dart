@@ -53497,7 +53497,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$dives中的$items尚未检查物种。';
+    return '有新照片和视频的$dives：$items尚未检查物种。';
   }
 
   @override

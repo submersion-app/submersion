@@ -56741,7 +56741,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$items ($dives) még nincs fajokra ellenőrizve.';
+    return '$dives új fotókkal és videókkal: $items még nincs fajokra ellenőrizve.';
   }
 
   @override

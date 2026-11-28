@@ -89092,7 +89092,7 @@ abstract class AppLocalizations {
   /// No description provided for @speciesBatch_newMediaBody.
   ///
   /// In en, this message translates to:
-  /// **'{items} in {dives} not yet checked for species.'**
+  /// **'{dives} with new photos and videos: {items} not yet checked for species.'**
   String speciesBatch_newMediaBody(String items, String dives);
 
   /// No description provided for @speciesBatch_newMediaFind.

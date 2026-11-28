@@ -33957,7 +33957,7 @@
   "speciesBatch_resumed": "Carrying on the search for species where it stopped, in {dives}. Its progress stays in view on every page.",
   "@speciesBatch_resumed": {"placeholders": {"dives": {"type": "String"}}},
   "speciesBatch_newMediaTitle": "New photos and videos",
-  "speciesBatch_newMediaBody": "{items} in {dives} not yet checked for species.",
+  "speciesBatch_newMediaBody": "{dives} with new photos and videos: {items} not yet checked for species.",
   "@speciesBatch_newMediaBody": {"placeholders": {"items": {"type": "String"}, "dives": {"type": "String"}}},
   "speciesBatch_newMediaFind": "Find species",
   "speciesBatch_newMediaDismiss": "Not now",

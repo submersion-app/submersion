@@ -16892,7 +16892,7 @@
   "speciesBatch_started": "Arten werden gesucht in {dives}. Der Fortschritt bleibt auf jeder Seite sichtbar.",
   "speciesBatch_resumed": "Die Artensuche wird fortgesetzt, wo sie aufgehört hat, in {dives}. Der Fortschritt bleibt auf jeder Seite sichtbar.",
   "speciesBatch_newMediaTitle": "Neue Fotos und Videos",
-  "speciesBatch_newMediaBody": "{items} in {dives} noch nicht auf Arten untersucht.",
+  "speciesBatch_newMediaBody": "{dives} mit neuen Fotos und Videos: {items} noch nicht auf Arten untersucht.",
   "speciesBatch_newMediaFind": "Arten finden",
   "speciesBatch_newMediaDismiss": "Ausblenden",
   "media_people_me": "Ich",

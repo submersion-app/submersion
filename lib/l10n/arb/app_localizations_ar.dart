@@ -57964,7 +57964,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$items في $dives لم يُتحقق منها بعد بحثًا عن الأنواع.';
+    return '$dives بصور ومقاطع جديدة: $items لم يُتحقق منها بعد بحثًا عن الأنواع.';
   }
 
   @override

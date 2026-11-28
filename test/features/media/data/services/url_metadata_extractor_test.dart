@@ -12,6 +12,7 @@ class _StubResolver implements NetworkUrlResolver {
   Future<NetworkBytesResult> fetch(
     Uri uri, {
     Map<String, String>? extraHeaders,
+    int? maxBytes,
   }) async => _results[_i++];
   @override
   noSuchMethod(Invocation i) => super.noSuchMethod(i);

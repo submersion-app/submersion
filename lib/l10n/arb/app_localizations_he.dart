@@ -55880,7 +55880,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String speciesBatch_newMediaBody(String items, String dives) {
-    return '$items ב$dives עדיין לא נבדקו לזיהוי מינים.';
+    return '$dives עם תמונות וסרטונים חדשים: $items עדיין לא נבדקו לזיהוי מינים.';
   }
 
   @override
