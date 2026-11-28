@@ -332,6 +332,34 @@ void main() {
     expect(phone.engine.appliedFiles.single, '{"big":true}');
   });
 
+  test('a copy cut before the peer updated is made again once media held '
+      'back from it is released (issue #5122)', () async {
+    final laptop = await device(
+      'L',
+      peerId: 'P',
+      marks: {'L': fakeHlc(5, 'L')},
+    );
+    laptop.engine.fullContent = incompressibleJson(60000);
+    final phone = await device(
+      'P',
+      peerId: 'L',
+      marksAfterApply: {'L': fakeHlc(5, 'L')},
+    );
+    hub.cutAfterBytes('L', 20000);
+    final (cutL, _) = await session(laptop, phone, partSize: 4096);
+    expect(cutL.error, NearbyPeerError.unreachable);
+
+    // Updated, the phone keeps media with no place: the laptop releases
+    // what it held back, which the cut copy lacks.
+    phone.engine.self = _id('P', schema: heldMediaSchemaVersion);
+    laptop.engine.heldMediaReleasedRows = 1;
+    hub.heal('L');
+    final (lOut, _) = await session(laptop, phone, partSize: 4096);
+
+    expect(lOut.error, isNull);
+    expect(laptop.engine.exportFullCalls, 2);
+  });
+
   test('a cut mid-copy resumes where it stopped and applies once', () async {
     final content = incompressibleJson(60000);
     Future<(_Device, _Device)> pair() async {

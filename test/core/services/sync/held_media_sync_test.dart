@@ -173,6 +173,24 @@ void main() {
     expect(seen.tags, 1);
   });
 
+  test('a media row kept with no place is known by its own state as '
+      'exported', () async {
+    await insertTestSpecies(id: 'sp', name: 'Green sea turtle');
+    await SiteRepository().createSite(const DiveSite(id: 's1', name: 'Reef'));
+    await keep('kept');
+    await keep('placed', siteId: 's1');
+    await keep('plain', retain: false);
+
+    final data = (await SyncDataSerializer().exportChangeset(
+      deviceId: 'me',
+      hlcWatermark: null,
+      deletions: const [],
+      holdUnplacedMedia: false,
+    )).data;
+
+    expect(unplacedKeptMediaIn(data), {'kept'});
+  });
+
   test('an older device\'s delete of a held row is not applied', () async {
     final cloud = FakeCloudStorageProvider();
     await olderDevice(cloud);

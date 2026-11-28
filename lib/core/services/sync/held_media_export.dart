@@ -92,6 +92,21 @@ Future<Set<String>> heldMediaIdsForExport(
   return ids;
 }
 
+/// Whether a media [row], as an export reads it, is kept with no dive, site
+/// or gear. Checked by the row's own state as well as by the ids read at the
+/// export's start: a file kept while the export runs is not among those.
+bool isUnplacedKeptMediaRow(Map<String, dynamic> row) =>
+    (row['retainInLibrary'] == true || row['retainInLibrary'] == 1) &&
+    row['diveId'] == null &&
+    row['siteId'] == null &&
+    row['equipmentId'] == null;
+
+/// The ids of the media rows in [data] kept with no place.
+Set<String> unplacedKeptMediaIn(SyncData data) => {
+  for (final row in data.media)
+    if (isUnplacedKeptMediaRow(row)) ?row['id'] as String?,
+};
+
 /// Whether [row] of [entityKey] belongs to a media row in [held].
 bool isHeldMediaRow(
   String entityKey,

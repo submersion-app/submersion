@@ -27,6 +27,7 @@ import 'package:submersion/core/services/sync/diver_settings_flag_switches.dart'
 import 'package:submersion/core/services/sync/held_reference_schema.dart';
 import 'package:submersion/core/services/sync/held_reference_store.dart';
 import 'package:submersion/core/services/sync/held_media_export.dart';
+import 'package:submersion/core/services/sync/held_media_store.dart';
 import 'package:submersion/core/services/sync/held_references.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
@@ -1907,6 +1908,9 @@ class SyncDataSerializer {
         holding: holdUnplacedMedia,
         now: now,
       );
+      // Media kept with no place after [heldMedia] was read, found by its
+      // row's own state as the tables stream.
+      final keptSince = <String>{};
       // A link this device still holds goes out as the value it held (issue
       // #4954), never as the repair's null.
       final heldLinks = await HeldReferenceStore(
@@ -1931,7 +1935,19 @@ class SyncDataSerializer {
         final heldTable = heldLinks.isEmpty ? null : _tableNameFor(spec.key);
 
         Future<void> emit(Map<String, dynamic> row) async {
-          if (isHeldMediaRow(spec.key, row, heldMedia)) return;
+          if (isHeldMediaRow(spec.key, row, heldMedia) ||
+              isHeldMediaRow(spec.key, row, keptSince)) {
+            return;
+          }
+          // Kept with no place while this export ran: held as well, with
+          // the children that stream after it.
+          if (holdUnplacedMedia &&
+              spec.key == 'media' &&
+              isUnplacedKeptMediaRow(row)) {
+            final id = row['id'];
+            if (id is String) keptSince.add(id);
+            return;
+          }
           if (librarySites.isNotEmpty) {
             if (spec.key == 'diveSites' && row['sharedLibraryId'] != null) {
               return;
@@ -1993,6 +2009,9 @@ class SyncDataSerializer {
         await writeData(']');
       }
       await writeData('}');
+      if (keptSince.isNotEmpty) {
+        await HeldMediaStore(database: _db).hold(keptSince, at: now());
+      }
 
       // ---- trailer (not part of the data checksum) ----
       final toHlc = _maxHlc([maxRowHlc, ...deletions.map((d) => d.hlc)]);
@@ -2616,17 +2635,23 @@ class SyncDataSerializer {
       _db,
       holding: holdUnplacedMedia,
     );
-    return withoutHeldMedia(
-      await _withHeldLinks(
-        await _withLibrarySiteIdsMemo(
-          () => _buildSyncDataUnmemoised(
-            hlcSince,
-            childrenByOwnClock: childrenByOwnClock,
-          ),
+    final data = await _withHeldLinks(
+      await _withLibrarySiteIdsMemo(
+        () => _buildSyncDataUnmemoised(
+          hlcSince,
+          childrenByOwnClock: childrenByOwnClock,
         ),
       ),
-      heldMedia,
     );
+    // A file kept with no place while the export ran is held as well, and
+    // recorded so the release finds it.
+    final keptSince = holdUnplacedMedia
+        ? unplacedKeptMediaIn(data).difference(heldMedia)
+        : const <String>{};
+    if (keptSince.isNotEmpty) {
+      await HeldMediaStore(database: _db).hold(keptSince, at: DateTime.now());
+    }
+    return withoutHeldMedia(data, {...heldMedia, ...keptSince});
   }
 
   /// The wire entity type whose rows live in the SQL table [table], or null

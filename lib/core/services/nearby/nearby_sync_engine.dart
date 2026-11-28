@@ -45,8 +45,10 @@ abstract class NearbySyncEngine {
 
   /// Stamps again the media held back from an older device (issue #5122),
   /// above every watermark, so a peer that keeps such media is sent it.
-  /// Run before reading [watermarks] for that peer.
-  Future<void> releaseHeldMedia();
+  /// Run before reading [watermarks] for that peer. Returns how many rows
+  /// it stamped again; none when it failed, which leaves them held for the
+  /// next session.
+  Future<int> releaseHeldMedia();
 
   /// Applies a delta the peer sent. [peerSchemaVersion] is the peer's
   /// build, from its hello (issue #5122).
@@ -173,11 +175,15 @@ class DatabaseNearbySyncEngine implements NearbySyncEngine {
   // path: a failure leaves the rows held for the next session and sends the
   // rest.
   @override
-  Future<void> releaseHeldMedia() async {
+  Future<int> releaseHeldMedia() async {
     try {
-      await HeldMediaReleaser(db: _db, sync: _repo).release(holding: false);
+      return await HeldMediaReleaser(
+        db: _db,
+        sync: _repo,
+      ).release(holding: false);
     } on Object catch (e) {
       _log.warning('Held media release failed (non-fatal): $e');
+      return 0;
     }
   }
 

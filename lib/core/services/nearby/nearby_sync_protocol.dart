@@ -491,7 +491,7 @@ class NearbySyncProtocol {
     // back before: stamped again, so the watermarks below show it.
     final holdUnplacedMedia =
         _channel.peer.schemaVersion < heldMediaSchemaVersion;
-    if (!holdUnplacedMedia) await _engine.releaseHeldMedia();
+    final released = holdUnplacedMedia ? 0 : await _engine.releaseHeldMedia();
     final mine = await _engine.watermarks();
     var kind = NearbyExportPlanner.decide(mine: mine, peers: theirs);
     String? from;
@@ -508,7 +508,8 @@ class NearbySyncProtocol {
       case NearbyExportKind.nothing:
         return null;
       case NearbyExportKind.full:
-        final reused = await _files.reusableFull(_peerId);
+        // A copy kept from before a release lacks what was just released.
+        final reused = released > 0 ? null : await _files.reusableFull(_peerId);
         if (reused != null) return reused;
         final base = await _engine.exportFull(
           holdUnplacedMedia: holdUnplacedMedia,

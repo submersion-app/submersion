@@ -72,16 +72,19 @@ img.Image _fromYuv420(CameraFrameData frame) {
   final y = frame.planes[0];
   final u = frame.planes[1];
   final v = frame.planes[2];
-  final uvPixelStride = u.bytesPerPixel ?? 1;
+  // Each chroma plane has its own strides: a device may pad or interleave
+  // one differently from the other.
+  final uPixelStride = u.bytesPerPixel ?? 1;
+  final vPixelStride = v.bytesPerPixel ?? 1;
   final out = img.Image(width: frame.width, height: frame.height);
   for (var row = 0; row < frame.height; row++) {
-    final uvRow = (row >> 1) * u.bytesPerRow;
+    final uRow = (row >> 1) * u.bytesPerRow;
+    final vRow = (row >> 1) * v.bytesPerRow;
     final yRow = row * y.bytesPerRow;
     for (var col = 0; col < frame.width; col++) {
-      final uvIndex = uvRow + (col >> 1) * uvPixelStride;
       final luma = y.bytes[yRow + col];
-      final cb = u.bytes[uvIndex] - 128;
-      final cr = v.bytes[uvIndex] - 128;
+      final cb = u.bytes[uRow + (col >> 1) * uPixelStride] - 128;
+      final cr = v.bytes[vRow + (col >> 1) * vPixelStride] - 128;
       out.setPixelRgb(
         col,
         row,

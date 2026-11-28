@@ -60,6 +60,40 @@ void main() {
     expect(out.height, 360);
   });
 
+  test('each chroma plane is read with its own strides', () {
+    const width = 8;
+    const height = 4;
+    final luma = Uint8List(width * height)..fillRange(0, width * height, 128);
+    // U neutral and tightly packed; V strongly red, padded to a wider row
+    // and interleaved, as some devices lay it out.
+    final u = Uint8List((width ~/ 2) * (height ~/ 2))
+      ..fillRange(0, (width ~/ 2) * (height ~/ 2), 128);
+    const vRow = 16;
+    final v = Uint8List(vRow * (height ~/ 2));
+    for (var r = 0; r < height ~/ 2; r++) {
+      for (var c = 0; c < width ~/ 2; c++) {
+        v[r * vRow + c * 2] = 255;
+      }
+    }
+    final frame = CameraFrameData(
+      width: width,
+      height: height,
+      format: CameraFrameFormat.yuv420,
+      planes: [
+        (bytes: luma, bytesPerRow: width, bytesPerPixel: 1),
+        (bytes: u, bytesPerRow: width ~/ 2, bytesPerPixel: 1),
+        (bytes: v, bytesPerRow: vRow, bytesPerPixel: 2),
+      ],
+    );
+
+    final out = img.decodeJpg(cameraFrameToJpeg(frame))!;
+
+    for (final (x, y) in [(1, 1), (6, 1), (1, 3), (6, 3)]) {
+      final pixel = out.getPixel(x, y);
+      expect(pixel.r, greaterThan(pixel.b + 60), reason: 'at ($x, $y)');
+    }
+  });
+
   test('a grey YUV frame stays grey', () {
     final out = img.decodeJpg(cameraFrameToJpeg(yuv(8, 4)))!;
     final pixel = out.getPixel(4, 2);

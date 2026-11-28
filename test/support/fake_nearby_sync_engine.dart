@@ -74,11 +74,16 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
   /// The `holdUnplacedMedia` each export was asked for, in order.
   final holdRequests = <bool>[];
 
-  /// How many times held media was released.
+  /// How many times held media was released, and how many rows each
+  /// release stamps again.
   int heldMediaReleases = 0;
+  int heldMediaReleasedRows = 0;
 
   @override
-  Future<void> releaseHeldMedia() async => heldMediaReleases++;
+  Future<int> releaseHeldMedia() async {
+    heldMediaReleases++;
+    return heldMediaReleasedRows;
+  }
 
   @override
   Future<SyncPayload> exportDelta(
