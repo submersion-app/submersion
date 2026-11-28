@@ -44,6 +44,7 @@ void main() {
     String? buddyId = 'b1',
     String? centerId,
     String title = 'Bought from Anna Berg',
+    GearBoughtFromFrame frame = GearBoughtFromFrame.card,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(400, 3000);
@@ -63,6 +64,7 @@ void main() {
                     buddyId: buddyId,
                     centerId: centerId,
                     title: title,
+                    frame: frame,
                   ),
                 ],
               ),
@@ -155,8 +157,18 @@ void main() {
       buddyId: null,
       centerId: 'c1',
       title: 'Bought here',
+      frame: GearBoughtFromFrame.divided,
     );
     expect(find.text('Bought here'), findsOneWidget);
     expect(find.text('wing'), findsOneWidget);
+    // The dive centre page's frame: under a divider, not in a card.
+    expect(find.byType(Divider), findsOneWidget);
+    expect(find.byType(Card), findsNothing);
+  });
+
+  testWidgets("a buddy's block sits in a card", (tester) async {
+    await pump(tester, [item('reg', bought: DateTime(2025))]);
+    expect(find.byType(Card), findsOneWidget);
+    expect(find.byType(Divider), findsNothing);
   });
 }

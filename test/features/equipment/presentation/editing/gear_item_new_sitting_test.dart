@@ -540,6 +540,38 @@ void main() {
       expect(read.retailer, isNull);
     });
 
+    test('a clone keeps a link to the diver\'s own dive centre', () async {
+      await db.customStatement(
+        'INSERT INTO dive_centers (id, diver_id, name, created_at, updated_at) '
+        "VALUES ('anchor', 'd1', 'Anchor Dive', 0, 0)",
+      );
+      await equipment.createEquipment(
+        EquipmentItem(
+          id: 'src',
+          diverId: 'd1',
+          name: 'Wing',
+          type: EquipmentType.bcd,
+          sellerDiveCenterId: 'anchor',
+          attributes: [
+            EquipmentAttribute.curated(
+              equipmentId: 'src',
+              key: 'retailer',
+              valueText: 'Anchor Dive',
+            ),
+          ],
+        ),
+      );
+
+      final clone = await readGearClone(
+        container.read,
+        'src',
+        copyName: (n) => n,
+      );
+
+      expect(clone!.copy.sellerDiveCenterId, 'anchor');
+      expect(clone.copy.retailer, 'Anchor Dive');
+    });
+
     test(
       "a clone of shared gear keeps the name, not the owner's buddy",
       () async {
