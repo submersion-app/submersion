@@ -65474,6 +65474,30 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_loading => 'טוען את נתוני הצלילה שלך...';
 
   @override
+  String dashboard_hero_lastDive(int days, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'צלילה אחרונה לפני $days ימים ב-$site',
+      one: 'צלילה אחרונה אתמול ב-$site',
+      zero: 'צלילה אחרונה היום ב-$site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_hero_lastDiveNoSite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'צלילה אחרונה לפני $days ימים',
+      one: 'צלילה אחרונה אתמול',
+      zero: 'צלילה אחרונה היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dashboard_hero_minutesUnderwater(Object minutes) {
     return '$minutes דקות מתחת למים';
   }

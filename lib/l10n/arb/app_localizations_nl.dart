@@ -66437,6 +66437,30 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_hero_loading => 'Uw duikstatistieken laden...';
 
   @override
+  String dashboard_hero_lastDive(int days, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Laatste duik $days dagen geleden bij $site',
+      one: 'Laatste duik gisteren bij $site',
+      zero: 'Laatste duik vandaag bij $site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_hero_lastDiveNoSite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Laatste duik $days dagen geleden',
+      one: 'Laatste duik gisteren',
+      zero: 'Laatste duik vandaag',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dashboard_hero_minutesUnderwater(Object minutes) {
     return '$minutes minuten onder water';
   }

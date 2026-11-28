@@ -19438,6 +19438,8 @@
   "dashboard_hero_error": "Kész felfedezni a mélységet?",
   "dashboard_hero_hoursUnderwater": "{hours} óra víz alatt",
   "dashboard_hero_loading": "Merülési statisztikák betöltése...",
+  "dashboard_hero_lastDive": "{days, plural, =0{Utolsó merülés ma: {site}} =1{Utolsó merülés tegnap: {site}} other{Utolsó merülés {days} napja: {site}}}",
+  "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Utolsó merülés ma} =1{Utolsó merülés tegnap} other{Utolsó merülés {days} napja}}",
   "dashboard_hero_minutesUnderwater": "{minutes} perc víz alatt",
   "dashboard_hero_noDives": "Kész rögzíteni az első merülését?",
   "dashboard_hero_diverFallbackName": "Búvár",

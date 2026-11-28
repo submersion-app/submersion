@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
@@ -14,13 +13,13 @@ import 'package:submersion/features/settings/presentation/widgets/about_submersi
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
-/// Home's welcome banner (issue #5003): a personalized greeting, key stats,
-/// and animated ambient ocean effects (caustic shimmer + rising bubbles).
-/// Shown when the diver picks the Banner header in Settings > Home.
+/// The greeting row of Home's hero band: the diver's avatar, a greeting by
+/// the hour, a second line, and the app logo, which opens About
+/// Submersion. The band draws the ocean behind it.
 ///
-/// At desktop widths (>=800) subdued lifetime stats fill the center; on
-/// phones the banner keeps the compact greeting + headline stats layout.
-/// The app logo closes the banner and opens About Submersion.
+/// At desktop widths (>=800) subdued lifetime stats fill the center and the
+/// second line says when and where the last dive was; on phones the second
+/// line carries the totals. Every line stays on one line.
 ///
 /// Dive and time totals come from [careerTotalsProvider], so they include the
 /// diver's pre-app logbook and agree with the Insights overview (issue #808).
@@ -34,115 +33,105 @@ class HeroHeader extends ConsumerWidget {
     final theme = Theme.of(context);
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
 
-    return Semantics(
-      label: context.l10n.dashboard_semantics_greetingBanner,
-      child: OceanBackground(
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          // Compact insets; tightest on the right so the logo sits close
-          // to the banner edge.
-          padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Collapses only when there is no diver to show; brings its own
-              // gap otherwise.
-              const HeroDiverAvatar(),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Greeting. A reload (a diver switch) keeps the last
-                    // name, as the avatar beside it keeps the last diver.
-                    diverAsync.when(
-                      skipLoadingOnReload: true,
-                      data: (diver) {
-                        final greeting = _getGreeting(context);
-                        final name =
-                            diver?.name.split(' ').first ??
-                            context.l10n.dashboard_hero_diverFallbackName;
-                        return Text(
-                          context.l10n.dashboard_greeting_withName(
-                            greeting,
-                            name,
-                          ),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        );
-                      },
-                      loading: () => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
-                        ),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+    return Padding(
+      // Compact insets; tightest on the right so the logo sits close
+      // to the band's edge.
+      padding: const EdgeInsets.fromLTRB(14, 10, 10, 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Collapses only when there is no diver to show; brings its own
+          // gap otherwise.
+          const HeroDiverAvatar(),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Greeting. A reload (a diver switch) keeps the last
+                // name, as the avatar beside it keeps the last diver.
+                diverAsync.when(
+                  skipLoadingOnReload: true,
+                  data: (diver) {
+                    final greeting = _getGreeting(context);
+                    final name =
+                        diver?.name.split(' ').first ??
+                        context.l10n.dashboard_hero_diverFallbackName;
+                    return Text(
+                      context.l10n.dashboard_greeting_withName(greeting, name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
                       ),
-                      error: (_, _) => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
+                    );
+                  },
+                  loading: () => Text(
+                    context.l10n.dashboard_greeting_withoutName(
+                      _getGreeting(context),
+                    ),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  error: (_, _) => Text(
+                    context.l10n.dashboard_greeting_withoutName(
+                      _getGreeting(context),
+                    ),
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                // Desktop says when and where the last dive was; the
+                // quiet center stats carry the numbers.
+                if (isDesktop) _LastDiveLine(style: theme.textTheme.bodyMedium),
+                if (!isDesktop) ...[
+                  const SizedBox(height: 4),
+                  // Headline stats (phone)
+                  // A reload (pull to refresh) keeps the last totals
+                  // on screen rather than flashing the loading line.
+                  careerAsync.when(
+                    skipLoadingOnReload: true,
+                    data: (career) {
+                      return Text(
+                        career.combinedDives == 0
+                            ? _noDivesHeadline(context, ref)
+                            : _buildHeadlineStats(context, career),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.9),
                         ),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      );
+                    },
+                    loading: () => Text(
+                      context.l10n.dashboard_hero_loading,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
                     ),
-                    // Desktop shows the greeting alone; the quiet center
-                    // stats carry the numbers.
-                    if (!isDesktop) ...[
-                      const SizedBox(height: 4),
-                      // Headline stats (phone)
-                      // A reload (pull to refresh) keeps the last totals
-                      // on screen rather than flashing the loading line.
-                      careerAsync.when(
-                        skipLoadingOnReload: true,
-                        data: (career) {
-                          final screenWidth = MediaQuery.sizeOf(context).width;
-                          final isNarrow = screenWidth < 600;
-                          return Text(
-                            career.combinedDives == 0
-                                ? _noDivesHeadline(context, ref)
-                                : _buildHeadlineStats(
-                                    context,
-                                    career,
-                                    isNarrow: isNarrow,
-                                  ),
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
-                            ),
-                          );
-                        },
-                        loading: () => Text(
-                          context.l10n.dashboard_hero_loading,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                        error: (_, _) => Text(
-                          context.l10n.dashboard_hero_error,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
+                    error: (_, _) => Text(
+                      context.l10n.dashboard_hero_error,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.9),
                       ),
-                    ],
-                  ],
-                ),
-              ),
-              if (isDesktop) ...[
-                const SizedBox(width: 24),
-                const Expanded(flex: 2, child: _QuietStats()),
+                    ),
+                  ),
+                ],
               ],
-              const SizedBox(width: 16),
-              const _AboutLogo(),
-            ],
+            ),
           ),
-        ),
+          if (isDesktop) ...[
+            const SizedBox(width: 24),
+            const Expanded(flex: 2, child: _QuietStats()),
+          ],
+          const SizedBox(width: 16),
+          const _AboutLogo(),
+        ],
       ),
     );
   }
@@ -169,11 +158,7 @@ class HeroHeader extends ConsumerWidget {
         );
   }
 
-  String _buildHeadlineStats(
-    BuildContext context,
-    CareerTotals career, {
-    bool isNarrow = false,
-  }) {
+  String _buildHeadlineStats(BuildContext context, CareerTotals career) {
     final dives = career.combinedDives;
 
     final parts = <String>[];
@@ -209,7 +194,7 @@ class HeroHeader extends ConsumerWidget {
       parts.add(context.l10n.dashboard_hero_minutesUnderwater(minutes));
     }
 
-    return parts.join(isNarrow ? '\n' : ' • ');
+    return parts.join(' · ');
   }
 }
 
@@ -294,6 +279,8 @@ class _QuietStats extends ConsumerWidget {
 class _AboutLogo extends StatelessWidget {
   const _AboutLogo();
 
+  static const double logoSize = 52;
+
   @override
   Widget build(BuildContext context) {
     return IconButton(
@@ -303,7 +290,36 @@ class _AboutLogo extends StatelessWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Image.asset('assets/icon/icon.png', width: 64, height: 64),
+      icon: Image.asset(
+        'assets/icon/icon.png',
+        width: logoSize,
+        height: logoSize,
+      ),
+    );
+  }
+}
+
+/// "Last dive 12 days ago at Salt Pier", from the newest dive. Nothing
+/// until both the dive and the day count are known.
+class _LastDiveLine extends ConsumerWidget {
+  final TextStyle? style;
+
+  const _LastDiveLine({this.style});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final newest = ref.watch(recentDivesProvider).value?.firstOrNull;
+    final days = ref.watch(daysSinceLastDiveProvider).value;
+    if (newest == null || days == null) return const SizedBox.shrink();
+    final site = newest.site?.name ?? newest.name;
+    return Text(
+      site == null || site.trim().isEmpty
+          ? l10n.dashboard_hero_lastDiveNoSite(days)
+          : l10n.dashboard_hero_lastDive(days, site.trim()),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
     );
   }
 }

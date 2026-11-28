@@ -66443,6 +66443,30 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_hero_loading => 'Merülési statisztikák betöltése...';
 
   @override
+  String dashboard_hero_lastDive(int days, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Utolsó merülés $days napja: $site',
+      one: 'Utolsó merülés tegnap: $site',
+      zero: 'Utolsó merülés ma: $site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_hero_lastDiveNoSite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Utolsó merülés $days napja',
+      one: 'Utolsó merülés tegnap',
+      zero: 'Utolsó merülés ma',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dashboard_hero_minutesUnderwater(Object minutes) {
     return '$minutes perc víz alatt';
   }

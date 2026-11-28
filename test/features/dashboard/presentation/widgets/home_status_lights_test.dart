@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_status_lights.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
@@ -166,5 +168,35 @@ void main() {
     ]);
     expect(split.clear, 2);
     expect(splitForPhone([light(HomeLightTone.ok)]).attention, isEmpty);
+  });
+
+  testWidgets('a quiet chip on the ocean reads at 4.5:1', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: HomeLightChip(
+            HomeStatusLight(
+              icon: Icons.check,
+              label: 'All clear',
+              tone: HomeLightTone.ok,
+              onTap: () {},
+            ),
+            dense: true,
+            onOcean: true,
+          ),
+        ),
+      ),
+    );
+    final text = tester.widget<Text>(find.text('All clear'));
+    final box = tester.widget<Container>(
+      find
+          .descendant(
+            of: find.byType(HomeLightChip),
+            matching: find.byType(Container),
+          )
+          .first,
+    );
+    final fill = (box.decoration! as BoxDecoration).color!;
+    expect(contrastRatio(text.style!.color!, fill), greaterThanOrEqualTo(4.5));
   });
 }

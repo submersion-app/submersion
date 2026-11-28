@@ -19438,6 +19438,8 @@
   "dashboard_hero_error": "מוכן לחקור את המעמקים?",
   "dashboard_hero_hoursUnderwater": "{hours} שעות מתחת למים",
   "dashboard_hero_loading": "טוען את נתוני הצלילה שלך...",
+  "dashboard_hero_lastDive": "{days, plural, =0{צלילה אחרונה היום ב-{site}} =1{צלילה אחרונה אתמול ב-{site}} other{צלילה אחרונה לפני {days} ימים ב-{site}}}",
+  "dashboard_hero_lastDiveNoSite": "{days, plural, =0{צלילה אחרונה היום} =1{צלילה אחרונה אתמול} other{צלילה אחרונה לפני {days} ימים}}",
   "dashboard_hero_minutesUnderwater": "{minutes} דקות מתחת למים",
   "dashboard_hero_noDives": "מוכן לרשום את הצלילה הראשונה?",
   "dashboard_hero_diverFallbackName": "צוללן",

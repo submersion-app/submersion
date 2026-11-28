@@ -19438,6 +19438,8 @@
   "dashboard_hero_error": "Prêt à explorer les profondeurs ?",
   "dashboard_hero_hoursUnderwater": "{hours} heures sous l'eau",
   "dashboard_hero_loading": "Chargement de tes statistiques de plongée...",
+  "dashboard_hero_lastDive": "{days, plural, =0{Dernière plongée aujourd'hui à {site}} =1{Dernière plongée hier à {site}} other{Dernière plongée il y a {days} jours à {site}}}",
+  "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Dernière plongée aujourd'hui} =1{Dernière plongée hier} other{Dernière plongée il y a {days} jours}}",
   "dashboard_hero_minutesUnderwater": "{minutes} minutes sous l'eau",
   "dashboard_hero_noDives": "Prêt à enregistrer ta première plongée ?",
   "dashboard_hero_diverFallbackName": "Plongeur",

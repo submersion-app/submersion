@@ -19438,6 +19438,8 @@
   "dashboard_hero_error": "هل أنت مستعد لاستكشاف الأعماق؟",
   "dashboard_hero_hoursUnderwater": "{hours} ساعات تحت الماء",
   "dashboard_hero_loading": "جارٍ تحميل إحصائيات الغوص...",
+  "dashboard_hero_lastDive": "{days, plural, =0{آخر غوصة اليوم في {site}} =1{آخر غوصة أمس في {site}} other{آخر غوصة قبل {days} يومًا في {site}}}",
+  "dashboard_hero_lastDiveNoSite": "{days, plural, =0{آخر غوصة اليوم} =1{آخر غوصة أمس} other{آخر غوصة قبل {days} يومًا}}",
   "dashboard_hero_minutesUnderwater": "{minutes} دقائق تحت الماء",
   "dashboard_hero_noDives": "هل أنت مستعد لتسجيل أول غوصة؟",
   "dashboard_hero_diverFallbackName": "غواص",

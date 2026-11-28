@@ -147,7 +147,7 @@ void main() {
       expect(find.textContaining(', Diver!'), findsOneWidget);
       // No avatar and no placeholder: the greeting keeps the 18px inset.
       final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
-      expect(tester.getTopLeft(greeting()).dx - headerLeft, 18);
+      expect(tester.getTopLeft(greeting()).dx - headerLeft, 14);
     });
 
     testWidgets('shows the avatar with its swap badge for two profiles', (
@@ -159,7 +159,7 @@ void main() {
       expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
       // 18px inset, 44px tap target, 8px gap.
       final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
-      expect(tester.getTopLeft(greeting()).dx - headerLeft, 70);
+      expect(tester.getTopLeft(greeting()).dx - headerLeft, 66);
     });
 
     testWidgets('keeps the current avatar while the next diver loads', (

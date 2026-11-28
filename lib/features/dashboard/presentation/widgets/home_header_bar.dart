@@ -78,7 +78,7 @@ class HomeHeaderBar extends ConsumerWidget {
 
   static const Key switcherKey = ValueKey('home-header-switcher');
 
-  static const Key quickActionsKey = ValueKey('home-header-quick-actions');
+  static const Key quickActionsKey = HomeQuickActionsMenu.menuKey;
 
   static const Key dividerKey = ValueKey('home-header-divider');
 
@@ -158,13 +158,18 @@ enum _QuickAction { logDive, planDive, swap, emergency }
 /// Every light in one scrolling line, dense, as the bar shows them from
 /// tablet width up: the retry light in their place when the gauges fail to
 /// load, nothing while they load. Shared with the banner's row.
-Widget homeWideLights(BuildContext context, WidgetRef ref) {
+Widget homeWideLights(
+  BuildContext context,
+  WidgetRef ref, {
+  bool onOcean = false,
+}) {
   final lights = _watchLights(context, ref);
   return _wideLights(
     context,
     ref,
     lights,
     retry: ref.watch(dashboardGaugesProvider).hasError && lights == null,
+    onOcean: onOcean,
   );
 }
 
@@ -175,16 +180,24 @@ Widget _wideLights(
   WidgetRef ref,
   List<HomeStatusLight>? lights, {
   required bool retry,
+  bool onOcean = false,
 }) {
   if (retry) {
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: HomeLightChip(_retryLight(context, ref), dense: true),
+      child: HomeLightChip(
+        _retryLight(context, ref),
+        dense: true,
+        onOcean: onOcean,
+      ),
     );
   }
   if (lights == null) return const SizedBox.shrink();
   return HomeLightsScroller(
-    children: [for (final light in lights) HomeLightChip(light, dense: true)],
+    children: [
+      for (final light in lights)
+        HomeLightChip(light, dense: true, onOcean: onOcean),
+    ],
   );
 }
 
@@ -192,19 +205,24 @@ Widget _wideLights(
 /// then one pill counting the quiet ones, which opens them all. Empty while
 /// the gauges load or when every light is hidden. Shared with the banner's
 /// row.
-List<Widget> homePhoneLightChips(BuildContext context, WidgetRef ref) {
+List<Widget> homePhoneLightChips(
+  BuildContext context,
+  WidgetRef ref, {
+  bool onOcean = false,
+}) {
   final l10n = context.l10n;
   final gaugesAsync = ref.watch(dashboardGaugesProvider);
   final lights = _watchLights(context, ref);
   if (lights == null) {
     return [
       if (gaugesAsync.hasError)
-        HomeLightChip(_retryLight(context, ref), dense: true),
+        HomeLightChip(_retryLight(context, ref), dense: true, onOcean: onOcean),
     ];
   }
   final split = splitForPhone(lights);
   return [
-    for (final light in split.attention) HomeLightChip(light, dense: true),
+    for (final light in split.attention)
+      HomeLightChip(light, dense: true, onOcean: onOcean),
     // Nothing to vouch for when every light is hidden.
     if (lights.isNotEmpty && (split.clear > 0 || split.attention.isEmpty))
       HomeLightChip(
@@ -217,6 +235,7 @@ List<Widget> homePhoneLightChips(BuildContext context, WidgetRef ref) {
           onTap: () => _showAllLights(context),
         ),
         dense: true,
+        onOcean: onOcean,
       ),
   ];
 }
@@ -249,7 +268,12 @@ void _showAllLights(BuildContext context) {
 /// dive first, then the buddy swap (where the device has the radios for it)
 /// and the emergency card.
 class HomeQuickActionsMenu extends ConsumerWidget {
-  const HomeQuickActionsMenu({super.key});
+  /// Drawn on Home's ocean band: a white disc with a deep teal +.
+  final bool onOcean;
+
+  static const Key menuKey = ValueKey('home-quick-actions-menu');
+
+  const HomeQuickActionsMenu({this.onOcean = false, super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -271,9 +295,23 @@ class HomeQuickActionsMenu extends ConsumerWidget {
       ),
     );
     return PopupMenuButton<_QuickAction>(
-      key: HomeHeaderBar.quickActionsKey,
+      key: menuKey,
       tooltip: l10n.dashboard_header_quickActions,
-      icon: const Icon(Icons.add),
+      icon: onOcean
+          ? Container(
+              width: 28,
+              height: 28,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.add,
+                size: 20,
+                color: HomeLightChip.oceanInk,
+              ),
+            )
+          : const Icon(Icons.add),
       style: IconButton.styleFrom(minimumSize: const Size.square(44)),
       position: PopupMenuPosition.under,
       onSelected: (action) => switch (action) {

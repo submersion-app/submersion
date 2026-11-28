@@ -104378,6 +104378,18 @@ abstract class AppLocalizations {
   /// **'Loading your dive stats...'**
   String get dashboard_hero_loading;
 
+  /// Home hero band, under the greeting on wide screens: how long ago the newest dive was and where
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Last dive today at {site}} =1{Last dive yesterday at {site}} other{Last dive {days} days ago at {site}}}'**
+  String dashboard_hero_lastDive(int days, String site);
+
+  /// Home hero band, under the greeting on wide screens: how long ago the newest dive was, when it has no site
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Last dive today} =1{Last dive yesterday} other{Last dive {days} days ago}}'**
+  String dashboard_hero_lastDiveNoSite(int days);
+
   /// No description provided for @dashboard_hero_minutesUnderwater.
   ///
   /// In en, this message translates to:

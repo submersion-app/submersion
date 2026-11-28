@@ -5,7 +5,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
-import 'package:submersion/features/dashboard/presentation/home_header_style.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/home_presets.dart';
@@ -31,11 +30,8 @@ import 'package:submersion/features/dashboard/presentation/providers/gauge_provi
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/dashboard_grid.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_banner_row.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/pause_when_scrolled_away.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
@@ -139,14 +135,6 @@ class DashboardPage extends ConsumerWidget {
     ];
     final tier = homeWidthTierOf(context);
     final rows = packHomeRows(visible, tier);
-    // The header the diver chose for this width (issue #5003), saved on the
-    // device: the welcome banner scrolls with the page above a pinned row of
-    // quick actions and lights; the compact bar stays above the scroll view.
-    final banner =
-        ref.watch(
-          settingsProvider.select((s) => homeHeaderStyleFor(s, tier)),
-        ) ==
-        HomeHeaderStyle.banner;
     final noDives = ref.watch(diveStatisticsProvider).value?.totalDives == 0;
 
     double rowHeight(HomeRow row) =>
@@ -162,7 +150,6 @@ class DashboardPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            if (!banner) ...[const HomeHeaderBar(), const HomeStatusStrip()],
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async => _refresh(ref),
@@ -170,22 +157,15 @@ class DashboardPage extends ConsumerWidget {
                   slivers: [
                     // Demo mode's way out heads the page (issue #4436).
                     const SliverToBoxAdapter(child: DemoModeDashboardCard()),
-                    if (banner) ...[
-                      // Its ocean stops animating once it has scrolled
-                      // away under the pinned row.
-                      const SliverToBoxAdapter(
-                        child: PauseWhenScrolledAway(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
-                            child: HeroHeader(),
-                          ),
-                        ),
+                    // The hero band: the greeting over the + menu and the
+                    // lights, folding into a teal bar of lights that stays
+                    // pinned while the panels scroll under it.
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: HomeHeroBandDelegate(
+                        maxHeight: homeHeroMaxHeight(context),
                       ),
-                      const SliverPersistentHeader(
-                        pinned: true,
-                        delegate: HomeBannerRowDelegate(),
-                      ),
-                    ],
+                    ),
                     // The species model offer, for a diver who would
                     // otherwise never hear of it (issue #4881).
                     const SliverToBoxAdapter(child: HomeSpeciesBanner()),

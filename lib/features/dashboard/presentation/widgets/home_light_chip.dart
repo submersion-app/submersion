@@ -15,7 +15,20 @@ class HomeLightChip extends StatelessWidget {
   /// A smaller pill for the header bar; the full size for lists and sheets.
   final bool dense;
 
-  const HomeLightChip(this.light, {this.dense = false, super.key});
+  /// Drawn on Home's ocean band: quiet lights take a fixed pale teal so
+  /// they read on the ocean in every theme; amber and red keep their own.
+  final bool onOcean;
+
+  /// Pale teal and deep teal, about 9:1, for quiet lights on the ocean.
+  static const Color oceanFill = Color(0xFFE1F5EE);
+  static const Color oceanInk = Color(0xFF085041);
+
+  const HomeLightChip(
+    this.light, {
+    this.dense = false,
+    this.onOcean = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +40,10 @@ class HomeLightChip extends StatelessWidget {
       HomeLightTone.ok => status.ok,
       HomeLightTone.neutral => null,
     };
+    final quiet =
+        light.tone == HomeLightTone.ok || light.tone == HomeLightTone.neutral;
     final (bg, fg, edge) = switch (swatch) {
+      _ when onOcean && quiet => (oceanFill, oceanInk, oceanFill),
       final s? => (s.container, s.onContainer, s.outline),
       // Neutral is a wash of the preset's own text colour rather than
       // surfaceContainerHighest: the hand-built presets leave that role

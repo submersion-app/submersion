@@ -67866,6 +67866,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
 
   @override
+  String dashboard_hero_lastDive(int days, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'آخر غوصة قبل $days يومًا في $site',
+      one: 'آخر غوصة أمس في $site',
+      zero: 'آخر غوصة اليوم في $site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_hero_lastDiveNoSite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'آخر غوصة قبل $days يومًا',
+      one: 'آخر غوصة أمس',
+      zero: 'آخر غوصة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dashboard_hero_minutesUnderwater(Object minutes) {
     return '$minutes دقائق تحت الماء';
   }

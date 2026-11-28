@@ -19438,6 +19438,8 @@
   "dashboard_hero_error": "Klaar om de diepte te verkennen?",
   "dashboard_hero_hoursUnderwater": "{hours} uur onder water",
   "dashboard_hero_loading": "Uw duikstatistieken laden...",
+  "dashboard_hero_lastDive": "{days, plural, =0{Laatste duik vandaag bij {site}} =1{Laatste duik gisteren bij {site}} other{Laatste duik {days} dagen geleden bij {site}}}",
+  "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Laatste duik vandaag} =1{Laatste duik gisteren} other{Laatste duik {days} dagen geleden}}",
   "dashboard_hero_minutesUnderwater": "{minutes} minuten onder water",
   "dashboard_hero_noDives": "Klaar om uw eerste duik te loggen?",
   "dashboard_hero_diverFallbackName": "Duiker",

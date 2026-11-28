@@ -64135,6 +64135,30 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_loading => 'ダイブ統計を読み込み中...';
 
   @override
+  String dashboard_hero_lastDive(int days, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最後のダイビング：$days日前、$site',
+      one: '最後のダイビング：昨日、$site',
+      zero: '最後のダイビング：今日、$site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_hero_lastDiveNoSite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最後のダイビング：$days日前',
+      one: '最後のダイビング：昨日',
+      zero: '最後のダイビング：今日',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dashboard_hero_minutesUnderwater(Object minutes) {
     return '水中で$minutes分';
   }

@@ -62624,6 +62624,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_hero_loading => '正在加载您的潜水统计...';
 
   @override
+  String dashboard_hero_lastDive(int days, String site) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最近一次潜水：$days 天前，$site',
+      one: '最近一次潜水：昨天，$site',
+      zero: '最近一次潜水：今天，$site',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dashboard_hero_lastDiveNoSite(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '最近一次潜水：$days 天前',
+      one: '最近一次潜水：昨天',
+      zero: '最近一次潜水：今天',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String dashboard_hero_minutesUnderwater(Object minutes) {
     return '水下 $minutes 分钟';
   }
