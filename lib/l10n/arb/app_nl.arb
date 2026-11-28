@@ -16721,7 +16721,7 @@
   "speciesBatch_onDeviceOnly": "Alleen wat op dit apparaat staat",
   "speciesBatch_takesAWhile": "Dit kan even duren. De app moet geopend blijven: het zoeken wordt gepauzeerd zolang de app op de achtergrond staat.",
   "speciesBatch_start": "Starten",
-  "speciesBatch_alreadyRunning": "Er loopt al een zoektocht naar soorten. De voortgang staat op Home.",
+  "speciesBatch_alreadyRunning": "Er loopt al een zoektocht naar soorten. De voortgang blijft op elke pagina zichtbaar.",
   "speciesBatch_progressTitle": "Soorten zoeken",
   "speciesBatch_progress": "Duik {dive} van {dives} · {done} van {total} foto's en video's",
   "speciesBatch_pausedBackground": "Gepauzeerd zolang de app op de achtergrond staat",

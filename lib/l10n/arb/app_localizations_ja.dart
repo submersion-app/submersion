@@ -54644,7 +54644,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesBatch_start => '開始';
 
   @override
-  String get speciesBatch_alreadyRunning => '種の検出はすでに実行中です。進行状況はホームに表示されます。';
+  String get speciesBatch_alreadyRunning => '種の検出はすでに実行中です。進行状況はどのページでも表示されます。';
 
   @override
   String get speciesBatch_progressTitle => '種を検出中';

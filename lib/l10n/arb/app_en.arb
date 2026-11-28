@@ -33931,7 +33931,7 @@
   "speciesBatch_onDeviceOnly": "Only what is on this device",
   "speciesBatch_takesAWhile": "This can take a while. Keep the app open: the search pauses while the app is in the background.",
   "speciesBatch_start": "Start",
-  "speciesBatch_alreadyRunning": "A search for species is already running. Its progress is shown on Home.",
+  "speciesBatch_alreadyRunning": "A search for species is already running. Its progress stays in view on every page.",
   "speciesBatch_progressTitle": "Finding species",
   "speciesBatch_progress": "Dive {dive} of {dives} · {done} of {total} photos and videos",
   "@speciesBatch_progress": {"placeholders": {"dive": {"type": "int"}, "dives": {"type": "int"}, "done": {"type": "int"}, "total": {"type": "int"}}},

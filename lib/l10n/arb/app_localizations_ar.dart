@@ -57851,7 +57851,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'هناك بحث عن الأنواع قيد التشغيل بالفعل. يظهر تقدمه في الرئيسية.';
+      'هناك بحث عن الأنواع قيد التشغيل بالفعل. يبقى التقدم ظاهرًا في كل صفحة.';
 
   @override
   String get speciesBatch_progressTitle => 'جارٍ البحث عن الأنواع';

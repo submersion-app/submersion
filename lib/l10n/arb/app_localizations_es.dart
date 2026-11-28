@@ -57029,7 +57029,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'Ya hay una búsqueda de especies en curso. Su progreso aparece en Inicio.';
+      'Ya hay una búsqueda de especies en curso. El progreso se ve en todas las páginas.';
 
   @override
   String get speciesBatch_progressTitle => 'Buscando especies';

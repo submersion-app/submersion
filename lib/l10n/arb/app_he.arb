@@ -16721,7 +16721,7 @@
   "speciesBatch_onDeviceOnly": "רק מה שנמצא במכשיר זה",
   "speciesBatch_takesAWhile": "זה עשוי להימשך זמן מה. יש להשאיר את האפליקציה פתוחה: החיפוש מושהה כשהאפליקציה ברקע.",
   "speciesBatch_start": "התחלה",
-  "speciesBatch_alreadyRunning": "חיפוש מינים כבר פועל. ההתקדמות שלו מוצגת בבית.",
+  "speciesBatch_alreadyRunning": "חיפוש מינים כבר פועל. ההתקדמות נשארת גלויה בכל עמוד.",
   "speciesBatch_progressTitle": "מחפש מינים",
   "speciesBatch_progress": "צלילה {dive} מתוך {dives} · {done} מתוך {total} תמונות וסרטונים",
   "speciesBatch_pausedBackground": "מושהה כשהאפליקציה ברקע",

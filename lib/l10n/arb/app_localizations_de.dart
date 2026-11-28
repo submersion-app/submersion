@@ -56843,7 +56843,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'Es läuft bereits eine Artensuche. Ihr Fortschritt steht auf der Startseite.';
+      'Es läuft bereits eine Artensuche. Der Fortschritt bleibt auf jeder Seite sichtbar.';
 
   @override
   String get speciesBatch_progressTitle => 'Arten werden gesucht';

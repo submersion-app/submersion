@@ -16721,7 +16721,7 @@
   "speciesBatch_onDeviceOnly": "Csak ami ezen az eszközön van",
   "speciesBatch_takesAWhile": "Ez eltarthat egy ideig. Az alkalmazásnak nyitva kell maradnia: a keresés szünetel, amíg az alkalmazás a háttérben van.",
   "speciesBatch_start": "Indítás",
-  "speciesBatch_alreadyRunning": "Már fut egy fajkeresés. Az előrehaladása a Főoldalon látható.",
+  "speciesBatch_alreadyRunning": "Már fut egy fajkeresés. Az előrehaladás minden oldalon látható marad.",
   "speciesBatch_progressTitle": "Fajok keresése",
   "speciesBatch_progress": "{dive}. merülés / {dives} · {done} / {total} fotó és videó",
   "speciesBatch_pausedBackground": "Szüneteltetve, amíg az alkalmazás a háttérben van",

@@ -16721,7 +16721,7 @@
   "speciesBatch_onDeviceOnly": "仅限此设备上已有的",
   "speciesBatch_takesAWhile": "这可能需要一些时间。请保持应用打开：应用在后台时查找会暂停。",
   "speciesBatch_start": "开始",
-  "speciesBatch_alreadyRunning": "已有一项物种查找正在运行。其进度显示在首页。",
+  "speciesBatch_alreadyRunning": "已有一项物种查找正在运行。进度在每个页面上都会显示。",
   "speciesBatch_progressTitle": "正在查找物种",
   "speciesBatch_progress": "第 {dive}/{dives} 次潜水 · 已处理 {done}/{total} 张照片和视频",
   "speciesBatch_pausedBackground": "应用在后台时已暂停",

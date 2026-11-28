@@ -16873,7 +16873,7 @@
   "speciesBatch_onDeviceOnly": "Nur, was auf diesem Gerät ist",
   "speciesBatch_takesAWhile": "Das kann eine Weile dauern. Lass die App offen: Im Hintergrund pausiert die Suche.",
   "speciesBatch_start": "Starten",
-  "speciesBatch_alreadyRunning": "Es läuft bereits eine Artensuche. Ihr Fortschritt steht auf der Startseite.",
+  "speciesBatch_alreadyRunning": "Es läuft bereits eine Artensuche. Der Fortschritt bleibt auf jeder Seite sichtbar.",
   "speciesBatch_progressTitle": "Arten werden gesucht",
   "speciesBatch_progress": "Tauchgang {dive} von {dives} · {done} von {total} Fotos und Videos",
   "speciesBatch_pausedBackground": "Pausiert, solange die App im Hintergrund ist",

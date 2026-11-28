@@ -56958,7 +56958,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'Já há uma busca de espécies em andamento. O progresso aparece em Início.';
+      'Já há uma busca de espécies em andamento. O progresso fica visível em todas as páginas.';
 
   @override
   String get speciesBatch_progressTitle => 'Procurando espécies';

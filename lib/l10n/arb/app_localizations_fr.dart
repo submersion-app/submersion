@@ -57094,7 +57094,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'Une recherche d\'espèces est déjà en cours. Sa progression s\'affiche sur l\'accueil.';
+      'Une recherche d\'espèces est déjà en cours. La progression reste visible sur chaque page.';
 
   @override
   String get speciesBatch_progressTitle => 'Recherche des espèces';

@@ -88978,7 +88978,7 @@ abstract class AppLocalizations {
   /// No description provided for @speciesBatch_alreadyRunning.
   ///
   /// In en, this message translates to:
-  /// **'A search for species is already running. Its progress is shown on Home.'**
+  /// **'A search for species is already running. Its progress stays in view on every page.'**
   String get speciesBatch_alreadyRunning;
 
   /// No description provided for @speciesBatch_progressTitle.

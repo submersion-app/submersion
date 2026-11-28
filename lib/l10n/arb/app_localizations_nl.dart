@@ -56621,7 +56621,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'Er loopt al een zoektocht naar soorten. De voortgang staat op Home.';
+      'Er loopt al een zoektocht naar soorten. De voortgang blijft op elke pagina zichtbaar.';
 
   @override
   String get speciesBatch_progressTitle => 'Soorten zoeken';

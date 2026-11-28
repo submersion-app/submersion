@@ -16721,7 +16721,7 @@
   "speciesBatch_onDeviceOnly": "Solo ciò che è su questo dispositivo",
   "speciesBatch_takesAWhile": "Potrebbe volerci un po'. L'app deve restare aperta: la ricerca si mette in pausa quando è in background.",
   "speciesBatch_start": "Avvia",
-  "speciesBatch_alreadyRunning": "È già in corso una ricerca delle specie. L'avanzamento è mostrato nella Home.",
+  "speciesBatch_alreadyRunning": "È già in corso una ricerca delle specie. L’avanzamento resta visibile in ogni pagina.",
   "speciesBatch_progressTitle": "Ricerca delle specie",
   "speciesBatch_progress": "Immersione {dive} di {dives} · {done} di {total} foto e video",
   "speciesBatch_pausedBackground": "In pausa mentre l'app è in background",

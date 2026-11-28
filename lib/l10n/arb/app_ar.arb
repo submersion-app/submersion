@@ -16721,7 +16721,7 @@
   "speciesBatch_onDeviceOnly": "فقط ما هو موجود على هذا الجهاز",
   "speciesBatch_takesAWhile": "قد يستغرق هذا بعض الوقت. أبقِ التطبيق مفتوحًا: يتوقف البحث مؤقتًا عندما يكون التطبيق في الخلفية.",
   "speciesBatch_start": "ابدأ",
-  "speciesBatch_alreadyRunning": "هناك بحث عن الأنواع قيد التشغيل بالفعل. يظهر تقدمه في الرئيسية.",
+  "speciesBatch_alreadyRunning": "هناك بحث عن الأنواع قيد التشغيل بالفعل. يبقى التقدم ظاهرًا في كل صفحة.",
   "speciesBatch_progressTitle": "جارٍ البحث عن الأنواع",
   "speciesBatch_progress": "الغوصة {dive} من {dives} · {done} من {total} من الصور ومقاطع الفيديو",
   "speciesBatch_pausedBackground": "متوقف مؤقتًا أثناء وجود التطبيق في الخلفية",

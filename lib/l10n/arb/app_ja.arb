@@ -16860,7 +16860,7 @@
   "speciesBatch_onDeviceOnly": "このデバイスにあるものだけ",
   "speciesBatch_takesAWhile": "時間がかかることがあります。アプリは開いたままにしてください。バックグラウンドでは検出が一時停止します。",
   "speciesBatch_start": "開始",
-  "speciesBatch_alreadyRunning": "種の検出はすでに実行中です。進行状況はホームに表示されます。",
+  "speciesBatch_alreadyRunning": "種の検出はすでに実行中です。進行状況はどのページでも表示されます。",
   "speciesBatch_progressTitle": "種を検出中",
   "speciesBatch_progress": "ダイブ {dive}/{dives} ・ 写真と動画 {done}/{total}",
   "speciesBatch_pausedBackground": "アプリがバックグラウンドの間は一時停止中",

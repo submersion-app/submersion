@@ -56641,7 +56641,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'Már fut egy fajkeresés. Az előrehaladása a Főoldalon látható.';
+      'Már fut egy fajkeresés. Az előrehaladás minden oldalon látható marad.';
 
   @override
   String get speciesBatch_progressTitle => 'Fajok keresése';

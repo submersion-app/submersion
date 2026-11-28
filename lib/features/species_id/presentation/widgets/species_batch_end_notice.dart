@@ -48,6 +48,8 @@ SnackBar speciesBatchEndSnackBar(
 }) => SnackBar(
   content: Text(speciesBatchEndText(l10n, state, toReview: toReview)),
   duration: const Duration(seconds: 8),
+  // It goes by itself: Review stays on Home and in the dive's card.
+  persist: false,
   action: toReview > 0
       ? SnackBarAction(label: l10n.speciesBatch_review, onPressed: onReview)
       : null,

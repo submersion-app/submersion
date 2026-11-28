@@ -53401,7 +53401,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesBatch_start => '开始';
 
   @override
-  String get speciesBatch_alreadyRunning => '已有一项物种查找正在运行。其进度显示在首页。';
+  String get speciesBatch_alreadyRunning => '已有一项物种查找正在运行。进度在每个页面上都会显示。';
 
   @override
   String get speciesBatch_progressTitle => '正在查找物种';

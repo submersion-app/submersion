@@ -55782,7 +55782,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get speciesBatch_alreadyRunning =>
-      'חיפוש מינים כבר פועל. ההתקדמות שלו מוצגת בבית.';
+      'חיפוש מינים כבר פועל. ההתקדמות נשארת גלויה בכל עמוד.';
 
   @override
   String get speciesBatch_progressTitle => 'מחפש מינים';
