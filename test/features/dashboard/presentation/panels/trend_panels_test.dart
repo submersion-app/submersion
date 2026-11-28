@@ -565,6 +565,31 @@ void main() {
       expect(find.byType(HomeShareRing), findsOneWidget);
     });
 
+    testWidgets('a shift names a gas outside the three shown', (tester) async {
+      // The last year's top share need not be among the whole log's top
+      // three: it is named all the same, in the diver's language.
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        width: 420,
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Air', count: 60, percentage: 60),
+              DistributionSegment(label: 'Nitrox', count: 40, percentage: 40),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith(
+            (ref) async => const HomeShareShift(label: 'Trimix', points: 12),
+          ),
+        ],
+      );
+      expect(
+        find.text('Trimix up 12 points in the last 12 months'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a fall in share reads as down, without a sign', (
       tester,
     ) async {
@@ -806,7 +831,7 @@ void main() {
     testWidgets('a diver with no buddies is offered to add one', (
       tester,
     ) async {
-      await pumpPanel(
+      final nav = await pumpPanel(
         tester,
         const TopBuddiesPanel(),
         overrides: [
@@ -816,6 +841,9 @@ void main() {
         ],
       );
       expect(find.widgetWithText(FilledButton, 'Add a buddy'), findsOneWidget);
+      await tester.tap(find.text('Add a buddy'));
+      await tester.pumpAndSettle();
+      expect(nav.location, '/buddies/new');
     });
 
     testWidgets('buddies on no dive yet are not told to add another', (

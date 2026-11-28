@@ -10,6 +10,7 @@ import 'package:submersion/features/dashboard/presentation/providers/gauge_provi
 import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights_scroller.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -91,6 +92,10 @@ final _plus = find.byKey(HomeQuickActionsMenu.menuKey);
 
 int _gaugeBuilds = 0;
 
+/// Where the last tap navigated, and what it carried.
+String? _opened;
+Object? _openedExtra;
+
 Future<void> _pump(
   WidgetTester tester, {
   required double width,
@@ -110,12 +115,24 @@ Future<void> _pump(
       AppSettings(hiddenHomeChips: hiddenChips),
     ),
   );
+  _opened = null;
+  _openedExtra = null;
+  // Every other path records itself, so a test can see where a tap went.
+  Widget recorded(GoRouterState s) {
+    _opened = s.uri.toString();
+    _openedExtra = s.extra;
+    return const Scaffold(body: SizedBox());
+  }
+
   final router = GoRouter(
     routes: [
       GoRoute(
         path: '/',
         builder: (_, _) => const Scaffold(body: _LightsRow()),
       ),
+      GoRoute(path: '/:a', builder: (_, s) => recorded(s)),
+      GoRoute(path: '/:a/:b', builder: (_, s) => recorded(s)),
+      GoRoute(path: '/:a/:b/:c', builder: (_, s) => recorded(s)),
     ],
   );
   await tester.pumpWidget(
@@ -245,6 +262,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
   });
+
+  for (final (action, route) in [
+    ('Plan Dive', '/planning/dive-planner'),
+    ('Emergency card', '/settings/diver-profile/emergency-card'),
+  ]) {
+    testWidgets('$action in the + menu opens $route', (tester) async {
+      await _pump(tester, width: 1280);
+      await tester.tap(_plus);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(action));
+      await tester.pumpAndSettle();
+      expect(_opened, route);
+    });
+  }
+
+  testWidgets('Swap with a buddy in the + menu opens the swap', (tester) async {
+    await _pump(tester, width: 1280);
+    await tester.tap(_plus);
+    await tester.pumpAndSettle();
+    // The test device has the radios, so the swap is offered.
+    expect(find.text('Swap with a buddy'), findsOneWidget);
+    await tester.tap(find.text('Swap with a buddy'));
+    await tester.pumpAndSettle();
+    expect(_opened, '/buddies/swap');
+  });
+
+  for (final (choice, planned) in [
+    ('Log Dive Manually', false),
+    ('Plan a dive', true),
+  ]) {
+    testWidgets('the Log Dive sheet\'s $choice opens a new dive', (
+      tester,
+    ) async {
+      await _pump(tester, width: 1280);
+      await tester.tap(_plus);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log Dive'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(choice));
+      await tester.pumpAndSettle();
+      expect(_opened, '/dives/new');
+      expect(
+        _openedExtra is DivePrefill && (_openedExtra! as DivePrefill).isPlanned,
+        planned,
+      );
+    });
+  }
 
   testWidgets('+ reads as a button with its own name', (tester) async {
     final handle = tester.ensureSemantics();
