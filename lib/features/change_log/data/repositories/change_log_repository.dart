@@ -223,6 +223,8 @@ class ChangeLogRepository {
   /// [table], in the order the roots first came, of [onlyRoots] if given:
   /// the dives a run over many dives tagged, to undo it dive by dive
   /// (issue #5127). A record with no root of its own counts under itself.
+  /// A record an undo of the entry already took back is left out, so a dive
+  /// undone on its own is not offered again.
   Future<Map<ChangeLogRoot, int>> countEventsByRoot(
     String operationId, {
     required String table,
@@ -235,7 +237,7 @@ class ChangeLogRepository {
           'SELECT COALESCE(root_id, record_id) AS rid, COUNT(*) AS c '
           'FROM change_log_events WHERE operation_id = ? '
           'AND COALESCE(root_table, table_name) = ? '
-          'AND ${listed.sql} ${under.sql} '
+          'AND ${listed.sql} ${under.sql} AND $_notUndone '
           'GROUP BY rid ORDER BY MIN(id)',
           variables: [
             Variable<String>(operationId),
@@ -250,6 +252,35 @@ class ChangeLogRepository {
         (table: table, id: row.read<String>('rid')): row.read<int>('c'),
     };
   }
+
+  /// Whether anything of [operationId] outside [roots] is still to undo:
+  /// none left means undoing [roots] undoes the entry as a whole, so it
+  /// shows as undone once its dives were undone one by one (issue #5127).
+  Future<bool> hasOpenEventsOutside(
+    String operationId,
+    Set<ChangeLogRoot> roots,
+  ) async {
+    final under = _under(roots);
+    final row = await _db
+        .customSelect(
+          'SELECT EXISTS (SELECT 1 FROM change_log_events '
+          'WHERE operation_id = ? AND NOT (1 ${under.sql}) '
+          'AND $_notUndone) AS open',
+          variables: [Variable<String>(operationId), ...under.variables],
+        )
+        .getSingle();
+    return row.read<int>('open') != 0;
+  }
+
+  /// A record of `change_log_events` no live undo of its entry took back:
+  /// an undo that was itself undone gives the record back to its entry.
+  static const _notUndone =
+      'NOT EXISTS (SELECT 1 FROM change_log_events u '
+      'JOIN change_log_operations uo ON uo.id = u.operation_id '
+      'WHERE uo.revert_of_id = change_log_events.operation_id '
+      'AND uo.reverted_by_id IS NULL '
+      'AND u.table_name = change_log_events.table_name '
+      'AND u.record_id = change_log_events.record_id)';
 
   /// `AND` an event's root is one of [roots], or nothing when null.
   static ChangeLogSql _under(Set<ChangeLogRoot>? roots) {

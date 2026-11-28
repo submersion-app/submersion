@@ -118,7 +118,9 @@ class ChangeLogRevertService {
 
   /// Undoing the entry [operationId], or as a diver who sees only
   /// [onlyRoots] of it ([ChangeLogOperation.shownRoots]) the rows about
-  /// those. Only a revert of every row marks the entry reverted.
+  /// those, or only the dives chosen (issue #5127). Only a revert of every
+  /// row marks the entry reverted, counting what earlier undos of some of
+  /// it took back already.
   Future<ChangeLogRevertPlan> planOperation(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
@@ -134,7 +136,8 @@ class ChangeLogRevertService {
       wholeOperation:
           onlyRoots == null ||
           (await _repository.getOperation(operationId))?.eventCount ==
-              events.length,
+              events.length ||
+          !await _repository.hasOpenEventsOutside(operationId, onlyRoots),
     );
   }
 

@@ -72,40 +72,69 @@ class _ChangeLogDivePickerDialogState
     extends ConsumerState<ChangeLogDivePickerDialog> {
   final _chosen = <ChangeLogRoot>{};
 
+  /// Rows laid out at most, about this tall each: a long list scrolls
+  /// inside the dialog, built only as far as it is seen.
+  static const _rowHeight = 64.0;
+  static const _maxHeight = 400.0;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final units = ref.watch(unitFormatterProvider);
+    final dives = widget.dives;
+    final all = _chosen.length == dives.length;
     return AlertDialog(
       title: Text(l.changeLog_undoByDive_title),
       content: SizedBox(
         width: 420,
-        child: ListView(
-          shrinkWrap: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            for (final dive in widget.dives)
-              CheckboxListTile(
-                key: ValueKey('change_log_undo_by_dive_${dive.root.id}'),
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                value: _chosen.contains(dive.root),
-                onChanged: (on) => setState(() {
-                  if (on ?? false) {
-                    _chosen.add(dive.root);
-                  } else {
-                    _chosen.remove(dive.root);
-                  }
-                }),
-                title: Text(switch (dive.name) {
-                  final name? when !name.isMissing => conflictReferenceValue(
-                    l,
-                    units,
-                    name,
-                  ),
-                  _ => changeLogTableLabel(l, dive.root.table),
-                }),
-                subtitle: Text(l.changeLog_undoByDive_records(dive.records)),
+            CheckboxListTile(
+              key: const ValueKey('change_log_undo_by_dive_all'),
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              tristate: true,
+              value: all ? true : (_chosen.isEmpty ? false : null),
+              onChanged: (_) => setState(() {
+                if (all) {
+                  _chosen.clear();
+                } else {
+                  _chosen.addAll([for (final d in dives) d.root]);
+                }
+              }),
+              title: Text(l.common_selection_selectAllTooltip),
+            ),
+            const Divider(height: 1),
+            // Flexible: a short screen gets a shorter list, never an
+            // overflowing dialog.
+            Flexible(
+              child: SizedBox(
+                height: (dives.length * _rowHeight).clamp(0, _maxHeight),
+                child: ListView.builder(
+                  itemCount: dives.length,
+                  itemBuilder: (context, index) {
+                    final dive = dives[index];
+                    return CheckboxListTile(
+                      key: ValueKey('change_log_undo_by_dive_${dive.root.id}'),
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _chosen.contains(dive.root),
+                      onChanged: (on) => setState(() {
+                        if (on ?? false) {
+                          _chosen.add(dive.root);
+                        } else {
+                          _chosen.remove(dive.root);
+                        }
+                      }),
+                      title: _DiveName(root: dive.root),
+                      subtitle: Text(
+                        l.changeLog_undoByDive_records(dive.records),
+                      ),
+                    );
+                  },
+                ),
               ),
+            ),
           ],
         ),
       ),
@@ -122,6 +151,26 @@ class _ChangeLogDivePickerDialogState
           child: Text(l.changeLog_undoByDive_go),
         ),
       ],
+    );
+  }
+}
+
+/// A dive's name, read when its row is first shown.
+class _DiveName extends ConsumerWidget {
+  const _DiveName({required this.root});
+
+  final ChangeLogRoot root;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final name = ref.watch(changeLogRootNameProvider(root)).value;
+    return Text(
+      name != null && !name.isMissing
+          ? conflictReferenceValue(l, ref.watch(unitFormatterProvider), name)
+          : changeLogTableLabel(l, root.table),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

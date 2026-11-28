@@ -150,6 +150,64 @@ void main() {
     expect(find.text('Reverted'), findsNothing);
   });
 
+  testWidgets('a dive undone is not offered again, and undoing the last '
+      'one undoes the entry', (tester) async {
+    final id = await tester.runAsync(() => runOver(['one', 'two']));
+    await pump(tester, id!);
+
+    Future<void> undo(String dive) async {
+      await tester.ensureVisible(byDive);
+      await tester.tap(byDive);
+      await settle(tester);
+      await tester.tap(find.byKey(ValueKey('change_log_undo_by_dive_$dive')));
+      await settle(tester);
+      await tester.tap(
+        find.byKey(const ValueKey('change_log_undo_by_dive_go')),
+      );
+      await settle(tester);
+      await tester.tap(find.text('Revert all'));
+      await settle(tester);
+    }
+
+    await undo('one');
+    // Only one dive left to undo: nothing to choose between.
+    expect(byDive, findsNothing);
+    expect(find.text('Reverted'), findsNothing);
+
+    // The rest goes with the entry's own undo, which now marks it undone.
+    await tester.ensureVisible(find.text('Undo this change'));
+    await tester.tap(find.text('Undo this change'));
+    await settle(tester);
+    await tester.tap(find.text('Revert all'));
+    await settle(tester);
+
+    expect(await tester.runAsync(notes), {
+      'one': 'One before',
+      'three': 'Three before',
+      'two': 'Two before',
+    });
+    expect(find.text('Reverted'), findsOneWidget);
+  });
+
+  testWidgets('dives undone one by one undo the entry', (tester) async {
+    final id = await tester.runAsync(() => runOver(['one', 'two', 'three']));
+    final service = ChangeLogRevertService(afterDiveWrites: (_) {});
+
+    await tester.runAsync(() async {
+      for (final dive in ['one', 'two', 'three']) {
+        final plan = await service.planOperation(
+          id!,
+          onlyRoots: {(table: 'dives', id: dive)},
+        );
+        await service.execute(plan);
+        await repository.settleAll();
+      }
+    });
+    final operation = await tester.runAsync(() => repository.getOperation(id!));
+
+    expect(operation!.isReverted, isTrue);
+  });
+
   testWidgets('Cancel undoes nothing', (tester) async {
     final id = await tester.runAsync(() => runOver(['one', 'two']));
     await pump(tester, id!);

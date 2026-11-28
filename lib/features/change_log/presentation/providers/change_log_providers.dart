@@ -314,13 +314,11 @@ final changeLogEntryDetailProvider = FutureProvider.autoDispose
       );
     });
 
-/// One dive an entry touched: how many of the entry's records sit under it,
-/// and what the dive is called now (issue #5127).
-typedef ChangeLogDiveShare = ({
-  ChangeLogRoot root,
-  int records,
-  ConflictReference? name,
-});
+/// One dive an entry touched, and how many of the entry's records sit
+/// under it (issue #5127). Its name is read by the row that shows it
+/// ([changeLogRootNameProvider]), so an entry over thousands of dives opens
+/// at once.
+typedef ChangeLogDiveShare = ({ChangeLogRoot root, int records});
 
 /// The dives an entry touched, in the order it reached them, when it
 /// touched more than one: what its page offers to undo dive by dive, as a
@@ -337,9 +335,16 @@ final changeLogEntryDivesProvider = FutureProvider.autoDispose
         onlyRoots: detail.operation.shownRoots,
       );
       if (counts.length < 2) return const [];
-      final names = await repository.describeRoots(counts.keys);
       return [
         for (final MapEntry(key: root, value: records) in counts.entries)
-          (root: root, records: records, name: names[root]),
+          (root: root, records: records),
       ];
     });
+
+/// What [root] is called now, or null when it cannot be named.
+final changeLogRootNameProvider = FutureProvider.autoDispose
+    .family<ConflictReference?, ChangeLogRoot>(
+      (ref, root) async => (await ref
+          .watch(changeLogRepositoryProvider)
+          .describeRoots({root}))[root],
+    );
