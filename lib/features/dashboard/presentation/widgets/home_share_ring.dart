@@ -49,13 +49,15 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = _stroke;
     canvas.drawArc(rect, 0, 2 * math.pi, false, paint..color = track);
-    // Shares can sum past 1 (a dive on two gases counts under both), so
-    // each arc is its share of the whole drawn.
+    // Each arc is its share of the whole circle, so segments left out of
+    // the ring (beyond the top three) show as the track. Only shares that
+    // add past a whole circle are scaled down to fit it.
     final sum = fractions.fold<double>(0, (a, b) => a + b);
     if (sum <= 0) return;
+    final scale = sum > 1 ? 1 / sum : 1.0;
     var start = -math.pi / 2;
     for (var i = 0; i < fractions.length && i < colors.length; i++) {
-      final sweep = 2 * math.pi * fractions[i] / sum;
+      final sweep = 2 * math.pi * fractions[i] * scale;
       canvas.drawArc(rect, start, sweep, false, paint..color = colors[i]);
       start += sweep;
     }
