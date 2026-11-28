@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_run.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch_resume.dart';
 
 const _log = LoggerService('SpeciesBatchResume');
@@ -15,23 +16,50 @@ class SpeciesBatchResumeStore {
 
   static const key = 'species_batch_resume';
 
+  /// How many of the kept dives are finished, written on its own so the
+  /// list is written once per batch.
+  static const doneKey = 'species_batch_resume_done';
+
   final SharedPreferences _prefs;
 
-  /// The batch kept, or null. Something unreadable is dropped.
+  /// The planned list last written in full, to write only the count while
+  /// the same batch goes on.
+  List<PlannedDive>? _written;
+
+  /// The batch kept, without the dives it finished, or null. Something
+  /// unreadable is dropped.
   SpeciesBatchResume? read() {
     final raw = _prefs.getString(key);
-    final resume = SpeciesBatchResume.tryParse(raw);
-    if (resume == null && raw != null) unawaited(_prefs.remove(key));
-    return resume;
+    final kept = SpeciesBatchResume.tryParse(raw);
+    if (kept == null) {
+      if (raw != null) unawaited(_clear());
+      return null;
+    }
+    final done = _prefs.get(doneKey);
+    final skip = done is int && done > 0 ? done : 0;
+    if (skip >= kept.dives.length) return null;
+    return skip == 0
+        ? kept
+        : SpeciesBatchResume(
+            dives: kept.dives.sublist(skip),
+            onDeviceOnly: kept.onDeviceOnly,
+            fresh: kept.fresh,
+            discardDownloads: kept.discardDownloads,
+            database: kept.database,
+          );
   }
 
-  /// Keeps [resume], or forgets the batch with null.
+  /// Keeps [resume] from its start, or forgets the batch with null.
   Future<void> write(SpeciesBatchResume? resume) async {
-    if (resume == null) {
-      await _prefs.remove(key);
-    } else {
-      await _prefs.setString(key, resume.encode());
-    }
+    _written = null;
+    if (resume == null) return _clear();
+    await _prefs.setString(key, resume.encode());
+    await _prefs.setInt(doneKey, 0);
+  }
+
+  Future<void> _clear() async {
+    await _prefs.remove(key);
+    await _prefs.remove(doneKey);
   }
 
   /// Keeps what a batch hands over before each dive, with the logbook it
@@ -41,15 +69,19 @@ class SpeciesBatchResumeStore {
     required Future<String> Function() database,
   }) async {
     if (remaining == null) return write(null);
-    await write(
-      SpeciesBatchResume(
-        dives: remaining.dives,
-        onDeviceOnly: remaining.onDeviceOnly,
-        fresh: remaining.fresh,
-        discardDownloads: remaining.discardDownloads,
-        database: await database(),
-      ),
-    );
+    if (!identical(remaining.dives, _written)) {
+      await write(
+        SpeciesBatchResume(
+          dives: remaining.dives,
+          onDeviceOnly: remaining.onDeviceOnly,
+          fresh: remaining.fresh,
+          discardDownloads: remaining.discardDownloads,
+          database: await database(),
+        ),
+      );
+      _written = remaining.dives;
+    }
+    await _prefs.setInt(doneKey, remaining.done);
   }
 }
 

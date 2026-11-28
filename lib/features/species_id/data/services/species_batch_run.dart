@@ -6,10 +6,14 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 
-/// The dives of a batch not finished yet, the one in progress first, and
-/// the choices it runs with: what it needs to carry on after a restart.
+/// What a batch needs to carry on after a restart: every dive it planned,
+/// how many of them are finished, and the choices it runs with. [dives] is
+/// the same list for the whole batch, so a store can write it once and then
+/// only [done] (issue #5127): a logbook of 15,000 dives is not written out
+/// again before every dive.
 typedef SpeciesBatchRemaining = ({
   List<PlannedDive> dives,
+  int done,
   bool onDeviceOnly,
   bool fresh,
   bool discardDownloads,
@@ -51,6 +55,9 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
 
   final _log = LoggerService.forClass(SpeciesBatchRun);
   final _pending = Queue<PlannedDive>();
+
+  /// Every dive the batch planned, kept as one list for [_remember].
+  List<PlannedDive> _planned = const [];
   final _pendingIds = <String>{};
   var _onDeviceOnly = false;
   var _discardDownloads = false;
@@ -91,9 +98,10 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   }) {
     if (_disposed || (state?.isActive ?? false)) return false;
     _fresh = fresh;
+    _planned = List.unmodifiable(plan.dives);
     _pending
       ..clear()
-      ..addAll(plan.dives);
+      ..addAll(_planned);
     _pendingIds
       ..clear()
       ..addAll([for (final d in plan.dives) d.diveId]);
@@ -156,7 +164,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
         stopped = true;
         break;
       }
-      await _keep(List.unmodifiable(_pending));
+      await _keep(done: _planned.length - _pending.length);
       if (_disposed) return;
       if (_cancelled || _pending.isEmpty) break;
       final dive = _pending.removeFirst();
@@ -201,7 +209,7 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     }
     if (_generation() != generation) stopped = true;
     if (_disposed) return;
-    await _keep(null);
+    await _keep();
     if (_disposed) return;
     _pending.clear();
     _pendingIds.clear();
@@ -217,15 +225,16 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
 
   /// Hands [dives] to [_remember]; a write that fails costs only the
   /// resume, never the batch.
-  Future<void> _keep(List<PlannedDive>? dives) async {
+  Future<void> _keep({int? done}) async {
     final remember = _remember;
     if (remember == null) return;
     try {
       await remember(
-        dives == null
+        done == null
             ? null
             : (
-                dives: dives,
+                dives: _planned,
+                done: done,
                 onDeviceOnly: _onDeviceOnly,
                 fresh: _fresh,
                 discardDownloads: _discardDownloads,

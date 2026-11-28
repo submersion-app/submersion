@@ -54,14 +54,17 @@ void main() {
     test('remembers what a batch hands it, with the logbook', () async {
       await store.remember((
         dives: kept.dives,
+        done: 0,
         onDeviceOnly: true,
         fresh: false,
         discardDownloads: false,
       ), database: () async => '/logbook.db');
       expect(store.read(), kept);
 
+      // Another batch: another list, written in full.
       await store.remember((
-        dives: kept.dives,
+        dives: List.of(kept.dives),
+        done: 0,
         onDeviceOnly: false,
         fresh: false,
         discardDownloads: true,
@@ -70,6 +73,45 @@ void main() {
       expect(store.read()!.onDeviceOnly, isFalse);
 
       await store.remember(null, database: () async => '/logbook.db');
+      expect(store.read(), isNull);
+      expect(prefs.containsKey(SpeciesBatchResumeStore.doneKey), isFalse);
+    });
+
+    test('while one batch goes on, only its count is written', () async {
+      var asked = 0;
+      Future<String> database() async {
+        asked++;
+        return '/logbook.db';
+      }
+
+      final planned = kept.dives;
+      await store.remember((
+        dives: planned,
+        done: 0,
+        onDeviceOnly: true,
+        fresh: false,
+        discardDownloads: false,
+      ), database: database);
+      final written = prefs.getString(SpeciesBatchResumeStore.key);
+
+      await store.remember((
+        dives: planned,
+        done: 1,
+        onDeviceOnly: true,
+        fresh: false,
+        discardDownloads: false,
+      ), database: database);
+
+      // The list was not written again, nor the logbook asked again.
+      expect(prefs.getString(SpeciesBatchResumeStore.key), same(written));
+      expect(asked, 1);
+      expect(store.read()!.dives.map((d) => d.diveId), ['d2']);
+    });
+
+    test('a count past the end leaves nothing to resume', () async {
+      await store.write(kept);
+      await prefs.setInt(SpeciesBatchResumeStore.doneKey, 2);
+
       expect(store.read(), isNull);
     });
   });

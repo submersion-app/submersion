@@ -297,8 +297,9 @@ void main() {
     expect(asked, isEmpty);
   });
   group('what it keeps to carry on after a restart', () {
+    /// The dives not finished yet, as a store reads them back.
     List<String>? diveIds(SpeciesBatchRemaining? r) =>
-        r?.dives.map((d) => d.diveId).toList();
+        r?.dives.skip(r.done).map((d) => d.diveId).toList();
 
     test('the dives not finished, before each dive, and nothing once it '
         'ends', () async {
@@ -314,6 +315,19 @@ void main() {
       expect(remembered.first!.onDeviceOnly, isTrue);
       expect(remembered.first!.fresh, isFalse);
     });
+
+    test(
+      'hands over one list for the whole batch, and how far it got',
+      () async {
+        batch.start(plan(['d1', 'd2', 'd3']));
+        await batch.done;
+
+        final kept = remembered.whereType<SpeciesBatchRemaining>().toList();
+        expect(kept.map((r) => r.done), [0, 1, 2]);
+        // The same list each time: a store writes it once, then the count.
+        expect(kept.every((r) => identical(r.dives, kept.first.dives)), isTrue);
+      },
+    );
 
     test('looking at everything again is kept too', () async {
       batch.start(plan(['d1']), fresh: true);
