@@ -90,6 +90,7 @@ Future<void> pumpHome(
   DashboardGauges gauges = _gauges,
   bool gaugesFail = false,
   Diver? diver,
+  HomeKeyNumbers? keyNumbers,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -129,7 +130,11 @@ Future<void> pumpHome(
         homeKeyNumbersProvider.overrideWith(
           (ref) async => _count(
             'keyNumbers',
-            HomeKeyNumbers(careerDives: dives, careerTimeSeconds: dives * 3000),
+            keyNumbers ??
+                HomeKeyNumbers(
+                  careerDives: dives,
+                  careerTimeSeconds: dives * 3000,
+                ),
           ),
         ),
         homeActivityDaysProvider.overrideWith(
@@ -218,6 +223,32 @@ Future<void> pumpHome(
 }
 
 void main() {
+  // The Key numbers row is sized from the numbers as they stand each frame,
+  // the same value the panel draws from, so no tile count overflows it on a
+  // phone, while loading or after.
+  for (final width in [320.0, 390.0]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('three key numbers fit their row at $width, scale $scale', (
+        tester,
+      ) async {
+        await pumpHome(
+          tester,
+          width: width,
+          textScale: scale,
+          keyNumbers: const HomeKeyNumbers(
+            careerDives: 412,
+            careerTimeSeconds: 386 * 3600,
+            daysSinceLastDive: 12,
+            lastDiveId: 'd',
+            lastDiveSite: 'Salt Pier',
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Last dive', skipOffstage: false), findsOneWidget);
+      });
+    }
+  }
+
   group('hero band', () {
     Future<void> scrollDown(WidgetTester tester) async {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));

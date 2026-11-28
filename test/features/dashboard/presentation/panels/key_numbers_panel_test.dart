@@ -77,8 +77,11 @@ Future<void> _pump(
             textScaler: TextScaler.linear(textScale),
           ),
           child: Scaffold(
-            body: Builder(
-              builder: (context) {
+            // Sized as DashboardPage sizes the row: from the numbers as they
+            // stand this frame, so while they load the row fits every
+            // enabled tile's placeholder, as the panel draws them.
+            body: Consumer(
+              builder: (context, ref, _) {
                 final tier = homeWidthTierOf(context);
                 return Align(
                   alignment: Alignment.topLeft,
@@ -88,7 +91,7 @@ Future<void> _pump(
                       context,
                       tier,
                       KeyNumbersPanel.visibleTileCount(
-                        numbers ?? _full,
+                        ref.watch(homeKeyNumbersProvider).value,
                         settings.hiddenHomeKeyNumbers,
                       ),
                     ),
@@ -673,5 +676,36 @@ void main() {
       ),
     );
     expect(find.byType(HomeSparkline), findsOneWidget);
+  });
+
+  // Every phone tile count, small and large text: the row the panel is
+  // given always holds its tiles, in the loading frame and once loaded.
+  group('phone rows hold every tile count', () {
+    HomeKeyNumbers withTiles(int tiles) => HomeKeyNumbers(
+      careerDives: 412,
+      careerTimeSeconds: 386 * 3600,
+      daysSinceLastDive: tiles >= 3 ? 12 : null,
+      lastDiveId: 'd',
+      lastDiveSite: 'Salt Pier',
+      avgSac: tiles >= 4 ? 15.2 : null,
+    );
+
+    for (final width in [320.0, 390.0]) {
+      for (final scale in [1.0, 2.0]) {
+        for (final tiles in [2, 3, 4]) {
+          testWidgets('$tiles tiles at $width wide, text scale $scale', (
+            tester,
+          ) async {
+            await _pump(
+              tester,
+              width: width,
+              numbers: withTiles(tiles),
+              textScale: scale,
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
   });
 }
