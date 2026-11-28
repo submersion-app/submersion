@@ -24898,6 +24898,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'They apply automatically once this device\'s app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at $address, or wait for the next stable release.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Reload this page to receive them.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'They arrive once this site is updated to a version at least as new.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Connected to $providerName';
   }

@@ -25166,6 +25166,19 @@ class AppLocalizationsHu extends AppLocalizations {
       'Automatikusan érvénybe lépnek, amint az eszköz alkalmazásbolti frissítése eléri azt a verziót. A frissítés még ellenőrzés alatt állhat, vagy ha a másik eszköz bétát használ (TestFlight vagy Google Play tesztelés), még nem jelent meg: csatlakozz ezen az eszközön is ugyanahhoz a bétához, vagy várd meg a következő kiadást.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Akkor érkeznek meg, amikor ez a webhely legalább ugyanilyen új verziót futtat. Ha a másik eszköz a bétát használja, nyisd meg a béta webalkalmazást itt: $address, vagy várd meg a következő stabil kiadást.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Töltsd újra ezt az oldalt, hogy megkapd őket.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Akkor érkeznek meg, amikor ezt a webhelyet legalább ugyanilyen új verzióra frissítik.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Csatlakoztatva: $providerName';
   }

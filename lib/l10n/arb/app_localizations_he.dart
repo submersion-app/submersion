@@ -24717,6 +24717,19 @@ class AppLocalizationsHe extends AppLocalizations {
       'הם יוחלו אוטומטית ברגע שעדכון חנות האפליקציות של מכשיר זה יגיע לגרסה הזו. ייתכן שהעדכון עדיין בבדיקה, או, אם המכשיר האחר מריץ גרסת בטא (TestFlight או בדיקת Google Play), שהוא עדיין לא פורסם: הצטרף לאותה בטא במכשיר זה, או המתן לגרסה הבאה.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'הם יגיעו ברגע שאתר זה יריץ גרסה חדשה לפחות באותה מידה. אם המכשיר האחר נמצא בגרסת הבטא, פתח את אפליקציית הרשת בגרסת בטא ב-$address, או המתן לגרסה היציבה הבאה.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'טען מחדש דף זה כדי לקבל אותם.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'הם יגיעו ברגע שאתר זה יעודכן לגרסה חדשה לפחות באותה מידה.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'מחובר אל $providerName';
   }

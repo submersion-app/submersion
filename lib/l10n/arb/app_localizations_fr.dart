@@ -25328,6 +25328,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ils seront appliqués automatiquement dès que la mise à jour de la boutique d\'applications de cet appareil atteindra cette version. Elle est peut-être encore en cours d\'examen ou, si l\'autre appareil utilise une bêta (TestFlight ou test Google Play), pas encore publiée : rejoignez la même bêta sur cet appareil, ou attendez la prochaine version.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Ils arriveront dès que ce site utilisera une version au moins aussi récente. Si l\'autre appareil est sur la bêta, ouvrez l\'application web bêta sur $address, ou attendez la prochaine version stable.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Rechargez cette page pour les recevoir.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Ils arriveront dès que ce site sera mis à jour vers une version au moins aussi récente.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Connecté à $providerName';
   }

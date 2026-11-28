@@ -9,6 +9,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart'
 import 'package:submersion/core/services/sync/library_moved.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/auto_update/presentation/providers/hosted_web_site_provider.dart';
+import 'package:submersion/features/auto_update/presentation/providers/update_providers.dart';
 import 'package:submersion/features/divers/data/repositories/diver_merge_repository.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
@@ -423,9 +424,12 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
           SkippedPeerBanner(peers: syncState.skippedPeerLabels),
           NewerSchemaPeerBanner(
             peers: syncState.newerSchemaPeerLabels,
-            // Beta on the beta web site, which always runs the newest
-            // beta (#4481).
-            releaseChannel: ref.watch(effectiveReleaseChannelProvider),
+            releaseChannel: ref.watch(releaseChannelProvider),
+            // A browser has no update channel; the banner advises for the
+            // page instead (#4481).
+            webSite: ref.watch(deviceCapabilitiesProvider).isBrowser
+                ? ref.watch(hostedWebSiteProvider)
+                : null,
           ),
           OlderSchemaPeerBanner(peers: syncState.olderSchemaPeerLabels),
           ReadFailedPeerBanner(peers: syncState.readFailedPeerLabels),

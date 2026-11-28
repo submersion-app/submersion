@@ -39661,6 +39661,24 @@ abstract class AppLocalizations {
   /// **'They apply automatically once this device\'s app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.'**
   String get settings_cloudSync_peerRequiresUpdate_storeAction;
 
+  /// No description provided for @settings_cloudSync_peerRequiresUpdate_stableWebAction.
+  ///
+  /// In en, this message translates to:
+  /// **'They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at {address}, or wait for the next stable release.'**
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address);
+
+  /// No description provided for @settings_cloudSync_peerRequiresUpdate_betaWebAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload this page to receive them.'**
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction;
+
+  /// No description provided for @settings_cloudSync_peerRequiresUpdate_selfHostedWebAction.
+  ///
+  /// In en, this message translates to:
+  /// **'They arrive once this site is updated to a version at least as new.'**
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction;
+
   /// No description provided for @settings_cloudSync_provider_connectedTo.
   ///
   /// In en, this message translates to:
