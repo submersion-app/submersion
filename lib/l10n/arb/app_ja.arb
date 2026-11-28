@@ -16870,6 +16870,7 @@
   "speciesBatch_progress": "ダイブ {dive}/{dives} ・ 写真と動画 {done}/{total}",
   "speciesBatch_pausedBackground": "アプリがバックグラウンドの間は一時停止中",
   "speciesBatch_stopped": "種の検出を停止しました。",
+  "speciesBatch_stopping": "処理中の写真または動画のあとで停止します…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{このデバイスにない1件を除外しました。} other{このデバイスにない{count}件を除外しました。}}",
   "speciesBatch_review": "確認",
   "speciesBatch_recheck": "チェック済みの写真と動画も再チェックする",

@@ -16731,6 +16731,7 @@
   "speciesBatch_progress": "الغوصة {dive} من {dives} · {done} من {total} من الصور ومقاطع الفيديو",
   "speciesBatch_pausedBackground": "متوقف مؤقتًا أثناء وجود التطبيق في الخلفية",
   "speciesBatch_stopped": "تم إيقاف البحث عن الأنواع.",
+  "speciesBatch_stopping": "يتوقف بعد الصورة أو المقطع الجاري…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{تم استبعاد عنصر واحد غير موجود على هذا الجهاز.} two{تم استبعاد عنصرين غير موجودين على هذا الجهاز.} few{تم استبعاد {count} عناصر غير موجودة على هذا الجهاز.} many{تم استبعاد {count} عنصرًا غير موجود على هذا الجهاز.} other{تم استبعاد {count} عنصر غير موجود على هذا الجهاز.}}",
   "speciesBatch_review": "مراجعة",
   "speciesBatch_recheck": "التحقق مرة أخرى أيضًا من الصور ومقاطع الفيديو التي تم التحقق منها",

@@ -399,6 +399,36 @@ void main() {
       expect(batch.calls, ['resume']);
     });
 
+    testWidgets('a cancelled run says it is stopping, with nothing left to '
+        'tap', (tester) async {
+      await pump(
+        tester,
+        const SpeciesBatchProgress(
+          diveNumber: 1,
+          diveCount: 2,
+          itemsDone: 0,
+          itemsTotal: 5,
+          paused: true,
+          pauseReason: DiveRunPause.background,
+          stopping: true,
+        ),
+      );
+
+      expect(
+        find.text('Stopping after the photo or video in progress…'),
+        findsOne,
+      );
+      expect(find.byKey(const ValueKey('species_batch_resume')), findsNothing);
+      expect(
+        tester
+            .widget<TextButton>(
+              find.byKey(const ValueKey('species_batch_cancel')),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
     testWidgets('a long run fits a phone width', (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;

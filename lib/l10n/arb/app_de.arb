@@ -16883,6 +16883,7 @@
   "speciesBatch_progress": "Tauchgang {dive} von {dives} · {done} von {total} Fotos und Videos",
   "speciesBatch_pausedBackground": "Pausiert, solange die App im Hintergrund ist",
   "speciesBatch_stopped": "Artensuche angehalten.",
+  "speciesBatch_stopping": "Wird nach dem laufenden Foto oder Video gestoppt …",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{1 nicht auf diesem Gerät wurde ausgelassen.} other{{count} nicht auf diesem Gerät wurden ausgelassen.}}",
   "speciesBatch_review": "Prüfen",
   "speciesBatch_recheck": "Auch bereits geprüfte Fotos und Videos erneut untersuchen",

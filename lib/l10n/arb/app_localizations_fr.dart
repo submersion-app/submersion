@@ -57151,6 +57151,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesBatch_stopped => 'Recherche d\'espèces arrêtée.';
 
   @override
+  String get speciesBatch_stopping =>
+      'Arrêt après la photo ou la vidéo en cours…';
+
+  @override
   String speciesBatch_summaryNotOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

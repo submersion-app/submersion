@@ -55837,6 +55837,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesBatch_stopped => 'חיפוש המינים נעצר.';
 
   @override
+  String get speciesBatch_stopping => 'נעצר אחרי התמונה או הסרטון שבתהליך…';
+
+  @override
   String speciesBatch_summaryNotOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

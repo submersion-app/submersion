@@ -112,6 +112,7 @@ class SpeciesBatchRunState extends Equatable {
     this.currentDiveId,
     this.currentPlanned = 0,
     this.summary = const DiveRunSummary(),
+    this.stopping = false,
   });
 
   final SpeciesBatchPhase phase;
@@ -132,6 +133,10 @@ class SpeciesBatchRunState extends Equatable {
   /// What the finished dives came to, added up.
   final DiveRunSummary summary;
 
+  /// Cancelled, and ending once the item in progress is done: what is
+  /// shown meanwhile, so Cancel is seen to have worked.
+  final bool stopping;
+
   bool get isActive => phase == SpeciesBatchPhase.running;
 
   SpeciesBatchRunState copyWith({
@@ -142,6 +147,7 @@ class SpeciesBatchRunState extends Equatable {
     String? Function()? currentDiveId,
     int? currentPlanned,
     DiveRunSummary? summary,
+    bool? stopping,
   }) => SpeciesBatchRunState(
     phase: phase ?? this.phase,
     diveCount: diveCount,
@@ -151,10 +157,12 @@ class SpeciesBatchRunState extends Equatable {
     currentDiveId: currentDiveId == null ? this.currentDiveId : currentDiveId(),
     currentPlanned: currentPlanned ?? this.currentPlanned,
     summary: summary ?? this.summary,
+    stopping: stopping ?? this.stopping,
   );
 
   @override
   List<Object?> get props => [
+    stopping,
     phase,
     diveCount,
     divesDone,
@@ -176,6 +184,7 @@ class SpeciesBatchProgress extends Equatable {
     required this.itemsTotal,
     this.pauseReason,
     this.paused = false,
+    this.stopping = false,
   });
 
   /// The dive in progress, counted from 1, or the dives done when between.
@@ -185,6 +194,9 @@ class SpeciesBatchProgress extends Equatable {
   final int itemsTotal;
   final bool paused;
   final DiveRunPause? pauseReason;
+
+  /// Cancelled, ending after the item in progress.
+  final bool stopping;
 
   /// Between 0 and 1.
   double get fraction =>
@@ -197,6 +209,7 @@ class SpeciesBatchProgress extends Equatable {
     int? itemsTotal,
     bool? paused,
     DiveRunPause? Function()? pauseReason,
+    bool? stopping,
   }) => SpeciesBatchProgress(
     diveNumber: diveNumber ?? this.diveNumber,
     diveCount: diveCount ?? this.diveCount,
@@ -204,6 +217,7 @@ class SpeciesBatchProgress extends Equatable {
     itemsTotal: itemsTotal ?? this.itemsTotal,
     paused: paused ?? this.paused,
     pauseReason: pauseReason == null ? this.pauseReason : pauseReason(),
+    stopping: stopping ?? this.stopping,
   );
 
   /// Folds the dive in progress ([current]) into [batch].
@@ -227,6 +241,7 @@ class SpeciesBatchProgress extends Equatable {
       itemsTotal: total < done ? done : total,
       paused: running && current.phase == DiveRunPhase.paused,
       pauseReason: running ? current.pauseReason : null,
+      stopping: batch.stopping,
     );
   }
 
@@ -238,6 +253,7 @@ class SpeciesBatchProgress extends Equatable {
     itemsTotal,
     paused,
     pauseReason,
+    stopping,
   ];
 }
 

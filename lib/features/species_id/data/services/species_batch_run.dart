@@ -116,6 +116,9 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     _cancelled = true;
     _pending.clear();
     _pendingIds.clear();
+    // Shown at once: the dives that waited their turn no longer do, and
+    // the progress says it is stopping.
+    _set(state!.copyWith(stopping: true));
     final current = state?.currentDiveId;
     if (current != null && _startedCurrent) _runs().cancel(current);
   }

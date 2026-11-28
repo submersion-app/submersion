@@ -289,5 +289,62 @@ void main() {
       expect(events, ['ask p1']);
       expect(held.stateOf('d1')!.phase, DiveRunPhase.finished);
     });
+
+    test('a request that fails still clears its download', () async {
+      held.dispose();
+      held = DiveSpeciesRun(
+        mediaForDive: (_) async => [item('p1'), item('p2')],
+        diveLocation: (_) async => (exists: true, site: null, entry: null),
+        request: (item, _) async {
+          events.add('ask ${item.id}');
+          throw StateError('model crashed');
+        },
+        cancel: (_) {},
+        applyAll: (_, _) async => 0,
+        holdDownloads: (item) async {
+          events.add('hold ${item.id}');
+          return () async => events.add('release ${item.id}');
+        },
+        databaseGeneration: () => 0,
+      );
+
+      await held.start('d1', discardDownloads: true);
+
+      expect(events, ['hold p1', 'ask p1', 'release p1']);
+    });
+
+    test('cancelled while its downloads are noted, the item is never '
+        'asked', () async {
+      held.dispose();
+      late DiveSpeciesRun cancelling;
+      cancelling = DiveSpeciesRun(
+        mediaForDive: (_) async => [item('p1'), item('p2')],
+        diveLocation: (_) async => (exists: true, site: null, entry: null),
+        request: (item, _) async {
+          events.add('ask ${item.id}');
+          return RunItemOutcome.done;
+        },
+        cancel: (_) {},
+        applyAll: (_, _) async => 0,
+        holdDownloads: (item) async {
+          events.add('hold ${item.id}');
+          if (item.id == 'p2') cancelling.cancel('d1');
+          return () async => events.add('release ${item.id}');
+        },
+        databaseGeneration: () => 0,
+      );
+      held = cancelling;
+
+      await cancelling.start('d1', discardDownloads: true);
+
+      expect(events, [
+        'hold p1',
+        'ask p1',
+        'release p1',
+        'hold p2',
+        'release p2',
+      ]);
+      expect(cancelling.stateOf('d1')!.phase, DiveRunPhase.cancelled);
+    });
   });
 }

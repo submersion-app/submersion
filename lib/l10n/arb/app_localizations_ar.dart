@@ -57917,6 +57917,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesBatch_stopped => 'تم إيقاف البحث عن الأنواع.';
 
   @override
+  String get speciesBatch_stopping => 'يتوقف بعد الصورة أو المقطع الجاري…';
+
+  @override
   String speciesBatch_summaryNotOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

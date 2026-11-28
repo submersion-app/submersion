@@ -70,6 +70,15 @@ void main() {
     );
   });
 
+  testWidgets('a cancelled run says it is stopping', (tester) async {
+    await pump(tester, progress: _running.copyWith(stopping: true));
+
+    expect(
+      find.textContaining('Stopping after the photo or video in progress'),
+      findsOne,
+    );
+  });
+
   testWidgets('a tap opens the progress card', (tester) async {
     await pump(
       tester,

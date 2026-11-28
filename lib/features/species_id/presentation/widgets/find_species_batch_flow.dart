@@ -70,20 +70,30 @@ Future<BulkActionOutcome> findSpeciesInDives(
 }
 
 /// Find species over every dive of the current diver with a photo or video.
-/// A logbook that cannot be read (another one being opened, say) is logged
-/// and told as a failed count, never left as an unhandled error.
-Future<void> findSpeciesInLogbook(BuildContext context) async {
+Future<void> findSpeciesInLogbook(BuildContext context) {
   final container = ProviderScope.containerOf(context, listen: false);
+  return findSpeciesInDivesOf(context, () async {
+    final diverId = await container.read(
+      validatedCurrentDiverIdProvider.future,
+    );
+    return container
+        .read(diveMediaBatchRepositoryProvider)
+        .diveIdsWithMedia(diverId: diverId);
+  });
+}
+
+/// Find species over the dives [readIds] answers: the logbook, or a trip's
+/// dives. A read that fails (another logbook being opened, say) is logged
+/// and told as a failed count, never left as an unhandled error.
+Future<void> findSpeciesInDivesOf(
+  BuildContext context,
+  Future<List<String>> Function() readIds,
+) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   final l10n = context.l10n;
   final List<String> ids;
   try {
-    final diverId = await container.read(
-      validatedCurrentDiverIdProvider.future,
-    );
-    ids = await container
-        .read(diveMediaBatchRepositoryProvider)
-        .diveIdsWithMedia(diverId: diverId);
+    ids = await readIds();
   } on Object catch (e, st) {
     _log.error(
       'Could not read the dives to find species in',

@@ -54697,6 +54697,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesBatch_stopped => '種の検出を停止しました。';
 
   @override
+  String get speciesBatch_stopping => '処理中の写真または動画のあとで停止します…';
+
+  @override
   String speciesBatch_summaryNotOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

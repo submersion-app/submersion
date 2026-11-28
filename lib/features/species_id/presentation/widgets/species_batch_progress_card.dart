@@ -20,7 +20,9 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final batch = ref.read(speciesBatchRunProvider.notifier);
-    final status = !progress.paused
+    final status = progress.stopping
+        ? l10n.speciesBatch_stopping
+        : !progress.paused
         ? null
         : progress.pauseReason == DiveRunPause.tooHot
         ? l10n.speciesReview_pausedHot
@@ -75,7 +77,7 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
               child: Wrap(
                 spacing: 4,
                 children: [
-                  if (progress.paused)
+                  if (progress.paused && !progress.stopping)
                     TextButton(
                       key: const ValueKey('species_batch_resume'),
                       onPressed: batch.resume,
@@ -83,7 +85,7 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
                     ),
                   TextButton(
                     key: const ValueKey('species_batch_cancel'),
-                    onPressed: batch.cancel,
+                    onPressed: progress.stopping ? null : batch.cancel,
                     child: Text(l10n.common_action_cancel),
                   ),
                 ],

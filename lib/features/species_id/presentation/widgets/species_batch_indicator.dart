@@ -52,7 +52,9 @@ class SpeciesBatchStrip extends ConsumerWidget {
     final foreground = progress.paused
         ? scheme.onErrorContainer
         : scheme.onSecondaryContainer;
-    final status = !progress.paused
+    final status = progress.stopping
+        ? l10n.speciesBatch_stopping
+        : !progress.paused
         ? l10n.speciesBatch_progressTitle
         : progress.pauseReason == DiveRunPause.tooHot
         ? l10n.speciesReview_pausedHot

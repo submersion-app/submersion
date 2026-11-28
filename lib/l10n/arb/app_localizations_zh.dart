@@ -53454,6 +53454,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesBatch_stopped => '物种查找已停止。';
 
   @override
+  String get speciesBatch_stopping => '将在当前照片或视频完成后停止…';
+
+  @override
   String speciesBatch_summaryNotOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

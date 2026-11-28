@@ -89035,6 +89035,12 @@ abstract class AppLocalizations {
   /// **'Species search stopped.'**
   String get speciesBatch_stopped;
 
+  /// No description provided for @speciesBatch_stopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping after the photo or video in progress…'**
+  String get speciesBatch_stopping;
+
   /// No description provided for @speciesBatch_summaryNotOnDevice.
   ///
   /// In en, this message translates to:

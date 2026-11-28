@@ -33944,6 +33944,7 @@
   "@speciesBatch_progress": {"placeholders": {"dive": {"type": "int"}, "dives": {"type": "int"}, "done": {"type": "int"}, "total": {"type": "int"}}},
   "speciesBatch_pausedBackground": "Paused while the app is in the background",
   "speciesBatch_stopped": "Species search stopped.",
+  "speciesBatch_stopping": "Stopping after the photo or video in progress…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{1 not on this device was left out.} other{{count} not on this device were left out.}}",
   "@speciesBatch_summaryNotOnDevice": {"placeholders": {"count": {"type": "int"}}},
   "speciesBatch_review": "Review",

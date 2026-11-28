@@ -316,92 +316,101 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
       if (held != null) await held();
     }
 
-    while (stoppedFor == _Stop.none && index < items.length) {
-      stoppedFor = await _waitToGo(diveId, generation);
-      if (stoppedFor != _Stop.none) break;
-      final item = items[index];
-      if (discard && heldIndex != index) {
-        await releaseHeld();
-        release = await _holdOrNone(item);
-        heldIndex = index;
-      }
-      _currentItem = item.id;
-      final askFresh =
-          fresh &&
-          (item.mediaType == MediaType.photo || askedFresh.add(item.id));
-      final ask = askFresh ? _requestFresh : _request;
-      final outcome = await ask(
-        item,
-        mediaLocation(
+    // Whatever ends the loop, an item's download goes: one put back and
+    // never asked again, or one whose run failed or was disposed.
+    try {
+      while (stoppedFor == _Stop.none && index < items.length) {
+        stoppedFor = await _waitToGo(diveId, generation);
+        if (stoppedFor != _Stop.none) break;
+        final item = items[index];
+        if (discard && heldIndex != index) {
+          await releaseHeld();
+          release = await _holdOrNone(item);
+          heldIndex = index;
+          // Cancelled while its downloads were noted: not asked at all.
+          if (_cancelRequested) {
+            stoppedFor = _Stop.cancelled;
+            break;
+          }
+        }
+        _currentItem = item.id;
+        final askFresh =
+            fresh &&
+            (item.mediaType == MediaType.photo || askedFresh.add(item.id));
+        final ask = askFresh ? _requestFresh : _request;
+        final outcome = await ask(
           item,
-          siteLocation: where.site,
-          entryLocation: where.entry,
-        ),
-      );
-      _currentItem = null;
-      final putBack =
-          (outcome == RunItemOutcome.tooHot ||
-              outcome == RunItemOutcome.notForeground) &&
-          !_cancelRequested;
-      if (!putBack) await releaseHeld();
-      if (_disposed) return;
-      if (_generation() != generation) {
-        stoppedFor = _Stop.logbook;
-        break;
-      }
-      where = await _diveLocation(diveId);
-      if (!where.exists) {
-        stoppedFor = _Stop.diveGone;
-        break;
-      }
-      if (outcome == RunItemOutcome.tooHot && !_cancelRequested) {
-        _tooHot = true;
-        continue;
-      }
-      if (outcome == RunItemOutcome.notForeground && !_cancelRequested) {
-        // Refused for the background: wait for the app to come back, or
-        // retry at once when it already has (once; then wait for Resume).
-        refusedHere++;
-        if (!_inForeground() || refusedHere > 1) _inBackground = true;
-        continue;
-      }
-      refusedHere = 0;
-      if (outcome == RunItemOutcome.skipped) {
-        // Dropped before it ran: not checked, and not counted as such.
+          mediaLocation(
+            item,
+            siteLocation: where.site,
+            entryLocation: where.entry,
+          ),
+        );
+        _currentItem = null;
+        final putBack =
+            (outcome == RunItemOutcome.tooHot ||
+                outcome == RunItemOutcome.notForeground) &&
+            !_cancelRequested;
+        if (!putBack) await releaseHeld();
+        if (_disposed) return;
+        if (_generation() != generation) {
+          stoppedFor = _Stop.logbook;
+          break;
+        }
+        where = await _diveLocation(diveId);
+        if (!where.exists) {
+          stoppedFor = _Stop.diveGone;
+          break;
+        }
+        if (outcome == RunItemOutcome.tooHot && !_cancelRequested) {
+          _tooHot = true;
+          continue;
+        }
+        if (outcome == RunItemOutcome.notForeground && !_cancelRequested) {
+          // Refused for the background: wait for the app to come back, or
+          // retry at once when it already has (once; then wait for Resume).
+          refusedHere++;
+          if (!_inForeground() || refusedHere > 1) _inBackground = true;
+          continue;
+        }
+        refusedHere = 0;
+        if (outcome == RunItemOutcome.skipped) {
+          // Dropped before it ran: not checked, and not counted as such.
+          index++;
+          if (_cancelRequested) {
+            stoppedFor = _Stop.cancelled;
+            break;
+          }
+          continue;
+        }
+        final video = item.mediaType == MediaType.video;
+        if (outcome == RunItemOutcome.done) {
+          looked.add((mediaId: item.id, isVideo: video));
+        }
+        s = s.copyWith(
+          done: index + 1,
+          summary: s.summary.copyWith(
+            photos: s.summary.photos + (video ? 0 : 1),
+            videos: s.summary.videos + (video ? 1 : 0),
+            // Gone, unreachable, or failed to download: could not be opened.
+            unreadable:
+                s.summary.unreadable +
+                (outcome == RunItemOutcome.unreadable ||
+                        outcome == RunItemOutcome.failed
+                    ? 1
+                    : 0),
+          ),
+        );
+        _set(s);
         index++;
         if (_cancelRequested) {
           stoppedFor = _Stop.cancelled;
           break;
         }
-        continue;
       }
-      final video = item.mediaType == MediaType.video;
-      if (outcome == RunItemOutcome.done) {
-        looked.add((mediaId: item.id, isVideo: video));
-      }
-      s = s.copyWith(
-        done: index + 1,
-        summary: s.summary.copyWith(
-          photos: s.summary.photos + (video ? 0 : 1),
-          videos: s.summary.videos + (video ? 1 : 0),
-          // Gone, unreachable, or failed to download: could not be opened.
-          unreadable:
-              s.summary.unreadable +
-              (outcome == RunItemOutcome.unreadable ||
-                      outcome == RunItemOutcome.failed
-                  ? 1
-                  : 0),
-        ),
-      );
-      _set(s);
-      index++;
-      if (_cancelRequested) {
-        stoppedFor = _Stop.cancelled;
-        break;
-      }
+    } finally {
+      await releaseHeld();
     }
-    // An item put back and never asked again: its download goes too.
-    await releaseHeld();
     if (stoppedFor == _Stop.none && _cancelRequested) {
       stoppedFor = _Stop.cancelled;
     }

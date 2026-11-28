@@ -21,6 +21,11 @@ class DownloadSpot {
 ///
 /// A spot that cannot be asked about counts as held before, so nothing of
 /// the diver's is ever taken on a guess. Never throws.
+///
+/// It compares before with after, so a copy the diver's own viewing put in
+/// a spot while the item was looked at goes too: the cache fetches it again
+/// when it is next shown. Telling the run's download from the viewer's
+/// would need the resolvers to report who fetched what, for a cache miss.
 Future<Future<void> Function()> holdDownloads(List<DownloadSpot> spots) async {
   final before = <bool>[];
   for (final spot in spots) {

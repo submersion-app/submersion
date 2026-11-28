@@ -16731,6 +16731,7 @@
   "speciesBatch_progress": "Plongée {dive} sur {dives} · {done} sur {total} photos et vidéos",
   "speciesBatch_pausedBackground": "En pause tant que l'application est en arrière-plan",
   "speciesBatch_stopped": "Recherche d'espèces arrêtée.",
+  "speciesBatch_stopping": "Arrêt après la photo ou la vidéo en cours…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{{count} élément absent de cet appareil a été ignoré.} other{{count} éléments absents de cet appareil ont été ignorés.}}",
   "speciesBatch_review": "Vérifier",
   "speciesBatch_recheck": "Vérifier aussi à nouveau les photos et vidéos déjà vérifiées",

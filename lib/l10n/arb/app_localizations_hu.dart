@@ -56697,6 +56697,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesBatch_stopped => 'A fajkeresés leállítva.';
 
   @override
+  String get speciesBatch_stopping =>
+      'Leáll a folyamatban lévő fotó vagy videó után…';
+
+  @override
   String speciesBatch_summaryNotOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

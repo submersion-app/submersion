@@ -16731,6 +16731,7 @@
   "speciesBatch_progress": "צלילה {dive} מתוך {dives} · {done} מתוך {total} תמונות וסרטונים",
   "speciesBatch_pausedBackground": "מושהה כשהאפליקציה ברקע",
   "speciesBatch_stopped": "חיפוש המינים נעצר.",
+  "speciesBatch_stopping": "נעצר אחרי התמונה או הסרטון שבתהליך…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{פריט אחד שאינו במכשיר זה דולג.} other{{count} פריטים שאינם במכשיר זה דולגו.}}",
   "speciesBatch_review": "בדיקה",
   "speciesBatch_recheck": "לבדוק מחדש גם תמונות וסרטונים שכבר נבדקו",

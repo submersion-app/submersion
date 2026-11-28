@@ -16731,6 +16731,7 @@
   "speciesBatch_progress": "{dive}. merülés / {dives} · {done} / {total} fotó és videó",
   "speciesBatch_pausedBackground": "Szüneteltetve, amíg az alkalmazás a háttérben van",
   "speciesBatch_stopped": "A fajkeresés leállítva.",
+  "speciesBatch_stopping": "Leáll a folyamatban lévő fotó vagy videó után…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, other{{count} nem ezen az eszközön lévő elem kimaradt.}}",
   "speciesBatch_review": "Ellenőrzés",
   "speciesBatch_recheck": "A már ellenőrzött fotók és videók újraellenőrzése is",

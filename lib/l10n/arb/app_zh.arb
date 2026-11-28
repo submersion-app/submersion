@@ -16731,6 +16731,7 @@
   "speciesBatch_progress": "第 {dive}/{dives} 次潜水 · 已处理 {done}/{total} 张照片和视频",
   "speciesBatch_pausedBackground": "应用在后台时已暂停",
   "speciesBatch_stopped": "物种查找已停止。",
+  "speciesBatch_stopping": "将在当前照片或视频完成后停止…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{已跳过 1 个不在此设备上的项目。} other{已跳过 {count} 个不在此设备上的项目。}}",
   "speciesBatch_review": "审核",
   "speciesBatch_recheck": "同时重新检查已检查过的照片和视频",

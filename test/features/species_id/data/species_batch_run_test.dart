@@ -178,6 +178,9 @@ void main() {
     await pumpEventQueue();
 
     batch.cancel();
+    // Seen at once, before the item in progress ends.
+    expect(batch.state!.stopping, isTrue);
+    expect(batch.state!.isActive, isTrue);
     gate!.complete();
     await batch.done;
 

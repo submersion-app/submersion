@@ -16731,6 +16731,7 @@
   "speciesBatch_progress": "Duik {dive} van {dives} · {done} van {total} foto's en video's",
   "speciesBatch_pausedBackground": "Gepauzeerd zolang de app op de achtergrond staat",
   "speciesBatch_stopped": "Zoeken naar soorten gestopt.",
+  "speciesBatch_stopping": "Stopt na de foto of video die bezig is…",
   "speciesBatch_summaryNotOnDevice": "{count, plural, =1{1 item dat niet op dit apparaat staat is overgeslagen.} other{{count} items die niet op dit apparaat staan zijn overgeslagen.}}",
   "speciesBatch_review": "Controleren",
   "speciesBatch_recheck": "Ook al gecontroleerde foto's en video's opnieuw controleren",
