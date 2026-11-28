@@ -19494,5 +19494,9 @@
   "attrLabel_hp_ports": "Saídas de alta pressão",
   "attrLabel_internal_volume_ml": "Volume interno (ml)",
   "attrHelper_burn_time_h": "Na potência máxima, segundo o fabricante",
-  "attrHelper_pocket_capacity_kg": "O peso que os bolsos comportam"
+  "attrHelper_pocket_capacity_kg": "O peso que os bolsos comportam",
+  "equipment_estimate_offer": "Cerca de {value}, como o {model}",
+  "equipment_estimate_use": "Usar",
+  "equipment_estimate_source": "Estimado a partir do {model}",
+  "equipment_estimate_about": "cerca de {value}"
 }

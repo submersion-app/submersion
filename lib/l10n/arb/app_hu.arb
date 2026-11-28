@@ -19494,5 +19494,9 @@
   "attrLabel_hp_ports": "Nagynyomású portok",
   "attrLabel_internal_volume_ml": "Belső térfogat (ml)",
   "attrHelper_burn_time_h": "Teljes teljesítményen, a gyártó szerint",
-  "attrHelper_pocket_capacity_kg": "A zsebek által tartott súly"
+  "attrHelper_pocket_capacity_kg": "A zsebek által tartott súly",
+  "equipment_estimate_offer": "Körülbelül {value}, mint a(z) {model}",
+  "equipment_estimate_use": "Használat",
+  "equipment_estimate_source": "Becslés a(z) {model} alapján",
+  "equipment_estimate_about": "körülbelül {value}"
 }

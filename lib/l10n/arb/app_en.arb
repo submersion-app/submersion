@@ -38870,5 +38870,13 @@
   "attrLabel_hp_ports": "HP ports",
   "attrLabel_internal_volume_ml": "Internal volume (mL)",
   "attrHelper_burn_time_h": "At full power, as the maker states it",
-  "attrHelper_pocket_capacity_kg": "The weight its pockets hold"
+  "attrHelper_pocket_capacity_kg": "The weight its pockets hold",
+  "equipment_estimate_offer": "About {value}, like the {model}",
+  "@equipment_estimate_offer": {"description": "Gear editor: an estimate offered for an empty weight or buoyancy, from a similar catalogue model", "placeholders": {"value": {"type": "String"}, "model": {"type": "String"}}},
+  "equipment_estimate_use": "Use",
+  "@equipment_estimate_use": {"description": "Gear editor: button that takes the offered estimate"},
+  "equipment_estimate_source": "Estimated from the {model}",
+  "@equipment_estimate_source": {"description": "Gear editor and gear page: which catalogue model an estimated value came from", "placeholders": {"model": {"type": "String"}}},
+  "equipment_estimate_about": "about {value}",
+  "@equipment_estimate_about": {"description": "Gear page and totals: a value that is, or includes, an estimate", "placeholders": {"value": {"type": "String"}}}
 }

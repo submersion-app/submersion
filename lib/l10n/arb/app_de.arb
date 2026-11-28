@@ -19619,5 +19619,9 @@
   "attrLabel_hp_ports": "HD-Anschlüsse",
   "attrLabel_internal_volume_ml": "Innenvolumen (ml)",
   "attrHelper_burn_time_h": "Bei voller Leistung, laut Hersteller",
-  "attrHelper_pocket_capacity_kg": "Das Gewicht, das die Taschen fassen"
+  "attrHelper_pocket_capacity_kg": "Das Gewicht, das die Taschen fassen",
+  "equipment_estimate_offer": "Etwa {value}, wie beim {model}",
+  "equipment_estimate_use": "Übernehmen",
+  "equipment_estimate_source": "Geschätzt nach dem {model}",
+  "equipment_estimate_about": "etwa {value}"
 }

@@ -62839,4 +62839,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrHelper_pocket_capacity_kg => '口袋可容纳的重量';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return '约 $value，参照 $model';
+  }
+
+  @override
+  String get equipment_estimate_use => '使用';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return '根据 $model 估算';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return '约 $value';
+  }
 }

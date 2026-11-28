@@ -1,4 +1,6 @@
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -92,5 +94,34 @@ void holdGearCatalogueReview(
           answers.withDeclined(record.id, declined),
         );
   }
+  session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
+}
+
+/// Takes [estimate] in the sitting (issue #5145): sets the field to the
+/// similar model's figure and marks it an estimate, so the item shows it as
+/// one until the diver types their own. Written only by the editor's Save.
+void holdGearValueEstimate(
+  EditSession<EquipmentItem> session,
+  GearValueEstimate estimate,
+) {
+  if (session.isDisposed || session.isFrozen) return;
+  final field = gearAttributeField(estimate.key);
+  final current = session.valueOf(field);
+  session
+    ..set(
+      field,
+      (current ??
+              EquipmentAttribute.curated(
+                equipmentId: session.stored.id,
+                key: estimate.key,
+              ))
+          .copyWith(valueNum: estimate.value),
+    )
+    ..set(
+      gearCatalogueAnswersField,
+      session
+          .valueOf(gearCatalogueAnswersField)
+          .withEstimate(estimate.key, estimate.source.id, estimate.value),
+    );
   session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
 }

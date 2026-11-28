@@ -19494,5 +19494,9 @@
   "attrLabel_hp_ports": "Sorties HP",
   "attrLabel_internal_volume_ml": "Volume interne (ml)",
   "attrHelper_burn_time_h": "À pleine puissance, selon le fabricant",
-  "attrHelper_pocket_capacity_kg": "Le poids que contiennent ses poches"
+  "attrHelper_pocket_capacity_kg": "Le poids que contiennent ses poches",
+  "equipment_estimate_offer": "Environ {value}, comme le {model}",
+  "equipment_estimate_use": "Utiliser",
+  "equipment_estimate_source": "Estimé d'après le {model}",
+  "equipment_estimate_about": "environ {value}"
 }

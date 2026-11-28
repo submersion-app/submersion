@@ -66672,4 +66672,22 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrHelper_pocket_capacity_kg => 'A zsebek által tartott súly';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'Körülbelül $value, mint a(z) $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Használat';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Becslés a(z) $model alapján';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'körülbelül $value';
+  }
 }

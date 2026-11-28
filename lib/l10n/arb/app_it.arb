@@ -19494,5 +19494,9 @@
   "attrLabel_hp_ports": "Porte AP",
   "attrLabel_internal_volume_ml": "Volume interno (ml)",
   "attrHelper_burn_time_h": "A piena potenza, secondo il produttore",
-  "attrHelper_pocket_capacity_kg": "Il peso che contengono le tasche"
+  "attrHelper_pocket_capacity_kg": "Il peso che contengono le tasche",
+  "equipment_estimate_offer": "Circa {value}, come il {model}",
+  "equipment_estimate_use": "Usa",
+  "equipment_estimate_source": "Stimato dal {model}",
+  "equipment_estimate_about": "circa {value}"
 }

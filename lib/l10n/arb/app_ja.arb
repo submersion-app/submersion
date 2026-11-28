@@ -19493,5 +19493,9 @@
   "attrLabel_hp_ports": "高圧ポート",
   "attrLabel_internal_volume_ml": "内容積 (mL)",
   "attrHelper_burn_time_h": "最大出力時、メーカー公表値",
-  "attrHelper_pocket_capacity_kg": "ポケットに入る重量"
+  "attrHelper_pocket_capacity_kg": "ポケットに入る重量",
+  "equipment_estimate_offer": "約{value}（{model}と同程度）",
+  "equipment_estimate_use": "使用",
+  "equipment_estimate_source": "{model}からの推定値",
+  "equipment_estimate_about": "約{value}"
 }

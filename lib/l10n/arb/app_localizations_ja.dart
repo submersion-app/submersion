@@ -64349,4 +64349,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrHelper_pocket_capacity_kg => 'ポケットに入る重量';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return '約$value（$modelと同程度）';
+  }
+
+  @override
+  String get equipment_estimate_use => '使用';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return '$modelからの推定値';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return '約$value';
+  }
 }

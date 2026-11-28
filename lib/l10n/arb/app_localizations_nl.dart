@@ -66665,4 +66665,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get attrHelper_pocket_capacity_kg =>
       'Het gewicht dat de zakken bevatten';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'Ongeveer $value, zoals de $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Gebruiken';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Geschat op basis van de $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'ongeveer $value';
+  }
 }

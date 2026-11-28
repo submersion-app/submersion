@@ -104724,6 +104724,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The weight its pockets hold'**
   String get attrHelper_pocket_capacity_kg;
+
+  /// Gear editor: an estimate offered for an empty weight or buoyancy, from a similar catalogue model
+  ///
+  /// In en, this message translates to:
+  /// **'About {value}, like the {model}'**
+  String equipment_estimate_offer(String value, String model);
+
+  /// Gear editor: button that takes the offered estimate
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get equipment_estimate_use;
+
+  /// Gear editor and gear page: which catalogue model an estimated value came from
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the {model}'**
+  String equipment_estimate_source(String model);
+
+  /// Gear page and totals: a value that is, or includes, an estimate
+  ///
+  /// In en, this message translates to:
+  /// **'about {value}'**
+  String equipment_estimate_about(String value);
 }
 
 class _AppLocalizationsDelegate

@@ -19494,5 +19494,9 @@
   "attrLabel_hp_ports": "منافذ الضغط العالي",
   "attrLabel_internal_volume_ml": "الحجم الداخلي (مل)",
   "attrHelper_burn_time_h": "بالقدرة الكاملة، كما يذكر المصنّع",
-  "attrHelper_pocket_capacity_kg": "الوزن الذي تحمله الجيوب"
+  "attrHelper_pocket_capacity_kg": "الوزن الذي تحمله الجيوب",
+  "equipment_estimate_offer": "حوالي {value}، مثل {model}",
+  "equipment_estimate_use": "استخدام",
+  "equipment_estimate_source": "تقدير بناءً على {model}",
+  "equipment_estimate_about": "حوالي {value}"
 }

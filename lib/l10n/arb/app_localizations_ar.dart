@@ -68108,4 +68108,22 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrHelper_pocket_capacity_kg => 'الوزن الذي تحمله الجيوب';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'حوالي $value، مثل $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'استخدام';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'تقدير بناءً على $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'حوالي $value';
+  }
 }

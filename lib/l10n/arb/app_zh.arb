@@ -19494,5 +19494,9 @@
   "attrLabel_hp_ports": "高压接口",
   "attrLabel_internal_volume_ml": "内部容积 (mL)",
   "attrHelper_burn_time_h": "全功率下，按制造商标称",
-  "attrHelper_pocket_capacity_kg": "口袋可容纳的重量"
+  "attrHelper_pocket_capacity_kg": "口袋可容纳的重量",
+  "equipment_estimate_offer": "约 {value}，参照 {model}",
+  "equipment_estimate_use": "使用",
+  "equipment_estimate_source": "根据 {model} 估算",
+  "equipment_estimate_about": "约 {value}"
 }
