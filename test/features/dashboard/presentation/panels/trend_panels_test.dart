@@ -4,8 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/panels/activity_calendar_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/depth_mix_panel.dart';
@@ -674,6 +677,46 @@ void main() {
       expect(find.text('Dive types'), findsOneWidget);
       expect(find.text('60% · 6'), findsOneWidget);
     });
+  });
+
+  testWidgets('every dive type colour stands at 3:1 on the panel in every '
+      'theme', (tester) async {
+    for (final preset in AppThemeRegistry.presets) {
+      for (final b in Brightness.values) {
+        final theme = AppThemeRegistry.resolveTheme(preset, b);
+        await pumpPanel(
+          tester,
+          const DiveTypesPanel(),
+          width: 420,
+          theme: theme,
+          overrides: [
+            homeDiveTypesProvider.overrideWith(
+              (ref) async => [
+                DistributionSegment(label: 'reef', count: 6, percentage: 60),
+                DistributionSegment(label: 'wreck', count: 3, percentage: 30),
+                DistributionSegment(label: 'night', count: 1, percentage: 10),
+              ],
+            ),
+            homeDiveTypesShiftProvider.overrideWith((ref) async => null),
+          ],
+        );
+        // MaterialApp animates from the previous theme: let it land.
+        await tester.pump(const Duration(seconds: 1));
+        final ring = tester.widget<HomeShareRing>(find.byType(HomeShareRing));
+        for (final c in ring.colors) {
+          expect(
+            contrastRatio(
+              c,
+              homePanelFill(
+                Theme.of(tester.element(find.byType(HomeShareRing))),
+              ),
+            ),
+            greaterThanOrEqualTo(3.0),
+            reason: '${preset.id} ${b.name} $c',
+          );
+        }
+      }
+    }
   });
 
   group('rankings', () {

@@ -58,7 +58,8 @@ class _SharesPanel extends StatelessWidget {
         isEmpty: (s) => s.isEmpty,
         emptyText: l10n.dashboard_panel_noDives,
         emptyIcon: icon,
-        builder: (_) => _shares(context, shown),
+        // Built under the panel, so its accent reaches the ring and rows.
+        builder: (_) => Builder(builder: (inner) => _shares(inner, shown)),
       ),
     );
   }
@@ -66,10 +67,14 @@ class _SharesPanel extends StatelessWidget {
   Widget _shares(BuildContext context, List<DistributionSegment> shown) {
     final theme = Theme.of(context);
     final accent = HomePanel.accentOf(context) ?? theme.colorScheme.primary;
-    const fades = [1.0, 0.7, 0.45];
+    // Without colours of their own, the segments take the accent, then two
+    // shades of it mixed toward the text colour: still told apart, and,
+    // unlike a fade toward the panel, never below the 3:1 chart marks need.
+    const mixes = [0.0, 0.35, 0.6];
+    final ink = theme.colorScheme.onSurface;
     final colors = [
       for (var i = 0; i < shown.length; i++)
-        colorOf?.call(shown[i]) ?? accent.withValues(alpha: fades[i]),
+        colorOf?.call(shown[i]) ?? Color.lerp(accent, ink, mixes[i])!,
     ];
     final rows = Column(
       mainAxisSize: MainAxisSize.min,
