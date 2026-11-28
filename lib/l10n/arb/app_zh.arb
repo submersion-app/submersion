@@ -19437,6 +19437,7 @@
   "dashboard_hero_error": "准备好探索深海了吗？",
   "dashboard_hero_hoursUnderwater": "水下 {hours} 小时",
   "dashboard_hero_loading": "正在加载您的潜水统计...",
+  "dashboard_hero_phoneTotals": "{dives, plural, other{{dives} 次潜水}} · {hours} 小时",
   "dashboard_hero_lastDive": "{days, plural, =0{最近一次潜水：今天，{site}} =1{最近一次潜水：昨天，{site}} other{最近一次潜水：{days} 天前，{site}}}",
   "dashboard_hero_lastDiveNoSite": "{days, plural, =0{最近一次潜水：今天} =1{最近一次潜水：昨天} other{最近一次潜水：{days} 天前}}",
   "dashboard_hero_minutesUnderwater": "水下 {minutes} 分钟",

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -22,7 +21,7 @@ import '../../../../helpers/mock_providers.dart';
 
 void main() {
   group('HeroHeader', () {
-    testWidgets('shows diver full name and career stats', (tester) async {
+    testWidgets('shows the career totals on a phone', (tester) async {
       // Pin to phone width: the career-stats subtitle only renders below
       // the desktop breakpoint (desktop shows quiet stats instead).
       tester.view.physicalSize = const Size(500, 900);
@@ -79,10 +78,10 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      // Greeting includes first name
-      expect(find.textContaining('Eric'), findsOneWidget);
-      // Stats subtitle includes dive count
-      expect(find.textContaining('2 dives logged'), findsOneWidget);
+      // No greeting: the totals line carries the dive count.
+      expect(find.textContaining(RegExp('^Good ')), findsNothing);
+      // Hours as the Key numbers tile shows them: one place under ten.
+      expect(find.text('2 dives · 1.8 h'), findsOneWidget);
     });
 
     group('headline with nothing in the statistics', () {
@@ -176,40 +175,6 @@ void main() {
           findsOneWidget,
         );
       });
-    });
-
-    testWidgets('shows fallback name when no diver set', (tester) async {
-      final overrides = await getBaseOverrides();
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...overrides,
-            divesProvider.overrideWith((ref) async => <Dive>[]),
-            diveStatisticsProvider.overrideWith(
-              (ref) async => DiveStatistics(
-                totalDives: 0,
-                totalTimeSeconds: 0,
-                maxDepth: 0,
-                avgMaxDepth: 0,
-                totalSites: 0,
-              ),
-            ),
-            currentDiverProvider.overrideWith((ref) async => null),
-          ].cast(),
-          child: const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: SingleChildScrollView(child: HeroHeader())),
-          ),
-        ),
-      );
-      for (int i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      expect(find.textContaining('Diver'), findsOneWidget);
     });
 
     testWidgets('the logo opens About Submersion', (tester) async {
@@ -359,7 +324,7 @@ void main() {
       }
 
       expect(find.text('COUNTRIES'), findsNothing);
-      expect(find.textContaining('247 dives logged'), findsOneWidget);
+      expect(find.textContaining('247 dives · '), findsOneWidget);
     });
 
     testWidgets('headline totals include prior dives and time (#808)', (
@@ -411,7 +376,7 @@ void main() {
       // in-app.
       expect(find.textContaining('372 dives'), findsOneWidget);
       expect(find.textContaining('logged'), findsNothing);
-      expect(find.textContaining('286 hours'), findsOneWidget);
+      expect(find.textContaining('· 286 h'), findsOneWidget);
     });
 
     testWidgets('quiet desktop stats include prior dives (#808)', (
@@ -514,83 +479,6 @@ void main() {
       expect(find.textContaining('logged'), findsNothing);
     });
 
-    testWidgets('displays time-of-day greeting', (tester) async {
-      final overrides = await getBaseOverrides();
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...overrides,
-            divesProvider.overrideWith((ref) async => <Dive>[]),
-            diveStatisticsProvider.overrideWith(
-              (ref) async => DiveStatistics(
-                totalDives: 0,
-                totalTimeSeconds: 0,
-                maxDepth: 0,
-                avgMaxDepth: 0,
-                totalSites: 0,
-              ),
-            ),
-            currentDiverProvider.overrideWith((ref) async => null),
-          ].cast(),
-          child: const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: SingleChildScrollView(child: HeroHeader())),
-          ),
-        ),
-      );
-      for (int i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      // One of the time-of-day greetings should be present
-      final hasGreeting =
-          find.textContaining('Good morning').evaluate().isNotEmpty ||
-          find.textContaining('Good afternoon').evaluate().isNotEmpty ||
-          find.textContaining('Good evening').evaluate().isNotEmpty;
-      expect(hasGreeting, isTrue);
-    });
-
-    testWidgets('falls back to a plain greeting while the diver loads', (
-      tester,
-    ) async {
-      tester.view.physicalSize = const Size(500, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-      final overrides = await getBaseOverrides();
-      final diverCompleter = Completer<Diver?>();
-      addTearDown(() => diverCompleter.complete(null));
-
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...overrides,
-            divesProvider.overrideWith((ref) async => <Dive>[]),
-            diveStatisticsProvider.overrideWith(
-              (ref) => Completer<DiveStatistics>().future,
-            ),
-            currentDiverProvider.overrideWith((ref) => diverCompleter.future),
-          ].cast(),
-          child: const MaterialApp(
-            locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: SingleChildScrollView(child: HeroHeader())),
-          ),
-        ),
-      );
-      for (int i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
-      // Greeting renders without a name, and the stats line shows its
-      // loading copy.
-      expect(find.textContaining('Diver'), findsNothing);
-      expect(find.text('Loading your dive stats...'), findsOneWidget);
-    });
-
     testWidgets('shows error copy when the providers fail', (tester) async {
       tester.view.physicalSize = const Size(500, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -666,7 +554,7 @@ void main() {
 
     testWidgets('phone headline counts whole hours down', (tester) async {
       await pumpWith(tester, 500);
-      expect(find.textContaining('206 hours underwater'), findsOneWidget);
+      expect(find.textContaining('· 206 h'), findsOneWidget);
     });
 
     testWidgets('desktop quiet stats count whole hours down', (tester) async {
@@ -749,12 +637,12 @@ void main() {
 
     testWidgets('phone headline stays during a reload', (tester) async {
       await pumpThenReload(tester, 500);
-      expect(find.textContaining('248 dives logged'), findsOneWidget);
+      expect(find.textContaining('248 dives · '), findsOneWidget);
       expect(find.text('Loading your dive stats...'), findsNothing);
     });
   });
 
-  group('greeting and layout (issue #5003)', () {
+  group('layout (issue #5003)', () {
     Future<void> pumpBanner(
       WidgetTester tester, {
       required double width,
@@ -800,19 +688,6 @@ void main() {
       }
     }
 
-    for (final (hour, greeting) in [
-      (9, 'Good morning'),
-      (15, 'Good afternoon'),
-      (20, 'Good evening'),
-    ]) {
-      testWidgets('the greeting follows the clock at $hour:00', (tester) async {
-        await withClock(Clock.fixed(DateTime(2026, 11, 25, hour)), () async {
-          await pumpBanner(tester, width: 500);
-        });
-        expect(find.text('$greeting, Alex!'), findsOneWidget);
-      });
-    }
-
     testWidgets('a long first name and 15,000 dives fit a 320 phone', (
       tester,
     ) async {
@@ -822,8 +697,7 @@ void main() {
         name: 'Bartholomew-Maximilian Featherstonehaugh-Cholmondeley',
       );
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Bartholomew'), findsOneWidget);
-      expect(find.textContaining('15000 dives logged'), findsOneWidget);
+      expect(find.textContaining('15000 dives · '), findsOneWidget);
     });
   });
 }

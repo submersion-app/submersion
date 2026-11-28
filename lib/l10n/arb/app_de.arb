@@ -19562,6 +19562,7 @@
   "dashboard_hero_error": "Bereit, die Tiefen zu erkunden?",
   "dashboard_hero_hoursUnderwater": "{hours} Stunden unter Wasser",
   "dashboard_hero_loading": "Deine Tauchstatistiken werden geladen...",
+  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 Tauchgang} other{{dives} Tauchgänge}} · {hours} h",
   "dashboard_hero_lastDive": "{days, plural, =0{Letzter Tauchgang heute in {site}} =1{Letzter Tauchgang gestern in {site}} other{Letzter Tauchgang vor {days} Tagen in {site}}}",
   "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Letzter Tauchgang heute} =1{Letzter Tauchgang gestern} other{Letzter Tauchgang vor {days} Tagen}}",
   "dashboard_hero_minutesUnderwater": "{minutes} Minuten unter Wasser",

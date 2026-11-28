@@ -64124,6 +64124,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_loading => 'ダイブ統計を読み込み中...';
 
   @override
+  String dashboard_hero_phoneTotals(int dives, String hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives本',
+    );
+    return '$_temp0 · $hours時間';
+  }
+
+  @override
   String dashboard_hero_lastDive(int days, String site) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

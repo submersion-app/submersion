@@ -19437,6 +19437,7 @@
   "dashboard_hero_error": "Pronti a esplorare le profondità?",
   "dashboard_hero_hoursUnderwater": "{hours} ore sott'acqua",
   "dashboard_hero_loading": "Caricamento statistiche immersioni...",
+  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 immersione} other{{dives} immersioni}} · {hours} h",
   "dashboard_hero_lastDive": "{days, plural, =0{Ultima immersione oggi a {site}} =1{Ultima immersione ieri a {site}} other{Ultima immersione {days} giorni fa a {site}}}",
   "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Ultima immersione oggi} =1{Ultima immersione ieri} other{Ultima immersione {days} giorni fa}}",
   "dashboard_hero_minutesUnderwater": "{minutes} minuti sott'acqua",

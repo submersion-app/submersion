@@ -67852,6 +67852,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
 
   @override
+  String dashboard_hero_phoneTotals(int dives, String hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives غوصة',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0 · $hours س';
+  }
+
+  @override
   String dashboard_hero_lastDive(int days, String site) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

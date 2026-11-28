@@ -104372,6 +104372,12 @@ abstract class AppLocalizations {
   /// **'Loading your dive stats...'**
   String get dashboard_hero_loading;
 
+  /// Home hero band on a phone: career dive count and whole hours underwater, short, e.g. 412 dives · 386 h
+  ///
+  /// In en, this message translates to:
+  /// **'{dives, plural, =1{1 dive} other{{dives} dives}} · {hours} h'**
+  String dashboard_hero_phoneTotals(int dives, String hours);
+
   /// Home hero band, under the greeting on wide screens: how long ago the newest dive was and where
   ///
   /// In en, this message translates to:

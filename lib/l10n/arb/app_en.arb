@@ -38759,6 +38759,8 @@
   "dashboard_hero_hoursUnderwater": "{hours} hours underwater",
   "@dashboard_hero_hoursUnderwater": {"placeholders": {"hours": {"type": "Object"}}},
   "dashboard_hero_loading": "Loading your dive stats...",
+  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 dive} other{{dives} dives}} · {hours} h",
+  "@dashboard_hero_phoneTotals": {"description": "Home hero band on a phone: career dive count and whole hours underwater, short, e.g. 412 dives · 386 h", "placeholders": {"dives": {"type": "int"}, "hours": {"type": "String"}}},
   "dashboard_hero_lastDive": "{days, plural, =0{Last dive today at {site}} =1{Last dive yesterday at {site}} other{Last dive {days} days ago at {site}}}",
   "@dashboard_hero_lastDive": {"description": "Home hero band, under the greeting on wide screens: how long ago the newest dive was and where", "placeholders": {"days": {"type": "int"}, "site": {"type": "String"}}},
   "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Last dive today} =1{Last dive yesterday} other{Last dive {days} days ago}}",

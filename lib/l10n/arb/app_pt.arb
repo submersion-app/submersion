@@ -19437,6 +19437,7 @@
   "dashboard_hero_error": "Pronto para explorar as profundezas?",
   "dashboard_hero_hoursUnderwater": "{hours} horas submerso",
   "dashboard_hero_loading": "Carregando suas estatísticas de mergulho...",
+  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 mergulho} other{{dives} mergulhos}} · {hours} h",
   "dashboard_hero_lastDive": "{days, plural, =0{Último mergulho hoje em {site}} =1{Último mergulho ontem em {site}} other{Último mergulho há {days} dias em {site}}}",
   "dashboard_hero_lastDiveNoSite": "{days, plural, =0{Último mergulho hoje} =1{Último mergulho ontem} other{Último mergulho há {days} dias}}",
   "dashboard_hero_minutesUnderwater": "{minutes} minutos submerso",

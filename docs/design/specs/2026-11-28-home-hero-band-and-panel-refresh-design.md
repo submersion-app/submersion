@@ -1,11 +1,30 @@
 # Home hero band and panel refresh: Design
 
 **Date:** 2026-11-28
-**Status:** Approved
+**Status:** Approved; hero band revised 2026-11-28 (see Revision)
 **Issue:** to be opened before the PR ("Home refresh: hero band, panel colour
 and density")
 **Feature area:** `lib/features/dashboard/`, `lib/features/settings/`,
 `lib/core/theme/` (read only)
+
+## Revision (2026-11-28, during implementation)
+
+After seeing the two-row collapsing band, the maintainer asked for a shorter
+band like the original banner, without the "Good morning" greeting, and
+chose a single row that stays pinned whole (option A over two short rows
+that fold). This replaces the band described under "The hero band":
+
+- One row on the ocean, 72 points inside from tablet width up and 80 on a
+  phone (plus the 12 point margin), grown with text scale up to 1.6x.
+- From 800 points: avatar, + menu, the status lights (scrolling), the quiet
+  totals (dives, hours, sites, countries), the logo.
+- On a phone: avatar; a column with a compact totals line ("412 dives ·
+  386 h") over the + menu and the lights' short form; the logo.
+- No greeting and no last-dive line; the "Last dive" status light already
+  says how long ago the last dive was.
+- The band is pinned at a fixed height and never collapses, so the
+  collapse, the fade and the "ocean stops when collapsed" behaviour are
+  gone. The ocean animates while Home is open, as the original banner did.
 
 ## Why
 

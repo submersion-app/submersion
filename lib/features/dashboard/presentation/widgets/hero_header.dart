@@ -1,25 +1,26 @@
-import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 
+import 'package:submersion/features/dashboard/presentation/widgets/home_lights_scroller.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
-import 'package:submersion/features/insights/domain/career_totals.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/about_submersion.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
-/// The greeting row of Home's hero band: the diver's avatar, a greeting by
-/// the hour, a second line, and the app logo, which opens About
-/// Submersion. The band draws the ocean behind it.
+/// The row inside Home's hero band, the original banner's height: the
+/// diver's avatar, the + quick actions menu, the status lights, the career
+/// totals and the app logo, which opens About Submersion. No greeting: the
+/// band is for what the diver acts on. The band draws the ocean behind it.
 ///
-/// At desktop widths (>=800) subdued lifetime stats fill the center and the
-/// second line says when and where the last dive was; on phones the second
-/// line carries the totals. Every line stays on one line.
+/// From 800 points wide everything sits on one line, with the quiet totals
+/// (dives, hours, sites, countries) between the lights and the logo. On a
+/// phone the totals line sits over the + menu and the lights' short form.
 ///
 /// Dive and time totals come from [careerTotalsProvider], so they include the
 /// diver's pre-app logbook and agree with the Insights overview (issue #808).
@@ -28,119 +29,92 @@ class HeroHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final diverAsync = ref.watch(dashboardDiverProvider);
-    final careerAsync = ref.watch(careerTotalsProvider);
-    final theme = Theme.of(context);
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
-
     return Padding(
-      // Compact insets; tightest on the right so the logo sits close
-      // to the band's edge.
-      padding: const EdgeInsets.fromLTRB(14, 10, 10, 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Collapses only when there is no diver to show; brings its own
-          // gap otherwise.
-          const HeroDiverAvatar(),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Greeting. A reload (a diver switch) keeps the last
-                // name, as the avatar beside it keeps the last diver.
-                diverAsync.when(
-                  skipLoadingOnReload: true,
-                  data: (diver) {
-                    final greeting = _getGreeting(context);
-                    final name =
-                        diver?.name.split(' ').first ??
-                        context.l10n.dashboard_hero_diverFallbackName;
-                    return Text(
-                      context.l10n.dashboard_greeting_withName(greeting, name),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    );
-                  },
-                  loading: () => Text(
-                    context.l10n.dashboard_greeting_withoutName(
-                      _getGreeting(context),
-                    ),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  error: (_, _) => Text(
-                    context.l10n.dashboard_greeting_withoutName(
-                      _getGreeting(context),
-                    ),
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                // Desktop says when and where the last dive was; the
-                // quiet center stats carry the numbers.
-                if (isDesktop) _LastDiveLine(style: theme.textTheme.bodyMedium),
-                if (!isDesktop) ...[
-                  const SizedBox(height: 4),
-                  // Headline stats (phone)
-                  // A reload (pull to refresh) keeps the last totals
-                  // on screen rather than flashing the loading line.
-                  careerAsync.when(
-                    skipLoadingOnReload: true,
-                    data: (career) {
-                      return Text(
-                        career.combinedDives == 0
-                            ? _noDivesHeadline(context, ref)
-                            : _buildHeadlineStats(context, career),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
-                      );
-                    },
-                    loading: () => Text(
-                      context.l10n.dashboard_hero_loading,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                    error: (_, _) => Text(
-                      context.l10n.dashboard_hero_error,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.9),
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (isDesktop) ...[
-            const SizedBox(width: 24),
-            const Expanded(flex: 2, child: _QuietStats()),
-          ],
-          const SizedBox(width: 16),
-          const _AboutLogo(),
-        ],
-      ),
+      // Tightest on the right so the logo sits close to the band's edge.
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 8, 4),
+      child: isDesktop ? _wide(context, ref) : _phone(context, ref),
     );
   }
 
-  String _getGreeting(BuildContext context) {
-    final hour = clock.now().hour;
-    if (hour < 12) return context.l10n.dashboard_greeting_morning;
-    if (hour < 17) return context.l10n.dashboard_greeting_afternoon;
-    return context.l10n.dashboard_greeting_evening;
+  Widget _wide(BuildContext context, WidgetRef ref) => Row(
+    children: [
+      // Collapses only when there is no diver to show; brings its own gap
+      // otherwise.
+      const HeroDiverAvatar(),
+      const HomeQuickActionsMenu(onOcean: true),
+      const SizedBox(width: 4),
+      Expanded(flex: 3, child: homeWideLights(context, ref, onOcean: true)),
+      const SizedBox(width: 16),
+      const Flexible(flex: 2, child: _QuietStats()),
+      const SizedBox(width: 12),
+      const _AboutLogo(size: _AboutLogo.wideSize),
+    ],
+  );
+
+  Widget _phone(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.titleMedium?.copyWith(
+      color: Colors.white,
+      fontWeight: FontWeight.w600,
+    );
+    Text line(String text) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final totals = ref
+        .watch(careerTotalsProvider)
+        // A reload (pull to refresh) keeps the last totals on screen rather
+        // than flashing the loading line.
+        .when(
+          skipLoadingOnReload: true,
+          data: (career) => line(
+            career.combinedDives == 0
+                ? _noDivesHeadline(context, ref)
+                : context.l10n.dashboard_hero_phoneTotals(
+                    career.combinedDives,
+                    // Whole hours counted down, as the Key numbers tile
+                    // counts them, so one screen never shows two totals.
+                    formatHomeHours(career.combinedTimeSeconds),
+                  ),
+          ),
+          loading: () => line(context.l10n.dashboard_hero_loading),
+          error: (_, _) => line(context.l10n.dashboard_hero_error),
+        );
+    return Row(
+      children: [
+        const HeroDiverAvatar(),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4),
+                child: totals,
+              ),
+              SizedBox(
+                height: 44,
+                child: Row(
+                  children: [
+                    const HomeQuickActionsMenu(onOcean: true),
+                    Expanded(
+                      child: HomeLightsScroller(
+                        children: homePhoneLightChips(
+                          context,
+                          ref,
+                          onOcean: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        const _AboutLogo(size: _AboutLogo.phoneSize),
+      ],
+    );
   }
 
   /// A career of zero is not an empty logbook when every dive is excluded, so
@@ -156,45 +130,6 @@ class HeroHeader extends ConsumerWidget {
               ? l10n.insights_empty_allExcluded_title
               : l10n.dashboard_hero_noDives,
         );
-  }
-
-  String _buildHeadlineStats(BuildContext context, CareerTotals career) {
-    final dives = career.combinedDives;
-
-    final parts = <String>[];
-
-    // "N dives logged" would misdescribe a total that includes the diver's
-    // prior offset: those dives are precisely the ones NOT logged in-app, and
-    // the Insights breakdown reserves "logged" for the in-app count. Divers
-    // without prior experience keep the original copy.
-    final String diveText;
-    if (career.hasPriorDives) {
-      diveText = dives == 1
-          ? context.l10n.dashboard_hero_divesTotalOne
-          : context.l10n.dashboard_hero_divesTotalOther(dives);
-    } else {
-      diveText = dives == 1
-          ? context.l10n.dashboard_hero_divesLoggedOne
-          : context.l10n.dashboard_hero_divesLoggedOther(dives);
-    }
-    parts.add(diveText);
-
-    final totalTimeSeconds = career.combinedTimeSeconds;
-    final hours = totalTimeSeconds / 3600;
-    if (hours >= 1) {
-      // As the Key numbers tile counts them, so banner mode never shows two
-      // different totals on one screen.
-      parts.add(
-        context.l10n.dashboard_hero_hoursUnderwater(
-          formatHomeHours(totalTimeSeconds),
-        ),
-      );
-    } else if (totalTimeSeconds > 0) {
-      final minutes = totalTimeSeconds ~/ 60;
-      parts.add(context.l10n.dashboard_hero_minutesUnderwater(minutes));
-    }
-
-    return parts.join(' · ');
   }
 }
 
@@ -277,9 +212,12 @@ class _QuietStats extends ConsumerWidget {
 /// bar's logo does. One button node, named by its tooltip, with a tap target
 /// no smaller than the 64 point icon.
 class _AboutLogo extends StatelessWidget {
-  const _AboutLogo();
+  final double size;
 
-  static const double logoSize = 52;
+  const _AboutLogo({required this.size});
+
+  static const double wideSize = 52;
+  static const double phoneSize = 44;
 
   @override
   Widget build(BuildContext context) {
@@ -290,36 +228,7 @@ class _AboutLogo extends StatelessWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Image.asset(
-        'assets/icon/icon.png',
-        width: logoSize,
-        height: logoSize,
-      ),
-    );
-  }
-}
-
-/// "Last dive 12 days ago at Salt Pier", from the newest dive. Nothing
-/// until both the dive and the day count are known.
-class _LastDiveLine extends ConsumerWidget {
-  final TextStyle? style;
-
-  const _LastDiveLine({this.style});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final newest = ref.watch(recentDivesProvider).value?.firstOrNull;
-    final days = ref.watch(daysSinceLastDiveProvider).value;
-    if (newest == null || days == null) return const SizedBox.shrink();
-    final site = newest.site?.name ?? newest.name;
-    return Text(
-      site == null || site.trim().isEmpty
-          ? l10n.dashboard_hero_lastDiveNoSite(days)
-          : l10n.dashboard_hero_lastDive(days, site.trim()),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: style?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
+      icon: Image.asset('assets/icon/icon.png', width: size, height: size),
     );
   }
 }

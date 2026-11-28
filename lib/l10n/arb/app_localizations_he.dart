@@ -65463,6 +65463,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_loading => 'טוען את נתוני הצלילה שלך...';
 
   @override
+  String dashboard_hero_phoneTotals(int dives, String hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0 · $hours ש׳';
+  }
+
+  @override
   String dashboard_hero_lastDive(int days, String site) {
     String _temp0 = intl.Intl.pluralLogic(
       days,

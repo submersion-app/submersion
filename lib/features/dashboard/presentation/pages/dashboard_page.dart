@@ -157,13 +157,13 @@ class DashboardPage extends ConsumerWidget {
                   slivers: [
                     // Demo mode's way out heads the page (issue #4436).
                     const SliverToBoxAdapter(child: DemoModeDashboardCard()),
-                    // The hero band: the greeting over the + menu and the
-                    // lights, folding into a teal bar of lights that stays
-                    // pinned while the panels scroll under it.
+                    // The hero band: one row of avatar, + menu, lights,
+                    // totals and logo on the ocean, pinned whole while the
+                    // panels scroll under it.
                     SliverPersistentHeader(
                       pinned: true,
                       delegate: HomeHeroBandDelegate(
-                        maxHeight: homeHeroMaxHeight(context),
+                        height: homeHeroHeight(context),
                       ),
                     ),
                     // The species model offer, for a diver who would

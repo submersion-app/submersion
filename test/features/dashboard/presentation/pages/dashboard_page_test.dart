@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
@@ -20,7 +19,6 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -219,35 +217,39 @@ Future<void> pumpHome(
 
 void main() {
   group('hero band', () {
-    Future<void> collapse(WidgetTester tester) async {
+    Future<void> scrollDown(WidgetTester tester) async {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
+      // Long enough for the overscroll stretch to settle; the ocean never
+      // stops animating, so pumpAndSettle would not return.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
       }
     }
 
-    double greetingOpacity(WidgetTester tester) =>
-        tester.widget<Opacity>(find.byKey(HomeHeroBand.greetingKey)).opacity;
-
     for (final width in [390.0, 1280.0]) {
-      testWidgets('page builds the hero band and no compact bar at $width', (
+      testWidgets('page builds the one-row band with no greeting at $width', (
         tester,
       ) async {
         await pumpHome(tester, width: width, height: 900);
         expect(find.byType(HomeHeroBand), findsOneWidget);
-        expect(find.byType(HeroHeader), findsOneWidget);
         expect(find.byKey(HomeQuickActionsMenu.menuKey), findsOneWidget);
         expect(find.byType(HomeLightChip), findsWidgets);
-        expect(greetingOpacity(tester), 1);
+        expect(find.textContaining(RegExp('^Good ')), findsNothing);
+        final band = tester.getSize(find.byType(HomeHeroBand));
+        expect(
+          band.height,
+          homeHeroHeight(tester.element(find.byType(HomeHeroBand))),
+        );
       });
     }
 
-    testWidgets('collapsed bar keeps the lights and drops the greeting', (
+    testWidgets('the band stays whole at the top when the page scrolls', (
       tester,
     ) async {
       await pumpHome(tester, width: 1280, height: 700);
-      await collapse(tester);
-      expect(greetingOpacity(tester), 0);
+      final before = tester.getRect(find.byType(HomeHeroBand));
+      await scrollDown(tester);
+      expect(tester.getRect(find.byType(HomeHeroBand)), before);
       expect(
         find.byKey(HomeQuickActionsMenu.menuKey).hitTestable(),
         findsOneWidget,
@@ -255,7 +257,7 @@ void main() {
       expect(find.byType(HomeLightChip).hitTestable(), findsWidgets);
     });
 
-    testWidgets('collapsed bar keeps a hidden safety light tappable', (
+    testWidgets('a hidden safety light stays tappable after scrolling', (
       tester,
     ) async {
       await pumpHome(
@@ -275,23 +277,11 @@ void main() {
           daysSinceLastDive: 12,
         ),
       );
-      await collapse(tester);
+      await scrollDown(tester);
       final insurance = find.byWidgetPredicate(
         (w) => w is HomeLightChip && w.light.type == HomeChipType.insurance,
       );
       expect(insurance.hitTestable(), findsOneWidget);
-    });
-
-    testWidgets('the ocean stops ticking when the band is fully collapsed', (
-      tester,
-    ) async {
-      await pumpHome(tester, width: 1280, height: 700);
-      bool ticking() => TickerMode.valuesOf(
-        tester.element(find.byType(OceanBackground)),
-      ).enabled;
-      expect(ticking(), isTrue);
-      await collapse(tester);
-      expect(ticking(), isFalse);
     });
 
     testWidgets('the + menu opens its actions on the ocean', (tester) async {
@@ -326,7 +316,7 @@ void main() {
           ),
         );
         expect(tester.takeException(), isNull);
-        await collapse(tester);
+        await scrollDown(tester);
         expect(tester.takeException(), isNull);
       });
     }
