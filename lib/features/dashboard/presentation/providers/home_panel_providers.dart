@@ -174,6 +174,8 @@ Future<HomeShareShift?> _shareShift(
 final homeGasMixShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  // Rolling years count back from today, so a new day moves them.
+  ref.invalidateSelfWhen(localDayChanges());
   final diverId = ref.watch(currentDiverIdProvider);
   final dives = ref.watch(diveRepositoryProvider);
   // A dive on two gases counts under both, so the gate counts dives.
@@ -190,6 +192,8 @@ final homeGasMixShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
 final homeDiveTypesShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  // Rolling years count back from today, so a new day moves them.
+  ref.invalidateSelfWhen(localDayChanges());
   final diverId = ref.watch(currentDiverIdProvider);
   return _shareShift(
     (filter) =>
