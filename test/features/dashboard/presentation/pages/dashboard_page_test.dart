@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
@@ -257,32 +259,33 @@ void main() {
       expect(find.byType(HomeLightChip).hitTestable(), findsWidgets);
     });
 
-    testWidgets('a hidden safety light stays tappable after scrolling', (
-      tester,
-    ) async {
-      await pumpHome(
-        tester,
-        width: 1280,
-        height: 700,
-        settings: AppSettings(
-          hiddenHomeChips: {for (final t in HomeChipType.values) t.name},
-        ),
-        gauges: DashboardGauges(
-          hasGear: true,
-          insurance: DiverInsurance(
-            provider: 'DAN',
-            expiryDate: DateTime(2020),
+    for (final width in [320.0, 1280.0]) {
+      testWidgets('a hidden safety light stays tappable after scrolling at '
+          '$width', (tester) async {
+        await pumpHome(
+          tester,
+          width: width,
+          height: 700,
+          settings: AppSettings(
+            hiddenHomeChips: {for (final t in HomeChipType.values) t.name},
           ),
-          noFlyStatus: null,
-          daysSinceLastDive: 12,
-        ),
-      );
-      await scrollDown(tester);
-      final insurance = find.byWidgetPredicate(
-        (w) => w is HomeLightChip && w.light.type == HomeChipType.insurance,
-      );
-      expect(insurance.hitTestable(), findsOneWidget);
-    });
+          gauges: DashboardGauges(
+            hasGear: true,
+            insurance: DiverInsurance(
+              provider: 'DAN',
+              expiryDate: DateTime(2020),
+            ),
+            noFlyStatus: null,
+            daysSinceLastDive: 12,
+          ),
+        );
+        await scrollDown(tester);
+        final insurance = find.byWidgetPredicate(
+          (w) => w is HomeLightChip && w.light.type == HomeChipType.insurance,
+        );
+        expect(insurance.hitTestable(), findsOneWidget);
+      });
+    }
 
     testWidgets('the + menu opens its actions on the ocean', (tester) async {
       await pumpHome(tester, width: 1280, height: 900);
@@ -328,13 +331,31 @@ void main() {
       skipOffstage: false,
     );
 
+    // A layout with both panels that can invite an action.
+    const withBuddies = AppSettings(
+      homePanelOrder: ['keyNumbers', 'gearService', 'topBuddies'],
+    );
+    final noGearNoBuddies = [
+      homeHasGearProvider.overrideWith((ref) async => false),
+      allBuddiesProvider.overrideWith((ref) async => <Buddy>[]),
+    ];
+
+    testWidgets('the layout offers both actions once there are dives', (
+      tester,
+    ) async {
+      await pumpHome(tester, settings: withBuddies, extra: noGearNoBuddies);
+      expect(find.text('Add gear', skipOffstage: false), findsOneWidget);
+      expect(find.text('Add a buddy', skipOffstage: false), findsOneWidget);
+    });
+
     testWidgets('empty log shows no actions on dive-driven panels', (
       tester,
     ) async {
       await pumpHome(
         tester,
         dives: 0,
-        extra: [homeHasGearProvider.overrideWith((ref) async => false)],
+        settings: withBuddies,
+        extra: noGearNoBuddies,
       );
       expect(find.text('Add gear', skipOffstage: false), findsNothing);
       expect(find.text('Add a buddy', skipOffstage: false), findsNothing);

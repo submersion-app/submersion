@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/panels/activity_calendar_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/depth_mix_panel.dart';
@@ -757,6 +759,45 @@ void main() {
         overrides: [homeTopBuddiesProvider.overrideWith((ref) async => [])],
       );
       expect(find.text('No buddies logged yet'), findsOneWidget);
+    });
+
+    testWidgets('a diver with no buddies is offered to add one', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const TopBuddiesPanel(),
+        overrides: [
+          homeTopBuddiesProvider.overrideWith((ref) async => []),
+          diveStatisticsProvider.overrideWith((ref) async => _stats()),
+          allBuddiesProvider.overrideWith((ref) async => <Buddy>[]),
+        ],
+      );
+      expect(find.widgetWithText(FilledButton, 'Add a buddy'), findsOneWidget);
+    });
+
+    testWidgets('buddies on no dive yet are not told to add another', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const TopBuddiesPanel(),
+        overrides: [
+          homeTopBuddiesProvider.overrideWith((ref) async => []),
+          diveStatisticsProvider.overrideWith((ref) async => _stats()),
+          allBuddiesProvider.overrideWith(
+            (ref) async => [
+              Buddy(
+                id: 'b',
+                name: 'Sam',
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ],
+          ),
+        ],
+      );
+      expect(find.text('Add a buddy'), findsNothing);
     });
 
     testWidgets('top buddies opens the buddy list', (tester) async {

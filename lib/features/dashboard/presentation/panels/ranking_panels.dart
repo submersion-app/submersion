@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -82,7 +83,11 @@ class TopBuddiesPanel extends ConsumerWidget {
         isEmpty: (b) => b.isEmpty,
         emptyText: l10n.dashboard_panel_noBuddies,
         emptyIcon: Icons.people_outlined,
-        emptyAction: homeLogHasDives(ref)
+        // Only a diver with no buddies at all is asked to add one: buddies
+        // who are on no dive yet would not fill this panel.
+        emptyAction:
+            homeLogHasDives(ref) &&
+                (ref.watch(allBuddiesProvider).value?.isEmpty ?? false)
             ? HomePanelEmptyAction(
                 label: l10n.dashboard_panel_addBuddy,
                 onTap: () => context.push('/buddies/new'),
