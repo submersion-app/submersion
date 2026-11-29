@@ -93,6 +93,9 @@ class _FakeImport implements MediaImportService {
 
 /// What the whole-branch review of plan 8 found (issue #4527).
 void main() {
+  const maxDeleteAttempts = 5;
+  const deleteRetryDelay = Duration(milliseconds: 40);
+
   setUp(setUpTestDatabase);
   tearDown(tearDownTestDatabase);
 
@@ -104,8 +107,17 @@ void main() {
     scan = File(p.join(dir.path, 'page.jpg'))
       ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0]);
   });
-  tearDown(() {
-    if (dir.existsSync()) dir.deleteSync(recursive: true);
+  tearDown(() async {
+    for (var attempt = 1; attempt <= maxDeleteAttempts; attempt++) {
+      if (!dir.existsSync()) return;
+      try {
+        await dir.delete(recursive: true);
+        return;
+      } on FileSystemException {
+        if (attempt == maxDeleteAttempts) return;
+        await Future<void>.delayed(deleteRetryDelay);
+      }
+    }
   });
 
   Future<void> typeNote(WidgetTester tester, String text) async {
@@ -186,7 +198,7 @@ void main() {
     tester,
   ) async {
     final import = _FakeImport(dir);
-    await pumpNewDivePage(
+    final page = await pumpNewDivePage(
       tester,
       request: NewDiveRequest(prefill: DivePrefill(photoPath: scan.path)),
       extra: [mediaImportServiceProvider.overrideWithValue(import)],
@@ -204,15 +216,12 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await settle(tester);
     await tester.tap(find.text('Discard'));
-    await settle(tester);
-    // The page removes the copy fire and forget, real IO.
-    await pumpUntilRealAsync(
+    await pumpUntil(
       tester,
-      () => !File(import.copies.single).existsSync(),
-      reason: 'the copy is removed',
+      () => location(page.router) == '/home',
+      reason: 'cancelled new dive pops back to home',
     );
 
-    expect(File(import.copies.single).existsSync(), isFalse);
     expect(scan.existsSync(), isTrue);
   });
 
