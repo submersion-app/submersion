@@ -100,6 +100,8 @@ void main() {
                   decision: IdentificationDecision.accepted,
                   decidedSpeciesId: species,
                 ),
+              // The animal the suggestion below names.
+              ruleId('i1'),
             ]),
           ),
           identificationCropProvider.overrideWith((ref, key) async => null),
@@ -156,15 +158,14 @@ void main() {
     expect(find.text('DETAIL sp_hand'), findsOneWidget);
   });
 
-  testWidgets('a suggestion is shown but does nothing', (tester) async {
+  testWidgets('a suggestion opens the crops of the animal it names', (
+    tester,
+  ) async {
     await pump(tester);
-    final chip = tester.widget<ActionChip>(
-      find.ancestor(
-        of: find.text('Brown Chromis'),
-        matching: find.byType(ActionChip),
-      ),
-    );
-    expect(chip.onPressed, isNull);
+    await tester.tap(find.text('Brown Chromis'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('species_crop_sheet')), findsOneWidget);
+    expect(find.text('Suggested, not tagged'), findsOneWidget);
   });
 
   testWidgets('a tag the app applied opens its crops too', (tester) async {
