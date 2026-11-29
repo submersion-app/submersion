@@ -45,14 +45,16 @@ Future<void> _seedDive(
   String diverId = 'diver-1',
   String? courseId,
   String? siteId,
+  bool planned = false,
 }) async {
   final db = DatabaseService.instance.database;
   final courseCol = courseId != null ? "'$courseId'" : 'NULL';
   final siteCol = siteId != null ? "'$siteId'" : 'NULL';
   await db.customStatement(
     "INSERT INTO dives (id, diver_id, dive_date_time, course_id, site_id, "
-    "created_at, updated_at) "
-    "VALUES ('$id', '$diverId', $dateTime, $courseCol, $siteCol, 1000, 1000)",
+    "is_planned, created_at, updated_at) "
+    "VALUES ('$id', '$diverId', $dateTime, $courseCol, $siteCol, "
+    "${planned ? 1 : 0}, 1000, 1000)",
   );
   // The app keeps every course link in dive_courses (#2515); the seed is
   // what an open or a sync apply runs for a representative-only row.
@@ -380,6 +382,19 @@ void main() {
   });
 
   group('getSuggestedDives', () {
+    // Issue #5166: a plan can be dated months ahead, and has not happened.
+    test('a planned dive is neither suggested nor creditable', () async {
+      await _seedDiverAndCourse(startDate: _courseDate(50));
+      await _seedDive('logged', dateTime: _diveTime(51));
+      await _seedDive('plan', dateTime: _diveTime(80), planned: true);
+
+      final suggested = await repository.getSuggestedDives('course-1');
+      final creditable = await repository.getCreditableDives('course-1');
+
+      expect(suggested.map((s) => s.diveId), ['logged']);
+      expect(creditable.map((s) => s.diveId), ['logged']);
+    });
+
     test('suggests course-assigned and post-start dives, excludes linked '
         'and other-diver dives, newest first, capped at 10', () async {
       await _seedDiverAndCourse(startDate: _courseDate(50));

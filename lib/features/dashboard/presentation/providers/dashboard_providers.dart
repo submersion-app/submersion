@@ -31,9 +31,13 @@ final recentDivesProvider = FutureProvider<List<Dive>>((ref) async {
   ref.invalidateSelfWhen(repository.watchDivesChangesWithBuddyLinks());
 
   final currentDiverId = ref.watch(currentDiverIdProvider);
+  // Dives that happened: a plan can be dated months ahead (issue #5166),
+  // and would be the newest dive, the latest profile and a negative count
+  // of days since the last dive.
   final summaries = await repository.getDiveSummaries(
     diverId: currentDiverId,
     limit: 3,
+    loggedOnly: true,
   );
   return _diveRowsInOrder(repository, [
     for (final summary in summaries) summary.id,
@@ -102,9 +106,11 @@ final recentSitesProvider = FutureProvider<List<RecentSitePin>>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchDivesChanges());
   final currentDiverId = ref.watch(currentDiverIdProvider);
+  // A plan's site is not one the diver has been to yet (issue #5166).
   final summaries = await repository.getDiveSummaries(
     diverId: currentDiverId,
     limit: 10,
+    loggedOnly: true,
   );
   final seen = <String>{};
   final pins = <RecentSitePin>[];

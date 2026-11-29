@@ -25,6 +25,7 @@ const _linkTables = {
   'dive_tags',
   'document_tags',
   'equipment_tags',
+  'media_equipment',
   'media_people',
   'media_species',
   'media_tags',
@@ -256,7 +257,7 @@ void main() {
         .insert(
           DocumentsCompanion.insert(
             id: 'doc',
-            diverId: kDiverA,
+            diverId: const Value(kDiverA),
             type: 'insurance',
             createdAt: t,
             updatedAt: t,

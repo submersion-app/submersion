@@ -41,6 +41,10 @@ class EquipmentAttributeFormSection extends StatelessWidget {
   /// Takes an offered estimate.
   final void Function(GearValueEstimate estimate)? onUseEstimate;
 
+  /// Widgets drawn in place of the plain field for these keys, such as the
+  /// Seller field for `retailer` (issue #5140), so the order holds.
+  final Map<String, Widget> fieldOverrides;
+
   const EquipmentAttributeFormSection({
     super.key,
     required this.type,
@@ -52,6 +56,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
     this.estimateOffers = const {},
     this.estimatedFrom = const {},
     this.onUseEstimate,
+    this.fieldOverrides = const {},
   });
 
   EquipmentAttribute _base(String key) =>
@@ -73,7 +78,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
       children: [
         for (final def in defs)
           if (def.key != EquipmentAttrKeys.figurePosition) ...[
-            _buildField(context, def),
+            fieldOverrides[def.key] ?? _buildField(context, def),
             if (onUseEstimate case final use?
                 when estimateOffers.containsKey(def.key) ||
                     estimatedFrom.containsKey(def.key))
