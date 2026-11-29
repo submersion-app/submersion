@@ -109,6 +109,8 @@ final _fixture = jsonEncode({
 
 const _saltPier = GeoPoint(12.08, -68.28);
 
+Future<SeaAreaIndex?> _noSeaTable() async => null;
+
 void main() {
   late LocalCacheDatabase db;
   late LocalSiteCatalogue catalogue;
@@ -121,7 +123,9 @@ void main() {
       database: db,
       bundle: _Bundle(_fixture),
     ).importIfChanged();
-    catalogue = LocalSiteCatalogue(database: db);
+    // No sea table: the fixture names its seas itself, and the shipped
+    // table's loader caches for the whole isolate (#2500).
+    catalogue = LocalSiteCatalogue(database: db, seaAreas: _noSeaTable);
   });
 
   tearDown(() async {
@@ -149,7 +153,7 @@ void main() {
         }),
       ),
     ).importIfChanged();
-    return LocalSiteCatalogue(database: db, seaAreas: seaAreas);
+    return LocalSiteCatalogue(database: db, seaAreas: seaAreas ?? _noSeaTable);
   }
 
   group('near', () {

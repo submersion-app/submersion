@@ -52,15 +52,8 @@ Set<String> seaNamesMatching(String query, Iterable<SeaArea> areas) {
   final key = _fold(query);
   if (key.isEmpty) return const {};
 
-  final namesBySea = <String, Set<String>>{};
-  for (final area in areas) {
-    (namesBySea[area.name] ??= {}).addAll([
-      _fold(area.name),
-      for (final name in area.localizedNames.values) _fold(name),
-    ]);
-  }
-
-  final generic = _genericWords(namesBySea);
+  final _SeaNameTable(:namesBySea, :generic) = _tables[areas] ??=
+      _SeaNameTable.of(areas);
   final namesASea = key.split(' ').any((word) => !generic.contains(word));
 
   final found = <String>{};
@@ -77,6 +70,31 @@ Set<String> seaNamesMatching(String query, Iterable<SeaArea> areas) {
   return {
     for (final sea in found) ...[sea, ...?marginalSeas[sea]],
   };
+}
+
+/// Each sea's folded names and the words for "sea", worked out once per
+/// table: the site picker searches as the diver types.
+final Expando<_SeaNameTable> _tables = Expando('seaNameTables');
+
+class _SeaNameTable {
+  const _SeaNameTable(this.namesBySea, this.generic);
+
+  factory _SeaNameTable.of(Iterable<SeaArea> areas) {
+    final namesBySea = <String, Set<String>>{};
+    for (final area in areas) {
+      (namesBySea[area.name] ??= {}).addAll([
+        _fold(area.name),
+        for (final name in area.localizedNames.values) _fold(name),
+      ]);
+    }
+    return _SeaNameTable(namesBySea, _genericWords(namesBySea));
+  }
+
+  /// Every folded name of each sea, keyed by its English name.
+  final Map<String, Set<String>> namesBySea;
+
+  /// The words for "sea" ([_genericWordSeas]).
+  final Set<String> generic;
 }
 
 /// [text] folded as the catalogue folds its search text, with word breaks

@@ -50,6 +50,11 @@ void main() {
   late Map<String, dynamic> doc;
   late List<Map<String, dynamic>> sites;
 
+  // The country searches read the shipped sea table, which the loader
+  // keeps for the whole isolate: start from it and leave it empty (#2500).
+  setUpAll(SeaAreaService.resetCacheForTesting);
+  tearDownAll(SeaAreaService.resetCacheForTesting);
+
   setUpAll(() {
     doc = jsonDecode(catalogueFile.readAsStringSync()) as Map<String, dynamic>;
     sites = (doc['sites'] as List).cast<Map<String, dynamic>>();
