@@ -42,7 +42,7 @@ class VideoFrames private constructor(
     private var sequential: SequentialFrames? = null
 
     /** Set once the decoder has failed: the retriever reads the rest. */
-    private var sequentialFailed = path in unreadableInOrder
+    private var sequentialFailed = unreadableInOrder[path] != null
 
     /**
      * Pass 1: the first frame shown at or after [atOrAfterMs], with its own
@@ -58,7 +58,7 @@ class VideoFrames private constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "Reading frames one at a time: ${e.message ?: e}")
                 sequentialFailed = true
-                unreadableInOrder += path
+                unreadableInOrder[path] = Unit
                 sequential?.close()
                 sequential = null
             }
@@ -127,13 +127,22 @@ class VideoFrames private constructor(
     companion object {
         private const val TAG = "SubmersionVision"
 
+        /** How many videos [unreadableInOrder] remembers. */
+        private const val UNREADABLE_KEPT = 32
+
         /**
-         * Videos the decoder could not read in order: each chunk opens the
-         * video again, and goes straight to the retriever rather than set up
-         * a decoder that will fail. Read and written on the plugin's one
-         * thread.
+         * Videos the decoder could not read in order, most recently failed
+         * last: each chunk opens the video again, and goes straight to the
+         * retriever rather than set up a decoder that will fail. Only the
+         * latest [UNREADABLE_KEPT] are kept, so a long session cannot grow
+         * it and a stale entry (a `content://` URI reused for another video)
+         * ages out; the cost of a stale one is only the slower reader. Read
+         * and written on the plugin's one thread.
          */
-        private val unreadableInOrder = HashSet<String>()
+        private val unreadableInOrder = object : LinkedHashMap<String, Unit>(16, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Unit>?): Boolean =
+                size > UNREADABLE_KEPT
+        }
 
         /** Opens [path], a file path or a `content://` URI. */
         fun open(context: Context, path: String): VideoFrames {
