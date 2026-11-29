@@ -16076,6 +16076,16 @@
   "settings_cloudSync_peerRequiresUpdate_updateAction": "Update this device to receive them.",
   "settings_cloudSync_peerRequiresUpdate_stableAction": "They arrive once this device runs a version at least as new. If that device is on the beta channel, a stable update may not exist yet: switch this device to the beta update channel too, or wait for the next stable release.",
   "settings_cloudSync_peerRequiresUpdate_storeAction": "They apply automatically once this device's app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.",
+  "settings_cloudSync_peerRequiresUpdate_stableWebAction": "They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at {address}, or wait for the next stable release.",
+  "@settings_cloudSync_peerRequiresUpdate_stableWebAction": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_cloudSync_peerRequiresUpdate_betaWebAction": "Reload this page to receive them.",
+  "settings_cloudSync_peerRequiresUpdate_selfHostedWebAction": "They arrive once this site is updated to a version at least as new.",
   "settings_cloudSync_provider_connectedTo": "Connected to {providerName}",
   "settings_cloudSync_provider_connectionFailed": "{providerName} connection failed: {error}",
   "settings_cloudSync_dropbox_connect_codeLabel": "Authorization code",
@@ -18535,6 +18545,24 @@
   "settings_updates_header": "Updates",
   "settings_updates_joinBeta": "Join the Beta",
   "settings_updates_joinBetaSubtitle": "Get new features early through the beta program",
+  "settings_updates_tryBetaWeb": "Try the beta web app",
+  "settings_updates_tryBetaWebSubtitle": "New features early, at {address}. It keeps its own library; sync to see your dives there.",
+  "@settings_updates_tryBetaWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_updates_useStableWeb": "Use the stable web app",
+  "settings_updates_useStableWebSubtitle": "At {address}. It keeps its own library, separate from this one.",
+  "@settings_updates_useStableWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "settings_updates_lastChecked": "Last checked",
   "settings_updates_never": "Never",
   "settings_updates_readyToInstall": "Version {version} ready to install",

@@ -25026,6 +25026,19 @@ class AppLocalizationsHe extends AppLocalizations {
       'הם יוחלו אוטומטית ברגע שעדכון חנות האפליקציות של מכשיר זה יגיע לגרסה הזו. ייתכן שהעדכון עדיין בבדיקה, או, אם המכשיר האחר מריץ גרסת בטא (TestFlight או בדיקת Google Play), שהוא עדיין לא פורסם: הצטרף לאותה בטא במכשיר זה, או המתן לגרסה הבאה.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'הם יגיעו ברגע שאתר זה יריץ גרסה חדשה לפחות באותה מידה. אם המכשיר האחר נמצא בגרסת הבטא, פתח את אפליקציית הרשת בגרסת בטא ב-$address, או המתן לגרסה היציבה הבאה.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'טען מחדש דף זה כדי לקבל אותם.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'הם יגיעו ברגע שאתר זה יעודכן לגרסה חדשה לפחות באותה מידה.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'מחובר אל $providerName';
   }
@@ -31381,6 +31394,22 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'קבל תכונות חדשות מוקדם דרך תוכנית הבטא';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'נסו את אפליקציית הרשת בגרסת בטא';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'תכונות חדשות מוקדם, ב-$address. יש לה ספרייה משלה; סנכרנו כדי לראות שם את הצלילות שלכם.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'השתמשו באפליקציית הרשת היציבה';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'ב-$address. יש לה ספרייה משלה, נפרדת מזו.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'בדיקה אחרונה';
