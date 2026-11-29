@@ -143,4 +143,22 @@ void main() {
     expect(info.gaps, hasLength(1));
     expect(info.gaps.single.missingStart, 2);
   });
+
+  test('numbering info leaves a draft out, as renumbering does', () async {
+    await logDive(at: DateTime.utc(2026, 5, 1, 9), number: 1);
+    final draft = await repository.createDive(
+      Dive(
+        id: '',
+        diverId: diverId,
+        dateTime: DateTime.utc(2026, 5, 2, 9),
+        entryTime: DateTime.utc(2026, 5, 2, 9),
+        isDraft: true,
+      ),
+    );
+
+    final info = await repository.getDiveNumberingInfo(diverId: diverId);
+
+    expect(info.dives.map((d) => d.diveId), isNot(contains(draft.id)));
+    expect(info.hasUnnumbered, isFalse);
+  });
 }

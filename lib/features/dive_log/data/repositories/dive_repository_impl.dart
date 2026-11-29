@@ -7576,13 +7576,13 @@ class DiveRepository {
   // ============================================================================
 
   /// Get all dive numbers with gaps detected
-  /// Returns a list of DiveNumberInfo including gaps. A planned dive holds no
-  /// number until it is logged, so it is left out, as [renumberAllDives]
-  /// leaves it out.
+  /// Returns a list of DiveNumberInfo including gaps. A planned dive or a
+  /// draft holds no number until it is logged or filled, so both are left
+  /// out, as [renumberAllDives] leaves them out.
   Future<DiveNumberingInfo> getDiveNumberingInfo({String? diverId}) async {
     try {
       final query = _db.select(_db.dives)
-        ..where((t) => t.isPlanned.equals(false))
+        ..where((t) => t.isPlanned.equals(false) & t.isDraft.equals(false))
         ..orderBy([
           (t) => OrderingTerm.asc(t.entryTime),
           (t) => OrderingTerm.asc(t.diveDateTime),
