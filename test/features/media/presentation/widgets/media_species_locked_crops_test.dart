@@ -22,7 +22,8 @@ import '../../../species_id/presentation/species_id_fakes.dart';
 import '../support/media_widget_harness.dart';
 
 /// On a locked photo or video a species tag opens what the species looks
-/// like there: its crops (issue #5024).
+/// like there: its crops (issue #5024). A suggestion opens the crops of the
+/// animals the app named it for (issue #5193).
 void main() {
   const tag = SpeciesTagChip(
     speciesId: 'sp_grunt',

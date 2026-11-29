@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -39,12 +40,20 @@ class CropSubject {
   final String? scientificName;
 
   /// The species whose page the sheet links to; null for a suggestion the
-  /// built-in catalogue does not hold, which has no page.
+  /// logbook holds no species for, which has no page.
   final String? speciesId;
 
   /// The app's guess, not a tag: the sheet says so, so it never passes for
   /// the diver's own.
   final bool suggested;
+
+  /// This subject, linking to [speciesId]'s page, or to none when null.
+  CropSubject withSpeciesId(String? speciesId) => CropSubject(
+    name: name,
+    scientificName: scientificName,
+    speciesId: speciesId,
+    suggested: suggested,
+  );
 }
 
 /// Opens what [chip]'s species looks like on [item], a locked photo or
@@ -77,9 +86,11 @@ Future<void> openSpeciesCrops(
 
 /// Opens what [suggestion]'s species looks like on [item], a locked photo
 /// or video: the crops of the animals the app named it for, in a sheet that
-/// marks it as a guess. With none to show (labels off, or a read that
-/// failed), the species page when the built-in catalogue holds the
-/// species, else nothing. [onMoment] is as for [openSpeciesCrops].
+/// marks it as a guess. Its species page is the one accepting the
+/// suggestion would tag ([SuggestionAcceptor.existing]), looked up at the
+/// tap; a species the logbook does not hold has none. With no crop to show
+/// (labels off, or a read that failed), that page, else nothing.
+/// [onMoment] is as for [openSpeciesCrops].
 Future<void> openSuggestionCrops(
   BuildContext context,
   WidgetRef ref, {
@@ -95,16 +106,18 @@ Future<void> openSuggestionCrops(
     subject: CropSubject(
       name: candidateDisplayName(context.l10n, candidate),
       scientificName: candidate.scientificName,
-      speciesId: candidate.catalogId,
       suggested: true,
     ),
     cropsIn: (all) => cropsOfSuggestion(all, suggestion.identificationIds),
+    speciesIdOf: () async =>
+        (await ref.read(suggestionAcceptorProvider).existing(candidate))?.id,
     onMoment: onMoment,
   );
 }
 
 /// Reads [item]'s identifications once, at the tap, and shows those
 /// [cropsIn] picks for [subject]; with none, its species page, if any.
+/// [speciesIdOf], when given, looks that page up at the tap.
 Future<void> _openCrops(
   BuildContext context,
   WidgetRef ref, {
@@ -112,53 +125,88 @@ Future<void> _openCrops(
   required CropSubject subject,
   required List<MediaIdentification> Function(List<MediaIdentification>)
   cropsIn,
+  Future<String?> Function()? speciesIdOf,
   ValueChanged<Duration>? onMoment,
 }) async {
-  final speciesId = subject.speciesId;
-  void openPage() {
-    if (speciesId != null) context.push('/species/$speciesId');
-  }
-
-  if (!marineLifeLabelsShown) {
-    openPage();
-    return;
-  }
   if (_opening) return;
   _opening = true;
+  CropSubject shown;
   List<MediaIdentification> crops;
   try {
-    // Read once, at the tap: the photo is locked, so its tags hold still.
+    shown = await _withSpeciesPage(subject, speciesIdOf);
+    crops = marineLifeLabelsShown
+        ? await _readCrops(ref, item, cropsIn)
+        : const [];
+  } finally {
+    _opening = false;
+  }
+  if (!context.mounted) return;
+  final speciesId = shown.speciesId;
+  if (crops.isEmpty) {
+    if (speciesId != null) context.push('/species/$speciesId');
+    return;
+  }
+  // Built in the opener's scope, not the app's: the Identify viewer's
+  // crops and species live in a scope of its own (issue #5122), which a
+  // route pushed above the viewer would not see.
+  final container = ProviderScope.containerOf(context, listen: false);
+  final moment = await showModalBottomSheet<Duration>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (_) => UncontrolledProviderScope(
+      container: container,
+      child: SpeciesCropSheet(
+        item: item,
+        subject: shown,
+        crops: crops,
+        showMoments: onMoment != null,
+      ),
+    ),
+  );
+  if (moment != null) onMoment?.call(moment);
+}
+
+/// [subject] with its species page looked up by [speciesIdOf], when given.
+/// A lookup that fails offers no page rather than a wrong one.
+Future<CropSubject> _withSpeciesPage(
+  CropSubject subject,
+  Future<String?> Function()? speciesIdOf,
+) async {
+  if (speciesIdOf == null) return subject;
+  try {
+    return subject.withSpeciesId(await speciesIdOf());
+  } catch (e, stack) {
+    _log.warning(
+      'Could not look up the species page of a suggestion',
+      error: e,
+      stackTrace: stack,
+    );
+    return subject.withSpeciesId(null);
+  }
+}
+
+/// The identifications of [item] that [cropsIn] picks, read once, at the
+/// tap: the photo is locked, so its tags hold still. None when the read
+/// fails.
+Future<List<MediaIdentification>> _readCrops(
+  WidgetRef ref,
+  MediaItem item,
+  List<MediaIdentification> Function(List<MediaIdentification>) cropsIn,
+) async {
+  try {
     final identifications = await ref
         .read(mediaIdentificationRepositoryProvider)
         .forMedia(item.id);
-    crops = cropsIn(identifications);
+    return cropsIn(identifications);
   } catch (e, stack) {
     _log.warning(
       'Could not read the crops of a species',
       error: e,
       stackTrace: stack,
     );
-    crops = const [];
-  } finally {
-    _opening = false;
+    return const [];
   }
-  if (!context.mounted) return;
-  if (crops.isEmpty) {
-    openPage();
-    return;
-  }
-  final moment = await showModalBottomSheet<Duration>(
-    context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    builder: (_) => SpeciesCropSheet(
-      item: item,
-      subject: subject,
-      crops: crops,
-      showMoments: onMoment != null,
-    ),
-  );
-  if (moment != null) onMoment?.call(moment);
 }
 
 /// What one species looks like on a photo or video: its crops, large,
@@ -247,15 +295,15 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
               ),
             ),
           if (subject.suggested) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Chip(
                 key: const ValueKey('species_crop_suggested'),
                 avatar: const Icon(Icons.add, size: 16),
                 label: Text(l10n.media_species_cropSuggested),
+                // Unfilled, as Material's chip is unless given a colour.
                 side: BorderSide(color: theme.colorScheme.outline),
-                backgroundColor: Colors.transparent,
                 visualDensity: VisualDensity.compact,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -307,7 +355,7 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
           ],
           if (video && widget.showMoments) ..._moments(context, all),
           if (speciesId != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             OutlinedButton.icon(
               key: const ValueKey('species_crop_species_page'),
               icon: const Icon(Icons.chevron_right),
