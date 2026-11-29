@@ -115,9 +115,13 @@ void main() {
       final outcome = engine.compute(_plan());
 
       // The issue's own reference: the same tissues scheduled by the same
-      // model on the steady-state loop (FO2 23.7383%).
-      expect(outcome.ttsAtBottom, 4980);
-      expect(outcome.totalDecoSeconds, 4443);
+      // model on the steady-state loop (FO2 23.7383%), its stops ending on
+      // whole minutes of the dive (#5160).
+      expect(outcome.ttsAtBottom, 4967);
+      expect(outcome.totalDecoSeconds, 4430);
+      for (final stop in outcome.stops.where((s) => !s.isGasSwitchOnly)) {
+        expect((stop.arrivalRuntimeSeconds + stop.durationSeconds) % 60, 0);
+      }
     });
 
     test('the loop ppO2 carries straight on from the last authored leg', () {

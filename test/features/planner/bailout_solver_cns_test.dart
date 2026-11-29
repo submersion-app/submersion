@@ -183,7 +183,14 @@ void main() {
     final plan = _plan();
     final outcome = solver.solve(plan)!;
     final bottom = const PlanEngine().compute(plan).segmentOutcomes.last;
-    expect(outcome.worstCase.runtimeSeconds, bottom.endRuntime);
+    // The bottom's end or the sample just before it: stops end on whole
+    // minutes of the dive (#5160), so an instant a few seconds earlier waits
+    // those seconds longer at its first stop and can need a little more gas.
+    final lastTwo = [
+      for (final point in outcome.points.reversed.take(2)) point.runtimeSeconds,
+    ];
+    expect(lastTwo.first, bottom.endRuntime);
+    expect(lastTwo, contains(outcome.worstCase.runtimeSeconds));
 
     expect(
       outcome.worstCaseCnsEnd - ascentCnsOf(plan, outcome),
