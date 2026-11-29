@@ -388,10 +388,23 @@ extension RungsFromV340 on AppDatabase {
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
 
-    // v397: the default visibility and palette colour of the trim line on
+    // v398 (issue #5040): a dive reads its site's altitude and water type
+    // rather than a copy, so the copies linking a site made (a value equal
+    // to the site's) are cleared, and an empty entry or exit method is
+    // filled from a site that lists exactly one, as linking it does. The
+    // floor rises to 398 (see minimumCompatibleSchemaVersion). Neither
+    // column joins changeLogRewrittenColumns (see
+    // site_derived_dive_values.dart). The clear runs again after each
+    // inbound sync apply; the fill runs here only. Numbered 398 because
+    // main and open work hold 388 to 397.
+    if (from < 398) await clearSiteCopiedDiveValues(this);
+    if (from < 398) await fillDiveEntryExitFromSites(this);
+    if (from < 398) await reportProgress();
+
+    // v399: the default visibility and palette colour of the trim line on
     // the dive profile (issue #5098). Columns only, defaulted off or null;
     // re-asserted in beforeOpen. The floor does not move.
-    if (from < 397) await _assertTrimLineColumns();
-    if (from < 397) await reportProgress();
+    if (from < 399) await _assertTrimLineColumns();
+    if (from < 399) await reportProgress();
   }
 }
