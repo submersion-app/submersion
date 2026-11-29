@@ -7,6 +7,7 @@ import 'package:submersion/shared/widgets/drag_select_grid_view.dart';
 void main() {
   Widget buildTestGrid({
     int itemCount = 12,
+    List<int>? items,
     Set<int> initialSelection = const {},
     ValueChanged<Set<int>>? onSelectionChanged,
     ValueChanged<bool>? onSelectionModeChanged,
@@ -18,7 +19,7 @@ void main() {
     return MaterialApp(
       home: Scaffold(
         body: DragSelectGridView<int>(
-          items: List.generate(itemCount, (i) => i),
+          items: items ?? List.generate(itemCount, (i) => i),
           initialSelection: initialSelection,
           startInSelectionMode: startInSelectionMode,
           exitOnEmptySelection: exitOnEmptySelection,
@@ -347,6 +348,42 @@ void main() {
 
       expect(reported, [3, null]);
       await finger.up();
+    });
+
+    testWidgets('removing an item before the pressed one ends the press '
+        'with null', (tester) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(
+        buildTestGrid(items: [0, 1, 2], onItemPressHover: reported.add),
+      );
+
+      final finger = await tester.startGesture(centerOf(tester, 1));
+      await hold(tester);
+      // Item 0 leaves; index 1 now shows item 2, not the pressed item 1.
+      await tester.pumpWidget(
+        buildTestGrid(items: [1, 2], onItemPressHover: reported.add),
+      );
+      await tester.pump();
+
+      expect(reported, [1, null]);
+      await finger.up();
+    });
+
+    testWidgets('entering selection mode keeps every item mounted', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestGrid(onItemPressHover: (_) {}));
+      final before = tester.element(find.byKey(const ValueKey('item_0')));
+
+      await tester.pumpWidget(
+        buildTestGrid(startInSelectionMode: true, onItemPressHover: (_) {}),
+      );
+
+      expect(
+        tester.element(find.byKey(const ValueKey('item_0'))),
+        same(before),
+        reason: 'a remount would reload every thumbnail',
+      );
     });
 
     testWidgets('dropping the callback mid-press tells the old one null', (

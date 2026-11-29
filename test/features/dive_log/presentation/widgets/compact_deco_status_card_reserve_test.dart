@@ -83,6 +83,18 @@ void main() {
       expect(mostDecoStops(statuses), _fourStops);
     });
 
+    test('of lists with as many stops, is the one with the widest chips', () {
+      const short = [
+        DecoStop(depthMeters: 6, durationSeconds: 60),
+        DecoStop(depthMeters: 3, durationSeconds: 60),
+      ];
+      const wide = [
+        DecoStop(depthMeters: 21, durationSeconds: 1020),
+        DecoStop(depthMeters: 18, durationSeconds: 1500),
+      ];
+      expect(mostDecoStops([_status(short), _status(wide)]), wide);
+    });
+
     test('is empty for a dive with no stops', () {
       expect(mostDecoStops([_status(const []), _status(const [])]), isEmpty);
       expect(mostDecoStops(const []), isEmpty);

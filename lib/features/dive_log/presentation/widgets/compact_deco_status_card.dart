@@ -8,16 +8,39 @@ import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/features/dive_log/presentation/info/deco_status_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
 
-/// The deco stops of the moment in [statuses] with the most of them, or
-/// none for a dive that never needs a stop: what [CompactDecoStatusCard]
-/// reserves room for, so it keeps one height through the dive.
+/// The deco stops of the moment in [statuses] whose chips need the most
+/// room, or none for a dive that never needs a stop: what
+/// [CompactDecoStatusCard] reserves room for, so it keeps one height through
+/// the dive.
+///
+/// Room, not count: the chips wrap by width, so two lists of as many stops
+/// can wrap onto different numbers of lines.
 List<DecoStop> mostDecoStops(Iterable<DecoStatus> statuses) {
   var most = const <DecoStop>[];
+  var mostRoom = 0;
   for (final status in statuses) {
-    if (status.decoStops.length > most.length) most = status.decoStops;
+    final room = _chipRoom(status.decoStops);
+    if (room > mostRoom) {
+      most = status.decoStops;
+      mostRoom = room;
+    }
   }
   return most;
 }
+
+/// About how wide [stops]' chips lay out, in characters: each chip's label
+/// plus its padding and the gap after it.
+int _chipRoom(List<DecoStop> stops) {
+  var room = 0;
+  for (final stop in stops) {
+    room += _stopLabel(stop).length + 3;
+  }
+  return room;
+}
+
+/// A stop chip's text.
+String _stopLabel(DecoStop stop) =>
+    '${stop.durationFormatted} @ ${stop.depthFormatted()}';
 
 /// Compact card displaying decompression status metrics.
 ///
@@ -323,7 +346,7 @@ class CompactDecoStatusCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                '${stop.durationFormatted} @ ${stop.depthFormatted()}',
+                _stopLabel(stop),
                 style: textTheme.labelSmall?.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,

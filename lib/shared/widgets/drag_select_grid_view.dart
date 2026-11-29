@@ -147,10 +147,14 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
     }
     // The pressed item stops listening for the press (selection mode, no
     // callback, or its cell is gone with the item), so its lift will never
-    // arrive: end it now, telling the callback that heard it start.
+    // arrive; or another item took its cell, so the press no longer names
+    // what is under the finger. End it now, telling the callback that heard
+    // it start. A move after that reports afresh.
     final pressIndex = _pressIndex;
     if (!_pressHoverActive ||
-        (pressIndex != null && pressIndex >= widget.items.length)) {
+        (pressIndex != null &&
+            (pressIndex >= widget.items.length ||
+                widget.items[pressIndex] != oldWidget.items[pressIndex]))) {
       _endPressAfterFrame(oldWidget.onItemPressHover);
     }
   }
@@ -350,6 +354,7 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
       itemCount: widget.items.length,
       itemBuilder: (context, index) {
         final isSelected = _selectedIndices.contains(index);
+        final pressHover = _pressHoverActive;
         final item = widget.itemBuilder(
           context,
           widget.items[index],
@@ -376,21 +381,24 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
               ? (details) => _onDragUpdate(details.globalPosition)
               : null,
           onLongPressEnd: _isSelectionMode ? (_) => _onDragEnd() : null,
-          child: _pressHoverActive
-              ? GestureDetector(
-                  // Touch only: a mouse hovers instead, and its hold must
-                  // still reach the tap recognizer above.
-                  supportedDevices: _pressDevices,
-                  onLongPressStart: (_) => _pressMovedTo(index),
-                  onLongPressMoveUpdate: (details) =>
-                      _pressMovedTo(_indexAtPosition(details.globalPosition)),
-                  onLongPressEnd: (_) => _pressEnded(),
-                  // Also called for a pointer cancelled after the press was
-                  // accepted.
-                  onLongPressCancel: _pressEnded,
-                  child: item,
-                )
-              : item,
+          // Always built, with no callbacks while inactive, so entering
+          // selection mode never changes the tree's shape and remounts the
+          // item (a thumbnail would reload its image).
+          child: GestureDetector(
+            // Touch only: a mouse hovers instead, and its hold must still
+            // reach the tap recognizer above.
+            supportedDevices: _pressDevices,
+            onLongPressStart: pressHover ? (_) => _pressMovedTo(index) : null,
+            onLongPressMoveUpdate: pressHover
+                ? (details) =>
+                      _pressMovedTo(_indexAtPosition(details.globalPosition))
+                : null,
+            onLongPressEnd: pressHover ? (_) => _pressEnded() : null,
+            // Also called for a pointer cancelled after the press was
+            // accepted.
+            onLongPressCancel: pressHover ? _pressEnded : null,
+            child: item,
+          ),
         );
       },
     );
