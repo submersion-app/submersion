@@ -20953,6 +20953,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'Put all on a site';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => 'Keep all without a place';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => 'Add to this dive';
 
   @override
@@ -21588,7 +21594,105 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_import_review_chooseDive => 'Choose dive';
 
   @override
+  String get media_import_review_keepUnplaced => 'Keep without a place';
+
+  @override
+  String get media_import_review_unplaced =>
+      'Keep in the library, no dive or site';
+
+  @override
+  String get media_import_review_allOnSite => 'Put the rest on a site';
+
+  @override
+  String get media_import_review_allUnplaced => 'Keep the rest without a place';
+
+  @override
   String get media_console_sources => 'Sources';
+
+  @override
+  String get media_console_identify => 'Identify species';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'Not in your library. Nothing is kept unless you keep it.';
+
+  @override
+  String get media_identify_keep => 'Keep';
+
+  @override
+  String get media_identify_kept => 'Kept in your library';
+
+  @override
+  String get media_identify_leaveTitle => 'Leave without keeping?';
+
+  @override
+  String get media_identify_leaveBody =>
+      'The species you chose on files you have not kept will be lost.';
+
+  @override
+  String get media_identify_leave => 'Leave';
+
+  @override
+  String get media_identify_keepTitle => 'Keep in your library';
+
+  @override
+  String get media_identify_keepOnDive => 'Put on a dive';
+
+  @override
+  String get media_identify_keepOnSite => 'Put on a site';
+
+  @override
+  String get media_identify_keepUnplaced => 'Keep without a place';
+
+  @override
+  String get media_identify_keepThis => 'This file';
+
+  @override
+  String get media_identify_keepAll => 'All files not kept yet';
+
+  @override
+  String get media_identify_cameraTitle => 'Identify';
+
+  @override
+  String get media_identify_photo => 'Photo';
+
+  @override
+  String get media_identify_video => 'Video';
+
+  @override
+  String get media_identify_namesOn => 'Names';
+
+  @override
+  String get media_identify_noLocation =>
+      'Suggestions only, from anywhere: your location is not used.';
+
+  @override
+  String get media_identify_namesPaused =>
+      'Names paused: the device is low on memory.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'Submersion can\'t use the camera. Allow camera access in Settings, or pick files instead.';
+
+  @override
+  String get media_identify_pickFiles => 'Pick files';
+
+  @override
+  String get media_identify_takePhoto => 'Take photo';
+
+  @override
+  String get media_identify_record => 'Record';
+
+  @override
+  String get media_identify_stop => 'Stop';
+
+  @override
+  String get media_identify_captures => 'Photos and clips taken';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return '$name could not be kept';
+  }
 
   @override
   String get media_sources_browseHeader => 'Browse by source';
@@ -31707,12 +31811,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_units_gasConsumption => 'Gas consumption';
-
-  @override
-  String get settings_units_defaultCurrency => 'Default Currency';
-
-  @override
-  String get settings_units_dialog_defaultCurrency => 'Default Currency';
 
   @override
   String get settings_units_temperature => 'Temperature';
@@ -66676,6 +66774,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Insights';
+
+  @override
+  String get currencyPicker_searchHint => 'Search by code or name';
+
+  @override
+  String get currencyPicker_section_preferred => 'Preferred';
+
+  @override
+  String get currencyPicker_section_all => 'All currencies';
+
+  @override
+  String get currencyPicker_noMatches => 'No currency matches';
+
+  @override
+  String get settings_currencies_title => 'Currencies';
+
+  @override
+  String get settings_currencies_subtitle =>
+      'Default currency and the ones listed first in pickers';
+
+  @override
+  String get settings_currencies_enabled => 'Enabled currencies';
+
+  @override
+  String get settings_currencies_enabledHint =>
+      'Listed first in every currency picker, in this order. Drag to reorder. Tap the star to choose the default.';
+
+  @override
+  String get settings_currencies_other => 'Other currencies';
+
+  @override
+  String get settings_currencies_default => 'Default';
+
+  @override
+  String get settings_currencies_setDefault => 'Set as default currency';
+
+  @override
+  String get settings_currencies_reset => 'Reset to defaults';
+
+  @override
+  String get settings_currencies_resetDone => 'Enabled currencies reset';
+
+  @override
+  String get settings_currencies_undo => 'Undo';
+
+  @override
+  String get settings_conflict_field_preferredCurrencyCodes =>
+      'Enabled currencies';
 
   @override
   String documents_libraryShare_switch(String library) {

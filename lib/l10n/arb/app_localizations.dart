@@ -33471,6 +33471,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Add 1 to this dive} other{Add all {count} to this dive}}'**
   String media_photoPicker_files_addAllToDive(int count);
 
+  /// Unmatched files group action: put every unmatched file on one dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Put all on a site'**
+  String get media_photoPicker_files_allOnSite;
+
+  /// Unmatched files group action: keep every unmatched file in the library with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all without a place'**
+  String get media_photoPicker_files_allUnplaced;
+
   /// No description provided for @media_photoPicker_files_addToDiveTooltip.
   ///
   /// In en, this message translates to:
@@ -34437,11 +34449,191 @@ abstract class AppLocalizations {
   /// **'Choose dive'**
   String get media_import_review_chooseDive;
 
+  /// Review row menu: keep the file in the media library with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep without a place'**
+  String get media_import_review_keepUnplaced;
+
+  /// Review row subtitle for a file kept with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in the library, no dive or site'**
+  String get media_import_review_unplaced;
+
+  /// Review action: put every file that has no dive or site yet on one dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Put the rest on a site'**
+  String get media_import_review_allOnSite;
+
+  /// Review action: keep every file that has no dive or site yet in the library with no place
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the rest without a place'**
+  String get media_import_review_allUnplaced;
+
   /// Media console label for the sources section
   ///
   /// In en, this message translates to:
   /// **'Sources'**
   String get media_console_sources;
+
+  /// Media console button: identify species in photos or videos without keeping them
+  ///
+  /// In en, this message translates to:
+  /// **'Identify species'**
+  String get media_console_identify;
+
+  /// Identify viewer banner over a file that is not in the media library
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library. Nothing is kept unless you keep it.'**
+  String get media_identify_notKeptBanner;
+
+  /// Identify viewer button: keep this file in the media library
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get media_identify_keep;
+
+  /// Identify viewer banner once the file is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in your library'**
+  String get media_identify_kept;
+
+  /// Identify viewer: dialog title when leaving with species chosen on files not kept
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without keeping?'**
+  String get media_identify_leaveTitle;
+
+  /// Identify viewer: dialog body when leaving with species chosen on files not kept
+  ///
+  /// In en, this message translates to:
+  /// **'The species you chose on files you have not kept will be lost.'**
+  String get media_identify_leaveBody;
+
+  /// Identify viewer: dialog button that leaves without keeping
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get media_identify_leave;
+
+  /// Keep sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in your library'**
+  String get media_identify_keepTitle;
+
+  /// Keep sheet choice: keep the file on a dive
+  ///
+  /// In en, this message translates to:
+  /// **'Put on a dive'**
+  String get media_identify_keepOnDive;
+
+  /// Keep sheet choice: keep the file on a dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Put on a site'**
+  String get media_identify_keepOnSite;
+
+  /// Keep sheet choice: keep the file with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep without a place'**
+  String get media_identify_keepUnplaced;
+
+  /// Keep sheet scope: only the file on screen
+  ///
+  /// In en, this message translates to:
+  /// **'This file'**
+  String get media_identify_keepThis;
+
+  /// Keep sheet scope: every file in the Identify viewer not kept yet
+  ///
+  /// In en, this message translates to:
+  /// **'All files not kept yet'**
+  String get media_identify_keepAll;
+
+  /// Identify camera screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Identify'**
+  String get media_identify_cameraTitle;
+
+  /// Identify camera mode: take photos
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get media_identify_photo;
+
+  /// Identify camera mode: record clips
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get media_identify_video;
+
+  /// Identify camera switch: show species suggestions over the live picture
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get media_identify_namesOn;
+
+  /// Identify camera line under the picture: names are suggestions and not limited to the diver's location
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions only, from anywhere: your location is not used.'**
+  String get media_identify_noLocation;
+
+  /// Identify camera line when live naming has paused to save memory
+  ///
+  /// In en, this message translates to:
+  /// **'Names paused: the device is low on memory.'**
+  String get media_identify_namesPaused;
+
+  /// Identify camera when camera access is refused
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t use the camera. Allow camera access in Settings, or pick files instead.'**
+  String get media_identify_cameraDenied;
+
+  /// Identify camera button: pick photos or videos instead
+  ///
+  /// In en, this message translates to:
+  /// **'Pick files'**
+  String get media_identify_pickFiles;
+
+  /// Identify camera shutter tooltip in photo mode
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get media_identify_takePhoto;
+
+  /// Identify camera shutter tooltip in video mode
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get media_identify_record;
+
+  /// Identify camera shutter tooltip while recording
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get media_identify_stop;
+
+  /// Identify camera button: open the photos and clips taken in the Identify viewer
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and clips taken'**
+  String get media_identify_captures;
+
+  /// Snackbar when a file in the Identify viewer could not be kept, usually because it was moved or deleted
+  ///
+  /// In en, this message translates to:
+  /// **'{name} could not be kept'**
+  String media_identify_keepFailed(String name);
 
   /// Sources section: per-source browse list header
   ///
@@ -51096,18 +51288,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gas consumption'**
   String get settings_units_gasConsumption;
-
-  /// No description provided for @settings_units_defaultCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Default Currency'**
-  String get settings_units_defaultCurrency;
-
-  /// No description provided for @settings_units_dialog_defaultCurrency.
-  ///
-  /// In en, this message translates to:
-  /// **'Default Currency'**
-  String get settings_units_dialog_defaultCurrency;
 
   /// No description provided for @settings_units_temperature.
   ///
@@ -105648,6 +105828,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insights'**
   String get dashboard_quickActions_insights;
+
+  /// Hint in the search field of the currency picker, which searches ISO currency codes and their English names
+  ///
+  /// In en, this message translates to:
+  /// **'Search by code or name'**
+  String get currencyPicker_searchHint;
+
+  /// Heading in the currency picker above the diver's preferred currencies
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred'**
+  String get currencyPicker_section_preferred;
+
+  /// Heading in the currency picker above the rest of the ISO 4217 currency catalog
+  ///
+  /// In en, this message translates to:
+  /// **'All currencies'**
+  String get currencyPicker_section_all;
+
+  /// Shown in the currency picker when the search matches no currency
+  ///
+  /// In en, this message translates to:
+  /// **'No currency matches'**
+  String get currencyPicker_noMatches;
+
+  /// Settings row and page title for choosing the default currency and the currencies listed first in every currency picker
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies'**
+  String get settings_currencies_title;
+
+  /// Explains the currencies settings row
+  ///
+  /// In en, this message translates to:
+  /// **'Default currency and the ones listed first in pickers'**
+  String get settings_currencies_subtitle;
+
+  /// Currencies page: heading over the currencies every picker lists first
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled currencies'**
+  String get settings_currencies_enabled;
+
+  /// Currencies page: explains the enabled list, its order and the default star
+  ///
+  /// In en, this message translates to:
+  /// **'Listed first in every currency picker, in this order. Drag to reorder. Tap the star to choose the default.'**
+  String get settings_currencies_enabledHint;
+
+  /// Currencies page: heading over the rest of the ISO 4217 catalog
+  ///
+  /// In en, this message translates to:
+  /// **'Other currencies'**
+  String get settings_currencies_other;
+
+  /// Currencies page: marks the default currency in its row
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get settings_currencies_default;
+
+  /// Currencies page: tooltip of the star that makes a currency the default
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default currency'**
+  String get settings_currencies_setDefault;
+
+  /// Currencies page: app bar button that restores the built-in enabled currencies
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get settings_currencies_reset;
+
+  /// Currencies page: snack bar shown after Reset restores the built-in enabled currencies
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled currencies reset'**
+  String get settings_currencies_resetDone;
+
+  /// Currencies page: snack bar action that restores the enabled currencies from before Reset
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get settings_currencies_undo;
+
+  /// Sync conflict dialog label for the enabled currencies a diver lists first in the currency pickers
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled currencies'**
+  String get settings_conflict_field_preferredCurrencyCodes;
 
   /// Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)
   ///

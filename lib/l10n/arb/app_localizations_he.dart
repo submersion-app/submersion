@@ -20802,6 +20802,12 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'לשים הכול באתר צלילה';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => 'לשמור הכול ללא מקום';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => 'הוספה לצלילה זו';
 
   @override
@@ -21433,7 +21439,102 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_import_review_chooseDive => 'בחירת צלילה';
 
   @override
+  String get media_import_review_keepUnplaced => 'שמירה ללא מקום';
+
+  @override
+  String get media_import_review_unplaced => 'שמירה בספרייה, ללא צלילה או אתר';
+
+  @override
+  String get media_import_review_allOnSite => 'לשים את השאר באתר צלילה';
+
+  @override
+  String get media_import_review_allUnplaced => 'לשמור את השאר ללא מקום';
+
+  @override
   String get media_console_sources => 'מקורות';
+
+  @override
+  String get media_console_identify => 'זיהוי מינים';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'לא בספרייה שלך. שום דבר לא נשמר אלא אם תשמור אותו.';
+
+  @override
+  String get media_identify_keep => 'שמירה';
+
+  @override
+  String get media_identify_kept => 'נשמר בספרייה שלך';
+
+  @override
+  String get media_identify_leaveTitle => 'לצאת בלי לשמור?';
+
+  @override
+  String get media_identify_leaveBody => 'המינים שבחרת בקבצים שלא נשמרו יאבדו.';
+
+  @override
+  String get media_identify_leave => 'יציאה';
+
+  @override
+  String get media_identify_keepTitle => 'שמירה בספרייה שלך';
+
+  @override
+  String get media_identify_keepOnDive => 'לשים בצלילה';
+
+  @override
+  String get media_identify_keepOnSite => 'לשים באתר צלילה';
+
+  @override
+  String get media_identify_keepUnplaced => 'שמירה ללא מקום';
+
+  @override
+  String get media_identify_keepThis => 'הקובץ הזה';
+
+  @override
+  String get media_identify_keepAll => 'כל הקבצים שעדיין לא נשמרו';
+
+  @override
+  String get media_identify_cameraTitle => 'זיהוי';
+
+  @override
+  String get media_identify_photo => 'תמונה';
+
+  @override
+  String get media_identify_video => 'וידאו';
+
+  @override
+  String get media_identify_namesOn => 'שמות';
+
+  @override
+  String get media_identify_noLocation =>
+      'הצעות בלבד, מכל מקום: המיקום שלך אינו בשימוש.';
+
+  @override
+  String get media_identify_namesPaused => 'השמות מושהים: חסר זיכרון במכשיר.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'ל-Submersion אין גישה למצלמה. אפשר גישה למצלמה בהגדרות, או בחר קבצים במקום.';
+
+  @override
+  String get media_identify_pickFiles => 'בחירת קבצים';
+
+  @override
+  String get media_identify_takePhoto => 'צילום תמונה';
+
+  @override
+  String get media_identify_record => 'הקלטה';
+
+  @override
+  String get media_identify_stop => 'עצירה';
+
+  @override
+  String get media_identify_captures => 'תמונות וקטעים שצולמו';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return 'לא ניתן היה לשמור את $name';
+  }
 
   @override
   String get media_sources_browseHeader => 'עיון לפי מקור';
@@ -31429,12 +31530,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_units_gasConsumption => 'צריכת גז';
-
-  @override
-  String get settings_units_defaultCurrency => 'מטבע ברירת מחדל';
-
-  @override
-  String get settings_units_dialog_defaultCurrency => 'מטבע ברירת מחדל';
 
   @override
   String get settings_units_temperature => 'טמפרטורה';
@@ -66321,6 +66416,53 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'תובנות';
+
+  @override
+  String get currencyPicker_searchHint => 'חיפוש לפי קוד או שם';
+
+  @override
+  String get currencyPicker_section_preferred => 'מועדפים';
+
+  @override
+  String get currencyPicker_section_all => 'כל המטבעות';
+
+  @override
+  String get currencyPicker_noMatches => 'אין מטבע תואם';
+
+  @override
+  String get settings_currencies_title => 'מטבעות';
+
+  @override
+  String get settings_currencies_subtitle =>
+      'מטבע ברירת המחדל והמטבעות שמופיעים ראשונים';
+
+  @override
+  String get settings_currencies_enabled => 'מטבעות מופעלים';
+
+  @override
+  String get settings_currencies_enabledHint =>
+      'מופיעים ראשונים בכל בורר מטבע, בסדר הזה. גררו כדי לשנות את הסדר. הקישו על הכוכב כדי לבחור את ברירת המחדל.';
+
+  @override
+  String get settings_currencies_other => 'מטבעות נוספים';
+
+  @override
+  String get settings_currencies_default => 'ברירת מחדל';
+
+  @override
+  String get settings_currencies_setDefault => 'הגדרה כמטבע ברירת המחדל';
+
+  @override
+  String get settings_currencies_reset => 'איפוס לברירות המחדל';
+
+  @override
+  String get settings_currencies_resetDone => 'המטבעות המופעלים אופסו';
+
+  @override
+  String get settings_currencies_undo => 'ביטול';
+
+  @override
+  String get settings_conflict_field_preferredCurrencyCodes => 'מטבעות מופעלים';
 
   @override
   String documents_libraryShare_switch(String library) {

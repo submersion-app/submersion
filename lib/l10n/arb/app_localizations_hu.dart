@@ -21166,6 +21166,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'Mindet egy merülőhelyre';
+
+  @override
+  String get media_photoPicker_files_allUnplaced =>
+      'Mindet hely nélkül megtartani';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip =>
       'Hozzáadás ehhez a merüléshez';
 
@@ -21817,7 +21824,106 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_import_review_chooseDive => 'Merülés kiválasztása';
 
   @override
+  String get media_import_review_keepUnplaced => 'Megtartás hely nélkül';
+
+  @override
+  String get media_import_review_unplaced =>
+      'Megtartás a könyvtárban, merülés és merülőhely nélkül';
+
+  @override
+  String get media_import_review_allOnSite => 'A többit egy merülőhelyre';
+
+  @override
+  String get media_import_review_allUnplaced =>
+      'A többit hely nélkül megtartani';
+
+  @override
   String get media_console_sources => 'Források';
+
+  @override
+  String get media_console_identify => 'Fajok azonosítása';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'Nincs a könyvtáradban. Semmi sem marad meg, hacsak meg nem tartod.';
+
+  @override
+  String get media_identify_keep => 'Megtartás';
+
+  @override
+  String get media_identify_kept => 'Megtartva a könyvtáradban';
+
+  @override
+  String get media_identify_leaveTitle => 'Kilépsz megtartás nélkül?';
+
+  @override
+  String get media_identify_leaveBody =>
+      'A meg nem tartott fájlokon választott fajok elvesznek.';
+
+  @override
+  String get media_identify_leave => 'Kilépés';
+
+  @override
+  String get media_identify_keepTitle => 'Megtartás a könyvtáradban';
+
+  @override
+  String get media_identify_keepOnDive => 'Merülésre tenni';
+
+  @override
+  String get media_identify_keepOnSite => 'Merülőhelyre tenni';
+
+  @override
+  String get media_identify_keepUnplaced => 'Megtartás hely nélkül';
+
+  @override
+  String get media_identify_keepThis => 'Ez a fájl';
+
+  @override
+  String get media_identify_keepAll => 'Minden még meg nem tartott fájl';
+
+  @override
+  String get media_identify_cameraTitle => 'Azonosítás';
+
+  @override
+  String get media_identify_photo => 'Fotó';
+
+  @override
+  String get media_identify_video => 'Videó';
+
+  @override
+  String get media_identify_namesOn => 'Nevek';
+
+  @override
+  String get media_identify_noLocation =>
+      'Csak javaslatok, bárhonnan: a helyzeted nincs felhasználva.';
+
+  @override
+  String get media_identify_namesPaused =>
+      'Nevek szüneteltetve: kevés a memória az eszközön.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'A Submersion nem tudja használni a kamerát. Engedélyezd a kamera-hozzáférést a Beállításokban, vagy válassz inkább fájlokat.';
+
+  @override
+  String get media_identify_pickFiles => 'Fájlok választása';
+
+  @override
+  String get media_identify_takePhoto => 'Fotó készítése';
+
+  @override
+  String get media_identify_record => 'Felvétel';
+
+  @override
+  String get media_identify_stop => 'Leállítás';
+
+  @override
+  String get media_identify_captures => 'Készített fotók és klipek';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return '$name nem tartható meg';
+  }
 
   @override
   String get media_sources_browseHeader => 'Böngészés forrás szerint';
@@ -32066,12 +32172,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_units_gasConsumption => 'Gázfogyasztás';
-
-  @override
-  String get settings_units_defaultCurrency => 'Alapértelmezett pénznem';
-
-  @override
-  String get settings_units_dialog_defaultCurrency => 'Alapértelmezett pénznem';
 
   @override
   String get settings_units_temperature => 'Hőmérséklet';
@@ -67304,6 +67404,56 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboard_quickActions_insights => 'Elemzések';
+
+  @override
+  String get currencyPicker_searchHint => 'Keresés kód vagy név szerint';
+
+  @override
+  String get currencyPicker_section_preferred => 'Előnyben részesített';
+
+  @override
+  String get currencyPicker_section_all => 'Összes pénznem';
+
+  @override
+  String get currencyPicker_noMatches => 'Nincs egyező pénznem';
+
+  @override
+  String get settings_currencies_title => 'Pénznemek';
+
+  @override
+  String get settings_currencies_subtitle =>
+      'Alapértelmezett pénznem és az elsőként felkínáltak';
+
+  @override
+  String get settings_currencies_enabled => 'Engedélyezett pénznemek';
+
+  @override
+  String get settings_currencies_enabledHint =>
+      'Minden pénznemválasztóban elsőként, ebben a sorrendben jelennek meg. Húzd az átrendezéshez. Koppints a csillagra az alapértelmezett kiválasztásához.';
+
+  @override
+  String get settings_currencies_other => 'További pénznemek';
+
+  @override
+  String get settings_currencies_default => 'Alapértelmezett';
+
+  @override
+  String get settings_currencies_setDefault =>
+      'Beállítás alapértelmezett pénznemként';
+
+  @override
+  String get settings_currencies_reset => 'Alapértelmezések visszaállítása';
+
+  @override
+  String get settings_currencies_resetDone =>
+      'Engedélyezett pénznemek visszaállítva';
+
+  @override
+  String get settings_currencies_undo => 'Visszavonás';
+
+  @override
+  String get settings_conflict_field_preferredCurrencyCodes =>
+      'Engedélyezett pénznemek';
 
   @override
   String documents_libraryShare_switch(String library) {
