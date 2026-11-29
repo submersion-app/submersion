@@ -1790,7 +1790,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                   ],
                 ),
               ),
-              ?_findSpeciesMenuItem(context),
+              ?findSpeciesInLogbookMenuItem(
+                context,
+                available: ref.read(speciesBatchAvailableProvider),
+              ),
             ];
           },
         ),
@@ -2001,7 +2004,11 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                         ],
                       ),
                     ),
-                    ?_findSpeciesMenuItem(context, iconSize: 20),
+                    ?findSpeciesInLogbookMenuItem(
+                      context,
+                      available: ref.read(speciesBatchAvailableProvider),
+                      iconSize: 20,
+                    ),
                   ];
                 },
               ),
@@ -2009,25 +2016,6 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
           ),
         );
       },
-    );
-  }
-
-  /// "Find species in all dives" for the list's menu (issue #5127), where
-  /// this device can run the models and a pack is installed.
-  PopupMenuItem<String>? _findSpeciesMenuItem(
-    BuildContext context, {
-    double? iconSize,
-  }) {
-    if (!ref.read(speciesBatchAvailableProvider)) return null;
-    return PopupMenuItem(
-      value: 'find_species',
-      child: Row(
-        children: [
-          Icon(Icons.travel_explore_outlined, size: iconSize),
-          const SizedBox(width: 12),
-          Flexible(child: Text(context.l10n.speciesBatch_findInLogbook)),
-        ],
-      ),
     );
   }
 

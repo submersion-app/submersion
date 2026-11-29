@@ -355,19 +355,11 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
                   ),
                 ),
                 // Issue #5127: where this device can run the models.
-                if (canFindSpecies)
-                  PopupMenuItem(
-                    value: 'find_species',
-                    child: Row(
-                      children: [
-                        const Icon(Icons.travel_explore_outlined, size: 20),
-                        const SizedBox(width: 12),
-                        Flexible(
-                          child: Text(context.l10n.speciesBatch_findInLogbook),
-                        ),
-                      ],
-                    ),
-                  ),
+                ?findSpeciesInLogbookMenuItem(
+                  context,
+                  available: canFindSpecies,
+                  iconSize: 20,
+                ),
                 PopupMenuItem(
                   value: 'data_quality',
                   child: Row(

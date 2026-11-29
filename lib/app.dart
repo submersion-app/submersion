@@ -61,10 +61,8 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
-import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
-import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
-import 'package:submersion/features/species_id/presentation/widgets/species_batch_end_notice.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_app_notices.dart';
 import 'package:submersion/features/agent_access/presentation/providers/agent_access_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/nearby_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -164,6 +162,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   final _staleDrafts = StaleOpenDraftPrompter();
   final _healthImports = HealthAutoImportThrottle();
 
+  /// Find species over many dives, told whatever screen is up (#5127).
+  late final _speciesBatchNotices = SpeciesBatchAppNotices(
+    ref: ref,
+    messenger: _scaffoldMessengerKey,
+    openReview: () => _linkRouter.push('/species/review'),
+  );
+
   /// Tells a click into the profile pop-out apart from leaving the app
   /// (issue #5078); with no pop-out open it passes every change through.
   late final WindowFocusArbiter _focusArbiter = WindowFocusArbiter(
@@ -249,7 +254,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _convertGearFiles();
       _importSiteCatalogue();
       unawaited(runIdentificationLaunchSteps(ref.container));
-      unawaited(_resumeSpeciesBatch());
+      unawaited(_speciesBatchNotices.resume());
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
@@ -521,56 +526,6 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         content: Text(
           backgroundImportNotice(AppLocalizations.of(ctx), outcome),
         ),
-      ),
-    );
-  }
-
-  /// Carries on Find species over many dives where the app was closed
-  /// (#5127), and says so: it starts without the diver asking.
-  Future<void> _resumeSpeciesBatch() async {
-    final int? dives;
-    try {
-      dives = await ref.read(speciesBatchResumerProvider)();
-    } on Object {
-      return;
-    }
-    if (dives == null || !mounted) return;
-    final ctx = _scaffoldMessengerKey.currentContext;
-    if (ctx == null || !ctx.mounted) return;
-    final l10n = AppLocalizations.of(ctx);
-    _scaffoldMessengerKey.currentState?.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.speciesBatch_resumed(l10n.speciesBatch_inDives(dives)),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _onSpeciesBatchChanged(
-    SpeciesBatchRunState? previous,
-    SpeciesBatchRunState? next,
-  ) async {
-    if (next == null || !speciesBatchEnded(previous, next)) return;
-    // Held while it is read: the count disposes itself unwatched.
-    const count = LogReviewScope();
-    final held = ref.listenManual(speciesReviewCountProvider(count), (_, _) {});
-    int toReview;
-    try {
-      toReview = await ref.read(speciesReviewCountProvider(count).future);
-    } on Object {
-      toReview = 0;
-    } finally {
-      held.close();
-    }
-    final ctx = _scaffoldMessengerKey.currentContext;
-    if (ctx == null || !ctx.mounted) return;
-    _scaffoldMessengerKey.currentState?.showSnackBar(
-      speciesBatchEndSnackBar(
-        AppLocalizations.of(ctx),
-        next,
-        toReview: toReview,
-        onReview: () => _linkRouter.push('/species/review'),
       ),
     );
   }
@@ -911,7 +866,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // diver moved to, so its end is told here too.
     ref.listen<SpeciesBatchRunState?>(
       speciesBatchRunProvider,
-      _onSpeciesBatchChanged,
+      _speciesBatchNotices.onChanged,
     );
 
     return MaterialApp.router(

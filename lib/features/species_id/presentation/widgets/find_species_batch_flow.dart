@@ -111,6 +111,30 @@ Future<void> findSpeciesInDivesOf(
 
 const _log = LoggerService('FindSpeciesBatchFlow');
 
+/// The value of [findSpeciesInLogbookMenuItem].
+const kFindSpeciesMenuValue = 'find_species';
+
+/// "Find species in all dives" for the dive list's menus (issue #5127), or
+/// null where it is not [available]: this device cannot run the models, or
+/// no pack is installed.
+PopupMenuItem<String>? findSpeciesInLogbookMenuItem(
+  BuildContext context, {
+  required bool available,
+  double? iconSize,
+}) {
+  if (!available) return null;
+  return PopupMenuItem(
+    value: kFindSpeciesMenuValue,
+    child: Row(
+      children: [
+        Icon(Icons.travel_explore_outlined, size: iconSize),
+        const SizedBox(width: 12),
+        Flexible(child: Text(context.l10n.speciesBatch_findInLogbook)),
+      ],
+    ),
+  );
+}
+
 /// "Find species" for the dive list's selection bar (issue #5127). Shown
 /// only where a run can look at anything ([speciesBatchAvailableProvider]).
 BulkAction findSpeciesBulkAction(
