@@ -6,6 +6,7 @@ import android.graphics.Matrix
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import java.nio.ByteBuffer
 import kotlin.math.max
 
@@ -13,13 +14,18 @@ import kotlin.math.max
 class Frame(val width: Int, val height: Int, val rgba: ByteArray)
 
 /**
- * One opened video's frames, read with [MediaMetadataRetriever] at the exact
- * time asked (`OPTION_CLOSEST`), as `FrameExtractor.kt` in the transcoder
- * reads them. Frames are turned as the player shows the video, and fitted
- * so the longer side is at most the size asked. Read-only: the retriever
- * never writes the video. Used from one thread at a time.
+ * One opened video's frames. Pass 1 ([next]) reads them in order with
+ * [SequentialFrames] (issue #5141); pass 2 ([frame]) reads each one with
+ * [MediaMetadataRetriever] at the exact time asked (`OPTION_CLOSEST`), as
+ * `FrameExtractor.kt` in the transcoder reads them, as does pass 1 for a
+ * video the decoder cannot read in order. Frames are turned as the player
+ * shows the video, and fitted so the longer side is at most the size asked.
+ * Read-only: neither reader writes the video. Used from one thread at a
+ * time.
  */
 class VideoFrames private constructor(
+    private val context: Context,
+    private val path: String,
     private val retriever: MediaMetadataRetriever,
     private val naturalWidth: Int,
     private val naturalHeight: Int,
@@ -31,6 +37,33 @@ class VideoFrames private constructor(
     val shownHeight: Int get() = if (quarterTurn) naturalWidth else naturalHeight
 
     private val quarterTurn: Boolean get() = rotation == 90 || rotation == 270
+
+    /** Pass 1's decoder, opened on its first frame. */
+    private var sequential: SequentialFrames? = null
+
+    /** Set once the decoder has failed: the retriever reads the rest. */
+    private var sequentialFailed = false
+
+    /**
+     * Pass 1: the first frame shown at or after [atOrAfterMs], with its own
+     * time, or null at the end of the video. A video the decoder cannot
+     * read in order is read a frame at a time instead, each frame reported
+     * at the time asked (the closest one, at most half a frame earlier).
+     */
+    fun next(atOrAfterMs: Int, maxSide: Int): TimedFrame? {
+        if (!sequentialFailed) {
+            try {
+                val reader = sequential ?: SequentialFrames.open(context, path, rotation).also { sequential = it }
+                return reader.next(atOrAfterMs, maxSide)
+            } catch (e: Exception) {
+                Log.w(TAG, "Reading frames one at a time: ${e.message ?: e}")
+                sequentialFailed = true
+                sequential?.close()
+                sequential = null
+            }
+        }
+        return frame(atOrAfterMs, maxSide)?.let { TimedFrame(atOrAfterMs, it) }
+    }
 
     /** The frame shown at [ms], or null when it cannot be read. */
     fun frame(ms: Int, maxSide: Int): Frame? {
@@ -58,6 +91,8 @@ class VideoFrames private constructor(
     }
 
     fun close() {
+        sequential?.close()
+        sequential = null
         try {
             retriever.release()
         } catch (_: Exception) {
@@ -89,6 +124,8 @@ class VideoFrames private constructor(
     }
 
     companion object {
+        private const val TAG = "SubmersionVision"
+
         /** Opens [path], a file path or a `content://` URI. */
         fun open(context: Context, path: String): VideoFrames {
             val retriever = MediaMetadataRetriever()
@@ -109,7 +146,7 @@ class VideoFrames private constructor(
                     throw FrameException("decode_failed", "no readable length")
                 }
                 val rotation = ((meta(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) ?: 0) % 360 + 360) % 360
-                return VideoFrames(retriever, width, height, rotation, duration)
+                return VideoFrames(context, path, retriever, width, height, rotation, duration)
             } catch (e: Exception) {
                 try {
                     retriever.release()
