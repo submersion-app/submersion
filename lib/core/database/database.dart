@@ -32,6 +32,7 @@ import 'package:submersion/core/database/tables/quality_tables.dart';
 import 'package:submersion/core/database/tables/insight_tables.dart';
 import 'package:submersion/core/database/tables/species_revamp_tables.dart';
 import 'package:submersion/core/database/tables/nearby_tables.dart';
+import 'package:submersion/core/database/tables/held_media_tables.dart';
 import 'package:submersion/core/database/tables/query_tables.dart';
 import 'package:submersion/core/database/tables/rule_tables.dart';
 import 'package:submersion/core/database/tables/safety_tables.dart';
@@ -75,6 +76,7 @@ export 'package:submersion/core/database/tables/quality_tables.dart';
 export 'package:submersion/core/database/tables/insight_tables.dart';
 export 'package:submersion/core/database/tables/species_revamp_tables.dart';
 export 'package:submersion/core/database/tables/nearby_tables.dart';
+export 'package:submersion/core/database/tables/held_media_tables.dart';
 export 'package:submersion/core/database/tables/query_tables.dart';
 export 'package:submersion/core/database/tables/rule_tables.dart';
 export 'package:submersion/core/database/tables/safety_tables.dart';
@@ -229,6 +231,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SyncPeerCursors,
     LocalPublishStates,
     NearbyPeers,
+    HeldMedia,
     // Maps & Visualization
     CachedRegions,
     // Notifications
@@ -1894,9 +1897,14 @@ class AppDatabase extends _$AppDatabase {
     // installed (issue #5104). Nullable, no backfill; the floor does not
     // move. Numbered 400 because main and open work hold 388 to 399.
     400,
+    // v401: the device-local held_media table, for keeping media with no
+    // place away from older devices (issue #5122). Never synced, so the
+    // floor does not move. A build below it deletes such media. Numbered
+    // 401 because open work claims 397 to 400.
+    401,
     // v402: sightings.seen_at_seconds, when in the dive a species was seen
     // (issue #5092). Nullable, no backfill; the floor rises to 402.
-    // Numbered 402: main holds 400, and open work claims up to 401.
+    // Numbered 402 because main holds 401.
     402,
   ];
 

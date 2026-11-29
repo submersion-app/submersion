@@ -6,6 +6,11 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // A move takes the media's species tags along (issue #5122).
+  'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
+      'moveMediaToDive',
+  'lib/features/media/data/repositories/media_species_repository.dart:setTagSighting':
+      'moveMediaToDive',
   // The photo viewer's and gear page's saves make the same link edit the
   // media writer makes with addGear and removeGear (issue #5046).
   '$media/media_gear_repository.dart:replaceGear': 'addGear',
@@ -725,6 +730,7 @@ final covered = <String, String>{
     ('media_people_repository.dart', 'removeTag'),
     ('media_species_repository.dart', 'addTag'),
     ('media_species_repository.dart', 'removeTag'),
+    ('media_species_repository.dart', 'setTagSighting'),
     ('media_gear_repository.dart', 'addGear'),
     ('media_gear_repository.dart', 'removeGear'),
     ('media_gear_repository.dart', 'replaceGear'),

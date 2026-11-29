@@ -430,6 +430,12 @@ extension RungsFromV340 on AppDatabase {
     if (from < 400) await _assertFirmwareRecordColumn();
     if (from < 400) await reportProgress();
 
+    // v401 (issue #5122): the device-local held_media table, the media this
+    // device keeps back from older devices. Never synced; the floor does not
+    // move. Re-asserted in beforeOpen.
+    if (from < 401) await _assertHeldMediaSchema();
+    if (from < 401) await reportProgress();
+
     // v402 (issue #5092): sightings.seen_at_seconds, when in the dive the
     // diver saw the species. Nullable, no backfill, re-asserted in
     // beforeOpen. The floor rises to 402 (see minimumCompatibleSchemaVersion).
