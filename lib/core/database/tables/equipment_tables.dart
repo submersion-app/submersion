@@ -63,6 +63,16 @@ class Equipment extends Table {
   /// row as none.
   TextColumn get coverMediaId => text().nullable()();
 
+  /// The equipment catalogue record this item is (v405, issue #5118). Written
+  /// only by applying a catalogue review or unlinking, never by an ordinary
+  /// edit. No foreign key: the catalogue lives outside the database.
+  TextColumn get catalogueId => text().nullable()();
+
+  /// What the diver has settled about equipment catalogue records for this
+  /// item, as JSON: records that are not this item and fields left empty
+  /// when offered (v405, issue #5118).
+  TextColumn get catalogueAnswers => text().nullable()();
+
   /// Who sold the item (v397, issue #5140): a buddy or a saved dive centre.
   /// At most one is set, and the `retailer` attribute always holds the
   /// seller's name, so a cleared link still reads. SET NULL so deleting the

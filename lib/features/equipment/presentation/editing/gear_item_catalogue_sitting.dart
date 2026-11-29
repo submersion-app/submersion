@@ -1,0 +1,143 @@
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+/// What the diver chose in an equipment catalogue review (issue #5118).
+sealed class GearCatalogueReviewResult {
+  const GearCatalogueReviewResult();
+}
+
+/// Apply: link the item and take the ticked fields, by their names.
+class GearCatalogueApply extends GearCatalogueReviewResult {
+  const GearCatalogueApply(this.ticked);
+
+  final Set<String> ticked;
+}
+
+/// The record is not this item.
+class GearCatalogueNotThisModel extends GearCatalogueReviewResult {
+  const GearCatalogueNotThisModel();
+}
+
+const String _revisionKey = 'gear.catalogue.revision';
+
+/// How many reviews the sitting has applied. The attribute inputs take
+/// their values once, so the editor rebuilds them when this moves.
+int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
+    session.isDisposed ? 0 : session.recall<int>(_revisionKey) ?? 0;
+
+/// Holds in the sitting what the diver chose in the review of [offer]:
+/// written only by the editor's Save, gone with a Cancel.
+///
+/// Apply sets each ticked field, links the item, and records the empty or
+/// estimated fields left unticked as declined for the record. A ticked
+/// field is set only while it still holds the value the sheet showed beside
+/// the record's: a value that changed after the sheet opened stays. A value
+/// that now equals the record's is no longer marked an estimate (issue
+/// #5145); an estimate left unticked stays one.
+///
+/// Not this model records that answer, and unlinks an item linked to the
+/// record.
+void holdGearCatalogueReview(
+  EditSession<EquipmentItem> session,
+  CatalogueOffer offer,
+  GearCatalogueReviewResult result,
+) {
+  if (session.isDisposed || session.isFrozen) return;
+  final record = offer.record;
+  final answers = session.valueOf(gearCatalogueAnswersField);
+  switch (result) {
+    case GearCatalogueNotThisModel():
+      session.set(gearCatalogueAnswersField, answers.withNotSame(record.id));
+      // An item linked to the record is not that model after all.
+      if (session.valueOf(gearCatalogueIdField) == record.id) {
+        session.set(gearCatalogueIdField, null);
+      }
+    case GearCatalogueApply(:final ticked):
+      for (final row in offer.rows) {
+        if (!ticked.contains(row.fieldName)) continue;
+        switch (row.kind) {
+          case CatalogueOfferFieldKind.brand:
+            if (catalogueComparableText(session.valueOf(gearBrandField)) ==
+                row.itemValue) {
+              session.set(gearBrandField, record.manufacturer);
+            }
+          case CatalogueOfferFieldKind.model:
+            if (catalogueComparableText(session.valueOf(gearModelField)) ==
+                row.itemValue) {
+              session.set(gearModelField, record.model);
+            }
+          case CatalogueOfferFieldKind.attribute:
+            final field = gearAttributeField(row.fieldName);
+            final current = session.valueOf(field);
+            final value = record.attributeFor(row.fieldName);
+            if (value == null ||
+                catalogueComparableValue(current) != row.itemValue) {
+              continue;
+            }
+            session.set(
+              field,
+              value.copyWith(
+                id: current?.id ?? '',
+                equipmentId: session.stored.id,
+              ),
+            );
+        }
+      }
+      final declined = [
+        for (final row in offer.rows)
+          if (row.startTicked && !ticked.contains(row.fieldName)) row.fieldName,
+      ];
+      // A value the linked model states is that model's own now, even when
+      // it equals an estimate taken from a similar one (issue #5145). An
+      // estimate the diver kept over the model's figure stays one.
+      final settled = record.attributes.keys
+          .where(
+            (key) =>
+                catalogueComparableValue(record.attributeFor(key)) ==
+                catalogueComparableValue(
+                  session.valueOf(gearAttributeField(key)),
+                ),
+          )
+          .fold(answers, (kept, key) => kept.withoutEstimate(key));
+      session
+        ..set(gearCatalogueIdField, record.id)
+        ..set(
+          gearCatalogueAnswersField,
+          settled.withDeclined(record.id, declined),
+        );
+  }
+  session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
+}
+
+/// Takes [estimate] in the sitting (issue #5145): sets the field to the
+/// similar model's figure and marks it an estimate, so the item shows it as
+/// one until the diver types their own. Written only by the editor's Save.
+void holdGearValueEstimate(
+  EditSession<EquipmentItem> session,
+  GearValueEstimate estimate,
+) {
+  if (session.isDisposed || session.isFrozen) return;
+  final field = gearAttributeField(estimate.key);
+  final current = session.valueOf(field);
+  session
+    ..set(
+      field,
+      (current ??
+              EquipmentAttribute.curated(
+                equipmentId: session.stored.id,
+                key: estimate.key,
+              ))
+          .copyWith(valueNum: estimate.value),
+    )
+    ..set(
+      gearCatalogueAnswersField,
+      session
+          .valueOf(gearCatalogueAnswersField)
+          .withEstimate(estimate.key, estimate.source.id, estimate.value),
+    );
+  session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
+}
