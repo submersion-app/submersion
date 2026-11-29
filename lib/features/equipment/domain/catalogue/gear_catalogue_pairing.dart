@@ -107,16 +107,9 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
     ]);
     return (near, near == null ? null : GearPairKind.checkThese);
   }
-  final key = catalogueNameKey(model ?? item.name);
-  if (key.isEmpty) return (null, null);
   final found = [
-    for (final entry in catalogue.recordsOf(item.type, null))
-      if (!notSame.contains(entry.record.id) &&
-          [
-            entry.record.model,
-            ...entry.record.aliases,
-          ].any((name) => catalogueNameKey(name) == key))
-        entry.record,
+    for (final record in catalogue.recordsNamed(item.type, model ?? item.name))
+      if (!notSame.contains(record.id)) record,
   ];
   return found.length == 1
       ? (found.single, GearPairKind.checkThese)
