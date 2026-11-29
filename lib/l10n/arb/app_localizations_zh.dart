@@ -597,6 +597,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentField_location_short => '位置';
 
   @override
+  String get enum_equipmentField_firmware => '固件';
+
+  @override
+  String get enum_equipmentField_firmware_short => '固件';
+
+  @override
   String get equipment_set_noLongerShared => '已不再共享';
 
   @override
@@ -7944,6 +7950,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_planned_switchSubtitle => '等待潜水电脑数据。记录前没有潜水编号。';
+
+  @override
+  String get diveLog_planned_datedAhead => '日期晚于明天。要记录它，请将入水改为潜水当天。';
 
   @override
   String get diveLog_edit_profile_draw => '绘制潜水曲线';
@@ -17158,6 +17167,125 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_serviceCategory_calibration => '校准';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate => '固件更新';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return '固件已更新至 $version';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return '固件已更改为 $version';
+  }
+
+  @override
+  String get firmware_card_title => '固件';
+
+  @override
+  String get firmware_badge_updateAvailable => '有可用更新';
+
+  @override
+  String firmware_home_version(String version) {
+    return '固件 $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed（更新：$latest）';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 个固件更新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return '$item 的固件更新';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return '$version 已可用。点按查看发行说明。';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version 是安全更新。点按查看发行说明。';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle => '有可用的固件更新';
+
+  @override
+  String get firmware_notify_summaryBody => '点按查看哪些装备有更新的固件。';
+
+  @override
+  String get firmware_card_installed => '已安装';
+
+  @override
+  String get firmware_card_notRecorded => '未记录';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return '有可用更新：$version';
+  }
+
+  @override
+  String get firmware_card_upToDate => '已是最新';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return '不在固件列表中。最新：$version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return '最新：$version。记录您的版本以进行比较。';
+  }
+
+  @override
+  String get firmware_card_safety => '安全';
+
+  @override
+  String get firmware_card_releaseNotes => '发行说明';
+
+  @override
+  String get firmware_card_howToUpdate => '如何更新';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return '显示全部版本（$count）';
+  }
+
+  @override
+  String get firmware_card_showFewer => '收起';
+
+  @override
+  String get firmware_card_log => '记录固件更新';
+
+  @override
+  String get firmware_log_version => '新版本';
+
+  @override
+  String get firmware_log_versionRequired => '请输入版本';
+
+  @override
+  String get firmware_log_date => '日期';
+
+  @override
+  String get firmware_log_notes => '备注';
+
+  @override
+  String get firmware_log_saveFailed => '无法保存更新。请重试。';
+
+  @override
   String get equipment_serviceCategory_warranty => '保修服务';
 
   @override
@@ -20071,6 +20199,12 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => '全部放到潜点';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => '全部不指定位置保留';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => '添加到此潜水';
 
   @override
@@ -20678,7 +20812,100 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_import_review_chooseDive => '选择潜水';
 
   @override
+  String get media_import_review_keepUnplaced => '不指定位置保留';
+
+  @override
+  String get media_import_review_unplaced => '保留在媒体库中,不关联潜水或潜点';
+
+  @override
+  String get media_import_review_allOnSite => '其余放到潜点';
+
+  @override
+  String get media_import_review_allUnplaced => '其余不指定位置保留';
+
+  @override
   String get media_console_sources => '来源';
+
+  @override
+  String get media_console_identify => '识别物种';
+
+  @override
+  String get media_identify_notKeptBanner => '不在您的媒体库中。除非您保留,否则不会保存任何内容。';
+
+  @override
+  String get media_identify_keep => '保留';
+
+  @override
+  String get media_identify_kept => '已保留在您的媒体库中';
+
+  @override
+  String get media_identify_leaveTitle => '不保留就离开?';
+
+  @override
+  String get media_identify_leaveBody => '您在未保留的文件上选择的物种将会丢失。';
+
+  @override
+  String get media_identify_leave => '离开';
+
+  @override
+  String get media_identify_keepTitle => '保留在您的媒体库中';
+
+  @override
+  String get media_identify_keepOnDive => '放到一次潜水';
+
+  @override
+  String get media_identify_keepOnSite => '放到一个潜点';
+
+  @override
+  String get media_identify_keepUnplaced => '不指定位置保留';
+
+  @override
+  String get media_identify_keepThis => '此文件';
+
+  @override
+  String get media_identify_keepAll => '所有尚未保留的文件';
+
+  @override
+  String get media_identify_cameraTitle => '识别';
+
+  @override
+  String get media_identify_photo => '照片';
+
+  @override
+  String get media_identify_video => '视频';
+
+  @override
+  String get media_identify_namesOn => '名称';
+
+  @override
+  String get media_identify_noLocation => '仅为建议,不限地区:不使用您的位置。';
+
+  @override
+  String get media_identify_namesPaused => '名称已暂停:设备内存不足。';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'Submersion 无法使用相机。请在设置中允许访问相机,或改为选择文件。';
+
+  @override
+  String get media_identify_pickFiles => '选择文件';
+
+  @override
+  String get media_identify_takePhoto => '拍照';
+
+  @override
+  String get media_identify_record => '录制';
+
+  @override
+  String get media_identify_stop => '停止';
+
+  @override
+  String get media_identify_captures => '已拍摄的照片和片段';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return '无法保留 $name';
+  }
 
   @override
   String get media_sources_browseHeader => '按来源浏览';
@@ -23591,6 +23818,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => '资料库已恢复';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '资料库已恢复。$count 个共享文档无法恢复：其页面已不在存储中。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey => '此备份使用之前的口令加密。请输入那个口令或当时的恢复码。';
 
   @override
@@ -24246,6 +24483,19 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       '此设备的应用商店更新达到该版本后，这些更改将自动应用。该更新可能仍在审核中；如果该设备运行的是 Beta 版（TestFlight 或 Google Play 测试），也可能尚未发布：请在此设备上加入同一 Beta，或等待下一个版本。';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return '此网站运行至少同样新的版本后，这些更改就会到达。如果该设备使用 Beta 版，请打开位于 $address 的 Beta 版网页应用，或等待下一个稳定版。';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      '重新加载此页面即可接收这些更改。';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      '此网站更新到至少同样新的版本后，这些更改就会到达。';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -29151,6 +29401,20 @@ class AppLocalizationsZh extends AppLocalizations {
       '潜水草稿出水三天后，如果仍在等待下载';
 
   @override
+  String get settings_notifications_firmwareChecks => '检查固件更新';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      '每天读取一次公开的固件列表。不会发送任何关于您的信息。';
+
+  @override
+  String get settings_notifications_firmwareNotices => '固件更新通知';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      '每件装备的每个新版本通知一次';
+
+  @override
   String get settings_notifications_enableServiceReminders => '启用维护提醒';
 
   @override
@@ -30166,12 +30430,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_units_gasConsumption => '气体消耗';
 
   @override
-  String get settings_units_defaultCurrency => '默认货币';
-
-  @override
-  String get settings_units_dialog_defaultCurrency => '默认货币';
-
-  @override
   String get settings_units_temperature => '温度';
 
   @override
@@ -30285,6 +30543,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_updates_joinBetaSubtitle => '通过 Beta 计划抢先体验新功能';
+
+  @override
+  String get settings_updates_tryBetaWeb => '试用 Beta 版网页应用';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return '在 $address 抢先体验新功能。它有独立的资料库；同步后即可在那里看到您的潜水记录。';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => '使用稳定版网页应用';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return '位于 $address。它有独立的资料库，与此处分开。';
+  }
 
   @override
   String get settings_updates_lastChecked => '上次检查';
@@ -40498,10 +40772,46 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrHelper_sku => '见收据或标签，并非序列编号';
 
   @override
-  String get attrLabel_retailer => '零售商';
+  String get settings_conflict_ref_soldBy => '卖家';
+
+  @override
+  String get equipment_seller_kindBuddy => '潜伴';
+
+  @override
+  String get equipment_seller_kindDiveCenter => '潜店';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '保留输入的“$name”';
+  }
+
+  @override
+  String get equipment_seller_clear => '清除卖家';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return '从$name购买';
+  }
+
+  @override
+  String get equipment_boughtHere_title => '在此购买';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String get attrLabel_retailer => '卖家';
 
   @override
   String get attrLabel_product_url => '网页链接';
+
+  @override
+  String get attrLabel_firmware_version => '固件版本';
+
+  @override
+  String get attrLabel_firmware_page_url => '固件页面';
 
   @override
   String get attrLabel_color => '颜色';
@@ -59590,6 +59900,90 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_info_noTags => '暂无标签';
 
   @override
+  String get media_info_gear => '装备';
+
+  @override
+  String get media_info_noGear => '未关联装备';
+
+  @override
+  String get media_info_editGear => '编辑装备';
+
+  @override
+  String media_info_openGear(String name) {
+    return '打开$name';
+  }
+
+  @override
+  String get media_gearSheet_title => '此照片中的装备';
+
+  @override
+  String get media_gearSheet_onThisDive => '本次潜水';
+
+  @override
+  String get media_gearSheet_yourGear => '你的装备';
+
+  @override
+  String get media_gearSheet_search => '搜索装备';
+
+  @override
+  String get media_gearSheet_empty => '装备清单中还没有装备';
+
+  @override
+  String get media_library_linkToGear => '关联到装备';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个媒体项的装备',
+      one: '1 个媒体项的装备',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '关联到全部 $count 个媒体项',
+      one: '关联到 1 个媒体项',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '从全部 $count 个媒体项取消关联',
+      one: '从 1 个媒体项取消关联',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 个媒体项的装备',
+      one: '已更新 1 个媒体项的装备',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return '无法更新装备：$error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed => '无法撤消装备更改。';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return '显示带有标签 $tagName 的媒体';
   }
@@ -60786,6 +61180,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_block_inUse => '之后的数据仍在使用此记录。';
 
   @override
+  String get changeLog_block_sharedLibrary => '此文档属于共享潜点资料库。请在文档页面上更改。';
+
+  @override
   String get changeLog_reverted => '已还原';
 
   @override
@@ -61124,6 +61521,48 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_photos_title => '照片';
+
+  @override
+  String get equipment_divePhotos_title => '潜水照片中';
+
+  @override
+  String get equipment_divePhotos_empty => '关联显示此装备的潜水照片。';
+
+  @override
+  String get equipment_divePhotos_link => '关联照片';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return '全部显示 ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => '取消关联';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return '将照片关联到$name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear => '使用此装备的潜水';
+
+  @override
+  String get equipment_divePhotos_allPhotos => '所有照片';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '应用 $count 项更改',
+      one: '应用 1 项更改',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => '这里还没有照片';
 
   @override
   String get equipment_photos_add => '添加照片';
@@ -63200,6 +63639,102 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_manufacturer_checked(String date) {
     return '核实于$date';
   }
+
+  @override
+  String get currencyPicker_searchHint => '按代码或名称搜索';
+
+  @override
+  String get currencyPicker_section_preferred => '首选';
+
+  @override
+  String get currencyPicker_section_all => '所有货币';
+
+  @override
+  String get currencyPicker_noMatches => '没有匹配的货币';
+
+  @override
+  String get settings_currencies_title => '货币';
+
+  @override
+  String get settings_currencies_subtitle => '默认货币及在选择器中优先列出的货币';
+
+  @override
+  String get settings_currencies_enabled => '已启用的货币';
+
+  @override
+  String get settings_currencies_enabledHint =>
+      '按此顺序列在每个货币选择器的最前面。拖动以重新排序。点按星标即可设为默认货币。';
+
+  @override
+  String get settings_currencies_other => '其他货币';
+
+  @override
+  String get settings_currencies_default => '默认';
+
+  @override
+  String get settings_currencies_setDefault => '设为默认货币';
+
+  @override
+  String get settings_currencies_reset => '恢复默认';
+
+  @override
+  String get settings_currencies_resetDone => '已重置启用的货币';
+
+  @override
+  String get settings_currencies_undo => '撤销';
+
+  @override
+  String get settings_conflict_field_preferredCurrencyCodes => '已启用的货币';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return '与$library共享';
+  }
+
+  @override
+  String get documents_libraryShare_hint => '资料库的每位成员都可以打开';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return '已与$library共享';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => '仅自己';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => '从资料库中移除';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return '停止与$library共享？';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      '其他成员将在下次同步时失去此文档。你会保留一份私人副本。';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => '停止共享';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return '从$library中移除？';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody => '所有成员将在下次同步时失去此文档。';
+
+  @override
+  String get documents_libraryShare_removed => '已从资料库中移除';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return '最后编辑：$name，$date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => '共享资料库';
 
   @override
   String get popOut_openProfileWindow => '在新窗口中打开';

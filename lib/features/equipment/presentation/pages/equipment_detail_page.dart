@@ -50,6 +50,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_sit
 import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/firmware/presentation/widgets/firmware_card.dart';
 import 'package:submersion/features/equipment/presentation/providers/service_clock_snapshot_provider.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_attribute_l10n.dart';
@@ -72,6 +73,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_doc
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_status.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_history_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_photos_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_photos_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tag_chips.dart';
@@ -103,6 +105,9 @@ import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 part 'equipment_detail_page_creating.dart';
 part 'equipment_detail_page_editing.dart';
@@ -386,6 +391,11 @@ class _EquipmentDetailContent extends ConsumerWidget {
           // The manufacturer's pages from the equipment catalogue (issue
           // #5118). Brings its own bottom gap: no room when it is hidden.
           _calculated(GearManufacturerCard(item: equipment)),
+          // The firmware it runs and the catalogue's word on it (#5104).
+          if (EquipmentAttributeCatalog.hasFirmware(equipment.type)) ...[
+            _calculated(FirmwareCard(item: equipment)),
+            const SizedBox(height: 24),
+          ],
           if (equipment.type == EquipmentType.transmitter) ...[
             TransmitterSection(equipmentId: equipmentId),
             const SizedBox(height: 24),
@@ -451,6 +461,13 @@ class _EquipmentDetailContent extends ConsumerWidget {
           _framed(
             GearItemCardId.photos,
             EquipmentPhotosSection(equipment: equipment, shown: _session),
+          ),
+          const SizedBox(height: 24),
+          // Dive photos that show the item (issue #5046), apart from its
+          // reference photos above.
+          _framed(
+            GearItemCardId.divePhotos,
+            EquipmentDivePhotosSection(equipment: equipment, shown: _session),
           ),
           const SizedBox(height: 24),
           _framed(

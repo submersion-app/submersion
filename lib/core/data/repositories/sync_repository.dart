@@ -238,6 +238,7 @@ class SyncRepository {
     'siteTags': (table: 'site_tags', pk: 'id'),
     'equipmentTags': (table: 'equipment_tags', pk: 'id'),
     'mediaTags': (table: 'media_tags', pk: 'id'),
+    'mediaEquipment': (table: 'media_equipment', pk: 'id'),
     'documentTags': (table: 'document_tags', pk: 'id'),
     'equipmentShares': (table: 'equipment_shares', pk: 'id'),
     'tripEquipment': (table: 'trip_equipment', pk: 'id'),
@@ -1320,6 +1321,12 @@ class SyncRepository {
     if (table == 'dive_sites') return ' WHERE shared_library_id IS NULL';
     if (_librarySiteChildTables.contains(table)) {
       return ' WHERE site_id NOT IN (SELECT id FROM dive_sites '
+          'WHERE shared_library_id IS NOT NULL)';
+    }
+    // Library documents and their children (issue #4713).
+    if (table == 'documents') return ' WHERE shared_library_id IS NULL';
+    if (table == 'document_pages' || table == 'document_tags') {
+      return ' WHERE document_id NOT IN (SELECT id FROM documents '
           'WHERE shared_library_id IS NOT NULL)';
     }
     return '';

@@ -45,6 +45,7 @@ class MockDiveRepository extends Mock implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async => [];
 
   @override

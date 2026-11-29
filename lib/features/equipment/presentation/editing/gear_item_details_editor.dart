@@ -17,11 +17,13 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_owned
 import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_name_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_offer_line.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_seller_field.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_custom_fields_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
@@ -129,7 +131,13 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
     final now = _session.valueOf(gearPriceField);
     _session.set(gearPriceField, (
       price: now.price,
-      currency: gearCurrencyOrDefault(_currency.text, _fallbackCurrency),
+      currency: gearCurrencyOrDefault(
+        _currency.text,
+        _fallbackCurrency,
+        unresolved: _initialCurrency.trim().isEmpty
+            ? _fallbackCurrency
+            : _initialCurrency,
+      ),
     ));
   }
 
@@ -182,6 +190,14 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               units: units,
               onChanged: _attributeChanged,
               onCleared: _attributeCleared,
+              fieldOverrides: {
+                // Who sold it: a buddy, a dive centre or a typed name
+                // (issue #5140).
+                EquipmentAttrKeys.retailer: EquipmentSellerField(
+                  value: _session.valueOf(gearSellerField),
+                  onChanged: (v) => _session.set(gearSellerField, v),
+                ),
+              },
             );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,6 +250,11 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                   prefixIcon: const Icon(Icons.numbers),
                 ),
               ),
+            // The firmware it runs and its maker's firmware page (#5104).
+            if (EquipmentAttributeCatalog.hasFirmware(type)) ...[
+              const SizedBox(height: 16),
+              attributeSection(AttributeGroup.firmware),
+            ],
             const SizedBox(height: 24),
             Text(
               l10n.equipment_edit_purchaseInfoTitle,
@@ -291,25 +312,24 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  // Common currencies as presets; any ISO code can still be
-                  // typed.
+                  // Every ISO currency, the diver's preferred ones first,
+                  // searchable by code or name; any other code can still be
+                  // typed. The stored code leads the list when it is not a
+                  // preferred one, so it stays visible and re-selectable.
                   child: DropdownMenu<String>(
                     controller: _currency,
                     expandedInsets: EdgeInsets.zero,
                     requestFocusOnTap: true,
                     enableFilter: true,
+                    filterCallback: filterCurrencyMenuEntries,
+                    searchCallback: searchCurrencyMenuEntries,
                     label: Text(l10n.equipment_edit_currencyLabel),
-                    dropdownMenuEntries: [
-                      for (final code in currencyCodesWith(_initialCurrency))
-                        DropdownMenuEntry(
-                          value: code,
-                          label: code,
-                          leadingIcon: SizedBox(
-                            width: 28,
-                            child: Center(child: Text(currencySymbol(code))),
-                          ),
-                        ),
-                    ],
+                    dropdownMenuEntries: currencyMenuEntries(
+                      allCurrencyCodesWith(
+                        _initialCurrency,
+                        preferred: ref.watch(preferredCurrencyCodesProvider),
+                      ),
+                    ),
                   ),
                 ),
               ],

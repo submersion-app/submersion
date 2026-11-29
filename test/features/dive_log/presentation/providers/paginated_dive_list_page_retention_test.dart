@@ -44,6 +44,7 @@ class _FailsOnCallRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async {
     _calls++;
     if (_calls == failCall) throw StateError('page load failed');
@@ -100,6 +101,7 @@ class _GatedRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async {
     _calls++;
     if (_calls == gateCall) {

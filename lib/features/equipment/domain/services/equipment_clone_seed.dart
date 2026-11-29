@@ -53,5 +53,8 @@ EquipmentItem cloneFormSeed(
     // answers about it (issue #5118).
     catalogueId: source.catalogueId,
     catalogueAnswers: source.catalogueAnswers,
+    // With the retailer name it stands beside (issue #5140).
+    sellerBuddyId: source.sellerBuddyId,
+    sellerDiveCenterId: source.sellerDiveCenterId,
   );
 }

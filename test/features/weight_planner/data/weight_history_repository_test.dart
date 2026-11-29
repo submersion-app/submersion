@@ -292,6 +292,20 @@ void main() {
     });
   });
 
+  // Issue #5166: a plan's weight is a guess, and it can be dated months
+  // ahead, where it would count as the newest observation.
+  test('planned dives are not observations', () async {
+    await diveRepository.createPlannedDive(
+      Dive(
+        id: '',
+        diverId: diverId,
+        dateTime: DateTime(2026, 7, 1),
+        weightAmount: 5.0,
+      ),
+    );
+    expect(await repository.observationsForDiver(diverId), isEmpty);
+  });
+
   test('dives of other divers are excluded', () async {
     final db = DatabaseService.instance.database;
     await db.customStatement(

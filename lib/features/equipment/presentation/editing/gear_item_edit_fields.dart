@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
@@ -49,6 +50,8 @@ EquipmentItem _with(
   Object? coverMediaId = _keep,
   Object? catalogueId = _keep,
   EquipmentCatalogueAnswers? catalogueAnswers,
+  Object? sellerBuddyId = _keep,
+  Object? sellerDiveCenterId = _keep,
 }) => EquipmentItem(
   id: e.id,
   diverId: e.diverId,
@@ -75,6 +78,8 @@ EquipmentItem _with(
   coverMediaId: _or<String>(coverMediaId, e.coverMediaId),
   catalogueId: _or<String>(catalogueId, e.catalogueId),
   catalogueAnswers: catalogueAnswers ?? e.catalogueAnswers,
+  sellerBuddyId: _or<String>(sellerBuddyId, e.sellerBuddyId),
+  sellerDiveCenterId: _or<String>(sellerDiveCenterId, e.sellerDiveCenterId),
   createdAt: e.createdAt,
 );
 
@@ -211,6 +216,46 @@ final gearCustomFieldsField =
       ),
       equals: const ListEquality<EquipmentAttribute>().equals,
     );
+
+/// Who sold the item (issue #5140): a linked buddy or dive centre, or none,
+/// with the seller's name, which is the `retailer` attribute either way.
+typedef GearSeller = ({String? buddyId, String? centerId, String name});
+
+String _trimmedName(GearSeller v) => v.name.trim();
+
+/// The seller as one value, so a pick that sets a link and its name is one
+/// change. A blank name with no link removes the `retailer` row.
+final gearSellerField = EditField<EquipmentItem, GearSeller>(
+  id: 'seller',
+  cardId: _details,
+  read: (e) => (
+    buddyId: e.sellerBuddyId,
+    centerId: e.sellerDiveCenterId,
+    name: e.retailer ?? '',
+  ),
+  write: (e, v) {
+    final name = _trimmedName(v);
+    return _with(
+      e,
+      sellerBuddyId: v.buddyId,
+      sellerDiveCenterId: v.centerId,
+      attributes: [
+        for (final a in e.attributes)
+          if (a.isCustom || a.key != EquipmentAttrKeys.retailer) a,
+        if (name.isNotEmpty)
+          EquipmentAttribute.curated(
+            equipmentId: e.id,
+            key: EquipmentAttrKeys.retailer,
+            valueText: name,
+          ),
+      ],
+    );
+  },
+  equals: (a, b) =>
+      a.buddyId == b.buddyId &&
+      a.centerId == b.centerId &&
+      _trimmedName(a) == _trimmedName(b),
+);
 
 final gearPurchaseDateField = EditField<EquipmentItem, DateTime?>(
   id: 'purchaseDate',
@@ -427,8 +472,15 @@ List<int> gearReminderDaysToggled(List<int> days, int day) {
   ]..sort();
 }
 
-/// The currency typed, or [fallback] when it is blank, as the form saved it.
-String gearCurrencyOrDefault(String typed, String fallback) {
-  final code = typed.trim();
-  return code.isEmpty ? fallback : code;
+/// The code the currency field saves: [fallback] when it is blank, the code
+/// the typed text stands for ([resolveTypedCurrency]), and [unresolved] when
+/// the text names several currencies or none, so a name is never saved as a
+/// code.
+String gearCurrencyOrDefault(
+  String typed,
+  String fallback, {
+  required String unresolved,
+}) {
+  if (typed.trim().isEmpty) return fallback;
+  return resolveTypedCurrency(typed) ?? unresolved;
 }
