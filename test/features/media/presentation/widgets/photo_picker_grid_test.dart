@@ -1,0 +1,220 @@
+// Issue #5178: the Select Photos grid showed every photo squashed into a
+// square. It now lays the gallery out in justified rows, as the media library
+// does, each tile at the shape of the photo or video it shows.
+
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/media/data/services/photo_picker_service.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/widgets/photo_picker_grid.dart';
+import 'package:submersion/features/media/presentation/widgets/photo_picker_thumbnail.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+/// A gallery whose thumbnails are [thumbnails] by asset id, or none.
+class _ThumbnailService implements PhotoPickerService {
+  _ThumbnailService([this.thumbnails = const {}]);
+
+  final Map<String, Uint8List> thumbnails;
+
+  @override
+  Future<Uint8List?> getThumbnail(String assetId, {int size = 200}) async =>
+      thumbnails[assetId];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+AssetInfo _asset(
+  String id,
+  int width,
+  int height, {
+  int orientation = 0,
+  AssetType type = AssetType.image,
+  int? durationSeconds,
+}) => AssetInfo(
+  id: id,
+  type: type,
+  durationSeconds: durationSeconds,
+  createDateTime: DateTime.utc(2024, 1, 1, 10),
+  width: width,
+  height: height,
+  orientation: orientation,
+);
+
+Uint8List _png(int width, int height) =>
+    Uint8List.fromList(img.encodePng(img.Image(width: width, height: height)));
+
+Future<void> _pumpGrid(
+  WidgetTester tester,
+  List<AssetInfo> assets, {
+  Map<String, Uint8List> thumbnails = const {},
+  ValueChanged<int>? onItemTap,
+  Set<String> alreadyLinkedIds = const {},
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        photoPickerServiceProvider.overrideWithValue(
+          _ThumbnailService(thumbnails),
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            height: 800,
+            child: PhotoPickerGrid(
+              assets: assets,
+              selectedIds: const {},
+              alreadyLinkedIds: alreadyLinkedIds,
+              onSelectionChanged: (_) {},
+              onItemTap: onItemTap ?? (_) {},
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// The width over height of the tile showing [assetId].
+double _tileAspect(WidgetTester tester, String assetId) {
+  final size = tester.getSize(
+    find.byWidgetPredicate(
+      (w) => w is PhotoPickerThumbnail && w.asset.id == assetId,
+    ),
+  );
+  return size.width / size.height;
+}
+
+void main() {
+  testWidgets('lays each photo out at its own shape, not a square', (
+    tester,
+  ) async {
+    await _pumpGrid(tester, [
+      _asset('landscape', 4000, 3000),
+      _asset('portrait', 3000, 4000),
+      _asset('square', 3000, 3000),
+    ]);
+
+    expect(_tileAspect(tester, 'landscape'), closeTo(4 / 3, 0.01));
+    expect(_tileAspect(tester, 'portrait'), closeTo(3 / 4, 0.01));
+    expect(_tileAspect(tester, 'square'), closeTo(1, 0.01));
+  });
+
+  testWidgets('fills each closed row to the pane width', (tester) async {
+    await _pumpGrid(tester, [
+      for (var i = 0; i < 12; i++) _asset('p$i', 4000, 3000),
+    ]);
+
+    // 4 px of padding on each side of a 400 px pane.
+    final first = tester.getTopLeft(find.byType(PhotoPickerThumbnail).first);
+    expect(first.dx, closeTo(4, 0.5));
+    final rowTops = <double>{};
+    var rightmost = 0.0;
+    for (final element in find.byType(PhotoPickerThumbnail).evaluate()) {
+      final box = element.renderObject! as RenderBox;
+      final rect = box.localToGlobal(Offset.zero) & box.size;
+      if (rect.top.roundToDouble() == first.dy.roundToDouble()) {
+        rightmost = rect.right > rightmost ? rect.right : rightmost;
+      }
+      rowTops.add(rect.top.roundToDouble());
+    }
+    expect(rowTops.length, greaterThan(1));
+    expect(rightmost, closeTo(396, 0.5));
+  });
+
+  testWidgets('a photo stored sideways lays out turned', (tester) async {
+    await _pumpGrid(tester, [_asset('turned', 4000, 3000, orientation: 90)]);
+
+    expect(_tileAspect(tester, 'turned'), closeTo(3 / 4, 0.01));
+  });
+
+  testWidgets('decodes the thumbnail keeping its shape', (tester) async {
+    await _pumpGrid(
+      tester,
+      [_asset('landscape', 4000, 3000)],
+      thumbnails: {'landscape': _png(40, 30)},
+    );
+
+    final image = tester.widget<Image>(find.byType(Image));
+    final provider = image.image as ResizeImage;
+    expect(provider.policy, ResizeImagePolicy.fit);
+    expect(provider.allowUpscaling, isFalse);
+  });
+
+  testWidgets('learns the shape of a thumbnail that disagrees with the '
+      'stored size', (tester) async {
+    // A container size with no rotation applied, as a desktop file dialog
+    // reports a portrait phone photo: the decoded thumbnail is the truth.
+    await _pumpGrid(
+      tester,
+      [_asset('rotated', 4000, 3000)],
+      thumbnails: {'rotated': _png(30, 40)},
+    );
+    expect(_tileAspect(tester, 'rotated'), closeTo(4 / 3, 0.01));
+
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(_tileAspect(tester, 'rotated'), closeTo(3 / 4, 0.01));
+  });
+
+  testWidgets('a tap outside selection mode reports the tapped index', (
+    tester,
+  ) async {
+    final taps = <int>[];
+    await _pumpGrid(tester, [
+      _asset('a', 4000, 3000),
+      _asset('b', 3000, 4000),
+    ], onItemTap: taps.add);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is PhotoPickerThumbnail && w.asset.id == 'b',
+      ),
+    );
+    expect(taps, [1]);
+  });
+
+  testWidgets('a video keeps its camera mark and running time', (tester) async {
+    await _pumpGrid(tester, [
+      _asset('clip', 1920, 1080, type: AssetType.video, durationSeconds: 65),
+    ]);
+
+    expect(find.byIcon(Icons.videocam), findsOneWidget);
+    expect(find.text('1:05'), findsOneWidget);
+    expect(_tileAspect(tester, 'clip'), closeTo(16 / 9, 0.01));
+  });
+
+  testWidgets('an asset already on the dive is marked as linked', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpGrid(
+      tester,
+      [_asset('linked', 4000, 3000)],
+      alreadyLinkedIds: {'linked'},
+    );
+
+    expect(find.byIcon(Icons.link), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Photo already linked to this dive'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+}
