@@ -201,4 +201,26 @@ void main() {
     await pumpGearPage(tester, locale: _en);
     expect(find.byType(ConditionTrendCard), findsOneWidget);
   });
+
+  testWidgets('the In dive photos card switched off waits on the strip', (
+    tester,
+  ) async {
+    await pumpGearPage(
+      tester,
+      locale: _en,
+      settingsNotifier: settingsWith(
+        without(EquipmentDetailSectionId.divePhotos),
+      ),
+    );
+    expect(find.text(l.equipment_divePhotos_title), findsNothing);
+
+    await unlock(tester);
+    expect(
+      find.descendant(
+        of: find.byType(AddStrip),
+        matching: find.text(l.equipment_divePhotos_title),
+      ),
+      findsOneWidget,
+    );
+  });
 }

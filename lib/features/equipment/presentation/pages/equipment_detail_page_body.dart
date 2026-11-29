@@ -87,14 +87,10 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       ),
     ],
     // The manufacturer's pages from the equipment catalogue (issue #5118).
-    // Brings its own top gap: no room when it is hidden.
+    // Brings its own top gap and fades only the card inside it, so it takes
+    // no room, and shows no "Calculated" word, when it is hidden.
     EquipmentDetailSectionId.manufacturer => [
-      _calculated(
-        GearManufacturerCard(
-          item: equipment,
-          padding: const EdgeInsets.only(top: 24),
-        ),
-      ),
+      GearManufacturerCard(item: equipment, frame: _calculated),
     ],
     // The firmware it runs and the catalogue's word on it (issue #5104).
     EquipmentDetailSectionId.firmware => [

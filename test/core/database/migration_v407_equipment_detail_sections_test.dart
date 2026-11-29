@@ -45,6 +45,13 @@ void main() {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(407));
     expect(AppDatabase.migrationVersions, contains(407));
     expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(407));
+    // One step of its own, so a rung left out of the ladder fails here.
+    const versions = AppDatabase.migrationVersions;
+    final below = versions[versions.indexOf(407) - 1];
+    expect(
+      AppDatabase.migrationStepCount(below),
+      AppDatabase.migrationStepCount(407) + 1,
+    );
   });
 
   test(

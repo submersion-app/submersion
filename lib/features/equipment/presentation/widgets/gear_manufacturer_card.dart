@@ -30,15 +30,21 @@ class GearManufacturerCard extends ConsumerWidget {
   const GearManufacturerCard({
     super.key,
     required this.item,
-    this.padding = const EdgeInsets.only(bottom: Spacing.s24),
+    this.padding = const EdgeInsets.only(top: Spacing.s24),
+    this.frame,
   });
 
   final EquipmentItem item;
 
-  /// The gap the card brings once it has links to show. The gear item page
-  /// puts it on top, as every card there has it since the diver arranges
-  /// them (issue #4975).
+  /// The gap the card brings once it has links to show: on top, as every
+  /// card of the gear item page has it since the diver arranges them
+  /// (issue #4975).
   final EdgeInsets padding;
+
+  /// Wraps the card itself, inside [padding], and only when it shows: the
+  /// page's "Calculated" fade, whose word sits on the card's top edge and
+  /// would otherwise float in the gap, or over nothing when the card hides.
+  final Widget Function(Widget card)? frame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -70,59 +76,57 @@ class GearManufacturerCard extends ConsumerWidget {
       (l10n.equipment_manufacturer_manual, record.links.manual),
       (l10n.equipment_manufacturer_support, record.links.support),
     ];
-    return Padding(
-      padding: padding,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(Spacing.s16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.factory_outlined,
-                    size: 20,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: Spacing.s8),
-                  Expanded(
-                    child: Text(
-                      l10n.equipment_manufacturer_title,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                  PopupMenuButton<void>(
-                    key: const ValueKey('gear-manufacturer-menu'),
-                    itemBuilder: (_) => [
-                      PopupMenuItem<void>(
-                        onTap: () => _unlink(
-                          ProviderScope.containerOf(context, listen: false),
-                          ScaffoldMessenger.maybeOf(context),
-                          l10n,
-                        ),
-                        child: Text(l10n.equipment_manufacturer_unlink),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              if (source != null)
-                Text(
-                  source,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+    final card = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.factory_outlined,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: Spacing.s8),
+                Expanded(
+                  child: Text(
+                    l10n.equipment_manufacturer_title,
+                    style: theme.textTheme.titleMedium,
                   ),
                 ),
-              const SizedBox(height: Spacing.s8),
-              for (final (label, url) in links)
-                if (parseWebLink(url) case final uri?)
-                  _LinkRow(label: label, uri: uri),
-            ],
-          ),
+                PopupMenuButton<void>(
+                  key: const ValueKey('gear-manufacturer-menu'),
+                  itemBuilder: (_) => [
+                    PopupMenuItem<void>(
+                      onTap: () => _unlink(
+                        ProviderScope.containerOf(context, listen: false),
+                        ScaffoldMessenger.maybeOf(context),
+                        l10n,
+                      ),
+                      child: Text(l10n.equipment_manufacturer_unlink),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            if (source != null)
+              Text(
+                source,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            const SizedBox(height: Spacing.s8),
+            for (final (label, url) in links)
+              if (parseWebLink(url) case final uri?)
+                _LinkRow(label: label, uri: uri),
+          ],
         ),
       ),
     );
+    return Padding(padding: padding, child: frame?.call(card) ?? card);
   }
 
   /// Clears the link through the item's save service, so it is one History
