@@ -255,7 +255,7 @@ void main() {
   });
 
   test('a sighting time survives fetch and upsert', () async {
-    // Issue #5092: the v400 column rides the generated toJson/fromJson.
+    // Issue #5092: the v402 column rides the generated toJson/fromJson.
     await db.customStatement('PRAGMA foreign_keys = OFF');
     await db
         .into(db.sightings)

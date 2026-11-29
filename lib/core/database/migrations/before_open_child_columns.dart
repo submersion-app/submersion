@@ -23,6 +23,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v287: dive_tanks.passport_id (issue #2650).
     await _assertTankPassportIdColumn();
 
+    // v400: service_records.firmware_version (issue #5104). Every service
+    // record read selects the whole row, for the same reason.
+    await _assertFirmwareRecordColumn();
+
     // v270: the weight name columns (issue #956), defaulted to ''.
     await _assertWeightLabelColumns();
 
@@ -89,7 +93,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // the whole row, for the same reason as the tank columns.
     await _assertSightingAbundanceColumn();
 
-    // v400: sightings.seen_at_seconds (issue #5092), for the same reason.
+    // v402: sightings.seen_at_seconds (issue #5092), for the same reason.
     await _assertSightingSeenAtColumn();
 
     // v357: dive_profile_series.is_edit (issue #4386). Every series read

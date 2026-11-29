@@ -344,7 +344,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 400;
+  static const int currentSchemaVersion = 402;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -551,15 +551,15 @@ class AppDatabase extends _$AppDatabase {
   /// Held below the floor until it updates. Its own payloads still arrive
   /// here, and the copies they carry are cleared after the apply.
   ///
-  /// Raised 398 -> 400 by the time on a sighting (#5092): v400 adds the
+  /// Raised 398 -> 402 by the time on a sighting (#5092): v402 adds the
   /// synced column sightings.seen_at_seconds, where null is no time. A peer
-  /// below 400 drops the time. Once that peer upgrades, the column is null
+  /// below 402 drops the time. Once that peer upgrades, the column is null
   /// there, and its next edit of the sighting publishes an explicit null,
   /// which the merge applies as a real value (only an omitted key is
   /// refilled from the local row), erasing the diver's time on every
-  /// device. Peers below 400 are held until they update. Their own payloads
+  /// device. Peers below 402 are held until they update. Their own payloads
   /// still arrive here and decode cleanly: a missing time is null.
-  static const int minimumCompatibleSchemaVersion = 400;
+  static const int minimumCompatibleSchemaVersion = 402;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -1890,10 +1890,14 @@ class AppDatabase extends _$AppDatabase {
     // so the floor does not move. Numbered 399 because main and open work
     // hold 388 to 398.
     399,
-    // v400: sightings.seen_at_seconds, when in the dive a species was seen
-    // (issue #5092). Nullable, no backfill; the floor rises to 400.
-    // Numbered 400: main holds 399, and open work claims 397.
+    // v400: service_records.firmware_version, the version a firmware update
+    // installed (issue #5104). Nullable, no backfill; the floor does not
+    // move. Numbered 400 because main and open work hold 388 to 399.
     400,
+    // v402: sightings.seen_at_seconds, when in the dive a species was seen
+    // (issue #5092). Nullable, no backfill; the floor rises to 402.
+    // Numbered 402: main holds 400, and open work claims up to 401.
+    402,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

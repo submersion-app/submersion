@@ -149,9 +149,9 @@ chart's cursor uses).
   column added to the before-open child-column backstop the way v350's
   `abundance` was (`before_open_child_columns.dart`), and
   `currentSchemaVersion` bumped, taking the next number that neither main nor
-  an open PR holds. Built as v400: main was at 386 when this was written, and
-  the rung moved from 390 to 396, 398 and then 400 as main passed it, with main
-  at 398 and open PRs claiming 397 and 399 at the last move.
+  an open PR holds. Built as v402: main was at 386 when this was written, and
+  the rung moved from 390 to 396, 398, 400 and then 402 as main passed it, with
+  main at 400 and open PRs claiming up to 401 at the last move.
 - The domain `Sighting` entity gains the field with `copyWith` and `props`.
   `MarineSighting` (dive merge) carries it.
 - **Sync:** the column travels with the sighting like `abundance`. The sync
