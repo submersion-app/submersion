@@ -400,8 +400,6 @@ abstract final class EquipmentAttributeCatalog {
     kind: AttributeKind.number,
     dimension: AttributeDimension.depthM,
   );
-  // A video light (#1997) is specced like a dive light, so it shares the
-  // light's definitions: one key, one label, one filter.
   // Burn time at full power: a DPV's and a light's, as makers state it.
   static const _burnTime = EquipmentAttributeDef(
     key: 'burn_time_h',
@@ -421,6 +419,8 @@ abstract final class EquipmentAttributeCatalog {
     key: 'hp_ports',
     kind: AttributeKind.number,
   );
+  // A video light (#1997) is specced like a dive light, so it shares the
+  // light's definitions: one key, one label, one filter.
   static const _lumens = EquipmentAttributeDef(
     key: 'lumens',
     kind: AttributeKind.number,

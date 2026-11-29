@@ -517,7 +517,6 @@ class EquipmentRepository {
   Future<T> transaction<T>(Future<T> Function() action) =>
       _db.transaction(action);
 
-  /// Update equipment. [notify] as for [createEquipment].
   /// Links item [id] to equipment catalogue record [catalogueId] (or
   /// unlinks it with null) and stores [answers] (issue #5118). The only
   /// write of either: [updateEquipment] never touches them, so a path that
@@ -544,6 +543,7 @@ class EquipmentRepository {
     if (notify) SyncEventBus.notifyLocalChange();
   }
 
+  /// Update equipment. [notify] as for [createEquipment].
   Future<void> updateEquipment(EquipmentItem item, {bool notify = true}) async {
     try {
       _log.info('Updating equipment: ${item.id}');

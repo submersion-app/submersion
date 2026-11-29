@@ -175,6 +175,38 @@ void main() {
     expect(row.startTicked, isTrue);
   });
 
+  test('a row declined over an estimate is not offered again', () {
+    const record = EquipmentCatalogueRecord(
+      id: 'apeks-wtx-d40',
+      manufacturer: 'Apeks',
+      model: 'WTX-D40',
+      type: EquipmentType.bcd,
+      attributes: {'buoyancy_kg': 2.4},
+    );
+    final session = EditSession(
+      _item(
+        'b',
+        brand: 'Apeks',
+        model: 'WTX-D40',
+        buoyancy: 2.0,
+        answers: _estimatedBuoyancy,
+      ),
+    );
+    addTearDown(session.dispose);
+    final offer = offerFor(session.working, record);
+    holdGearCatalogueReview(session, offer, const GearCatalogueApply({}));
+    // The diver kept the borrowed figure over this model's: still an
+    // estimate, and not asked about again.
+    expect(session.valueOf(gearCatalogueAnswersField).estimates.keys, [
+      EquipmentAttrKeys.buoyancyKg,
+    ]);
+    final again = offerFor(session.working, record);
+    expect(
+      again.rows.map((r) => r.fieldName),
+      isNot(contains(EquipmentAttrKeys.buoyancyKg)),
+    );
+  });
+
   test('save forgets a mark whose value changed and keeps a live one', () {
     final catalogue = EquipmentCatalogue(
       EquipmentCatalogueFile(

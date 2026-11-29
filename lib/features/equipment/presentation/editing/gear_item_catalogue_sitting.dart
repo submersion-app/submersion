@@ -32,11 +32,15 @@ int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
 /// Holds in the sitting what the diver chose in the review of [offer]:
 /// written only by the editor's Save, gone with a Cancel.
 ///
-/// Apply sets each ticked field, links the item, and records the empty
-/// fields left unticked as declined for the record. A ticked field is set
-/// only while it still holds the value the sheet showed beside the
-/// record's: a value that changed after the sheet opened stays. Not this model records that answer, and unlinks an
-/// item linked to the record.
+/// Apply sets each ticked field, links the item, and records the empty or
+/// estimated fields left unticked as declined for the record. A ticked
+/// field is set only while it still holds the value the sheet showed beside
+/// the record's: a value that changed after the sheet opened stays. A value
+/// that now equals the record's is no longer marked an estimate (issue
+/// #5145); an estimate left unticked stays one.
+///
+/// Not this model records that answer, and unlinks an item linked to the
+/// record.
 void holdGearCatalogueReview(
   EditSession<EquipmentItem> session,
   CatalogueOffer offer,
@@ -88,11 +92,17 @@ void holdGearCatalogueReview(
           if (row.startTicked && !ticked.contains(row.fieldName)) row.fieldName,
       ];
       // A value the linked model states is that model's own now, even when
-      // it equals an estimate taken from a similar one (issue #5145).
-      final settled = record.attributes.keys.fold(
-        answers,
-        (kept, key) => kept.withoutEstimate(key),
-      );
+      // it equals an estimate taken from a similar one (issue #5145). An
+      // estimate the diver kept over the model's figure stays one.
+      final settled = record.attributes.keys
+          .where(
+            (key) =>
+                catalogueComparableValue(record.attributeFor(key)) ==
+                catalogueComparableValue(
+                  session.valueOf(gearAttributeField(key)),
+                ),
+          )
+          .fold(answers, (kept, key) => kept.withoutEstimate(key));
       session
         ..set(gearCatalogueIdField, record.id)
         ..set(

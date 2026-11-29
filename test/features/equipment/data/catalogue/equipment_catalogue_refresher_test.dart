@@ -193,5 +193,14 @@ void main() {
         );
       },
     );
+
+    test('an error, not only an exception, is contained too', () async {
+      // The refresh is left unawaited at launch, so nothing may escape it.
+      expect(
+        await refresher(error: StateError('damaged')).refreshIfDue(),
+        isFalse,
+      );
+      expect(written, isEmpty);
+    });
   });
 }

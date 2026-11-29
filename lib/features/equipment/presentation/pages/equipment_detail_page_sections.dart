@@ -526,8 +526,6 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     );
   }
 
-  /// Long values (e.g. free-text custom fields) wrap within the value
-  /// column instead of overflowing the row.
   /// A curated spec's row. A value the diver took as an estimate from a
   /// similar catalogue model (issue #5145) reads "about", with the model
   /// it came from beneath, until they type their own.
@@ -582,6 +580,8 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     );
   }
 
+  /// Long values (e.g. free-text custom fields) wrap within the value
+  /// column instead of overflowing the row.
   Widget _buildDetailRow(
     BuildContext context,
     String label,
