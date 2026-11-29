@@ -30149,6 +30149,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'Tiere pro Foto oder Videobild';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'Höchstzahl der Tiere, die in einem Foto oder Videobild gefunden werden. Ein höheres Limit findet in einer belebten Szene mehr, dauert aber länger. Bereits analysierte Fotos und Videos behalten ihre Ergebnisse, bis du „Erneut analysieren“ wählst.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Standard des Modells ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept =>
       'Auf diesem Gerät gespeicherte Vorschläge';
 
@@ -67764,6 +67776,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_catalogue_review => 'Prüfen';
+
+  @override
+  String get equipment_catalogue_linkedLine =>
+      'Mit dem Ausrüstungskatalog verknüpft';
+
+  @override
+  String get equipment_catalogue_unlink => 'Verknüpfung lösen';
 
   @override
   String equipment_catalogue_sheetSource(String publisher, String date) {

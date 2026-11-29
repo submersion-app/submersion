@@ -28897,6 +28897,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => '写真またはフレームあたりの生物数';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      '1枚の写真または動画の1フレームで見つける生物の最大数。上限を上げると混み合った場面でより多く見つかりますが、時間がかかります。すでに解析済みの写真と動画は、「再解析」を選ぶまで見つかった結果を保持します。';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'モデルの既定値（$count）';
+  }
+
+  @override
   String get settings_speciesId_kept => 'このデバイスに保存されている候補';
 
   @override
@@ -65147,6 +65159,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_catalogue_review => '確認';
+
+  @override
+  String get equipment_catalogue_linkedLine => '器材カタログにリンク済み';
+
+  @override
+  String get equipment_catalogue_unlink => 'リンクを解除';
 
   @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
