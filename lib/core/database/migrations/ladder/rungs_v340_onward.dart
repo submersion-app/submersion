@@ -388,10 +388,23 @@ extension RungsFromV340 on AppDatabase {
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
 
-    // v398 (issue #5092): sightings.seen_at_seconds, when in the dive the
-    // diver saw the species. Nullable, no backfill, re-asserted in
-    // beforeOpen. The floor rises to 398 (see minimumCompatibleSchemaVersion).
-    if (from < 398) await _assertSightingSeenAtColumn();
+    // v398 (issue #5040): a dive reads its site's altitude and water type
+    // rather than a copy, so the copies linking a site made (a value equal
+    // to the site's) are cleared, and an empty entry or exit method is
+    // filled from a site that lists exactly one, as linking it does. The
+    // floor rises to 398 (see minimumCompatibleSchemaVersion). Neither
+    // column joins changeLogRewrittenColumns (see
+    // site_derived_dive_values.dart). The clear runs again after each
+    // inbound sync apply; the fill runs here only. Numbered 398 because
+    // main and open work hold 388 to 397.
+    if (from < 398) await clearSiteCopiedDiveValues(this);
+    if (from < 398) await fillDiveEntryExitFromSites(this);
     if (from < 398) await reportProgress();
+
+    // v400 (issue #5092): sightings.seen_at_seconds, when in the dive the
+    // diver saw the species. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor rises to 400 (see minimumCompatibleSchemaVersion).
+    if (from < 400) await _assertSightingSeenAtColumn();
+    if (from < 400) await reportProgress();
   }
 }
