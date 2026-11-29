@@ -189,4 +189,19 @@ void main() {
       expect(engine.analysed, hasLength(1));
     },
   );
+
+  test('Analyse again (a fresh request) detects it again with the new '
+      'limit', () async {
+    await service.request(photo('m1'));
+    limit = 24;
+
+    await service.request(photo('m1'), fresh: true);
+
+    expect(engine.analysed, hasLength(2));
+    expect(engine.loads.map((m) => m.maxBoxes), [8, 24]);
+    expect(
+      engine.events.lastIndexOf('analyze:/photos/m1.jpeg'),
+      greaterThan(engine.events.lastIndexOf('load')),
+    );
+  });
 }

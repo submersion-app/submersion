@@ -30029,7 +30029,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_speciesId_boxLimitDescription =>
-      'Az egy fotón vagy videóképkockán talált állatok legnagyobb száma. Magasabb korlát zsúfolt jelenetben többet talál, de tovább tart. A már elemzett fotók és videók megtartják, amit bennük találtak.';
+      'Az egy fotón vagy videóképkockán talált állatok legnagyobb száma. Magasabb korlát zsúfolt jelenetben többet talál, de tovább tart. A már elemzett fotók és videók megtartják, amit bennük találtak, amíg nem választod az „Újraelemzés” lehetőséget.';
 
   @override
   String settings_speciesId_boxLimitDefault(int count) {

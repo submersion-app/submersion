@@ -8629,7 +8629,7 @@
   "settings_speciesId_levelEagerAccuracy": "A maioria dos nomes. Cerca de {percent}% corretos em fotos",
   "settings_speciesId_levelFallback": "“{chosen}” não está nesta versão do modelo, por isso o app usa “{inForce}” até que uma atualização adicione “{chosen}”. Escolha “{inForce}” para continuar a usá-lo.",
   "settings_speciesId_boxLimit": "Animais por foto ou quadro",
-  "settings_speciesId_boxLimitDescription": "O máximo de animais encontrados em uma foto ou em um quadro de vídeo. Um limite maior encontra mais em uma cena movimentada, mas demora mais. Fotos e vídeos já analisados mantêm o que foi encontrado.",
+  "settings_speciesId_boxLimitDescription": "O máximo de animais encontrados em uma foto ou em um quadro de vídeo. Um limite maior encontra mais em uma cena movimentada, mas demora mais. Fotos e vídeos já analisados mantêm o que foi encontrado até você escolher “Analisar novamente”.",
   "settings_speciesId_boxLimitDefault": "Padrão do modelo ({count})",
   "settings_speciesId_kept": "Sugestões guardadas neste dispositivo",
   "settings_speciesId_keptValue": "{count} ({size})",

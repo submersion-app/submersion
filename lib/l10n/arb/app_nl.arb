@@ -8629,7 +8629,7 @@
   "settings_speciesId_levelEagerAccuracy": "Meeste namen. Ongeveer {percent}% juist op foto's",
   "settings_speciesId_levelFallback": "‘{chosen}’ zit niet in deze versie van het model, dus de app gebruikt ‘{inForce}’ tot een update ‘{chosen}’ toevoegt. Kies ‘{inForce}’ om ‘{inForce}’ te blijven gebruiken.",
   "settings_speciesId_boxLimit": "Dieren per foto of beeld",
-  "settings_speciesId_boxLimitDescription": "Het hoogste aantal dieren dat in één foto of videobeeld wordt gevonden. Een hogere limiet vindt meer in een drukke scène, maar duurt langer. Al geanalyseerde foto's en video's houden wat erin is gevonden.",
+  "settings_speciesId_boxLimitDescription": "Het hoogste aantal dieren dat in één foto of videobeeld wordt gevonden. Een hogere limiet vindt meer in een drukke scène, maar duurt langer. Al geanalyseerde foto's en video's houden wat erin is gevonden tot je ‘Opnieuw analyseren’ kiest.",
   "settings_speciesId_boxLimitDefault": "Standaard van het model ({count})",
   "settings_speciesId_kept": "Suggesties op dit apparaat",
   "settings_speciesId_keptValue": "{count} ({size})",

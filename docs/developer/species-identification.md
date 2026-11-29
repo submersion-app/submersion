@@ -248,9 +248,11 @@ settings to its id and fails when one changes alone.
 One setting is the diver's, not the pack's: **Animals per photo or frame**
 (issue #5179) can replace `maxBoxes`, for the merge and for every detector,
 on this device only (`VisionModels.withBoxLimit`). It changes no id, so a
-run keeps what it found under the limit it ran with, and two devices with
-different limits can store different detections under the same detector
-set. A new limit loads the models again before the next photo or frame.
+run keeps what it found under the limit it ran with until the diver asks
+for it again (Analyse again, or Check again on a dive's Find species,
+both a fresh request), and two devices with different limits can store
+different detections under the same detector set. A new limit loads the
+models again before the next photo or frame.
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin

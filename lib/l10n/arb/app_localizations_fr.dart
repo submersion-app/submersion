@@ -30249,7 +30249,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_speciesId_boxLimitDescription =>
-      'Le nombre maximal d\'animaux trouvés dans une photo ou une image de vidéo. Une limite plus élevée en trouve davantage dans une scène chargée, mais prend plus de temps. Les photos et vidéos déjà analysées gardent ce qui y a été trouvé.';
+      'Le nombre maximal d\'animaux trouvés dans une photo ou une image de vidéo. Une limite plus élevée en trouve davantage dans une scène chargée, mais prend plus de temps. Les photos et vidéos déjà analysées gardent ce qui y a été trouvé jusqu\'à ce que vous choisissiez « Analyser à nouveau ».';
 
   @override
   String settings_speciesId_boxLimitDefault(int count) {

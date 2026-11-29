@@ -8633,7 +8633,7 @@
   "settings_speciesId_levelEagerAccuracy": "הכי הרבה שמות. כ-{percent}% נכונים בתמונות",
   "settings_speciesId_levelFallback": "{chosen} לא זמין בגרסה זו של המודל, ולכן האפליקציה משתמשת ב-{inForce} עד שעדכון יוסיף את {chosen}. בחרו ב-{inForce} כדי להמשיך להשתמש בו.",
   "settings_speciesId_boxLimit": "בעלי חיים לכל תמונה או פריים",
-  "settings_speciesId_boxLimitDescription": "המספר המרבי של בעלי חיים שנמצאים בתמונה אחת או בפריים אחד של סרטון. מגבלה גבוהה יותר מוצאת יותר בסצנה צפופה, אבל לוקחת יותר זמן. תמונות וסרטונים שכבר נבדקו שומרים את מה שנמצא בהם.",
+  "settings_speciesId_boxLimitDescription": "המספר המרבי של בעלי חיים שנמצאים בתמונה אחת או בפריים אחד של סרטון. מגבלה גבוהה יותר מוצאת יותר בסצנה צפופה, אבל לוקחת יותר זמן. תמונות וסרטונים שכבר נבדקו שומרים את מה שנמצא בהם עד שבוחרים ב„ניתוח מחדש”.",
   "settings_speciesId_boxLimitDefault": "ברירת המחדל של המודל ({count})",
   "settings_speciesId_kept": "הצעות שנשמרו במכשיר הזה",
   "settings_speciesId_keptValue": "{count} ({size})",
