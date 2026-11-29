@@ -10841,7 +10841,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Bij de stekken van je andere duiken';
+      'Duikstekken van deze reis en die in de buurt';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Gesorteerd op afstand';

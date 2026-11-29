@@ -10907,7 +10907,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Perto dos pontos dos seus outros mergulhos';
+      'Locais desta viagem e os próximos';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Ordenado por distância';

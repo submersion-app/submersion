@@ -3503,7 +3503,7 @@
   "diveLog_sitePicker_errorLoading": "Fout bij laden van stekken: {error}",
   "diveLog_sitePicker_newDiveSite": "Nieuwe duikstek",
   "diveLog_sitePicker_noSites": "Nog geen duikstekken",
-  "diveLog_sitePicker_sortedByArea": "Bij de stekken van je andere duiken",
+  "diveLog_sitePicker_sortedByArea": "Duikstekken van deze reis en die in de buurt",
   "diveLog_sitePicker_sortedByDistance": "Gesorteerd op afstand",
   "diveLog_sitePicker_title": "Selecteer duikstek",
   "diveLog_sort_title": "Duiken sorteren",

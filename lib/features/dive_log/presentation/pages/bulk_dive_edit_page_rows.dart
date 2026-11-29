@@ -2,10 +2,10 @@ part of 'bulk_dive_edit_page.dart';
 
 /// The pickers and rows bulk edit shares in shape with a dive's own cards: site area, trip, dive center, tanks, visibility, weights and sightings.
 extension _BulkDiveEditRows on _BulkDiveEditPageState {
-  /// Where this dive probably was, from the dives logged around it: the
-  /// site of the nearest dive of the same trip, else of one within a few
-  /// days. For a dive with no GPS of its own, so the picker can lead with
-  /// the sites of that area. Null when nothing says; never fails the picker.
+  /// Where these dives probably were, from the trip of the earliest one:
+  /// the trip's sites (#5191). For dives with no GPS of their own, so the
+  /// picker can lead with them. Null when the dive is in no trip; never
+  /// fails the picker.
   Future<SiteAreaAnchor?> _areaAnchor() async {
     try {
       final repository = ref.read(siteAreaAnchorRepositoryProvider);

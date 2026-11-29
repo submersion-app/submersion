@@ -3613,7 +3613,7 @@
   "diveLog_sitePicker_errorLoading": "加载潜水点出错：{error}",
   "diveLog_sitePicker_newDiveSite": "新潜水点",
   "diveLog_sitePicker_noSites": "暂无潜水点",
-  "diveLog_sitePicker_sortedByArea": "靠近你其他潜水的潜水点",
+  "diveLog_sitePicker_sortedByArea": "本次旅行的潜点及其附近",
   "diveLog_sitePicker_sortedByDistance": "按距离排序",
   "diveLog_sitePicker_title": "选择潜水点",
   "diveLog_sort_title": "潜水排序",

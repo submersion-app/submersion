@@ -3503,7 +3503,7 @@
   "diveLog_sitePicker_errorLoading": "Error al cargar los sitios: {error}",
   "diveLog_sitePicker_newDiveSite": "Nuevo punto de buceo",
   "diveLog_sitePicker_noSites": "Aún no hay puntos de buceo",
-  "diveLog_sitePicker_sortedByArea": "Cerca de los sitios de tus otras inmersiones",
+  "diveLog_sitePicker_sortedByArea": "Sitios de este viaje y los cercanos",
   "diveLog_sitePicker_sortedByDistance": "Ordenados por distancia",
   "diveLog_sitePicker_title": "Seleccionar punto de buceo",
   "diveLog_sort_title": "Ordenar inmersiones",

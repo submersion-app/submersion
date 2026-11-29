@@ -10501,7 +10501,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_sitePicker_noSites => 'ダイブサイトはまだありません';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => '他のダイブのサイトの近く';
+  String get diveLog_sitePicker_sortedByArea => 'この旅行のサイトとその周辺';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => '距離順';

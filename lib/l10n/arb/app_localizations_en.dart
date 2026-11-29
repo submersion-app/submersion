@@ -10740,7 +10740,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Near the sites of your other dives';
+      'This trip\'s sites and those near them';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Sorted by distance';

@@ -12,11 +12,12 @@ import 'package:submersion/features/trips/domain/entities/trip.dart';
 
 import '../../../../helpers/test_database.dart';
 
-/// Where a dive with no GPS probably was: the site of the nearest dive in
-/// time that has a located site, preferring the same trip.
+/// Where a dive with no GPS probably was: the sites of its trip (#5191).
+/// A dive in no trip has no inferred area; the picker asks the device.
 ///
-/// Every instant is built with DateTime.utc: dive times are stored as wall
-/// clock stamped UTC, and CI runs under a non-UTC time zone.
+/// Dive instants are built with DateTime.utc: dive times are stored as wall
+/// clock stamped UTC, and CI runs under a non-UTC time zone. Trip dates are
+/// local calendar days, so they are built with the local DateTime.
 void main() {
   late SiteRepository sites;
   late DiveRepository dives;
@@ -73,16 +74,18 @@ void main() {
     ),
   );
 
-  Future<void> trip(String id) => TripRepository().createTrip(
-    Trip(
-      id: id,
-      name: id,
-      startDate: DateTime.utc(2026, 11, 1),
-      endDate: DateTime.utc(2026, 11, 14),
-      createdAt: DateTime.utc(2026, 11, 1),
-      updatedAt: DateTime.utc(2026, 11, 1),
-    ),
-  );
+  /// A trip from 1 to 14 November unless told otherwise.
+  Future<void> trip(String id, {DateTime? start, DateTime? end}) =>
+      TripRepository().createTrip(
+        Trip(
+          id: id,
+          name: id,
+          startDate: start ?? DateTime(2026, 11, 1),
+          endDate: end ?? DateTime(2026, 11, 14),
+          createdAt: DateTime(2026, 11, 1),
+          updatedAt: DateTime(2026, 11, 1),
+        ),
+      );
 
   Future<void> diver(String id) {
     final now = DateTime.now();
@@ -95,6 +98,7 @@ void main() {
     test(
       'the nearest dive of the same trip wins, however far in time',
       () async {
+        await trip('elsewhere');
         await trip('bonaire');
         final inTrip = await site('in-trip', island: 'Bonaire');
         final other = await site('other', location: const GeoPoint(50, 4));
@@ -108,6 +112,7 @@ void main() {
           'recent',
           when: at.subtract(const Duration(hours: 1)),
           at: other,
+          tripId: 'elsewhere',
         );
 
         final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
@@ -117,40 +122,13 @@ void main() {
           const SiteAreaAnchor(
             point: GeoPoint(12.08, -68.28),
             placeLabel: 'Bonaire',
+            siteIds: {'in-trip'},
           ),
         );
       },
     );
 
-    test(
-      'outside the trip, a dive with no trip ranks with one of another trip',
-      () async {
-        // `trip_id = ?` is NULL for a dive with no trip, and NULL sorts
-        // after 0: ordered on that alone, every dive of another trip would
-        // come before every dive with no trip, however near in time.
-        await trip('bonaire');
-        await trip('belgium');
-        final near = await site('near', island: 'Bonaire');
-        final far = await site('far', location: const GeoPoint(50, 4));
-        await dive(
-          'no-trip',
-          when: at.subtract(const Duration(hours: 1)),
-          at: near,
-        );
-        await dive(
-          'other-trip',
-          when: at.subtract(const Duration(days: 2)),
-          at: far,
-          tripId: 'belgium',
-        );
-
-        final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
-
-        expect(anchor!.point, const GeoPoint(12.08, -68.28));
-      },
-    );
-
-    test('within a trip the nearest in time wins', () async {
+    test('within a trip the nearest in time gives the point', () async {
       await trip('bonaire');
       final far = await site('far', location: const GeoPoint(12.2, -68.3));
       final near = await site('near', location: const GeoPoint(12.1, -68.3));
@@ -170,159 +148,238 @@ void main() {
       final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
 
       expect(anchor!.point, const GeoPoint(12.1, -68.3));
+      expect(anchor.siteIds, {'far', 'near'});
     });
 
-    test('without a trip match the nearest dive within 3 days wins', () async {
-      final before = await site('before', location: const GeoPoint(1, 1));
-      final after = await site('after', location: const GeoPoint(2, 2));
-      await dive('d1', when: at.subtract(const Duration(days: 2)), at: before);
-      await dive('d2', when: at.add(const Duration(days: 1)), at: after);
-
-      final anchor = await anchors.forDive(at: at);
-
-      expect(anchor!.point, const GeoPoint(2, 2));
-    });
-
-    test('a dive exactly 3 days away counts', () async {
-      final edge = await site('edge');
-      await dive('d1', when: at.subtract(const Duration(days: 3)), at: edge);
-
-      expect(await anchors.forDive(at: at), isNotNull);
-    });
-
-    test('a dive a minute past 3 days does not', () async {
-      final edge = await site('edge');
+    test('a dive in no trip has no area, however near a dive is', () async {
+      // Diving a different lake every day: yesterday's lake says nothing
+      // about today's (#5191).
+      final yesterday = await site('yesterday');
       await dive(
         'd1',
-        when: at.subtract(const Duration(days: 3, minutes: 1)),
-        at: edge,
+        when: at.subtract(const Duration(hours: 1)),
+        at: yesterday,
       );
 
       expect(await anchors.forDive(at: at), isNull);
     });
 
-    test('a trip dive outside the window beats nothing nearer', () async {
+    test('a dive with no trip set takes the trip covering its day', () async {
+      // A freshly downloaded dive the import did not file yet.
       await trip('bonaire');
-      final inTrip = await site('in-trip');
+      final inTrip = await site('in-trip', island: 'Bonaire');
       await dive(
         'old',
-        when: at.subtract(const Duration(days: 9)),
+        when: at.subtract(const Duration(days: 6)),
         at: inTrip,
         tripId: 'bonaire',
       );
 
-      // No trip given: nine days is outside the window.
-      expect(await anchors.forDive(at: at), isNull);
-      // The same trip: found.
-      expect(await anchors.forDive(at: at, tripId: 'bonaire'), isNotNull);
+      final anchor = await anchors.forDive(at: at);
+
+      expect(anchor!.siteIds, {'in-trip'});
+      expect(anchor.placeLabel, 'Bonaire');
     });
 
-    test('a dive whose site has no coordinates is skipped', () async {
-      final unlocated = await site('unlocated', location: null);
-      final located = await site('located', location: const GeoPoint(3, 3));
+    test('a dive past the trip covering no day of it has no area', () async {
+      await trip('bonaire');
+      await dive(
+        'old',
+        when: at.subtract(const Duration(days: 6)),
+        at: await site('in-trip'),
+        tripId: 'bonaire',
+      );
+
+      expect(await anchors.forDive(at: DateTime.utc(2026, 11, 20, 12)), isNull);
+    });
+
+    test('unfiled dives within the trip dates count as the trip', () async {
+      await trip('bonaire');
+      await dive(
+        'unfiled',
+        when: at.subtract(const Duration(days: 8)),
+        at: await site('unfiled-site'),
+      );
+      await dive(
+        'after-trip',
+        when: DateTime.utc(2026, 11, 16, 9),
+        at: await site('after-site'),
+      );
+
+      final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
+
+      expect(anchor!.siteIds, {'unfiled-site'});
+    });
+
+    test('a dive of another trip on the same days does not count', () async {
+      await trip('bonaire');
+      await trip('curacao');
+      await dive(
+        'other-trip',
+        when: at.subtract(const Duration(hours: 1)),
+        at: await site('curacao-site'),
+        tripId: 'curacao',
+      );
+
+      expect(await anchors.forDive(at: at, tripId: 'bonaire'), isNull);
+    });
+
+    test('a trip with no dive at a site yet has no area', () async {
+      await trip('bonaire');
       await dive(
         'd1',
         when: at.subtract(const Duration(hours: 1)),
-        at: unlocated,
+        tripId: 'bonaire',
+      );
+
+      expect(await anchors.forDive(at: at, tripId: 'bonaire'), isNull);
+    });
+
+    test('a site with no coordinates is a trip site with no point', () async {
+      await trip('bonaire');
+      await dive(
+        'd1',
+        when: at.subtract(const Duration(hours: 1)),
+        at: await site('unlocated', location: null),
+        tripId: 'bonaire',
+      );
+
+      final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
+
+      expect(anchor!.siteIds, {'unlocated'});
+      expect(anchor.point, isNull);
+      expect(anchor.placeLabel, isNull);
+    });
+
+    test('the point skips sites with no coordinates', () async {
+      await trip('bonaire');
+      await dive(
+        'd1',
+        when: at.subtract(const Duration(hours: 1)),
+        at: await site('unlocated', location: null),
+        tripId: 'bonaire',
       );
       await dive(
         'd2',
         when: at.subtract(const Duration(hours: 5)),
-        at: located,
+        at: await site('located', location: const GeoPoint(3, 3)),
+        tripId: 'bonaire',
       );
 
-      final anchor = await anchors.forDive(at: at);
+      final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
 
       expect(anchor!.point, const GeoPoint(3, 3));
-    });
-
-    test('a dive with no site is skipped', () async {
-      await dive('d1', when: at.subtract(const Duration(hours: 1)));
-
-      expect(await anchors.forDive(at: at), isNull);
+      expect(anchor.siteIds, {'unlocated', 'located'});
     });
 
     test('a planned dive says nothing about where a logged one was', () async {
-      // Next week's plan for Bonaire is not where Saturday's dive was.
-      final planned = await site('planned-at');
+      await trip('bonaire');
       await dives.createDive(
         Dive(
           id: 'plan',
           diveNumber: 1,
           dateTime: at.add(const Duration(days: 2)),
           maxDepth: 18,
-          site: planned,
+          site: await site('planned-at'),
+          tripId: 'bonaire',
           isPlanned: true,
         ),
       );
 
-      expect(await anchors.forDive(at: at), isNull);
+      expect(await anchors.forDive(at: at, tripId: 'bonaire'), isNull);
     });
 
     test('the dive being edited is excluded', () async {
-      final here = await site('here');
-      await dive('editing', when: at, at: here);
+      await trip('bonaire');
+      await dive(
+        'editing',
+        when: at,
+        at: await site('here'),
+        tripId: 'bonaire',
+      );
 
       expect(
-        await anchors.forDive(at: at, excludeDiveIds: ['editing']),
+        await anchors.forDive(
+          at: at,
+          tripId: 'bonaire',
+          excludeDiveIds: ['editing'],
+        ),
         isNull,
       );
-      expect(await anchors.forDive(at: at), isNotNull);
+      expect(await anchors.forDive(at: at, tripId: 'bonaire'), isNotNull);
     });
 
     test("another diver's dives are ignored", () async {
       await diver('ana');
       await diver('ben');
-      final bens = await site('bens', diverId: 'ben');
+      await trip('shared');
       await dive(
         'd1',
         when: at.subtract(const Duration(hours: 1)),
-        at: bens,
+        at: await site('bens', diverId: 'ben'),
+        tripId: 'shared',
         diverId: 'ben',
       );
 
-      expect(await anchors.forDive(at: at, diverId: 'ana'), isNull);
-      expect(await anchors.forDive(at: at, diverId: 'ben'), isNotNull);
+      expect(
+        await anchors.forDive(at: at, tripId: 'shared', diverId: 'ana'),
+        isNull,
+      );
+      expect(
+        await anchors.forDive(at: at, tripId: 'shared', diverId: 'ben'),
+        isNotNull,
+      );
     });
 
     test('the entry time is used when a dive has one', () async {
-      final byEntry = await site('by-entry', location: const GeoPoint(4, 4));
-      final byDate = await site('by-date', location: const GeoPoint(5, 5));
-      // Dated a day away, but its entry time is ten minutes away.
+      await trip('bonaire');
       await dive(
         'd1',
         when: at.subtract(const Duration(days: 1)),
         entryTime: at.subtract(const Duration(minutes: 10)),
-        at: byEntry,
+        at: await site('by-entry', location: const GeoPoint(4, 4)),
+        tripId: 'bonaire',
       );
-      await dive('d2', when: at.subtract(const Duration(hours: 2)), at: byDate);
+      await dive(
+        'd2',
+        when: at.subtract(const Duration(hours: 2)),
+        at: await site('by-date', location: const GeoPoint(5, 5)),
+        tripId: 'bonaire',
+      );
 
-      final anchor = await anchors.forDive(at: at);
+      final anchor = await anchors.forDive(at: at, tripId: 'bonaire');
 
       expect(anchor!.point, const GeoPoint(4, 4));
     });
 
     test('the place label is the island, else region, else country', () async {
+      await trip('t');
+      Future<String?> label() async =>
+          (await anchors.forDive(at: at, tripId: 't'))!.placeLabel;
+
       await dive(
         'd1',
         when: at.subtract(const Duration(hours: 1)),
         at: await site('s1', region: 'Palawan', country: 'Philippines'),
+        tripId: 't',
       );
-      expect((await anchors.forDive(at: at))!.placeLabel, 'Palawan');
+      expect(await label(), 'Palawan');
 
       await dive(
         'd2',
         when: at.subtract(const Duration(minutes: 30)),
         at: await site('s2', country: 'Egypt'),
+        tripId: 't',
       );
-      expect((await anchors.forDive(at: at))!.placeLabel, 'Egypt');
+      expect(await label(), 'Egypt');
 
       await dive(
         'd3',
         when: at.subtract(const Duration(minutes: 10)),
         at: await site('s3', island: '  '),
+        tripId: 't',
       );
-      expect((await anchors.forDive(at: at))!.placeLabel, isNull);
+      expect(await label(), isNull);
     });
   });
 
@@ -345,9 +402,15 @@ void main() {
     });
 
     test('excludes every selected dive', () async {
+      await trip('bonaire');
       final here = await site('here');
-      await dive('sel-1', when: at, at: here);
-      await dive('sel-2', when: at.add(const Duration(hours: 3)), at: here);
+      await dive('sel-1', when: at, at: here, tripId: 'bonaire');
+      await dive(
+        'sel-2',
+        when: at.add(const Duration(hours: 3)),
+        at: here,
+        tripId: 'bonaire',
+      );
 
       expect(await anchors.forDives(['sel-1', 'sel-2']), isNull);
     });

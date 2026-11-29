@@ -11061,7 +11061,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_sitePicker_noSites => 'لا توجد مواقع غوص بعد';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => 'بالقرب من مواقع غطساتك الأخرى';
+  String get diveLog_sitePicker_sortedByArea =>
+      'مواقع هذه الرحلة والقريبة منها';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'مرتبة حسب المسافة';

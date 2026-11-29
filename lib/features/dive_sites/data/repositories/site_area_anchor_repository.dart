@@ -6,94 +6,133 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     show GeoPoint;
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/domain/utils/area_place_name.dart';
+import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 
-/// Finds the area of a dive that has no GPS, from the dives around it.
+/// Finds the area of a dive that has no GPS, from the trip it belongs to.
 ///
 /// A trip's dives cluster: once one dive of a trip has a named site, the
-/// rest were very likely nearby. So the site picker measures "near here"
-/// from the site of the nearest dive in time, and a diver naming a trip's
-/// sites types the first one and taps the rest.
+/// rest were very likely there or nearby. So the site picker leads with the
+/// trip's sites, and a diver naming a trip's sites types the first one and
+/// taps the rest.
+///
+/// A dive in no trip has no inferred area (#5191): a diver who dives a
+/// different lake every day gets nothing from yesterday's lake, and the
+/// picker asks the device where it is instead.
 class SiteAreaAnchorRepository {
-  SiteAreaAnchorRepository({AppDatabase? database}) : _database = database;
-
-  /// How far in time a dive outside the trip may be and still say where
-  /// this one was.
-  static const Duration window = Duration(days: 3);
+  SiteAreaAnchorRepository({AppDatabase? database, TripRepository? trips})
+    : _database = database,
+      _trips = trips;
 
   final AppDatabase? _database;
+  final TripRepository? _trips;
 
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
+  TripRepository get _tripRepository => _trips ?? TripRepository();
 
-  /// The area of a dive at [at]: the located site of the nearest dive in
-  /// time that shares its trip, else of the nearest dive within [window]
-  /// either side. Null when there is none.
+  /// The area of a dive at [at]: the sites of its trip. Null when the dive
+  /// belongs to no trip, or its trip has no dive at a site yet.
+  ///
+  /// The trip is [tripId], else the trip whose dates cover the calendar day
+  /// of [at] (the trip a downloaded dive is filed into; when trips overlap,
+  /// the one that started last). Its dives are those filed into it, plus
+  /// those filed into no trip whose day falls within its dates.
   ///
   /// [at] is the dive's wall-clock time stamped as UTC, as dive times are
   /// stored. [excludeDiveIds] leaves out the dive being edited. With no
   /// [diverId] dives of every diver are considered.
-  ///
-  /// The trip is matched by exact id: a side trip's dives are reached by
-  /// the [window] rule.
   Future<SiteAreaAnchor?> forDive({
     required DateTime at,
     String? tripId,
     String? diverId,
     List<String> excludeDiveIds = const [],
   }) async {
-    final target = at.millisecondsSinceEpoch;
+    final trip = await _tripOf(at: at, tripId: tripId, diverId: diverId);
+    if (trip == null) return null;
+
     final dives = _db.dives;
     final sites = _db.diveSites;
     // A dive's own time: its entry time when it has one, else its date.
     final when = coalesce<int>([dives.entryTime, dives.diveDateTime]);
-    final gap = (when - Variable<int>(target)).abs();
-    final inWindow = gap.isSmallerOrEqualValue(window.inMilliseconds);
-    // Null when the dive has no trip: a constant here would read, in an
-    // ORDER BY, as a column number. `IS`, not `=`: for a dive with no trip
-    // `=` answers NULL, which sorts after false, so every dive of another
-    // trip would rank ahead of every dive with none.
-    final sameTrip = tripId == null ? null : dives.tripId.isValue(tripId);
+    final gap = (when - Variable<int>(at.millisecondsSinceEpoch)).abs();
+    // The trip's days as dive times are stored, wall clock stamped UTC:
+    // from the first day's midnight to the instant before the day after
+    // the last.
+    final first = tripDay(trip.startDate);
+    final last = tripDay(trip.endDate);
+    final from = DateTime.utc(first.year, first.month, first.day);
+    final until = DateTime.utc(last.year, last.month, last.day + 1);
+    final unfiledInTrip =
+        dives.tripId.isNull() &
+        when.isBiggerOrEqualValue(from.millisecondsSinceEpoch) &
+        when.isSmallerThanValue(until.millisecondsSinceEpoch);
 
     final query =
         _db.selectOnly(dives).join([
             innerJoin(sites, sites.id.equalsExp(dives.siteId)),
           ])
           ..addColumns([
+            sites.id,
             sites.latitude,
             sites.longitude,
             sites.island,
             sites.region,
             sites.country,
           ])
-          ..where(sites.latitude.isNotNull() & sites.longitude.isNotNull())
-          // A plan says where the diver means to go, not where they were:
-          // next week's Bonaire plan is not the area of Saturday's dive.
+          // A plan says where the diver means to go, not where they were.
           ..where(dives.isPlanned.equals(false))
-          ..where(sameTrip == null ? inWindow : sameTrip | inWindow);
+          ..where(dives.tripId.equals(trip.id) | unfiledInTrip);
     if (diverId != null) query.where(dives.diverId.equals(diverId));
     if (excludeDiveIds.isNotEmpty) {
       query.where(dives.id.isNotIn(excludeDiveIds));
     }
-    query
-      ..orderBy([
-        // Trip matches first, then nearest in time; the id keeps the
-        // answer stable when two dives are equally near.
-        if (sameTrip != null)
-          OrderingTerm(expression: sameTrip, mode: OrderingMode.desc),
-        OrderingTerm(expression: gap),
-        OrderingTerm(expression: dives.id),
-      ])
-      ..limit(1);
+    // Nearest in time first; the id keeps the answer stable when two dives
+    // are equally near.
+    query.orderBy([
+      OrderingTerm(expression: gap),
+      OrderingTerm(expression: dives.id),
+    ]);
 
-    final row = await query.getSingleOrNull();
-    if (row == null) return null;
+    final rows = await query.get();
+    if (rows.isEmpty) return null;
+    final located = rows
+        .where(
+          (row) =>
+              row.read(sites.latitude) != null &&
+              row.read(sites.longitude) != null,
+        )
+        .firstOrNull;
     return SiteAreaAnchor(
-      point: GeoPoint(row.read(sites.latitude)!, row.read(sites.longitude)!),
-      placeLabel: areaPlaceName(
-        island: row.read(sites.island),
-        region: row.read(sites.region),
-        country: row.read(sites.country),
-      ),
+      point: located == null
+          ? null
+          : GeoPoint(
+              located.read(sites.latitude)!,
+              located.read(sites.longitude)!,
+            ),
+      placeLabel: located == null
+          ? null
+          : areaPlaceName(
+              island: located.read(sites.island),
+              region: located.read(sites.region),
+              country: located.read(sites.country),
+            ),
+      siteIds: {for (final row in rows) row.read(sites.id)!},
     );
+  }
+
+  /// The trip the dive at [at] belongs to: [tripId] while it still exists,
+  /// else the one covering its day.
+  Future<Trip?> _tripOf({
+    required DateTime at,
+    String? tripId,
+    String? diverId,
+  }) async {
+    if (tripId != null) {
+      final filed = await _tripRepository.getTripById(tripId);
+      if (filed != null) return filed;
+    }
+    return _tripRepository.findTripForDate(at, diverId: diverId);
   }
 
   /// The area of a selection of dives edited together: that of the
