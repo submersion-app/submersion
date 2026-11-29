@@ -1,0 +1,235 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+
+/// The review list's state and the gear list notice (issue #5196).
+EquipmentCatalogueRecord _record(
+  String id,
+  String model, {
+  Map<String, Object> attributes = const {'cold_water_rated': true},
+}) => EquipmentCatalogueRecord(
+  id: id,
+  manufacturer: 'Apeks',
+  model: model,
+  type: EquipmentType.secondStage,
+  attributes: attributes,
+);
+
+EquipmentCatalogue _catalogue(List<EquipmentCatalogueRecord> records) =>
+    EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 11, 29),
+        records: records,
+      ),
+    );
+
+EquipmentItem _item(String id, String model) => EquipmentItem(
+  id: id,
+  name: 'Reg $id',
+  type: EquipmentType.secondStage,
+  brand: 'Apeks',
+  model: model,
+);
+
+/// Records what was applied and applies it to the items as the real write
+/// would, so the pairs found again leave them out.
+class _FakeService implements GearCatalogueApplyService {
+  _FakeService(this.items);
+
+  List<EquipmentItem> items;
+  final applied = <GearCatalogueApplyRequest>[];
+
+  @override
+  Future<int> apply(List<GearCatalogueApplyRequest> requests) async {
+    applied.addAll(requests);
+    items = [
+      for (final item in items)
+        if (requests.where((r) => r.pair.item.id == item.id).firstOrNull
+            case final r?)
+          gearItemWithCatalogueApplied(item, r.pair.offer, r.ticked)
+        else
+          item,
+    ];
+    return requests.length;
+  }
+
+  @override
+  Future<void> notSame(GearCataloguePair pair) async {}
+
+  @override
+  Future<void> noThanks(GearCataloguePair pair) async {}
+}
+
+void main() {
+  late SharedPreferences prefs;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
+  });
+
+  ({ProviderContainer container, _FakeService service}) setUpContainer({
+    required List<EquipmentItem> items,
+    required EquipmentCatalogue catalogue,
+    String diverId = 'd1',
+  }) {
+    final service = _FakeService(items);
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        currentDiverIdProvider.overrideWith((ref) {
+          final notifier = MockCurrentDiverIdNotifier();
+          notifier.setCurrentDiver(diverId);
+          return notifier;
+        }),
+        allEquipmentProvider.overrideWith((ref) async => service.items),
+        equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+        gearCatalogueApplyServiceProvider.overrideWithValue(service),
+      ],
+    );
+    addTearDown(container.dispose);
+    return (container: container, service: service);
+  }
+
+  Future<GearCatalogueReviewState> loaded(ProviderContainer container) async {
+    container.listen(gearCatalogueReviewProvider, (_, _) {});
+    await container.read(gearCataloguePairsProvider.future);
+    return container.read(gearCatalogueReviewProvider);
+  }
+
+  final mtx = _record('apeks-mtx-r', 'MTX-R');
+
+  test('Same model rows start ticked, Check these unticked', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [_item('a', 'MTX-R'), _item('b', 'MTX-R 2nd stage')],
+      catalogue: _catalogue([mtx]),
+    );
+    final state = await loaded(container);
+    expect(state.pairs, hasLength(2));
+    expect(state.ticked, {'a'});
+  });
+
+  test('applyTicked writes ticked rows and refreshes', () async {
+    final (:container, :service) = setUpContainer(
+      items: [_item('a', 'MTX-R'), _item('b', 'MTX-R 2nd stage')],
+      catalogue: _catalogue([mtx]),
+    );
+    await loaded(container);
+    final notifier = container.read(gearCatalogueReviewProvider.notifier);
+    expect(await notifier.applyTicked(), 1);
+    expect(service.applied.single.pair.item.id, 'a');
+    expect(service.applied.single.ticked, {'cold_water_rated'});
+    final state = container.read(gearCatalogueReviewProvider);
+    expect(state.pairs.map((p) => p.item.id), ['b']);
+    expect(state.ticked, isEmpty);
+    expect(state.isWriting, isFalse);
+  });
+
+  test('a section tick ticks every row, then none', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [_item('a', 'MTX-R'), _item('b', 'MTX-R 2nd stage')],
+      catalogue: _catalogue([mtx]),
+    );
+    await loaded(container);
+    final notifier = container.read(gearCatalogueReviewProvider.notifier);
+    notifier.toggleSection(GearPairKind.checkThese);
+    expect(container.read(gearCatalogueReviewProvider).ticked, {'a', 'b'});
+    notifier.toggleSection(GearPairKind.checkThese);
+    expect(container.read(gearCatalogueReviewProvider).ticked, {'a'});
+  });
+
+  test('the fields chosen for a row are what it applies', () async {
+    final (:container, :service) = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+    );
+    final state = await loaded(container);
+    final notifier = container.read(gearCatalogueReviewProvider.notifier);
+    notifier.setFields(state.pairs.single, const {});
+    await notifier.applyTicked();
+    expect(service.applied.single.ticked, isEmpty);
+  });
+
+  test('the notice counts only while a pair is unseen', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+    );
+    await container.read(gearCataloguePairsProvider.future);
+    expect(container.read(gearCatalogueNoticeCountProvider), 1);
+    final pairs = container.read(gearCataloguePairsProvider).value!;
+    container
+        .read(gearCatalogueNoticeSeenProvider.notifier)
+        .dismiss(pairs.map((p) => p.key));
+    expect(container.read(gearCatalogueNoticeCountProvider), 0);
+  });
+
+  test('dismissing remembers the pairs per diver', () async {
+    final first = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+    );
+    final pairs = await first.container.read(gearCataloguePairsProvider.future);
+    first.container
+        .read(gearCatalogueNoticeSeenProvider.notifier)
+        .dismiss(pairs.map((p) => p.key));
+    await pumpEventQueue();
+    expect(prefs.getStringList('gear_catalogue_notice_seen_d1'), [
+      pairs.single.key,
+    ]);
+    final other = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+      diverId: 'd2',
+    );
+    await other.container.read(gearCataloguePairsProvider.future);
+    expect(other.container.read(gearCatalogueNoticeCountProvider), 1);
+    final again = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+    );
+    await again.container.read(gearCataloguePairsProvider.future);
+    expect(again.container.read(gearCatalogueNoticeCountProvider), 0);
+  });
+
+  test('a grown offer shows the notice again', () async {
+    final before = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+    );
+    final pairs = await before.container.read(
+      gearCataloguePairsProvider.future,
+    );
+    before.container
+        .read(gearCatalogueNoticeSeenProvider.notifier)
+        .dismiss(pairs.map((p) => p.key));
+    await pumpEventQueue();
+    final grown = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([
+        _record(
+          'apeks-mtx-r',
+          'MTX-R',
+          attributes: const {'cold_water_rated': true, 'dry_weight_kg': 0.2},
+        ),
+      ]),
+    );
+    await grown.container.read(gearCataloguePairsProvider.future);
+    expect(grown.container.read(gearCatalogueNoticeCountProvider), 1);
+  });
+}
