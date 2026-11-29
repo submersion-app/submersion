@@ -702,8 +702,8 @@ void main() {
     expect(exported, isNotNull);
 
     // A peer still on v398 exports neither. The visibility column is NOT
-    // NULL, so an unseeded import would throw in DiverSetting.fromJson
-    // (#5098).
+    // NULL; the schema-defaults pass must fill it from its Drift default, or
+    // DiverSetting.fromJson would throw (#5098).
     final legacy = Map<String, dynamic>.from(exported!)
       ..remove('defaultShowTrim')
       ..remove('profileColorTrim');
