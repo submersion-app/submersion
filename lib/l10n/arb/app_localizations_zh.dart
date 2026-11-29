@@ -20366,6 +20366,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => '气瓶';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => '左';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => '右';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => '温度';
 
   @override

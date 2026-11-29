@@ -21437,6 +21437,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'BOMBOLE';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'SINISTRA';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'DESTRA';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'TEMP';
 
   @override
