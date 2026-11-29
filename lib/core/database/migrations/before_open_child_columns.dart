@@ -93,6 +93,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // the whole row, for the same reason as the tank columns.
     await _assertSightingAbundanceColumn();
 
+    // v402: sightings.seen_at_seconds (issue #5092), for the same reason.
+    await _assertSightingSeenAtColumn();
+
     // v357: dive_profile_series.is_edit (issue #4386). Every series read
     // selects the whole row, for the same reason as the tank columns.
     await _assertProfileSeriesIsEditColumn();
@@ -128,5 +131,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v373: dive_centers.logo (issue #4460). Every center read selects the
     // whole row.
     await _assertDiveCenterLogoColumn();
+
+    // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
+    // #5118). Every equipment read selects the whole row.
+    await _assertEquipmentCatalogueColumns();
   }
 }

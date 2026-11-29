@@ -18,6 +18,7 @@ import 'package:submersion/core/database/combine_source_slot_stamp.dart';
 import 'package:submersion/core/database/combined_dive_summary_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/site_derived_dive_values.dart';
+import 'package:submersion/core/database/engine_failure.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
@@ -1146,7 +1147,9 @@ class SyncService {
       _log.error('Changeset sync failed', error: e, stackTrace: stackTrace);
       return SyncResult(
         status: SyncResultStatus.error,
-        message: _formatSyncError(e, stackTrace),
+        message: isWasmEngineTrap(e)
+            ? _l10n.settings_cloudSync_result_databaseStopped
+            : _formatSyncError(e, stackTrace),
       );
     }
   }
@@ -1364,7 +1367,7 @@ class SyncService {
       );
       return _libraryFailure(
         e,
-        _l10n.settings_cloudSync_result_rebuildFailed('$e'),
+        _failureText(e, _l10n.settings_cloudSync_result_rebuildFailed),
       );
     }
   }
@@ -1478,6 +1481,15 @@ class SyncService {
 
   /// What a library operation that failed on [e] reports: a refusal as one, so
   /// its error offers a sign-in (issue #3811), anything else as [message].
+  /// [e] as a diver reads it in [wrap]: one line naming the failure that
+  /// started it, never drift's stack-carrying text (issue #5174). A browser
+  /// engine that stopped working says to reload instead, since a retry in
+  /// the same page fails the same way.
+  String _failureText(Object e, String Function(String error) wrap) =>
+      isWasmEngineTrap(e)
+      ? _l10n.settings_cloudSync_result_databaseStopped
+      : wrap(errorSummary(e));
+
   SyncResult _libraryFailure(Object e, String message) =>
       e is CloudStorageException && e.accessRefused
       ? SyncResult(
@@ -1505,11 +1517,12 @@ class SyncService {
       (line) => line.contains('lib/'),
       orElse: () => '',
     );
+    final summary = errorSummary(error);
     if (location.isEmpty) {
-      return error.toString();
+      return summary;
     }
     final cleaned = location.trim().replaceFirst(RegExp(r'^#\\d+\\s+'), '');
-    return '${error.toString()} ($cleaned)';
+    return '$summary ($cleaned)';
   }
 
   Future<_MergeResult> _applyRemotePayload(
@@ -5354,7 +5367,7 @@ class SyncService {
       );
       return _libraryFailure(
         e,
-        _l10n.settings_cloudSync_result_libraryReplaceFailed('$e'),
+        _failureText(e, _l10n.settings_cloudSync_result_libraryReplaceFailed),
       );
     }
   }
@@ -5852,7 +5865,7 @@ class SyncService {
       );
       return _libraryFailure(
         e,
-        _l10n.settings_cloudSync_result_adoptFailed('$e'),
+        _failureText(e, _l10n.settings_cloudSync_result_adoptFailed),
       );
     }
   }

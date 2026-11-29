@@ -59,7 +59,7 @@ class SiteMarineLifeSection extends ConsumerWidget {
               NearbySpeciesTier(
                 siteId: siteId,
                 location: location!,
-                onSpeciesTap: (id) => context.push('/species/$id'),
+                onSpeciesTap: (id) => _openSpecies(context, id),
                 headerBuilder: (context, count) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -77,6 +77,11 @@ class SiteMarineLifeSection extends ConsumerWidget {
       ),
     );
   }
+
+  /// Every species on the card opens its page, whichever section lists it
+  /// (issue #5172).
+  static void _openSpecies(BuildContext context, String speciesId) =>
+      context.push('/species/$speciesId');
 
   /// What separates one section of the card from the next.
   static const Widget _sectionDivider = Divider(height: 32);
@@ -121,9 +126,11 @@ class SiteMarineLifeSection extends ConsumerWidget {
             return SiteSpeciesChipGroups(
               // Another site opens collapsed.
               key: ValueKey(('spotted', siteId)),
+              onSpeciesTap: (id) => _openSpecies(context, id),
               species: spotted
                   .map(
                     (s) => SiteSpeciesChipData(
+                      speciesId: s.speciesId,
                       name: localizedSpeciesName(
                         context.l10n,
                         s.speciesId,
@@ -181,9 +188,11 @@ class SiteMarineLifeSection extends ConsumerWidget {
             }
             return SiteSpeciesChipGroups(
               key: ValueKey(('expected', siteId)),
+              onSpeciesTap: (id) => _openSpecies(context, id),
               species: expected
                   .map(
                     (s) => SiteSpeciesChipData(
+                      speciesId: s.speciesId,
                       name: localizedSpeciesName(
                         context.l10n,
                         s.speciesId,

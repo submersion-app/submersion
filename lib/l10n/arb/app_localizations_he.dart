@@ -7809,6 +7809,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'מינים';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time מתחילת הצלילה';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'הצגת $name בפרופיל, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7817,6 +7832,22 @@ class AppLocalizationsHe extends AppLocalizations {
       one: 'תמונה אחת',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count סרטונים',
+      one: 'סרטון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -7920,6 +7951,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'מצב צלילה';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'נצפה ב-';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'ניקוי הזמן';
 
   @override
   String get diveLog_editSighting_notes => 'הערות';
@@ -21101,6 +21138,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'אין תמונות זמינות';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'אין תמונות או סרטונים זמינים';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -55989,6 +56030,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'מסד הנתונים בכרטיסייה זו הפסיק לעבוד. טענו מחדש את הדף ונסו שוב.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'טעינת הדף מחדש';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'לא ניתן היה לקרוא את הספרייה הקודמת; השירות הזה הוקם מחדש מהספרייה של מכשיר זה.';
 
@@ -66464,6 +66512,123 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.';
+
+  @override
+  String get equipment_catalogue_offerLine =>
+      'בקטלוג הציוד המובנה יש פרטים על הדגם הזה';
+
+  @override
+  String get equipment_catalogue_review => 'עיון';
+
+  @override
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return 'מאת $publisher, נבדק ב-$date';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'היצרן';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => 'צד שלישי';
+
+  @override
+  String get equipment_catalogue_col_yours => 'שלך';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'קטלוג';
+
+  @override
+  String get equipment_catalogue_none => 'אין';
+
+  @override
+  String get equipment_catalogue_linksNote =>
+      'קישורי היצרן יופיעו בדף הציוד לאחר הקישור.';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'לא הדגם הזה';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'החלת $count',
+      one: 'החלת $count',
+      zero: 'קישור בלבד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      'הערכים שלך כבר תואמים לדגם הזה. לאחר הקישור, דף הציוד יציג את קישורי היצרן.';
+
+  @override
+  String get equipment_manufacturer_title => 'מאת היצרן';
+
+  @override
+  String get equipment_manufacturer_product => 'דף המוצר';
+
+  @override
+  String get equipment_manufacturer_manual => 'מדריך';
+
+  @override
+  String get equipment_manufacturer_support => 'תמיכה';
+
+  @override
+  String get equipment_manufacturer_unlink => 'ביטול הקישור לקטלוג';
+
+  @override
+  String get settings_equipmentCatalogue_title =>
+      'הורדת עדכונים של קטלוג הציוד';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'בודק ב-GitHub לכל היותר פעם ביום. שום מידע עליך או על הציוד שלך לא נשלח.';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return 'נבדק ב-$date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'אטום סביבתית';
+
+  @override
+  String get attrLabel_lp_ports => 'יציאות לחץ נמוך';
+
+  @override
+  String get attrLabel_hp_ports => 'יציאות לחץ גבוה';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'נפח פנימי (מ\"ל)';
+
+  @override
+  String get attrHelper_burn_time_h => 'בעוצמה מלאה, לפי היצרן';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'המשקל שהכיסים מחזיקים';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'כ-$value, כמו $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'שימוש';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'הערכה לפי $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'כ-$value';
+  }
 
   @override
   String get currencyPicker_searchHint => 'חיפוש לפי קוד או שם';

@@ -7976,6 +7976,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Espécies';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from a $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time após o início do mergulho';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'Mostrar $name no perfil, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7984,6 +7999,22 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '$count foto',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vídeos',
+      one: '$count vídeo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8092,6 +8123,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Modo de Mergulho';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Visto aos';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Limpar o tempo';
 
   @override
   String get diveLog_editSighting_notes => 'Anotações';
@@ -21562,6 +21599,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Nenhuma foto disponível';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Nenhuma foto ou vídeo disponível';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -57173,6 +57214,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'A base de dados deste separador deixou de funcionar. Recarregue a página e tente novamente.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Recarregar página';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'Não foi possível ler a biblioteca anterior; este provedor foi restabelecido a partir da biblioteca deste dispositivo.';
 
@@ -67818,6 +67866,124 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compacto é uma barra estreita com luzes de status. Faixa é a faixa de boas-vindas com seus totais de mergulho. Salvo neste dispositivo.';
+
+  @override
+  String get equipment_catalogue_offerLine =>
+      'O catálogo de equipamento integrado tem dados deste modelo';
+
+  @override
+  String get equipment_catalogue_review => 'Rever';
+
+  @override
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return 'De $publisher, verificado em $date';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'o fabricante';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => 'um terceiro';
+
+  @override
+  String get equipment_catalogue_col_yours => 'Os teus';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'Catálogo';
+
+  @override
+  String get equipment_catalogue_none => 'Nenhum';
+
+  @override
+  String get equipment_catalogue_linksNote =>
+      'As ligações do fabricante aparecem na página do equipamento depois de ligado.';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'Não é este modelo';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aplicar $count',
+      one: 'Aplicar $count',
+      zero: 'Só ligar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      'Os teus valores já correspondem a este modelo. Ao ligá-lo, a página do equipamento mostra as ligações do fabricante.';
+
+  @override
+  String get equipment_manufacturer_title => 'Do fabricante';
+
+  @override
+  String get equipment_manufacturer_product => 'Página do produto';
+
+  @override
+  String get equipment_manufacturer_manual => 'Manual';
+
+  @override
+  String get equipment_manufacturer_support => 'Suporte';
+
+  @override
+  String get equipment_manufacturer_unlink => 'Desligar do catálogo';
+
+  @override
+  String get settings_equipmentCatalogue_title =>
+      'Transferir atualizações do catálogo de equipamento';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'Consulta o GitHub no máximo uma vez por dia. Nada sobre ti ou o teu equipamento é enviado.';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return 'Verificado em $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Selado ambientalmente';
+
+  @override
+  String get attrLabel_lp_ports => 'Saídas de baixa pressão';
+
+  @override
+  String get attrLabel_hp_ports => 'Saídas de alta pressão';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Volume interno (ml)';
+
+  @override
+  String get attrHelper_burn_time_h =>
+      'Na potência máxima, segundo o fabricante';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'O peso que os bolsos comportam';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'Cerca de $value, como o $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Usar';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Estimado a partir do $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'cerca de $value';
+  }
 
   @override
   String get currencyPicker_searchHint => 'Pesquisar por código ou nome';

@@ -98,6 +98,7 @@ const Map<String, String> keptEnglishValues = {
   'diveLog_ccr_sectionSetpoints@pt': _setpoint,
   'diveLog_deco_badge_noDeco@it': _loanword,
   'diveLog_detail_serialNumber@de': _germanSerial,
+  'diveLog_detail_sightingVideos@de': _sameWord,
   'diveLog_detail_weatherSourceOpenMeteo@de': _sameWord,
   'diveLog_detail_weatherSourceOpenMeteo@it': _sameWord,
   'diveLog_detail_weatherSourceOpenMeteo@nl': _sameWord,

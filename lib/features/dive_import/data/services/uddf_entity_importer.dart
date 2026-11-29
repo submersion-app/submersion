@@ -9,8 +9,10 @@ import 'package:submersion/core/domain/visibility/visibility_range.dart';
 import 'package:submersion/core/database/database.dart'
     show DiveDataSourcesCompanion, DiveSitesCompanion, DivesCompanion;
 import 'package:submersion/core/services/export/export_service.dart';
+import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
+import 'package:submersion/features/dive_log/domain/services/sighting_time_bound.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
@@ -67,6 +69,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/dive_types/data/repositories/dive_type_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_feature_repository.dart';
@@ -429,8 +432,8 @@ class UddfEntityImporter {
        _placeNameLanguage = placeNameLanguage,
        _importedFiles = importedFiles ?? ImportedFileRepository();
 
-  /// A payload site's link to the built-in catalogue record it was adopted
-  /// from, or null when the file carries none.
+  /// A payload site's or item's link to its built-in catalogue record, or
+  /// null when the file carries none.
   static String? _catalogueIdOf(Map<String, dynamic> siteData) {
     final value = siteData['catalogueId'];
     if (value is! String) return null;
@@ -1163,6 +1166,10 @@ class UddfEntityImporter {
         serviceIntervalDays: equipData['serviceIntervalDays'] as int?,
         notes: equipData['notes'] as String? ?? '',
         isActive: equipData['isActive'] as bool? ?? true,
+        catalogueId: _catalogueIdOf(equipData),
+        catalogueAnswers: EquipmentCatalogueAnswers.decode(
+          equipData['catalogueAnswers'] as String?,
+        ),
         attributes: [
           if (size != null)
             EquipmentAttribute.curated(
@@ -3327,7 +3334,14 @@ class UddfEntityImporter {
       // and its tanks, weights, custom fields and gear, and nothing else
       // persists Dive.sightings. Without this the marine life a source
       // carried is built, attached to the entity, and then dropped.
-      await _importSightings(diveData, dive.id, repos);
+      await _importSightings(
+        diveData,
+        dive.id,
+        repos,
+        // A time past the dive is dropped, as the editor would not take it
+        // (issue #5092); the merged profile, whichever series are stored.
+        maxSeenAtSeconds: sightingTimeMaxSeconds(dive, dive.profile),
+      );
 
       // createDive's companion deliberately omits computer_id, so attribution
       // has to be an explicit second write (#1288).
@@ -3907,8 +3921,9 @@ class UddfEntityImporter {
   Future<void> _importSightings(
     Map<String, dynamic> diveData,
     String diveId,
-    ImportRepositories repos,
-  ) async {
+    ImportRepositories repos, {
+    required int maxSeenAtSeconds,
+  }) async {
     final repository = repos.speciesRepository;
     if (repository == null) return;
     final raw = diveData['sightings'];
@@ -3942,6 +3957,10 @@ class UddfEntityImporter {
           abundance: amount.abundance,
           count: amount.count,
           notes: entry['notes'] is String ? entry['notes'] as String : '',
+          seenAtSeconds: switch (UddfSightingTime.of(entry)) {
+            final s? when s <= maxSeenAtSeconds => s,
+            _ => null,
+          },
         );
       } catch (e) {
         _log.warning('Could not import a sighting for dive $diveId: $e');
@@ -3966,6 +3985,7 @@ class UddfEntityImporter {
                 abundance: amount.abundance,
                 count: amount.count,
                 notes: sightingData['notes'] as String? ?? '',
+                seenAtSeconds: UddfSightingTime.of(sightingData),
               ),
     ];
   }

@@ -143,6 +143,7 @@ class PhotoPickerServiceMobile implements PhotoPickerService {
             createDateTime: createTime,
             width: asset.width,
             height: asset.height,
+            orientation: asset.orientation,
             durationSeconds: asset.type == pm.AssetType.video
                 ? asset.duration
                 : null,

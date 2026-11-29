@@ -9,6 +9,7 @@ import 'package:web/web.dart' as web;
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database_engine_preflight.dart';
 import 'package:submersion/core/database/database_image_header.dart';
+import 'package:submersion/core/database/engine_trap_interceptor.dart';
 import 'package:submersion/core/database/statement_trace_interceptor.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
 
@@ -100,7 +101,11 @@ class BackgroundDatabaseConnection {
         missingFeatures: {for (final f in result.missingFeatures) f.name},
       ),
     );
-    final connection = result.resolvedExecutor;
+    // A wasm trap breaks the engine for the life of the page; the app
+    // offers a reload once it has seen one (issue #5174).
+    final connection = result.resolvedExecutor.interceptWith(
+      EngineTrapInterceptor(WebDatabaseHealth.markStopped),
+    );
     return BackgroundDatabaseConnection._(
       _traceRequested()
           ? connection.interceptWith(StatementTraceInterceptor(print))

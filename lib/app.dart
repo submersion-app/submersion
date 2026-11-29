@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_log/data/services/derived_metrics_sched
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_catalogue_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_notification_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -257,6 +258,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _republishOwnedMedia();
       _convertGearFiles();
       _importSiteCatalogue();
+      _refreshEquipmentCatalogue();
       _refreshFirmwareCatalogue();
       unawaited(runIdentificationLaunchSteps(ref.container));
       _fileShareHandler.initialize();
@@ -340,6 +342,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     ref.read(appLockNotifierProvider.notifier).noteResumed();
     _runStorageCleanupAfter(_maybeSyncOnResume(), StorageGcTrigger.resume);
     _resumeMediaTransfers();
+    _refreshEquipmentCatalogue();
     _refreshFirmwareCatalogue();
     unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
     unawaited(_runHealthImport());
@@ -402,6 +405,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// argument as [_resumeMediaTransfers].
   void _importSiteCatalogue() {
     unawaited(ref.read(siteCatalogueImportProvider)());
+  }
+
+  /// Downloads a newer equipment catalogue when one is due (at most daily,
+  /// never in a browser or with the diver's switch off) and reloads the
+  /// catalogue when it kept one (issue #5118). Contains its own failures.
+  void _refreshEquipmentCatalogue() {
+    unawaited(ref.read(equipmentCatalogueRefreshProvider)());
   }
 
   /// Reads the public firmware catalogue at most once a day (issue #5104).

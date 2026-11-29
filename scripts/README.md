@@ -76,6 +76,9 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/test_concurrency.sh`: the number of parallel test
   isolates, shared by the runner and the pre-push hook.
 - `scripts/testing/pre_push_hook_test.sh`: tests for `hooks/pre-push`.
+- `scripts/testing/test_slots.sh`: the queue that lets only a few pre-push
+  hooks on one machine run their tests at once.
+- `scripts/testing/test_slots_test.sh`: tests for that queue.
 - `scripts/testing/report_inherited_failures.py`: marks pull-request CI
   failures that `main` is failing too.
 - `scripts/testing/filter_trivial_coverage.py`: drops trivial members from
@@ -213,6 +216,8 @@ with its inputs and fixtures.
   area index.
 - `scripts/datasets/site_catalogue/site_catalogue_intake.py`: takes a site
   catalogue release into the app.
+- `scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py`: takes
+  an equipment catalogue release into the app.
 - `scripts/datasets/geography/generate_country_names.py`: generates the
   country name table for site countries.
 - `scripts/datasets/tide/extract_fes_grid.py`: extracts the bundled FES2022

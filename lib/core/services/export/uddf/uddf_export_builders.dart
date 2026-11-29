@@ -10,6 +10,7 @@ import 'package:submersion/core/services/export/models/export_service_record.dar
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
+import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
@@ -523,6 +524,7 @@ class UddfExportBuilders {
                       attributes: {
                         'speciesref': 'species_${sighting.speciesId}',
                         ...UddfSightingAmount.attributes(sighting.amount),
+                        ...UddfSightingTime.attributes(sighting.seenAtSeconds),
                       },
                       nest: () {
                         if (sighting.notes.isNotEmpty) {
@@ -957,6 +959,18 @@ class UddfExportBuilders {
                         if (item.parentEquipmentId case final parent?
                             when itemIds.contains(parent)) {
                           builder.element('parentref', nest: 'equip_$parent');
+                        }
+                        // The equipment catalogue record the item is and
+                        // what the diver settled about catalogue records
+                        // for it (issue #5118). Nothing else in the file
+                        // can rebuild either.
+                        if (item.catalogueId case final id?
+                            when id.isNotEmpty) {
+                          builder.element('catalogueid', nest: id);
+                        }
+                        if (item.catalogueAnswers.encode()
+                            case final answers?) {
+                          builder.element('catalogueanswers', nest: answers);
                         }
                         final mine =
                             observationsByItem[item.id] ??
