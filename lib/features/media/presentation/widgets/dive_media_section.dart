@@ -81,7 +81,9 @@ class DiveMediaSection extends ConsumerStatefulWidget {
   /// with null when the pointer leaves the item last reported (issue #4524).
   /// Every item reported is followed by a null before the next item, and a
   /// leave for any other item is not reported, so the last call always
-  /// names what is under the pointer now. Touch never hovers.
+  /// names what is under the pointer now. Touch has no hover; a touch long
+  /// press stands in for it (issue #5217), reporting the thumbnail under the
+  /// finger as it sweeps across them and null when it lifts.
   final void Function(MediaItem? item)? onHoverMedia;
 
   /// The open Media card's sitting on the dive (issue #4527): photos and
@@ -155,6 +157,25 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
       _hoverReportedTo = null;
       reportedTo?.call(null);
     }
+  }
+
+  /// The item a touch press last reported (issue #5217), held so its lift
+  /// ends that item even if the list changed under the finger.
+  MediaItem? _pressedItem;
+
+  /// Passes a touch press on the grid ([index] into [media], or null when
+  /// it ends) through the same funnel as a hover, so a press is reported,
+  /// and ended, exactly as a hover is.
+  void _onPressHover(List<MediaItem> media, int? index) {
+    if (index != null && index < media.length) {
+      _pressedItem = media[index];
+      _onTileHover(_pressedItem!, true);
+      return;
+    }
+    final pressed = _pressedItem;
+    if (pressed == null) return;
+    _pressedItem = null;
+    _onTileHover(pressed, false);
   }
 
   /// The last layout, kept while the card's width and the items' shapes
@@ -664,6 +685,11 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
       // above; the grid follows the controller back out via
       // startInSelectionMode.
       onSelectionModeChanged: (_) {}, // coverage:ignore-line
+      // A touch press marks the item as a hover does (issue #5217); with
+      // no one to tell, the grid registers no press and a hold still taps.
+      onItemPressHover: widget.onHoverMedia == null
+          ? null
+          : (index) => _onPressHover(media, index),
       onItemTap: (index) {
         final item = media[index];
         final scope = RecordEditScope.maybeOf<Dive>(context);

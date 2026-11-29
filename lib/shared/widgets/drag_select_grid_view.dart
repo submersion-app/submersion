@@ -145,10 +145,14 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
     if (widget.startInSelectionMode != oldWidget.startInSelectionMode) {
       _isSelectionMode = widget.startInSelectionMode;
     }
-    // The items stop listening for the press (selection mode, or no
-    // callback), so its lift will never arrive: end it now, telling the
-    // callback that heard it start.
-    if (!_pressHoverActive) _endPressAfterFrame(oldWidget.onItemPressHover);
+    // The pressed item stops listening for the press (selection mode, no
+    // callback, or its cell is gone with the item), so its lift will never
+    // arrive: end it now, telling the callback that heard it start.
+    final pressIndex = _pressIndex;
+    if (!_pressHoverActive ||
+        (pressIndex != null && pressIndex >= widget.items.length)) {
+      _endPressAfterFrame(oldWidget.onItemPressHover);
+    }
   }
 
   @override

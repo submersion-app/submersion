@@ -331,6 +331,24 @@ void main() {
       expect(reported, [1, null], reason: 'the lift ends nothing twice');
     });
 
+    testWidgets('removing the pressed item mid-press ends the press with '
+        'null', (tester) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(
+        buildTestGrid(itemCount: 4, onItemPressHover: reported.add),
+      );
+
+      final finger = await tester.startGesture(centerOf(tester, 3));
+      await hold(tester);
+      await tester.pumpWidget(
+        buildTestGrid(itemCount: 3, onItemPressHover: reported.add),
+      );
+      await tester.pump();
+
+      expect(reported, [3, null]);
+      await finger.up();
+    });
+
     testWidgets('dropping the callback mid-press tells the old one null', (
       tester,
     ) async {
