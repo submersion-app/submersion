@@ -683,7 +683,7 @@ void main() {
     expect(row.defaultShowComputerRmv, isFalse);
   });
 
-  test('applies a pre-v402 diver_settings payload missing the trim line '
+  test('applies a pre-v404 diver_settings payload missing the trim line '
       'default', () async {
     await db.customStatement('PRAGMA foreign_keys = OFF');
 
@@ -701,7 +701,7 @@ void main() {
     final exported = await serializer.fetchRecord('diverSettings', 'ds-trim');
     expect(exported, isNotNull);
 
-    // A peer still on v401 exports neither. The visibility column is NOT
+    // A peer still on v403 exports neither. The visibility column is NOT
     // NULL; the schema-defaults pass must fill it from its Drift default, or
     // DiverSetting.fromJson would throw (#5098).
     final legacy = Map<String, dynamic>.from(exported!)

@@ -121,6 +121,11 @@ class DiverSettings extends Table {
       text().withDefault(const Constant('salt'))();
   TextColumn get defaultCurrency => text().withDefault(const Constant('USD'))();
 
+  /// v403: the currencies this diver lists first in every currency picker, a
+  /// JSON list of ISO 4217 codes in the diver's order (issue #4997). Null
+  /// means the built-in defaults; an empty list means none.
+  TextColumn get preferredCurrencyCodes => text().nullable()();
+
   /// v144: per-diver calibration deciding which measured distances count as
   /// excellent/good/moderate/poor visibility.
   ///
@@ -552,7 +557,7 @@ class DiverSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get defaultShowComputerRmv =>
       boolean().withDefault(const Constant(false))();
-  // v402: default visibility for the trim line on the dive profile, the
+  // v404: default visibility for the trim line on the dive profile, the
   // angle a computer such as the Halcyon Symbios logs (issue #5098).
   BoolColumn get defaultShowTrim =>
       boolean().withDefault(const Constant(false))();
@@ -624,7 +629,7 @@ class DiverSettings extends Table {
   IntColumn get profileColorAveloBuoyancy => integer().nullable()();
   IntColumn get profileColorAveloGasRemaining => integer().nullable()();
   IntColumn get profileColorComputerRmv => integer().nullable()();
-  // v402: the trim line (issue #5098).
+  // v404: the trim line (issue #5098).
   IntColumn get profileColorTrim => integer().nullable()();
   // coverage:ignore-end
   // Data source badge visibility (v55)

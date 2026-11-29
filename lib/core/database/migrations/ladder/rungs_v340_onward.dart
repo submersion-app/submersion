@@ -436,10 +436,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 401) await _assertHeldMediaSchema();
     if (from < 401) await reportProgress();
 
-    // v402: the default visibility and palette colour of the trim line on
+    // v403: diver_settings.preferred_currency_codes, the currencies a diver
+    // lists first in the currency pickers (issue #4997). Nullable, no
+    // backfill, so the floor does not move; re-asserted in beforeOpen.
+    // Numbered 403 because main and open work hold 388 to 402.
+    if (from < 403) await _assertPreferredCurrencyCodesColumn();
+    if (from < 403) await reportProgress();
+
+    // v404: the default visibility and palette colour of the trim line on
     // the dive profile (issue #5098). Columns only, defaulted off or null;
     // re-asserted in beforeOpen. The floor does not move.
-    if (from < 402) await _assertTrimLineColumns();
-    if (from < 402) await reportProgress();
+    if (from < 404) await _assertTrimLineColumns();
+    if (from < 404) await reportProgress();
   }
 }
