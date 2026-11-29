@@ -447,6 +447,19 @@ void main() {
       expect(r.resolve(950).tankPressureBar, 200);
     });
 
+    test('the cylinder row names the source\'s cylinders and marks its own '
+        'breathed one (#5142)', () {
+      final r = resolverFor('computer-a');
+      final before = r.resolve(750).cylinders;
+      expect(before.map((c) => c.kind), [
+        PerdixCylinderKind.gas,
+        PerdixCylinderKind.gas,
+      ]);
+      expect(before.map((c) => c.gasLabel), ['Air', 'EAN50']);
+      expect(before.map((c) => c.isActive), [true, false]);
+      expect(r.resolve(950).cylinders.map((c) => c.isActive), [false, true]);
+    });
+
     test('the other computer reads its own schedule', () {
       final face = resolverFor('computer-b').resolve(750);
       expect(face.gasLabel, 'EAN50');
@@ -689,6 +702,48 @@ void main() {
       final cylinders = r.resolve(10).cylinders;
       expect(cylinders.map((c) => c.gasLabel), ['EAN32', 'EAN32', 'EAN50']);
       expect(cylinders.map((c) => c.duplicateNumber), [1, 2, null]);
+    });
+
+    test('a shown label shared across gases or kinds is numbered', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: const [
+          DiveTank(
+            id: 'l1',
+            role: TankRole.sidemountLeft,
+            gasMix: GasMix(o2: 32.0, he: 0.0),
+            order: 0,
+          ),
+          DiveTank(
+            id: 'l2',
+            role: TankRole.sidemountLeft,
+            gasMix: GasMix(o2: 50.0, he: 0.0),
+            order: 1,
+          ),
+          DiveTank(
+            id: 'o2',
+            role: TankRole.oxygenSupply,
+            gasMix: GasMix(o2: 100.0, he: 0.0),
+            order: 2,
+          ),
+          DiveTank(
+            id: 'deco',
+            role: TankRole.bailout,
+            gasMix: GasMix(o2: 100.0, he: 0.0),
+            order: 3,
+          ),
+        ],
+        tankPressures: {
+          for (final id in ['l1', 'l2', 'o2', 'deco'])
+            id: [at(id, 0, 200), at(id, 40, 150)],
+        },
+      );
+      expect(r.resolve(10).cylinders.map((c) => c.duplicateNumber), [
+        1,
+        2,
+        1,
+        2,
+      ]);
     });
 
     test(

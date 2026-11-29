@@ -392,6 +392,22 @@ void main() {
       expect(textColor(tester, '156 bar')!.a, lessThan(1));
     });
 
+    testWidgets('breathed cylinder is announced as selected', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(data: withCylinders([left, right]), settings: settings),
+        ),
+      );
+      Finder selectedAbove(String text) => find.ancestor(
+        of: find.text(text),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected == true,
+        ),
+      );
+      expect(selectedAbove('LEFT'), findsOneWidget);
+      expect(selectedAbove('RIGHT'), findsNothing);
+    });
+
     testWidgets('no active cylinder: all values full white', (tester) async {
       await tester.pumpWidget(
         host(

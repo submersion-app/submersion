@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/foreground_on.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
@@ -139,17 +140,21 @@ class PerdixFace extends StatelessWidget {
     final anyActive = data.cylinders.any((c) => c.isActive);
     final cells = [
       for (final cylinder in data.cylinders)
-        _cellWith(
-          _cylinderLabel(
-            styles,
-            _cylinderName(l10n, cylinder),
-            active: cylinder.isActive,
-          ),
-          _pressure(
-            styles,
-            units,
-            cylinder.pressureBar,
-            anyActive && !cylinder.isActive ? _dimmedValue : Colors.white,
+        // Selected, so the breathed cylinder is not marked by colour alone.
+        Semantics(
+          selected: cylinder.isActive,
+          child: _cellWith(
+            _cylinderLabel(
+              styles,
+              _cylinderName(l10n, cylinder),
+              active: cylinder.isActive,
+            ),
+            _pressure(
+              styles,
+              units,
+              cylinder.pressureBar,
+              anyActive && !cylinder.isActive ? _dimmedValue : Colors.white,
+            ),
           ),
         ),
     ];
@@ -212,7 +217,7 @@ class PerdixFace extends StatelessWidget {
         text,
         maxLines: 1,
         softWrap: false,
-        style: styles.label.copyWith(color: Colors.black),
+        style: styles.label.copyWith(color: blackOrWhiteOn(perdixCyan)),
       ),
     );
   }

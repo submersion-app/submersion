@@ -24,7 +24,7 @@ class PerdixFaceData {
 
   /// True when the dive has pressure readings at this moment but none to show
   /// for the cylinder in use, as opposed to a dive with no pressure data. The
-  /// face then holds the TANK cell open with no value, which keeps the cells
+  /// face then holds the CYL cell open with no value, which keeps the cells
   /// beside it from moving at a gas switch.
   final bool tankPressureMissing;
   final double? cnsPercent;
@@ -136,7 +136,7 @@ class PerdixFaceResolver {
   /// The face of [computerId]'s series of [dive], [profile] being the points
   /// drawn for it. Its gas reads the profile chart's own gas strip
   /// ([activeGasUsageSegments]), and its active cylinder the same cylinders
-  /// and switches ([computerGasInputs]), so the GAS and TANK cells always
+  /// and switches ([computerGasInputs]), so the GAS and cylinder cells always
   /// agree with the chart and with the source's own ppO2 beside them. Another
   /// computer's record of a switch never moves this one's gas (#4300).
   ///
@@ -232,9 +232,15 @@ class PerdixFaceResolver {
           gasLabel: tanksById[tankId]?.gasMix.name,
         ),
     ];
+    // Keyed on the label the face shows: a side, a CCR role or "unknown"
+    // shows no gas, and the oxygen supply reads O2 like a pure-oxygen gas.
     String labelKey(
       ({String tankId, PerdixCylinderKind kind, String? gasLabel}) c,
-    ) => '${c.kind.name}:${c.gasLabel ?? ''}';
+    ) => switch (c.kind) {
+      PerdixCylinderKind.gas => 'gas:${c.gasLabel}',
+      PerdixCylinderKind.oxygen => 'gas:${const GasMix(o2: 100).name}',
+      _ => c.kind.name,
+    };
     final totals = <String, int>{};
     for (final c in named) {
       totals.update(labelKey(c), (n) => n + 1, ifAbsent: () => 1);
