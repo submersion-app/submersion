@@ -423,10 +423,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 399) await _assertSharedDocumentSchema();
     if (from < 399) await reportProgress();
 
-    // v400: divers.emergency_tag_share, the diver's emergency tag choices
+    // v400 (issue #5104): service_records.firmware_version, the version a
+    // firmware update installed. Column only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 400 because main and
+    // open work hold 388 to 399.
+    if (from < 400) await _assertFirmwareRecordColumn();
+    if (from < 400) await reportProgress();
+
+    // v401: divers.emergency_tag_share, the diver's emergency tag choices
     // as JSON (issue #5060). Nullable, no backfill, so the floor does not
     // move. Re-asserted in beforeOpen.
-    if (from < 400) await _assertEmergencyTagColumn();
-    if (from < 400) await reportProgress();
+    if (from < 401) await _assertEmergencyTagColumn();
+    if (from < 401) await reportProgress();
   }
 }

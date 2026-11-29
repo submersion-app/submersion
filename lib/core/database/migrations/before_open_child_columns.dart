@@ -23,6 +23,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v287: dive_tanks.passport_id (issue #2650).
     await _assertTankPassportIdColumn();
 
+    // v400: service_records.firmware_version (issue #5104). Every service
+    // record read selects the whole row, for the same reason.
+    await _assertFirmwareRecordColumn();
+
     // v270: the weight name columns (issue #956), defaulted to ''.
     await _assertWeightLabelColumns();
 
@@ -37,7 +41,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v324: buddy card swap columns (issue #3728).
     await _assertBuddyCardColumns();
 
-    // v400: divers.emergency_tag_share (issue #5060).
+    // v401: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 
     // v325: trips.parent_trip_id (issue #3658). Every trip read selects the
