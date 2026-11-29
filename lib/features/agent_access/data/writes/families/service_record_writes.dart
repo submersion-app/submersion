@@ -174,14 +174,15 @@ class ServiceRecordWrites extends WritableEntry {
   @override
   Future<String> create(String diverId, Map<String, Object?> values) async {
     final now = DateTime.now();
+    final category = ServiceCategory.values.byName(
+      values['category'] as String? ?? ServiceCategory.annual.name,
+    );
     return (await _r.serviceRecords.createRecord(
       ServiceRecord(
         id: '',
         equipmentId: values['equipment_id']! as String,
         serviceKindId: values['service_kind_id'] as String?,
-        serviceCategory: ServiceCategory.values.byName(
-          values['category'] as String? ?? ServiceCategory.annual.name,
-        ),
+        serviceCategory: category,
         serviceDate: calendarDay(values['service_date'])!,
         nextServiceDue: calendarDay(values['next_service_due_date']),
         provider: values['provider'] as String?,
@@ -189,7 +190,10 @@ class ServiceRecordWrites extends WritableEntry {
         currency:
             values['currency'] as String? ?? await defaultCurrencyOf(diverId),
         notes: values['notes'] as String? ?? '',
-        firmwareVersion: values['firmware_version'] as String?,
+        // Only a firmware update carries the version it installed.
+        firmwareVersion: category == ServiceCategory.firmwareUpdate
+            ? values['firmware_version'] as String?
+            : null,
         createdAt: now,
         updatedAt: now,
       ),
@@ -201,7 +205,10 @@ class ServiceRecordWrites extends WritableEntry {
     final current = await _record(id);
     final v = update.values;
     T? kept<T>(String key, T? held) => v.containsKey(key) ? v[key] as T? : held;
-    final category = v['category'] as String?;
+    final named = v['category'] as String?;
+    final category = named == null
+        ? current.serviceCategory
+        : ServiceCategory.values.byName(named);
     await _r.serviceRecords.updateRecord(
       ServiceRecord(
         id: id,
@@ -209,9 +216,7 @@ class ServiceRecordWrites extends WritableEntry {
         serviceKindId: v.containsKey('service_kind_id')
             ? v['service_kind_id'] as String?
             : current.serviceKindId,
-        serviceCategory: category == null
-            ? current.serviceCategory
-            : ServiceCategory.values.byName(category),
+        serviceCategory: category,
         serviceDate: calendarDay(v['service_date']) ?? current.serviceDate,
         nextServiceDue: v.containsKey('next_service_due_date')
             ? calendarDay(v['next_service_due_date'])
@@ -220,7 +225,10 @@ class ServiceRecordWrites extends WritableEntry {
         cost: kept<num>('cost', current.cost)?.toDouble(),
         currency: v['currency'] as String? ?? current.currency,
         notes: v['notes'] as String? ?? current.notes,
-        firmwareVersion: kept('firmware_version', current.firmwareVersion),
+        // A record moved to an ordinary service drops the version.
+        firmwareVersion: category == ServiceCategory.firmwareUpdate
+            ? kept('firmware_version', current.firmwareVersion)
+            : null,
         createdAt: current.createdAt,
         updatedAt: current.updatedAt,
       ),

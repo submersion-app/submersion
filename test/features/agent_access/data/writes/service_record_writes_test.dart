@@ -412,6 +412,28 @@ void main() {
     expect(plan.items.single.block, isNotNull);
   });
 
+  Future<String?> storedVersion(String id) async => (await (db.select(
+    db.serviceRecords,
+  )..where((r) => r.id.equals(id))).getSingle()).firmwareVersion;
+
+  test('a firmware record turned into a service drops its version', () async {
+    await firmwareRecord('fw', DateTime(2026, 10, 1));
+    await h.run([
+      updateOp('service_records', 'fw', {'category': 'annual'}),
+    ]);
+    expect(await storedVersion('fw'), isNull);
+  });
+
+  test('an ordinary service keeps no firmware version', () async {
+    final id = (await h.run([
+      createOp('service_records', {
+        ...record('2026-03-01'),
+        'firmware_version': 'V95',
+      }),
+    ])).created.single.id;
+    expect(await storedVersion(id), isNull);
+  });
+
   test('an agent logs a firmware update with no service type', () async {
     final plan = await h.preview([
       createOp('service_records', {

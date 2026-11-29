@@ -12,6 +12,7 @@ import 'package:submersion/features/firmware/domain/firmware_status.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
 import 'package:submersion/features/firmware/presentation/widgets/log_firmware_update_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 /// How many newer releases show before "Show all".
 const int _shownReleases = 3;
@@ -45,6 +46,8 @@ class _FirmwareCardState extends ConsumerState<FirmwareCard> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final status = ref.watch(firmwareStatusProvider(item.id));
+    final unlocked =
+        RecordEditScope.maybeOf<EquipmentItem>(context)?.isUnlocked ?? false;
     final registrations = item.type == EquipmentType.computer
         ? ref.watch(computersForEquipmentProvider(item.id)).value ?? const []
         : const <Never>[];
@@ -91,13 +94,18 @@ class _FirmwareCardState extends ConsumerState<FirmwareCard> {
                 key: const ValueKey('firmware-log-update'),
                 icon: const Icon(Icons.system_update_alt),
                 label: Text(l10n.firmware_card_log),
-                onPressed: () => showLogFirmwareUpdateDialog(
-                  context,
-                  item: item,
-                  suggestedVersion: status is FirmwareUpdateAvailable
-                      ? status.latest.version
-                      : null,
-                ),
+                // While the page is unlocked its Save writes the item's
+                // attributes as the sitting holds them, which would undo a
+                // version written here; Service history holds one instead.
+                onPressed: unlocked
+                    ? null
+                    : () => showLogFirmwareUpdateDialog(
+                        context,
+                        item: item,
+                        suggestedVersion: status is FirmwareUpdateAvailable
+                            ? status.latest.version
+                            : null,
+                      ),
               ),
             ),
           ],

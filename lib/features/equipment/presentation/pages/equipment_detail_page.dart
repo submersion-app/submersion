@@ -383,7 +383,7 @@ class _EquipmentDetailContent extends ConsumerWidget {
           const SizedBox(height: 24),
           // The firmware it runs and the catalogue's word on it (#5104).
           if (EquipmentAttributeCatalog.hasFirmware(equipment.type)) ...[
-            FirmwareCard(item: equipment),
+            _calculated(FirmwareCard(item: equipment)),
             const SizedBox(height: 24),
           ],
           if (equipment.type == EquipmentType.transmitter) ...[

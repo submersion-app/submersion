@@ -17,6 +17,7 @@ import 'package:submersion/features/firmware/domain/firmware_status.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_status_providers.dart';
 import 'package:submersion/features/firmware/presentation/widgets/firmware_card.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
@@ -69,6 +70,7 @@ void main() {
     double width = 800,
     List<DiveComputer> computers = const [],
     List<Object> extra = const [],
+    RecordEditController<EquipmentItem>? sitting,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, 1600);
@@ -90,7 +92,14 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SingleChildScrollView(child: FirmwareCard(item: item)),
+            body: SingleChildScrollView(
+              child: sitting == null
+                  ? FirmwareCard(item: item)
+                  : RecordEditScope<EquipmentItem>(
+                      controller: sitting,
+                      child: FirmwareCard(item: item),
+                    ),
+            ),
           ),
         ),
       ),
@@ -291,6 +300,31 @@ void main() {
           .text,
       'V95',
     );
+  });
+
+  testWidgets('an unlocked page logs no update past its sitting', (
+    tester,
+  ) async {
+    // A direct write would be undone by the sitting's Save, which writes the
+    // item's attributes as it holds them; Service history holds one instead.
+    final item = computer(firmware: 'V92');
+    final sitting = RecordEditController<EquipmentItem>(onSave: (_) async {});
+    addTearDown(sitting.dispose);
+    sitting.unlock(item);
+    await pump(
+      tester,
+      item,
+      FirmwareUpdateAvailable(perdix, perdix.releases.sublist(0, 2)),
+      sitting: sitting,
+    );
+    ButtonStyleButton log() => tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('firmware-log-update')),
+    );
+    expect(log().onPressed, isNull);
+
+    sitting.lock();
+    await tester.pumpAndSettle();
+    expect(log().onPressed, isNotNull);
   });
 
   testWidgets('another item opens folded', (tester) async {
