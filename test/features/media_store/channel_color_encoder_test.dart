@@ -71,6 +71,47 @@ void main() {
     },
   );
 
+  test('an overlay and an output short side go over the channel', () async {
+    Map<Object?, Object?>? args;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      args = call.arguments as Map<Object?, Object?>;
+      return null;
+    });
+    final overlay = OverlayTimeline(
+      sprites: const [
+        OverlaySprite(id: 1, path: '/s/1.png', width: 4, height: 4),
+      ],
+      placements: [
+        OverlayPlacement(
+          spriteId: 1,
+          startMs: 0,
+          endMs: 100,
+          keys: const [OverlayKeyframe(0, OverlayRect(0, 0, 4, 4))],
+        ),
+      ],
+    );
+    await ChannelTranscodeEngine().encodeWithColor(
+      source: File('/in.mov'),
+      output: File('/out.mp4'),
+      timeline: timeline,
+      overlay: overlay,
+      outputShortSide: 720,
+    );
+    expect(args!['overlay'], overlay.toChannel());
+    expect(args!['shortSide'], 720);
+  });
+
+  test('without an overlay none goes over the channel', () async {
+    Map<Object?, Object?>? args;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      args = call.arguments as Map<Object?, Object?>;
+      return null;
+    });
+    await encode();
+    expect(args!['overlay'], isNull);
+    expect(args!['shortSide'], isNull);
+  });
+
   test(
     'progress events with its progressId reach onProgress, clamped',
     () async {

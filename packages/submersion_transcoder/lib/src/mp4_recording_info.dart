@@ -182,6 +182,37 @@ Uint8List _lociBox(double lat, double lon, double alt) {
   ]);
 }
 
+/// The size [file]'s video track is displayed at (issue #5143): its `tkhd`
+/// presentation width and height, swapped when the track's matrix turns it
+/// a quarter (portrait phone clips). Null when there is no video track or
+/// the file cannot be read.
+Future<({int width, int height})?> readMp4DisplaySize(File file) async {
+  RandomAccessFile? raf;
+  try {
+    raf = await file.open();
+    final moov = await _findTopLevel(raf, 'moov');
+    if (moov == null) return null;
+    await raf.setPosition(moov.payloadStart);
+    final bytes = await raf.read(moov.payloadLength);
+    final at = _videoMatrixOffset(bytes);
+    // The width and height follow the matrix, 16.16 fixed point.
+    if (at == null || at + 44 > bytes.length) return null;
+    final data = ByteData.sublistView(bytes);
+    final width = data.getUint32(at + 36) >> 16;
+    final height = data.getUint32(at + 40) >> 16;
+    if (width == 0 || height == 0) return null;
+    // A quarter turn puts the rotation in b and c, leaving a at zero.
+    final quarterTurn = data.getInt32(at) == 0 && data.getInt32(at + 4) != 0;
+    return quarterTurn
+        ? (width: height, height: width)
+        : (width: width, height: height);
+  } on Object {
+    return null;
+  } finally {
+    await raf?.close();
+  }
+}
+
 /// The display matrix of [file]'s video track (its `tkhd`, nine 32-bit
 /// fixed-point values), which carries the clip's rotation. Null when there
 /// is no video track or the file cannot be read.

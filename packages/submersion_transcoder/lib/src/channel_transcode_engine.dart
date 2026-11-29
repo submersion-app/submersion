@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:submersion_transcoder/src/color_encoder.dart';
 import 'package:submersion_transcoder/src/color_timeline.dart';
 import 'package:submersion_transcoder/src/mp4_recording_info.dart';
+import 'package:submersion_transcoder/src/overlay_timeline.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
 import 'package:submersion_transcoder/src/transcode_target.dart';
 import 'package:submersion_transcoder/src/video_probe.dart';
@@ -168,6 +169,8 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
     required ColorTimeline timeline,
     ColorEncodeCancel? cancel,
     void Function(double fraction)? onProgress,
+    OverlayTimeline? overlay,
+    int? outputShortSide,
   }) async {
     if (cancel?.isCancelled ?? false) throw const TranscodeCancelledException();
     // Read here, once, for every platform: encoders do not all read the
@@ -238,6 +241,10 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
         'timeline': timeline.toChannel(),
         'location': recording.location,
         'progressId': progressId,
+        'overlay': overlay == null || overlay.isEmpty
+            ? null
+            : overlay.toChannel(),
+        'shortSide': outputShortSide,
       });
       final copy = await readMp4RecordingInfo(output);
       // An encoder that turned a rotated clip's frames upright (Media
