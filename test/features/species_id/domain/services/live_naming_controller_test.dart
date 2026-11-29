@@ -123,6 +123,21 @@ void main() {
     expect(boxes.last.track, isNot(track));
   });
 
+  test('two animals over one earlier box never share its track', () async {
+    await controller.offer(frame);
+    await settle();
+    final track = emitted.single.boxes.single.track;
+    // Both overlap the earlier box; the second overlaps it more.
+    seen = [_fish(0.16, 0.16), _fish(0.12, 0.12)];
+    clock = clock.add(const Duration(seconds: 1));
+    await controller.offer(frame);
+    await settle();
+
+    final tracks = [for (final b in emitted.last.boxes) b.track];
+    expect(tracks.toSet(), hasLength(2));
+    expect(tracks.last, track, reason: 'the closer one keeps the track');
+  });
+
   test('after dispose nothing is wanted or named', () async {
     await controller.dispose();
 

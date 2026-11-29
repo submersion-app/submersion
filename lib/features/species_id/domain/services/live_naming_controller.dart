@@ -99,16 +99,17 @@ class LiveNamingController {
       }
       final analysis = await _analyze(frame.jpeg);
       final names = await _name(analysis.detections);
+      final found = [
+        for (final d in analysis.detections)
+          IdentificationBox(x: d.x, y: d.y, width: d.width, height: d.height),
+      ];
+      final tracks = _matchTracks(found);
       final boxes = [
-        for (var i = 0; i < analysis.detections.length; i++)
-          _tracked(
-            IdentificationBox(
-              x: analysis.detections[i].x,
-              y: analysis.detections[i].y,
-              width: analysis.detections[i].width,
-              height: analysis.detections[i].height,
-            ),
-            i < names.length ? names[i] : null,
+        for (var i = 0; i < found.length; i++)
+          LiveBox(
+            box: found[i],
+            name: i < names.length ? names[i] : null,
+            track: tracks[i] ?? _nextTrack++,
           ),
       ];
       _previous = boxes;
@@ -124,19 +125,27 @@ class LiveNamingController {
     return available != null && available < memoryMarginBytes;
   }
 
-  /// [box], keeping the track of the previous frame's box it overlaps most
-  /// when that is at least [liveTrackIou].
-  LiveBox _tracked(IdentificationBox box, String? name) {
-    LiveBox? best;
-    var bestIou = liveTrackIou;
-    for (final previous in _previous) {
-      final overlap = previous.box.iou(box);
-      if (overlap >= bestIou) {
-        best = previous;
-        bestIou = overlap;
-      }
+  /// The previous frame's track each of [found] keeps, by index, or null
+  /// for a new one. One to one: the pairs that overlap most are matched
+  /// first, each previous box at most once, and only at [liveTrackIou] or
+  /// more. Two animals over one earlier box never share its track (the
+  /// overlay keys its labels by track).
+  List<int?> _matchTracks(List<IdentificationBox> found) {
+    final pairs = [
+      for (var i = 0; i < found.length; i++)
+        for (var j = 0; j < _previous.length; j++)
+          if (_previous[j].box.iou(found[i]) case final iou
+              when iou >= liveTrackIou)
+            (i: i, j: j, iou: iou),
+    ]..sort((a, b) => b.iou.compareTo(a.iou));
+    final tracks = List<int?>.filled(found.length, null);
+    final taken = <int>{};
+    for (final pair in pairs) {
+      if (tracks[pair.i] != null || taken.contains(pair.j)) continue;
+      tracks[pair.i] = _previous[pair.j].track;
+      taken.add(pair.j);
     }
-    return LiveBox(box: box, name: name, track: best?.track ?? _nextTrack++);
+    return tracks;
   }
 
   void _emit(LiveLabels labels) {
