@@ -95,8 +95,8 @@ void main() {
           CREATE TABLE dives (
             id TEXT NOT NULL PRIMARY KEY, diver_id TEXT, computer_id TEXT,
             dive_date_time INTEGER NOT NULL DEFAULT 0,
-            -- In every real v314 database (it arrived early in the ladder):
-            -- the upgrade orders a diver's dives by it (issue #5168).
+            -- Present since the early ladder (v2 to v29); the device gear
+            -- upgrade orders by it (issue #5166).
             is_planned INTEGER NOT NULL DEFAULT 0
           )
         ''');

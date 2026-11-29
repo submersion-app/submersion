@@ -1884,6 +1884,10 @@ class AppDatabase extends _$AppDatabase {
     // so the floor does not move. Numbered 399 because main and open work
     // hold 388 to 398.
     399,
+    // v400: service_records.firmware_version, the version a firmware update
+    // installed (issue #5104). Nullable, no backfill; the floor does not
+    // move. Numbered 400 because main and open work hold 388 to 399.
+    400,
     // v401: the device-local held_media table, for keeping media with no
     // place away from older devices (issue #5122). Never synced, so the
     // floor does not move. A build below it deletes such media. Numbered
