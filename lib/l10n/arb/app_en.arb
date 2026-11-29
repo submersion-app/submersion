@@ -39540,6 +39540,7 @@
   "equipment_catalogueReview_applied": "{count, plural, =1{Updated {count} item} other{Updated {count} items}}",
   "@equipment_catalogueReview_applied": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogueReview_error": "Could not apply the changes",
+  "equipment_catalogueReview_nothingApplied": "Nothing was updated. The gear changed since this list was made, or needs its brand and model.",
   "equipment_catalogueReview_loadError": "Could not read your gear or the catalogue",
   "equipment_catalogueReview_notice": "Catalogue details are available for your gear",
   "equipment_catalogueReview_noticeReview": "Review",

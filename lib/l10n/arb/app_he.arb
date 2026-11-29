@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "עדיין אין בקטלוג דבר שתואם לציוד שלך. דגמים חדשים מגיעים עם עדכוני הקטלוג.",
   "equipment_catalogueReview_applied": "{count, plural, =1{פריט אחד עודכן} other{{count} פריטים עודכנו}}",
   "equipment_catalogueReview_error": "לא ניתן היה להחיל את השינויים",
+  "equipment_catalogueReview_nothingApplied": "דבר לא עודכן. הציוד השתנה מאז שהרשימה נוצרה, או שחסרים לו המותג והדגם.",
   "equipment_catalogueReview_loadError": "לא ניתן לקרוא את הציוד שלך או את הקטלוג",
   "equipment_catalogueReview_notice": "יש פרטי קטלוג לציוד שלך",
   "equipment_catalogueReview_noticeReview": "בדיקה",

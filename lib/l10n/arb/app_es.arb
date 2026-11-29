@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "Aún no hay nada en el catálogo que coincida con tu equipo. Los modelos nuevos llegan con las actualizaciones del catálogo.",
   "equipment_catalogueReview_applied": "{count, plural, =1{{count} elemento actualizado} other{{count} elementos actualizados}}",
   "equipment_catalogueReview_error": "No se pudieron aplicar los cambios",
+  "equipment_catalogueReview_nothingApplied": "No se actualizó nada. El equipo cambió desde que se creó esta lista, o le faltan la marca y el modelo.",
   "equipment_catalogueReview_loadError": "No se pudo leer tu equipo ni el catálogo",
   "equipment_catalogueReview_notice": "Hay datos del catálogo para tu equipo",
   "equipment_catalogueReview_noticeReview": "Revisar",

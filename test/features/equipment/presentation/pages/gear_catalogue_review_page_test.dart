@@ -50,6 +50,10 @@ class _FakeService implements GearCatalogueApplyService {
 
   List<EquipmentItem> items;
   final applied = <GearCatalogueApplyRequest>[];
+
+  /// Skips every request, as the real write does for an item changed
+  /// since the list was built.
+  bool skipAll = false;
   final rejected = <String>[];
 
   @override
@@ -57,6 +61,7 @@ class _FakeService implements GearCatalogueApplyService {
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
   }) async {
+    if (skipAll) return 0;
     applied.addAll(requests);
     items = [
       for (final item in items)
@@ -253,5 +258,20 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Nothing in the catalogue'), findsNothing);
+  });
+
+  testWidgets('an Apply that writes nothing says why', (tester) async {
+    final service = await pumpPage(tester, [exact]);
+    service.skipAll = true;
+    await tester.tap(find.text('Apply (1)'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Nothing was updated. The gear changed since this list was made, '
+        'or needs its brand and model.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Updated'), findsNothing);
   });
 }

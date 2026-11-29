@@ -67855,6 +67855,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Änderungen konnten nicht angewendet werden';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Nichts wurde aktualisiert. Die Ausrüstung wurde seit dem Erstellen dieser Liste geändert oder braucht Marke und Modell.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Deine Ausrüstung oder der Katalog konnte nicht gelesen werden';
 

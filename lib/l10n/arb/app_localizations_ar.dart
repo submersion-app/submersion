@@ -69053,6 +69053,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_catalogueReview_error => 'تعذّر تطبيق التغييرات';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'لم يُحدَّث شيء. تغيّرت المعدات منذ إنشاء هذه القائمة، أو تنقصها العلامة التجارية والطراز.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'تعذّرت قراءة معداتك أو الكتالوج';
 

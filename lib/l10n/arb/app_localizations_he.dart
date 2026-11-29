@@ -66605,6 +66605,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogueReview_error => 'לא ניתן היה להחיל את השינויים';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'דבר לא עודכן. הציוד השתנה מאז שהרשימה נוצרה, או שחסרים לו המותג והדגם.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'לא ניתן לקרוא את הציוד שלך או את הקטלוג';
 

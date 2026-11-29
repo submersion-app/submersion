@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "Nel catalogo non c'è ancora nulla che corrisponda alla tua attrezzatura. I nuovi modelli arrivano con gli aggiornamenti del catalogo.",
   "equipment_catalogueReview_applied": "{count, plural, =1{{count} elemento aggiornato} other{{count} elementi aggiornati}}",
   "equipment_catalogueReview_error": "Impossibile applicare le modifiche",
+  "equipment_catalogueReview_nothingApplied": "Non è stato aggiornato nulla. L'attrezzatura è cambiata da quando è stato creato questo elenco, oppure le mancano marca e modello.",
   "equipment_catalogueReview_loadError": "Impossibile leggere la tua attrezzatura o il catalogo",
   "equipment_catalogueReview_notice": "Sono disponibili dettagli del catalogo per la tua attrezzatura",
   "equipment_catalogueReview_noticeReview": "Controlla",

@@ -106117,6 +106117,12 @@ abstract class AppLocalizations {
   /// **'Could not apply the changes'**
   String get equipment_catalogueReview_error;
 
+  /// No description provided for @equipment_catalogueReview_nothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was updated. The gear changed since this list was made, or needs its brand and model.'**
+  String get equipment_catalogueReview_nothingApplied;
+
   /// No description provided for @equipment_catalogueReview_loadError.
   ///
   /// In en, this message translates to:

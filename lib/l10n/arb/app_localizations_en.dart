@@ -66966,6 +66966,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_catalogueReview_error => 'Could not apply the changes';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Nothing was updated. The gear changed since this list was made, or needs its brand and model.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Could not read your gear or the catalogue';
 

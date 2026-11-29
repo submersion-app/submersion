@@ -19725,6 +19725,7 @@
   "equipment_catalogueReview_empty": "カタログにはまだお使いの器材に一致するものがありません。新しいモデルはカタログの更新で追加されます。",
   "equipment_catalogueReview_applied": "{count, plural, other{{count}件を更新しました}}",
   "equipment_catalogueReview_error": "変更を適用できませんでした",
+  "equipment_catalogueReview_nothingApplied": "何も更新されませんでした。このリストの作成後に器材が変更されたか、ブランドとモデルが必要です。",
   "equipment_catalogueReview_loadError": "器材またはカタログを読み込めませんでした",
   "equipment_catalogueReview_notice": "器材のカタログ情報があります",
   "equipment_catalogueReview_noticeReview": "確認",

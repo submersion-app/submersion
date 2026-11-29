@@ -67963,6 +67963,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível aplicar as alterações';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Nada foi atualizado. O equipamento mudou desde que esta lista foi criada, ou falta-lhe a marca e o modelo.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Não foi possível ler o teu equipamento ou o catálogo';
 

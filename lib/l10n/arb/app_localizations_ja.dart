@@ -65231,6 +65231,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogueReview_error => '変更を適用できませんでした';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '何も更新されませんでした。このリストの作成後に器材が変更されたか、ブランドとモデルが必要です。';
+
+  @override
   String get equipment_catalogueReview_loadError => '器材またはカタログを読み込めませんでした';
 
   @override

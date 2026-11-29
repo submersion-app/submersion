@@ -68125,6 +68125,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible d\'appliquer les modifications';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Rien n\'a été mis à jour. L\'équipement a changé depuis la création de cette liste, ou il lui manque sa marque et son modèle.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Impossible de lire votre équipement ou le catalogue';
 

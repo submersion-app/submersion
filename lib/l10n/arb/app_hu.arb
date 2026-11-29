@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "A katalógusban még semmi sem egyezik a felszereléseddel. Az új modellek a katalógusfrissítésekkel érkeznek.",
   "equipment_catalogueReview_applied": "{count, plural, other{{count} tétel frissítve}}",
   "equipment_catalogueReview_error": "A módosításokat nem sikerült alkalmazni",
+  "equipment_catalogueReview_nothingApplied": "Semmi sem frissült. A felszerelés megváltozott a lista elkészülte óta, vagy hiányzik a márkája és a modellje.",
   "equipment_catalogueReview_loadError": "Nem sikerült beolvasni a felszerelésedet vagy a katalógust",
   "equipment_catalogueReview_notice": "Katalógusadatok érhetők el a felszerelésedhez",
   "equipment_catalogueReview_noticeReview": "Áttekintés",

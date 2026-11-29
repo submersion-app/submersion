@@ -63719,6 +63719,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogueReview_error => '无法应用更改';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '没有更新任何内容。自此列表生成后装备已更改，或缺少品牌和型号。';
+
+  @override
   String get equipment_catalogueReview_loadError => '无法读取你的装备或目录';
 
   @override

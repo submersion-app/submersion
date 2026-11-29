@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "目录中还没有与你的装备匹配的内容。新型号会随目录更新加入。",
   "equipment_catalogueReview_applied": "{count, plural, other{已更新 {count} 件}}",
   "equipment_catalogueReview_error": "无法应用更改",
+  "equipment_catalogueReview_nothingApplied": "没有更新任何内容。自此列表生成后装备已更改，或缺少品牌和型号。",
   "equipment_catalogueReview_loadError": "无法读取你的装备或目录",
   "equipment_catalogueReview_notice": "你的装备有可用的目录信息",
   "equipment_catalogueReview_noticeReview": "查看",

@@ -67997,6 +67997,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile applicare le modifiche';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Non è stato aggiornato nulla. L\'attrezzatura è cambiata da quando è stato creato questo elenco, oppure le mancano marca e modello.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Impossibile leggere la tua attrezzatura o il catalogo';
 

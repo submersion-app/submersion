@@ -67599,6 +67599,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A módosításokat nem sikerült alkalmazni';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Semmi sem frissült. A felszerelés megváltozott a lista elkészülte óta, vagy hiányzik a márkája és a modellje.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Nem sikerült beolvasni a felszerelésedet vagy a katalógust';
 

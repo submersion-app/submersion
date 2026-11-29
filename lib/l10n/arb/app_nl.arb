@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "Nog niets in de catalogus komt overeen met je uitrusting. Nieuwe modellen komen met catalogusupdates.",
   "equipment_catalogueReview_applied": "{count, plural, =1{{count} item bijgewerkt} other{{count} items bijgewerkt}}",
   "equipment_catalogueReview_error": "De wijzigingen konden niet worden toegepast",
+  "equipment_catalogueReview_nothingApplied": "Er is niets bijgewerkt. De uitrusting is gewijzigd sinds deze lijst is gemaakt, of mist merk en model.",
   "equipment_catalogueReview_loadError": "Je uitrusting of de catalogus kon niet worden gelezen",
   "equipment_catalogueReview_notice": "Er zijn catalogusgegevens voor je uitrusting",
   "equipment_catalogueReview_noticeReview": "Bekijken",

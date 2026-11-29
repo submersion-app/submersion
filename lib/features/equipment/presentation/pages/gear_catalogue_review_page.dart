@@ -38,7 +38,13 @@ class GearCatalogueReviewPage extends ConsumerWidget {
       try {
         final written = await write();
         if (written != null && context.mounted) {
-          say(l10n.equipment_catalogueReview_applied(written));
+          // Every row skipped: the service found the items changed since
+          // listing, or the link one would get is one its names never show.
+          say(
+            written == 0
+                ? l10n.equipment_catalogueReview_nothingApplied
+                : l10n.equipment_catalogueReview_applied(written),
+          );
         }
       } catch (_) {
         // The notifier has logged it; the rows are still there to retry.

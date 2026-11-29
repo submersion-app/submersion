@@ -67589,6 +67589,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De wijzigingen konden niet worden toegepast';
 
   @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Er is niets bijgewerkt. De uitrusting is gewijzigd sinds deze lijst is gemaakt, of mist merk en model.';
+
+  @override
   String get equipment_catalogueReview_loadError =>
       'Je uitrusting of de catalogus kon niet worden gelezen';
 

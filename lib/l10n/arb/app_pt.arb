@@ -19726,6 +19726,7 @@
   "equipment_catalogueReview_empty": "Ainda nada no catálogo corresponde ao teu equipamento. Os novos modelos chegam com as atualizações do catálogo.",
   "equipment_catalogueReview_applied": "{count, plural, =1{{count} item atualizado} other{{count} itens atualizados}}",
   "equipment_catalogueReview_error": "Não foi possível aplicar as alterações",
+  "equipment_catalogueReview_nothingApplied": "Nada foi atualizado. O equipamento mudou desde que esta lista foi criada, ou falta-lhe a marca e o modelo.",
   "equipment_catalogueReview_loadError": "Não foi possível ler o teu equipamento ou o catálogo",
   "equipment_catalogueReview_notice": "Há detalhes do catálogo para o teu equipamento",
   "equipment_catalogueReview_noticeReview": "Rever",
