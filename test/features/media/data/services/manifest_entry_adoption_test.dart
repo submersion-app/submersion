@@ -10,6 +10,7 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
 import 'package:submersion/features/media/data/services/manifest_url_identity.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 
 ManifestEntry _entry(String key, String url) =>
     ManifestEntry(entryKey: key, url: url);
@@ -245,16 +246,21 @@ void main() {
       manifestUrl: 'https://feed.example.com/m.json',
       format: ManifestFormat.json,
     );
+    final link = SynologyShareLink.tryParseShareUrl(
+      'https://nas.example.com/mo/sharing/code1',
+    )!;
+    String item(int id, String cacheKey) =>
+        link.originalUri(id: id, cacheKey: cacheKey).toString();
     await insertRow(
       'a',
-      'https://h/a.jpg',
+      item(42, '42_1'),
       subscriptionId: sub.id,
-      entryKey: 'hash-old',
+      entryKey: 't1-s5',
     );
     final left = await entriesNotYetIn(mediaRepo, sub.id, [
-      _entry('hash-new', 'https://h/a.jpg'),
-      _entry('kb', 'https://h/b.jpg'),
+      _entry('t3601-s6', item(42, '42_2')),
+      _entry('t9-s9', item(43, '43_1')),
     ]);
-    expect(left.map((e) => e.entryKey), ['kb']);
+    expect(left.map((e) => e.entryKey), ['t9-s9']);
   });
 }

@@ -71,12 +71,23 @@ class _FakeDiveRepo implements DiveRepository {
   /// Makes every dive lookup throw, as a locked or closing database would.
   bool failLookups = false;
 
+  /// Runs once on the next dive lookup: something the user does while the
+  /// poll is in flight.
+  Future<void> Function()? onNextLookup;
+
   @override
   Future<List<domain.Dive>> getDivesInRange(
     DateTime start,
     DateTime end, {
     String? diverId,
-  }) async => failLookups
+  }) async {
+    final hook = onNextLookup;
+    onNextLookup = null;
+    await hook?.call();
+    return _inRange(diverId);
+  }
+
+  List<domain.Dive> _inRange(String? diverId) => failLookups
       ? throw StateError('database is locked')
       : [
           for (final d in dives)
@@ -298,6 +309,44 @@ void main() {
     expect(rows.single.diveId, 'd2');
   });
 
+  test('a move the user makes while the poll runs is kept', () async {
+    final before = await importAndEdit();
+    diveRepo.onNextLookup = () =>
+        mediaRepo.reassignMediaToDive([before.id], 'd3');
+
+    final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 15, 10))]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.diveId, 'd3');
+  });
+
+  test('a dive with no diver never hands its photo to a buddy', () async {
+    // A logbook kept before divers were added, with a buddy's dive in it,
+    // and no active diver: the lookup cannot be scoped.
+    diveRepo.dives
+      ..[0] = _dive('d1', DateTime.utc(2024, 6, 1, 11, 50))
+      ..removeAt(1);
+    final before = await importAndEdit();
+
+    final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 15, 10))]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.diveId, 'd1');
+  });
+
+  test('dives without a diver are one diver\'s dives', () async {
+    diveRepo.dives
+      ..[0] = _dive('d1', DateTime.utc(2024, 6, 1, 11, 50))
+      ..[1] = _dive('d2', DateTime.utc(2024, 6, 1, 15))
+      ..removeAt(2);
+    final before = await importAndEdit();
+
+    final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 15, 10))]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.diveId, 'd2');
+  });
+
   test('a failed dive lookup keeps the photo and still re-keys it', () async {
     final before = await importAndEdit();
     diveRepo.failLookups = true;
@@ -353,8 +402,10 @@ void main() {
     expect(rows.single.diveId, 'd2');
   });
 
-  test('a feed entry keyed on URL and time keeps its row', () async {
-    // Feeds without ids key an entry on a hash of URL and time.
+  test('a feed entry keyed on URL and time is not taken over', () async {
+    // Feeds without ids key an entry on a hash of URL and time, and the
+    // same URL may carry another photo now: the old row is left missing
+    // rather than handing its annotations to a different photo.
     const url = 'https://feed.example.com/a.jpg';
     ManifestEntry entry(String key, DateTime takenAt) => ManifestEntry(
       entryKey: key,
@@ -370,9 +421,10 @@ void main() {
       entry('hash-2', original.add(const Duration(minutes: 5))),
     ]);
 
-    expect(rows, hasLength(1));
-    expect(rows.single.id, before.id);
-    expect(rows.single.entryKey, 'hash-2');
-    expect(rows.single.isOrphaned, isFalse);
+    expect(rows, hasLength(2));
+    final old = rows.firstWhere((m) => m.id == before.id);
+    expect(old.entryKey, 'hash-1');
+    expect(old.isOrphaned, isTrue);
+    expect(rows.firstWhere((m) => m.id != before.id).entryKey, 'hash-2');
   });
 }

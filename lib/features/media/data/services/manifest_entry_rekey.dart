@@ -14,26 +14,31 @@ class ManifestRekeyPlan {
   final List<ManifestEntry> remaining;
 }
 
-/// The item a manifest URL shows, independent of the entry key.
+/// The item a manifest URL shows, independent of the entry key, or null
+/// when the URL does not name one.
 ///
-/// A Synology Photos share is named by its share and item id: the URL also
-/// carries the item's cache key, which changes whenever the file is
+/// Only a Synology Photos share names its items: share and item id. The URL
+/// also carries the item's cache key, which changes whenever the file is
 /// rewritten (a corrected capture time does that), while the id stays.
-/// Any other feed is named by its URL, parsed so two spellings of one URL
-/// agree.
-String manifestItemIdentity(String url) {
+///
+/// Any other feed's URL is no identity. A feed without ids keys an entry on
+/// URL and capture time, so a new key at the same URL is a corrected time
+/// as often as another photo published under a reused URL (a numbered file
+/// name that wrapped around), and the feeds send nothing that tells the two
+/// apart. Taking it for the same item would hand the old photo's species,
+/// people, tags and dive to a different one; a duplicate is visible and can
+/// be removed.
+String? manifestItemIdentity(String url) {
   final uri = Uri.tryParse(url);
-  if (uri == null) return url;
+  if (uri == null) return null;
   final id = SynologyShareLink.itemIdOf(uri);
   final link = id == null ? null : SynologyShareLink.tryParseApiUri(uri);
-  if (link != null) return 'synology|${link.key}|$id';
-  return uri.toString();
+  return link == null ? null : 'synology|${link.key}|$id';
 }
 
-/// Whether [entry] cannot be the item [row] shows although both point at
-/// one item: a feed that reuses a URL for another photo (a numbered file
-/// name that wrapped around). A corrected capture time changes neither the
-/// file name nor the pixel size; a turned photo swaps the two sides.
+/// Whether [entry] cannot be the item [row] shows although both name one
+/// item: a corrected capture time changes neither the file name nor the
+/// pixel size (a turned photo swaps the two sides).
 bool _contradicts(MediaItem row, ManifestEntry entry) {
   final name = row.originalFilename;
   final newName = entry.filename;
@@ -51,17 +56,15 @@ bool _contradicts(MediaItem row, ManifestEntry entry) {
 /// longer lists) with [fresh] entries (keys the subscription does not hold)
 /// that show the same item.
 ///
-/// A feed's entry key can change while the item stays the same: Synology
-/// keys an item on its capture time and file size, a feed without ids on
-/// its URL and capture time, so correcting the time gives the item a new
-/// key (issue #5205). Without this the old row is marked missing and the
-/// item imported a second time, without the species, people, tags and
-/// caption recorded on the old row.
+/// A Synology share keys an item on its capture time and file size, so
+/// correcting the time gives the item a new key (issue #5205). Without this
+/// the old row is marked missing and the item imported a second time,
+/// without the species, people, tags and caption recorded on the old row.
 ///
-/// Only one-to-one pairs are taken: where two rows or two entries share an
-/// item, nothing tells which belongs to which, and those entries go through
-/// the normal import as before. Neither is a pair whose file name or pixel
-/// size disagree.
+/// Only items [manifestItemIdentity] names are paired, and only one to one:
+/// where two rows or two entries share an item, nothing tells which belongs
+/// to which, and those entries go through the normal import as before.
+/// Neither is a pair whose file name or pixel size disagree.
 ManifestRekeyPlan planManifestRekeys({
   required Iterable<MediaItem> stale,
   required List<ManifestEntry> fresh,
@@ -72,17 +75,18 @@ ManifestRekeyPlan planManifestRekeys({
   final rowsByItem = <String, List<MediaItem>>{};
   for (final row in stale) {
     final url = row.url;
-    if (url == null || url.isEmpty) continue;
-    rowsByItem.putIfAbsent(manifestItemIdentity(url), () => []).add(row);
+    final item = url == null ? null : manifestItemIdentity(url);
+    if (item == null) continue;
+    rowsByItem.putIfAbsent(item, () => []).add(row);
   }
   if (rowsByItem.isEmpty) {
     return ManifestRekeyPlan(rekeyed: const [], remaining: fresh);
   }
   final entriesByItem = <String, List<ManifestEntry>>{};
   for (final entry in fresh) {
-    entriesByItem
-        .putIfAbsent(manifestItemIdentity(entry.url), () => [])
-        .add(entry);
+    final item = manifestItemIdentity(entry.url);
+    if (item == null) continue;
+    entriesByItem.putIfAbsent(item, () => []).add(entry);
   }
   final rekeyed = <({MediaItem row, ManifestEntry entry})>[];
   final taken = <ManifestEntry>{};

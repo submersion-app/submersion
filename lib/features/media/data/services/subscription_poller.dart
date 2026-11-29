@@ -284,7 +284,7 @@ class SubscriptionPoller {
       );
     }
 
-    final moves = <String, List<String>>{};
+    final moves = <String, List<({String id, String? fromDiveId})>>{};
     for (final (existingRow, entry) in [
       ...present,
       for (final r in rekeys.rekeyed) (r.row, r.entry),
@@ -295,7 +295,10 @@ class SubscriptionPoller {
       }
       final target = await _diveForNewTime(existingRow, patched);
       if (target != null) {
-        moves.putIfAbsent(target, () => []).add(existingRow.id);
+        moves.putIfAbsent(target, () => []).add((
+          id: existingRow.id,
+          fromDiveId: existingRow.diveId,
+        ));
       }
       // A row that was previously orphaned (because the manifest had dropped
       // it) is no longer orphaned now that it reappeared. Its own writer,
@@ -324,13 +327,27 @@ class SubscriptionPoller {
 
     // The poll's moves are one background operation in the change log, not
     // a "Move media" per photo the diver never made.
+    //
+    // The moves were decided from the snapshot read before this poll's
+    // lookups, so each one is checked against the row as it is now: a
+    // photo the user moved meanwhile keeps the user's choice.
     if (moves.isNotEmpty) {
+      final diveNow = {
+        for (final m in await mediaRepo.getAllBySubscription(sub.id))
+          m.id: m.diveId,
+      };
       await ChangeLogScope.automatic(
         DatabaseService.instance.databaseOrNull,
         label: ChangeLogLabels.moveMedia,
         body: () async {
-          for (final MapEntry(key: diveId, value: ids) in moves.entries) {
-            await mediaRepo.reassignMediaToDive(ids, diveId);
+          for (final MapEntry(key: diveId, value: rows) in moves.entries) {
+            final ids = [
+              for (final r in rows)
+                if (diveNow[r.id] == r.fromDiveId) r.id,
+            ];
+            if (ids.isNotEmpty) {
+              await mediaRepo.reassignMediaToDive(ids, diveId);
+            }
           }
         },
       );
@@ -419,8 +436,8 @@ class SubscriptionPoller {
       return null;
     }
     try {
-      final diverId =
-          await diveLinkMatcher.diverOf(diveId) ?? activeDiverId?.call();
+      final owner = await diveLinkMatcher.diverOf(diveId);
+      final diverId = owner ?? activeDiverId?.call();
       final was = await diveLinkMatcher.match(before.takenAt, diverId: diverId);
       if (was.kind != TimestampMatchKind.confident || was.diveId != diveId) {
         return null;
@@ -430,7 +447,13 @@ class SubscriptionPoller {
       if (now.kind != TimestampMatchKind.confident || target == null) {
         return null;
       }
-      return target == diveId ? null : target;
+      if (target == diveId) return null;
+      // The target must belong to the same diver as the dive it leaves; a
+      // lookup that could not be scoped (no owner, no active diver) would
+      // otherwise reach a buddy's dive. Two dives without a diver (a
+      // logbook kept before divers were added) are the same diver.
+      if (await diveLinkMatcher.diverOf(target) != owner) return null;
+      return target;
     } catch (e, st) {
       _log.warning(
         'Dive lookup for ${before.id} failed; it stays on its dive',

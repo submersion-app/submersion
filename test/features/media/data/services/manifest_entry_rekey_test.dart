@@ -70,22 +70,11 @@ void main() {
       );
     });
 
-    test('any other feed names an item by its URL', () {
-      expect(
-        manifestItemIdentity('https://feed.example.com/a.jpg'),
-        manifestItemIdentity('https://feed.example.com/a.jpg'),
-      );
-      expect(
-        manifestItemIdentity('https://feed.example.com/a.jpg'),
-        isNot(manifestItemIdentity('https://feed.example.com/b.jpg')),
-      );
-    });
-
-    test('a URL spelled two ways is one item', () {
-      expect(
-        manifestItemIdentity('HTTPS://Feed.Example.com/a.jpg'),
-        manifestItemIdentity('https://feed.example.com/a.jpg'),
-      );
+    test('any other feed URL names no item', () {
+      // A reused URL can carry another photo; nothing in such a feed tells
+      // that apart from a corrected time.
+      expect(manifestItemIdentity('https://feed.example.com/a.jpg'), isNull);
+      expect(manifestItemIdentity('not a url %%'), isNull);
     });
   });
 
@@ -102,15 +91,17 @@ void main() {
       expect(plan.remaining, isEmpty);
     });
 
-    test('a feed entry keyed on URL and time keeps its row', () {
-      // JSON/CSV/Atom without an id fall back to a hash of URL and time.
+    test('a feed entry at the same URL under a new key is not taken', () {
+      // JSON/CSV without an id key an entry on a hash of URL and time: the
+      // same URL may now be another photo.
       const url = 'https://feed.example.com/a.jpg';
+      final entry = _entry('hash-new', url);
       final plan = planManifestRekeys(
         stale: [_row('r1', 'hash-old', url)],
-        fresh: [_entry('hash-new', url)],
+        fresh: [entry],
       );
-      expect(plan.rekeyed.single.row.id, 'r1');
-      expect(plan.remaining, isEmpty);
+      expect(plan.rekeyed, isEmpty);
+      expect(plan.remaining, [entry]);
     });
 
     test('an entry of a different item is left for the import', () {
@@ -155,17 +146,15 @@ void main() {
       expect(plan.remaining, [entry]);
     });
 
-    test('a reused URL showing another file is not the same item', () {
-      // A numbered file name that wrapped around: same URL, other photo.
-      const url = 'https://feed.example.com/1.jpg';
+    test('another file name under the same item id is not the same item', () {
       final row = _row(
         'r1',
-        'hash-old',
-        url,
+        'k1',
+        _original(42, '42_1'),
       ).copyWith(originalFilename: 'IMG_0001.JPG');
-      const entry = ManifestEntry(
-        entryKey: 'hash-new',
-        url: url,
+      final entry = ManifestEntry(
+        entryKey: 'k2',
+        url: _original(42, '42_2'),
         filename: 'IMG_9001.JPG',
       );
       final plan = planManifestRekeys(stale: [row], fresh: [entry]);
@@ -174,9 +163,16 @@ void main() {
     });
 
     test('the file name is compared without case', () {
-      const url = 'https://feed.example.com/1.jpg';
-      final row = _row('r1', 'k1', url).copyWith(originalFilename: 'a.jpg');
-      const entry = ManifestEntry(entryKey: 'k2', url: url, filename: 'A.JPG');
+      final row = _row(
+        'r1',
+        'k1',
+        _original(42, '42_1'),
+      ).copyWith(originalFilename: 'a.jpg');
+      final entry = ManifestEntry(
+        entryKey: 'k2',
+        url: _original(42, '42_2'),
+        filename: 'A.JPG',
+      );
       expect(
         planManifestRekeys(stale: [row], fresh: [entry]).rekeyed,
         hasLength(1),
@@ -184,10 +180,17 @@ void main() {
     });
 
     test('another pixel size is not the same item, a turned one is', () {
-      const url = 'https://feed.example.com/1.jpg';
-      final row = _row('r1', 'k1', url).copyWith(width: 4000, height: 3000);
-      ManifestEntry sized(int w, int h) =>
-          ManifestEntry(entryKey: 'k2', url: url, width: w, height: h);
+      final row = _row(
+        'r1',
+        'k1',
+        _original(42, '42_1'),
+      ).copyWith(width: 4000, height: 3000);
+      ManifestEntry sized(int w, int h) => ManifestEntry(
+        entryKey: 'k2',
+        url: _original(42, '42_2'),
+        width: w,
+        height: h,
+      );
       expect(
         planManifestRekeys(stale: [row], fresh: [sized(1920, 1080)]).rekeyed,
         isEmpty,

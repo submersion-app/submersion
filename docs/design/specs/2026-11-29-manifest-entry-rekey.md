@@ -2,32 +2,39 @@
 
 ## Problem
 
-A subscription row is matched to its manifest entry by `entryKey`. Some
-sources build that key from facts that can change while the item stays the
-same:
+A subscription row is matched to its manifest entry by `entryKey`. Synology
+Photos shares key an item on capture time and file size (`t<time>-s<size>`),
+on purpose, so a photo moved through File Station or SMB and re-indexed
+under a new item id keeps its row.
 
-- Synology Photos shares key an item on capture time and file size
-  (`t<time>-s<size>`), on purpose, so a photo moved through File Station or
-  SMB and re-indexed under a new item id keeps its row.
-- JSON and CSV feeds without an `id` key an entry on a hash of URL and
-  capture time.
+Correcting a photo's capture time (for example with ExifTool) therefore
+gives it a new key: the time changes, and rewriting the metadata changes the
+file size. The poller used to mark the old row missing and import the item
+again as a new row, without the species, people, tags, caption, favourite
+and pinned time the user had recorded on the old one.
 
-Correcting a photo's capture time therefore gives it a new key. The poller
-used to mark the old row missing and import the item again as a new row,
-without the species, people, tags, caption, favourite and pinned time the
-user had recorded on the old one.
+Checked on a real album: after `exiftool -overwrite_original` shifted the
+capture time and Synology Photos re-indexed the files, every item kept its
+`id`, while `time`, `filesize` and the part of `cache_key` after the id
+changed.
 
 ## Design
 
 ### Recognising the same item
 
 `manifestItemIdentity(url)` names the item a manifest URL shows,
-independent of the entry key:
+independent of the entry key: for a Synology share API URL, share (origin,
+prefix, code) plus item id (`SynologyShareLink.itemIdOf`). The URL's
+`cache_key` changes whenever the file is rewritten; the id does not.
 
-- a Synology share API URL: share (origin, prefix, code) plus item id
-  (`SynologyShareLink.itemIdOf`). The URL's `cache_key` changes whenever the
-  file is rewritten; the id does not.
-- any other URL: the parsed URL, so two spellings agree.
+Any other feed's URL names no item. A JSON or CSV feed without an `id` keys
+an entry on a hash of URL and capture time, so a new key at the same URL is
+a corrected time as often as another photo published under a reused URL (a
+numbered file name that wrapped around), and those feeds send nothing (no
+file name, often no size) that tells the two apart. Taking it for the same
+item would hand the old photo's annotations and dive to a different photo;
+a duplicate is visible and can be removed, so such entries keep the old
+behaviour.
 
 ### Re-keying in the poller
 
@@ -37,14 +44,14 @@ lists, missing or not) with new entries showing the same item. Only
 one-to-one pairs are taken; where two rows or two entries share an item,
 nothing tells which belongs to which, and the entries take the normal path
 as before. A pair whose known file names or pixel sizes disagree (a turned
-photo swaps the sides) is not taken either: that is a feed reusing a URL
-for another photo, not a corrected time.
+photo swaps the sides) is not taken either.
 
 A paired row is patched like any existing row (URL, time, size, ...) and
 takes the new key. It is not marked missing, and a row an earlier poll had
-marked missing is cleared, guarded on its verification stamp as before.
-
-The two cases from the issue are both covered:
+marked missing is cleared, guarded on its verification stamp as before. An
+item Synology drops from the list for a moment while the file is rewritten
+is marked missing by a poll that falls in that moment, and re-keyed and
+cleared by the next.
 
 | Change                          | Key      | Item id  | Matched by            |
 |---------------------------------|----------|----------|-----------------------|
@@ -68,12 +75,18 @@ stores), the poller matches the old and the new time with
   placed it on that dive by hand,
 - the old time confidently matches the dive the row sits on: otherwise the
   user moved it there by hand, and that choice stays,
-- the new time confidently matches a different dive.
+- the new time confidently matches a different dive,
+- that dive belongs to the same diver as the dive the row leaves (two dives
+  without a diver, in a logbook kept before divers were added, count as the
+  same diver).
 
 Both matches are scoped to the diver the row's dive belongs to (falling
-back to the active diver), so a shifted time never hands a photo to a
-buddy's overlapping dive. A missing, ambiguous or failed match never takes a
-photo off its dive.
+back to the active diver). A missing, ambiguous or failed match never takes
+a photo off its dive.
+
+The moves are decided from the rows read at the start of the poll. Right
+before they are written, the rows are read again, and a row whose dive
+changed meanwhile (the user moved it while the poll ran) is left alone.
 
 The moves of one poll are filed as one automatic operation in the change
 log (`ChangeLogScope.automatic`, label "move media"), not as one manual
@@ -88,12 +101,13 @@ the capture time the next time the dive's media renders.
 
 Atom, RSS and JSON/CSV with an `id` keep their key when the time changes;
 the existing patch path updates the time and now also follows it to another
-dive. JSON/CSV without an `id` change their key, and their URL identifies
-the item.
+dive, under the same rules. JSON/CSV without an `id` change their key and
+are imported as a new entry, as before (see above).
 
 ## Not covered
 
-Pairs already duplicated by earlier polls (a missing row next to a new row
-of the same item) are not merged. Merging means moving species, people,
-tags and gear links between rows and deleting one, which needs its own sync
-and undo handling; the issue lists it as optional.
+- Pairs already duplicated by earlier polls (a missing row next to a new row
+  of the same item) are not merged. Merging means moving species, people,
+  tags and gear links between rows and deleting one, which needs its own
+  sync and undo handling; the issue lists it as optional.
+- Feeds without an `id` (see above).
