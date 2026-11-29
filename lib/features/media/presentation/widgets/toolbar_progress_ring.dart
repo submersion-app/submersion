@@ -37,6 +37,14 @@ const double _badgeOverhangBottom = 10;
 /// in the button's corner without covering the icon.
 const double _badgeFontSize = 9;
 
+/// How far the badge grows with the diver's text size: half as large
+/// again keeps it inside the button's corner.
+const double _badgeMaxTextScale = 1.5;
+
+/// The widest the badge may be: a default button's width, so with its right
+/// edge on the button's right it never reaches past the button's left.
+const double _badgeMaxWidth = 48;
+
 /// One trip of the moving highlight round the ring.
 const Duration _period = Duration(milliseconds: 1400);
 
@@ -163,26 +171,34 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Held at its own size: larger text would push it past the button and
-    // over the next icon on the bar. The button's tooltip and semantics
-    // still carry the words at the diver's own size.
-    return MediaQuery.withNoTextScaling(
-      child: DecoratedBox(
-        key: ToolbarProgressRing.badgeKey,
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(Radii.pill),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s4),
-          child: Text(
-            text,
-            maxLines: 1,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontSize: _badgeFontSize,
-              height: 1.4,
-              fontWeight: FontWeight.w600,
-              color: foregroundOn(scheme, fill),
+    // Grows with the diver's text, up to [_badgeMaxTextScale], and shrinks
+    // to fit when that would carry it past the button's edge and over the
+    // next icon on the bar (issue #4870). The button's semantics carry the
+    // words at the diver's own size either way.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: _badgeMaxTextScale,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _badgeMaxWidth),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: DecoratedBox(
+            key: ToolbarProgressRing.badgeKey,
+            decoration: BoxDecoration(
+              color: fill,
+              borderRadius: BorderRadius.circular(Radii.pill),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.s4),
+              child: Text(
+                text,
+                maxLines: 1,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  fontSize: _badgeFontSize,
+                  height: 1.4,
+                  fontWeight: FontWeight.w600,
+                  color: foregroundOn(scheme, fill),
+                ),
+              ),
             ),
           ),
         ),

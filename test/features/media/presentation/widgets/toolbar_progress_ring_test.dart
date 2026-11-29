@@ -173,6 +173,51 @@ void main() {
       });
     }
 
+    /// The badge's size at [scale] times the diver's text size.
+    Future<Size> badgeAt(WidgetTester tester, double scale) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Center(
+              child: IconButton(
+                onPressed: () {},
+                icon: const ToolbarProgressRing(
+                  value: 0.42,
+                  child: Icon(Icons.circle),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      return tester.getSize(badge());
+    }
+
+    testWidgets('the badge grows with the diver\'s text size', (tester) async {
+      final normal = await badgeAt(tester, 1);
+      final large = await badgeAt(tester, 2);
+      expect(large.height, greaterThan(normal.height));
+    });
+
+    testWidgets('a screen reader hears the percentage with the button', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await pumpRing(tester, value: 0.42);
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('button'))).label,
+        contains('42%'),
+      );
+      handle.dispose();
+    });
+
     testWidgets('large text does not push the badge out of its button', (
       tester,
     ) async {
