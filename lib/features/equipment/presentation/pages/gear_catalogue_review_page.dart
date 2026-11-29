@@ -25,8 +25,8 @@ class GearCatalogueReviewPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final state = ref.watch(gearCatalogueReviewProvider);
-    final notifier = ref.read(gearCatalogueReviewProvider.notifier);
+    final state = ref.watch(gearCatalogueReviewNotifierProvider);
+    final notifier = ref.read(gearCatalogueReviewNotifierProvider.notifier);
     final pairsAsync = ref.watch(gearCataloguePairsProvider);
     final units = ref.watch(unitFormatterProvider);
 

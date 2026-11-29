@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
@@ -54,7 +56,7 @@ List<GearCataloguePair> findGearCataloguePairs(
   EquipmentCatalogue catalogue,
 ) {
   final pairs = [for (final item in items) ?_pairFor(item, catalogue)];
-  return pairs..sort((a, b) {
+  return pairs.sorted((a, b) {
     final byName = compareTextForSort(a.item.name, b.item.name);
     return byName != 0 ? byName : a.item.id.compareTo(b.item.id);
   });

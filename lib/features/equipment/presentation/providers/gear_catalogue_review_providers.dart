@@ -138,9 +138,11 @@ class GearCatalogueReviewNotifier
   }
 
   void toggle(String itemId) {
-    final ticked = {...state.ticked};
-    if (!ticked.remove(itemId)) ticked.add(itemId);
-    state = state.copyWith(ticked: ticked);
+    state = state.copyWith(
+      ticked: state.ticked.contains(itemId)
+          ? state.ticked.difference({itemId})
+          : {...state.ticked, itemId},
+    );
   }
 
   /// Ticks every row of [kind], or unticks them all when they already are.
@@ -222,7 +224,7 @@ class GearCatalogueReviewNotifier
   }
 }
 
-final gearCatalogueReviewProvider =
+final gearCatalogueReviewNotifierProvider =
     StateNotifierProvider.autoDispose<
       GearCatalogueReviewNotifier,
       GearCatalogueReviewState
@@ -278,7 +280,7 @@ class GearCatalogueNoticeNotifier extends StateNotifier<Set<String>> {
   }
 }
 
-final gearCatalogueNoticeSeenProvider =
+final gearCatalogueNoticeSeenNotifierProvider =
     StateNotifierProvider<GearCatalogueNoticeNotifier, Set<String>>(
       (ref) => GearCatalogueNoticeNotifier(
         ref.watch(sharedPreferencesProvider),
@@ -292,6 +294,6 @@ final gearCatalogueNoticeSeenProvider =
 final gearCatalogueNoticeCountProvider = Provider<int>((ref) {
   final pairs = ref.watch(gearCataloguePairsProvider).value ?? const [];
   if (pairs.isEmpty) return 0;
-  final seen = ref.watch(gearCatalogueNoticeSeenProvider);
+  final seen = ref.watch(gearCatalogueNoticeSeenNotifierProvider);
   return pairs.any((pair) => !seen.contains(pair.key)) ? pairs.length : 0;
 });

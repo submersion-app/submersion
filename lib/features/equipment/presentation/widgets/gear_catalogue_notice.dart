@@ -96,9 +96,9 @@ class GearCatalogueNotice extends ConsumerWidget {
             onPressed: () {
               final pairs =
                   ref.read(gearCataloguePairsProvider).value ?? const [];
-              ref.read(gearCatalogueNoticeSeenProvider.notifier).dismiss([
-                for (final pair in pairs) pair.key,
-              ]);
+              ref
+                  .read(gearCatalogueNoticeSeenNotifierProvider.notifier)
+                  .dismiss([for (final pair in pairs) pair.key]);
             },
           ),
         ],

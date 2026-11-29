@@ -18,44 +18,48 @@ EquipmentItem gearItemWithCatalogueApplied(
   Set<String> ticked,
 ) {
   final record = offer.record;
-  var brand = item.brand;
-  var model = item.model;
-  final attributes = [...item.attributes];
-  int indexOf(String key) =>
-      attributes.indexWhere((a) => !a.isCustom && a.key == key);
+  final chosen = [
+    for (final row in offer.rows)
+      if (ticked.contains(row.fieldName)) row,
+  ];
+  // A ticked brand or model is taken only while it still holds the value
+  // the offer showed.
+  bool takes(CatalogueOfferFieldKind kind, String? current) => chosen.any(
+    (row) =>
+        row.kind == kind && catalogueComparableText(current) == row.itemValue,
+  );
+  final brand = takes(CatalogueOfferFieldKind.brand, item.brand)
+      ? record.manufacturer
+      : item.brand;
+  final model = takes(CatalogueOfferFieldKind.model, item.model)
+      ? record.model
+      : item.model;
 
-  for (final row in offer.rows) {
-    if (!ticked.contains(row.fieldName)) continue;
-    switch (row.kind) {
-      case CatalogueOfferFieldKind.brand:
-        if (catalogueComparableText(brand) == row.itemValue) {
-          brand = record.manufacturer;
-        }
-      case CatalogueOfferFieldKind.model:
-        if (catalogueComparableText(model) == row.itemValue) {
-          model = record.model;
-        }
-      case CatalogueOfferFieldKind.attribute:
-        final index = indexOf(row.fieldName);
-        final current = index < 0 ? null : attributes[index];
-        final value = record.attributeFor(row.fieldName);
-        if (value == null ||
-            catalogueComparableValue(current) != row.itemValue) {
-          continue;
-        }
-        final next = value.copyWith(
-          id:
-              current?.id ??
-              EquipmentAttribute.curatedId(item.id, row.fieldName),
-          equipmentId: item.id,
-        );
-        if (index < 0) {
-          attributes.add(next);
-        } else {
-          attributes[index] = next;
-        }
-    }
-  }
+  EquipmentAttribute? curated(String key) =>
+      item.attributes.firstWhereOrNull((a) => !a.isCustom && a.key == key);
+  // Each ticked attribute whose value is still the one the offer showed,
+  // as the record states it.
+  final taken = <String, EquipmentAttribute>{
+    for (final row in chosen)
+      if (row.kind == CatalogueOfferFieldKind.attribute)
+        if (record.attributeFor(row.fieldName) case final value?)
+          if (catalogueComparableValue(curated(row.fieldName)) == row.itemValue)
+            row.fieldName: value.copyWith(
+              id:
+                  curated(row.fieldName)?.id ??
+                  EquipmentAttribute.curatedId(item.id, row.fieldName),
+              equipmentId: item.id,
+            ),
+  };
+  final attributes = [
+    for (final attr in item.attributes)
+      if (!attr.isCustom && taken.containsKey(attr.key))
+        taken[attr.key]!
+      else
+        attr,
+    for (final entry in taken.entries)
+      if (curated(entry.key) == null) entry.value,
+  ];
 
   final declined = [
     for (final row in offer.rows)

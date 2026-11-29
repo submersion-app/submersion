@@ -135,7 +135,7 @@ void main() {
     await tester.tap(find.byTooltip('Dismiss'));
     await tester.pumpAndSettle();
     expect(find.text(_notice), findsNothing);
-    expect(container.read(gearCatalogueNoticeSeenProvider), {
+    expect(container.read(gearCatalogueNoticeSeenNotifierProvider), {
       container.read(gearCataloguePairsProvider).value!.single.key,
     });
   });

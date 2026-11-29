@@ -246,8 +246,14 @@ class _ReviewState extends ConsumerState<_Review> {
                   child: Text(l10n.equipment_catalogue_noThanks),
                 ),
               FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).pop(GearCatalogueApply(_ticked)),
+                // An item already linked to the record gains nothing from an
+                // Apply with nothing ticked: No thanks is the way to turn the
+                // fields down.
+                onPressed: !offer.addsLink && _ticked.isEmpty
+                    ? null
+                    : () => Navigator.of(
+                        context,
+                      ).pop(GearCatalogueApply(_ticked)),
                 child: Text(l10n.equipment_catalogue_apply(_ticked.length)),
               ),
             ],

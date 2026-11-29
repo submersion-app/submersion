@@ -110,9 +110,9 @@ void main() {
   }
 
   Future<GearCatalogueReviewState> loaded(ProviderContainer container) async {
-    container.listen(gearCatalogueReviewProvider, (_, _) {});
+    container.listen(gearCatalogueReviewNotifierProvider, (_, _) {});
     await container.read(gearCataloguePairsProvider.future);
-    return container.read(gearCatalogueReviewProvider);
+    return container.read(gearCatalogueReviewNotifierProvider);
   }
 
   final mtx = _record('apeks-mtx-r', 'MTX-R');
@@ -133,11 +133,13 @@ void main() {
       catalogue: _catalogue([mtx]),
     );
     await loaded(container);
-    final notifier = container.read(gearCatalogueReviewProvider.notifier);
+    final notifier = container.read(
+      gearCatalogueReviewNotifierProvider.notifier,
+    );
     expect(await notifier.applyTicked(), 1);
     expect(service.applied.single.pair.item.id, 'a');
     expect(service.applied.single.ticked, {'cold_water_rated'});
-    final state = container.read(gearCatalogueReviewProvider);
+    final state = container.read(gearCatalogueReviewNotifierProvider);
     expect(state.pairs.map((p) => p.item.id), ['b']);
     expect(state.ticked, isEmpty);
     expect(state.isWriting, isFalse);
@@ -149,11 +151,16 @@ void main() {
       catalogue: _catalogue([mtx]),
     );
     await loaded(container);
-    final notifier = container.read(gearCatalogueReviewProvider.notifier);
+    final notifier = container.read(
+      gearCatalogueReviewNotifierProvider.notifier,
+    );
     notifier.toggleSection(GearPairKind.checkThese);
-    expect(container.read(gearCatalogueReviewProvider).ticked, {'a', 'b'});
+    expect(container.read(gearCatalogueReviewNotifierProvider).ticked, {
+      'a',
+      'b',
+    });
     notifier.toggleSection(GearPairKind.checkThese);
-    expect(container.read(gearCatalogueReviewProvider).ticked, {'a'});
+    expect(container.read(gearCatalogueReviewNotifierProvider).ticked, {'a'});
   });
 
   test('the notice counts only while a pair is unseen', () async {
@@ -165,7 +172,7 @@ void main() {
     expect(container.read(gearCatalogueNoticeCountProvider), 1);
     final pairs = container.read(gearCataloguePairsProvider).value!;
     container
-        .read(gearCatalogueNoticeSeenProvider.notifier)
+        .read(gearCatalogueNoticeSeenNotifierProvider.notifier)
         .dismiss(pairs.map((p) => p.key));
     expect(container.read(gearCatalogueNoticeCountProvider), 0);
   });
@@ -177,7 +184,7 @@ void main() {
     );
     final pairs = await first.container.read(gearCataloguePairsProvider.future);
     first.container
-        .read(gearCatalogueNoticeSeenProvider.notifier)
+        .read(gearCatalogueNoticeSeenNotifierProvider.notifier)
         .dismiss(pairs.map((p) => p.key));
     await pumpEventQueue();
     expect(prefs.getStringList('gear_catalogue_notice_seen_d1'), [
@@ -207,7 +214,7 @@ void main() {
       gearCataloguePairsProvider.future,
     );
     before.container
-        .read(gearCatalogueNoticeSeenProvider.notifier)
+        .read(gearCatalogueNoticeSeenNotifierProvider.notifier)
         .dismiss(pairs.map((p) => p.key));
     await pumpEventQueue();
     final grown = setUpContainer(

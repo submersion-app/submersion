@@ -245,6 +245,18 @@ void main() {
     expect(find.text(offerText), findsNothing);
   });
 
+  testWidgets('a linked item with nothing ticked cannot Apply', (tester) async {
+    await pumpLine(tester, _item(link: 'shearwater-perdix-2'));
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('catalogue-tick-connectivity')));
+    await tester.tap(find.byKey(const ValueKey('catalogue-tick-mount')));
+    await tester.pump();
+    final apply = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(apply.onPressed, isNull);
+    expect(find.text('No thanks'), findsOneWidget);
+  });
+
   testWidgets("an unlinked item's sheet does not", (tester) async {
     await pumpLine(tester, _item());
     await tester.tap(find.text('Review'));
