@@ -16,10 +16,13 @@ that fold). This replaces the band described under "The hero band":
 
 - One row on the ocean, 72 points inside from tablet width up and 80 on a
   phone (plus the 12 point margin), grown with text scale up to 1.6x.
-- From 800 points: avatar, + menu, the status lights (scrolling), the quiet
-  totals (dives, hours, sites, countries), the logo.
-- On a phone: avatar; a column with a compact totals line ("412 dives ·
-  386 h") over the + menu and the lights' short form; the logo.
+- From 800 points: + menu, the status lights (scrolling), the quiet totals
+  (dives, hours, sites, countries), the diver switcher showing the avatar
+  and the diver's full name (ellipsized past 200 points), the logo.
+- On a phone: a column with a compact totals line ("412 dives · 386 h")
+  over the + menu and the lights' short form; the avatar; the logo.
+- The switcher sits just left of the logo at every width (the maintainer's
+  follow-up after the PR opened).
 - No greeting and no last-dive line; the "Last dive" status light already
   says how long ago the last dive was.
 - The band is pinned at a fixed height and never collapses, so the

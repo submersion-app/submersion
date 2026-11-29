@@ -7,16 +7,24 @@ import 'package:submersion/features/divers/presentation/widgets/diver_switcher_s
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 
-/// The active diver's avatar at the start of Home's hero band, tappable to
-/// switch diver.
+/// The active diver's switcher in Home's hero band, just left of the logo:
+/// the avatar alone on a phone, or with [showName] a pill holding the avatar
+/// and the diver's full name, tappable to switch diver.
 ///
 /// Shown with any number of profiles (#4985): one tap behaviour whatever the
 /// count, and the switcher sheet's Add new diver row is the way to a second
-/// profile. A small swap badge marks the avatar as a control rather than
-/// decoration. The widget owns the gap to what follows it, so it collapses
-/// to nothing when there is no diver to show.
+/// profile. A small swap badge (or, with the name, a drop-down mark) marks it
+/// as a control rather than decoration. The widget owns the gap to what
+/// precedes it, so it collapses to nothing when there is no diver to show.
 class HeroDiverAvatar extends ConsumerWidget {
-  const HeroDiverAvatar({super.key});
+  /// Draws the diver's full name beside the avatar, for wide screens.
+  final bool showName;
+
+  const HeroDiverAvatar({this.showName = false, super.key});
+
+  /// The widest the name is drawn before it ellipsizes, so a long name never
+  /// crowds the status lights out of the row.
+  static const double maxNameWidth = 200;
 
   /// Touch target. The visual avatar is smaller ([_radius] * 2) so the
   /// band's row keeps room for the lights on a 390-wide phone; the
@@ -49,8 +57,70 @@ class HeroDiverAvatar extends ConsumerWidget {
 
     final label = context.l10n.settings_profileHub_switchDiver;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(end: _gap),
-      child: _button(context, diver, label),
+      padding: const EdgeInsetsDirectional.only(start: _gap),
+      child: showName
+          ? _pill(context, diver, label)
+          : _button(context, diver, label),
+    );
+  }
+
+  /// The avatar and the full name in a pill outlined on the ocean, with a
+  /// drop-down mark: one 44-point-high tap target that opens the switcher.
+  Widget _pill(BuildContext context, Diver diver, String label) {
+    final theme = Theme.of(context);
+    return Tooltip(
+      message: label,
+      child: InkWell(
+        onTap: () => showDiverSwitcherSheet(context),
+        borderRadius: BorderRadius.circular(tapSize / 2),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: tapSize),
+          child: Center(
+            child: Container(
+              padding: const EdgeInsetsDirectional.fromSTEB(3, 3, 6, 3),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ProfileAvatar(
+                    photo: diver.photo,
+                    initials: diver.initials,
+                    radius: 14,
+                    backgroundColor: Colors.white.withValues(alpha: 0.18),
+                    foregroundColor: Colors.white,
+                    textStyle: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 11,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: maxNameWidth),
+                    child: Text(
+                      diver.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.arrow_drop_down,
+                    size: 20,
+                    color: Colors.white,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 

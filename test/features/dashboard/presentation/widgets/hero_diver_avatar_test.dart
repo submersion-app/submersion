@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,10 +58,11 @@ void main() {
     required Future<Diver?> Function() diver,
     List<Diver>? divers,
     Future<Diver?> Function(String? id)? diverForId,
+    double width = 500,
   }) async {
     // Two profiles by default: that is the case the avatar exists for.
     final allDivers = divers ?? [_eric, _sam];
-    tester.view.physicalSize = const Size(500, 900);
+    tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final overrides = await getBaseOverrides();
@@ -156,9 +158,10 @@ void main() {
 
       expect(find.text('EG'), findsOneWidget);
       expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
-      // 10 pt inset, 44 pt tap target, 8 pt gap.
+      // The avatar sits at the other end now, so the + menu keeps the
+      // 10 pt inset whatever the diver count.
       final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
-      expect(tester.getTopLeft(plus()).dx - headerLeft, 62);
+      expect(tester.getTopLeft(plus()).dx - headerLeft, 10);
     });
 
     testWidgets('keeps the current avatar while the next diver loads', (
@@ -208,6 +211,57 @@ void main() {
 
       expect(find.text('EG'), findsOneWidget);
       expect(tester.getTopLeft(plus()).dx, loadingLeft);
+    });
+  });
+
+  group('the switcher sits just left of the logo', () {
+    Finder switcher() => find.byTooltip('Switch Diver');
+    Finder logo() => find.byTooltip('About Submersion');
+
+    testWidgets('on a phone: the avatar alone, before the logo', (
+      tester,
+    ) async {
+      await pumpHeader(tester, diver: () async => _eric);
+      final avatar = tester.getRect(switcher());
+      final mark = tester.getRect(logo());
+      expect(avatar.right, lessThanOrEqualTo(mark.left));
+      expect(mark.left - avatar.right, lessThan(24));
+      expect(avatar.left, greaterThan(tester.getRect(plus()).right));
+      expect(find.text(_eric.name), findsNothing);
+    });
+
+    testWidgets('on a desktop: the full name, before the logo', (
+      tester,
+    ) async {
+      await pumpHeader(tester, diver: () async => _eric, width: 1280);
+      expect(find.text(_eric.name), findsOneWidget);
+      final pill = tester.getRect(switcher());
+      final mark = tester.getRect(logo());
+      expect(pill.right, lessThanOrEqualTo(mark.left));
+      expect(mark.left - pill.right, lessThan(24));
+      expect(pill.left, greaterThan(tester.getRect(plus()).right));
+    });
+
+    testWidgets('a long name ellipsizes rather than crowding the row', (
+      tester,
+    ) async {
+      final long = Diver(
+        id: '9',
+        name: 'Maximiliana-Alexandrina Wolfeschlegelstein-Featherstonehaugh',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
+      await pumpHeader(
+        tester,
+        diver: () async => long,
+        divers: [long],
+        width: 800,
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.text(long.name)).width,
+        lessThanOrEqualTo(HeroDiverAvatar.maxNameWidth),
+      );
     });
   });
 }

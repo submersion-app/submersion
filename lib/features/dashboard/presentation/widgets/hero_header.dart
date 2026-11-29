@@ -14,8 +14,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 /// The row inside Home's hero band, the original banner's height: the
-/// diver's avatar, the + quick actions menu, the status lights, the career
-/// totals and the app logo, which opens About Submersion. No greeting: the
+/// + quick actions menu, the status lights, the career totals, the diver
+/// switcher and the app logo, which opens About Submersion. No greeting: the
 /// band is for what the diver acts on. The band draws the ocean behind it.
 ///
 /// From 800 points wide everything sits on one line, with the quiet totals
@@ -39,9 +39,6 @@ class HeroHeader extends ConsumerWidget {
 
   Widget _wide(BuildContext context, WidgetRef ref) => Row(
     children: [
-      // Collapses only when there is no diver to show; brings its own gap
-      // otherwise.
-      const HeroDiverAvatar(),
       const HomeQuickActionsMenu(onOcean: true),
       const SizedBox(width: 4),
       Expanded(flex: 3, child: homeWideLights(context, ref, onOcean: true)),
@@ -49,7 +46,10 @@ class HeroHeader extends ConsumerWidget {
       // Takes its share of the row so the logo always closes it; the totals
       // sit centred in it and scale down rather than overflow.
       const Expanded(flex: 2, child: Center(child: _QuietStats())),
-      const SizedBox(width: 12),
+      // The diver's full name, just left of the logo. Collapses when there
+      // is no diver to show; brings its own gap otherwise.
+      const HeroDiverAvatar(showName: true),
+      const SizedBox(width: 8),
       const _AboutLogo(size: _AboutLogo.wideSize),
     ],
   );
@@ -83,7 +83,6 @@ class HeroHeader extends ConsumerWidget {
         );
     return Row(
       children: [
-        const HeroDiverAvatar(),
         Expanded(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -113,7 +112,9 @@ class HeroHeader extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(width: 8),
+        // The avatar alone, just left of the logo.
+        const HeroDiverAvatar(),
+        const SizedBox(width: 4),
         const _AboutLogo(size: _AboutLogo.phoneSize),
       ],
     );

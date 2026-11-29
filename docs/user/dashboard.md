@@ -11,10 +11,10 @@ The Dashboard is your home screen: a dense, at-a-glance view of your diving, the
 
 Home opens on a band of animated ocean, about the height of the original welcome banner, that holds:
 
-- your [diver profile](diver-profile.md) avatar. Tap it to switch diver or add another,
 - a **+** button for the quick actions (see below),
 - the **status lights** (see below),
 - your career totals: on a phone, your dives and hours; on a wider screen, your dives, hours, sites and countries,
+- your [diver profile](diver-profile.md): your avatar on a phone, your avatar and full name on a wider screen. Tap it to switch diver or add another,
 - and the Submersion logo at the end. Tap it for **About Submersion**: the version you are running and when it was built.
 
 The band stays at the top while the panels scroll under it, so a safety warning is always in view.
