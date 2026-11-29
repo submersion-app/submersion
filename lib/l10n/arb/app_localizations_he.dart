@@ -29431,6 +29431,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'בעלי חיים לכל תמונה או פריים';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'המספר המרבי של בעלי חיים שנמצאים בתמונה אחת או בפריים אחד של סרטון. מגבלה גבוהה יותר מוצאת יותר בסצנה צפופה, אבל לוקחת יותר זמן. תמונות וסרטונים שכבר נבדקו שומרים את מה שנמצא בהם.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'ברירת המחדל של המודל ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept => 'הצעות שנשמרו במכשיר הזה';
 
   @override

@@ -30120,6 +30120,18 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'Tiere pro Foto oder Videobild';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'Höchstzahl der Tiere, die in einem Foto oder Videobild gefunden werden. Ein höheres Limit findet in einer belebten Szene mehr, dauert aber länger. Bereits analysierte Fotos und Videos behalten ihre Ergebnisse.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Standard des Modells ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept =>
       'Auf diesem Gerät gespeicherte Vorschläge';
 

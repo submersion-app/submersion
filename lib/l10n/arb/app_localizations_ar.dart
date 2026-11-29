@@ -30508,6 +30508,18 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'الحيوانات في كل صورة أو إطار';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'أقصى عدد من الحيوانات يُعثر عليه في صورة واحدة أو إطار فيديو واحد. الحدّ الأعلى يعثر على المزيد في المشهد المزدحم لكنه يستغرق وقتًا أطول. تحتفظ الصور ومقاطع الفيديو التي سبق تحليلها بما عُثر عليه فيها.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'الإعداد الافتراضي للنموذج ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept => 'الاقتراحات المحفوظة على هذا الجهاز';
 
   @override

@@ -28435,6 +28435,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => '每张照片或每帧的动物数';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      '在一张照片或一帧视频中找到的动物数量上限。上限越高，在拥挤的画面中能找到越多，但耗时更长。已分析过的照片和视频会保留已找到的结果。';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return '模型默认值（$count）';
+  }
+
+  @override
   String get settings_speciesId_kept => '此设备上保留的建议';
 
   @override

@@ -29688,6 +29688,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'Animals per photo or frame';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'The most animals found in one photo or video frame. A higher limit finds more of a crowded scene but takes longer. Photos and videos already looked at keep what they found.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Model default ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept => 'Suggestions kept on this device';
 
   @override

@@ -30024,6 +30024,19 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit =>
+      'Állatok fotónként vagy képkockánként';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'Az egy fotón vagy videóképkockán talált állatok legnagyobb száma. Magasabb korlát zsúfolt jelenetben többet talál, de tovább tart. A már elemzett fotók és videók megtartják, amit bennük találtak.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'A modell alapértéke ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept => 'Ezen az eszközön tárolt javaslatok';
 
   @override

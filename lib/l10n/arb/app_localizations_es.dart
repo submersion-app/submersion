@@ -30197,6 +30197,18 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'Animales por foto o fotograma';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'El máximo de animales que se encuentran en una foto o en un fotograma de vídeo. Un límite mayor encuentra más en una escena concurrida, pero tarda más. Las fotos y vídeos ya analizados conservan lo que se encontró.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Predeterminado del modelo ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept =>
       'Sugerencias guardadas en este dispositivo';
 
