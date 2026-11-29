@@ -106039,6 +106039,12 @@ abstract class AppLocalizations {
   /// **'Not this model'**
   String get equipment_catalogue_notThisModel;
 
+  /// No description provided for @equipment_catalogue_noThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get equipment_catalogue_noThanks;
+
   /// No description provided for @equipment_catalogue_apply.
   ///
   /// In en, this message translates to:

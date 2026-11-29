@@ -63663,6 +63663,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogue_notThisModel => '不是这个型号';
 
   @override
+  String get equipment_catalogue_noThanks => '不用了';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

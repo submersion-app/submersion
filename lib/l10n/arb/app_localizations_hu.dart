@@ -67538,6 +67538,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'Nem ez a modell';
 
   @override
+  String get equipment_catalogue_noThanks => 'Köszönöm, nem';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

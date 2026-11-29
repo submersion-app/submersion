@@ -67902,6 +67902,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'Não é este modelo';
 
   @override
+  String get equipment_catalogue_noThanks => 'Não, obrigado';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

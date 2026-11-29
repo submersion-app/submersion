@@ -65174,6 +65174,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'このモデルではない';
 
   @override
+  String get equipment_catalogue_noThanks => '追加しない';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

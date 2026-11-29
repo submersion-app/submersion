@@ -66547,6 +66547,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'לא הדגם הזה';
 
   @override
+  String get equipment_catalogue_noThanks => 'לא תודה';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

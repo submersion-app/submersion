@@ -236,6 +236,14 @@ class _ReviewState extends ConsumerState<_Review> {
                 ).pop(const GearCatalogueNotThisModel()),
                 child: Text(l10n.equipment_catalogue_notThisModel),
               ),
+              // Only an item already linked to the record: it keeps its
+              // values and turns down what the record now adds (#5196).
+              if (!offer.addsLink)
+                TextButton(
+                  onPressed: () =>
+                      Navigator.of(context).pop(const GearCatalogueNoThanks()),
+                  child: Text(l10n.equipment_catalogue_noThanks),
+                ),
               FilledButton(
                 onPressed: () =>
                     Navigator.of(context).pop(GearCatalogueApply(_ticked)),

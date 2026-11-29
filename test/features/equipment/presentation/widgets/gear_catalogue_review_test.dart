@@ -58,6 +58,7 @@ EquipmentItem _item({
   String brand = 'Shearwater',
   String model = 'Perdix 2',
   List<EquipmentAttribute> attributes = const [],
+  String? link,
 }) => EquipmentItem(
   id: 'e1',
   name: 'Perdix',
@@ -65,6 +66,7 @@ EquipmentItem _item({
   brand: brand,
   model: model,
   attributes: attributes,
+  catalogueId: link,
 );
 
 void main() {
@@ -220,6 +222,35 @@ void main() {
       'shearwater-perdix-2',
     });
     expect(find.text(offerText), findsNothing);
+  });
+
+  // A linked item the record now has more for (issue #5196): the diver may
+  // turn the new fields down, and they are not offered again.
+  testWidgets("an already linked item's sheet offers No thanks", (
+    tester,
+  ) async {
+    final session = await pumpLine(tester, _item(link: 'shearwater-perdix-2'));
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No thanks'));
+    await tester.pumpAndSettle();
+    expect(
+      session
+          .valueOf(gearCatalogueAnswersField)
+          .declined['shearwater-perdix-2'],
+      {'connectivity', 'mount'},
+    );
+    expect(session.valueOf(gearCatalogueIdField), 'shearwater-perdix-2');
+    expect(session.valueOf(gearAttributeField('connectivity')), isNull);
+    expect(find.text(offerText), findsNothing);
+  });
+
+  testWidgets("an unlinked item's sheet does not", (tester) async {
+    await pumpLine(tester, _item());
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('No thanks'), findsNothing);
+    expect(find.text('Not this model'), findsOneWidget);
   });
 
   testWidgets('dismissing the sheet changes nothing', (tester) async {
