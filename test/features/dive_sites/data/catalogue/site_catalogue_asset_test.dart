@@ -12,6 +12,8 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
 import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/core/geography/country_names.generated.dart';
+import 'package:submersion/core/geography/sea_names.dart';
+import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
@@ -505,14 +507,23 @@ void main() {
         final catalogue = await shippedCatalogue();
 
         final found = await catalogue.search(query, limit: 5000);
+        // A sea can carry the country's name too ("golfe de Thaïlande"),
+        // and a search finds the sites in it (#4990), as the English
+        // "Thailand" always found the Gulf of Thailand's.
+        final seas = seaNamesMatching(
+          query,
+          (await SeaAreaService.load())?.areas ?? const [],
+        );
 
         final inCountry = sites.where((s) => s['country_code'] == code).length;
         expect(inCountry, greaterThan(0));
         expect(found.where((s) => s.countryCode == code), hasLength(inCountry));
-        // Anything else is a site named with the word itself.
+        // Anything else is a site named with the word itself, or one in a
+        // sea the word names.
         expect(
           found
               .where((s) => s.countryCode != code)
+              .where((s) => !seas.contains(s.bodyOfWater))
               .map((s) => normalize(s.name)),
           everyElement(contains(normalize(query))),
         );
