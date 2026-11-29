@@ -25684,6 +25684,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Serão aplicadas automaticamente quando a atualização da loja de aplicações deste dispositivo alcançar essa versão. Ela pode ainda estar em revisão ou, se o outro dispositivo usar uma beta (TestFlight ou teste do Google Play), ainda não ter sido lançada: entre na mesma beta neste dispositivo, ou aguarde a próxima versão.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Chegarão quando este site usar uma versão pelo menos tão recente. Se o outro dispositivo estiver na beta, abra o app web beta em $address, ou aguarde a próxima versão estável.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Recarregue esta página para as receber.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Chegarão quando este site for atualizado para uma versão pelo menos tão recente.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Conectado a $providerName';
   }
@@ -32265,6 +32278,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Receba novos recursos antes através do programa beta';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Experimente o app web beta';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Novos recursos antes, em $address. Ele tem sua própria biblioteca; sincronize para ver seus mergulhos lá.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Usar o app web estável';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Em $address. Ele tem sua própria biblioteca, separada desta.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Última verificação';

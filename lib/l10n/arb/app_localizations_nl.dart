@@ -25549,6 +25549,19 @@ class AppLocalizationsNl extends AppLocalizations {
       'Ze worden automatisch toegepast zodra de appstore-update voor dit apparaat die versie bereikt. De update is mogelijk nog in beoordeling of, als het andere apparaat een bèta gebruikt (TestFlight of Google Play-test), nog niet uitgebracht: neem op dit apparaat deel aan dezelfde bèta, of wacht op de volgende versie.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Ze komen binnen zodra deze site een minstens even nieuwe versie gebruikt. Als het andere apparaat op de bèta zit, open dan de bèta-webapp op $address, of wacht op de volgende stabiele versie.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Laad deze pagina opnieuw om ze te ontvangen.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Ze komen binnen zodra deze site is bijgewerkt naar een minstens even nieuwe versie.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Verbonden met $providerName';
   }
@@ -32085,6 +32098,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Krijg nieuwe functies eerder via het bètaprogramma';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Probeer de bèta-webapp';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Nieuwe functies eerder, op $address. Die heeft een eigen bibliotheek; synchroniseer om je duiken daar te zien.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Gebruik de stabiele webapp';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Op $address. Die heeft een eigen bibliotheek, los van deze.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Laatst gecontroleerd';

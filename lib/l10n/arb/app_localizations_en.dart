@@ -25320,6 +25320,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'They apply automatically once this device\'s app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at $address, or wait for the next stable release.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Reload this page to receive them.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'They arrive once this site is updated to a version at least as new.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Connected to $providerName';
   }
@@ -31762,6 +31775,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Get new features early through the beta program';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Try the beta web app';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'New features early, at $address. It keeps its own library; sync to see your dives there.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Use the stable web app';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'At $address. It keeps its own library, separate from this one.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Last checked';
