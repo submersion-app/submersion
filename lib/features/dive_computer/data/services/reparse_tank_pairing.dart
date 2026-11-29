@@ -22,11 +22,14 @@ typedef ReparsedTank = ({
 /// order-only rows share one order, so the order cannot tell them apart,
 /// the pairing with those rows is corrected, strongest evidence first:
 ///
-/// 1. By the pressure series this source wrote before ([seriesTankIds]):
-///    the one transmitter among those readings takes the one such row
-///    carrying a series. The series is this source's own earlier pairing,
-///    so a start pressure that differs (a header value against the
-///    series' cleaned endpoint) does not override it.
+/// 1. By the pressure series this source wrote before ([seriesStarts], each
+///    series row's first recorded pressure): the one transmitter among
+///    those readings takes the one such row carrying a series. With
+///    several, each transmitter takes the series row whose first pressure
+///    is nearest its start pressure, when that row's nearest transmitter is
+///    it too and neither side ties. The series is this source's own earlier
+///    pairing, so a start pressure that differs (a header value against the
+///    series' first sample) does not override it.
 /// 2. By start pressure, as a download does since #4388
 ///    ([pairFileTanksByPressure]).
 /// 3. A pairing nothing confirms is dropped: overwriting the wrong row
@@ -48,8 +51,9 @@ Map<int, DiveTank> pairReparsedTanks({
   required List<DiveTank> stored,
   required List<ReparsedTank> parsed,
   required String? computerId,
-  required Set<String> seriesTankIds,
+  required Map<String, double?> seriesStarts,
 }) {
+  final seriesTankIds = seriesStarts.keys.toSet();
   bool orderOnly(DiveTank row) => isOrderOnlyTank(row, computerId: computerId);
   bool ambiguous(DiveTank row) =>
       orderOnly(row) &&
@@ -90,9 +94,24 @@ Map<int, DiveTank> pairReparsedTanks({
     for (final row in ambiguousRows)
       if (seriesTankIds.contains(row.id)) row,
   ];
+  double? gap(ReparsedTank tank, DiveTank row) {
+    final reading = tank.startPressure;
+    final first = seriesStarts[row.id];
+    return reading == null || first == null ? null : (reading - first).abs();
+  }
+
+  DiveTank? nearestRow(ReparsedTank tank) =>
+      _uniqueNearest(seriesRows, (row) => gap(tank, row));
+  ReparsedTank? nearestTank(DiveTank row) =>
+      _uniqueNearest(transmitters, (tank) => gap(tank, row));
   final bySeries = transmitters.length == 1 && seriesRows.length == 1
       ? {transmitters.single.index: seriesRows.single}
-      : const <int, DiveTank>{};
+      : {
+          for (final tank in transmitters)
+            if (nearestRow(tank) case final row?
+                when nearestTank(row)?.index == tank.index)
+              tank.index: row,
+        };
   final seriesRowIds = {for (final row in bySeries.values) row.id};
 
   // 2. Start pressure, among the ambiguous rows the series left.
@@ -147,4 +166,24 @@ Map<int, DiveTank> pairReparsedTanks({
       ] when unpaired.where((t) => sameMix(row, t)).length == 1)
         tank.index: row,
   };
+}
+
+/// The one item of [items] at the smallest known [distance], or null when
+/// none has a distance or two share the smallest.
+T? _uniqueNearest<T>(List<T> items, double? Function(T) distance) {
+  T? best;
+  double? bestGap;
+  var tied = false;
+  for (final item in items) {
+    final gap = distance(item);
+    if (gap == null) continue;
+    if (bestGap == null || gap < bestGap) {
+      best = item;
+      bestGap = gap;
+      tied = false;
+    } else if (gap == bestGap) {
+      tied = true;
+    }
+  }
+  return tied ? null : best;
 }

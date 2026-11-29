@@ -332,7 +332,7 @@ class ReparseService {
           : const <DownloadedTank>[];
       final rewritesTanks = resolvedTanks.isNotEmpty;
       final rewritesSwitches = rewritesTanks && !keepsSwitches;
-      var seriesTankIds = const <String>{};
+      var seriesStarts = const <String, double?>{};
 
       if (rewritesEvents) {
         // Tombstoned: a peer's import only upserts these, so a row removed
@@ -353,7 +353,7 @@ class ReparseService {
         if (rewritesTanks) {
           // Read before the delete: the cylinders this source's pressure
           // already sat on tell which one is the transmitter's (#5151).
-          seriesTankIds = await _tankIdsWithSeriesOf(
+          seriesStarts = await _seriesStartsOf(
             diveId,
             sourceId: sourceRow.id,
             computerId: computerId,
@@ -396,7 +396,7 @@ class ReparseService {
           parsed: parsed,
           switches: switches,
           switchedTankIds: switchedTankIds,
-          seriesTankIds: seriesTankIds,
+          seriesStarts: seriesStarts,
         );
         // A tank this parse gained is new, with no source yet (v251, issue
         // #2716); a single-source dive's one source is it.
@@ -1128,26 +1128,25 @@ class ReparseService {
     });
   }
 
-  /// The cylinders of [diveId] carrying a pressure series of this source:
-  /// written by [sourceId], or, for a series from before sources were
-  /// recorded, by [computerId].
-  Future<Set<String>> _tankIdsWithSeriesOf(
+  /// The cylinders of [diveId] carrying a pressure series of this source
+  /// (written by [sourceId], or, for a series from before sources were
+  /// recorded, by [computerId]), each with the first pressure of its
+  /// earliest series, or null when that series has no sample.
+  Future<Map<String, double?>> _seriesStartsOf(
     String diveId, {
     required String sourceId,
     required String? computerId,
   }) async {
-    final series = db.tankPressureSeries;
-    final query = db.selectOnly(series)
-      ..addColumns([series.tankId])
-      ..where(
-        series.diveId.equals(diveId) &
-            (series.sourceId.equals(sourceId) |
-                (series.sourceId.isNull() &
-                    (computerId == null
-                        ? series.computerId.isNull()
-                        : series.computerId.equals(computerId)))),
-      );
-    return {for (final row in await query.get()) row.read(series.tankId)!};
+    final series = await _tankSeries.getSeriesForDive(diveId);
+    final starts = <String, double?>{};
+    for (final s in series) {
+      final ours =
+          s.sourceId == sourceId ||
+          (s.sourceId == null && s.computerId == computerId);
+      if (!ours || starts.containsKey(s.tankId)) continue;
+      starts[s.tankId] = s.samples.isEmpty ? null : s.samples.first.pressure;
+    }
+    return starts;
   }
 
   /// Re-creates/updates dive_tanks from the parse's [resolvedTanks] and
@@ -1160,7 +1159,7 @@ class ReparseService {
     required pigeon.ParsedDive parsed,
     required List<GasSwitchEvent> switches,
     required Set<String> switchedTankIds,
-    required Set<String> seriesTankIds,
+    required Map<String, double?> seriesStarts,
   }) async {
     final tankIdsByIndex = <int, String>{};
     // Get existing tanks
@@ -1196,7 +1195,7 @@ class ReparseService {
           ),
       ],
       computerId: computerId,
-      seriesTankIds: seriesTankIds,
+      seriesStarts: seriesStarts,
     );
     final matchedIds = {for (final row in matches.values) row.id};
 

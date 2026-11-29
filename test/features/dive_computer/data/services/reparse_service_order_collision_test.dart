@@ -171,7 +171,7 @@ void main() {
     );
   }
 
-  Future<void> storeSeries(String tankId) =>
+  Future<void> storeSeries(String tankId, {double start = 210.0}) =>
       TankPressureSeriesRepository(
         database: db,
         syncRepository: SyncRepository(database: db),
@@ -182,7 +182,7 @@ void main() {
         sourceId: 'src-1',
         samples: [
           for (var m = 0; m <= 40; m++)
-            TankPressureSample(timestamp: m * 60, pressure: 210.0 - m * 3.0),
+            TankPressureSample(timestamp: m * 60, pressure: start - m * 3.0),
         ],
       );
 
@@ -404,5 +404,77 @@ void main() {
     expect(o2.o2Percent, 100.0);
     expect(o2.volume, 7.0);
     expect(o2.sourceTankIndex, isNotNull);
+  });
+
+  /// Sidemount: two transmitters on air, the left from 210 bar and the
+  /// right from 195, with the header reporting no start pressure at all.
+  pigeon.ParsedDive parseTwoTransmitters() {
+    pigeon.ProfileSample minute(int m) => pigeon.ProfileSample(
+      timeSeconds: m * 60,
+      depthMeters: 30.0,
+      pressureBar: 210.0 - m * 3.0,
+      tankIndex: 0,
+      tankPressuresBar: [210.0 - m * 3.0, 195.0 - m * 3.0],
+      gasMixIndex: 0,
+    );
+    return pigeon.ParsedDive(
+      fingerprint: 'fp',
+      dateTimeYear: 2026,
+      dateTimeMonth: 11,
+      dateTimeDay: 20,
+      dateTimeHour: 9,
+      dateTimeMinute: 0,
+      dateTimeSecond: 0,
+      maxDepthMeters: 30.0,
+      avgDepthMeters: 20.0,
+      durationSeconds: 2460,
+      diveMode: 'oc',
+      samples: [for (var m = 0; m <= 40; m++) minute(m)],
+      tanks: [
+        pigeon.TankInfo(
+          index: 0,
+          gasMixIndex: 0,
+          startPressureBar: 208.0,
+          transmitterSerial: 109623,
+        ),
+        pigeon.TankInfo(
+          index: 1,
+          gasMixIndex: 0,
+          startPressureBar: 197.0,
+          transmitterSerial: 180777,
+        ),
+      ],
+      gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0)],
+      events: const [],
+    );
+  }
+
+  test('with two transmitters and no stored start pressures, each takes '
+      'the cylinder whose series starts nearest its own pressure', () async {
+    Future<void> store(String id, double o2) => db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion(
+            id: Value(id),
+            diveId: const Value('dive-1'),
+            computerId: const Value('comp-1'),
+            o2Percent: Value(o2),
+            hePercent: const Value(0.0),
+            tankOrder: const Value(0),
+          ),
+        );
+    await store('deco-al80', 50.0);
+    await store('right', 21.0);
+    await store('left', 21.0);
+    await storeSeries('left');
+    await storeSeries('right', start: 195.0);
+
+    await reparse(parseTwoTransmitters());
+
+    expect(await db.select(db.diveTanks).get(), hasLength(3));
+    expect((await row('left')).transmitterSerial, '109623');
+    expect((await row('right')).transmitterSerial, '180777');
+    expectUntouchedDeco(await row('deco-al80'), o2: 50.0);
+    expect(await seriesTankIds(), {'left', 'right'});
   });
 }
