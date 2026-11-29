@@ -18,8 +18,8 @@ typedef DragSelectItemBuilder<T> =
 /// In normal mode, selection mode is entered only through the surface's own
 /// Select control, never by a gesture on an item. Without
 /// [onItemPressHover] no long-press recognizer is registered at all, so a
-/// hold falls through to the tap recognizer -- which has no upper duration
-/// bound -- and fires [onItemTap] on release, exactly as a quick tap would.
+/// hold falls through to the tap recognizer (which has no upper duration
+/// bound) and fires [onItemTap] on release, exactly as a quick tap would.
 /// With it, a touch hold is a press reported there instead, and only a mouse
 /// hold still taps.
 ///
@@ -388,6 +388,9 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
             // Touch only: a mouse hovers instead, and its hold must still
             // reach the tap recognizer above.
             supportedDevices: _pressDevices,
+            // A pointer affordance: a screen reader's long press would mark
+            // and clear in one moment, showing nothing.
+            excludeFromSemantics: true,
             onLongPressStart: pressHover ? (_) => _pressMovedTo(index) : null,
             onLongPressMoveUpdate: pressHover
                 ? (details) =>

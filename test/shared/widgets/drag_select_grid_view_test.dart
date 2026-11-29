@@ -401,6 +401,19 @@ void main() {
       await finger.up();
     });
 
+    testWidgets('a press adds no long-press action for a screen reader', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(buildTestGrid(onItemPressHover: (_) {}));
+
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('item_0'))),
+        isNot(isSemantics(hasLongPressAction: true)),
+      );
+      semantics.dispose();
+    });
+
     testWidgets('a mouse hold still taps and reports no press', (tester) async {
       final reported = <int?>[];
       final tapped = <int>[];

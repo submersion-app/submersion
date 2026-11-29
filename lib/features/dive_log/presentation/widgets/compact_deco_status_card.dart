@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -15,7 +18,15 @@ import 'package:submersion/features/dive_log/presentation/widgets/compact_card_t
 ///
 /// Room, not count: the chips wrap by width, so two lists of as many stops
 /// can wrap onto different numbers of lines.
-List<DecoStop> mostDecoStops(Iterable<DecoStatus> statuses) {
+///
+/// Kept per [statuses] list, which an analysis never changes: the card
+/// rebuilds on every cursor move, and a long dive has thousands of moments.
+List<DecoStop> mostDecoStops(List<DecoStatus> statuses) =>
+    _mostDecoStops[statuses] ??= _scanMostDecoStops(statuses);
+
+final _mostDecoStops = Expando<List<DecoStop>>('mostDecoStops');
+
+List<DecoStop> _scanMostDecoStops(List<DecoStatus> statuses) {
   var most = const <DecoStop>[];
   var mostRoom = 0;
   for (final status in statuses) {
@@ -29,18 +40,19 @@ List<DecoStop> mostDecoStops(Iterable<DecoStatus> statuses) {
 }
 
 /// About how wide [stops]' chips lay out, in characters: each chip's label
-/// plus its padding and the gap after it.
+/// (in metres; feet differ by a character at most) plus its padding and the
+/// gap after it.
 int _chipRoom(List<DecoStop> stops) {
   var room = 0;
   for (final stop in stops) {
-    room += _stopLabel(stop).length + 3;
+    room += '${stop.durationFormatted} @ ${stop.depthFormatted()}'.length + 3;
   }
   return room;
 }
 
-/// A stop chip's text.
-String _stopLabel(DecoStop stop) =>
-    '${stop.durationFormatted} @ ${stop.depthFormatted()}';
+/// A stop chip's text, its depth in the diver's unit.
+String _stopLabel(DecoStop stop, UnitFormatter units) =>
+    '${stop.durationFormatted} @ ${units.formatDepth(stop.depthMeters, decimals: 0)}';
 
 /// Compact card displaying decompression status metrics.
 ///
@@ -49,7 +61,7 @@ String _stopLabel(DecoStop stop) =>
 ///
 /// This is the "data" half of the original CompactDecoPanel, separated from
 /// the tissue visualization which now lives in [CompactTissueLoadingCard].
-class CompactDecoStatusCard extends StatelessWidget {
+class CompactDecoStatusCard extends ConsumerWidget {
   /// Current decompression status
   final DecoStatus status;
 
@@ -83,7 +95,8 @@ class CompactDecoStatusCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final units = ref.watch(unitFormatterProvider);
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -95,9 +108,9 @@ class CompactDecoStatusCard extends StatelessWidget {
           children: [
             _buildHeaderRow(context, colorScheme, textTheme),
             const SizedBox(height: 8),
-            _buildMetricsRow(context, colorScheme, textTheme),
+            _buildMetricsRow(context, units, colorScheme, textTheme),
             const SizedBox(height: 6),
-            _buildBottomRow(context, colorScheme, textTheme),
+            _buildBottomRow(context, units, colorScheme, textTheme),
           ],
         ),
       ),
@@ -166,6 +179,7 @@ class CompactDecoStatusCard extends StatelessWidget {
 
   Widget _buildMetricsRow(
     BuildContext context,
+    UnitFormatter units,
     ColorScheme colorScheme,
     TextTheme textTheme,
   ) {
@@ -176,7 +190,7 @@ class CompactDecoStatusCard extends StatelessWidget {
           child: _buildCompactMetric(
             context,
             value: status.inDeco
-                ? '${status.ceilingMeters.toStringAsFixed(1)}m'
+                ? units.formatDepth(status.ceilingMeters)
                 : status.ndlFormatted,
             label: status.inDeco
                 ? context.l10n.diveLog_deco_label_ceiling
@@ -267,6 +281,7 @@ class CompactDecoStatusCard extends StatelessWidget {
 
   Widget _buildBottomRow(
     BuildContext context,
+    UnitFormatter units,
     ColorScheme colorScheme,
     TextTheme textTheme,
   ) {
@@ -346,7 +361,7 @@ class CompactDecoStatusCard extends StatelessWidget {
                 ),
               ),
               child: Text(
-                _stopLabel(stop),
+                _stopLabel(stop, units),
                 style: textTheme.labelSmall?.copyWith(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
@@ -369,7 +384,7 @@ class CompactDecoStatusCard extends StatelessWidget {
       label:
           '${context.l10n.diveLog_deco_gf_semantics(low, high)}'
           '${gfTooltip != null ? '. $gfTooltip' : ''}'
-          '${status.decoStops.isNotEmpty ? '. ${context.l10n.diveLog_deco_sectionDecoStops}: ${status.decoStops.map((s) => '${s.durationFormatted} at ${s.depthFormatted()}').join(', ')}' : ''}',
+          '${status.decoStops.isNotEmpty ? '. ${context.l10n.diveLog_deco_sectionDecoStops}: ${status.decoStops.map((s) => '${s.durationFormatted} at ${units.formatDepth(s.depthMeters, decimals: 0)}').join(', ')}' : ''}',
       child: reserveStops.isNotEmpty
           ? Stack(
               children: [

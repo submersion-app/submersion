@@ -1,7 +1,10 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_deco_status_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -31,7 +34,7 @@ const _fourStops = [
 
 DecoStatus _status(List<DecoStop> stops) => DecoStatus(
   compartments: const [_comp],
-  ndlSeconds: stops.isEmpty ? 240 : 0,
+  ndlSeconds: stops.isEmpty ? 240 : -1,
   ceilingMeters: stops.isEmpty ? 0 : 8.7,
   ttsSeconds: stops.isEmpty ? 60 : 840,
   gfLow: 0.3,
@@ -41,9 +44,15 @@ DecoStatus _status(List<DecoStop> stops) => DecoStatus(
   ambientPressureBar: 3.2,
 );
 
-Widget _card(DecoStatus status, {List<DecoStop> reserveStops = const []}) {
+Widget _card(
+  DecoStatus status, {
+  List<DecoStop> reserveStops = const [],
+  AppSettings settings = const AppSettings(),
+}) {
   return ProviderScope(
-    overrides: [settingsProvider.overrideWith((ref) => MockSettingsNotifier())],
+    overrides: [
+      settingsProvider.overrideWith((ref) => MockSettingsNotifier(settings)),
+    ],
     child: MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -95,6 +104,14 @@ void main() {
       expect(mostDecoStops([_status(short), _status(wide)]), wide);
     });
 
+    test('scans a dive once, however often the card rebuilds', () {
+      final statuses = _CountingList([_status(const []), _status(_fourStops)]);
+      expect(mostDecoStops(statuses), _fourStops);
+      final scans = statuses.reads;
+      expect(mostDecoStops(statuses), _fourStops);
+      expect(statuses.reads, scans, reason: 'a cursor move must not rescan');
+    });
+
     test('is empty for a dive with no stops', () {
       expect(mostDecoStops([_status(const []), _status(const [])]), isEmpty);
       expect(mostDecoStops(const []), isEmpty);
@@ -136,4 +153,45 @@ void main() {
       semantics.dispose();
     });
   });
+
+  group('CompactDecoStatusCard units', () {
+    testWidgets('shows the ceiling and stops in the diver\'s depth unit', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _card(
+          _status(_fourStops),
+          settings: const AppSettings(depthUnit: DepthUnit.feet),
+        ),
+      );
+
+      expect(find.text('28.5ft'), findsOneWidget, reason: '8.7 m ceiling');
+      expect(find.text('2min @ 39ft'), findsOneWidget);
+      expect(find.textContaining('12m'), findsNothing);
+    });
+  });
+}
+
+/// A list that counts how often it is walked.
+class _CountingList extends ListBase<DecoStatus> {
+  _CountingList(this._inner);
+
+  final List<DecoStatus> _inner;
+  int reads = 0;
+
+  @override
+  int get length => _inner.length;
+
+  @override
+  set length(int value) => throw UnsupportedError('fixed');
+
+  @override
+  DecoStatus operator [](int index) {
+    reads++;
+    return _inner[index];
+  }
+
+  @override
+  void operator []=(int index, DecoStatus value) =>
+      throw UnsupportedError('fixed');
 }
