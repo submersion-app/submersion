@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -15,6 +16,62 @@ class _StubCreds implements NetworkCredentialsService {
 }
 
 void main() {
+  group('NetworkUrlResolver.fetch with a time limit (issue #5127)', () {
+    test('a body that stops coming is cancelled once the time is up', () async {
+      var cancelled = false;
+      final body = StreamController<List<int>>(
+        onCancel: () => cancelled = true,
+      );
+      body.add(const [1, 2]);
+      final resolver = NetworkUrlResolver(
+        client: MockClient.streaming(
+          (request, _) async => http.StreamedResponse(body.stream, 200),
+        ),
+        credentials: _StubCreds(null),
+      );
+
+      final result = await resolver.fetch(
+        Uri.parse('https://example.com/a.jpg'),
+        timeout: const Duration(milliseconds: 50),
+      );
+
+      expect(result, isA<NetworkBytesError>());
+      expect((result as NetworkBytesError).message, 'timed out');
+      expect(cancelled, isTrue);
+      await body.close();
+    });
+
+    test('a server that never answers is given up on', () async {
+      final resolver = NetworkUrlResolver(
+        client: MockClient.streaming(
+          (request, _) => Completer<http.StreamedResponse>().future,
+        ),
+        credentials: _StubCreds(null),
+      );
+
+      final result = await resolver.fetch(
+        Uri.parse('https://example.com/a.jpg'),
+        timeout: const Duration(milliseconds: 50),
+      );
+
+      expect(result, isA<NetworkBytesError>());
+    });
+
+    test('an answer within the time is read whole', () async {
+      final resolver = NetworkUrlResolver(
+        client: MockClient((request) async => http.Response.bytes([9], 200)),
+        credentials: _StubCreds(null),
+      );
+
+      final result = await resolver.fetch(
+        Uri.parse('https://example.com/a.jpg'),
+        timeout: const Duration(seconds: 5),
+      );
+
+      expect((result as NetworkBytesOk).bytes, [9]);
+    });
+  });
+
   group('NetworkUrlResolver.fetch with a size limit (issue #5127)', () {
     NetworkUrlResolver resolver(http.StreamedResponse Function() answer) =>
         NetworkUrlResolver(

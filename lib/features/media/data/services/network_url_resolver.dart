@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show HttpDate, HttpException;
 import 'dart:typed_data';
 import 'package:http/http.dart' as http;
@@ -59,11 +60,16 @@ class NetworkUrlResolver {
   /// starts when the server says it is larger: a caller that wants only a
   /// photo is never made to hold a file of any size (issue #5127). Without
   /// it the whole answer is read, as before.
+  ///
+  /// [timeout] is the whole fetch's time, redirects included: when it runs
+  /// out the transfer is cancelled, not only no longer waited for.
   Future<NetworkBytesResult> fetch(
     Uri uri, {
     Map<String, String>? extraHeaders,
     int? maxBytes,
+    Duration? timeout,
   }) async {
+    final deadline = timeout == null ? null : DateTime.now().add(timeout);
     var current = uri;
     for (var hop = 0; hop <= _maxRedirects; hop++) {
       // A share whose server cannot be reached fails its session lookup;
@@ -77,11 +83,13 @@ class NetworkUrlResolver {
       final headers = <String, String>{...?extraHeaders, ...?auth};
       final http.Response response;
       try {
-        response = maxBytes == null
+        response = maxBytes == null && deadline == null
             ? await _client.get(current, headers: headers)
-            : await _getCapped(current, headers, maxBytes);
+            : await _getCapped(current, headers, maxBytes, deadline);
       } on _TooLarge {
         return const NetworkBytesError('larger than allowed');
+      } on TimeoutException {
+        return const NetworkBytesError('timed out');
       } catch (e) {
         return NetworkBytesError('transport: $e');
       }
@@ -108,27 +116,63 @@ class NetworkUrlResolver {
     return const NetworkBytesError('Too many redirects');
   }
 
-  /// A GET whose body is read only up to [maxBytes]; [_TooLarge] past it.
-  /// Breaking out of the read cancels the transfer.
+  /// A GET whose body is read only up to [maxBytes] ([_TooLarge] past it)
+  /// and only until [deadline] ([TimeoutException] then). Either way the
+  /// subscription is cancelled, which drops the transfer.
   Future<http.Response> _getCapped(
     Uri url,
     Map<String, String> headers,
-    int maxBytes,
+    int? maxBytes,
+    DateTime? deadline,
   ) async {
+    Duration left() {
+      final rest = deadline!.difference(DateTime.now());
+      return rest.isNegative ? Duration.zero : rest;
+    }
+
     final request = http.Request('GET', url)..headers.addAll(headers);
-    final streamed = await _client.send(request);
+    final sending = _client.send(request);
+    final streamed = deadline == null
+        ? await sending
+        : await sending.timeout(left());
     final declared = streamed.contentLength;
     final ok = streamed.statusCode >= 200 && streamed.statusCode < 300;
-    if (ok && declared != null && declared > maxBytes) {
+    if (ok && maxBytes != null && declared != null && declared > maxBytes) {
       // Not read at all: cancelling the subscription drops the transfer.
       await streamed.stream.listen(null).cancel();
       throw const _TooLarge();
     }
     final body = BytesBuilder(copy: false);
-    await for (final chunk in streamed.stream) {
-      body.add(chunk);
-      if (ok && body.length > maxBytes) throw const _TooLarge();
+    final done = Completer<void>();
+    late final StreamSubscription<List<int>> reading;
+    Timer? clock;
+    void stop(Object error) {
+      clock?.cancel();
+      unawaited(reading.cancel());
+      if (!done.isCompleted) done.completeError(error);
     }
+
+    reading = streamed.stream.listen(
+      (chunk) {
+        body.add(chunk);
+        if (ok && maxBytes != null && body.length > maxBytes) {
+          stop(const _TooLarge());
+        }
+      },
+      onError: (Object error, StackTrace stack) {
+        clock?.cancel();
+        if (!done.isCompleted) done.completeError(error, stack);
+      },
+      onDone: () {
+        clock?.cancel();
+        if (!done.isCompleted) done.complete();
+      },
+      cancelOnError: true,
+    );
+    if (deadline != null) {
+      clock = Timer(left(), () => stop(TimeoutException('download', null)));
+    }
+    await done.future;
     return http.Response.bytes(
       body.takeBytes(),
       streamed.statusCode,

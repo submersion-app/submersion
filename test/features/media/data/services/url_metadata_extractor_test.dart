@@ -13,6 +13,7 @@ class _StubResolver implements NetworkUrlResolver {
     Uri uri, {
     Map<String, String>? extraHeaders,
     int? maxBytes,
+    Duration? timeout,
   }) async => _results[_i++];
   @override
   noSuchMethod(Invocation i) => super.noSuchMethod(i);

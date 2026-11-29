@@ -465,7 +465,11 @@ Future<IdentificationImage?> identificationImageOf(
     item,
     fetch: (uri) => ref
         .read(networkUrlResolverProvider)
-        .fetch(uri, maxBytes: kIdentificationFetchMaxBytes),
+        .fetch(
+          uri,
+          maxBytes: kIdentificationFetchMaxBytes,
+          timeout: kIdentificationFetchTimeout,
+        ),
   );
   return fetched == null ? null : IdentificationImage.bytes(fetched);
 }

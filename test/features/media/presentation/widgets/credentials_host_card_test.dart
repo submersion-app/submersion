@@ -95,6 +95,7 @@ class _StubResolver implements NetworkUrlResolver {
     Uri uri, {
     Map<String, String>? extraHeaders,
     int? maxBytes,
+    Duration? timeout,
   }) async {
     return _result;
   }
