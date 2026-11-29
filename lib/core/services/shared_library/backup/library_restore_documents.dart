@@ -49,8 +49,9 @@ extension _RestoreDocuments on LibraryRestoreService {
 
   /// Writes the backup's shared documents back with fresh clocks and
   /// tombstones the ones made since, as [_restoreSites] does for sites. A
-  /// document whose page files are no longer in storage is left as the
-  /// library holds it now. Returns how many were left so.
+  /// document no member could apply (a page file gone from storage or no
+  /// longer under its signed hash, or a page entry this app cannot read) is
+  /// left as the library holds it now. Returns how many were left so.
   Future<int> _restoreDocuments(
     SharedLibraryTransport t,
     String libraryId,
@@ -74,8 +75,32 @@ extension _RestoreDocuments on LibraryRestoreService {
     final current = await _provenDocuments(read, libraryId, signers);
     final stored = {
       for (final f in await t.listPageFiles())
-        SharedLibraryTransport.pageFileIdOf(f),
+        SharedLibraryTransport.pageFileIdOf(f): f,
     };
+    // Each page file read once, however many documents name it.
+    final intact = <(String, String), bool>{};
+    Future<bool> pageIntact(LibraryPageRef ref) async {
+      final f = stored[ref.fileId];
+      if (f == null) return false;
+      return intact[(ref.fileId, ref.sha256)] ??= await () async {
+        try {
+          return sha256Hex(await t.readPageFile(f.id)) == ref.sha256;
+        } catch (e) {
+          if (!SharedLibraryTransport.isUnreadable(e)) rethrow;
+          return false;
+        }
+      }();
+    }
+
+    // Only what every member can apply: a page list read in full, each
+    // page in storage under the hash its record signs.
+    Future<bool> restorable(LibraryDocumentRecord doc) async {
+      if (!doc.pagesReadable) return false;
+      for (final ref in doc.pageRefs) {
+        if (!await pageIntact(ref)) return false;
+      }
+      return true;
+    }
 
     final clock = MemberClock(memberId, now: _nowMs);
     for (final doc in [...current.values, ...restored.values]) {
@@ -100,9 +125,7 @@ extension _RestoreDocuments on LibraryRestoreService {
       final from = restored[id];
       final raw = backedUp[id];
       final now = current[id];
-      if (from != null &&
-          !from.deleted &&
-          from.pageRefs.any((r) => !stored.contains(r.fileId))) {
+      if (from != null && !from.deleted && !await restorable(from)) {
         missing++;
         continue;
       }

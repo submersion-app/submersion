@@ -8,12 +8,15 @@ import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_archive.dart';
 import 'package:submersion/core/services/shared_library/backup/library_backup_service.dart';
 import 'package:submersion/core/services/shared_library/backup/library_restore_service.dart';
+import 'package:submersion/core/services/shared_library/crypto/field_signatures.dart';
+import 'package:submersion/core/services/shared_library/library_document_record.dart';
 import 'package:submersion/core/services/shared_library/library_document_stamper.dart';
 import 'package:submersion/core/services/shared_library/shared_library_membership_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
 import 'package:submersion/core/services/shared_library/shared_library_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/shared_library/shared_library_transport.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -262,6 +265,81 @@ void main() {
     expect(missing, 1);
     await syncer().sync(lib.id, diverId: 'd1');
     expect(await DocumentRepository().getById(id), isNull);
+  });
+
+  test('a backup whose page file was replaced counts the document as not '
+      'restored', () async {
+    final id = await sharedDoc('Access');
+    await syncer().sync(lib.id, diverId: 'd1');
+    final record = await backups.backUp(libraryId: lib.id, diverId: 'd1');
+    await LibraryDocumentStamper().removeFromLibrary(id, actingDiverId: 'd1');
+    await syncer().sync(lib.id, diverId: 'd1');
+    // Another file under the page's name: its hash is not the signed one.
+    final page = (await transport().listPageFiles()).single;
+    cloud.seedFile(page.id, Uint8List.fromList([9, 9]));
+
+    final missing = await restorer().restore(
+      libraryId: lib.id,
+      diverId: 'd1',
+      backupId: record.backupId,
+    );
+    expect(missing, 1);
+    await syncer().sync(lib.id, diverId: 'd1');
+    expect(await DocumentRepository().getById(id), isNull);
+  });
+
+  test('a backed-up record with a page entry this app cannot read counts '
+      'as not restored', () async {
+    final id = await sharedDoc('Access');
+    await syncer().sync(lib.id, diverId: 'd1');
+    // The stored record gains a page entry no app can read, signed by its
+    // owner, before the backup is made.
+    final me = (await SharedLibraryStore().membership(
+      diverId: 'd1',
+      libraryId: lib.id,
+    ))!;
+    final t = transport();
+    final stored = await t.readDocument((await t.listDocuments()).single.id);
+    final entry = (stored.fields['pages']! as List).single as Map;
+    final later = DateTime.now().millisecondsSinceEpoch + 60000;
+    await t.writeDocument(
+      await signOwnFields(
+        LibraryDocumentRecord(
+          id: stored.id,
+          siteId: stored.siteId,
+          fields: {
+            ...stored.fields,
+            'pages': [
+              entry,
+              {...entry, 'id': 'bad', 'sizeBytes': 'two'},
+            ],
+          },
+          clocks: {
+            ...stored.clocks,
+            'pages': FieldClock(
+              hlc: Hlc(later, 0, me.memberId),
+              memberId: me.memberId,
+            ),
+          },
+          extra: stored.extra,
+        ),
+        libraryId: lib.id,
+        memberId: me.memberId,
+        key: me.signingKey ?? await SharedLibraryStore().ensureSigningKey('d1'),
+      ),
+    );
+    final record = await backups.backUp(libraryId: lib.id, diverId: 'd1');
+    await LibraryDocumentStamper().removeFromLibrary(id, actingDiverId: 'd1');
+    await syncer().sync(lib.id, diverId: 'd1');
+
+    final missing = await restorer().restore(
+      libraryId: lib.id,
+      diverId: 'd1',
+      backupId: record.backupId,
+    );
+    expect(missing, 1);
+    final now = await t.readDocument((await t.listDocuments()).single.id);
+    expect(now.deleted, isTrue);
   });
 
   test('GC keeps a page file only a kept backup refers to', () async {
