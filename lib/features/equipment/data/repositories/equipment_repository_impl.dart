@@ -1859,7 +1859,8 @@ class EquipmentRepository {
   /// not descriptive: an excluded dive still tells us which regulators the
   /// diver hangs on that cylinder. Only regulators still in the kit, by the
   /// same test as [getActiveEquipment]: prefilling a new tank with one since
-  /// retired or sold would put it back in use (#3210).
+  /// retired or sold would put it back in use (#3210). A logged dive's tank
+  /// comes before a plan's, which can be dated months ahead (issue #5166).
   // stats-scope-exempt: editor prefill, not a statistic
   Future<List<String>> getLastRegulatorsForPreset(String presetName) async {
     const inKit = '''
@@ -1881,7 +1882,7 @@ class EquipmentRepository {
                      WHERE e.id = t.regulator_equipment_id AND $inKit)
           OR EXISTS (SELECT 1 FROM json_each(${tankExtraRegulatorsJson('t')}) j
                      JOIN equipment e ON e.id = j.value WHERE $inKit))
-      ORDER BY d.dive_date_time DESC
+      ORDER BY d.is_planned, d.dive_date_time DESC
       LIMIT 1
     ''',
           variables: [Variable.withString(presetName), ...kitVars],

@@ -38,7 +38,12 @@ class _CountingRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
-  }) => _inner.getDiveSummaries(diverId: diverId, limit: limit);
+    bool loggedOnly = false,
+  }) => _inner.getDiveSummaries(
+    diverId: diverId,
+    limit: limit,
+    loggedOnly: loggedOnly,
+  );
 
   @override
   Future<List<Dive>> getDivesByIdsWithoutSamples(
