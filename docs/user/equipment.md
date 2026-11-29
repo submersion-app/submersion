@@ -41,10 +41,15 @@ moving it included, waits for that **Save** and adds one entry to its
 ### The built-in equipment catalogue
 
 Submersion ships a catalogue of gear models: every dive computer
-libdivecomputer can download, and more types over time. For each model it
-knows the type, some facts the maker publishes (such as how a dive
-computer connects), and links to the maker's product, manual and support
-pages, with the page each fact was read from.
+libdivecomputer can download, plus regulators, gauges and compasses, BCDs,
+wings, plates and harnesses, suits and exposure gear, fins, masks and
+snorkels, lights and underwater camera gear, rebreathers, scooters,
+transmitters, SMBs, reels and tanks from the main makers of each. For each
+model it knows the type, the facts the maker publishes for the whole model
+(such as a light's output or a first stage's ports), and links to the
+maker's product, manual and support pages, with the page each fact was read
+from. A fact that differs by size or version, such as a wetsuit's weight in
+one size, is left out rather than guessed.
 
 - As you type a **Brand**, the field suggests your own brands first, then
   the catalogue's makers. With a brand typed, **Model** suggests that
@@ -64,6 +69,14 @@ pages, with the page each fact was read from.
   catalogue**, in the card's menu, removes the link and keeps your values.
   Changing a linked item's brand or model to another model also unlinks it
   at **Save**.
+- Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
+  estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
+  model of the same type (same maker first, then the most matching specs).
+  Tap **Use** to take it. It shows as "about 2 kg" with the model it came
+  from until you type your own value. An estimate counts in assembly totals
+  (which then read "about") and, more weakly than a figure you typed, in
+  the weight planner's buoyancy model. No estimate is offered when nothing
+  in the catalogue shares the maker or a spec with your item.
 - The app downloads newer catalogue releases at most once a day, sending
   nothing about you or your gear. Turn this off in **Settings > Manage >
   Download equipment catalogue updates**; the copy that came with the app

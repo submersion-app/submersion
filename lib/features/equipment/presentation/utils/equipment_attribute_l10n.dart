@@ -57,6 +57,10 @@ String attributeLabel(AppLocalizations l10n, String key) => switch (key) {
   'o2_cylinder_l' => l10n.attrLabel_o2_cylinder_l,
   'dpv_style' => l10n.attrLabel_dpv_style,
   'burn_time_h' => l10n.attrLabel_burn_time_h,
+  'environmentally_sealed' => l10n.attrLabel_environmentally_sealed,
+  'lp_ports' => l10n.attrLabel_lp_ports,
+  'hp_ports' => l10n.attrLabel_hp_ports,
+  'internal_volume_ml' => l10n.attrLabel_internal_volume_ml,
   'battery_type' => l10n.attrLabel_battery_type,
   'cell_slot' => l10n.attrLabel_cell_slot,
   'installed_date' => l10n.attrLabel_installed_date,
@@ -111,6 +115,8 @@ String attributeLabel(AppLocalizations l10n, String key) => switch (key) {
 /// already carry a hint or a picker of their own.
 String? attributeHelperText(AppLocalizations l10n, String key) => switch (key) {
   'sku' => l10n.attrHelper_sku,
+  'burn_time_h' => l10n.attrHelper_burn_time_h,
+  'pocket_capacity_kg' => l10n.attrHelper_pocket_capacity_kg,
   _ => null,
 };
 

@@ -7956,6 +7956,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Fajok';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from és $to között';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time a merülés kezdete után';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return '$name megjelenítése a profilon, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7964,6 +7979,22 @@ class AppLocalizationsHu extends AppLocalizations {
       one: '1 fotó',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videó',
+      one: '1 videó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8071,6 +8102,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Merülési mód';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Látva ekkor';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Idő törlése';
 
   @override
   String get diveLog_editSighting_notes => 'Jegyzetek';
@@ -21471,6 +21508,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Nincsenek elérhető fotók';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Nincs elérhető fotó vagy videó';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -56856,6 +56897,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'Az adatbázis ezen a lapon leállt. Töltse újra az oldalt, majd próbálja újra.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Oldal újratöltése';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'A korábbi könyvtár nem volt olvasható; ez a szolgáltató ennek az eszköznek a könyvtárából lett újra létrehozva.';
 
@@ -67511,6 +67559,43 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String equipment_manufacturer_checked(String date) {
     return 'Ellenőrizve: $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Környezettől zárt';
+
+  @override
+  String get attrLabel_lp_ports => 'Kisnyomású portok';
+
+  @override
+  String get attrLabel_hp_ports => 'Nagynyomású portok';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Belső térfogat (ml)';
+
+  @override
+  String get attrHelper_burn_time_h =>
+      'Teljes teljesítményen, a gyártó szerint';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'A zsebek által tartott súly';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'Körülbelül $value, mint a(z) $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Használat';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Becslés a(z) $model alapján';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'körülbelül $value';
   }
 
   @override

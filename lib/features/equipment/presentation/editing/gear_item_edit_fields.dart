@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
@@ -338,13 +339,33 @@ EquipmentItem gearItemCatalogueAtSave(
   EquipmentCatalogue catalogue, {
   EquipmentItem? stored,
 }) {
+  final live = _withLiveEstimates(item);
   if (stored != null &&
-      _sameText(stored.brand, item.brand) &&
-      _sameText(stored.model, item.model)) {
-    return item;
+      _sameText(stored.brand, live.brand) &&
+      _sameText(stored.model, live.model)) {
+    return live;
   }
-  final kept = catalogueIdAfterRename(item, catalogue);
-  return kept == item.catalogueId ? item : _with(item, catalogueId: kept);
+  final kept = catalogueIdAfterRename(live, catalogue);
+  return kept == live.catalogueId ? live : _with(live, catalogueId: kept);
+}
+
+/// [item] without estimate marks its values no longer match (issue #5145):
+/// a value typed over an estimate, or taken from the catalogue, is the
+/// diver's own from then on.
+EquipmentItem _withLiveEstimates(EquipmentItem item) {
+  final answers = item.catalogueAnswers;
+  final stale = [
+    for (final key in answers.estimates.keys)
+      if (!isGearValueEstimated(item, key)) key,
+  ];
+  if (stale.isEmpty) return item;
+  return _with(
+    item,
+    catalogueAnswers: stale.fold<EquipmentCatalogueAnswers>(
+      answers,
+      (kept, key) => kept.withoutEstimate(key),
+    ),
+  );
 }
 
 final gearNotesField = EditField<EquipmentItem, String>(

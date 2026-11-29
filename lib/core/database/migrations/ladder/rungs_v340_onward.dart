@@ -436,6 +436,12 @@ extension RungsFromV340 on AppDatabase {
     if (from < 401) await _assertHeldMediaSchema();
     if (from < 401) await reportProgress();
 
+    // v402 (issue #5092): sightings.seen_at_seconds, when in the dive the
+    // diver saw the species. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor rises to 402 (see minimumCompatibleSchemaVersion).
+    if (from < 402) await _assertSightingSeenAtColumn();
+    if (from < 402) await reportProgress();
+
     // v403: diver_settings.preferred_currency_codes, the currencies a diver
     // lists first in the currency pickers (issue #4997). Nullable, no
     // backfill, so the floor does not move; re-asserted in beforeOpen.

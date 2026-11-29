@@ -7570,6 +7570,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_section_marineLife => '物种';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '下潜后 $time';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return '在剖面图上显示$name，$depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7578,6 +7593,22 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '1 张照片',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个视频',
+      one: '1 个视频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos，$videos';
   }
 
   @override
@@ -7676,6 +7707,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => '潜水模式';
+
+  @override
+  String get diveLog_editSighting_seenAt => '看见于';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => '清除时间';
 
   @override
   String get diveLog_editSighting_notes => '备注';
@@ -20483,6 +20520,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => '无照片可用';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable => '没有可用的照片或视频';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -53594,6 +53634,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      '此标签页中的数据库已停止工作。请重新加载页面后重试。';
+
+  @override
+  String get settings_cloudSync_reloadPage => '重新加载页面';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       '无法读取先前的资料库；已根据本设备的资料库重新建立此后端。';
 
@@ -63638,6 +63685,42 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String equipment_manufacturer_checked(String date) {
     return '核实于$date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => '环境密封';
+
+  @override
+  String get attrLabel_lp_ports => '低压接口';
+
+  @override
+  String get attrLabel_hp_ports => '高压接口';
+
+  @override
+  String get attrLabel_internal_volume_ml => '内部容积 (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => '全功率下，按制造商标称';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => '口袋可容纳的重量';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return '约 $value，参照 $model';
+  }
+
+  @override
+  String get equipment_estimate_use => '使用';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return '根据 $model 估算';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return '约 $value';
   }
 
   @override

@@ -5,18 +5,21 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_name_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_offer_line.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_value_estimate_line.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_seller_field.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_custom_fields_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
@@ -168,6 +171,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
+    final catalogue = ref.watch(equipmentCatalogueProvider).value;
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {
@@ -176,6 +180,21 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
         final wanted = working.isWanted;
         final attributes = _attributes(type);
         final purchaseDate = _session.valueOf(gearPurchaseDateField);
+        final estimateOffers = <String, GearValueEstimate>{};
+        final estimatedFrom = <String, String>{};
+        for (final key in gearEstimableKeys) {
+          if (isGearValueEstimated(working, key)) {
+            final from = working.catalogueAnswers.estimates[key]!.from;
+            estimatedFrom[key] = switch (catalogue?.byId(from)) {
+              final record? => gearEstimateModelName(record),
+              null => from,
+            };
+          } else if (catalogue != null) {
+            if (estimateGearValue(working, catalogue, key) case final offer?) {
+              estimateOffers[key] = offer;
+            }
+          }
+        }
         Widget attributeSection(AttributeGroup group) =>
             EquipmentAttributeFormSection(
               // A catalogue review sets values the inputs took once: a new
@@ -190,6 +209,10 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               units: units,
               onChanged: _attributeChanged,
               onCleared: _attributeCleared,
+              estimateOffers: estimateOffers,
+              estimatedFrom: estimatedFrom,
+              onUseEstimate: (estimate) =>
+                  holdGearValueEstimate(_session, estimate),
               fieldOverrides: {
                 // Who sold it: a buddy, a dive centre or a typed name
                 // (issue #5140).

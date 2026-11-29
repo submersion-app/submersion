@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
@@ -37,10 +36,10 @@ class GearCatalogueOfferLine extends ConsumerWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(top: Spacing.s8),
+      padding: const EdgeInsets.only(top: 8),
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: Spacing.s8,
+        spacing: 8,
         children: [
           Text(
             l10n.equipment_catalogue_offerLine,

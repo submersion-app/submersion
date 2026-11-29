@@ -2,17 +2,23 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+/// An estimated gear value: the catalogue record it came from and the
+/// figure, in canonical units (issue #5145).
+typedef GearValueEstimateMark = ({String from, double value});
+
 /// What a diver has settled about equipment catalogue records for one item,
 /// stored as JSON in `equipment.catalogue_answers` (issue #5118). The shape
 /// follows the site catalogue's `SiteCatalogueAnswers`.
 ///
 /// The item's link (`catalogueId`) says which record it is. This holds the
-/// rest: records the diver said are not this item, and the fields of a
-/// record the diver left empty when it was offered.
+/// rest: records the diver said are not this item, the fields of a record
+/// the diver left empty when it was offered, and values the diver took as an
+/// estimate from a similar model.
 class EquipmentCatalogueAnswers extends Equatable {
   const EquipmentCatalogueAnswers({
     this.notSame = const {},
     this.declined = const {},
+    this.estimates = const {},
     this.unknown = const {},
   });
 
@@ -20,6 +26,9 @@ class EquipmentCatalogueAnswers extends Equatable {
 
   static const _notKey = 'not';
   static const _declinedKey = 'declined';
+  static const _estimatesKey = 'est';
+  static const _fromKey = 'from';
+  static const _valueKey = 'v';
 
   /// Record ids the diver said are not this item ("Not this model").
   final Set<String> notSame;
@@ -30,6 +39,12 @@ class EquipmentCatalogueAnswers extends Equatable {
   /// an attribute key.
   final Map<String, Set<String>> declined;
 
+  /// For an attribute key, the estimate the diver took for it. A mark counts
+  /// only while the item's value still equals it ([estimateFor]), so a value
+  /// typed later, or written by a build that does not know estimates, reads
+  /// as the diver's own.
+  final Map<String, GearValueEstimateMark> estimates;
+
   /// Keys a newer build wrote that this one does not know. Kept as read, so
   /// rewriting the value here does not drop them.
   final Map<String, Object?> unknown;
@@ -37,6 +52,7 @@ class EquipmentCatalogueAnswers extends Equatable {
   bool get isEmpty =>
       notSame.isEmpty &&
       declined.values.every((fields) => fields.isEmpty) &&
+      estimates.isEmpty &&
       unknown.isEmpty;
 
   /// Reads the stored text. Never throws: text that is missing, is not
@@ -58,12 +74,28 @@ class EquipmentCatalogueAnswers extends Equatable {
         if (key is String && fields.isNotEmpty) declined[key] = fields;
       }
     }
+    final estimates = <String, GearValueEstimateMark>{};
+    if (json[_estimatesKey] case final Map<dynamic, dynamic> raw) {
+      for (final MapEntry(:key, :value) in raw.entries) {
+        if (key is String && value is Map) {
+          final from = value[_fromKey];
+          final figure = value[_valueKey];
+          if (from is String && figure is num && figure.isFinite) {
+            estimates[key] = (from: from, value: figure.toDouble());
+          }
+        }
+      }
+    }
     return EquipmentCatalogueAnswers(
       notSame: _strings(json[_notKey]),
       declined: declined,
+      estimates: estimates,
       unknown: {
         for (final MapEntry(:key, :value) in json.entries)
-          if (key is String && key != _notKey && key != _declinedKey)
+          if (key is String &&
+              key != _notKey &&
+              key != _declinedKey &&
+              key != _estimatesKey)
             key: value,
       },
     );
@@ -86,6 +118,14 @@ class EquipmentCatalogueAnswers extends Equatable {
         _declinedKey: {
           for (final key in kept.keys.toList()..sort()) key: kept[key],
         },
+      if (estimates.isNotEmpty)
+        _estimatesKey: {
+          for (final key in estimates.keys.toList()..sort())
+            key: {
+              _fromKey: estimates[key]!.from,
+              _valueKey: estimates[key]!.value,
+            },
+        },
       if (notSame.isNotEmpty) _notKey: notSame.toList()..sort(),
       for (final key in unknown.keys.toList()..sort()) key: unknown[key],
     });
@@ -94,10 +134,12 @@ class EquipmentCatalogueAnswers extends Equatable {
   EquipmentCatalogueAnswers copyWith({
     Set<String>? notSame,
     Map<String, Set<String>>? declined,
+    Map<String, GearValueEstimateMark>? estimates,
     Map<String, Object?>? unknown,
   }) => EquipmentCatalogueAnswers(
     notSame: notSame ?? this.notSame,
     declined: declined ?? this.declined,
+    estimates: estimates ?? this.estimates,
     unknown: unknown ?? this.unknown,
   );
 
@@ -115,6 +157,27 @@ class EquipmentCatalogueAnswers extends Equatable {
     return copyWith(declined: {...declined, recordId: fields});
   }
 
+  /// With [value] for [key] taken as an estimate from the record [from].
+  EquipmentCatalogueAnswers withEstimate(
+    String key,
+    String from,
+    double value,
+  ) => copyWith(estimates: {...estimates, key: (from: from, value: value)});
+
+  /// Without an estimate for [key].
+  EquipmentCatalogueAnswers withoutEstimate(String key) {
+    if (!estimates.containsKey(key)) return this;
+    return copyWith(estimates: {...estimates}..remove(key));
+  }
+
+  /// The estimate for [key] while the item's value [current] still equals
+  /// it; null once the value differs or is gone.
+  GearValueEstimateMark? estimateFor(String key, double? current) {
+    final mark = estimates[key];
+    if (mark == null || current == null) return null;
+    return (current - mark.value).abs() < 1e-9 ? mark : null;
+  }
+
   @override
-  List<Object?> get props => [notSame, declined, unknown];
+  List<Object?> get props => [notSame, declined, estimates, unknown];
 }

@@ -7857,6 +7857,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Species';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time into the dive';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'Show $name on the profile, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7865,6 +7880,22 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 photo',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -7970,6 +8001,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Dive Mode';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Seen at';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Clear time';
 
   @override
   String get diveLog_editSighting_notes => 'Notes';
@@ -21251,6 +21288,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'No photos available';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'No photos or videos available';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -56305,6 +56346,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'The database in this tab stopped working. Reload the page, then try again.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Reload page';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'The previous library could not be read; re-established this backend from this device\'s library.';
 
@@ -66880,6 +66928,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String equipment_manufacturer_checked(String date) {
     return 'Checked $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Environmentally sealed';
+
+  @override
+  String get attrLabel_lp_ports => 'LP ports';
+
+  @override
+  String get attrLabel_hp_ports => 'HP ports';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Internal volume (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => 'At full power, as the maker states it';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'The weight its pockets hold';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'About $value, like the $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Use';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Estimated from the $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'about $value';
   }
 
   @override

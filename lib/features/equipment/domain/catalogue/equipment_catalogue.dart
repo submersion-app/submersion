@@ -88,6 +88,22 @@ class EquipmentCatalogue {
     ]..sort((a, b) => compareTextForSort(a.model, b.model));
   }
 
+  /// Every record of [type], in catalogue order, each with whether its
+  /// maker is [brand] by name or alias (issue #5145's estimates).
+  List<({EquipmentCatalogueRecord record, bool sameMaker})> recordsOf(
+    EquipmentType type,
+    String? brand,
+  ) {
+    final key = catalogueNameKey(brand ?? '');
+    return [
+      for (final entry in _of(type))
+        (
+          record: entry.record,
+          sameMaker: key.isNotEmpty && entry.makerKeys.contains(key),
+        ),
+    ];
+  }
+
   /// The one record of [type] that [brand] and [model] name, by name or
   /// alias; null when none does, or when two do (the diver must not be
   /// offered a guess).

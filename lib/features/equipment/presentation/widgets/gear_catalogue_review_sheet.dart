@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
@@ -144,12 +143,7 @@ class _ReviewState extends ConsumerState<_Review> {
     final record = offer.record;
     final source = catalogueSourceLine(l10n, units.formatDate, record);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.s24,
-        0,
-        Spacing.s24,
-        Spacing.s24,
-      ),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -158,13 +152,13 @@ class _ReviewState extends ConsumerState<_Review> {
             style: theme.textTheme.titleMedium,
           ),
           if (source != null) Text(source, style: muted),
-          const SizedBox(height: Spacing.s12),
+          const SizedBox(height: 12),
           if (offer.rows.isEmpty)
             Text(l10n.equipment_catalogue_nothingToFill)
           else
             for (final row in offer.rows)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -173,7 +167,7 @@ class _ReviewState extends ConsumerState<_Review> {
                       value: _ticked.contains(row.fieldName),
                       onChanged: (_) => _toggle(row.fieldName),
                     ),
-                    const SizedBox(width: Spacing.s8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,7 +176,7 @@ class _ReviewState extends ConsumerState<_Review> {
                             _label(l10n, row),
                             style: theme.textTheme.bodyLarge,
                           ),
-                          const SizedBox(height: Spacing.s4),
+                          const SizedBox(height: 4),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -198,7 +192,7 @@ class _ReviewState extends ConsumerState<_Review> {
                                   muted: muted,
                                 ),
                               ),
-                              const SizedBox(width: Spacing.s12),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: _Captioned(
                                   caption:
@@ -221,14 +215,14 @@ class _ReviewState extends ConsumerState<_Review> {
                 ),
               ),
           if (!record.links.isEmpty) ...[
-            const SizedBox(height: Spacing.s12),
+            const SizedBox(height: 12),
             Text(l10n.equipment_catalogue_linksNote, style: muted),
           ],
-          const SizedBox(height: Spacing.s16),
+          const SizedBox(height: 16),
           Wrap(
             alignment: WrapAlignment.end,
-            spacing: Spacing.s8,
-            runSpacing: Spacing.s8,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               TextButton(
                 onPressed: () => Navigator.of(

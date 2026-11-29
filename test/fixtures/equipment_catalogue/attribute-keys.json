@@ -10,6 +10,15 @@
     "cold_water_rated": {
       "kind": "flag"
     },
+    "environmentally_sealed": {
+      "kind": "flag"
+    },
+    "lp_ports": {
+      "kind": "number"
+    },
+    "hp_ports": {
+      "kind": "number"
+    },
     "buoyancy_kg": {
       "kind": "number"
     },
@@ -27,6 +36,15 @@
     },
     "cold_water_rated": {
       "kind": "flag"
+    },
+    "environmentally_sealed": {
+      "kind": "flag"
+    },
+    "lp_ports": {
+      "kind": "number"
+    },
+    "hp_ports": {
+      "kind": "number"
     },
     "buoyancy_kg": {
       "kind": "number"
@@ -76,6 +94,9 @@
       ]
     },
     "lift_capacity_kg": {
+      "kind": "number"
+    },
+    "pocket_capacity_kg": {
       "kind": "number"
     },
     "buoyancy_kg": {
@@ -352,6 +373,9 @@
         "frameless"
       ]
     },
+    "internal_volume_ml": {
+      "kind": "number"
+    },
     "buoyancy_kg": {
       "kind": "number"
     },
@@ -586,6 +610,12 @@
         "flood",
         "adjustable"
       ]
+    },
+    "burn_time_h": {
+      "kind": "number"
+    },
+    "depth_rating_m": {
+      "kind": "number"
     },
     "buoyancy_kg": {
       "kind": "number"

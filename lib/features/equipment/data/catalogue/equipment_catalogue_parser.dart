@@ -133,23 +133,13 @@ String? _https(Object? value) {
   return text;
 }
 
-/// A date-only value ("2026-11-27") is that calendar day in UTC; a time
-/// with no offset is read as UTC, keeping its time of day, so two releases
-/// built on one day still order.
+/// A date-only value ("2026-11-27") is that calendar day in UTC.
 DateTime? _date(Object? value) {
   final text = _text(value);
   if (text == null) return null;
   final parsed = DateTime.tryParse(text);
   if (parsed == null) return null;
-  if (parsed.isUtc) return parsed;
-  return DateTime.utc(
-    parsed.year,
-    parsed.month,
-    parsed.day,
-    parsed.hour,
-    parsed.minute,
-    parsed.second,
-    parsed.millisecond,
-    parsed.microsecond,
-  );
+  return parsed.isUtc
+      ? parsed
+      : DateTime.utc(parsed.year, parsed.month, parsed.day);
 }

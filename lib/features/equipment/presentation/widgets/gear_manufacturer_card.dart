@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/services/logger_service.dart';
-import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
@@ -14,10 +12,7 @@ import 'package:submersion/features/equipment/presentation/helpers/equipment_web
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_review_sheet.dart';
-import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-const _log = LoggerService('GearManufacturerCard');
 
 /// On a linked item's page: the manufacturer's product, manual and support
 /// pages, read live from the equipment catalogue record (issue #5118).
@@ -62,10 +57,10 @@ class GearManufacturerCard extends ConsumerWidget {
       (l10n.equipment_manufacturer_support, record.links.support),
     ];
     return Padding(
-      padding: const EdgeInsets.only(bottom: Spacing.s24),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(Spacing.s16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -76,7 +71,7 @@ class GearManufacturerCard extends ConsumerWidget {
                     size: 20,
                     color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(width: Spacing.s8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       l10n.equipment_manufacturer_title,
@@ -89,8 +84,6 @@ class GearManufacturerCard extends ConsumerWidget {
                       PopupMenuItem<void>(
                         onTap: () => _unlink(
                           ProviderScope.containerOf(context, listen: false),
-                          ScaffoldMessenger.maybeOf(context),
-                          l10n,
                         ),
                         child: Text(l10n.equipment_manufacturer_unlink),
                       ),
@@ -105,7 +98,7 @@ class GearManufacturerCard extends ConsumerWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-              const SizedBox(height: Spacing.s8),
+              const SizedBox(height: 8),
               for (final (label, url) in links)
                 if (parseWebLink(url) case final uri?)
                   _LinkRow(label: label, uri: uri),
@@ -119,28 +112,15 @@ class GearManufacturerCard extends ConsumerWidget {
   /// Clears the link through the item's save service, so it is one History
   /// entry like any edit; the values taken from the record stay.
   ///
-  /// Through [container] and [messenger], taken before the write: the card
-  /// may be gone by the time it finishes (it hides once the link is
-  /// cleared). A write that fails says so, and the link stays.
-  Future<void> _unlink(
-    ProviderContainer container,
-    ScaffoldMessengerState? messenger,
-    AppLocalizations l10n,
-  ) async {
+  /// Through [container], taken before the write: the card may be gone by
+  /// the time it finishes (it hides once the link is cleared).
+  Future<void> _unlink(ProviderContainer container) async {
     final service = container.read(gearItemEditSaveServiceProvider);
-    try {
-      await service.save(
-        equipmentId: item.id,
-        apply: (stored) => gearCatalogueIdField.write(stored, null),
-        changedCardIds: [GearItemCardId.details.name],
-      );
-    } on Object catch (e) {
-      _log.warning('Could not unlink ${item.id} from the catalogue: $e');
-      messenger?.showSnackBar(
-        SnackBar(content: Text(l10n.equipment_detail_errorMessage(e))),
-      );
-      return;
-    }
+    await service.save(
+      equipmentId: item.id,
+      apply: (stored) => gearCatalogueIdField.write(stored, null),
+      changedCardIds: [GearItemCardId.details.name],
+    );
     container.invalidate(equipmentItemProvider(item.id));
   }
 }
@@ -161,11 +141,11 @@ class _LinkRow extends ConsumerWidget {
         launch: ref.read(equipmentWebLinkLaunchProvider),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
             Icon(Icons.open_in_new, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: Spacing.s12),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 label,

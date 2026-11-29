@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MediaViewerPage), findsNothing);
-    expect(find.text('No photos available'), findsOneWidget);
+    expect(find.text('No photos or videos available'), findsOneWidget);
     // The back affordance must stay visible on the black scaffold under the
     // light theme too.
     final bar = tester.widget<AppBar>(find.byType(AppBar));

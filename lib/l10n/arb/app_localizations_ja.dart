@@ -7684,6 +7684,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_section_marineLife => '生物';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '潜水開始から $time';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return '$nameをプロファイルに表示、$depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7692,6 +7707,22 @@ class AppLocalizationsJa extends AppLocalizations {
       one: '写真1枚',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '動画$count本',
+      one: '動画1本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos、$videos';
   }
 
   @override
@@ -7791,6 +7822,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'ダイブモード';
+
+  @override
+  String get diveLog_editSighting_seenAt => '見た時点';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => '時間を消去';
 
   @override
   String get diveLog_editSighting_notes => 'メモ';
@@ -20782,6 +20819,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => '写真がありません';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable => '写真や動画はありません';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -54825,6 +54865,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'このタブのデータベースが動作しなくなりました。ページを再読み込みしてから、もう一度お試しください。';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'ページを再読み込み';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       '以前のライブラリを読み取れなかったため、このデバイスのライブラリからバックエンドを再設定しました。';
 
@@ -65149,6 +65196,42 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String equipment_manufacturer_checked(String date) {
     return '$dateに確認';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => '環境シール';
+
+  @override
+  String get attrLabel_lp_ports => '中圧ポート';
+
+  @override
+  String get attrLabel_hp_ports => '高圧ポート';
+
+  @override
+  String get attrLabel_internal_volume_ml => '内容積 (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => '最大出力時、メーカー公表値';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'ポケットに入る重量';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return '約$value（$modelと同程度）';
+  }
+
+  @override
+  String get equipment_estimate_use => '使用';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return '$modelからの推定値';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return '約$value';
   }
 
   @override

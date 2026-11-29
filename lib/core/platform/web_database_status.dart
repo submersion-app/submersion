@@ -77,3 +77,27 @@ final webDatabaseStatusProvider = Provider<WebDatabaseStatus?>((ref) {
   ref.onDispose(() => notifier.removeListener(changed));
   return notifier.value;
 });
+
+/// Whether the browser's SQLite engine stopped working in this page: a
+/// statement failed with a WebAssembly trap, which leaves sqlite3.wasm broken
+/// until the page reloads (issue #5174). Set by the web connection's
+/// `EngineTrapInterceptor`; never set on a native build.
+abstract final class WebDatabaseHealth {
+  static final ValueNotifier<bool> notifier = ValueNotifier(false);
+
+  static bool get stopped => notifier.value;
+
+  static void markStopped() => notifier.value = true;
+
+  /// Back to working, for tests: only a reload recovers a real page.
+  static void reset() => notifier.value = false;
+}
+
+/// True once the browser database stopped working in this page.
+final webDatabaseStoppedProvider = Provider<bool>((ref) {
+  final notifier = WebDatabaseHealth.notifier;
+  void changed() => ref.invalidateSelf();
+  notifier.addListener(changed);
+  ref.onDispose(() => notifier.removeListener(changed));
+  return notifier.value;
+});

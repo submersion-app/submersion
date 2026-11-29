@@ -8110,6 +8110,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'الأنواع';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time من بداية الغوصة';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'عرض $name على المخطط، $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8121,6 +8136,25 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'صورة واحدة',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع فيديو',
+      many: '$count مقطع فيديو',
+      few: '$count مقاطع فيديو',
+      two: 'مقطعا فيديو',
+      one: 'فيديو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos، $videos';
   }
 
   @override
@@ -8228,6 +8262,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'وضع الغوص';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'شوهد عند';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'مسح الوقت';
 
   @override
   String get diveLog_editSighting_notes => 'ملاحظات';
@@ -21946,6 +21986,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'لا توجد صور متاحة';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'لا توجد صور أو مقاطع فيديو';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -58018,6 +58062,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'توقفت قاعدة البيانات في علامة التبويب هذه عن العمل. أعد تحميل الصفحة ثم أعد المحاولة.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'إعادة تحميل الصفحة';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'تعذّرت قراءة المكتبة السابقة؛ وأُعيد إنشاء هذه الخدمة من مكتبة هذا الجهاز.';
 
@@ -68966,6 +69017,42 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String equipment_manufacturer_checked(String date) {
     return 'تم التحقق في $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'محكم بيئيًا';
+
+  @override
+  String get attrLabel_lp_ports => 'منافذ الضغط المنخفض';
+
+  @override
+  String get attrLabel_hp_ports => 'منافذ الضغط العالي';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'الحجم الداخلي (مل)';
+
+  @override
+  String get attrHelper_burn_time_h => 'بالقدرة الكاملة، كما يذكر المصنّع';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'الوزن الذي تحمله الجيوب';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'حوالي $value، مثل $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'استخدام';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'تقدير بناءً على $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'حوالي $value';
   }
 
   @override

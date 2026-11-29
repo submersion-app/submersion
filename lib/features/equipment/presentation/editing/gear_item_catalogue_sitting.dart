@@ -1,4 +1,6 @@
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -30,10 +32,12 @@ int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
 /// Holds in the sitting what the diver chose in the review of [offer]:
 /// written only by the editor's Save, gone with a Cancel.
 ///
-/// Apply sets each ticked field, links the item, and records the empty
-/// fields left unticked as declined for the record. A ticked field is set
-/// only while it still holds the value the sheet showed beside the
-/// record's: a value that changed after the sheet opened stays.
+/// Apply sets each ticked field, links the item, and records the empty or
+/// estimated fields left unticked as declined for the record. A ticked
+/// field is set only while it still holds the value the sheet showed beside
+/// the record's: a value that changed after the sheet opened stays. A value
+/// that now equals the record's is no longer marked an estimate (issue
+/// #5145); an estimate left unticked stays one.
 ///
 /// Not this model records that answer, and unlinks an item linked to the
 /// record.
@@ -87,12 +91,53 @@ void holdGearCatalogueReview(
         for (final row in offer.rows)
           if (row.startTicked && !ticked.contains(row.fieldName)) row.fieldName,
       ];
+      // A value the linked model states is that model's own now, even when
+      // it equals an estimate taken from a similar one (issue #5145). An
+      // estimate the diver kept over the model's figure stays one.
+      final settled = record.attributes.keys
+          .where(
+            (key) =>
+                catalogueComparableValue(record.attributeFor(key)) ==
+                catalogueComparableValue(
+                  session.valueOf(gearAttributeField(key)),
+                ),
+          )
+          .fold(answers, (kept, key) => kept.withoutEstimate(key));
       session
         ..set(gearCatalogueIdField, record.id)
         ..set(
           gearCatalogueAnswersField,
-          answers.withDeclined(record.id, declined),
+          settled.withDeclined(record.id, declined),
         );
   }
+  session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
+}
+
+/// Takes [estimate] in the sitting (issue #5145): sets the field to the
+/// similar model's figure and marks it an estimate, so the item shows it as
+/// one until the diver types their own. Written only by the editor's Save.
+void holdGearValueEstimate(
+  EditSession<EquipmentItem> session,
+  GearValueEstimate estimate,
+) {
+  if (session.isDisposed || session.isFrozen) return;
+  final field = gearAttributeField(estimate.key);
+  final current = session.valueOf(field);
+  session
+    ..set(
+      field,
+      (current ??
+              EquipmentAttribute.curated(
+                equipmentId: session.stored.id,
+                key: estimate.key,
+              ))
+          .copyWith(valueNum: estimate.value),
+    )
+    ..set(
+      gearCatalogueAnswersField,
+      session
+          .valueOf(gearCatalogueAnswersField)
+          .withEstimate(estimate.key, estimate.source.id, estimate.value),
+    );
   session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
 }

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
@@ -83,15 +84,21 @@ Object? _valueOf(EquipmentAttribute attr) =>
 ///
 /// Brand and model are offered only as a spelling the diver may take
 /// (unticked): the names already resolved to the record. For each of the
-/// record's attributes, an empty field is offered ticked, a different value
-/// unticked, and an equal value not at all. An empty field the diver turned
-/// down for this record before is not offered again.
+/// record's attributes, an empty or estimated field is offered ticked, a
+/// different value unticked, and an equal value not at all. An empty or
+/// estimated field the diver turned down for this record before is not
+/// offered again.
 CatalogueOffer offerFor(
   EquipmentItem working,
   EquipmentCatalogueRecord record,
 ) {
   final declined =
       working.catalogueAnswers.declined[record.id] ?? const <String>{};
+  // An empty value, or an estimate borrowed from a similar model (issue
+  // #5145): the record's own figure fills it, so it starts ticked, and a
+  // diver who turned it down is not asked again.
+  bool fillable(Object? mine, String key) =>
+      mine == null || isGearValueEstimated(working, key);
   final rows = <CatalogueOfferRow>[
     for (final (kind, name, mine, theirs) in [
       (
@@ -117,16 +124,16 @@ CatalogueOffer offerFor(
         ),
     for (final key in record.attributes.keys)
       if (record.attributeFor(key) case final attr?)
-        if ((_attributeValue(working, key), _valueOf(attr)) case (
-          final mine,
-          final theirs?,
-        ) when mine != theirs && !(mine == null && declined.contains(key)))
+        if ((_attributeValue(working, key), _valueOf(attr))
+            case (final mine, final theirs?)
+            when mine != theirs &&
+                !(fillable(mine, key) && declined.contains(key)))
           CatalogueOfferRow(
             kind: CatalogueOfferFieldKind.attribute,
             fieldName: key,
             itemValue: mine,
             recordValue: theirs,
-            startTicked: mine == null,
+            startTicked: fillable(mine, key),
           ),
   ];
   return CatalogueOffer(
