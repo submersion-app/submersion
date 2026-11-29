@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/database/database.dart';
@@ -100,7 +101,9 @@ abstract final class ChangeLogScope {
   }) async {
     if (db == null) return body();
     // An operation the diver undid is never added to: that would file new
-    // changes under an entry shown as undone, out of reach of its undo.
+    // changes under an entry shown as undone, out of reach of its undo. Nor
+    // is one whose state cannot be read: a batch may then split into more
+    // than one entry, each still undoable, rather than add to an undone one.
     final reopen = reopenId != null && !await _isReverted(db, reopenId);
     final operationId = reopen ? reopenId : const Uuid().v4();
     final previous = await _open(
@@ -195,7 +198,12 @@ abstract final class ChangeLogScope {
     return result;
   }
 
-  /// Whether [operationId] was undone; false when it cannot be read.
+  @visibleForTesting
+  static Future<bool> isRevertedForTesting(AppDatabase db, String id) =>
+      _isReverted(db, id);
+
+  /// Whether [operationId] was undone; true when it cannot be read, so an
+  /// operation of unknown state is never reopened (a new one is filed).
   static Future<bool> _isReverted(AppDatabase db, String operationId) async {
     try {
       final row = await (db.select(
@@ -208,7 +216,7 @@ abstract final class ChangeLogScope {
         error: error,
         stackTrace: stackTrace,
       );
-      return false;
+      return true;
     }
   }
 

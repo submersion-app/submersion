@@ -136,6 +136,22 @@ void main() {
     expect(undone.closed, isTrue);
   });
 
+  test('an operation whose undo state cannot be read counts as undone, so '
+      'it is never reopened', () async {
+    await ChangeLogScope.automatic(
+      db,
+      label: ChangeLogLabels.marineLifeId,
+      operationId: 'batch',
+      body: () => _edit(db, 'First'),
+    );
+    expect(await ChangeLogScope.isRevertedForTesting(db, 'batch'), isFalse);
+
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+    await db.customStatement('DROP TABLE change_log_operations');
+
+    expect(await ChangeLogScope.isRevertedForTesting(db, 'batch'), isTrue);
+  });
+
   test('without a database the body still runs', () async {
     var ran = false;
     await ChangeLogScope.automatic(

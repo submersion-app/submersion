@@ -76,7 +76,12 @@ class NetworkUrlResolver {
       // that is a transport failure here, not a reason to throw.
       final Map<String, String>? auth;
       try {
-        auth = await _credentials.headersFor(current);
+        final lookup = _credentials.headersFor(current);
+        auth = deadline == null
+            ? await lookup
+            : await lookup.timeout(_left(deadline));
+      } on TimeoutException {
+        return const NetworkBytesError('timed out');
       } catch (e) {
         return NetworkBytesError('transport: $e');
       }
@@ -116,62 +121,136 @@ class NetworkUrlResolver {
     return const NetworkBytesError('Too many redirects');
   }
 
-  /// A GET whose body is read only up to [maxBytes] ([_TooLarge] past it)
-  /// and only until [deadline] ([TimeoutException] then). Either way the
-  /// subscription is cancelled, which drops the transfer.
+  static Duration _left(DateTime deadline) {
+    final rest = deadline.difference(DateTime.now());
+    return rest.isNegative ? Duration.zero : rest;
+  }
+
+  /// A GET whose body is read only up to [maxBytes] ([_TooLarge] past it
+  /// for a success, cut for any other status), and only until [deadline] ([TimeoutException]
+  /// then). Past either the request is aborted, which drops the transfer,
+  /// also while it still waits for the answer's headers.
   Future<http.Response> _getCapped(
     Uri url,
     Map<String, String> headers,
     int? maxBytes,
     DateTime? deadline,
   ) async {
-    Duration left() {
-      final rest = deadline!.difference(DateTime.now());
-      return rest.isNegative ? Duration.zero : rest;
+    final abort = Completer<void>();
+    Object? reason;
+    void abortWith(Object error) {
+      reason ??= error;
+      if (!abort.isCompleted) abort.complete();
     }
 
-    final request = http.Request('GET', url)..headers.addAll(headers);
-    final sending = _client.send(request);
-    final streamed = deadline == null
-        ? await sending
-        : await sending.timeout(left());
-    final declared = streamed.contentLength;
-    final ok = streamed.statusCode >= 200 && streamed.statusCode < 300;
-    if (ok && maxBytes != null && declared != null && declared > maxBytes) {
-      // Not read at all: cancelling the subscription drops the transfer.
-      await streamed.stream.listen(null).cancel();
-      throw const _TooLarge();
+    final clock = deadline == null
+        ? null
+        : Timer(
+            _left(deadline),
+            () => abortWith(TimeoutException('download', null)),
+          );
+    try {
+      final request = http.AbortableRequest(
+        'GET',
+        url,
+        abortTrigger: abort.future,
+      )..headers.addAll(headers);
+      final sending = _client.send(request);
+      // Not waited for past the deadline even by a client that cannot
+      // abort; an answer that still comes is then dropped unread.
+      final first =
+          await Future.any<http.StreamedResponse?>([
+            sending,
+            abort.future.then((_) => null),
+          ]).catchError((Object error) {
+            if (error is http.RequestAbortedException) return null;
+            throw error;
+          });
+      if (first == null || reason != null) {
+        unawaited(
+          sending.then(
+            (answer) => answer.stream.listen(null).cancel(),
+            onError: (Object _) {},
+          ),
+        );
+        throw reason ?? TimeoutException('download', null);
+      }
+      final streamed = first;
+      final declared = streamed.contentLength;
+      final ok = streamed.statusCode >= 200 && streamed.statusCode < 300;
+      if (ok && maxBytes != null && declared != null && declared > maxBytes) {
+        // Not read at all: aborting drops the transfer.
+        abortWith(const _TooLarge());
+        await streamed.stream.listen(null).cancel();
+        throw const _TooLarge();
+      }
+      return await _readCapped(
+        streamed,
+        maxBytes,
+        ok: ok,
+        aborted: abort.future,
+        abortWith: abortWith,
+        reason: () => reason,
+      );
+    } finally {
+      clock?.cancel();
     }
+  }
+
+  /// Reads [streamed]'s body up to [maxBytes], ending with the error
+  /// [abortWith] was given once [aborted] completes. Past [maxBytes] an
+  /// answer that is not [ok] is cut, not refused: its status is what tells,
+  /// so a refusal or a redirect still reads as one.
+  Future<http.Response> _readCapped(
+    http.StreamedResponse streamed,
+    int? maxBytes, {
+    required bool ok,
+    required Future<void> aborted,
+    required void Function(Object error) abortWith,
+    required Object? Function() reason,
+  }) async {
     final body = BytesBuilder(copy: false);
     final done = Completer<void>();
     late final StreamSubscription<List<int>> reading;
-    Timer? clock;
     void stop(Object error) {
-      clock?.cancel();
+      abortWith(error);
       unawaited(reading.cancel());
       if (!done.isCompleted) done.completeError(error);
     }
 
     reading = streamed.stream.listen(
       (chunk) {
+        if (done.isCompleted) return;
         body.add(chunk);
-        if (ok && maxBytes != null && body.length > maxBytes) {
-          stop(const _TooLarge());
+        if (maxBytes != null && body.length > maxBytes) {
+          if (ok) return stop(const _TooLarge());
+          // Completed first, so the abort below ends nothing more.
+          done.complete();
+          abortWith(const _TooLarge());
+          unawaited(reading.cancel());
         }
       },
       onError: (Object error, StackTrace stack) {
-        clock?.cancel();
-        if (!done.isCompleted) done.completeError(error, stack);
+        if (done.isCompleted) return;
+        final why = reason();
+        if (error is http.RequestAbortedException && why != null) {
+          done.completeError(why);
+        } else {
+          done.completeError(error, stack);
+        }
       },
       onDone: () {
-        clock?.cancel();
         if (!done.isCompleted) done.complete();
       },
       cancelOnError: true,
     );
-    if (deadline != null) {
-      clock = Timer(left(), () => stop(TimeoutException('download', null)));
-    }
+    unawaited(
+      aborted.then((_) {
+        if (!done.isCompleted) {
+          stop(reason() ?? TimeoutException('download', null));
+        }
+      }),
+    );
     await done.future;
     return http.Response.bytes(
       body.takeBytes(),

@@ -230,6 +230,29 @@ void main() {
       expect(await store.read(), kept);
     });
 
+    test('no diver active keeps it for when theirs is back', () async {
+      await store.write(kept);
+
+      expect(await resume(diver: null), isNull);
+      expect(batch.state, isNull);
+      expect(await store.read(), kept);
+    });
+
+    test('a start that cannot tell the diver keeps it as well', () async {
+      await store.write(kept);
+
+      final resumed = await resumeSpeciesBatch(
+        store: store,
+        batch: batch,
+        database: () async => '/logbook.db',
+        available: () async => true,
+      );
+
+      expect(resumed, isNull);
+      expect(batch.state, isNull);
+      expect(await store.read(), kept);
+    });
+
     test('a batch kept before the diver was noted carries on', () async {
       await store.write(
         SpeciesBatchResume(

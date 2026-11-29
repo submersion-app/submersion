@@ -149,9 +149,9 @@ Future<int?> resumeSpeciesBatch({
       await store.write(null);
       return null;
     }
+    // An active diver that cannot be told counts as another one.
     if (kept.diverId != null &&
-        diverId != null &&
-        await diverId() != kept.diverId) {
+        (diverId == null || await diverId() != kept.diverId)) {
       return null;
     }
     if (!await available()) return null;
