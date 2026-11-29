@@ -11,6 +11,7 @@ import 'package:submersion/features/query/presentation/widgets/entity_search_hea
 import 'package:submersion/features/cylinder_passports/presentation/utils/scan_cylinder_tag.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/scan_tag_menu_entries.dart';
 import 'package:submersion/features/equipment/domain/services/equipment_ownership.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_notice.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_delete_dialog.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_default_view_empty_state.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_share.dart';
@@ -527,6 +528,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                   subtitle: equipmentListCountLabel(context, ref),
                 ),
               _buildSearchHeader(),
+              if (!filter.hasActiveFilters) const GearCatalogueNotice(),
               if (filter.hasActiveFilters)
                 _buildActiveFiltersBar(context, filter),
               Expanded(child: buildContent()),
@@ -569,6 +571,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                           unawaited(scanAndOpenTag(context, ref));
                           return;
                         }
+                        if (handleGearCatalogueReviewMenu(context, value)) {
+                          return;
+                        }
                         if (_handleFoldMenu(value)) return;
                         if (value.startsWith('view_')) {
                           final mode = ListViewMode.fromName(
@@ -585,6 +590,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                         );
                         return [
                           ...scanTagMenuEntries(context),
+                          ...gearCatalogueReviewMenuEntries(context),
                           ...selectItemsMenuEntries(
                             context,
                             onSelect: _selection.enterExplicit,
@@ -607,6 +613,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
           body: Column(
             children: [
               _buildSearchHeader(),
+              if (!filter.hasActiveFilters) const GearCatalogueNotice(),
               if (filter.hasActiveFilters)
                 _buildActiveFiltersBar(context, filter),
               Expanded(child: buildContent()),
@@ -921,6 +928,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 SelectionBarShell.pane,
               ),
             _buildSearchHeader(),
+            if (!filter.hasActiveFilters) const GearCatalogueNotice(),
             if (filter.hasActiveFilters)
               _buildActiveFiltersBar(context, filter),
             Expanded(
@@ -1060,6 +1068,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
               unawaited(scanAndOpenTag(context, ref));
               return;
             }
+            if (handleGearCatalogueReviewMenu(context, value)) return;
             if (_handleFoldMenu(value)) return;
             if (value.startsWith('view_')) {
               final mode = ListViewMode.fromName(
@@ -1074,6 +1083,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             final currentMode = ref.read(equipmentListViewModeProvider);
             return [
               ...scanTagMenuEntries(context),
+              ...gearCatalogueReviewMenuEntries(context),
               ...selectItemsMenuEntries(
                 context,
                 onSelect: _selection.enterExplicit,

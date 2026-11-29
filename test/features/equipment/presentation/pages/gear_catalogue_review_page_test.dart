@@ -1,0 +1,209 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/pages/gear_catalogue_review_page.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+
+/// The page that checks existing gear against the catalogue (issue #5196).
+const _mtx = EquipmentCatalogueRecord(
+  id: 'apeks-mtx-r',
+  manufacturer: 'Apeks',
+  model: 'MTX-R',
+  type: EquipmentType.secondStage,
+  attributes: {'dry_weight_kg': 0.2},
+  links: EquipmentCatalogueLinks(product: 'https://example.com/mtx-r'),
+);
+
+final _catalogue = EquipmentCatalogue(
+  EquipmentCatalogueFile(
+    format: 1,
+    generatedAt: DateTime.utc(2026, 11, 29),
+    records: const [_mtx],
+  ),
+);
+
+EquipmentItem _item(String id, String name, String model) => EquipmentItem(
+  id: id,
+  name: name,
+  type: EquipmentType.secondStage,
+  brand: 'Apeks',
+  model: model,
+);
+
+/// Applies what it is given to its items, as the real writes would.
+class _FakeService implements GearCatalogueApplyService {
+  _FakeService(this.items);
+
+  List<EquipmentItem> items;
+  final applied = <GearCatalogueApplyRequest>[];
+  final rejected = <String>[];
+
+  @override
+  Future<int> apply(List<GearCatalogueApplyRequest> requests) async {
+    applied.addAll(requests);
+    items = [
+      for (final item in items)
+        if (requests.where((r) => r.pair.item.id == item.id).firstOrNull
+            case final r?)
+          gearItemWithCatalogueApplied(item, r.pair.offer, r.ticked)
+        else
+          item,
+    ];
+    return requests.length;
+  }
+
+  @override
+  Future<void> notSame(GearCataloguePair pair) async {
+    rejected.add(pair.item.id);
+    items = [
+      for (final item in items)
+        item.id == pair.item.id
+            ? item.copyWith(
+                catalogueAnswers: item.catalogueAnswers.withNotSame(
+                  pair.record.id,
+                ),
+              )
+            : item,
+    ];
+  }
+
+  @override
+  Future<void> noThanks(GearCataloguePair pair) async {}
+}
+
+void main() {
+  late String? savedIntl;
+  setUp(() {
+    savedIntl = Intl.defaultLocale;
+    Intl.defaultLocale = 'en_US';
+  });
+  tearDown(() => Intl.defaultLocale = savedIntl);
+
+  Future<_FakeService> pumpPage(
+    WidgetTester tester,
+    List<EquipmentItem> items, {
+    WeightUnit weight = WeightUnit.kilograms,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 1200);
+    addTearDown(tester.view.reset);
+    final service = _FakeService(items);
+    final settings = MockSettingsNotifier();
+    await settings.setWeightUnit(weight);
+    final overrides = await getBaseOverrides(settingsNotifier: settings);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          allEquipmentProvider.overrideWith((ref) async => service.items),
+          equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
+          gearCatalogueApplyServiceProvider.overrideWithValue(service),
+        ].cast(),
+        child: const MaterialApp(
+          locale: Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: GearCatalogueReviewPage(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return service;
+  }
+
+  final exact = _item('a', 'Primary', 'MTX-R');
+  final near = _item('b', 'Octopus', 'MTX-R 2nd stage');
+
+  testWidgets('the page lists both sections with counts', (tester) async {
+    await pumpPage(tester, [exact, near]);
+    expect(find.text('Catalogue details for your gear'), findsOneWidget);
+    expect(find.text('Same model (1)'), findsOneWidget);
+    expect(find.text('Check these (1)'), findsOneWidget);
+    expect(find.text('Apply (1)'), findsOneWidget);
+  });
+
+  testWidgets("a row names item, record and what it adds, in the diver's "
+      'units', (tester) async {
+    await pumpPage(tester, [near], weight: WeightUnit.pounds);
+    expect(find.text('Octopus'), findsOneWidget);
+    expect(find.textContaining('Apeks MTX-R 2nd stage'), findsOneWidget);
+    expect(find.text('Catalogue: Apeks MTX-R'), findsOneWidget);
+    final adds = find.textContaining('Adds: manufacturer links, Dry weight');
+    expect(adds, findsOneWidget);
+    expect((tester.widget(adds) as Text).data, contains('lb'));
+  });
+
+  testWidgets('an exact match does not repeat the record', (tester) async {
+    await pumpPage(tester, [exact]);
+    expect(find.textContaining('Catalogue:'), findsNothing);
+  });
+
+  testWidgets('Apply writes the ticked rows and shows the count', (
+    tester,
+  ) async {
+    final service = await pumpPage(tester, [exact, near]);
+    await tester.tap(find.text('Apply (1)'));
+    await tester.pumpAndSettle();
+    expect(service.applied.single.pair.item.id, 'a');
+    expect(find.text('Linked 1 item'), findsOneWidget);
+    expect(find.text('Same model (1)'), findsNothing);
+    expect(find.text('Check these (1)'), findsOneWidget);
+  });
+
+  testWidgets('a section tick ticks its rows', (tester) async {
+    await pumpPage(tester, [exact, near]);
+    await tester.tap(
+      find.byKey(const ValueKey('gear-review-section-checkThese')),
+    );
+    await tester.pump();
+    expect(find.text('Apply (2)'), findsOneWidget);
+  });
+
+  testWidgets('tapping a row opens the review sheet and Not this model '
+      'removes it', (tester) async {
+    final service = await pumpPage(tester, [exact, near]);
+    await tester.tap(find.text('Octopus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Not this model'));
+    await tester.pumpAndSettle();
+    expect(service.rejected, ['b']);
+    expect(find.text('Octopus'), findsNothing);
+    expect(find.text('Primary'), findsOneWidget);
+  });
+
+  testWidgets("the sheet's Apply applies that row alone", (tester) async {
+    final service = await pumpPage(tester, [exact, near]);
+    await tester.tap(find.text('Octopus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply 1'));
+    await tester.pumpAndSettle();
+    expect(service.applied.single.pair.item.id, 'b');
+    expect(find.text('Linked 1 item'), findsOneWidget);
+  });
+
+  testWidgets('the empty state shows with no pairs', (tester) async {
+    await pumpPage(tester, [_item('c', 'Spare', 'Unknown 9')]);
+    expect(
+      find.text(
+        'Nothing in the catalogue matches your gear yet. New models arrive '
+        'with catalogue updates.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Apply'), findsNothing);
+  });
+}

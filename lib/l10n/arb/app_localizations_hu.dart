@@ -67541,6 +67541,71 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_catalogue_noThanks => 'Köszönöm, nem';
 
   @override
+  String get equipment_catalogueReview_menu =>
+      'Felszerelés összevetése a felszereléskatalógussal';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Katalógusadatok a felszerelésedhez';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Azonos modell ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Ellenőrizendők ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Hozzáadja: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'gyártói hivatkozások';
+
+  @override
+  String get equipment_catalogueReview_linkOnly =>
+      'Összekapcsolja ezzel a modellel';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Katalógus: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Alkalmaz ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'A katalógusban még semmi sem egyezik a felszereléseddel. Az új modellek a katalógusfrissítésekkel érkeznek.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tétel összekapcsolva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'A módosításokat nem sikerült alkalmazni';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Katalógusadatok érhetők el a felszerelésedhez';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Áttekintés';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

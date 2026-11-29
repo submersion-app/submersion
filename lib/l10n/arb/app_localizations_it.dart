@@ -67938,6 +67938,72 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_catalogue_noThanks => 'No, grazie';
 
   @override
+  String get equipment_catalogueReview_menu =>
+      'Confronta l\'attrezzatura con il catalogo';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Dettagli del catalogo per la tua attrezzatura';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Stesso modello ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Da controllare ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Aggiunge: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'link del produttore';
+
+  @override
+  String get equipment_catalogueReview_linkOnly =>
+      'Lo collega a questo modello';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catalogo: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Applica ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Nel catalogo non c\'è ancora nulla che corrisponda alla tua attrezzatura. I nuovi modelli arrivano con gli aggiornamenti del catalogo.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi collegati',
+      one: '1 elemento collegato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'Impossibile applicare le modifiche';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Sono disponibili dettagli del catalogo per la tua attrezzatura';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Controlla';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

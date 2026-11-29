@@ -106045,6 +106045,90 @@ abstract class AppLocalizations {
   /// **'No thanks'**
   String get equipment_catalogue_noThanks;
 
+  /// No description provided for @equipment_catalogueReview_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Check gear against equipment catalogue'**
+  String get equipment_catalogueReview_menu;
+
+  /// No description provided for @equipment_catalogueReview_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue details for your gear'**
+  String get equipment_catalogueReview_title;
+
+  /// No description provided for @equipment_catalogueReview_sectionSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same model ({count})'**
+  String equipment_catalogueReview_sectionSame(int count);
+
+  /// No description provided for @equipment_catalogueReview_sectionCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these ({count})'**
+  String equipment_catalogueReview_sectionCheck(int count);
+
+  /// No description provided for @equipment_catalogueReview_adds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds: {fields}'**
+  String equipment_catalogueReview_adds(String fields);
+
+  /// No description provided for @equipment_catalogueReview_addsLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'manufacturer links'**
+  String get equipment_catalogueReview_addsLinks;
+
+  /// No description provided for @equipment_catalogueReview_linkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Links it to this model'**
+  String get equipment_catalogueReview_linkOnly;
+
+  /// No description provided for @equipment_catalogueReview_record.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue: {model}'**
+  String equipment_catalogueReview_record(String model);
+
+  /// No description provided for @equipment_catalogueReview_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply ({count})'**
+  String equipment_catalogueReview_apply(int count);
+
+  /// No description provided for @equipment_catalogueReview_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the catalogue matches your gear yet. New models arrive with catalogue updates.'**
+  String get equipment_catalogueReview_empty;
+
+  /// No description provided for @equipment_catalogueReview_applied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Linked 1 item} other{Linked {count} items}}'**
+  String equipment_catalogueReview_applied(int count);
+
+  /// No description provided for @equipment_catalogueReview_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply the changes'**
+  String get equipment_catalogueReview_error;
+
+  /// No description provided for @equipment_catalogueReview_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue details are available for your gear'**
+  String get equipment_catalogueReview_notice;
+
+  /// No description provided for @equipment_catalogueReview_noticeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get equipment_catalogueReview_noticeReview;
+
   /// No description provided for @equipment_catalogue_apply.
   ///
   /// In en, this message translates to:

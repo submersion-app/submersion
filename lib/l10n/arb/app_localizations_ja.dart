@@ -65177,6 +65177,66 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_noThanks => '追加しない';
 
   @override
+  String get equipment_catalogueReview_menu => '器材を器材カタログと照合';
+
+  @override
+  String get equipment_catalogueReview_title => '器材のカタログ情報';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return '同じモデル（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return '要確認（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return '追加：$fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'メーカーのリンク';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'このモデルにリンクします';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'カタログ: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return '適用（$count）';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'カタログにはまだお使いの器材に一致するものがありません。新しいモデルはカタログの更新で追加されます。';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件をリンクしました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => '変更を適用できませんでした';
+
+  @override
+  String get equipment_catalogueReview_notice => '器材のカタログ情報があります';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => '確認';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

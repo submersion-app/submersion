@@ -67905,6 +67905,71 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_catalogue_noThanks => 'Não, obrigado';
 
   @override
+  String get equipment_catalogueReview_menu =>
+      'Comparar o equipamento com o catálogo de equipamento';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Detalhes do catálogo para o teu equipamento';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Mesmo modelo ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'A verificar ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Adiciona: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'ligações do fabricante';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Liga-o a este modelo';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catálogo: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Aplicar ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Ainda nada no catálogo corresponde ao teu equipamento. Os novos modelos chegam com as atualizações do catálogo.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens ligados',
+      one: '1 item ligado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'Não foi possível aplicar as alterações';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Há detalhes do catálogo para o teu equipamento';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Rever';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
