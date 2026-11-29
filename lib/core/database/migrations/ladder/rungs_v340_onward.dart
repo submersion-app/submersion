@@ -422,5 +422,12 @@ extension RungsFromV340 on AppDatabase {
     // move. Numbered 399 because main and open work hold 388 to 398.
     if (from < 399) await _assertSharedDocumentSchema();
     if (from < 399) await reportProgress();
+
+    // v400 (issue #5104): service_records.firmware_version, the version a
+    // firmware update installed. Column only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 400 because main and
+    // open work hold 388 to 399.
+    if (from < 400) await _assertFirmwareRecordColumn();
+    if (from < 400) await reportProgress();
   }
 }
