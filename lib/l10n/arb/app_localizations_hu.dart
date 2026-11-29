@@ -8349,6 +8349,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Búvárkomputer-adatokra vár. Nincs merülésszám, amíg nincs naplózva.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Holnapnál későbbi dátumú. A naplózáshoz a beszállást a merülés napjára kell állítani.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profil rajzolása';
 
   @override
@@ -24785,6 +24789,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'A könyvtár visszaállítva';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A könyvtár visszaállítva. $count megosztott dokumentumot nem sikerült visszaállítani: az oldalaik már nincsenek a tárhelyen.',
+      one:
+          'A könyvtár visszaállítva. $count megosztott dokumentumot nem sikerült visszaállítani: az oldalai már nincsenek a tárhelyen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'Ezt a mentést egy korábbi jelmondattal pecsételték le. Add meg azt a jelmondatot vagy az akkori helyreállítási kódot.';
 
@@ -25484,6 +25501,19 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'Automatikusan érvénybe lépnek, amint az eszköz alkalmazásbolti frissítése eléri azt a verziót. A frissítés még ellenőrzés alatt állhat, vagy ha a másik eszköz bétát használ (TestFlight vagy Google Play tesztelés), még nem jelent meg: csatlakozz ezen az eszközön is ugyanahhoz a bétához, vagy várd meg a következő kiadást.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Akkor érkeznek meg, amikor ez a webhely legalább ugyanilyen új verziót futtat. Ha a másik eszköz a bétát használja, nyisd meg a béta webalkalmazást itt: $address, vagy várd meg a következő stabil kiadást.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Töltsd újra ezt az oldalt, hogy megkapd őket.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Akkor érkeznek meg, amikor ezt a webhelyet legalább ugyanilyen új verzióra frissítik.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -32017,6 +32047,23 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Kapd meg korábban az új funkciókat a bétaprogramon keresztül';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'A béta webalkalmazás kipróbálása';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Új funkciók korábban, itt: $address. Saját könyvtára van; szinkronizálással ott is láthatók a merülései.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb =>
+      'A stabil webalkalmazás használata';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Itt: $address. Saját könyvtára van, ettől különálló.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Utolsó ellenőrzés';
@@ -42851,7 +42898,37 @@ class AppLocalizationsHu extends AppLocalizations {
       'A blokkon vagy a címkén található, nem a sorozatszám';
 
   @override
-  String get attrLabel_retailer => 'Forgalmazó';
+  String get settings_conflict_ref_soldBy => 'Eladó';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Búvártárs';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Búvárközpont';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '„$name” megtartása beírva';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Eladó törlése';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Vásárolva: $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Itt vásárolt';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Az összes ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Eladó';
 
   @override
   String get attrLabel_product_url => 'Webhivatkozás';
@@ -64647,6 +64724,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Későbbi adatok még használják ezt a rekordot.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Ez a dokumentum egy megosztott merülőhely-könyvtárhoz tartozik. A dokumentum oldalán módosítsd.';
+
+  @override
   String get changeLog_reverted => 'Visszaállítva';
 
   @override
@@ -67266,6 +67347,59 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'A Kompakt egy keskeny sáv állapotjelzőkkel. A Szalag az üdvözlő szalag a merülési összesítőiddel. Ezen az eszközön mentve.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Megosztás ezzel: $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'A könyvtár minden tagja megnyithatja';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Megosztva ezzel: $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Csak te';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary =>
+      'Eltávolítás a könyvtárból';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Megszünteted a megosztást ezzel: $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'A többi tag a következő szinkronizáláskor elveszíti ezt a dokumentumot. Te megtartasz egy privát másolatot.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Megosztás megszüntetése';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Eltávolítod innen: $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Minden tag a következő szinkronizáláskor elveszíti ezt a dokumentumot.';
+
+  @override
+  String get documents_libraryShare_removed => 'Eltávolítva a könyvtárból';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Utoljára szerkesztette: $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Megosztott könyvtárak';
 
   @override
   String get popOut_openProfileWindow => 'Megnyitás új ablakban';

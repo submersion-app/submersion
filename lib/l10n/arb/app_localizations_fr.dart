@@ -8387,6 +8387,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'En attente des données de l\'ordinateur. Pas de numéro de plongée tant qu\'elle n\'est pas enregistrée.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Datée au-delà de demain. Pour l\'enregistrer, placez la mise à l\'eau au jour de la plongée.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Dessiner un profil';
 
   @override
@@ -24940,6 +24944,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'Bibliothèque restaurée';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bibliothèque restaurée. $count documents partagés n\'ont pas pu être restaurés : leurs pages ne sont plus dans le stockage.',
+      one:
+          'Bibliothèque restaurée. $count document partagé n\'a pas pu être restauré : ses pages ne sont plus dans le stockage.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'Cette sauvegarde a été scellée avec une ancienne phrase secrète. Saisissez cette phrase secrète ou le code de récupération de l\'époque.';
 
@@ -25644,6 +25661,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'Ils seront appliqués automatiquement dès que la mise à jour de la boutique d\'applications de cet appareil atteindra cette version. Elle est peut-être encore en cours d\'examen ou, si l\'autre appareil utilise une bêta (TestFlight ou test Google Play), pas encore publiée : rejoignez la même bêta sur cet appareil, ou attendez la prochaine version.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Ils arriveront dès que ce site utilisera une version au moins aussi récente. Si l\'autre appareil est sur la bêta, ouvrez l\'application web bêta sur $address, ou attendez la prochaine version stable.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Rechargez cette page pour les recevoir.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Ils arriveront dès que ce site sera mis à jour vers une version au moins aussi récente.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -32260,6 +32290,23 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Recevez les nouvelles fonctionnalités en avant-première grâce au programme bêta';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Essayer l\'application web bêta';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Les nouvelles fonctionnalités en avant-première, sur $address. Elle a sa propre bibliothèque ; synchronisez pour y voir vos plongées.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb =>
+      'Utiliser l\'application web stable';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Sur $address. Elle a sa propre bibliothèque, distincte de celle-ci.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Dernière vérification';
@@ -43222,7 +43269,37 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sur le ticket ou l\'étiquette, pas le numéro de série';
 
   @override
-  String get attrLabel_retailer => 'Revendeur';
+  String get settings_conflict_ref_soldBy => 'Vendu par';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Binôme';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Centre de plongée';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'Garder « $name » tel quel';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Effacer le vendeur';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Acheté à $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Acheté ici';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Tout afficher ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Vendeur';
 
   @override
   String get attrLabel_product_url => 'Lien web';
@@ -65162,6 +65239,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Des données ultérieures utilisent encore cet enregistrement.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Ce document appartient à une bibliothèque de sites partagée. Modifiez-le sur la page du document.';
+
+  @override
   String get changeLog_reverted => 'Rétabli';
 
   @override
@@ -67796,6 +67877,59 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compact est une barre fine avec des voyants d\'état. Bannière est la bannière d\'accueil avec vos totaux de plongée. Enregistré sur cet appareil.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Partager avec $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'Tous les membres de la bibliothèque peuvent l\'ouvrir';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Partagé avec $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Vous seul';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary =>
+      'Retirer de la bibliothèque';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Ne plus partager avec $library ?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'Les autres membres perdront ce document à leur prochaine synchronisation. Vous en gardez une copie privée.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Ne plus partager';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Retirer de $library ?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Tous les membres perdront ce document à leur prochaine synchronisation.';
+
+  @override
+  String get documents_libraryShare_removed => 'Retiré de la bibliothèque';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Dernière modification par $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Bibliothèques partagées';
 
   @override
   String get popOut_openProfileWindow => 'Ouvrir dans une nouvelle fenêtre';

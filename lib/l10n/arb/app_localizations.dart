@@ -13106,6 +13106,12 @@ abstract class AppLocalizations {
   /// **'Awaiting dive computer data. No dive number until it is logged.'**
   String get diveLog_edit_planned_switchSubtitle;
 
+  /// Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet
+  ///
+  /// In en, this message translates to:
+  /// **'Dated after tomorrow. Change the entry to the day it was dived to log it.'**
+  String get diveLog_planned_datedAhead;
+
   /// Dive profile row placeholder when no profile exists; tapping opens the draw editor
   ///
   /// In en, this message translates to:
@@ -39173,6 +39179,12 @@ abstract class AppLocalizations {
   /// **'Library restored'**
   String get sharedLibrary_backups_restoreDone;
 
+  /// Snackbar after a shared site library restore that left out shared documents whose page files are gone; count is how many
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Library restored. {count} shared document could not be restored: its pages are no longer in storage.} other{Library restored. {count} shared documents could not be restored: their pages are no longer in storage.}}'**
+  String sharedLibrary_backups_restoreDocumentsMissing(int count);
+
   /// No description provided for @sharedLibrary_backups_oldKey.
   ///
   /// In en, this message translates to:
@@ -40176,6 +40188,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'They apply automatically once this device\'s app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.'**
   String get settings_cloudSync_peerRequiresUpdate_storeAction;
+
+  /// No description provided for @settings_cloudSync_peerRequiresUpdate_stableWebAction.
+  ///
+  /// In en, this message translates to:
+  /// **'They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at {address}, or wait for the next stable release.'**
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address);
+
+  /// No description provided for @settings_cloudSync_peerRequiresUpdate_betaWebAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload this page to receive them.'**
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction;
+
+  /// No description provided for @settings_cloudSync_peerRequiresUpdate_selfHostedWebAction.
+  ///
+  /// In en, this message translates to:
+  /// **'They arrive once this site is updated to a version at least as new.'**
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction;
 
   /// No description provided for @settings_cloudSync_provider_connectedTo.
   ///
@@ -51078,6 +51108,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get new features early through the beta program'**
   String get settings_updates_joinBetaSubtitle;
+
+  /// No description provided for @settings_updates_tryBetaWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the beta web app'**
+  String get settings_updates_tryBetaWeb;
+
+  /// No description provided for @settings_updates_tryBetaWebSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New features early, at {address}. It keeps its own library; sync to see your dives there.'**
+  String settings_updates_tryBetaWebSubtitle(String address);
+
+  /// No description provided for @settings_updates_useStableWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the stable web app'**
+  String get settings_updates_useStableWeb;
+
+  /// No description provided for @settings_updates_useStableWebSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'At {address}. It keeps its own library, separate from this one.'**
+  String settings_updates_useStableWebSubtitle(String address);
 
   /// No description provided for @settings_updates_lastChecked.
   ///
@@ -67308,10 +67362,58 @@ abstract class AppLocalizations {
   /// **'From the receipt or product label, not the serial number'**
   String get attrHelper_sku;
 
+  /// Conflict dialog label for the buddy or dive center a gear item was bought from
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by'**
+  String get settings_conflict_ref_soldBy;
+
+  /// Tag on a Seller suggestion that is one of the diver's buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get equipment_seller_kindBuddy;
+
+  /// Tag on a Seller suggestion that is a saved dive center
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get equipment_seller_kindDiveCenter;
+
+  /// Seller suggestion that keeps the typed text as the seller name instead of linking a buddy or dive center
+  ///
+  /// In en, this message translates to:
+  /// **'Keep \"{name}\" as typed'**
+  String equipment_seller_keepTyped(String name);
+
+  /// Tooltip of the button that removes the linked seller from a gear item
+  ///
+  /// In en, this message translates to:
+  /// **'Clear seller'**
+  String get equipment_seller_clear;
+
+  /// Heading on a buddy page above the gear bought from that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from {name}'**
+  String equipment_boughtFrom_title(String name);
+
+  /// Heading on a dive center page above the gear bought there
+  ///
+  /// In en, this message translates to:
+  /// **'Bought here'**
+  String get equipment_boughtHere_title;
+
+  /// Button that expands the bought-gear list to every item; count is the total
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String equipment_boughtFrom_showAll(int count);
+
   /// No description provided for @attrLabel_retailer.
   ///
   /// In en, this message translates to:
-  /// **'Retailer'**
+  /// **'Seller'**
   String get attrLabel_retailer;
 
   /// No description provided for @attrLabel_product_url.
@@ -101543,6 +101645,12 @@ abstract class AppLocalizations {
   /// **'Later data still uses this record.'**
   String get changeLog_block_inUse;
 
+  /// Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here
+  ///
+  /// In en, this message translates to:
+  /// **'This document belongs to a shared site library. Change it on the document\'s page.'**
+  String get changeLog_block_sharedLibrary;
+
   /// No description provided for @changeLog_reverted.
   ///
   /// In en, this message translates to:
@@ -105642,6 +105750,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
   String get settings_homeHeader_description;
+
+  /// Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)
+  ///
+  /// In en, this message translates to:
+  /// **'Share with {library}'**
+  String documents_libraryShare_switch(String library);
+
+  /// Document details: subtitle of the share switch
+  ///
+  /// In en, this message translates to:
+  /// **'Every member of the library can open it'**
+  String get documents_libraryShare_hint;
+
+  /// Document details: line shown to a reader for a document shared with a library
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {library}'**
+  String documents_libraryShare_sharedWith(String library);
+
+  /// Documents card: subtitle of a private document on a shared library site
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get documents_libraryShare_onlyYou;
+
+  /// Documents card / document menu: removes a shared document from its library for every member
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from library'**
+  String get documents_libraryShare_removeFromLibrary;
+
+  /// Dialog title when turning off the share switch
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing with {library}?'**
+  String documents_libraryShare_unshareTitle(String library);
+
+  /// Dialog body when turning off the share switch
+  ///
+  /// In en, this message translates to:
+  /// **'Other members lose this document on their next sync. You keep a private copy.'**
+  String get documents_libraryShare_unshareBody;
+
+  /// Dialog button that stops sharing a document
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get documents_libraryShare_unshareConfirm;
+
+  /// Dialog title when removing a shared document from its library
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {library}?'**
+  String documents_libraryShare_removeTitle(String library);
+
+  /// Dialog body when removing a shared document from its library
+  ///
+  /// In en, this message translates to:
+  /// **'Every member loses this document on their next sync.'**
+  String get documents_libraryShare_removeBody;
+
+  /// Snackbar after a shared document is removed from its library
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the library'**
+  String get documents_libraryShare_removed;
+
+  /// Document details: who last edited a shared document and when
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited by {name}, {date}'**
+  String documents_libraryShare_lastEdited(String name, String date);
+
+  /// Documents page: filter chip listing documents shared with the diver's site libraries
+  ///
+  /// In en, this message translates to:
+  /// **'Shared libraries'**
+  String get documents_filter_sharedLibraries;
 
   /// Dive profile card: button opening the profile in its own desktop window
   ///

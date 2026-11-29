@@ -4979,6 +4979,10 @@
   },
   "diveLog_edit_planned_switch": "Planned dive",
   "diveLog_edit_planned_switchSubtitle": "Awaiting dive computer data. No dive number until it is logged.",
+  "diveLog_planned_datedAhead": "Dated after tomorrow. Change the entry to the day it was dived to log it.",
+  "@diveLog_planned_datedAhead": {
+    "description": "Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet"
+  },
   "diveLog_edit_profile_draw": "Draw a profile",
   "@diveLog_edit_profile_draw": {
     "description": "Dive profile row placeholder when no profile exists; tapping opens the draw editor"
@@ -15825,6 +15829,8 @@
   "sharedLibrary_backups_restoreConfirm": "Restore the library to how it was on {date}? Every member gets this version on their next sync. A pinned backup of the library as it is now is made first.",
   "@sharedLibrary_backups_restoreConfirm": {"description": "Asks an owner to confirm restoring a shared site library backup; date is when the backup was made", "placeholders": {"date": {"type": "String"}}},
   "sharedLibrary_backups_restoreDone": "Library restored",
+  "sharedLibrary_backups_restoreDocumentsMissing": "{count, plural, one{Library restored. {count} shared document could not be restored: its pages are no longer in storage.} other{Library restored. {count} shared documents could not be restored: their pages are no longer in storage.}}",
+  "@sharedLibrary_backups_restoreDocumentsMissing": {"description": "Snackbar after a shared site library restore that left out shared documents whose page files are gone; count is how many", "placeholders": {"count": {"type": "int"}}},
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
@@ -16076,6 +16082,16 @@
   "settings_cloudSync_peerRequiresUpdate_updateAction": "Update this device to receive them.",
   "settings_cloudSync_peerRequiresUpdate_stableAction": "They arrive once this device runs a version at least as new. If that device is on the beta channel, a stable update may not exist yet: switch this device to the beta update channel too, or wait for the next stable release.",
   "settings_cloudSync_peerRequiresUpdate_storeAction": "They apply automatically once this device's app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.",
+  "settings_cloudSync_peerRequiresUpdate_stableWebAction": "They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at {address}, or wait for the next stable release.",
+  "@settings_cloudSync_peerRequiresUpdate_stableWebAction": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_cloudSync_peerRequiresUpdate_betaWebAction": "Reload this page to receive them.",
+  "settings_cloudSync_peerRequiresUpdate_selfHostedWebAction": "They arrive once this site is updated to a version at least as new.",
   "settings_cloudSync_provider_connectedTo": "Connected to {providerName}",
   "settings_cloudSync_provider_connectionFailed": "{providerName} connection failed: {error}",
   "settings_cloudSync_dropbox_connect_codeLabel": "Authorization code",
@@ -18535,6 +18551,24 @@
   "settings_updates_header": "Updates",
   "settings_updates_joinBeta": "Join the Beta",
   "settings_updates_joinBetaSubtitle": "Get new features early through the beta program",
+  "settings_updates_tryBetaWeb": "Try the beta web app",
+  "settings_updates_tryBetaWebSubtitle": "New features early, at {address}. It keeps its own library; sync to see your dives there.",
+  "@settings_updates_tryBetaWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_updates_useStableWeb": "Use the stable web app",
+  "settings_updates_useStableWebSubtitle": "At {address}. It keeps its own library, separate from this one.",
+  "@settings_updates_useStableWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "settings_updates_lastChecked": "Last checked",
   "settings_updates_never": "Never",
   "settings_updates_readyToInstall": "Version {version} ready to install",
@@ -26400,7 +26434,54 @@
   "attrLabel_tow_speed_factor": "Tow speed factor",
   "attrLabel_sku": "Product number (SKU)",
   "attrHelper_sku": "From the receipt or product label, not the serial number",
-  "attrLabel_retailer": "Retailer",
+  "settings_conflict_ref_soldBy": "Sold by",
+  "@settings_conflict_ref_soldBy": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was bought from"
+  },
+  "equipment_seller_kindBuddy": "Buddy",
+  "@equipment_seller_kindBuddy": {
+    "description": "Tag on a Seller suggestion that is one of the diver's buddies"
+  },
+  "equipment_seller_kindDiveCenter": "Dive center",
+  "@equipment_seller_kindDiveCenter": {
+    "description": "Tag on a Seller suggestion that is a saved dive center"
+  },
+  "equipment_seller_keepTyped": "Keep \"{name}\" as typed",
+  "@equipment_seller_keepTyped": {
+    "description": "Seller suggestion that keeps the typed text as the seller name instead of linking a buddy or dive center",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_seller_clear": "Clear seller",
+  "@equipment_seller_clear": {
+    "description": "Tooltip of the button that removes the linked seller from a gear item"
+  },
+  "equipment_boughtFrom_title": "Bought from {name}",
+  "@equipment_boughtFrom_title": {
+    "description": "Heading on a buddy page above the gear bought from that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_boughtHere_title": "Bought here",
+  "@equipment_boughtHere_title": {
+    "description": "Heading on a dive center page above the gear bought there"
+  },
+  "equipment_boughtFrom_showAll": "Show all ({count})",
+  "@equipment_boughtFrom_showAll": {
+    "description": "Button that expands the bought-gear list to every item; count is the total",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attrLabel_retailer": "Seller",
   "attrLabel_product_url": "Web link",
   "attrLabel_color": "Color",
   "attrLabel_figure_position": "Position on figure",
@@ -38438,6 +38519,8 @@
   "changeLog_block_parentGone": "The record this belongs to no longer exists.",
   "changeLog_block_alreadyRestored": "This record is already back.",
   "changeLog_block_inUse": "Later data still uses this record.",
+  "changeLog_block_sharedLibrary": "This document belongs to a shared site library. Change it on the document's page.",
+  "@changeLog_block_sharedLibrary": {"description": "Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here"},
   "changeLog_reverted": "Reverted",
   "changeLog_revert_failed": "Couldn't revert this change. Nothing was changed.",
   "changeLog_menu_settings": "Log settings",
@@ -39268,6 +39351,32 @@
   "@settings_homeHeader_banner": {"description": "Option name: the welcome banner"},
   "settings_homeHeader_description": "Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.",
   "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"},
+  "documents_libraryShare_switch": "Share with {library}",
+  "@documents_libraryShare_switch": {"description": "Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_hint": "Every member of the library can open it",
+  "@documents_libraryShare_hint": {"description": "Document details: subtitle of the share switch"},
+  "documents_libraryShare_sharedWith": "Shared with {library}",
+  "@documents_libraryShare_sharedWith": {"description": "Document details: line shown to a reader for a document shared with a library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_onlyYou": "Only you",
+  "@documents_libraryShare_onlyYou": {"description": "Documents card: subtitle of a private document on a shared library site"},
+  "documents_libraryShare_removeFromLibrary": "Remove from library",
+  "@documents_libraryShare_removeFromLibrary": {"description": "Documents card / document menu: removes a shared document from its library for every member"},
+  "documents_libraryShare_unshareTitle": "Stop sharing with {library}?",
+  "@documents_libraryShare_unshareTitle": {"description": "Dialog title when turning off the share switch", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_unshareBody": "Other members lose this document on their next sync. You keep a private copy.",
+  "@documents_libraryShare_unshareBody": {"description": "Dialog body when turning off the share switch"},
+  "documents_libraryShare_unshareConfirm": "Stop sharing",
+  "@documents_libraryShare_unshareConfirm": {"description": "Dialog button that stops sharing a document"},
+  "documents_libraryShare_removeTitle": "Remove from {library}?",
+  "@documents_libraryShare_removeTitle": {"description": "Dialog title when removing a shared document from its library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_removeBody": "Every member loses this document on their next sync.",
+  "@documents_libraryShare_removeBody": {"description": "Dialog body when removing a shared document from its library"},
+  "documents_libraryShare_removed": "Removed from the library",
+  "@documents_libraryShare_removed": {"description": "Snackbar after a shared document is removed from its library"},
+  "documents_libraryShare_lastEdited": "Last edited by {name}, {date}",
+  "@documents_libraryShare_lastEdited": {"description": "Document details: who last edited a shared document and when", "placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "documents_filter_sharedLibraries": "Shared libraries",
+  "@documents_filter_sharedLibraries": {"description": "Documents page: filter chip listing documents shared with the diver's site libraries"},
   "popOut_openProfileWindow": "Open in a new window",
   "@popOut_openProfileWindow": {"description": "Dive profile card: button opening the profile in its own desktop window"},
   "popOut_pin": "Pin to this dive",

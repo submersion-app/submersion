@@ -58,10 +58,14 @@ class WeightHistoryRepository {
   }
 
   /// All dives of [diverId] that recorded any weight, ordered oldest-first.
+  /// A planned dive's weight is a guess, not an observation, and a plan can
+  /// be dated months ahead (issue #5166), so plans are left out.
   Future<List<WeightObservation>> observationsForDiver(String diverId) async {
     final diveRows =
         await (_db.select(_db.dives)
-              ..where((d) => d.diverId.equals(diverId))
+              ..where(
+                (d) => d.diverId.equals(diverId) & d.isPlanned.equals(false),
+              )
               ..orderBy([(d) => OrderingTerm.asc(d.diveDateTime)]))
             .get();
     if (diveRows.isEmpty) return const [];

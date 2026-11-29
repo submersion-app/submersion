@@ -8245,6 +8245,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Awaiting dive computer data. No dive number until it is logged.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Dated after tomorrow. Change the entry to the day it was dived to log it.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Draw a profile';
 
   @override
@@ -24525,6 +24529,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'Library restored';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Library restored. $count shared documents could not be restored: their pages are no longer in storage.',
+      one:
+          'Library restored. $count shared document could not be restored: its pages are no longer in storage.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.';
 
@@ -25214,6 +25231,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'They apply automatically once this device\'s app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at $address, or wait for the next stable release.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Reload this page to receive them.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'They arrive once this site is updated to a version at least as new.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -31658,6 +31688,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Get new features early through the beta program';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Try the beta web app';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'New features early, at $address. It keeps its own library; sync to see your dives there.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Use the stable web app';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'At $address. It keeps its own library, separate from this one.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Last checked';
@@ -42401,7 +42447,37 @@ class AppLocalizationsEn extends AppLocalizations {
       'From the receipt or product label, not the serial number';
 
   @override
-  String get attrLabel_retailer => 'Retailer';
+  String get settings_conflict_ref_soldBy => 'Sold by';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Buddy';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Dive center';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'Keep \"$name\" as typed';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Clear seller';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Bought from $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Bought here';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Seller';
 
   @override
   String get attrLabel_product_url => 'Web link';
@@ -64027,6 +64103,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_block_inUse => 'Later data still uses this record.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'This document belongs to a shared site library. Change it on the document\'s page.';
+
+  @override
   String get changeLog_reverted => 'Reverted';
 
   @override
@@ -66637,6 +66717,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Share with $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'Every member of the library can open it';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Shared with $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Only you';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'Remove from library';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Stop sharing with $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'Other members lose this document on their next sync. You keep a private copy.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Stop sharing';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Remove from $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Every member loses this document on their next sync.';
+
+  @override
+  String get documents_libraryShare_removed => 'Removed from the library';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Last edited by $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Shared libraries';
 
   @override
   String get popOut_openProfileWindow => 'Open in a new window';

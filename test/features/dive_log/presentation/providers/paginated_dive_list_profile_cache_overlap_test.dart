@@ -38,6 +38,7 @@ class _SlowFirstProfileBatchRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) => _inner.getDiveSummaries(
     diverId: diverId,
     filter: filter,
