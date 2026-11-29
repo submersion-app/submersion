@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
@@ -17,6 +18,7 @@ equipmentDetailSectionCards = {
   EquipmentDetailSectionId.serviceClocks: GearItemCardId.serviceClocks,
   EquipmentDetailSectionId.condition: GearItemCardId.conditionFindings,
   EquipmentDetailSectionId.photos: GearItemCardId.photos,
+  EquipmentDetailSectionId.divePhotos: GearItemCardId.divePhotos,
   EquipmentDetailSectionId.observations: GearItemCardId.observations,
   EquipmentDetailSectionId.components: GearItemCardId.components,
   EquipmentDetailSectionId.linkedFiles: GearItemCardId.legacyFiles,
@@ -49,6 +51,10 @@ bool equipmentDetailSectionApplies(
   return switch (id) {
     EquipmentDetailSectionId.diveComputer =>
       item.type == EquipmentType.computer,
+    // Electronic gear only (issue #5104).
+    EquipmentDetailSectionId.firmware => EquipmentAttributeCatalog.hasFirmware(
+      item.type,
+    ),
     EquipmentDetailSectionId.transmitter =>
       item.type == EquipmentType.transmitter,
     EquipmentDetailSectionId.passport =>
@@ -61,6 +67,9 @@ bool equipmentDetailSectionApplies(
       item.type == EquipmentType.rebreather,
     EquipmentDetailSectionId.sharingHistory => multipleDivers,
     EquipmentDetailSectionId.details ||
+    // Hides itself when the item has no catalogue record with links.
+    EquipmentDetailSectionId.manufacturer ||
+    EquipmentDetailSectionId.divePhotos ||
     EquipmentDetailSectionId.location ||
     EquipmentDetailSectionId.exposure ||
     EquipmentDetailSectionId.condition ||

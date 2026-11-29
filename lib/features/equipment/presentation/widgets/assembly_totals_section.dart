@@ -45,6 +45,7 @@ class AssemblyTotalsSection extends ConsumerWidget {
                   sum: sum,
                   partCount: totals.partCount,
                   units: units,
+                  estimated: totals.buoyancyEstimated > 0,
                 ),
               if (totals.dryWeight case final sum?)
                 _TotalRow(
@@ -52,6 +53,7 @@ class AssemblyTotalsSection extends ConsumerWidget {
                   sum: sum,
                   partCount: totals.partCount,
                   units: units,
+                  estimated: totals.dryWeightEstimated > 0,
                 ),
             ],
           ),
@@ -67,11 +69,15 @@ class _TotalRow extends StatelessWidget {
   final int partCount;
   final UnitFormatter units;
 
+  /// Whether a counted part's value is an estimate (issue #5145).
+  final bool estimated;
+
   const _TotalRow({
     required this.label,
     required this.sum,
     required this.partCount,
     required this.units,
+    this.estimated = false,
   });
 
   @override
@@ -79,9 +85,12 @@ class _TotalRow extends StatelessWidget {
     final theme = Theme.of(context);
     // Formatted as a part's own figure reads on its detail page, so the
     // total and the figures it sums agree to the digit.
-    final value =
+    final figure =
         '${formatAttributeNumberForEditing(AttributeDimension.massKg, units, sum.kg)} '
         '${attributeUnitSymbol(AttributeDimension.massKg, units)}';
+    final value = estimated
+        ? context.l10n.equipment_estimate_about(figure)
+        : figure;
     final partial = sum.parts < partCount;
     return DetailRow(
       label: label,

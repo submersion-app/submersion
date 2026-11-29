@@ -17,6 +17,7 @@ import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/constants/place_name_language.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_sites/domain/matching/site_match_sensitivity.dart';
@@ -84,6 +85,13 @@ class SettingsKeys {
   static const String healthReviewAnnounced = 'health_review_announced';
   // Device-local: remind about drafts left waiting for a download.
   static const String draftDownloadReminder = 'draft_download_reminder';
+  // Firmware update checks (issue #5104), device-local: whether this device
+  // reads the public firmware catalogue, whether it notifies, and which
+  // item and version pairs it has already notified (`<itemId>|<version>`).
+  static const String firmwareChecksEnabled = 'firmware_checks_enabled';
+  static const String firmwareNotificationsEnabled =
+      'firmware_notifications_enabled';
+  static const String firmwareNotifiedPairs = 'firmware_notified_pairs';
   static const String depthUnit = 'depth_unit';
   static const String temperatureUnit = 'temperature_unit';
   static const String pressureUnit = 'pressure_unit';
@@ -93,6 +101,10 @@ class SettingsKeys {
   static const String unitPreset = 'unit_preset';
   static const String themeMode = 'theme_mode';
   static const String displayZoom = 'display_zoom';
+
+  // Whether this device downloads newer equipment catalogue releases
+  // (issue #5118). Device-local; default on.
+  static const String equipmentCatalogueUpdates = 'equipment_catalogue_updates';
 
   /// Device-local: whether media grids draw a provenance badge on every
   /// thumbnail. Health badges are not covered by it.
@@ -122,6 +134,10 @@ class SettingsKeys {
   /// Device-local: how sure the app must be before it names a fish, a
   /// naming level's id (issue #4721).
   static const String marineLifeNamingLevel = 'species_id_naming_level';
+
+  /// Device-local: the most animals one photo or video frame yields, in
+  /// place of the model's own (issue #5179). Unset reads as the model's.
+  static const String speciesIdBoxLimit = 'species_id_box_limit';
 
   /// What the viewer draws over photos and videos for the animals found
   /// (issue #4825): names, allLife or off. Unset reads as names.
@@ -261,6 +277,10 @@ class AppSettings implements UnitFormatterSettings {
   /// (e.g. equipment purchase price).
   @override
   final String defaultCurrency;
+
+  /// The currencies listed first in every currency picker, in the diver's
+  /// order (issue #4997). The full ISO 4217 catalog follows them.
+  final List<String> preferredCurrencyCodes;
 
   /// Per-diver calibration deciding which measured visibility distances read
   /// as excellent/good/moderate/poor.
@@ -918,6 +938,7 @@ class AppSettings implements UnitFormatterSettings {
     this.gasModel = GasModel.real,
     this.defaultPlannerWaterType = PlannerWaterType.salt,
     this.defaultCurrency = 'USD',
+    this.preferredCurrencyCodes = kDefaultPreferredCurrencyCodes,
     this.visibilityScalePreset = VisibilityScalePreset.tropical,
     this.visibilityScaleExcellentM,
     this.visibilityScaleGoodM,
@@ -1173,6 +1194,7 @@ class AppSettings implements UnitFormatterSettings {
     GasModel? gasModel,
     PlannerWaterType? defaultPlannerWaterType,
     String? defaultCurrency,
+    List<String>? preferredCurrencyCodes,
     VisibilityScalePreset? visibilityScalePreset,
     double? visibilityScaleExcellentM,
     double? visibilityScaleGoodM,
@@ -1399,6 +1421,8 @@ class AppSettings implements UnitFormatterSettings {
       defaultPlannerWaterType:
           defaultPlannerWaterType ?? this.defaultPlannerWaterType,
       defaultCurrency: defaultCurrency ?? this.defaultCurrency,
+      preferredCurrencyCodes:
+          preferredCurrencyCodes ?? this.preferredCurrencyCodes,
       visibilityScalePreset:
           visibilityScalePreset ?? this.visibilityScalePreset,
       visibilityScaleExcellentM:
@@ -2560,6 +2584,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setDefaultCurrency(String currencyCode) => _update(
     (s) => s.copyWith(defaultCurrency: currencyCode.trim().toUpperCase()),
+  );
+
+  /// Sets the currencies listed first in every currency picker (issue
+  /// #4997), normalised and in the given order.
+  Future<void> setPreferredCurrencyCodes(List<String> codes) => _update(
+    (s) => s.copyWith(
+      preferredCurrencyCodes: List.unmodifiable(
+        normalizePreferredCurrencyCodes(codes),
+      ),
+    ),
   );
 
   /// Sets the visibility calibration.
@@ -3825,6 +3859,20 @@ final gasConsumptionDisplayProvider = Provider<GasConsumptionDisplay>((ref) {
 
 final defaultCurrencyProvider = Provider<String>((ref) {
   return ref.watch(settingsProvider.select((s) => s.defaultCurrency));
+});
+
+/// The active diver's preferred currencies (issue #4997), which every
+/// currency picker lists first.
+///
+/// Selects the joined codes rather than the list itself, since every
+/// settings load decodes a fresh list: this way a picker rebuilds only when
+/// the preferences change, not on every settings write. Codes are always
+/// three letters, so a comma cannot occur inside one.
+final preferredCurrencyCodesProvider = Provider<List<String>>((ref) {
+  final key = ref.watch(
+    settingsProvider.select((s) => s.preferredCurrencyCodes.join(',')),
+  );
+  return key.isEmpty ? const [] : List.unmodifiable(key.split(','));
 });
 
 final altitudeUnitProvider = Provider<AltitudeUnit>((ref) {

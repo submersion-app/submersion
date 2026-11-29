@@ -4,9 +4,10 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
 
-/// Opens one dive's photos of one species: the gallery a sighting row's
-/// photo chip leads to. Resolves the list reactively, then hands off to
+/// Opens one dive's photos and videos of one species: the gallery a
+/// sighting row's media chip leads to (issue #5177). Resolves the list reactively, then hands off to
 /// [MediaViewerPage] like the species and site wrappers do.
 class DiveSpeciesPhotoViewerPage extends ConsumerWidget {
   const DiveSpeciesPhotoViewerPage({
@@ -48,7 +49,7 @@ class DiveSpeciesPhotoViewerPage extends ConsumerWidget {
             ),
             body: Center(
               child: Text(
-                context.l10n.media_photoViewer_noPhotosAvailable,
+                context.l10n.media_photoViewer_noPhotosOrVideosAvailable,
                 style: const TextStyle(color: Colors.white),
               ),
             ),
@@ -59,6 +60,7 @@ class DiveSpeciesPhotoViewerPage extends ConsumerWidget {
           initialMediaId: initialMediaId ?? mediaList.first.id,
           // Every photo is on the dive the viewer was opened from.
           showGoToDive: false,
+          unlinkScope: ViewerUnlinkScope.dive,
           // Its videos start at the species' sightings (issue #5084).
           focusSpeciesId: speciesId,
         );

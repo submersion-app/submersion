@@ -121,6 +121,11 @@ class DiverSettings extends Table {
       text().withDefault(const Constant('salt'))();
   TextColumn get defaultCurrency => text().withDefault(const Constant('USD'))();
 
+  /// v403: the currencies this diver lists first in every currency picker, a
+  /// JSON list of ISO 4217 codes in the diver's order (issue #4997). Null
+  /// means the built-in defaults; an empty list means none.
+  TextColumn get preferredCurrencyCodes => text().nullable()();
+
   /// v144: per-diver calibration deciding which measured distances count as
   /// excellent/good/moderate/poor visibility.
   ///
@@ -639,7 +644,7 @@ class DiverSettings extends Table {
   TextColumn get siteDetailSections => text().nullable()();
   // Site detail page layout: detailed | list (v218). Null reads as detailed.
   TextColumn get siteDetailLayout => text().nullable()();
-  // Gear item page card order and visibility (v398, issue #4975): JSON array
+  // Gear item page card order and visibility (v407, issue #4975): JSON array
   // of {id, visible}. Null reads as the defaults.
   TextColumn get equipmentDetailSections => text().nullable()();
   // Table view profile panel default visibility (v61)

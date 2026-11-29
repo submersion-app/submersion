@@ -327,3 +327,17 @@ Future<void> _suggestNumber(
 /// must not be marked as planned before its source is known.
 bool plannedSwitchOffered(Dive stored, {required bool? hasPrimarySource}) =>
     !stored.isPlanned && hasPrimarySource == false && !stored.isDraft;
+
+/// Whether a dive entering at [entry] is dated after tomorrow (issue #5166):
+/// a plan that far ahead cannot have been dived, so it is not logged until
+/// its entry is moved to the day it was. Tomorrow is allowed, as the logged
+/// dive's own date picker allows it. [entry] is a wall clock, compared by
+/// its calendar day with the local day.
+bool datedAfterTomorrow(
+  DateTime entry, {
+  DateTime Function() now = DateTime.now,
+}) {
+  final today = now();
+  final tomorrow = DateTime(today.year, today.month, today.day + 1);
+  return DateTime(entry.year, entry.month, entry.day).isAfter(tomorrow);
+}

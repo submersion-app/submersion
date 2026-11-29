@@ -51,6 +51,11 @@ enum AttributeGroup {
   /// as its own row on the detail page.
   appearance,
 
+  /// The firmware an electronic item runs and where its maker publishes
+  /// updates (issue #5104). Rendered by the Details editor under the serial
+  /// and on the detail page by the Firmware card, never as a spec row.
+  firmware,
+
   /// Written by the app, never by a form: identifiers a feature owns, such
   /// as a cylinder's passport id (issue #2334). No form section renders this
   /// group, and the detail page's spec rows skip it, but an item's save
@@ -147,6 +152,11 @@ abstract final class EquipmentAttrKeys {
   // once, printed as a QR label and written to an NFC tag. System group,
   // so no form ever shows it as a text field.
   static const passportId = 'passport_id';
+
+  // Firmware (issue #5104): the installed version, which the firmware
+  // catalogue compares, and the maker's firmware page.
+  static const firmwareVersion = 'firmware_version';
+  static const firmwarePageUrl = 'firmware_page_url';
 
   // Purchase record (issue #1517).
   static const sku = 'sku';
@@ -247,6 +257,32 @@ abstract final class EquipmentAttributeCatalog {
       group: AttributeGroup.purchase,
     ),
   ];
+
+  /// The firmware fields (issue #5104), present for [firmwareTypes] only.
+  static const List<EquipmentAttributeDef> firmware = [
+    EquipmentAttributeDef(
+      key: EquipmentAttrKeys.firmwareVersion,
+      kind: AttributeKind.text,
+      group: AttributeGroup.firmware,
+    ),
+    EquipmentAttributeDef(
+      key: EquipmentAttrKeys.firmwarePageUrl,
+      kind: AttributeKind.url,
+      group: AttributeGroup.firmware,
+    ),
+  ];
+
+  /// The types that commonly run firmware their maker updates.
+  static const Set<EquipmentType> firmwareTypes = {
+    EquipmentType.computer,
+    EquipmentType.transmitter,
+    EquipmentType.rebreather,
+    EquipmentType.dpv,
+    EquipmentType.light,
+    EquipmentType.camera,
+    EquipmentType.housing,
+    EquipmentType.strobe,
+  };
 
   /// The item's look (issue #2326), present for every type except the
   /// consumables that live inside another item and `other`, which has no
@@ -363,6 +399,25 @@ abstract final class EquipmentAttributeCatalog {
     key: 'depth_rating_m',
     kind: AttributeKind.number,
     dimension: AttributeDimension.depthM,
+  );
+  // Burn time at full power: a DPV's and a light's, as makers state it.
+  static const _burnTime = EquipmentAttributeDef(
+    key: 'burn_time_h',
+    kind: AttributeKind.number,
+    dimension: AttributeDimension.durationH,
+  );
+  // A first stage's (or a regulator set's) published facts (issue #5145).
+  static const _environmentallySealed = EquipmentAttributeDef(
+    key: 'environmentally_sealed',
+    kind: AttributeKind.flag,
+  );
+  static const _lpPorts = EquipmentAttributeDef(
+    key: 'lp_ports',
+    kind: AttributeKind.number,
+  );
+  static const _hpPorts = EquipmentAttributeDef(
+    key: 'hp_ports',
+    kind: AttributeKind.number,
   );
   // A video light (#1997) is specced like a dive light, so it shares the
   // light's definitions: one key, one label, one filter.
@@ -538,8 +593,20 @@ abstract final class EquipmentAttributeCatalog {
         dimension: AttributeDimension.depthM,
       ),
     ],
-    EquipmentType.regulator: [_connection, _coldWaterRated],
-    EquipmentType.firstStage: [_connection, _coldWaterRated],
+    EquipmentType.regulator: [
+      _connection,
+      _coldWaterRated,
+      _environmentallySealed,
+      _lpPorts,
+      _hpPorts,
+    ],
+    EquipmentType.firstStage: [
+      _connection,
+      _coldWaterRated,
+      _environmentallySealed,
+      _lpPorts,
+      _hpPorts,
+    ],
     EquipmentType.secondStage: [_coldWaterRated],
     EquipmentType.hose: [
       // LP (low pressure, a regulator hose), HP (high pressure, to an SPG or
@@ -566,6 +633,13 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['jacket', 'back_inflate', 'wing', 'sidemount'],
       ),
       _liftCapacity,
+      // Integrated weight pockets: what they hold (issue #5145). The key is
+      // the weight pocket's, which means the same.
+      EquipmentAttributeDef(
+        key: 'pocket_capacity_kg',
+        kind: AttributeKind.number,
+        dimension: AttributeDimension.massKg,
+      ),
     ],
     EquipmentType.backplate: [
       EquipmentAttributeDef(
@@ -713,6 +787,11 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['single', 'twin', 'frameless'],
       ),
       EquipmentAttributeDef(key: 'prescription', kind: AttributeKind.flag),
+      // The low-volume figure mask makers publish, in millilitres.
+      EquipmentAttributeDef(
+        key: 'internal_volume_ml',
+        kind: AttributeKind.number,
+      ),
     ],
     EquipmentType.snorkel: [
       EquipmentAttributeDef(
@@ -729,7 +808,7 @@ abstract final class EquipmentAttributeCatalog {
         choiceKeys: ['belt', 'integrated', 'trim', 'ankle'],
       ),
     ],
-    EquipmentType.light: [_lumens, _beamType],
+    EquipmentType.light: [_lumens, _beamType, _burnTime, _depthRating],
     EquipmentType.camera: [_depthRating],
     // The camera's parts (#1997).
     EquipmentType.lens: [
@@ -795,11 +874,7 @@ abstract final class EquipmentAttributeCatalog {
       // because that is how every scooter's burn time is specced -- "90 min",
       // not "1.5 h" (issue #1096). The rebreather's scrubber duration keeps
       // hours: those are quoted as "3 h", not "180 min".
-      EquipmentAttributeDef(
-        key: 'burn_time_h',
-        kind: AttributeKind.number,
-        dimension: AttributeDimension.durationH,
-      ),
+      _burnTime,
       EquipmentAttributeDef(
         key: 'battery_type',
         kind: AttributeKind.choice,
@@ -983,7 +1058,11 @@ abstract final class EquipmentAttributeCatalog {
     ...universal,
     ...purchase,
     if (!_noAppearance.contains(type)) ...appearance,
+    if (firmwareTypes.contains(type)) ...firmware,
   ];
+
+  /// Whether items of [type] record firmware ([firmware]).
+  static bool hasFirmware(EquipmentType type) => firmwareTypes.contains(type);
 
   /// Whether items of [type] take a colour ([appearance]). A colour that
   /// reaches a type without one is the diver's own field, not the item's
@@ -996,6 +1075,7 @@ abstract final class EquipmentAttributeCatalog {
     for (final def in universal) def.key: def,
     for (final def in purchase) def.key: def,
     for (final def in appearance) def.key: def,
+    for (final def in firmware) def.key: def,
   };
 
   /// Definition for a curated key, or null for unknown/custom keys.

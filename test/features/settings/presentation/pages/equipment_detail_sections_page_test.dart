@@ -89,7 +89,7 @@ void main() {
 
     expect(_order(notifier.state).take(3), [
       EquipmentDetailSectionId.details,
-      EquipmentDetailSectionId.transmitter,
+      EquipmentDetailSectionId.manufacturer,
       EquipmentDetailSectionId.diveComputer,
     ]);
   });

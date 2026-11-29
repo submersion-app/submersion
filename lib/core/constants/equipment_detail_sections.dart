@@ -22,6 +22,13 @@ enum EquipmentDetailSectionId {
   diveComputer,
   details,
 
+  /// The manufacturer's pages from the equipment catalogue; hides when the
+  /// item is not linked to a catalogue record with links.
+  manufacturer,
+
+  /// The firmware an electronic item runs, and the catalogue's word on it.
+  firmware,
+
   /// A transmitter's serial, channel and cylinder.
   transmitter,
   location,
@@ -39,6 +46,9 @@ enum EquipmentDetailSectionId {
   /// The cells and batteries installed in a host item.
   childItems,
   photos,
+
+  /// Dive photos and videos linked to the item as showing it.
+  divePhotos,
   observations,
   components,
 
@@ -60,6 +70,8 @@ enum EquipmentDetailSectionId {
     return switch (this) {
       diveComputer => l10n.diveComputer_title,
       details => l10n.equipment_detail_detailsTitle,
+      manufacturer => l10n.equipment_manufacturer_title,
+      firmware => l10n.firmware_card_title,
       transmitter => l10n.equipmentDetailSection_transmitter_name,
       location => l10n.equipment_location_card_title,
       passport => l10n.equipmentDetailSection_passport_name,
@@ -69,6 +81,7 @@ enum EquipmentDetailSectionId {
       condition => l10n.equipmentDetailSection_condition_name,
       childItems => l10n.equipmentCondition_children_title,
       photos => l10n.equipment_photos_title,
+      divePhotos => l10n.equipment_divePhotos_title,
       observations => l10n.equipmentObservation_card_title,
       components => l10n.equipment_components_title,
       unitConfigurations => l10n.cylinderConfigs_sectionTitle,
@@ -85,6 +98,8 @@ enum EquipmentDetailSectionId {
     return switch (this) {
       diveComputer => l10n.equipmentDetailSection_diveComputer_description,
       details => l10n.equipmentDetailSection_details_description,
+      manufacturer => l10n.equipmentDetailSection_manufacturer_description,
+      firmware => l10n.equipmentDetailSection_firmware_description,
       transmitter => l10n.equipmentDetailSection_transmitter_description,
       location => l10n.equipmentDetailSection_location_description,
       passport => l10n.equipmentDetailSection_passport_description,
@@ -94,6 +109,7 @@ enum EquipmentDetailSectionId {
       condition => l10n.equipmentDetailSection_condition_description,
       childItems => l10n.equipmentDetailSection_childItems_description,
       photos => l10n.equipmentDetailSection_photos_description,
+      divePhotos => l10n.equipmentDetailSection_divePhotos_description,
       observations => l10n.equipmentDetailSection_observations_description,
       components => l10n.equipmentDetailSection_components_description,
       unitConfigurations =>
@@ -151,6 +167,14 @@ class EquipmentDetailSectionConfig {
       visible: true,
     ),
     EquipmentDetailSectionConfig(
+      id: EquipmentDetailSectionId.manufacturer,
+      visible: true,
+    ),
+    EquipmentDetailSectionConfig(
+      id: EquipmentDetailSectionId.firmware,
+      visible: true,
+    ),
+    EquipmentDetailSectionConfig(
       id: EquipmentDetailSectionId.transmitter,
       visible: true,
     ),
@@ -184,6 +208,10 @@ class EquipmentDetailSectionConfig {
     ),
     EquipmentDetailSectionConfig(
       id: EquipmentDetailSectionId.photos,
+      visible: true,
+    ),
+    EquipmentDetailSectionConfig(
+      id: EquipmentDetailSectionId.divePhotos,
       visible: true,
     ),
     EquipmentDetailSectionConfig(

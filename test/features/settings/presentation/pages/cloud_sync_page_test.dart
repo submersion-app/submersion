@@ -6,6 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/platform/page_reload.dart';
+import 'package:submersion/core/platform/web_database_status.dart';
+import 'package:submersion/features/auto_update/domain/hosted_web_site.dart';
+import 'package:submersion/features/auto_update/presentation/providers/hosted_web_site_provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
@@ -474,8 +478,15 @@ void main() {
     List<AccountGroup> accountGroups = const [],
     // A browser (issue #4121): no radios for device-to-device sync.
     bool browser = false,
+    // Which of Submersion's own web sites the page is (#4481); the real
+    // provider, which reads none off the web, when null.
+    HostedWebSite? hostedWebSite,
     // Sync health as the marks read it (#4561); computed when null.
     FeatureHealth? syncHealth,
+    // The browser's database engine stopped working (#5174), and what its
+    // Reload page button runs.
+    bool databaseStopped = false,
+    void Function()? reloadPage,
   }) async {
     final base = await getBaseOverrides();
     final fakeRepo = _FakeSyncRepository();
@@ -496,7 +507,13 @@ void main() {
             deviceCapabilitiesProvider.overrideWithValue(
               DeviceCapabilities.web,
             ),
+          if (hostedWebSite != null)
+            hostedWebSiteProvider.overrideWithValue(hostedWebSite),
           syncStateProvider.overrideWith((ref) => fakeSync),
+          if (databaseStopped)
+            webDatabaseStoppedProvider.overrideWithValue(true),
+          if (reloadPage != null)
+            pageReloaderProvider.overrideWithValue(reloadPage),
           if (syncHealth != null)
             syncHealthProvider.overrideWithValue(syncHealth),
           syncRepositoryProvider.overrideWithValue(fakeRepo),
@@ -1334,6 +1351,38 @@ void main() {
       );
     });
 
+    // Issue #4481: a browser has no update channel, so the page hands the
+    // banner its site and the banner advises for that page.
+    testWidgets('in a browser the update banner advises for the page', (
+      tester,
+    ) async {
+      const held = SyncState(
+        newerSchemaPeerLabels: [(name: 'Windows PC', shortId: 'aaa11111')],
+      );
+      await pumpPage(
+        tester,
+        selectedProvider: CloudProviderType.icloud,
+        syncState: held,
+        browser: true,
+        hostedWebSite: HostedWebSite.beta,
+      );
+      expect(find.textContaining('Reload this page'), findsOneWidget);
+      expect(find.textContaining('update channel'), findsNothing);
+    });
+
+    testWidgets('a native build keeps the channel advice', (tester) async {
+      await pumpPage(
+        tester,
+        selectedProvider: CloudProviderType.icloud,
+        syncState: const SyncState(
+          newerSchemaPeerLabels: [(name: 'Windows PC', shortId: 'aaa11111')],
+        ),
+        // Never a site off the web, whatever the provider says.
+        hostedWebSite: HostedWebSite.beta,
+      );
+      expect(find.textContaining('Reload this page'), findsNothing);
+    });
+
     testWidgets('update banner text is paired with its container colour', (
       tester,
     ) async {
@@ -1695,6 +1744,40 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Repair Sync'), findsOneWidget); // Troubleshoot page
+    });
+
+    testWidgets('a stopped browser database offers to reload the page', (
+      tester,
+    ) async {
+      var reloads = 0;
+      await pumpPage(
+        tester,
+        syncState: const SyncState(
+          status: SyncStatus.error,
+          message:
+              'The database in this tab stopped working. Reload the page, '
+              'then try again.',
+        ),
+        databaseStopped: true,
+        reloadPage: () => reloads++,
+      );
+
+      await tester.tap(find.text('Reload page'));
+      await tester.pump();
+
+      expect(reloads, 1);
+      expect(find.text('Repair Sync'), findsNothing, reason: 'stays here');
+    });
+
+    testWidgets('a sync error with a working database offers no reload', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        syncState: const SyncState(status: SyncStatus.error, message: 'x'),
+      );
+
+      expect(find.text('Reload page'), findsNothing);
     });
   });
 

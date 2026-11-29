@@ -15,6 +15,8 @@ void main() {
       expect(EquipmentDetailSectionId.values, const [
         EquipmentDetailSectionId.diveComputer,
         EquipmentDetailSectionId.details,
+        EquipmentDetailSectionId.manufacturer,
+        EquipmentDetailSectionId.firmware,
         EquipmentDetailSectionId.transmitter,
         EquipmentDetailSectionId.location,
         EquipmentDetailSectionId.passport,
@@ -24,6 +26,7 @@ void main() {
         EquipmentDetailSectionId.condition,
         EquipmentDetailSectionId.childItems,
         EquipmentDetailSectionId.photos,
+        EquipmentDetailSectionId.divePhotos,
         EquipmentDetailSectionId.observations,
         EquipmentDetailSectionId.components,
         EquipmentDetailSectionId.unitConfigurations,
@@ -45,6 +48,8 @@ void main() {
         const {
           EquipmentDetailSectionId.diveComputer: 'Dive Computer',
           EquipmentDetailSectionId.details: 'Details',
+          EquipmentDetailSectionId.manufacturer: 'From the manufacturer',
+          EquipmentDetailSectionId.firmware: 'Firmware',
           EquipmentDetailSectionId.transmitter: 'Transmitter',
           EquipmentDetailSectionId.location: 'Location',
           EquipmentDetailSectionId.passport: 'Passport',
@@ -54,6 +59,7 @@ void main() {
           EquipmentDetailSectionId.condition: 'Condition',
           EquipmentDetailSectionId.childItems: 'Installed parts',
           EquipmentDetailSectionId.photos: 'Photos',
+          EquipmentDetailSectionId.divePhotos: 'In dive photos',
           EquipmentDetailSectionId.observations: 'Check-ins',
           EquipmentDetailSectionId.components: 'Components',
           EquipmentDetailSectionId.unitConfigurations: 'Configurations',

@@ -44,6 +44,7 @@ void main() {
     expect(shown, isNot(contains(EquipmentDetailSectionId.twinSet)));
     expect(shown, isNot(contains(EquipmentDetailSectionId.unitConfigurations)));
     expect(shown, isNot(contains(EquipmentDetailSectionId.sharingHistory)));
+    expect(shown, isNot(contains(EquipmentDetailSectionId.firmware)));
     expect(shown, contains(EquipmentDetailSectionId.passport));
     expect(shown, contains(EquipmentDetailSectionId.serviceClocks));
   });
@@ -51,7 +52,10 @@ void main() {
   test('each type-bound card belongs to its type', () {
     expect(
       _applying(_item(EquipmentType.computer)),
-      contains(EquipmentDetailSectionId.diveComputer),
+      containsAll([
+        EquipmentDetailSectionId.diveComputer,
+        EquipmentDetailSectionId.firmware,
+      ]),
     );
     expect(
       _applying(_item(EquipmentType.transmitter)),

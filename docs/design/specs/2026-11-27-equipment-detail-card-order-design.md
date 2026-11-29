@@ -37,6 +37,8 @@ default order:
 |---|---|---|
 | diveComputer | diveComputer | type is computer |
 | details | details | always |
+| manufacturer | - | stored item; hides without catalogue links |
+| firmware | - | stored item; electronic gear (#5104) |
 | transmitter | - | type is transmitter |
 | location | location | always |
 | passport | - | stored item; tank, or not wishlist |
@@ -46,6 +48,7 @@ default order:
 | condition | conditionFindings | stored item (findings, trends) |
 | childItems | - | type hosts children |
 | photos | photos | stored item |
+| divePhotos | divePhotos | stored item (#5046) |
 | observations | observations | stored item |
 | components | components | stored item |
 | unitConfigurations | - | type is rebreather |
@@ -66,7 +69,7 @@ top. With that rule the default order renders exactly as before.
 ## Storage and sync
 
 - `diver_settings.equipment_detail_sections` (TEXT, nullable), schema
-  v398, JSON in the `site_detail_sections` shape. Null reads as the
+  v407, JSON in the `site_detail_sections` shape. Null reads as the
   defaults. Additive and nullable, so the sync floor does not move; it
   syncs on the diver settings row.
 - `EquipmentDetailSectionConfig` reuses `detail_section_order.dart`: a saved
@@ -93,4 +96,4 @@ top. With that rule the default order renders exactly as before.
   strip, the diver can still bring it in before saving.
 - **Spacing drift:** covered by the one-gap rule; the self-hiding cards
   keep their gaps inside, so a hidden or empty card leaves no gap.
-- **Schema number collision:** renumber on merge if another PR takes 398.
+- **Schema number collision:** renumber on merge if another PR takes 407.

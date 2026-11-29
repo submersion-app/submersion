@@ -86,6 +86,21 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
         _buildDetailsSection(context, ref, equipment, units),
       ),
     ],
+    // The manufacturer's pages from the equipment catalogue (issue #5118).
+    // Brings its own top gap: no room when it is hidden.
+    EquipmentDetailSectionId.manufacturer => [
+      _calculated(
+        GearManufacturerCard(
+          item: equipment,
+          padding: const EdgeInsets.only(top: 24),
+        ),
+      ),
+    ],
+    // The firmware it runs and the catalogue's word on it (issue #5104).
+    EquipmentDetailSectionId.firmware => [
+      _sectionGap,
+      _calculated(FirmwareCard(item: equipment)),
+    ],
     EquipmentDetailSectionId.transmitter => [
       _sectionGap,
       TransmitterSection(equipmentId: equipmentId),
@@ -165,6 +180,15 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       _framed(
         GearItemCardId.photos,
         EquipmentPhotosSection(equipment: equipment, shown: _session),
+      ),
+    ],
+    // Dive photos that show the item (issue #5046), apart from its
+    // reference photos.
+    EquipmentDetailSectionId.divePhotos => [
+      _sectionGap,
+      _framed(
+        GearItemCardId.divePhotos,
+        EquipmentDivePhotosSection(equipment: equipment, shown: _session),
       ),
     ],
     EquipmentDetailSectionId.observations => [

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v398: `diver_settings.equipment_detail_sections` (TEXT, nullable),
+/// Schema v407: `diver_settings.equipment_detail_sections` (TEXT, nullable),
 /// the gear item page's card order and visibility, issue #4975. No backfill,
 /// so the sync floor holds.
 void main() {
@@ -41,16 +41,16 @@ void main() {
               .getSingle())
           .data;
 
-  test('v398 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(398));
-    expect(AppDatabase.migrationVersions, contains(398));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(398));
+  test('v407 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(407));
+    expect(AppDatabase.migrationVersions, contains(407));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(407));
   });
 
   test(
-    'upgrading from v387 leaves an existing diver on the defaults',
+    'upgrading from v405 leaves an existing diver on the defaults',
     () async {
-      final db = AppDatabase(dbAt(387));
+      final db = AppDatabase(dbAt(405));
       addTearDown(db.close);
       expect(await stored(db), {'equipment_detail_sections': null});
     },
@@ -58,7 +58,7 @@ void main() {
 
   test('a database already carrying the column keeps its value', () async {
     const saved = '[{"id":"notes","visible":false}]';
-    final db = AppDatabase(dbAt(387, sections: saved));
+    final db = AppDatabase(dbAt(405, sections: saved));
     addTearDown(db.close);
     expect(await stored(db), {'equipment_detail_sections': saved});
   });
