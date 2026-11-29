@@ -15,6 +15,7 @@ import 'package:submersion/features/settings/presentation/widgets/set_up_device/
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_navigation.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_scaffold.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_sync_actions.dart';
+import 'package:submersion/features/settings/presentation/widgets/sync/database_stopped_reload_button.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -292,6 +293,8 @@ class _SetUpSyncStepState extends ConsumerState<SetUpSyncStep> {
             style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
+        // A retry in this page would fail the same way (issue #5174).
+        const DatabaseStoppedReloadButton(),
       ],
     );
   }
