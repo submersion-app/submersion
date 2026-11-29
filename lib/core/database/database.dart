@@ -347,7 +347,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 402;
+  static const int currentSchemaVersion = 403;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1906,6 +1906,11 @@ class AppDatabase extends _$AppDatabase {
     // (issue #5092). Nullable, no backfill; the floor rises to 402.
     // Numbered 402 because main holds 401.
     402,
+    // v403: diver_settings.preferred_currency_codes, the currencies a diver
+    // lists first in the pickers (issue #4997). Nullable, no backfill; the
+    // floor does not move. Numbered 403 because main and open work hold 388
+    // to 402.
+    403,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
