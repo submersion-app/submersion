@@ -68,15 +68,20 @@ class _FakeDiveRepo implements DiveRepository {
   _FakeDiveRepo(this.dives);
   final List<domain.Dive> dives;
 
+  /// Makes every dive lookup throw, as a locked or closing database would.
+  bool failLookups = false;
+
   @override
   Future<List<domain.Dive>> getDivesInRange(
     DateTime start,
     DateTime end, {
     String? diverId,
-  }) async => [
-    for (final d in dives)
-      if (diverId == null || d.diverId == diverId) d,
-  ];
+  }) async => failLookups
+      ? throw StateError('database is locked')
+      : [
+          for (final d in dives)
+            if (diverId == null || d.diverId == diverId) d,
+        ];
 
   @override
   Future<domain.Dive?> getDiveById(String id) async {
@@ -122,6 +127,7 @@ void main() {
   late MediaRepository mediaRepo;
   late _ScriptedFetcher fetcher;
   late SubscriptionPoller poller;
+  late _FakeDiveRepo diveRepo;
   late String subId;
   String? activeDiver;
 
@@ -159,7 +165,7 @@ void main() {
       fetchService: fetcher,
       pipeline: NetworkFetchPipeline(db: db, extractor: _NoExtractExtractor()),
       diveLinkMatcher: DiveLinkMatcher(
-        diveRepository: _FakeDiveRepo([
+        diveRepository: diveRepo = _FakeDiveRepo([
           _dive('d1', d1, diverId: 'me'),
           _dive('d2', d2, diverId: 'me'),
           _dive('d3', d3, diverId: 'buddy'),
@@ -290,6 +296,19 @@ void main() {
 
     expect(rows.single.id, before.id);
     expect(rows.single.diveId, 'd2');
+  });
+
+  test('a failed dive lookup keeps the photo and still re-keys it', () async {
+    final before = await importAndEdit();
+    diveRepo.failLookups = true;
+    final corrected = _synology(42, DateTime.utc(2024, 6, 1, 15, 10));
+
+    final rows = await poll([corrected]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.entryKey, corrected.entryKey);
+    expect(rows.single.diveId, 'd1');
+    expect(rows.single.isFavorite, isTrue);
   });
 
   test('a photo the user pinned on its dive stays on it', () async {
