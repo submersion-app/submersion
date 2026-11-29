@@ -111,14 +111,20 @@ class PlannedDiveFillService {
         ],
         totalDurationSeconds: dive.durationSeconds,
       );
+      // None measured: a bottom time the diver set by hand stays theirs,
+      // while the planner's own goes with its curve.
+      final clearPlannedBottomTime =
+          bottomSeconds == null &&
+          !HandSetMarks.decode(
+            planned.handSetFields,
+          ).contains(HandSetField.bottomTime.name);
       final measured = planned.copyWith(
         entryTime: dive.startTime,
         exitTime: dive.startTime.add(Duration(seconds: dive.durationSeconds)),
-        // None measured: the plan's own bottom time goes with its curve.
         bottomTime: bottomSeconds == null
             ? null
             : Duration(seconds: bottomSeconds),
-        clearBottomTime: bottomSeconds == null,
+        clearBottomTime: clearPlannedBottomTime,
         runtime: Duration(seconds: dive.durationSeconds),
         maxDepth: dive.maxDepth,
         avgDepth: dive.avgDepth ?? planned.avgDepth,
@@ -140,7 +146,7 @@ class PlannedDiveFillService {
       await clearHandSetMarks(db, targetDiveId, {
         HandSetField.entryTime,
         HandSetField.exitTime,
-        HandSetField.bottomTime,
+        if (bottomSeconds != null) HandSetField.bottomTime,
         HandSetField.runtime,
         HandSetField.maxDepth,
         HandSetField.diveMode,

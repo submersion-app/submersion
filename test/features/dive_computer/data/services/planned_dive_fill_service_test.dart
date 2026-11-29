@@ -213,27 +213,22 @@ void main() {
     },
   );
 
-  // Dive times are the wall clock flagged UTC, in the app and so here: a local
-  // DateTime reads back as another day in a zone far from UTC.
   group('the bottom time of a fill (issue #5184)', () {
-    test(
-      'is worked out from the downloaded profile, not the runtime',
-      () async {
-        final planned = await plannedDive();
+    test('is worked out from the downloaded profile, not the runtime', () async {
+      final planned = await plannedDive();
 
-        await service.fill(
-          targetDiveId: planned.id,
-          dive: download(),
-          computerId: computerId,
-        );
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(),
+        computerId: computerId,
+      );
 
-        final filled = await dives.getDiveById(planned.id);
-        expect(filled?.runtime, const Duration(seconds: 2700));
-        // 15 m until t=2400, then a stop at 3 m: the last sample at or below
-        // the 6 m threshold is t=2370, so the final ascent starts there.
-        expect(filled?.bottomTime, const Duration(seconds: 2370));
-      },
-    );
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.runtime, const Duration(seconds: 2700));
+      // 15 m until t=2400, then a stop at 3 m: the last sample at or deeper than
+      // the 6 m threshold is t=2370, so the final ascent starts there.
+      expect(filled?.bottomTime, const Duration(seconds: 2370));
+    });
 
     test('is the one the computer reported when it reports one', () async {
       final planned = await plannedDive();
@@ -276,8 +271,51 @@ void main() {
       expect(filled?.runtime, const Duration(seconds: 2700));
       expect(filled?.bottomTime, isNull);
     });
+
+    test('keeps one the diver set by hand, mark and all, when the profile '
+        'gives none', () async {
+      final planned = await plannedDive();
+      await db.customStatement(
+        'UPDATE dives SET hand_set_fields = \'["bottomTime"]\' WHERE id = ?',
+        [planned.id],
+      );
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(profile: const []),
+        computerId: computerId,
+      );
+
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals(planned.id))).getSingle();
+      expect(row.bottomTime, 30 * 60);
+      expect(row.handSetFields, '["bottomTime"]');
+    });
+
+    test('replaces one the diver set by hand when it measures one', () async {
+      final planned = await plannedDive();
+      await db.customStatement(
+        'UPDATE dives SET hand_set_fields = \'["bottomTime"]\' WHERE id = ?',
+        [planned.id],
+      );
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(),
+        computerId: computerId,
+      );
+
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals(planned.id))).getSingle();
+      expect(row.bottomTime, 2370);
+      expect(row.handSetFields, isNull);
+    });
   });
 
+  // Dive times are the wall clock flagged UTC, in the app and so here: a local
+  // DateTime reads back as another day in a zone far from UTC.
   group('the date of a fill', () {
     final plannedAt = DateTime.utc(2026, 6, 1, 9);
 
