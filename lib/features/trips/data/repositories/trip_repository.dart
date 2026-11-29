@@ -34,10 +34,15 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 
 class TripRepository {
-  TripRepository({ItineraryDayRepository? itineraryDays})
-    : _itineraryDays = itineraryDays ?? ItineraryDayRepository();
+  /// [database] reads and writes trips in that database instead of the
+  /// app's, for a caller that works on a database of its own.
+  TripRepository({ItineraryDayRepository? itineraryDays, AppDatabase? database})
+    : _itineraryDays = itineraryDays ?? ItineraryDayRepository(),
+      _database = database;
 
-  AppDatabase get _db => DatabaseService.instance.database;
+  final AppDatabase? _database;
+
+  AppDatabase get _db => _database ?? DatabaseService.instance.database;
 
   /// The trip's itinerary, which a date change and a delete also touch.
   final ItineraryDayRepository _itineraryDays;

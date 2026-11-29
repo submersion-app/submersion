@@ -30,8 +30,10 @@ class SiteAreaAnchorRepository {
 
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
 
-  /// Made once: the trip repository sets up repositories of its own.
-  late final TripRepository _tripRepository = _trips ?? TripRepository();
+  /// Made once: the trip repository sets up repositories of its own. It
+  /// reads the same database as the dives and sites do.
+  late final TripRepository _tripRepository =
+      _trips ?? TripRepository(database: _database);
 
   /// The area of a dive at [at]: the sites of its trip. Null when no trip
   /// holds or covers the dive, or its trip has no dive at a site yet.

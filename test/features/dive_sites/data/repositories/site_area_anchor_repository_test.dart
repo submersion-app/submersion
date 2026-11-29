@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
@@ -192,6 +193,28 @@ void main() {
       final anchor = await anchors.forDive(at: at, tripId: 'ashore');
 
       expect(anchor!.siteIds, {'boat-site', 'sibling-site'});
+    });
+
+    test('an injected database is read for trips too', () async {
+      // Trips, dives and sites must come from one store: a trip looked up in
+      // the app's database while the dives come from another finds nothing.
+      await trip('bonaire');
+      await dive(
+        'd1',
+        when: at.subtract(const Duration(hours: 1)),
+        at: await site('in-trip'),
+        tripId: 'bonaire',
+      );
+      final seeded = DatabaseService.instance.database;
+      final other = createTestDatabase();
+      DatabaseService.instance.setTestDatabase(other);
+      addTearDown(seeded.close);
+
+      final anchor = await SiteAreaAnchorRepository(
+        database: seeded,
+      ).forDive(at: at, tripId: 'bonaire');
+
+      expect(anchor!.siteIds, {'in-trip'});
     });
 
     test('a dive in no trip has no area, however near a dive is', () async {
