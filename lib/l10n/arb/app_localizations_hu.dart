@@ -9285,6 +9285,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (komputer)';
 
   @override
+  String get diveLog_legend_label_trim => 'Trimm';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12814,6 +12817,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'Maldív-szigetek';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'Földközi-tenger';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'Fülöp-szigetek';
@@ -20691,9 +20697,9 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Közülük $count elemhez felirat vagy kedvenc jelölés tartozik a Submersionben, és ezek a részletek elvesznek.',
+          'Közülük $count elemhez csak a Submersionben mentett részletek tartoznak (felirat, kedvenc, címkék, fajok, személyek vagy felszerelés), és ezek a részletek elvesznek.',
       one:
-          'Egyikükhöz felirat vagy kedvenc jelölés tartozik a Submersionben, és ezek a részletek elvesznek.',
+          'Egyikükhöz csak a Submersionben mentett részletek tartoznak (felirat, kedvenc, címkék, fajok, személyek vagy felszerelés), és ezek a részletek elvesznek.',
     );
     return '$_temp0';
   }
@@ -23398,6 +23404,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A profil mutatja a felhajtóerőt';
 
   @override
+  String get settings_conflict_field_defaultShowTrim =>
+      'A profil mutatja a trimmet';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'A profil mutatja az Avelo felhajtóerőt';
 
@@ -24785,6 +24795,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (komputer)';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trimm';
 
   @override
   String get settings_appearance_metric_events => 'Események';
@@ -30429,6 +30442,19 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return 'A(z) „$chosen” szint nem érhető el a modell ezen verziójában, ezért az app a(z) „$inForce” szintet használja, amíg egy frissítés hozzá nem adja a(z) „$chosen” szintet. Válaszd a(z) „$inForce” szintet, ha ennél szeretnél maradni.';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit =>
+      'Állatok fotónként vagy képkockánként';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'Az egy fotón vagy videóképkockán talált állatok legnagyobb száma. Magasabb korlát zsúfolt jelenetben többet talál, de tovább tart. A már elemzett fotók és videók megtartják, amit bennük találtak, amíg nem választod az „Újraelemzés” lehetőséget.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'A modell alapértéke ($count)';
   }
 
   @override
@@ -44755,6 +44781,189 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincsenek búvárprofil-adatok. Add meg a vészhelyzeti kapcsolatokat, egészségügyi és biztosítási adatokat a búvárprofilban.';
 
   @override
+  String get emergencyTag_title => 'Vészhelyzeti címke';
+
+  @override
+  String get emergencyTag_intro =>
+      'Írd a vészhelyzeti adataidat egy NFC-címkére vagy egy nyomtatott kártyára a felszerelésedhez. Aki segít neked, a saját telefonjával elolvashatja őket, Submersion nélkül.';
+
+  @override
+  String get emergencyTag_warning =>
+      'Bárki, aki megérinti a címkét, bármikor elolvashat rajta mindent, amíg újra nem írod vagy el nem távolítod.';
+
+  @override
+  String get emergencyTag_tap_title => 'Amikor valaki megérinti a címkét';
+
+  @override
+  String get emergencyTag_tap_link => 'Weboldal megnyitása';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'Bármely telefonon megjeleníti az adataidat, ahol van térerő.';
+
+  @override
+  String get emergencyTag_tap_call => 'Szám hívása';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'Bármely telefon felajánlja a hívását, térerő nélkül is.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'A címke egyszerű szövegként is tartalmazza az adataidat, amelyet az NFC-olvasó alkalmazások térerő nélkül is megjelenítenek.';
+
+  @override
+  String get emergencyTag_includeText =>
+      'Az adatok írása egyszerű szövegként is';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'Az NFC-olvasó alkalmazások térerő nélkül is megjelenítik. Kapcsold ki, hogy több adat férjen a hivatkozásba.';
+
+  @override
+  String get emergencyTag_callTarget => 'Hívandó szám';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'Vészhelyzeti kapcsolat 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'Vészhelyzeti kapcsolat 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => 'A biztosító 24 órás vonala';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'Ehhez adj meg egy telefonszámot egy vészhelyzeti kapcsolatnál, vagy a biztosítód 24 órás vonalát.';
+
+  @override
+  String get emergencyTag_include_title => 'Mi kerüljön rá';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'A neved mindig rákerül.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'Születési év';
+
+  @override
+  String get emergencyTag_field_allergies => 'Allergiák';
+
+  @override
+  String get emergencyTag_field_medications => 'Gyógyszerek';
+
+  @override
+  String get emergencyTag_field_bloodType => 'Vércsoport';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'Orvosi jegyzetek';
+
+  @override
+  String get emergencyTag_field_contact1 => 'Vészhelyzeti kapcsolat 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'Vészhelyzeti kapcsolat 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'Biztosítás';
+
+  @override
+  String get emergencyTag_field_policy => 'Kötvényszám';
+
+  @override
+  String get emergencyTag_notRecorded => 'Nincs rögzítve';
+
+  @override
+  String get emergencyTag_preview_title => 'Előnézet';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'Körülbelül $bytesString bájt a címkén.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'Elfér egy $tag vagy nagyobb címkén.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'Túl nagy a szokásos címkékhez. Néhány adat kimarad, hogy elférjen.';
+
+  @override
+  String get emergencyTag_write => 'NFC-címke írása';
+
+  @override
+  String get emergencyTag_print => 'Kártya nyomtatása';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'Nem sikerült menteni a vészhelyzeti címke beállításait. Próbáld újra.';
+
+  @override
+  String get emergencyTag_open => 'Vészhelyzeti címke';
+
+  @override
+  String get emergencyTag_text_header => 'VÉSZHELYZETI ADATOK';
+
+  @override
+  String get emergencyTag_text_name => 'Név';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'szül. $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'Vészhelyzeti kapcsolat';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'kötvény: $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24 órás vonal: $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'Írta a Submersion: $date';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'Néhány adat kimaradt, hogy elférjen a címkén.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'Olvasd be, hogy telefonon lásd ezeket az adatokat.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'Olvasd be a híváshoz.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'Ez a címke csak a hivatkozást tartalmazza. A weboldala ezeket az adatokat mutatja:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'A kártyát nem sikerült elkészíteni. Kérjük, próbáld újra.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'Ez a címke túl kicsi ($capacity bájt), még a nevedhez és a hivatkozáshoz vagy a számhoz is.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'Vészhelyzeti címke beállításai';
+
+  @override
   String get addChamber_title => 'Kamra hozzáadása';
 
   @override
@@ -57596,6 +57805,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Fajoldal';
 
   @override
+  String get media_species_cropSuggested => 'Javaslat, nincs címkézve';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '$index. kép ($count közül)';
   }
@@ -58210,6 +58422,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (komputer)';
 
   @override
+  String get enum_profileMetric_trim => 'Trimm';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Cellák';
 
   @override
@@ -58223,6 +58438,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trimm';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2-cellák szórása';
@@ -66113,6 +66331,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'A Shearwater Avelo módja úgy rögzíti ezeket, ahogy a búvárkomputer mérte: az Avelo felhajtóerőt (a negatív nehezet jelent), a Hydrotankban maradt gázt százalékban és a komputer saját RMV-jét. Az alkalmazás nem számítja őket, és ez a felhajtóerő nem a Felhajtóerő kártya modellezett értéke.';
 
   @override
+  String get info_term_trimProfile_label => 'Trimm';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'A szög, amelyet a búvárkomputer a saját dőléséről rögzített: a pozitív fej fent, a negatív fej lent, a 0 vízszintes. Csuklón viselt komputernél az alkart is követi, nem csak a testet.';
+
+  @override
   String get info_term_hypercapnia_label => 'Hiperkapnia';
 
   @override
@@ -67876,6 +68101,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_catalogue_review => 'Átnézés';
 
   @override
+  String get equipment_catalogue_linkedLine =>
+      'Összekapcsolva a felszereléskatalógussal';
+
+  @override
+  String get equipment_catalogue_unlink => 'Leválasztás';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'Forrás: $publisher, ellenőrizve: $date';
   }
@@ -67904,6 +68136,82 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'Nem ez a modell';
+
+  @override
+  String get equipment_catalogue_noThanks => 'Köszönöm, nem';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Felszerelés összevetése a felszereléskatalógussal';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Katalógusadatok a felszerelésedhez';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Azonos modell ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Ellenőrizendők ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Hozzáadja: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'gyártói hivatkozások';
+
+  @override
+  String get equipment_catalogueReview_linkOnly =>
+      'Összekapcsolja ezzel a modellel';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Katalógus: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Alkalmaz ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'A katalógusban még semmi sem egyezik a felszereléseddel. Az új modellek a katalógusfrissítésekkel érkeznek.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tétel frissítve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'A módosításokat nem sikerült alkalmazni';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Semmi sem frissült. A felszerelés megváltozott a lista elkészülte óta, vagy hiányzik a márkája és a modellje.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Nem sikerült beolvasni a felszerelésedet vagy a katalógust';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Katalógusadatok érhetők el a felszerelésedhez';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Áttekintés';
 
   @override
   String equipment_catalogue_apply(int count) {

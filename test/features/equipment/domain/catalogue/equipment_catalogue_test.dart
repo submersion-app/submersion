@@ -130,4 +130,24 @@ void main() {
     expect(changed.aliases, ['b1']);
     expect(record.copyWith(), record);
   });
+
+  // Rule 2 of the existing-gear check (issue #5196) reads the index, not
+  // every record's names again.
+  test('recordsNamed finds models by name or alias across makers', () {
+    expect(
+      _catalogue
+          .recordsNamed(EquipmentType.computer, 'perdix 2')
+          .map((r) => r.id),
+      ['shearwater-perdix-2'],
+    );
+    expect(
+      _catalogue.recordsNamed(EquipmentType.computer, 'Same').map((r) => r.id),
+      ['twin-a', 'twin-b'],
+    );
+    expect(
+      _catalogue.recordsNamed(EquipmentType.light, 'Quad').map((r) => r.id),
+      ['lumo-quad'],
+    );
+    expect(_catalogue.recordsNamed(EquipmentType.computer, ' '), isEmpty);
+  });
 }

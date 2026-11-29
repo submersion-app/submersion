@@ -30,11 +30,16 @@ abstract class VisionEngine {
   /// Runs the detector over the video at [path] from [startMs] to [endMs],
   /// one frame every [sampleIntervalMs] (issue #4675). Boxes are
   /// normalised against the video as the player displays it.
+  ///
+  /// [onFrame] is told each frame's time as its detection is done, so a
+  /// slow device shows the chunk moving (issue #5141); an engine whose
+  /// native pass replies once for the whole chunk tells it nothing.
   Future<VideoDetections> detectVideo({
     required String path,
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    void Function(int ms)? onFrame,
   });
 
   /// Crops and embeds each of [moments] of the video at [path], in order.

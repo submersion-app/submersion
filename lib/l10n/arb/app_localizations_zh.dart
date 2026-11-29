@@ -8831,6 +8831,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV（电脑）';
 
   @override
+  String get diveLog_legend_label_trim => '纵倾';
+
+  @override
   String get diveLog_legend_source_dc => '潜水电脑';
 
   @override
@@ -12210,6 +12213,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => '马尔代夫';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
 
   @override
   String get diveSites_import_quickSearch_philippines => '菲律宾';
@@ -19740,8 +19746,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '其中 $count 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
-      one: '其中 1 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
+      other: '其中 $count 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
+      one: '其中 1 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
     );
     return '$_temp0';
   }
@@ -22312,6 +22318,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => '剖面显示浮力';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => '剖面显示纵倾';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       '剖面显示 Avelo 浮力';
 
@@ -23615,6 +23624,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（电脑）';
+
+  @override
+  String get settings_appearance_metric_trim => '纵倾';
 
   @override
   String get settings_appearance_metric_events => '事件';
@@ -28832,6 +28844,18 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return '此版本的模型没有“$chosen”级别，因此应用会使用“$inForce”，直到更新加入“$chosen”。选择“$inForce”即可继续使用“$inForce”。';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit => '每张照片或每帧的动物数';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      '在一张照片或一帧视频中找到的动物数量上限。上限越高，在拥挤的画面中能找到越多，但耗时更长。已分析过的照片和视频会保留已找到的结果，直到你选择“重新分析”。';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return '模型默认值（$count）';
   }
 
   @override
@@ -42348,6 +42372,176 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emergencyCard_noDiverData => '无潜水员资料。请在潜水员资料设置中添加紧急联系人、医疗和保险信息。';
 
   @override
+  String get emergencyTag_title => '紧急标签';
+
+  @override
+  String get emergencyTag_intro =>
+      '将你的紧急信息写入 NFC 标签或打印成卡片，放在你的装备上。救助你的人可以用自己的手机读取，无需 Submersion。';
+
+  @override
+  String get emergencyTag_warning => '任何人轻触该标签，都能随时读取其中的全部内容，直到你重写或移除它。';
+
+  @override
+  String get emergencyTag_tap_title => '有人轻触标签时';
+
+  @override
+  String get emergencyTag_tap_link => '打开网页';
+
+  @override
+  String get emergencyTag_tap_linkHint => '在任何有信号的手机上显示你的信息。';
+
+  @override
+  String get emergencyTag_tap_call => '拨打号码';
+
+  @override
+  String get emergencyTag_tap_callHint => '任何手机都会提示拨打，即使没有信号。';
+
+  @override
+  String get emergencyTag_tap_textNote => '标签还以纯文本形式保存你的信息，NFC 读取应用无需信号即可显示。';
+
+  @override
+  String get emergencyTag_includeText => '同时以纯文本写入信息';
+
+  @override
+  String get emergencyTag_includeText_hint => 'NFC 读取应用无需信号即可显示。关闭后链接可容纳更多信息。';
+
+  @override
+  String get emergencyTag_callTarget => '要拨打的号码';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => '紧急联系人 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => '紧急联系人 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => '保险公司 24 小时专线';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      '要使用此功能，请为紧急联系人添加电话号码，或添加保险公司的 24 小时专线。';
+
+  @override
+  String get emergencyTag_include_title => '包含内容';
+
+  @override
+  String get emergencyTag_include_nameAlways => '始终包含你的姓名。';
+
+  @override
+  String get emergencyTag_field_birthYear => '出生年份';
+
+  @override
+  String get emergencyTag_field_allergies => '过敏';
+
+  @override
+  String get emergencyTag_field_medications => '药物';
+
+  @override
+  String get emergencyTag_field_bloodType => '血型';
+
+  @override
+  String get emergencyTag_field_medicalNotes => '医疗备注';
+
+  @override
+  String get emergencyTag_field_contact1 => '紧急联系人 1';
+
+  @override
+  String get emergencyTag_field_contact2 => '紧急联系人 2';
+
+  @override
+  String get emergencyTag_field_insurance => '保险';
+
+  @override
+  String get emergencyTag_field_policy => '保单号';
+
+  @override
+  String get emergencyTag_notRecorded => '未记录';
+
+  @override
+  String get emergencyTag_preview_title => '预览';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return '标签上约 $bytesString 字节。';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return '适用于 $tag 或更大的标签。';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig => '超出常见标签的容量。部分信息将被省略以适应容量。';
+
+  @override
+  String get emergencyTag_write => '写入 NFC 标签';
+
+  @override
+  String get emergencyTag_print => '打印卡片';
+
+  @override
+  String get emergencyTag_saveFailed => '无法保存紧急标签设置，请重试。';
+
+  @override
+  String get emergencyTag_open => '紧急标签';
+
+  @override
+  String get emergencyTag_text_header => '紧急信息';
+
+  @override
+  String get emergencyTag_text_name => '姓名';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return '$year 年生';
+  }
+
+  @override
+  String get emergencyTag_text_contact => '紧急联系人';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return '保单 $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24 小时专线 $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return '$date 由 Submersion 写入';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff => '为适应标签容量，部分信息已省略。';
+
+  @override
+  String get emergencyTag_card_qrLink => '扫码在手机上查看这些信息。';
+
+  @override
+  String get emergencyTag_card_qrCall => '扫码拨打。';
+
+  @override
+  String get emergencyTag_preview_linkOnly => '此标签只写入链接。链接打开的网页显示以下信息：';
+
+  @override
+  String get emergencyTag_printFailed => '无法生成卡片，请重试。';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return '此标签太小（$capacity 字节），连你的姓名和链接或号码都放不下。';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare => '紧急标签选项';
+
+  @override
   String get addChamber_title => '添加减压舱';
 
   @override
@@ -54310,6 +54504,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_openSpeciesPage => '物种页面';
 
   @override
+  String get media_species_cropSuggested => '建议，未标记';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '图片 $index/$count';
   }
@@ -54908,6 +55105,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV（电脑）';
 
   @override
+  String get enum_profileMetric_trim => '纵倾';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => '电池';
 
   @override
@@ -54921,6 +55121,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => '纵倾';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2电池离散度';
@@ -62436,6 +62639,13 @@ class AppLocalizationsZh extends AppLocalizations {
       'Shearwater 的 Avelo 模式按潜水电脑的记录保存这些数值：Avelo 浮力（负值表示偏重）、Hydrotank 中剩余气体的百分比，以及电脑自身的 RMV。它们不是由应用计算的，这里的浮力也不是浮力卡片中的模型浮力。';
 
   @override
+  String get info_term_trimProfile_label => '纵倾';
+
+  @override
+  String get info_term_trimProfile_body =>
+      '潜水电脑为自身倾斜记录的角度：正值为头朝上，负值为头朝下，0 为水平。腕式电脑的读数同时反映前臂和身体的姿态。';
+
+  @override
   String get info_term_hypercapnia_label => '高碳酸血症';
 
   @override
@@ -63997,6 +64207,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogue_review => '查看';
 
   @override
+  String get equipment_catalogue_linkedLine => '已关联到装备目录';
+
+  @override
+  String get equipment_catalogue_unlink => '取消关联';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return '来自$publisher，核实于$date';
   }
@@ -64024,6 +64240,75 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => '不是这个型号';
+
+  @override
+  String get equipment_catalogue_noThanks => '不用了';
+
+  @override
+  String get equipment_catalogueReview_menu => '将装备与装备目录核对';
+
+  @override
+  String get equipment_catalogueReview_title => '你的装备的目录信息';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return '相同型号（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return '请核对（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return '将添加：$fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => '制造商链接';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => '将其关联到此型号';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return '目录：$model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return '应用（$count）';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty => '目录中还没有与你的装备匹配的内容。新型号会随目录更新加入。';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => '无法应用更改';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '没有更新任何内容。自此列表生成后装备已更改，或缺少品牌和型号。';
+
+  @override
+  String get equipment_catalogueReview_loadError => '无法读取你的装备或目录';
+
+  @override
+  String get equipment_catalogueReview_notice => '你的装备有可用的目录信息';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => '查看';
 
   @override
   String equipment_catalogue_apply(int count) {

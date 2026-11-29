@@ -8958,6 +8958,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV（コンピューター）';
 
   @override
+  String get diveLog_legend_label_trim => 'トリム';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12369,6 +12372,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'モルディブ';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'フィリピン';
@@ -20017,8 +20023,10 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'このうち$count件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。',
-      one: 'このうち1件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。',
+      other:
+          'このうち$count件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。',
+      one:
+          'このうち1件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。',
     );
     return '$_temp0';
   }
@@ -22637,6 +22645,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => 'プロファイルに浮力を表示';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'プロファイルにトリムを表示';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'プロファイルにAvelo浮力を表示';
 
@@ -23962,6 +23973,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get settings_appearance_metric_trim => 'トリム';
 
   @override
   String get settings_appearance_metric_events => 'イベント';
@@ -29269,6 +29283,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return 'このバージョンのモデルには「$chosen」がないため、アップデートで「$chosen」が追加されるまで「$inForce」を使用します。そのまま使い続ける場合は「$inForce」を選択してください。';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit => '写真またはフレームあたりの生物数';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      '1枚の写真または動画の1フレームで見つける生物の最大数。上限を上げると混み合った場面でより多く見つかりますが、時間がかかります。すでに解析済みの写真と動画は、「再解析」を選ぶまで見つかった結果を保持します。';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'モデルの既定値（$count）';
   }
 
   @override
@@ -43115,6 +43141,180 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダイバープロフィールのデータがありません。ダイバープロフィール設定で緊急連絡先、医療情報、保険情報を追加してください。';
 
   @override
+  String get emergencyTag_title => '緊急タグ';
+
+  @override
+  String get emergencyTag_intro =>
+      '緊急時の情報を、器材に付けるNFCタグや印刷したカードに入れておきましょう。助けてくれる人は、Submersionがなくても自分のスマートフォンで読み取れます。';
+
+  @override
+  String get emergencyTag_warning =>
+      'タグを書き換えるか外すまで、タグにタッチした人は誰でもいつでも、その内容をすべて読み取れます。';
+
+  @override
+  String get emergencyTag_tap_title => '誰かがタグにタッチしたとき';
+
+  @override
+  String get emergencyTag_tap_link => 'ウェブページを開く';
+
+  @override
+  String get emergencyTag_tap_linkHint => '電波があればどのスマートフォンでも情報を表示します。';
+
+  @override
+  String get emergencyTag_tap_call => '電話をかける';
+
+  @override
+  String get emergencyTag_tap_callHint => '電波がなくても、どのスマートフォンでも発信を提案します。';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'タグには情報がプレーンテキストでも入っており、NFCリーダーアプリなら電波がなくても表示できます。';
+
+  @override
+  String get emergencyTag_includeText => '情報をプレーンテキストでも書き込む';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'NFCリーダーアプリなら電波がなくても表示できます。オフにすると、リンクにより多くの情報を入れられます。';
+
+  @override
+  String get emergencyTag_callTarget => '発信先';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => '緊急連絡先1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => '緊急連絡先2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => '保険会社の24時間窓口';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'これを使うには、緊急連絡先か保険会社の24時間窓口に電話番号を追加してください。';
+
+  @override
+  String get emergencyTag_include_title => '含める情報';
+
+  @override
+  String get emergencyTag_include_nameAlways => '名前は常に含まれます。';
+
+  @override
+  String get emergencyTag_field_birthYear => '生まれ年';
+
+  @override
+  String get emergencyTag_field_allergies => 'アレルギー';
+
+  @override
+  String get emergencyTag_field_medications => '服用中の薬';
+
+  @override
+  String get emergencyTag_field_bloodType => '血液型';
+
+  @override
+  String get emergencyTag_field_medicalNotes => '医療メモ';
+
+  @override
+  String get emergencyTag_field_contact1 => '緊急連絡先1';
+
+  @override
+  String get emergencyTag_field_contact2 => '緊急連絡先2';
+
+  @override
+  String get emergencyTag_field_insurance => '保険';
+
+  @override
+  String get emergencyTag_field_policy => '証券番号';
+
+  @override
+  String get emergencyTag_notRecorded => '未登録';
+
+  @override
+  String get emergencyTag_preview_title => 'プレビュー';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'タグ上で約$bytesStringバイト。';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return '$tag以上のタグに収まります。';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig => '一般的なタグには大きすぎます。収まるように一部の情報が省かれます。';
+
+  @override
+  String get emergencyTag_write => 'NFCタグに書き込む';
+
+  @override
+  String get emergencyTag_print => 'カードを印刷';
+
+  @override
+  String get emergencyTag_saveFailed => '緊急タグの設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get emergencyTag_open => '緊急タグ';
+
+  @override
+  String get emergencyTag_text_header => '緊急情報';
+
+  @override
+  String get emergencyTag_text_name => '名前';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return '$year年生まれ';
+  }
+
+  @override
+  String get emergencyTag_text_contact => '緊急連絡先';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return '証券番号 $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24時間窓口 $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return '$dateにSubmersionで作成';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff => 'タグに収めるため、一部の情報を省きました。';
+
+  @override
+  String get emergencyTag_card_qrLink => 'スキャンするとスマートフォンでこの情報を表示します。';
+
+  @override
+  String get emergencyTag_card_qrCall => 'スキャンして発信。';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'このタグにはリンクだけが書き込まれます。リンク先のウェブページには次の情報が表示されます:';
+
+  @override
+  String get emergencyTag_printFailed => 'カードを作成できませんでした。もう一度お試しください。';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'このタグは容量が小さすぎます（$capacityバイト）。名前とリンクまたは番号も収まりません。';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare => '緊急タグの設定';
+
+  @override
   String get addChamber_title => 'チャンバーを追加';
 
   @override
@@ -55555,6 +55755,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_cropSuggested => '候補、タグなし';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '画像 $index/$count';
   }
@@ -56154,6 +56357,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV（コンピューター）';
 
   @override
+  String get enum_profileMetric_trim => 'トリム';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'セル';
 
   @override
@@ -56167,6 +56373,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'トリム';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2セルのばらつき';
@@ -63807,6 +64016,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'ShearwaterのAveloモードは、ダイブコンピューターが記録したままの値として、Aveloの浮力（マイナスは沈む方向）、Hydrotankの残りガスの割合、ダイブコンピューター独自のRMVを記録します。これらはアプリが計算した値ではなく、この浮力は浮力カードのモデルによる浮力とは異なります。';
 
   @override
+  String get info_term_trimProfile_label => 'トリム';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'ダイブコンピューターが自身の傾きとして記録した角度で、プラスは頭が上、マイナスは頭が下、0は水平です。腕時計型では体だけでなく前腕の向きも反映します。';
+
+  @override
   String get info_term_hypercapnia_label => '高炭酸ガス血症';
 
   @override
@@ -65511,6 +65727,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_review => '確認';
 
   @override
+  String get equipment_catalogue_linkedLine => '器材カタログにリンク済み';
+
+  @override
+  String get equipment_catalogue_unlink => 'リンクを解除';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return '$publisherより、$dateに確認';
   }
@@ -65538,6 +65760,76 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'このモデルではない';
+
+  @override
+  String get equipment_catalogue_noThanks => '追加しない';
+
+  @override
+  String get equipment_catalogueReview_menu => '器材を器材カタログと照合';
+
+  @override
+  String get equipment_catalogueReview_title => '器材のカタログ情報';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return '同じモデル（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return '要確認（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return '追加：$fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'メーカーのリンク';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'このモデルにリンクします';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'カタログ: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return '適用（$count）';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'カタログにはまだお使いの器材に一致するものがありません。新しいモデルはカタログの更新で追加されます。';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件を更新しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => '変更を適用できませんでした';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '何も更新されませんでした。このリストの作成後に器材が変更されたか、ブランドとモデルが必要です。';
+
+  @override
+  String get equipment_catalogueReview_loadError => '器材またはカタログを読み込めませんでした';
+
+  @override
+  String get equipment_catalogueReview_notice => '器材のカタログ情報があります';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => '確認';
 
   @override
   String equipment_catalogue_apply(int count) {

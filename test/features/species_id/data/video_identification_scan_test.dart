@@ -157,8 +157,10 @@ void main() {
     List<MediaIdentification> carry = const [],
     MemoryReadout? memoryReadout,
     int firstChunkMs = 10000,
+    void Function()? onProgress,
   }) => VideoIdentificationScan(
     memoryReadout: memoryReadout,
+    onProgress: onProgress,
     playhead: () => report,
     firstChunkMs: firstChunkMs,
     keepGoing: () => keepGoing(),
@@ -761,6 +763,36 @@ void main() {
       expect(s.progress, closeTo(14000 / 60000, 1e-9));
     });
 
+    test(
+      'progress moves with each frame inside a chunk (issue #5141)',
+      () async {
+        engine.videoDurationMs = 60000;
+        final seen = <double>[];
+        late final VideoIdentificationScan s;
+        s = scan(firstChunkMs: 2000, onProgress: () => seen.add(s.progress));
+        await s.runChunk();
+        seen.clear();
+        await s.runChunk();
+        // Frames every 250 ms from 2 s: each reaches a quarter second on.
+        expect(seen, hasLength(40));
+        expect(seen.first, closeTo(2250 / 60000, 1e-9));
+        expect(seen.last, closeTo(12000 / 60000, 1e-9));
+        expect(seen, orderedEquals([...seen]..sort()));
+        expect(s.progress, closeTo(12000 / 60000, 1e-9));
+      },
+    );
+
+    test('a chunk that fails part-way gives back its frames\' progress '
+        '(issue #5141)', () async {
+      engine.videoDurationMs = 60000;
+      engine.videoFrames = _fish(3000, 9000);
+      final s = scan(firstChunkMs: 2000, onProgress: () {});
+      await s.runChunk();
+      engine.embedFailure = const VisionEngineException('decode_failed');
+      await expectLater(s.runChunk(), throwsA(isA<VisionEngineException>()));
+      expect(s.progress, closeTo(2000 / 60000, 1e-9));
+    });
+
     test('the scan fills what it skipped, then ends', () async {
       engine.videoDurationMs = 60000;
       final s = scan();
@@ -987,6 +1019,8 @@ void main() {
           (startMs: 0, endMs: 10000),
         ]);
         expect(await identifications.forMedia('v1'), isEmpty);
+        // What the dropped chunk read is not counted (issue #5141).
+        expect(s.progress, closeTo(10000 / 60000, 1e-9));
         await s.runChunk();
         expect(engine.detectCalls, [
           (0, 10000),
@@ -1003,6 +1037,7 @@ void main() {
       await s.runChunk();
       engine.onEmbedMoments = () => seekTo(50000);
       expect(await s.runChunk(), isTrue);
+      expect(s.progress, closeTo(10000 / 60000, 1e-9));
       engine.onEmbedMoments = null;
       expect(engine.embedCalls, hasLength(1));
       expect(await identifications.forMedia('v1'), isEmpty);

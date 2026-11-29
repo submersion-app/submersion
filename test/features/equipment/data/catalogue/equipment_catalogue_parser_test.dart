@@ -71,6 +71,29 @@ void main() {
     expect(parseEquipmentCatalogue('[]'), isNull);
   });
 
+  test('a timestamp without an offset keeps its time, read as UTC', () {
+    // Two releases on one day must still order by time.
+    final file = parseEquipmentCatalogue(
+      jsonEncode({
+        'format': 1,
+        'generatedAt': '2026-11-28T10:30:00',
+        'records': [_record({})],
+      }),
+    )!;
+    expect(file.generatedAt, DateTime.utc(2026, 11, 28, 10, 30));
+  });
+
+  test('a date alone is that day in UTC', () {
+    final file = parseEquipmentCatalogue(
+      jsonEncode({
+        'format': 1,
+        'generatedAt': '2026-11-28',
+        'records': [_record({})],
+      }),
+    )!;
+    expect(file.generatedAt, DateTime.utc(2026, 11, 28));
+  });
+
   test('returns null without a generatedAt', () {
     expect(
       parseEquipmentCatalogue(jsonEncode({'format': 1, 'records': []})),

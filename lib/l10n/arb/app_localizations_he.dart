@@ -9102,6 +9102,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (מחשב)';
 
   @override
+  String get diveLog_legend_label_trim => 'טרים';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12562,6 +12565,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'מלדיביים';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'הים התיכון';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'פיליפינים';
@@ -20325,9 +20331,9 @@ class AppLocalizationsHe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'ל-$count מהם יש כיתוב או סימון מועדף השמורים ב-Submersion, והפרטים האלה יאבדו.',
+          'ל-$count מהם יש פרטים השמורים רק ב-Submersion (כיתוב, מועדף, תגיות, מינים, אנשים או ציוד), והפרטים האלה יאבדו.',
       one:
-          'לאחד מהם יש כיתוב או סימון מועדף השמורים ב-Submersion, והפרטים האלה יאבדו.',
+          'לאחד מהם יש פרטים השמורים רק ב-Submersion (כיתוב, מועדף, תגיות, מינים, אנשים או ציוד), והפרטים האלה יאבדו.',
     );
     return '$_temp0';
   }
@@ -22987,6 +22993,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => 'הפרופיל מציג ציפה';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'הפרופיל מציג טרים';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'הפרופיל מציג ציפה של Avelo';
 
@@ -24349,6 +24358,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (מחשב)';
+
+  @override
+  String get settings_appearance_metric_trim => 'טרים';
 
   @override
   String get settings_appearance_metric_events => 'אירועים';
@@ -29835,6 +29847,18 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return '$chosen לא זמין בגרסה זו של המודל, ולכן האפליקציה משתמשת ב-$inForce עד שעדכון יוסיף את $chosen. בחרו ב-$inForce כדי להמשיך להשתמש בו.';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit => 'בעלי חיים לכל תמונה או פריים';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'המספר המרבי של בעלי חיים שנמצאים בתמונה אחת או בפריים אחד של סרטון. מגבלה גבוהה יותר מוצאת יותר בסצנה צפופה, אבל לוקחת יותר זמן. תמונות וסרטונים שכבר נבדקו שומרים את מה שנמצא בהם עד שבוחרים ב„ניתוח מחדש”.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'ברירת המחדל של המודל ($count)';
   }
 
   @override
@@ -43935,6 +43959,187 @@ class AppLocalizationsHe extends AppLocalizations {
       'אין נתוני פרופיל צולל. הוסף אנשי קשר לחירום, נתונים רפואיים וביטוח בפרופיל הצולל.';
 
   @override
+  String get emergencyTag_title => 'תג חירום';
+
+  @override
+  String get emergencyTag_intro =>
+      'שמרו את פרטי החירום שלכם על תג NFC או על כרטיס מודפס לציוד. מי שעוזר לכם יכול לקרוא אותם בטלפון שלו, בלי Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'כל מי שמצמיד טלפון לתג יכול לקרוא את כל מה שיש עליו, בכל עת, עד שתכתבו אותו מחדש או תסירו אותו.';
+
+  @override
+  String get emergencyTag_tap_title => 'כשמישהו מצמיד טלפון לתג';
+
+  @override
+  String get emergencyTag_tap_link => 'פתיחת דף אינטרנט';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'מציג את הפרטים שלכם בכל טלפון עם קליטה.';
+
+  @override
+  String get emergencyTag_tap_call => 'חיוג למספר';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'כל טלפון מציע לחייג אליו, גם בלי קליטה.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'התג מכיל את הפרטים שלכם גם כטקסט פשוט, שאפליקציות לקריאת NFC מציגות בלי קליטה.';
+
+  @override
+  String get emergencyTag_includeText => 'לכתוב את הפרטים גם כטקסט רגיל';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'אפליקציות לקריאת NFC מציגות אותו גם ללא קליטה. כבו את האפשרות כדי שיותר פרטים ייכנסו לקישור.';
+
+  @override
+  String get emergencyTag_callTarget => 'מספר לחיוג';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'איש קשר לחירום 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'איש קשר לחירום 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => 'קו 24 השעות של חברת הביטוח';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'כדי להשתמש בזה, הוסיפו מספר טלפון לאיש קשר לחירום, או את קו 24 השעות של חברת הביטוח.';
+
+  @override
+  String get emergencyTag_include_title => 'מה לכלול';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'השם שלכם תמיד נכלל.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'שנת לידה';
+
+  @override
+  String get emergencyTag_field_allergies => 'אלרגיות';
+
+  @override
+  String get emergencyTag_field_medications => 'תרופות';
+
+  @override
+  String get emergencyTag_field_bloodType => 'סוג דם';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'הערות רפואיות';
+
+  @override
+  String get emergencyTag_field_contact1 => 'איש קשר לחירום 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'איש קשר לחירום 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'ביטוח';
+
+  @override
+  String get emergencyTag_field_policy => 'מספר פוליסה';
+
+  @override
+  String get emergencyTag_notRecorded => 'לא נרשם';
+
+  @override
+  String get emergencyTag_preview_title => 'תצוגה מקדימה';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'כ-$bytesString בייטים על התג.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'נכנס בתג $tag או גדול יותר.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'גדול מדי לתגים נפוצים. חלק מהפרטים יושמטו כדי שייכנס.';
+
+  @override
+  String get emergencyTag_write => 'כתיבת תג NFC';
+
+  @override
+  String get emergencyTag_print => 'הדפסת כרטיס';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'לא ניתן היה לשמור את הבחירות שלך לתג החירום. נסה שוב.';
+
+  @override
+  String get emergencyTag_open => 'תג חירום';
+
+  @override
+  String get emergencyTag_text_header => 'מידע לחירום';
+
+  @override
+  String get emergencyTag_text_name => 'שם';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'שנת לידה $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'איש קשר לחירום';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'פוליסה $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return 'קו 24 שעות $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'נכתב ב-$date עם Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'חלק מהפרטים הושמטו כדי שייכנסו לתג.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'סרקו כדי לראות את הפרטים האלה בטלפון.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'סרקו כדי לחייג.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'התג הזה מכיל רק את הקישור. דף האינטרנט שלו מציג את הפרטים האלה:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'לא ניתן היה ליצור את הכרטיס. יש לנסות שוב.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'התג הזה קטן מדי ($capacity בייטים), אפילו לשם שלך ולקישור או למספר.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare => 'אפשרויות תג החירום';
+
+  @override
   String get addChamber_title => 'הוסף תא לחץ';
 
   @override
@@ -56719,6 +56924,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_openSpeciesPage => 'דף המין';
 
   @override
+  String get media_species_cropSuggested => 'הצעה, לא תויג';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'תמונה $index מתוך $count';
   }
@@ -57321,6 +57529,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (מחשב)';
 
   @override
+  String get enum_profileMetric_trim => 'טרים';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'תאים';
 
   @override
@@ -57334,6 +57545,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'טרים';
 
   @override
   String get diveLog_o2CellSpread_label => 'פיזור תאי O2';
@@ -65132,6 +65346,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'מצב Avelo של Shearwater רושם ערכים אלה כפי שמחשב הצלילה תיעד אותם: ציפה של Avelo (שלילי פירושו כבד), הגז שנותר ב-Hydrotank באחוזים, וה-RMV של המחשב עצמו. האפליקציה אינה מחשבת אותם, והציפה כאן אינה הציפה המחושבת בכרטיס הציפה.';
 
   @override
+  String get info_term_trimProfile_label => 'טרים';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'הזווית שמחשב הצלילה רשם עבור ההטיה שלו: חיובי הוא ראש למעלה, שלילי ראש למטה ו-0 הוא אופקי. במחשב יד היא עוקבת אחרי האמה וגם אחרי הגוף.';
+
+  @override
   String get info_term_hypercapnia_label => 'היפרקפניה';
 
   @override
@@ -66886,6 +67107,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_review => 'עיון';
 
   @override
+  String get equipment_catalogue_linkedLine => 'מקושר לקטלוג הציוד';
+
+  @override
+  String get equipment_catalogue_unlink => 'ביטול הקישור';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'מאת $publisher, נבדק ב-$date';
   }
@@ -66914,6 +67141,78 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'לא הדגם הזה';
+
+  @override
+  String get equipment_catalogue_noThanks => 'לא תודה';
+
+  @override
+  String get equipment_catalogueReview_menu => 'בדיקת הציוד מול קטלוג הציוד';
+
+  @override
+  String get equipment_catalogueReview_title => 'פרטי קטלוג לציוד שלך';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'אותו דגם ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'כדאי לבדוק ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'מוסיף: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'קישורי היצרן';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'מקשר אותו לדגם הזה';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'קטלוג: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'החל ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'עדיין אין בקטלוג דבר שתואם לציוד שלך. דגמים חדשים מגיעים עם עדכוני הקטלוג.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים עודכנו',
+      one: 'פריט אחד עודכן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'לא ניתן היה להחיל את השינויים';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'דבר לא עודכן. הציוד השתנה מאז שהרשימה נוצרה, או שחסרים לו המותג והדגם.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'לא ניתן לקרוא את הציוד שלך או את הקטלוג';
+
+  @override
+  String get equipment_catalogueReview_notice => 'יש פרטי קטלוג לציוד שלך';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'בדיקה';
 
   @override
   String equipment_catalogue_apply(int count) {

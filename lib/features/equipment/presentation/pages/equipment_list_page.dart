@@ -25,6 +25,7 @@ import 'package:submersion/shared/widgets/table_mode_layout/table_mode_layout.da
 import 'package:submersion/features/equipment/domain/constants/equipment_field.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_query_providers.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_notice.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_filter_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_content.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_list_sort_sheet.dart';
@@ -373,6 +374,8 @@ class _EquipmentListPageState extends ConsumerState<EquipmentListPage>
         onSelected: (value) {
           if (value == scanTagMenuValue) {
             unawaited(scanAndOpenTag(context, ref));
+          } else if (handleGearCatalogueReviewMenu(context, value)) {
+            return;
           } else if (value.startsWith('view_')) {
             final mode = ListViewMode.fromName(value.replaceFirst('view_', ''));
             ref.read(settingsProvider.notifier).setEquipmentListViewMode(mode);
@@ -382,6 +385,7 @@ class _EquipmentListPageState extends ConsumerState<EquipmentListPage>
           final currentMode = ref.read(equipmentListViewModeProvider);
           return [
             ...scanTagMenuEntries(context),
+            ...gearCatalogueReviewMenuEntries(context),
             // Read as the menu opens: while selecting, the entry would do
             // nothing.
             if (selection != null && !selection.value.isActive)

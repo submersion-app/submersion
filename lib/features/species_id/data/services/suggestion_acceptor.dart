@@ -25,15 +25,8 @@ class SuggestionAcceptor {
     PackCandidate candidate, {
     bool Function()? mayCreate,
   }) async {
-    final catalogId = candidate.catalogId;
-    if (catalogId != null) {
-      final builtIn = await _species.getSpeciesById(catalogId);
-      if (builtIn != null) return (species: builtIn, created: false);
-    }
-    final existing = await _species.findSpeciesByScientificName(
-      candidate.scientificName,
-    );
-    if (existing != null) return (species: existing, created: false);
+    final found = await existing(candidate);
+    if (found != null) return (species: found, created: false);
     if (mayCreate != null && !mayCreate()) {
       throw StateError('Not creating ${candidate.scientificName} now');
     }
@@ -43,5 +36,17 @@ class SuggestionAcceptor {
       category: candidate.category,
     );
     return (species: created, created: true);
+  }
+
+  /// The species [candidate] already is in the logbook, as [resolve] finds
+  /// it, without creating one: the built-in catalogue species while its row
+  /// is there, else one with the same scientific name. Null for neither.
+  Future<Species?> existing(PackCandidate candidate) async {
+    final catalogId = candidate.catalogId;
+    if (catalogId != null) {
+      final builtIn = await _species.getSpeciesById(catalogId);
+      if (builtIn != null) return builtIn;
+    }
+    return _species.findSpeciesByScientificName(candidate.scientificName);
   }
 }

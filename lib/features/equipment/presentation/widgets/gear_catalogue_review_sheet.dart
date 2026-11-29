@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
@@ -77,6 +78,40 @@ String? catalogueSourceLine(
   );
 }
 
+/// The name of [row]'s field, as the review sheet and the review list show
+/// it.
+String catalogueOfferRowLabel(AppLocalizations l10n, CatalogueOfferRow row) =>
+    switch (row.kind) {
+      CatalogueOfferFieldKind.brand => l10n.equipment_edit_brandLabel,
+      CatalogueOfferFieldKind.model => l10n.equipment_edit_modelLabel,
+      CatalogueOfferFieldKind.attribute => attributeLabel(l10n, row.fieldName),
+    };
+
+/// [value] of [row]'s field (the item's or the record's) in the diver's
+/// units, as the review sheet and the review list show it.
+String catalogueOfferValueText(
+  AppLocalizations l10n,
+  UnitFormatter units,
+  CatalogueOfferRow row,
+  Object? value,
+) {
+  if (value == null) return l10n.equipment_catalogue_none;
+  if (row.kind != CatalogueOfferFieldKind.attribute) return '$value';
+  final attr = EquipmentAttribute(
+    id: '',
+    equipmentId: '',
+    key: row.fieldName,
+    valueText: value is String ? value : null,
+    valueNum: value is num ? value.toDouble() : null,
+  );
+  final def = EquipmentAttributeCatalog.defFor(row.fieldName);
+  if (def?.kind == AttributeKind.choice && value is String) {
+    return attributeChoiceLabel(l10n, row.fieldName, value);
+  }
+  final shown = formatAttributeValue(attr, def, units, l10n);
+  return shown.isEmpty ? '$value' : shown;
+}
+
 class _Review extends ConsumerStatefulWidget {
   const _Review({required this.offer});
 
@@ -98,39 +133,6 @@ class _ReviewState extends ConsumerState<_Review> {
         : {..._ticked, field};
   });
 
-  String _label(AppLocalizations l10n, CatalogueOfferRow row) =>
-      switch (row.kind) {
-        CatalogueOfferFieldKind.brand => l10n.equipment_edit_brandLabel,
-        CatalogueOfferFieldKind.model => l10n.equipment_edit_modelLabel,
-        CatalogueOfferFieldKind.attribute => attributeLabel(
-          l10n,
-          row.fieldName,
-        ),
-      };
-
-  String _value(
-    AppLocalizations l10n,
-    UnitFormatter units,
-    CatalogueOfferRow row,
-    Object? value,
-  ) {
-    if (value == null) return l10n.equipment_catalogue_none;
-    if (row.kind != CatalogueOfferFieldKind.attribute) return '$value';
-    final attr = EquipmentAttribute(
-      id: '',
-      equipmentId: '',
-      key: row.fieldName,
-      valueText: value is String ? value : null,
-      valueNum: value is num ? value.toDouble() : null,
-    );
-    final def = EquipmentAttributeCatalog.defFor(row.fieldName);
-    if (def?.kind == AttributeKind.choice && value is String) {
-      return attributeChoiceLabel(l10n, row.fieldName, value);
-    }
-    final shown = formatAttributeValue(attr, def, units, l10n);
-    return shown.isEmpty ? '$value' : shown;
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -143,7 +145,12 @@ class _ReviewState extends ConsumerState<_Review> {
     final record = offer.record;
     final source = catalogueSourceLine(l10n, units.formatDate, record);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s24,
+        0,
+        Spacing.s24,
+        Spacing.s24,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -152,13 +159,13 @@ class _ReviewState extends ConsumerState<_Review> {
             style: theme.textTheme.titleMedium,
           ),
           if (source != null) Text(source, style: muted),
-          const SizedBox(height: 12),
+          const SizedBox(height: Spacing.s12),
           if (offer.rows.isEmpty)
             Text(l10n.equipment_catalogue_nothingToFill)
           else
             for (final row in offer.rows)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -167,23 +174,23 @@ class _ReviewState extends ConsumerState<_Review> {
                       value: _ticked.contains(row.fieldName),
                       onChanged: (_) => _toggle(row.fieldName),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Spacing.s8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            _label(l10n, row),
+                            catalogueOfferRowLabel(l10n, row),
                             style: theme.textTheme.bodyLarge,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: Spacing.s4),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Expanded(
                                 child: _Captioned(
                                   caption: l10n.equipment_catalogue_col_yours,
-                                  value: _value(
+                                  value: catalogueOfferValueText(
                                     l10n,
                                     units,
                                     row,
@@ -192,12 +199,12 @@ class _ReviewState extends ConsumerState<_Review> {
                                   muted: muted,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: Spacing.s12),
                               Expanded(
                                 child: _Captioned(
                                   caption:
                                       l10n.equipment_catalogue_col_catalogue,
-                                  value: _value(
+                                  value: catalogueOfferValueText(
                                     l10n,
                                     units,
                                     row,
@@ -215,14 +222,14 @@ class _ReviewState extends ConsumerState<_Review> {
                 ),
               ),
           if (!record.links.isEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s12),
             Text(l10n.equipment_catalogue_linksNote, style: muted),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: Spacing.s16),
           Wrap(
             alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s8,
             children: [
               TextButton(
                 onPressed: () => Navigator.of(
@@ -230,9 +237,23 @@ class _ReviewState extends ConsumerState<_Review> {
                 ).pop(const GearCatalogueNotThisModel()),
                 child: Text(l10n.equipment_catalogue_notThisModel),
               ),
+              // Only an item already linked to the record: it keeps its
+              // values and turns down what the record now adds (#5196).
+              if (!offer.addsLink)
+                TextButton(
+                  onPressed: () =>
+                      Navigator.of(context).pop(const GearCatalogueNoThanks()),
+                  child: Text(l10n.equipment_catalogue_noThanks),
+                ),
               FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).pop(GearCatalogueApply(_ticked)),
+                // An item already linked to the record gains nothing from an
+                // Apply with nothing ticked: No thanks is the way to turn the
+                // fields down.
+                onPressed: !offer.addsLink && _ticked.isEmpty
+                    ? null
+                    : () => Navigator.of(
+                        context,
+                      ).pop(GearCatalogueApply(_ticked)),
                 child: Text(l10n.equipment_catalogue_apply(_ticked.length)),
               ),
             ],

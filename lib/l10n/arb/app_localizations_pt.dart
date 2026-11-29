@@ -9307,6 +9307,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (computador)';
 
   @override
+  String get diveLog_legend_label_trim => 'Trim';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12838,6 +12841,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'Maldivas';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'Mediterrâneo';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'Filipinas';
@@ -20771,9 +20777,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count deles têm legenda ou favorito guardados no Submersion, e esses detalhes perdem-se.',
+          '$count deles têm detalhes guardados apenas no Submersion (legenda, favorito, etiquetas, espécies, pessoas ou equipamento), e esses detalhes perdem-se.',
       one:
-          'Um deles tem uma legenda ou favorito guardados no Submersion, e esses detalhes perdem-se.',
+          'Um deles tem detalhes guardados apenas no Submersion (legenda, favorito, etiquetas, espécies, pessoas ou equipamento), e esses detalhes perdem-se.',
     );
     return '$_temp0';
   }
@@ -23490,6 +23496,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Perfil mostra a flutuabilidade';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'Perfil mostra o trim';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'Perfil mostra a flutuabilidade Avelo';
 
@@ -24875,6 +24884,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (computador)';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trim';
 
   @override
   String get settings_appearance_metric_events => 'Eventos';
@@ -30567,6 +30579,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return '“$chosen” não está nesta versão do modelo, por isso o app usa “$inForce” até que uma atualização adicione “$chosen”. Escolha “$inForce” para continuar a usá-lo.';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit => 'Animais por foto ou quadro';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'O máximo de animais encontrados em uma foto ou em um quadro de vídeo. Um limite maior encontra mais em uma cena movimentada, mas demora mais. Fotos e vídeos já analisados mantêm o que foi encontrado até você escolher “Analisar novamente”.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Padrão do modelo ($count)';
   }
 
   @override
@@ -44986,6 +45010,190 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem dados do perfil do mergulhador. Adicione contatos de emergência, dados médicos e seguro no perfil do mergulhador.';
 
   @override
+  String get emergencyTag_title => 'Etiqueta de emergência';
+
+  @override
+  String get emergencyTag_intro =>
+      'Coloque os seus dados de emergência numa etiqueta NFC ou num cartão impresso para o seu equipamento. Quem o ajudar pode lê-los com o próprio telefone, sem Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'Qualquer pessoa que aproxime um telefone da etiqueta pode ler tudo o que lá está, a qualquer momento, até que a regrave ou a retire.';
+
+  @override
+  String get emergencyTag_tap_title =>
+      'Quando alguém aproxima um telefone da etiqueta';
+
+  @override
+  String get emergencyTag_tap_link => 'Abrir uma página web';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'Mostra os seus dados em qualquer telefone com rede.';
+
+  @override
+  String get emergencyTag_tap_call => 'Ligar para um número';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'Qualquer telefone propõe a chamada, mesmo sem rede.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'A etiqueta também contém os seus dados em texto simples, que as aplicações de leitura NFC mostram sem rede.';
+
+  @override
+  String get emergencyTag_includeText =>
+      'Gravar também os dados como texto simples';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'As apps de leitura NFC mostram-no sem rede. Desative para caberem mais dados na ligação.';
+
+  @override
+  String get emergencyTag_callTarget => 'Número a ligar';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'Contato de emergência 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'Contato de emergência 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => 'Linha 24 h da seguradora';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'Para usar esta opção, adicione um número de telefone a um contato de emergência ou a linha 24 h da sua seguradora.';
+
+  @override
+  String get emergencyTag_include_title => 'O que incluir';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'O seu nome é sempre incluído.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'Ano de nascimento';
+
+  @override
+  String get emergencyTag_field_allergies => 'Alergias';
+
+  @override
+  String get emergencyTag_field_medications => 'Medicamentos';
+
+  @override
+  String get emergencyTag_field_bloodType => 'Tipo sanguíneo';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'Notas médicas';
+
+  @override
+  String get emergencyTag_field_contact1 => 'Contato de emergência 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'Contato de emergência 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'Seguro';
+
+  @override
+  String get emergencyTag_field_policy => 'Número da apólice';
+
+  @override
+  String get emergencyTag_notRecorded => 'Não registado';
+
+  @override
+  String get emergencyTag_preview_title => 'Pré-visualização';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'Cerca de $bytesString bytes na etiqueta.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'Cabe numa etiqueta $tag ou maior.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'Demasiado grande para as etiquetas comuns. Alguns dados serão omitidos para caber.';
+
+  @override
+  String get emergencyTag_write => 'Gravar etiqueta NFC';
+
+  @override
+  String get emergencyTag_print => 'Imprimir cartão';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'Não foi possível guardar as suas escolhas da etiqueta de emergência. Tente novamente.';
+
+  @override
+  String get emergencyTag_open => 'Etiqueta de emergência';
+
+  @override
+  String get emergencyTag_text_header => 'DADOS DE EMERGÊNCIA';
+
+  @override
+  String get emergencyTag_text_name => 'Nome';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'nasc. $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'Contato de emergência';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'apólice $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return 'linha 24 h $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'Gravado a $date com Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'Alguns dados foram omitidos para caber na etiqueta.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'Leia o código para ver estes dados num telefone.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'Leia o código para ligar.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'Esta etiqueta leva só a ligação. A respetiva página web mostra estes dados:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'Não foi possível criar o cartão. Tenta novamente.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'Esta etiqueta é pequena demais ($capacity bytes), até para o teu nome e a ligação ou o número.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'Opções da etiqueta de emergência';
+
+  @override
   String get addChamber_title => 'Adicionar câmara';
 
   @override
@@ -57907,6 +58115,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Página da espécie';
 
   @override
+  String get media_species_cropSuggested => 'Sugestão, não marcada';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Imagem $index de $count';
   }
@@ -58522,6 +58733,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (computador)';
 
   @override
+  String get enum_profileMetric_trim => 'Trim';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Células';
 
   @override
@@ -58535,6 +58749,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trim';
 
   @override
   String get diveLog_o2CellSpread_label => 'Dispersão das células O2';
@@ -66472,6 +66689,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'O modo Avelo da Shearwater registra estes valores tal como o computador de mergulho os registrou: a flutuabilidade Avelo (negativa significa pesado), o gás restante no Hydrotank em porcentagem e o RMV do próprio computador. O app não os calcula, e esta flutuabilidade não é a flutuabilidade modelada do cartão de flutuabilidade.';
 
   @override
+  String get info_term_trimProfile_label => 'Trim';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'O ângulo que o computador de mergulho registou para a sua própria inclinação: positivo é cabeça para cima, negativo cabeça para baixo e 0 é horizontal. Num computador de pulso segue o antebraço além do corpo.';
+
+  @override
   String get info_term_hypercapnia_label => 'Hipercapnia';
 
   @override
@@ -68242,6 +68466,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_catalogue_review => 'Rever';
 
   @override
+  String get equipment_catalogue_linkedLine =>
+      'Ligado ao catálogo de equipamento';
+
+  @override
+  String get equipment_catalogue_unlink => 'Desligar';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'De $publisher, verificado em $date';
   }
@@ -68270,6 +68501,82 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'Não é este modelo';
+
+  @override
+  String get equipment_catalogue_noThanks => 'Não, obrigado';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Comparar o equipamento com o catálogo de equipamento';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Detalhes do catálogo para o teu equipamento';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Mesmo modelo ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'A verificar ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Adiciona: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'ligações do fabricante';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Liga-o a este modelo';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catálogo: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Aplicar ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Ainda nada no catálogo corresponde ao teu equipamento. Os novos modelos chegam com as atualizações do catálogo.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens atualizados',
+      one: '$count item atualizado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'Não foi possível aplicar as alterações';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Nada foi atualizado. O equipamento mudou desde que esta lista foi criada, ou falta-lhe a marca e o modelo.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Não foi possível ler o teu equipamento ou o catálogo';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Há detalhes do catálogo para o teu equipamento';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Rever';
 
   @override
   String equipment_catalogue_apply(int count) {

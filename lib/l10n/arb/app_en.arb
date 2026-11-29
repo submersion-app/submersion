@@ -5486,6 +5486,7 @@
   "diveLog_legend_label_aveloBuoyancy": "Avelo buoyancy",
   "diveLog_legend_label_aveloGasRemaining": "Gas remaining",
   "diveLog_legend_label_computerRmv": "RMV (computer)",
+  "diveLog_legend_label_trim": "Trim",
   "diveLog_legend_source_dc": "DC",
   "diveLog_legend_source_calc": "Calc",
   "diveLog_chartSection_overlays": "Overlays",
@@ -7833,6 +7834,7 @@
   "diveSites_import_quickSearch_caribbean": "Caribbean",
   "diveSites_import_quickSearch_indonesia": "Indonesia",
   "diveSites_import_quickSearch_maldives": "Maldives",
+  "diveSites_import_quickSearch_mediterranean": "Mediterranean",
   "diveSites_import_quickSearch_philippines": "Philippines",
   "diveSites_import_quickSearch_redSea": "Red Sea",
   "diveSites_import_quickSearch_thailand": "Thailand",
@@ -12651,7 +12653,7 @@
   "media_library_unlinkConfirmTitle": "Unlink {count, plural, =1{{count} item} other{{count} items}}?",
   "media_siteMediaSection_unlinkError": "Failed to unlink: {error}",
   "media_library_unlinkConfirmBody": "They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}",
   "@media_library_unlinkConfirmTitle": {
     "description": "Title of the library unlink confirmation dialog",
     "placeholders": {
@@ -12664,7 +12666,7 @@
     "description": "Body of the library unlink confirmation dialog"
   },
   "@media_library_unlinkMetadataNote": {
-    "description": "Extra line naming the captions and favorites an unlink discards",
+    "description": "Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear",
     "placeholders": {
       "count": {
         "type": "int"
@@ -15078,6 +15080,7 @@
   "planning_disclaimer_dialog_confirm": "I Understand",
   "settings_conflict_field_defaultShowCounterdiffusion": "Profile shows isobaric counterdiffusion",
   "settings_conflict_field_defaultShowBuoyancy": "Profile shows buoyancy",
+  "settings_conflict_field_defaultShowTrim": "Profile shows trim",
   "settings_conflict_field_defaultShowAveloBuoyancy": "Profile shows Avelo buoyancy",
   "settings_conflict_field_defaultShowAveloGasRemaining": "Profile shows gas remaining",
   "settings_conflict_field_defaultShowComputerRmv": "Profile shows computer RMV",
@@ -15818,6 +15821,7 @@
   "settings_appearance_metric_aveloBuoyancy": "Avelo buoyancy",
   "settings_appearance_metric_aveloGasRemaining": "Gas remaining (Avelo)",
   "settings_appearance_metric_computerRmv": "RMV (computer)",
+  "settings_appearance_metric_trim": "Trim",
   "settings_appearance_metric_events": "Events",
   "settings_appearance_metric_estimatedTankPressure": "Estimated Cylinder Pressure",
   "@settings_appearance_metric_estimatedTankPressure": {
@@ -17951,6 +17955,12 @@
   "@settings_speciesId_levelEagerAccuracy": {"description": "Under Eager: how often its names were right when measured on held-out still photos (issue #5121); video frames were not measured", "placeholders": {"percent": {"type": "int"}}},
   "settings_speciesId_levelFallback": "{chosen} is not in this version of the model, so the app uses {inForce} until an update adds {chosen}. Choose {inForce} to keep using it.",
   "@settings_speciesId_levelFallback": {"description": "Under the naming levels when the level the diver chose is not in the installed model: the app names at the nearest surer level it has, and choosing that one keeps it", "placeholders": {"chosen": {"type": "String"}, "inForce": {"type": "String"}}},
+  "settings_speciesId_boxLimit": "Animals per photo or frame",
+  "@settings_speciesId_boxLimit": {"description": "Marine life identification settings: label of the choice of the most animals one photo or video frame can yield"},
+  "settings_speciesId_boxLimitDescription": "The most animals found in one photo or video frame. A higher limit finds more of a crowded scene but takes longer. Photos and videos already looked at keep what they found until you choose Analyse again.",
+  "@settings_speciesId_boxLimitDescription": {"description": "Under the animals-per-photo choice: what the limit does, its cost in time, and that media already analysed keep their results until the diver chooses Analyse again (media_labels_analyseAgain)"},
+  "settings_speciesId_boxLimitDefault": "Model default ({count})",
+  "@settings_speciesId_boxLimitDefault": {"description": "The default choice of the animals-per-photo limit: the installed model's own limit", "placeholders": {"count": {"type": "int"}}},
   "settings_speciesId_kept": "Suggestions kept on this device",
   "settings_speciesId_keptValue": "{count} ({size})",
   "@settings_speciesId_keptValue": {"placeholders": {"count": {"type": "int"}, "size": {"type": "String"}}},
@@ -27490,6 +27500,119 @@
   "emergencyCard_regionPicker_search": "Search countries",
   "emergencyCard_regionPicker_noMatches": "No matching countries",
   "emergencyCard_noDiverData": "No diver profile data. Add emergency contacts, medical and insurance details in Diver Profile settings.",
+  "emergencyTag_title": "Emergency tag",
+  "emergencyTag_intro": "Put your emergency details on an NFC tag or a printed card for your gear. Whoever helps you can read them with their own phone, without Submersion.",
+  "emergencyTag_warning": "Anyone who taps the tag can read everything on it, at any time, until you rewrite or remove it.",
+  "emergencyTag_tap_title": "When someone taps the tag",
+  "emergencyTag_tap_link": "Open a web page",
+  "emergencyTag_tap_linkHint": "Shows your details on any phone with a signal.",
+  "emergencyTag_tap_call": "Call a number",
+  "emergencyTag_tap_callHint": "Any phone offers to call it, even with no signal.",
+  "emergencyTag_tap_textNote": "The tag also carries your details as plain text, which NFC reader apps show without a signal.",
+  "emergencyTag_includeText": "Also write the details as plain text",
+  "emergencyTag_includeText_hint": "NFC reader apps show it with no signal. Turn it off to fit more details in the link.",
+  "emergencyTag_callTarget": "Number to call",
+  "emergencyTag_callTarget_contact1": "Emergency contact 1",
+  "emergencyTag_callTarget_contact2": "Emergency contact 2",
+  "emergencyTag_callTarget_insurer": "Insurer's 24-hour line",
+  "emergencyTag_noCallNumber": "Add a phone number to an emergency contact, or your insurer's 24-hour line, to use this.",
+  "emergencyTag_include_title": "What to include",
+  "emergencyTag_include_nameAlways": "Your name is always included.",
+  "emergencyTag_field_birthYear": "Year of birth",
+  "emergencyTag_field_allergies": "Allergies",
+  "emergencyTag_field_medications": "Medications",
+  "emergencyTag_field_bloodType": "Blood type",
+  "emergencyTag_field_medicalNotes": "Medical notes",
+  "emergencyTag_field_contact1": "Emergency contact 1",
+  "emergencyTag_field_contact2": "Emergency contact 2",
+  "emergencyTag_field_insurance": "Insurance",
+  "emergencyTag_field_policy": "Policy number",
+  "emergencyTag_notRecorded": "Not recorded",
+  "emergencyTag_preview_title": "Preview",
+  "emergencyTag_size": "About {bytes} bytes on the tag.",
+  "@emergencyTag_size": {
+    "description": "How many bytes the emergency tag takes",
+    "placeholders": {
+      "bytes": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "emergencyTag_size_fits": "Fits an {tag} tag or larger.",
+  "@emergencyTag_size_fits": {
+    "description": "The smallest common NFC tag model that holds it, e.g. NTAG215",
+    "placeholders": {
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyTag_size_tooBig": "Too big for common tags. Some details will be left off to fit.",
+  "emergencyTag_write": "Write NFC tag",
+  "emergencyTag_print": "Print card",
+  "emergencyTag_saveFailed": "Couldn't save your emergency tag choices. Please try again.",
+  "@emergencyTag_saveFailed": {
+    "description": "Shown when a change to the emergency tag choices could not be stored"
+  },
+  "emergencyTag_open": "Emergency tag",
+  "emergencyTag_text_header": "EMERGENCY INFO",
+  "@emergencyTag_text_header": {
+    "description": "First line of the emergency tag text, in capitals so a responder sees it at once"
+  },
+  "emergencyTag_text_name": "Name",
+  "emergencyTag_text_born": "born {year}",
+  "@emergencyTag_text_born": {
+    "description": "Written on the tag after the name; lower case as it sits in parentheses",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyTag_text_contact": "Emergency contact",
+  "emergencyTag_text_policy": "policy {number}",
+  "@emergencyTag_text_policy": {
+    "description": "Insurance policy number on the tag",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyTag_text_assistanceLine": "24h line {number}",
+  "@emergencyTag_text_assistanceLine": {
+    "description": "Insurer's 24-hour assistance phone line on the tag",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyTag_text_written": "Written {date} with Submersion",
+  "@emergencyTag_text_written": {
+    "description": "Last line of the tag text",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "emergencyTag_text_someLeftOff": "Some details were left off to fit the tag.",
+  "emergencyTag_card_qrLink": "Scan for these details on a phone.",
+  "emergencyTag_card_qrCall": "Scan to call.",
+  "emergencyTag_preview_linkOnly": "This tag holds only the link. Its web page shows these details:",
+  "emergencyTag_printFailed": "The card could not be made. Please try again.",
+  "emergencyTag_tooSmall": "This tag is too small ({capacity} bytes) to hold even your name and the link or number.",
+  "@emergencyTag_tooSmall": {
+    "description": "The NFC write sheet, when even the name and the first record (the link or the number to call) do not fit the tag",
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_conflict_field_emergencyTagShare": "Emergency tag choices",
   "addChamber_title": "Add chamber",
   "addChamber_name": "Name",
   "addChamber_country": "Country code (e.g. US)",
@@ -34676,6 +34799,8 @@
   "@media_species_nextSighting": {"description": "Button on a video's controls, in the viewer opened from a species on a dive, that jumps to the next time that species was seen in the video (issue #5084)."},
   "media_species_openSpeciesPage": "Species page",
   "@media_species_openSpeciesPage": {"description": "Button on a species' crop sheet that opens the species page (issue #5024)."},
+  "media_species_cropSuggested": "Suggested, not tagged",
+  "@media_species_cropSuggested": {"description": "Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it."},
   "media_species_cropThumb": "Image {index} of {count}",
   "@media_species_cropThumb": {"description": "Screen reader label of one thumbnail on a species' crop sheet (issue #5024).", "placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "media_species_taggedOnPhoto": "Tagged on this photo",
@@ -35022,11 +35147,13 @@
   "enum_profileMetric_aveloBuoyancy": "Avelo buoyancy",
   "enum_profileMetric_aveloGasRemaining": "Gas remaining",
   "enum_profileMetric_computerRmv": "RMV (computer)",
+  "enum_profileMetric_trim": "Trim",
   "enum_profileMetric_o2CellMv_short": "Cells",
   "enum_profileMetric_buoyancy_short": "Buoyancy",
   "enum_profileMetric_aveloBuoyancy_short": "Avelo",
   "enum_profileMetric_aveloGasRemaining_short": "Gas",
   "enum_profileMetric_computerRmv_short": "RMV",
+  "enum_profileMetric_trim_short": "Trim",
   "diveLog_o2CellSpread_label": "O2 Cell Spread",
   "media_status_broken": "Missing and not backed up",
   "media_servedFrom_localDisk": "On this device",
@@ -39088,6 +39215,8 @@
   "info_term_buoyancyProfile_body": "The line shows your net buoyancy through the dive, from the same model as the Buoyancy card, for the computer the chart is showing. It is green while you are buoyant and magenta while you are heavy, and the dashed line marks neutral.",
   "info_term_aveloProfile_label": "Avelo values",
   "info_term_aveloProfile_body": "Shearwater's Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer's own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.",
+  "info_term_trimProfile_label": "Trim",
+  "info_term_trimProfile_body": "The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.",
   "info_term_hypercapnia_label": "Hypercapnia",
   "info_term_hypercapnia_body": "A build-up of carbon dioxide in the body. Dense gas and hard work make it more likely.",
   "info_term_turnPressure_label": "Turn pressure",
@@ -39643,6 +39772,8 @@
   "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"},
   "equipment_catalogue_offerLine": "Built-in equipment catalogue has details for this model",
   "equipment_catalogue_review": "Review",
+  "equipment_catalogue_linkedLine": "Linked to the equipment catalogue",
+  "equipment_catalogue_unlink": "Unlink",
   "equipment_catalogue_sheetSource": "From {publisher}, checked {date}",
   "@equipment_catalogue_sheetSource": {"placeholders": {"publisher": {"type": "String"}, "date": {"type": "String"}}},
   "equipment_catalogue_publisher_manufacturer": "the manufacturer",
@@ -39653,6 +39784,29 @@
   "equipment_catalogue_none": "None",
   "equipment_catalogue_linksNote": "Manufacturer links show on the gear page once linked.",
   "equipment_catalogue_notThisModel": "Not this model",
+  "equipment_catalogue_noThanks": "No thanks",
+  "equipment_catalogueReview_menu": "Check gear against equipment catalogue",
+  "equipment_catalogueReview_title": "Catalogue details for your gear",
+  "equipment_catalogueReview_sectionSame": "Same model ({count})",
+  "@equipment_catalogueReview_sectionSame": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueReview_sectionCheck": "Check these ({count})",
+  "@equipment_catalogueReview_sectionCheck": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueReview_adds": "Adds: {fields}",
+  "@equipment_catalogueReview_adds": {"placeholders": {"fields": {"type": "String"}}},
+  "equipment_catalogueReview_addsLinks": "manufacturer links",
+  "equipment_catalogueReview_linkOnly": "Links it to this model",
+  "equipment_catalogueReview_record": "Catalogue: {model}",
+  "@equipment_catalogueReview_record": {"placeholders": {"model": {"type": "String"}}},
+  "equipment_catalogueReview_apply": "Apply ({count})",
+  "@equipment_catalogueReview_apply": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueReview_empty": "Nothing in the catalogue matches your gear yet. New models arrive with catalogue updates.",
+  "equipment_catalogueReview_applied": "{count, plural, =1{Updated {count} item} other{Updated {count} items}}",
+  "@equipment_catalogueReview_applied": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogueReview_error": "Could not apply the changes",
+  "equipment_catalogueReview_nothingApplied": "Nothing was updated. The gear changed since this list was made, or needs its brand and model.",
+  "equipment_catalogueReview_loadError": "Could not read your gear or the catalogue",
+  "equipment_catalogueReview_notice": "Catalogue details are available for your gear",
+  "equipment_catalogueReview_noticeReview": "Review",
   "equipment_catalogue_apply": "{count, plural, =0{Link only} =1{Apply {count}} other{Apply {count}}}",
   "@equipment_catalogue_apply": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogue_nothingToFill": "Your values already match this model. Linking it shows the manufacturer's links on the gear page.",

@@ -125,7 +125,8 @@ class _RecordingMediaRepo implements MediaRepository {
   final List<String> unlinkedFromSite = [];
   (List<String>, String)? reassigned;
 
-  /// Ids the probe should report as carrying a caption or favorite.
+  /// Ids the probe should report as carrying details saved only in
+  /// Submersion (a caption, favorite, tags, species, people or gear).
   final Set<String> withUserMetadata = {};
 
   // No partition stubs: the library unlink clears every link a row has, so
@@ -473,7 +474,7 @@ void main() {
       expect(find.text('1 selected'), findsOneWidget);
     });
 
-    testWidgets('the confirmation names what a caption or favorite costs', (
+    testWidgets('the confirmation names the details an unlink loses', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -488,11 +489,13 @@ void main() {
       await tapUnlink(tester);
 
       // Everything else an unlink discards is derived and rebuilds from the
-      // source file on a re-link. A caption and the favorite flag live only
-      // in Submersion's own row, so the dialog counts them.
+      // source file on a re-link. A caption, the favorite flag and the
+      // diver's tags, species, people and gear live only in Submersion, so
+      // the dialog counts them.
       expect(
         find.textContaining(
-          '1 of these has a caption or favorite saved in Submersion',
+          '1 of these has details saved only in Submersion (a caption, '
+          'favorite, tags, species, people or gear)',
         ),
         findsOneWidget,
       );
@@ -511,7 +514,7 @@ void main() {
       await tapUnlink(tester);
 
       expect(find.text('Unlink 1 item?'), findsOneWidget);
-      expect(find.textContaining('caption or favorite'), findsNothing);
+      expect(find.textContaining('saved only in Submersion'), findsNothing);
     });
 
     testWidgets('Move to dive opens the picker and reassigns', (tester) async {

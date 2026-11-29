@@ -37,18 +37,26 @@ String tagFieldLabel(AppLocalizations l10n, String key) => switch (key) {
 
 /// Everything the write sheet needs about the tag it writes, whatever its
 /// kind: the full link (noted as possibly on the tag when a write fails
-/// part-way), how to fit it to a tag's capacity, and the readable name of a
-/// key left off a small tag.
+/// part-way), how to fit it to a tag's capacity, the readable name of a
+/// key left off a small tag, and what to say when nothing fits.
 class TagWriteRequest {
   const TagWriteRequest({
     required this.fullUrl,
     required this.planFor,
     required this.fieldLabel,
+    this.tooSmall = _passportTooSmall,
   });
 
   final String fullUrl;
   final TagNdefPlan? Function(int maxMessageBytes) planFor;
   final String Function(AppLocalizations l10n, String key) fieldLabel;
+
+  /// The message when [planFor] finds nothing that fits a tag of
+  /// `capacity` bytes, in words about this kind of tag.
+  final String Function(AppLocalizations l10n, int capacity) tooSmall;
+
+  static String _passportTooSmall(AppLocalizations l10n, int capacity) =>
+      l10n.passport_nfc_tooSmall(capacity);
 }
 
 /// A cylinder passport write: the full payload, never the label-bounded one.
@@ -195,7 +203,7 @@ class _NfcWriteSheetState extends ConsumerState<NfcWriteSheet> {
       switch (result) {
         TagNotNdef() => l10n.passport_nfc_notNdef,
         TagReadOnly() => l10n.passport_nfc_readOnly,
-        TagTooSmall(:final capacity) => l10n.passport_nfc_tooSmall(capacity),
+        TagTooSmall(:final capacity) => widget.request.tooSmall(l10n, capacity),
         TagReadBackMismatch() => l10n.passport_nfc_readBackFailed,
         TagWriteFailed() || TagWritten() => l10n.passport_nfc_writeFailed,
       };

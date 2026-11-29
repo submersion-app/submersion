@@ -136,6 +136,14 @@ void main() {
     expect(launched, [Uri.parse('https://example.com/m.pdf')]);
   });
 
+  // A link made from a near miss (#5196): the diver's model has extra
+  // words, and the record's pages still show.
+  testWidgets("a near-miss link shows the record's pages", (tester) async {
+    await pump(tester, _linked.copyWith(model: 'Perdix 2 AI'));
+    expect(find.text('From the manufacturer'), findsOneWidget);
+    expect(find.text('Product page'), findsOneWidget);
+  });
+
   testWidgets('nothing for an unlinked item', (tester) async {
     await pump(tester, _linked.copyWith(clearCatalogueId: true));
     expect(find.text('From the manufacturer'), findsNothing);
@@ -174,5 +182,16 @@ void main() {
     final stored = (await repo.getEquipmentById('e1'))!;
     expect(stored.catalogueId, isNull);
     expect(stored.attributes.single.valueText, 'ble');
+  });
+
+  testWidgets('an Unlink that cannot be written says so', (tester) async {
+    // The item is not stored, so the save throws.
+    await pump(tester, _linked);
+    await tester.tap(find.byKey(const ValueKey('gear-manufacturer-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unlink from catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.textContaining('Error:'), findsOneWidget);
   });
 }

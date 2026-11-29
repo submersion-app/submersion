@@ -80,15 +80,14 @@ class SubmersionVisionPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             if (atOrAfter >= video.durationMs) {
                 null
             } else {
-                // The retriever gives the frame closest to the time, at most
-                // half a frame earlier, and not its own time: it is reported
-                // at the time asked (frame_reader.dart's contract).
-                video.frame(atOrAfter, int(call, "maxSide"))?.let { frame ->
+                // Each frame's own time, except where the video is read a
+                // frame at a time (frame_reader.dart's contract).
+                video.next(atOrAfter, int(call, "maxSide"))?.let { timed ->
                     mapOf(
-                        "ms" to atOrAfter,
-                        "width" to frame.width,
-                        "height" to frame.height,
-                        "rgba" to frame.rgba,
+                        "ms" to timed.ms,
+                        "width" to timed.frame.width,
+                        "height" to timed.frame.height,
+                        "rgba" to timed.frame.rgba,
                     )
                 }
             }

@@ -77,6 +77,7 @@ import 'package:submersion/features/dive_sites/presentation/pages/site_import_pa
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
+import 'package:submersion/features/equipment/presentation/pages/gear_catalogue_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_detail_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_edit_routes.dart';
 import 'package:submersion/features/cylinder_configs/presentation/pages/cylinder_config_edit_page.dart';
@@ -152,6 +153,7 @@ import 'package:submersion/features/safety/presentation/pages/incident_edit_page
 import 'package:submersion/features/safety/presentation/pages/cns_otu_page.dart';
 import 'package:submersion/features/safety/presentation/pages/no_fly_page.dart';
 import 'package:submersion/features/safety/presentation/pages/incidents_list_page.dart';
+import 'package:submersion/features/emergency_tag/presentation/pages/emergency_tag_page.dart';
 import 'package:submersion/features/safety/presentation/pages/emergency_card_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_condition_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/decompression_settings_page.dart';
@@ -876,6 +878,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                     ),
                   ),
                 ],
+              ),
+              // Existing gear checked against the equipment catalogue (issue
+              // #5196). Before ':equipmentId' so it is never read as an id.
+              GoRoute(
+                path: 'catalogue-review',
+                name: 'gearCatalogueReview',
+                builder: (context, state) => const GearCatalogueReviewPage(),
               ),
               // A scanned cylinder tag the diver does not hold (issue #2335).
               // Before ':equipmentId' so 'tag' is never read as an id.
@@ -2035,6 +2044,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                         name: 'chambersDirectory',
                         builder: (context, state) =>
                             const ChambersDirectoryPage(),
+                      ),
+                      GoRoute(
+                        path: 'tag',
+                        name: 'emergencyTag',
+                        builder: (context, state) => const EmergencyTagPage(),
                       ),
                     ],
                   ),
