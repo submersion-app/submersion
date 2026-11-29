@@ -209,12 +209,30 @@ void main() {
       expect(sheet, findsNothing);
     });
 
-    testWidgets('a suggestion stays inert', (tester) async {
-      await pump(tester, locked: true);
+    testWidgets('a suggestion opens the crops of the animals it names', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        locked: true,
+        rows: [accepted('a', 'sp_grunt'), ruleId('i1')],
+      );
       await tester.tap(find.text('Brown Chromis'));
       await tester.pumpAndSettle();
-      expect(sheet, findsNothing);
+      expect(sheet, findsOneWidget);
+      expect(find.text('Suggested, not tagged'), findsOneWidget);
       expect(find.textContaining('DETAIL'), findsNothing);
+    });
+
+    testWidgets('a suggestion opens its crops from the whole list too', (
+      tester,
+    ) async {
+      await pump(tester, locked: true, throughList: true, rows: [ruleId('i1')]);
+      await tester.tap(find.text('list'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Brown Chromis'));
+      await tester.pumpAndSettle();
+      expect(sheet, findsOneWidget);
     });
   });
 
@@ -231,6 +249,20 @@ void main() {
       var opened = 0;
       await pump(tester, locked: false, onSuggestionTap: () => opened++);
       await tester.tap(find.text('Common Sea Fan'));
+      await tester.pumpAndSettle();
+      expect(opened, 1);
+      expect(sheet, findsNothing);
+    });
+
+    testWidgets('a suggestion still opens the species sheet', (tester) async {
+      var opened = 0;
+      await pump(
+        tester,
+        locked: false,
+        onSuggestionTap: () => opened++,
+        rows: [ruleId('i1')],
+      );
+      await tester.tap(find.text('Brown Chromis'));
       await tester.pumpAndSettle();
       expect(opened, 1);
       expect(sheet, findsNothing);

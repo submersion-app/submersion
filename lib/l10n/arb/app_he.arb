@@ -16878,6 +16878,7 @@
   "media_species_playFrom": "הפעלה מ־{time}",
   "media_species_nextSighting": "התצפית הבאה",
   "media_species_openSpeciesPage": "דף המין",
+  "media_species_cropSuggested": "הצעה, לא תויג",
   "media_species_cropThumb": "תמונה {index} מתוך {count}",
   "media_species_taggedOnPhoto": "מתויגים בתמונה זו",
   "media_species_removeTag": "הסרת {name}",

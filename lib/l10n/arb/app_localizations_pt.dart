@@ -57530,6 +57530,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Página da espécie';
 
   @override
+  String get media_species_cropSuggested => 'Sugestão, não marcada';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Imagem $index de $count';
   }

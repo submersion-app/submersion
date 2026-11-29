@@ -16878,6 +16878,7 @@
   "media_species_playFrom": "从 {time} 开始播放",
   "media_species_nextSighting": "下一次目击",
   "media_species_openSpeciesPage": "物种页面",
+  "media_species_cropSuggested": "建议，未标记",
   "media_species_cropThumb": "图片 {index}/{count}",
   "media_species_taggedOnPhoto": "此照片中已标记",
   "media_species_removeTag": "移除{name}",

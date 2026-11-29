@@ -17,9 +17,35 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 final _log = LoggerService.forClass(SpeciesCropSheet);
 
-/// Whether a tag's crops are being read, so a second tap meanwhile opens
-/// nothing more.
+/// Whether a tag's or a suggestion's crops are being read, so a second
+/// tap meanwhile opens nothing more.
 bool _opening = false;
+
+/// Whose crops a [SpeciesCropSheet] shows: a species tag, or a species the
+/// app suggests on a locked photo or video.
+class CropSubject {
+  const CropSubject({
+    required this.name,
+    this.scientificName,
+    this.speciesId,
+    this.suggested = false,
+  });
+
+  /// The name the sheet is headed with, as the chip that opened it says it.
+  final String name;
+
+  /// The scientific name under it; when null, read from [speciesId]'s
+  /// species, if any.
+  final String? scientificName;
+
+  /// The species whose page the sheet links to; null for a suggestion the
+  /// built-in catalogue does not hold, which has no page.
+  final String? speciesId;
+
+  /// The app's guess, not a tag: the sheet says so, so it never passes for
+  /// the diver's own.
+  final bool suggested;
+}
 
 /// Opens what [chip]'s species looks like on [item], a locked photo or
 /// video (issue #5024): its crops in a sheet, or the species page when
@@ -36,9 +62,65 @@ Future<void> openSpeciesCrops(
   required SpeciesTagChip chip,
   ValueChanged<Duration>? onMoment,
 }) async {
-  final speciesPage = '/species/${chip.speciesId}';
+  return _openCrops(
+    context,
+    ref,
+    item: item,
+    subject: CropSubject(
+      name: localizedSpeciesName(context.l10n, chip.speciesId, chip.storedName),
+      speciesId: chip.speciesId,
+    ),
+    cropsIn: (all) => cropsOfSpecies(all, chip.speciesId),
+    onMoment: onMoment,
+  );
+}
+
+/// Opens what [suggestion]'s species looks like on [item], a locked photo
+/// or video: the crops of the animals the app named it for, in a sheet that
+/// marks it as a guess. With none to show (labels off, or a read that
+/// failed), the species page when the built-in catalogue holds the
+/// species, else nothing. [onMoment] is as for [openSpeciesCrops].
+Future<void> openSuggestionCrops(
+  BuildContext context,
+  WidgetRef ref, {
+  required MediaItem item,
+  required SpeciesSuggestion suggestion,
+  ValueChanged<Duration>? onMoment,
+}) {
+  final candidate = suggestion.top.candidate;
+  return _openCrops(
+    context,
+    ref,
+    item: item,
+    subject: CropSubject(
+      name: candidateDisplayName(context.l10n, candidate),
+      scientificName: candidate.scientificName,
+      speciesId: candidate.catalogId,
+      suggested: true,
+    ),
+    cropsIn: (all) => cropsOfSuggestion(all, suggestion.identificationIds),
+    onMoment: onMoment,
+  );
+}
+
+/// Reads [item]'s identifications once, at the tap, and shows those
+/// [cropsIn] picks for [subject]; with none, its species page, if any.
+Future<void> _openCrops(
+  BuildContext context,
+  WidgetRef ref, {
+  required MediaItem item,
+  required CropSubject subject,
+  required List<MediaIdentification> Function(List<MediaIdentification>)
+  cropsIn,
+  ValueChanged<Duration>? onMoment,
+}) async {
+  final speciesId = subject.speciesId;
+  void openPage() {
+    if (speciesId != null) context.push('/species/$speciesId');
+  }
+
   if (!marineLifeLabelsShown) {
-    context.push(speciesPage);
+    openPage();
     return;
   }
   if (_opening) return;
@@ -49,10 +131,10 @@ Future<void> openSpeciesCrops(
     final identifications = await ref
         .read(mediaIdentificationRepositoryProvider)
         .forMedia(item.id);
-    crops = cropsOfSpecies(identifications, chip.speciesId);
+    crops = cropsIn(identifications);
   } catch (e, stack) {
     _log.warning(
-      'Could not read the crops of a species tag',
+      'Could not read the crops of a species',
       error: e,
       stackTrace: stack,
     );
@@ -62,7 +144,7 @@ Future<void> openSpeciesCrops(
   }
   if (!context.mounted) return;
   if (crops.isEmpty) {
-    context.push(speciesPage);
+    openPage();
     return;
   }
   final moment = await showModalBottomSheet<Duration>(
@@ -71,7 +153,7 @@ Future<void> openSpeciesCrops(
     isScrollControlled: true,
     builder: (_) => SpeciesCropSheet(
       item: item,
-      chip: chip,
+      subject: subject,
       crops: crops,
       showMoments: onMoment != null,
     ),
@@ -80,18 +162,19 @@ Future<void> openSpeciesCrops(
 }
 
 /// What one species looks like on a photo or video: its crops, large,
-/// with the way to its species page (issue #5024).
+/// with the way to its species page (issue #5024). The species is a tag's,
+/// or one the app suggests, which the sheet marks as a guess.
 class SpeciesCropSheet extends ConsumerStatefulWidget {
   const SpeciesCropSheet({
     super.key,
     required this.item,
-    required this.chip,
+    required this.subject,
     required this.crops,
     this.showMoments = false,
   });
 
   final MediaItem item;
-  final SpeciesTagChip chip;
+  final CropSubject subject;
 
   /// Never empty, in the order [cropsOfSpecies] gives. On a video, every
   /// track of the species, whether or not the cap kept its crop (issue
@@ -117,7 +200,8 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final chip = widget.chip;
+    final subject = widget.subject;
+    final speciesId = subject.speciesId;
     final all = widget.crops;
     final mediaId = widget.item.id;
     final video = widget.item.isVideo;
@@ -141,10 +225,11 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
         ? all
         : (kept.isEmpty ? [all.first] : kept);
     final selected = _selected < crops.length ? _selected : 0;
-    final scientific = ref
-        .watch(speciesProvider(chip.speciesId))
-        .value
-        ?.scientificName;
+    final scientific =
+        subject.scientificName ??
+        (speciesId == null
+            ? null
+            : ref.watch(speciesProvider(speciesId)).value?.scientificName);
     return SingleChildScrollView(
       key: const ValueKey('species_crop_sheet'),
       padding: const EdgeInsets.all(16),
@@ -152,10 +237,7 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            localizedSpeciesName(l10n, chip.speciesId, chip.storedName),
-            style: theme.textTheme.titleLarge,
-          ),
+          Text(subject.name, style: theme.textTheme.titleLarge),
           if (scientific != null && scientific.isNotEmpty)
             Text(
               scientific,
@@ -164,6 +246,21 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+          if (subject.suggested) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Chip(
+                key: const ValueKey('species_crop_suggested'),
+                avatar: const Icon(Icons.add, size: 16),
+                label: Text(l10n.media_species_cropSuggested),
+                side: BorderSide(color: theme.colorScheme.outline),
+                backgroundColor: Colors.transparent,
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           ClipRRect(
             key: const ValueKey('species_crop_large'),
@@ -209,20 +306,22 @@ class _SpeciesCropSheetState extends ConsumerState<SpeciesCropSheet> {
             ),
           ],
           if (video && widget.showMoments) ..._moments(context, all),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            key: const ValueKey('species_crop_species_page'),
-            icon: const Icon(Icons.chevron_right),
-            iconAlignment: IconAlignment.end,
-            label: Text(l10n.media_species_openSpeciesPage),
-            onPressed: () {
-              // The page goes over what opened this sheet, not over the
-              // sheet itself, so Back returns there.
-              final router = GoRouter.of(context);
-              Navigator.of(context).pop();
-              router.push('/species/${chip.speciesId}');
-            },
-          ),
+          if (speciesId != null) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              key: const ValueKey('species_crop_species_page'),
+              icon: const Icon(Icons.chevron_right),
+              iconAlignment: IconAlignment.end,
+              label: Text(l10n.media_species_openSpeciesPage),
+              onPressed: () {
+                // The page goes over what opened this sheet, not over the
+                // sheet itself, so Back returns there.
+                final router = GoRouter.of(context);
+                Navigator.of(context).pop();
+                router.push('/species/$speciesId');
+              },
+            ),
+          ],
         ],
       ),
     );
