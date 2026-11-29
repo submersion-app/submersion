@@ -20809,9 +20809,9 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count d\'entre eux possèdent une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.',
+          '$count d\'entre eux possèdent des détails enregistrés uniquement dans Submersion (légende, favori, étiquettes, espèces, personnes ou équipement), et ces détails sont perdus.',
       one:
-          'L\'un d\'eux possède une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.',
+          'L\'un d\'eux possède des détails enregistrés uniquement dans Submersion (légende, favori, étiquettes, espèces, personnes ou équipement), et ces détails sont perdus.',
     );
     return '$_temp0';
   }

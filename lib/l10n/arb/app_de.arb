@@ -6168,7 +6168,7 @@
   "media_library_unlinkConfirmTitle": "{count, plural, =1{{count} Element} other{{count} Elemente}} trennen?",
   "media_siteMediaSection_unlinkError": "Trennen fehlgeschlagen: {error}",
   "media_library_unlinkConfirmBody": "Sie verlassen deine Mediathek, samt Cloud-Kopien und Miniaturansichten. Deine Originaldateien bleiben unberührt. Dies kann nicht rückgängig gemacht werden.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{Eines davon hat eine Bildunterschrift oder Favoritenmarkierung in Submersion, diese Details gehen verloren.} other{{count} davon haben eine Bildunterschrift oder Favoritenmarkierung in Submersion, diese Details gehen verloren.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{Eines davon hat Details, die nur in Submersion gespeichert sind (Bildunterschrift, Favorit, Tags, Arten, Personen oder Ausrüstung), diese Details gehen verloren.} other{{count} davon haben Details, die nur in Submersion gespeichert sind (Bildunterschrift, Favorit, Tags, Arten, Personen oder Ausrüstung), diese Details gehen verloren.}}",
   "media_siteMediaSection_title": "Medien des Tauchplatzes",
   "media_siteMediaSection_addPhotos": "Fotos oder Videos hinzufügen",
   "media_siteAttachment_categoryAccess": "Zugang und Einstieg",

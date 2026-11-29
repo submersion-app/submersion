@@ -5915,7 +5915,7 @@
   "media_library_unlinkConfirmTitle": "Dissocier {count, plural, =1{{count} élément} other{{count} éléments}} ?",
   "media_siteMediaSection_unlinkError": "Échec de la dissociation : {error}",
   "media_library_unlinkConfirmBody": "Ils quittent votre bibliothèque, ainsi que leurs copies cloud et leurs miniatures. Vos fichiers originaux ne sont pas affectés. Cette action est irréversible.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{L'un d'eux possède une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.} other{{count} d'entre eux possèdent une légende ou un favori enregistré dans Submersion, et ces détails sont perdus.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{L'un d'eux possède des détails enregistrés uniquement dans Submersion (légende, favori, étiquettes, espèces, personnes ou équipement), et ces détails sont perdus.} other{{count} d'entre eux possèdent des détails enregistrés uniquement dans Submersion (légende, favori, étiquettes, espèces, personnes ou équipement), et ces détails sont perdus.}}",
   "media_siteMediaSection_title": "Médias du site",
   "media_siteMediaSection_addPhotos": "Ajouter des photos ou vidéos",
   "media_siteAttachment_categoryAccess": "Accès et mise à l'eau",

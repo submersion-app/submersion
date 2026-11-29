@@ -19731,8 +19731,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '其中 $count 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
-      one: '其中 1 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
+      other: '其中 $count 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
+      one: '其中 1 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
     );
     return '$_temp0';
   }

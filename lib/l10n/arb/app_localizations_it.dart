@@ -20768,9 +20768,9 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count di questi hanno una didascalia o un preferito salvati in Submersion, e quei dettagli vanno persi.',
+          '$count di questi hanno dettagli salvati solo in Submersion (didascalia, preferito, tag, specie, persone o attrezzatura), e quei dettagli vanno persi.',
       one:
-          'Uno di questi ha una didascalia o un preferito salvati in Submersion, e quei dettagli vanno persi.',
+          'Uno di questi ha dettagli salvati solo in Submersion (didascalia, preferito, tag, specie, persone o attrezzatura), e quei dettagli vanno persi.',
     );
     return '$_temp0';
   }

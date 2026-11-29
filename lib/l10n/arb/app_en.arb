@@ -12646,7 +12646,7 @@
   "media_library_unlinkConfirmTitle": "Unlink {count, plural, =1{{count} item} other{{count} items}}?",
   "media_siteMediaSection_unlinkError": "Failed to unlink: {error}",
   "media_library_unlinkConfirmBody": "They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}",
   "@media_library_unlinkConfirmTitle": {
     "description": "Title of the library unlink confirmation dialog",
     "placeholders": {
@@ -12659,7 +12659,7 @@
     "description": "Body of the library unlink confirmation dialog"
   },
   "@media_library_unlinkMetadataNote": {
-    "description": "Extra line naming the captions and favorites an unlink discards",
+    "description": "Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear",
     "placeholders": {
       "count": {
         "type": "int"

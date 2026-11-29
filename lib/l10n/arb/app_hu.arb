@@ -5915,7 +5915,7 @@
   "media_library_unlinkConfirmTitle": "{count} elem leválasztása?",
   "media_siteMediaSection_unlinkError": "Nem sikerült a leválasztás: {error}",
   "media_library_unlinkConfirmBody": "Kikerülnek a médiatárból, a felhőmásolatokkal és bélyegképekkel együtt. Az eredeti fájlok érintetlenek maradnak. Nem vonható vissza.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{Egyikükhöz felirat vagy kedvenc jelölés tartozik a Submersionben, és ezek a részletek elvesznek.} other{Közülük {count} elemhez felirat vagy kedvenc jelölés tartozik a Submersionben, és ezek a részletek elvesznek.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{Egyikükhöz csak a Submersionben mentett részletek tartoznak (felirat, kedvenc, címkék, fajok, személyek vagy felszerelés), és ezek a részletek elvesznek.} other{Közülük {count} elemhez csak a Submersionben mentett részletek tartoznak (felirat, kedvenc, címkék, fajok, személyek vagy felszerelés), és ezek a részletek elvesznek.}}",
   "media_siteMediaSection_title": "Merülőhely médiafájljai",
   "media_siteMediaSection_addPhotos": "Fotók vagy videók hozzáadása",
   "media_siteAttachment_categoryAccess": "Megközelítés és beszállás",

@@ -20761,9 +20761,9 @@ class AppLocalizationsEs extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count de ellos tienen un pie de foto o marca de favorito guardados en Submersion, y esos detalles se pierden.',
+          '$count de ellos tienen detalles guardados solo en Submersion (pie de foto, favorito, etiquetas, especies, personas o equipo), y esos detalles se pierden.',
       one:
-          'Uno de ellos tiene un pie de foto o marca de favorito guardados en Submersion, y esos detalles se pierden.',
+          'Uno de ellos tiene detalles guardados solo en Submersion (pie de foto, favorito, etiquetas, especies, personas o equipo), y esos detalles se pierden.',
     );
     return '$_temp0';
   }
