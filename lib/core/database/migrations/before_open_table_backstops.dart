@@ -134,7 +134,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v320 backstop: nearby peers and the relay floor (local, idempotent).
     await _assertNearbySchema();
 
-    // v395 backstop: media held back from older devices (issue #5122;
+    // v397 backstop: media held back from older devices (issue #5122;
     // local, idempotent).
     await _assertHeldMediaSchema();
 
@@ -183,5 +183,9 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v383 backstop: species covers and practice (issue #5027; synced,
     // idempotent).
     await _assertSpeciesRevampSchema();
+
+    // v395 backstop: gear linked to photos and videos (issue #5046; synced,
+    // idempotent).
+    await _assertMediaEquipmentSchema();
   }
 }
