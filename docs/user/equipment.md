@@ -68,7 +68,8 @@ one size, is left out rather than guessed.
   corrected link reaches you with the next catalogue update. **Unlink from
   catalogue**, in the card's menu, removes the link and keeps your values.
   Changing a linked item's brand or model to another model also unlinks it
-  at **Save**.
+  at **Save**. Extra words keep the link: an item linked to the MTX-R stays
+  linked as "MTX-R 2nd stage".
 - Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
   estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
   model of the same type (same maker first, then the most matching specs).
@@ -81,6 +82,40 @@ one size, is left out rather than guessed.
   nothing about you or your gear. Turn this off in **Settings > Manage >
   Download equipment catalogue updates**; the copy that came with the app
   still works. The web app uses the copy it was deployed with.
+
+### Linking gear you already have
+
+Gear you logged before the catalogue, or brought in from another app, can
+be checked against it all at once.
+
+- Open **Check gear against equipment catalogue** from the Gear list's
+  menu. While the catalogue has details for gear you have not looked at
+  yet, a line above the Gear list says so; **Review** opens the same page,
+  and the close button hides the line until something new turns up (after
+  a catalogue update, for example). The line is hidden while a filter is
+  on.
+- **Same model** lists items whose brand and model are a catalogue model
+  (by name or a known alternative spelling). They arrive ticked.
+- **Check these** lists near misses, unticked: a model with extra words
+  ("MTX-R 2nd stage" for the MTX-R), or an item with no brand whose model,
+  or name when it has no model, is exactly one catalogue model of its type.
+  When two models fit equally well, nothing is offered; link it from the
+  item's editor instead. A typo ("MXT-R") is never matched.
+- Each row shows your item, the catalogue model when its name differs from
+  yours, and what applying adds. Tick a section's title to tick or untick
+  every row in it.
+- **Apply** links each ticked item and fills its empty fields (and any
+  weight or buoyancy that is only an estimate). It never replaces a value
+  you entered and never touches the name or notes. The whole batch is one
+  change in the change log. A row you leave unticked stays for next time.
+- Tap a row to see its details side by side, as in the editor. There you
+  can tick a field where your value differs. **Apply** applies that row
+  alone; **Not this model** removes it and is remembered for that item.
+- An item already linked to a model comes back only when the catalogue
+  learns something it has empty. Its review offers **No thanks**, which
+  turns those fields down so they are not offered again.
+- Several items may link to the same model, such as two identical first
+  stages. Your answers and links sync like the rest of the item.
 
 ### Equipment types
 
