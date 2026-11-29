@@ -22223,6 +22223,49 @@ class AppLocalizationsDe extends AppLocalizations {
       'Seit dem Entsperren in einen anderen Tauchgang verschoben. Brich ab und entsperre erneut.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'Vom Tauchgang trennen';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'Vom Tauchplatz trennen';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'Von der Ausrüstung trennen';
+
+  @override
+  String get media_viewer_unlink => 'Trennen';
+
+  @override
+  String get media_viewer_unlinkHeldDive =>
+      'Wird beim Speichern vom Tauchgang getrennt';
+
+  @override
+  String get media_viewer_unlinkHeldSite =>
+      'Wird beim Speichern vom Tauchplatz getrennt';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'Wird beim Speichern vom Ausrüstungsteil getrennt';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary =>
+      'Wird beim Speichern aus deiner Mediathek entfernt';
+
+  @override
+  String get media_viewer_unlinkUndo => 'Rückgängig';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'Entfernt dieses Element samt Cloud-Kopien und Miniaturansichten aus deiner Mediathek, außer ein Tauchplatz oder Ausrüstungsteil verwendet es noch. Deine Originaldatei bleibt unberührt.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'Entfernt dieses Element samt Cloud-Kopien und Miniaturansichten aus deiner Mediathek, außer ein Tauchgang oder Ausrüstungsteil verwendet es noch. Deine Originaldatei bleibt unberührt.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'Entfernt dieses Element samt Cloud-Kopien und Miniaturansichten aus deiner Mediathek, außer ein Tauchgang oder Tauchplatz verwendet es noch. Deine Originaldatei bleibt unberührt.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'Die gefundene Datei wurde seitdem geändert oder verschoben. Suche sie erneut oder brich ab.';
 
@@ -56780,6 +56823,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_editCard_color => 'Farbe';
 
   @override
+  String get media_editCard_unlink => 'Trennen';
+
+  @override
   String get media_editCard_details => 'Details';
 
   @override
@@ -63340,6 +63386,91 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_info_noTags => 'Noch keine Tags';
 
   @override
+  String get media_info_gear => 'Ausrüstung';
+
+  @override
+  String get media_info_noGear => 'Keine Ausrüstung verknüpft';
+
+  @override
+  String get media_info_editGear => 'Ausrüstung bearbeiten';
+
+  @override
+  String media_info_openGear(String name) {
+    return '$name öffnen';
+  }
+
+  @override
+  String get media_gearSheet_title => 'Ausrüstung auf diesem Foto';
+
+  @override
+  String get media_gearSheet_onThisDive => 'Bei diesem Tauchgang';
+
+  @override
+  String get media_gearSheet_yourGear => 'Deine Ausrüstung';
+
+  @override
+  String get media_gearSheet_search => 'Ausrüstung suchen';
+
+  @override
+  String get media_gearSheet_empty => 'Noch keine Ausrüstung im Inventar';
+
+  @override
+  String get media_library_linkToGear => 'Mit Ausrüstung verknüpfen';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ausrüstung auf $count Medien',
+      one: 'Ausrüstung auf 1 Medium',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wird mit allen $count Medien verknüpft',
+      one: 'Wird mit 1 Medium verknüpft',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wird von allen $count Medien getrennt',
+      one: 'Wird von 1 Medium getrennt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ausrüstung auf $count Medien aktualisiert',
+      one: 'Ausrüstung auf 1 Medium aktualisiert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'Ausrüstung konnte nicht aktualisiert werden: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed =>
+      'Die Ausrüstungsänderung konnte nicht rückgängig gemacht werden.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'Mit $tagName getaggte Medien anzeigen';
   }
@@ -64969,6 +65100,50 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_photos_title => 'Fotos';
+
+  @override
+  String get equipment_divePhotos_title => 'Auf Tauchfotos';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'Verknüpfe Fotos deiner Tauchgänge, die dieses Teil zeigen.';
+
+  @override
+  String get equipment_divePhotos_link => 'Fotos verknüpfen';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'Alle anzeigen ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'Verknüpfung lösen';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'Fotos mit $name verknüpfen';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear =>
+      'Tauchgänge mit dieser Ausrüstung';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'Alle Fotos';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen übernehmen',
+      one: '1 Änderung übernehmen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'Hier gibt es noch keine Fotos';
 
   @override
   String get equipment_photos_add => 'Fotos hinzufügen';

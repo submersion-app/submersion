@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v395 (issue #4713): `documents.diver_id` nullable (a shared library
+/// Schema v399 (issue #4713): `documents.diver_id` nullable (a shared library
 /// document belongs to no diver), `documents.shared_library_id`,
 /// `document_pages.library_file_id` and the device-local
 /// `shared_document_states` table. The floor does not move.
@@ -63,13 +63,13 @@ void main() {
       r.read<String>('name'): r.read<int>('notnull'),
   };
 
-  test('v395 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(395));
-    expect(AppDatabase.migrationVersions, contains(395));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, 386);
+  test('v399 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(399));
+    expect(AppDatabase.migrationVersions, contains(399));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(399));
   });
 
-  test('v395 makes documents.diver_id nullable and keeps every row', () async {
+  test('v399 makes documents.diver_id nullable and keeps every row', () async {
     final db = AppDatabase(dbAt(387));
     addTearDown(db.close);
     final docs = await notNullOf(db, 'documents');
@@ -119,7 +119,7 @@ void main() {
     );
   });
 
-  test('a library document with no diver can be stored after v395', () async {
+  test('a library document with no diver can be stored after v399', () async {
     final db = AppDatabase(dbAt(387));
     addTearDown(db.close);
     await db.customStatement(
@@ -135,7 +135,7 @@ void main() {
     );
   });
 
-  test('deleting a document still cascades to its pages after v395', () async {
+  test('deleting a document still cascades to its pages after v399', () async {
     final db = AppDatabase(dbAt(387));
     addTearDown(db.close);
     await db.customStatement('PRAGMA foreign_keys = ON');

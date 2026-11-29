@@ -31286,7 +31286,7 @@ abstract class AppLocalizations {
   /// No description provided for @marineLife_siteSection_expectedSpecies.
   ///
   /// In en, this message translates to:
-  /// **'Expected Species'**
+  /// **'Expected species'**
   String get marineLife_siteSection_expectedSpecies;
 
   /// No description provided for @marineLife_siteSection_noExpected.
@@ -31313,7 +31313,7 @@ abstract class AppLocalizations {
   /// No description provided for @marineLife_siteSection_spottedHere.
   ///
   /// In en, this message translates to:
-  /// **'Spotted Here'**
+  /// **'Spotted here'**
   String get marineLife_siteSection_spottedHere;
 
   /// No description provided for @marineLife_siteSection_title.
@@ -34976,6 +34976,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moved to another dive since you unlocked it. Cancel, then unlock it again.'**
   String get media_viewer_movedWhileEditing;
+
+  /// Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from dive'**
+  String get media_viewer_unlinkFromDive;
+
+  /// Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from site'**
+  String get media_viewer_unlinkFromSite;
+
+  /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from gear'**
+  String get media_viewer_unlinkFromGear;
+
+  /// Media viewer editing bar action, opened from the media library or map: removes the item from the library at Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get media_viewer_unlink;
+
+  /// Strip over a photo whose unlink from its dive is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this dive when you save'**
+  String get media_viewer_unlinkHeldDive;
+
+  /// Strip over an item whose unlink from its site is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this site when you save'**
+  String get media_viewer_unlinkHeldSite;
+
+  /// Strip over an item whose unlink from its gear item is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this gear item when you save'**
+  String get media_viewer_unlinkHeldGear;
+
+  /// Strip over an item whose removal from the library is held until the diver saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed from your library when you save'**
+  String get media_viewer_unlinkHeldLibrary;
+
+  /// Button on that strip: drops the held unlink and keeps the item.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get media_viewer_unlinkUndo;
+
+  /// Body of the media viewer's question before it holds unlinking the one item on screen from its dive. An item a dive site or gear item still uses is kept, with only its dive link cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmDiveBody;
+
+  /// Body of the media viewer's question before it holds unlinking the one item on screen from its site. An item a dive or gear item still uses is kept, with only its site link cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmSiteBody;
+
+  /// Body of the media viewer's question before it holds unlinking the one item on screen from its gear item. An item a dive or dive site still uses is kept, with only its gear link cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmGearBody;
 
   /// Shown when Save is refused because the file found with Locate file was deleted, moved or edited after it was found. Locating it again holds the file as it is now; Cancel drops the relink.
   ///
@@ -89004,6 +89076,12 @@ abstract class AppLocalizations {
   /// **'Color'**
   String get media_editCard_color;
 
+  /// What a photo's editing sitting changed, in its History entry: it was unlinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get media_editCard_unlink;
+
   /// What a photo's editing sitting changed, in its History entry: a site attachment's category and display size.
   ///
   /// In en, this message translates to:
@@ -99284,6 +99362,102 @@ abstract class AppLocalizations {
   /// **'No tags yet'**
   String get media_info_noTags;
 
+  /// No description provided for @media_info_gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get media_info_gear;
+
+  /// No description provided for @media_info_noGear.
+  ///
+  /// In en, this message translates to:
+  /// **'No gear linked'**
+  String get media_info_noGear;
+
+  /// No description provided for @media_info_editGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit gear'**
+  String get media_info_editGear;
+
+  /// Tooltip on a gear chip in the photo info panel; opens that gear item's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {name}'**
+  String media_info_openGear(String name);
+
+  /// No description provided for @media_gearSheet_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear in this photo'**
+  String get media_gearSheet_title;
+
+  /// No description provided for @media_gearSheet_onThisDive.
+  ///
+  /// In en, this message translates to:
+  /// **'On this dive'**
+  String get media_gearSheet_onThisDive;
+
+  /// No description provided for @media_gearSheet_yourGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Your gear'**
+  String get media_gearSheet_yourGear;
+
+  /// No description provided for @media_gearSheet_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search gear'**
+  String get media_gearSheet_search;
+
+  /// No description provided for @media_gearSheet_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No gear in your inventory yet'**
+  String get media_gearSheet_empty;
+
+  /// No description provided for @media_library_linkToGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Link to gear'**
+  String get media_library_linkToGear;
+
+  /// No description provided for @media_bulkGear_title.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Gear on 1 media item} other{Gear on {count} media items}}'**
+  String media_bulkGear_title(int count);
+
+  /// No description provided for @media_bulkGear_confirmAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Linking to 1 media item} other{Linking to all {count} media items}}'**
+  String media_bulkGear_confirmAdding(int count);
+
+  /// No description provided for @media_bulkGear_confirmRemoving.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Unlinking from 1 media item} other{Unlinking from all {count} media items}}'**
+  String media_bulkGear_confirmRemoving(int count);
+
+  /// No description provided for @media_bulkGear_applied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Updated gear on 1 media item} other{Updated gear on {count} media items}}'**
+  String media_bulkGear_applied(int count);
+
+  /// No description provided for @media_bulkGear_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update gear: {error}'**
+  String media_bulkGear_failed(String error);
+
+  /// No description provided for @media_bulkGear_undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t undo the gear change.'**
+  String get media_bulkGear_undoFailed;
+
   /// No description provided for @media_info_showWithTag.
   ///
   /// In en, this message translates to:
@@ -101652,6 +101826,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photos'**
   String get equipment_photos_title;
+
+  /// Gear page card listing dive photos and videos linked to the item as showing it (not its own reference photos).
+  ///
+  /// In en, this message translates to:
+  /// **'In dive photos'**
+  String get equipment_divePhotos_title;
+
+  /// No description provided for @equipment_divePhotos_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Link photos from your dives that show this item.'**
+  String get equipment_divePhotos_empty;
+
+  /// No description provided for @equipment_divePhotos_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Link photos'**
+  String get equipment_divePhotos_link;
+
+  /// No description provided for @equipment_divePhotos_showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String equipment_divePhotos_showAll(int count);
+
+  /// No description provided for @equipment_divePhotos_unlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get equipment_divePhotos_unlink;
+
+  /// No description provided for @equipment_divePhotos_sheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Link photos to {name}'**
+  String equipment_divePhotos_sheetTitle(String name);
+
+  /// No description provided for @equipment_divePhotos_divesWithGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives with this gear'**
+  String get equipment_divePhotos_divesWithGear;
+
+  /// No description provided for @equipment_divePhotos_allPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'All photos'**
+  String get equipment_divePhotos_allPhotos;
+
+  /// No description provided for @equipment_divePhotos_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Apply 1 change} other{Apply {count} changes}}'**
+  String equipment_divePhotos_apply(int count);
+
+  /// No description provided for @equipment_divePhotos_noPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos here yet'**
+  String get equipment_divePhotos_noPhotos;
 
   /// No description provided for @equipment_photos_add.
   ///

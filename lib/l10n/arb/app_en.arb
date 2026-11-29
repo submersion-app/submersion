@@ -11950,11 +11950,11 @@
   "marineLife_siteSection_editExpectedTooltip": "Edit expected species",
   "marineLife_siteSection_errorLoadingExpected": "Error loading expected species",
   "marineLife_siteSection_errorLoadingSightings": "Error loading sightings",
-  "marineLife_siteSection_expectedSpecies": "Expected Species",
+  "marineLife_siteSection_expectedSpecies": "Expected species",
   "marineLife_siteSection_noExpected": "No expected species added",
   "marineLife_siteSection_noSpotted": "No species spotted yet",
   "marineLife_siteSection_spottedCountSemantics": "{name}, spotted {count} times",
-  "marineLife_siteSection_spottedHere": "Spotted Here",
+  "marineLife_siteSection_spottedHere": "Spotted here",
   "marineLife_siteSection_title": "Species",
   "marineLife_speciesDetail_backTooltip": "Back",
   "marineLife_speciesDetail_depthRangeTitle": "Depth Range",
@@ -13999,6 +13999,54 @@
   "media_viewer_movedWhileEditing": "Moved to another dive since you unlocked it. Cancel, then unlock it again.",
   "@media_viewer_movedWhileEditing": {
     "description": "Shown when Save is refused because the photo or video being edited was moved to another dive (on another device, or by a sync) after the diver unlocked it. Cancel ends the sitting; unlocking again starts one on the new dive."
+  },
+  "media_viewer_unlinkFromDive": "Unlink from dive",
+  "@media_viewer_unlinkFromDive": {
+    "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
+  },
+  "media_viewer_unlinkFromSite": "Unlink from site",
+  "@media_viewer_unlinkFromSite": {
+    "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
+  },
+  "media_viewer_unlinkFromGear": "Unlink from gear",
+  "@media_viewer_unlinkFromGear": {
+    "description": "Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save."
+  },
+  "media_viewer_unlink": "Unlink",
+  "@media_viewer_unlink": {
+    "description": "Media viewer editing bar action, opened from the media library or map: removes the item from the library at Save."
+  },
+  "media_viewer_unlinkHeldDive": "Will be unlinked from this dive when you save",
+  "@media_viewer_unlinkHeldDive": {
+    "description": "Strip over a photo whose unlink from its dive is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldSite": "Will be unlinked from this site when you save",
+  "@media_viewer_unlinkHeldSite": {
+    "description": "Strip over an item whose unlink from its site is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldGear": "Will be unlinked from this gear item when you save",
+  "@media_viewer_unlinkHeldGear": {
+    "description": "Strip over an item whose unlink from its gear item is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldLibrary": "Will be removed from your library when you save",
+  "@media_viewer_unlinkHeldLibrary": {
+    "description": "Strip over an item whose removal from the library is held until the diver saves."
+  },
+  "media_viewer_unlinkUndo": "Undo",
+  "@media_viewer_unlinkUndo": {
+    "description": "Button on that strip: drops the held unlink and keeps the item."
+  },
+  "media_viewer_unlinkConfirmDiveBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmDiveBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its dive. An item a dive site or gear item still uses is kept, with only its dive link cleared."
+  },
+  "media_viewer_unlinkConfirmSiteBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmSiteBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its site. An item a dive or gear item still uses is kept, with only its site link cleared."
+  },
+  "media_viewer_unlinkConfirmGearBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmGearBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its gear item. An item a dive or dive site still uses is kept, with only its gear link cleared."
   },
   "media_viewer_locatedFileChanged": "The file you located has changed or moved since. Locate it again, or cancel.",
   "@media_viewer_locatedFileChanged": {
@@ -34081,6 +34129,10 @@
   "@media_editCard_color": {
     "description": "What a photo's editing sitting changed, in its History entry: its colour adjustment."
   },
+  "media_editCard_unlink": "Unlink",
+  "@media_editCard_unlink": {
+    "description": "What a photo's editing sitting changed, in its History entry: it was unlinked."
+  },
   "media_editCard_details": "Details",
   "@media_editCard_details": {
     "description": "What a photo's editing sitting changed, in its History entry: a site attachment's category and display size."
@@ -37727,6 +37779,28 @@
   "tags_action_edit": "Edit tags",
   "media_info_tags": "Tags",
   "media_info_noTags": "No tags yet",
+  "media_info_gear": "Gear",
+  "media_info_noGear": "No gear linked",
+  "media_info_editGear": "Edit gear",
+  "media_info_openGear": "Open {name}",
+  "@media_info_openGear": {"description": "Tooltip on a gear chip in the photo info panel; opens that gear item's page.", "placeholders": {"name": {"type": "String"}}},
+  "media_gearSheet_title": "Gear in this photo",
+  "media_gearSheet_onThisDive": "On this dive",
+  "media_gearSheet_yourGear": "Your gear",
+  "media_gearSheet_search": "Search gear",
+  "media_gearSheet_empty": "No gear in your inventory yet",
+  "media_library_linkToGear": "Link to gear",
+  "media_bulkGear_title": "{count, plural, =1{Gear on 1 media item} other{Gear on {count} media items}}",
+  "@media_bulkGear_title": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_confirmAdding": "{count, plural, =1{Linking to 1 media item} other{Linking to all {count} media items}}",
+  "@media_bulkGear_confirmAdding": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_confirmRemoving": "{count, plural, =1{Unlinking from 1 media item} other{Unlinking from all {count} media items}}",
+  "@media_bulkGear_confirmRemoving": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_applied": "{count, plural, =1{Updated gear on 1 media item} other{Updated gear on {count} media items}}",
+  "@media_bulkGear_applied": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_failed": "Could not update gear: {error}",
+  "@media_bulkGear_failed": {"placeholders": {"error": {"type": "String"}}},
+  "media_bulkGear_undoFailed": "Couldn't undo the gear change.",
   "media_info_showWithTag": "Show media tagged {tagName}",
   "@media_info_showWithTag": {"placeholders": {"tagName": {"type": "String"}}},
   "media_library_filter_tags": "Tags",
@@ -38396,6 +38470,20 @@
   "@equipment_photos_deleteCheckInWithPhotos": {"placeholders": {"count": {"type": "int"}}},
   "media_import_review_linkToGear": "Link to equipment",
   "equipment_photos_title": "Photos",
+  "equipment_divePhotos_title": "In dive photos",
+  "@equipment_divePhotos_title": {"description": "Gear page card listing dive photos and videos linked to the item as showing it (not its own reference photos)."},
+  "equipment_divePhotos_empty": "Link photos from your dives that show this item.",
+  "equipment_divePhotos_link": "Link photos",
+  "equipment_divePhotos_showAll": "Show all ({count})",
+  "@equipment_divePhotos_showAll": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_divePhotos_unlink": "Unlink",
+  "equipment_divePhotos_sheetTitle": "Link photos to {name}",
+  "@equipment_divePhotos_sheetTitle": {"placeholders": {"name": {"type": "String"}}},
+  "equipment_divePhotos_divesWithGear": "Dives with this gear",
+  "equipment_divePhotos_allPhotos": "All photos",
+  "equipment_divePhotos_apply": "{count, plural, =1{Apply 1 change} other{Apply {count} changes}}",
+  "@equipment_divePhotos_apply": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_divePhotos_noPhotos": "No photos here yet",
   "equipment_photos_add": "Add photos",
   "equipment_photos_empty": "Add photos of this item, its serial number label or markings, for reference.",
   "equipment_photos_setCover": "Use as cover photo",

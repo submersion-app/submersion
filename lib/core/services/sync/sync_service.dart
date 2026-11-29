@@ -17,6 +17,7 @@ import 'package:submersion/core/database/weather_fetched_at_repair.dart';
 import 'package:submersion/core/database/combine_source_slot_stamp.dart';
 import 'package:submersion/core/database/combined_dive_summary_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
+import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
@@ -1538,6 +1539,10 @@ class SyncService {
   /// download with no primary row, which the v356 stamp then took for a
   /// combined dive, and a live series duplicating its source's own under
   /// another computer's label (issue #4847); both read the touched dives.
+  /// One below v398 copies a site's altitude and water type onto a dive it
+  /// links (issue #5040); that clear reads the touched dives. The v398 fill
+  /// of empty entry and exit methods is not repeated here: it would put
+  /// back a method the diver cleared on another device.
   Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1548,6 +1553,9 @@ class SyncService {
       // base-file path runs this after its apply has committed.
       if (await fillDiveWaterTempsFromSources(db, diveIds: touchedDiveIds) >
           0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
+      if (await clearSiteCopiedDiveValues(db, diveIds: touchedDiveIds) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.dives)});
       }
       if (await stampCombinedDiveSourceSlots(db, diveIds: touchedDiveIds) > 0) {
@@ -2245,6 +2253,12 @@ class SyncService {
           (type: 'media', records: data.media, hasUpdatedAt: false),
           // After both parents (media and tags), issue #1970.
           (type: 'mediaTags', records: data.mediaTags, hasUpdatedAt: false),
+          // After both parents (media and equipment), issue #5046.
+          (
+            type: 'mediaEquipment',
+            records: data.mediaEquipment,
+            hasUpdatedAt: false,
+          ),
           (
             type: 'mediaEnrichment',
             records: data.mediaEnrichment,
@@ -3295,6 +3309,7 @@ class SyncService {
     'siteTags': false,
     'equipmentTags': false,
     'mediaTags': false,
+    'mediaEquipment': false,
     'documentTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
@@ -3740,6 +3755,11 @@ class SyncService {
     'mediaTags': [
       (field: 'mediaId', parent: 'media', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    // v395: gear linked to photos and videos (issue #5046).
+    'mediaEquipment': [
+      (field: 'mediaId', parent: 'media', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
     ],
     'documentTags': [
       (field: 'documentId', parent: 'documents', nullable: false),
