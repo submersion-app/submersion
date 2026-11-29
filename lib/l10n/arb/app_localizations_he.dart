@@ -21773,6 +21773,45 @@ class AppLocalizationsHe extends AppLocalizations {
       'הועבר לצלילה אחרת מאז ביטול הנעילה. בטל, ואז בטל שוב את הנעילה.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'בטל קישור לצלילה';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'בטל קישור לאתר';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'בטל קישור לציוד';
+
+  @override
+  String get media_viewer_unlink => 'בטל קישור';
+
+  @override
+  String get media_viewer_unlinkHeldDive => 'הקישור לצלילה זו יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldSite => 'הקישור לאתר זה יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldGear => 'הקישור לפריט ציוד זה יבוטל בשמירה';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary => 'יוסר מהספרייה שלך בשמירה';
+
+  @override
+  String get media_viewer_unlinkUndo => 'ביטול';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'מסיר פריט זה מהספרייה שלך, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם אתר צלילה או פריט ציוד עדיין משתמשים בו. קובץ המקור שלך לא ייפגע.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'מסיר פריט זה מהספרייה שלך, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה או פריט ציוד עדיין משתמשים בו. קובץ המקור שלך לא ייפגע.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'מסיר פריט זה מהספרייה שלך, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה או אתר צלילה עדיין משתמשים בו. קובץ המקור שלך לא ייפגע.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'הקובץ שאותר השתנה או הועבר מאז. אתר אותו שוב או בטל.';
 
@@ -56055,6 +56094,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_editCard_color => 'צבע';
 
   @override
+  String get media_editCard_unlink => 'בטל קישור';
+
+  @override
   String get media_editCard_details => 'פרטים';
 
   @override
@@ -62490,6 +62532,90 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_info_noTags => 'אין תגיות עדיין';
 
   @override
+  String get media_info_gear => 'ציוד';
+
+  @override
+  String get media_info_noGear => 'אין ציוד מקושר';
+
+  @override
+  String get media_info_editGear => 'עריכת ציוד';
+
+  @override
+  String media_info_openGear(String name) {
+    return 'פתיחת $name';
+  }
+
+  @override
+  String get media_gearSheet_title => 'ציוד בתמונה זו';
+
+  @override
+  String get media_gearSheet_onThisDive => 'בצלילה זו';
+
+  @override
+  String get media_gearSheet_yourGear => 'הציוד שלך';
+
+  @override
+  String get media_gearSheet_search => 'חיפוש ציוד';
+
+  @override
+  String get media_gearSheet_empty => 'עדיין אין ציוד במלאי';
+
+  @override
+  String get media_library_linkToGear => 'קישור לציוד';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ציוד ב-$count פריטי מדיה',
+      one: 'ציוד בפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'קישור לכל $count פריטי המדיה',
+      one: 'קישור לפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ביטול קישור מכל $count פריטי המדיה',
+      one: 'ביטול קישור מפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הציוד עודכן ב-$count פריטי מדיה',
+      one: 'הציוד עודכן בפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'לא ניתן לעדכן את הציוד: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed => 'לא ניתן לבטל את שינוי הציוד.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'הצג מדיה עם התגית $tagName';
   }
@@ -64080,6 +64206,49 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_photos_title => 'תמונות';
+
+  @override
+  String get equipment_divePhotos_title => 'בתמונות צלילה';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'קשרו תמונות מהצלילות שלכם שבהן הפריט הזה מופיע.';
+
+  @override
+  String get equipment_divePhotos_link => 'קישור תמונות';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'הצג הכול ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'ביטול קישור';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'קישור תמונות ל-$name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear => 'צלילות עם ציוד זה';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'כל התמונות';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'החלת $count שינויים',
+      one: 'החלת שינוי אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'אין כאן תמונות עדיין';
 
   @override
   String get equipment_photos_add => 'הוספת תמונות';

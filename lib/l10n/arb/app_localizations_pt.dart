@@ -22254,6 +22254,49 @@ class AppLocalizationsPt extends AppLocalizations {
       'Movido para outro mergulho desde que o desbloqueou. Cancele e desbloqueie-o novamente.';
 
   @override
+  String get media_viewer_unlinkFromDive => 'Desvincular do mergulho';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'Desvincular do local';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'Desvincular do equipamento';
+
+  @override
+  String get media_viewer_unlink => 'Desvincular';
+
+  @override
+  String get media_viewer_unlinkHeldDive =>
+      'Será desvinculado deste mergulho ao guardar';
+
+  @override
+  String get media_viewer_unlinkHeldSite =>
+      'Será desvinculado deste local ao guardar';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'Será desvinculado deste equipamento ao guardar';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary =>
+      'Será removido da sua biblioteca ao guardar';
+
+  @override
+  String get media_viewer_unlinkUndo => 'Desfazer';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'Remove este item da sua biblioteca, juntamente com as cópias na nuvem e as miniaturas, a menos que um ponto de mergulho ou um equipamento ainda o use. O seu ficheiro original não é afetado.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'Remove este item da sua biblioteca, juntamente com as cópias na nuvem e as miniaturas, a menos que um mergulho ou um equipamento ainda o use. O seu ficheiro original não é afetado.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'Remove este item da sua biblioteca, juntamente com as cópias na nuvem e as miniaturas, a menos que um mergulho ou um ponto de mergulho ainda o use. O seu ficheiro original não é afetado.';
+
+  @override
   String get media_viewer_locatedFileChanged =>
       'O arquivo localizado foi alterado ou movido desde então. Localize-o novamente ou cancele.';
 
@@ -57225,6 +57268,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_editCard_color => 'Cor';
 
   @override
+  String get media_editCard_unlink => 'Desvincular';
+
+  @override
   String get media_editCard_details => 'Detalhes';
 
   @override
@@ -63774,6 +63820,91 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_info_noTags => 'Ainda sem etiquetas';
 
   @override
+  String get media_info_gear => 'Equipamento';
+
+  @override
+  String get media_info_noGear => 'Nenhum equipamento associado';
+
+  @override
+  String get media_info_editGear => 'Editar equipamento';
+
+  @override
+  String media_info_openGear(String name) {
+    return 'Abrir $name';
+  }
+
+  @override
+  String get media_gearSheet_title => 'Equipamento nesta foto';
+
+  @override
+  String get media_gearSheet_onThisDive => 'Neste mergulho';
+
+  @override
+  String get media_gearSheet_yourGear => 'O seu equipamento';
+
+  @override
+  String get media_gearSheet_search => 'Pesquisar equipamento';
+
+  @override
+  String get media_gearSheet_empty => 'Ainda sem equipamento no inventário';
+
+  @override
+  String get media_library_linkToGear => 'Associar a equipamento';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Equipamento em $count itens de mídia',
+      one: 'Equipamento em $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Associando a todos os $count itens de mídia',
+      one: 'Associando a $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Desassociando de todos os $count itens de mídia',
+      one: 'Desassociando de $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Equipamento atualizado em $count itens de mídia',
+      one: 'Equipamento atualizado em $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'Não foi possível atualizar o equipamento: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed =>
+      'Não foi possível desfazer a alteração do equipamento.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'Mostrar mídia com a etiqueta $tagName';
   }
@@ -65402,6 +65533,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_photos_title => 'Fotos';
+
+  @override
+  String get equipment_divePhotos_title => 'Em fotos de mergulho';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'Associe fotos dos seus mergulhos em que este equipamento aparece.';
+
+  @override
+  String get equipment_divePhotos_link => 'Associar fotos';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'Mostrar todas ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'Desassociar';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'Associar fotos a $name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear =>
+      'Mergulhos com este equipamento';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'Todas as fotos';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aplicar $count alterações',
+      one: 'Aplicar $count alteração',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'Ainda não há fotos aqui';
 
   @override
   String get equipment_photos_add => 'Adicionar fotos';

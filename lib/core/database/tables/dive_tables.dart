@@ -84,9 +84,10 @@ class Dives extends Table {
   RealColumn get swellHeight => real().nullable()(); // meters
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
+  // The dive's own water type; null reads dive_sites.water_type
   TextColumn get waterType => text().nullable()();
-  // Altitude for altitude diving
-  RealColumn get altitude => real().nullable()(); // meters above sea level
+  // The dive's own altitude in meters; null reads dive_sites.altitude
+  RealColumn get altitude => real().nullable()();
   // Surface pressure for altitude/weather corrections
   RealColumn get surfacePressure => real().nullable()(); // bar (default ~1.013)
   // Surface interval before this dive as the computer or diver gave it, NULL
@@ -404,7 +405,7 @@ class DiveWeights extends Table {
   /// Empty when unnamed; the placement stays in [weightType].
   TextColumn get label => text().withDefault(const Constant(''))();
 
-  /// v395: the side this weight is carried on, 'left' or 'right' (issue
+  /// v399: the side this weight is carried on, 'left' or 'right' (issue
   /// #5028); null means both sides, split evenly.
   TextColumn get side => text().nullable()();
   IntColumn get createdAt => integer()();
