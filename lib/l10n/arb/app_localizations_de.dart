@@ -25573,6 +25573,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sie werden automatisch übernommen, sobald das App-Store-Update dieses Geräts diese Version erreicht. Das Update befindet sich möglicherweise noch in der Prüfung oder ist, falls jenes Gerät eine Beta verwendet (TestFlight oder Google Play-Test), noch nicht veröffentlicht: Tritt auf diesem Gerät derselben Beta bei, oder warte auf die nächste Version.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Die Änderungen kommen an, sobald diese Website eine mindestens ebenso neue Version verwendet. Wenn jenes Gerät die Beta nutzt, öffne die Beta-Web-App unter $address, oder warte auf die nächste stabile Version.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Lade diese Seite neu, um sie zu erhalten.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Die Änderungen kommen an, sobald diese Website auf eine mindestens ebenso neue Version aktualisiert ist.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Verbunden mit $providerName';
   }
@@ -32131,6 +32144,22 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Erhalte neue Funktionen frühzeitig über das Beta-Programm';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Beta-Web-App ausprobieren';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Neue Funktionen früher, unter $address. Die App hat eine eigene Bibliothek; synchronisiere, um deine Tauchgänge dort zu sehen.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Stabile Web-App verwenden';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Unter $address. Die App hat eine eigene Bibliothek, getrennt von dieser.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Zuletzt geprüft';

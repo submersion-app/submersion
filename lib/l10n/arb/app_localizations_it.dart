@@ -25602,6 +25602,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Verranno applicate automaticamente quando l\'aggiornamento dell\'app store per questo dispositivo raggiungerà quella versione. Potrebbe essere ancora in revisione oppure, se l\'altro dispositivo usa una beta (TestFlight o test di Google Play), non ancora pubblicato: unisciti alla stessa beta su questo dispositivo, oppure attendi la prossima versione.';
 
   @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Arriveranno quando questo sito userà una versione almeno altrettanto recente. Se l\'altro dispositivo è sulla beta, apri l\'app web beta su $address, oppure attendi la prossima versione stabile.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Ricarica questa pagina per riceverle.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Arriveranno quando questo sito sarà aggiornato a una versione almeno altrettanto recente.';
+
+  @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
     return 'Connesso a $providerName';
   }
@@ -32206,6 +32219,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Ricevi in anteprima le nuove funzionalità tramite il programma beta';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Prova l\'app web beta';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Nuove funzionalità in anteprima, su $address. Ha una propria libreria; sincronizza per vedere lì le tue immersioni.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Usa l\'app web stabile';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Su $address. Ha una propria libreria, separata da questa.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Ultimo controllo';
