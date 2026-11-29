@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
@@ -132,5 +133,70 @@ void main() {
     await tester.tap(find.text('Apply 1'));
     await tester.pumpAndSettle();
     expect(tester.widget<EditableText>(input).controller.text, '120');
+  });
+
+  group('the linked line', () {
+    // Linked, with every value the record states already filled: the
+    // review has nothing to offer, so the line is the way to unlink, even
+    // for a record with no manufacturer pages (no card on the item page).
+    const linked = EquipmentItem(
+      id: 'e1',
+      name: 'Perdix',
+      type: EquipmentType.computer,
+      brand: 'Shearwater',
+      model: 'Perdix 2',
+      catalogueId: 'shearwater-perdix-2',
+      attributes: [
+        EquipmentAttribute(
+          id: 'a',
+          equipmentId: 'e1',
+          key: 'connectivity',
+          valueText: 'ble',
+        ),
+      ],
+    );
+    final line = find.text(l.equipment_catalogue_linkedLine);
+    final unlink = find.byKey(const ValueKey('gear-catalogue-unlink'));
+
+    testWidgets('shows for a linked item with nothing to offer', (
+      tester,
+    ) async {
+      await pump(tester, item: linked);
+      expect(line, findsOneWidget);
+      expect(find.byKey(const ValueKey('gear-catalogue-review')), findsNothing);
+    });
+
+    testWidgets('Unlink clears the link in the sitting only', (tester) async {
+      final session = await pump(tester, item: linked);
+      await tester.tap(unlink);
+      await tester.pumpAndSettle();
+      expect(session.valueOf(gearCatalogueIdField), isNull);
+      expect(session.stored.catalogueId, 'shearwater-perdix-2');
+      // The values taken from the record stay.
+      expect(session.working.attributes.single.valueText, 'ble');
+      expect(line, findsNothing);
+    });
+
+    testWidgets('an unlinked item sees the review instead', (tester) async {
+      await pump(tester);
+      expect(line, findsNothing);
+      expect(
+        find.byKey(const ValueKey('gear-catalogue-review')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('not when the name now names no record: Save unlinks', (
+      tester,
+    ) async {
+      await pump(tester, item: linked.copyWith(model: 'Teric'));
+      expect(line, findsNothing);
+    });
+
+    testWidgets('a record this catalogue lacks keeps the line', (tester) async {
+      // Another device's catalogue may know it, so Save keeps the link.
+      await pump(tester, item: linked.copyWith(catalogueId: 'gone'));
+      expect(line, findsOneWidget);
+    });
   });
 }

@@ -86,6 +86,7 @@ class MediaIdentificationService {
     NamingLevel Function()? chosenLevel,
     Future<String?> Function()? deviceId,
     String Function()? newRunId,
+    int? Function()? boxLimit,
   }) : _engine = engine,
        _loadPack = loadPack,
        _identifications = identifications,
@@ -108,7 +109,8 @@ class MediaIdentificationService {
        _namingLevel = namingLevel ?? (() async => null),
        _chosenLevel = chosenLevel,
        _deviceId = deviceId ?? syncDeviceIdOrNull,
-       _newRunId = newRunId ?? const Uuid().v4;
+       _newRunId = newRunId ?? const Uuid().v4,
+       _boxLimit = boxLimit ?? (() => null);
 
   final VisionEngine _engine;
   final Future<LoadedPack?> Function() _loadPack;
@@ -173,6 +175,11 @@ class MediaIdentificationService {
   /// A run id, minted when an analysis of a media starts (issue #4876).
   final String Function() _newRunId;
 
+  /// The most animals one photo or video frame yields, the diver's choice,
+  /// or null for the pack's own. A new limit applies to what is looked at
+  /// next: media already analysed keep what they found.
+  final int? Function() _boxLimit;
+
   final _log = LoggerService.forClass(MediaIdentificationService);
 
   /// Insertion-ordered (a map literal is a LinkedHashMap): the newest
@@ -205,6 +212,12 @@ class MediaIdentificationService {
 
   LoadedPack? _pack;
   String? _loadedModels;
+
+  /// What each engine holds, by the key a service loaded it under. The
+  /// app's service and the Identify viewer's share one engine, so each
+  /// sees the other's loads and unloads: models loaded with another box
+  /// limit, or let go of, are loaded again before the next photo.
+  static final _engineHolds = Expando<String>('vision models held');
   Timer? _idleTimer;
   var _disposed = false;
 
@@ -809,16 +822,24 @@ class MediaIdentificationService {
   }
 
   Future<void> _ensureLoaded(LoadedPack pack) async {
-    final key = '${pack.pack.directory}|${pack.pack.manifest.packVersion}';
-    if (_loadedModels == key) return;
+    // The limit is read at every load check, so a new one is loaded before
+    // the next photo or frame is looked at.
+    final limit = _boxLimit();
+    final key =
+        '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
+        '${limit ?? ''}';
+    if (_loadedModels == key && _engineHolds[_engine] == key) return;
+    // Unknown until the load ends, which may leave the engine empty.
+    _engineHolds[_engine] = null;
     await _engine.load(
       VisionModels.fromManifest(
         pack.pack.manifest,
         detectorPaths: pack.pack.detectorPaths,
         classifierPath: pack.pack.classifierPath,
-      ),
+      ).withBoxLimit(limit),
     );
     _loadedModels = key;
+    _engineHolds[_engine] = key;
     _memoryReadout?.recordLater(() => 'load');
   }
 
@@ -841,6 +862,7 @@ class MediaIdentificationService {
     _idleTimer?.cancel();
     if (_loadedModels == null) return;
     _loadedModels = null;
+    _engineHolds[_engine] = null;
     try {
       await _engine.unload();
       _memoryReadout?.recordLater(() => 'unload');

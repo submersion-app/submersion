@@ -134,6 +134,10 @@ class SettingsKeys {
   /// naming level's id (issue #4721).
   static const String marineLifeNamingLevel = 'species_id_naming_level';
 
+  /// Device-local: the most animals one photo or video frame yields, in
+  /// place of the model's own (issue #5179). Unset reads as the model's.
+  static const String speciesIdBoxLimit = 'species_id_box_limit';
+
   /// What the viewer draws over photos and videos for the animals found
   /// (issue #4825): names, allLife or off. Unset reads as names.
   static const String marineLifeLabelMode = 'species_id_label_mode';

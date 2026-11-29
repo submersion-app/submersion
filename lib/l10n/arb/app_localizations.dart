@@ -47856,6 +47856,24 @@ abstract class AppLocalizations {
   /// **'{chosen} is not in this version of the model, so the app uses {inForce} until an update adds {chosen}. Choose {inForce} to keep using it.'**
   String settings_speciesId_levelFallback(String chosen, String inForce);
 
+  /// Marine life identification settings: label of the choice of the most animals one photo or video frame can yield
+  ///
+  /// In en, this message translates to:
+  /// **'Animals per photo or frame'**
+  String get settings_speciesId_boxLimit;
+
+  /// Under the animals-per-photo choice: what the limit does, its cost in time, and that media already analysed keep their results until the diver chooses Analyse again (media_labels_analyseAgain)
+  ///
+  /// In en, this message translates to:
+  /// **'The most animals found in one photo or video frame. A higher limit finds more of a crowded scene but takes longer. Photos and videos already looked at keep what they found until you choose Analyse again.'**
+  String get settings_speciesId_boxLimitDescription;
+
+  /// The default choice of the animals-per-photo limit: the installed model's own limit
+  ///
+  /// In en, this message translates to:
+  /// **'Model default ({count})'**
+  String settings_speciesId_boxLimitDefault(int count);
+
   /// No description provided for @settings_speciesId_kept.
   ///
   /// In en, this message translates to:
@@ -106230,6 +106248,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Review'**
   String get equipment_catalogue_review;
+
+  /// No description provided for @equipment_catalogue_linkedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to the equipment catalogue'**
+  String get equipment_catalogue_linkedLine;
+
+  /// No description provided for @equipment_catalogue_unlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get equipment_catalogue_unlink;
 
   /// No description provided for @equipment_catalogue_sheetSource.
   ///

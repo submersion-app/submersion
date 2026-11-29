@@ -29451,6 +29451,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'בעלי חיים לכל תמונה או פריים';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'המספר המרבי של בעלי חיים שנמצאים בתמונה אחת או בפריים אחד של סרטון. מגבלה גבוהה יותר מוצאת יותר בסצנה צפופה, אבל לוקחת יותר זמן. תמונות וסרטונים שכבר נבדקו שומרים את מה שנמצא בהם עד שבוחרים ב„ניתוח מחדש”.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'ברירת המחדל של המודל ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept => 'הצעות שנשמרו במכשיר הזה';
 
   @override
@@ -66661,6 +66673,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_catalogue_review => 'עיון';
+
+  @override
+  String get equipment_catalogue_linkedLine => 'מקושר לקטלוג הציוד';
+
+  @override
+  String get equipment_catalogue_unlink => 'ביטול הקישור';
 
   @override
   String equipment_catalogue_sheetSource(String publisher, String date) {

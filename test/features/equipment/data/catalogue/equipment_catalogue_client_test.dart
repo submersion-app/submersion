@@ -24,6 +24,15 @@ void main() {
     expect(await client.fetch(), '{"m":"Ü"}');
   });
 
+  test('throws on a body that is not UTF-8, so nothing damaged is kept', () {
+    final client = EquipmentCatalogueClient(
+      client: MockClient(
+        (_) async => http.Response.bytes([0x7b, 0xff, 0xfe, 0x7d], 200),
+      ),
+    );
+    expect(client.fetch(), throwsA(isA<EquipmentCatalogueFetchException>()));
+  });
+
   test('returns null on 404: nothing is published yet', () async {
     final client = EquipmentCatalogueClient(
       client: MockClient((_) async => http.Response('', 404)),

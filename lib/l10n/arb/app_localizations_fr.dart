@@ -30265,6 +30265,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'Animaux par photo ou image';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'Le nombre maximal d\'animaux trouvés dans une photo ou une image de vidéo. Une limite plus élevée en trouve davantage dans une scène chargée, mais prend plus de temps. Les photos et vidéos déjà analysées gardent ce qui y a été trouvé jusqu\'à ce que vous choisissiez « Analyser à nouveau ».';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'Valeur du modèle ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept =>
       'Suggestions conservées sur cet appareil';
 
@@ -68182,6 +68194,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_catalogue_review => 'Vérifier';
+
+  @override
+  String get equipment_catalogue_linkedLine => 'Lié au catalogue d\'équipement';
+
+  @override
+  String get equipment_catalogue_unlink => 'Délier';
 
   @override
   String equipment_catalogue_sheetSource(String publisher, String date) {

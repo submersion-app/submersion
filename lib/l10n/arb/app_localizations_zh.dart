@@ -28454,6 +28454,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => '每张照片或每帧的动物数';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      '在一张照片或一帧视频中找到的动物数量上限。上限越高，在拥挤的画面中能找到越多，但耗时更长。已分析过的照片和视频会保留已找到的结果，直到你选择“重新分析”。';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return '模型默认值（$count）';
+  }
+
+  @override
   String get settings_speciesId_kept => '此设备上保留的建议';
 
   @override
@@ -63770,6 +63782,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_catalogue_review => '查看';
+
+  @override
+  String get equipment_catalogue_linkedLine => '已关联到装备目录';
+
+  @override
+  String get equipment_catalogue_unlink => '取消关联';
 
   @override
   String equipment_catalogue_sheetSource(String publisher, String date) {

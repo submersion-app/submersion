@@ -113,6 +113,14 @@ void holdGearCatalogueReview(
   session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
 }
 
+/// Unlinks the item in the sitting: written only by the editor's Save, gone
+/// with a Cancel. The values taken from the record stay, as they do with
+/// the manufacturer card's Unlink.
+void holdGearCatalogueUnlink(EditSession<EquipmentItem> session) {
+  if (session.isDisposed || session.isFrozen) return;
+  session.set(gearCatalogueIdField, null);
+}
+
 /// Takes [estimate] in the sitting (issue #5145): sets the field to the
 /// similar model's figure and marks it an estimate, so the item shows it as
 /// one until the diver types their own. Written only by the editor's Save.
