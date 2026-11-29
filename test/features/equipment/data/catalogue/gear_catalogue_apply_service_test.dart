@@ -1,0 +1,144 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
+import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// The review list's writes (issue #5196): every Apply is one bulk change,
+/// read against the item as stored now.
+const _record = EquipmentCatalogueRecord(
+  id: 'apeks-mtx-r',
+  manufacturer: 'Apeks',
+  model: 'MTX-R',
+  type: EquipmentType.secondStage,
+  attributes: {'cold_water_rated': true, 'dry_weight_kg': 0.2},
+);
+
+final _catalogue = EquipmentCatalogue(
+  EquipmentCatalogueFile(
+    format: 1,
+    generatedAt: DateTime.utc(2026, 11, 29),
+    records: const [_record],
+  ),
+);
+
+EquipmentItem _item(String id, {String? link}) => EquipmentItem(
+  id: id,
+  name: 'Reg $id',
+  type: EquipmentType.secondStage,
+  brand: 'Apeks',
+  model: 'MTX-R',
+  catalogueId: link,
+);
+
+Object? _value(EquipmentItem item, String key) =>
+    item.attributes.where((a) => a.key == key).firstOrNull?.valueNum;
+
+void main() {
+  late AppDatabase db;
+  late EquipmentRepository repo;
+  late GearCatalogueApplyService service;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    addTearDown(SyncCoordinator.reset);
+    repo = EquipmentRepository();
+    service = GearCatalogueApplyService(repository: repo);
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<GearCataloguePair> listed(EquipmentItem item) async {
+    await repo.createEquipment(item);
+    final stored = (await repo.getEquipmentById(item.id))!;
+    return findGearCataloguePairs([stored], _catalogue).single;
+  }
+
+  test('apply links every requested item in one bulk change', () async {
+    final a = await listed(_item('a'));
+    final b = await listed(_item('b'));
+    final changeLog = ChangeLogRepository();
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    final written = await service.apply([
+      (pair: a, ticked: {'cold_water_rated', 'dry_weight_kg'}),
+      (pair: b, ticked: {'cold_water_rated'}),
+    ]);
+    expect(written, 2);
+    final storedA = (await repo.getEquipmentById('a'))!;
+    final storedB = (await repo.getEquipmentById('b'))!;
+    expect(
+      (storedA.catalogueId, storedB.catalogueId),
+      ('apeks-mtx-r', 'apeks-mtx-r'),
+    );
+    expect(_value(storedA, 'dry_weight_kg'), 0.2);
+    expect(_value(storedB, 'dry_weight_kg'), isNull);
+    expect(storedB.catalogueAnswers.declined['apeks-mtx-r'], {'dry_weight_kg'});
+    await changeLog.settleAll();
+    final operations = await db
+        .customSelect('SELECT label FROM change_log_operations')
+        .get();
+    expect(operations.map((row) => row.data['label']), ['bulk_edit']);
+  });
+
+  test('a value changed since listing is not overwritten', () async {
+    final pair = await listed(_item('a'));
+    final changed = (await repo.getEquipmentById('a'))!.copyWith(
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'a',
+          key: 'dry_weight_kg',
+          valueNum: 0.4,
+        ),
+      ],
+    );
+    await repo.updateEquipment(changed);
+    await service.apply([
+      (pair: pair, ticked: {'dry_weight_kg'}),
+    ]);
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(_value(stored, 'dry_weight_kg'), 0.4);
+    expect(stored.catalogueId, 'apeks-mtx-r');
+  });
+
+  test('nothing is written for an item deleted since listing', () async {
+    final pair = await listed(_item('a'));
+    await repo.deleteEquipment('a');
+    expect(
+      await service.apply([
+        (pair: pair, ticked: {'dry_weight_kg'}),
+      ]),
+      0,
+    );
+    expect(await repo.getEquipmentById('a'), isNull);
+  });
+
+  test('notSame records the answer', () async {
+    final pair = await listed(_item('a'));
+    await service.notSame(pair);
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueAnswers.notSame, {'apeks-mtx-r'});
+    expect(stored.catalogueId, isNull);
+    expect(findGearCataloguePairs([stored], _catalogue), isEmpty);
+  });
+
+  test('noThanks declines the offered fields', () async {
+    final pair = await listed(_item('a', link: 'apeks-mtx-r'));
+    await service.noThanks(pair);
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueAnswers.declined['apeks-mtx-r'], {
+      'cold_water_rated',
+      'dry_weight_kg',
+    });
+    expect(stored.catalogueId, 'apeks-mtx-r');
+    expect(findGearCataloguePairs([stored], _catalogue), isEmpty);
+  });
+}

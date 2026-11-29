@@ -1,0 +1,90 @@
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+
+/// One Apply request from the review list: a pairing and the fields the
+/// diver left ticked.
+typedef GearCatalogueApplyRequest = ({
+  GearCataloguePair pair,
+  Set<String> ticked,
+});
+
+/// Writes the catalogue review list's answers (issue #5196).
+///
+/// Each item is read again before it is written, so an item deleted since
+/// the list was built is skipped, and a value changed since stays (the
+/// listed offer is compared with the item as stored now).
+class GearCatalogueApplyService {
+  GearCatalogueApplyService({EquipmentRepository? repository})
+    : _repository = repository ?? EquipmentRepository();
+
+  final EquipmentRepository _repository;
+
+  /// Applies [requests] as one bulk change; returns how many items it wrote.
+  Future<int> apply(List<GearCatalogueApplyRequest> requests) async {
+    if (requests.isEmpty) return 0;
+    final written = await ChangeLogScope.bulk(
+      DatabaseService.instance.databaseOrNull,
+      label: ChangeLogLabels.bulkEdit,
+      body: () async {
+        var count = 0;
+        for (final (:pair, :ticked) in requests) {
+          final stored = await _current(pair);
+          if (stored == null) continue;
+          final next = gearItemWithCatalogueApplied(stored, pair.offer, ticked);
+          await _repository.updateEquipment(next, notify: false);
+          await _write(next, notify: false);
+          count++;
+        }
+        return count;
+      },
+    );
+    if (written > 0) SyncEventBus.notifyLocalChange();
+    return written;
+  }
+
+  /// The record is not this item: remembered, and an item linked to it is
+  /// unlinked.
+  Future<void> notSame(GearCataloguePair pair) async {
+    final stored = await _current(pair);
+    if (stored == null) return;
+    final record = pair.record.id;
+    await _write(
+      stored.copyWith(
+        catalogueId: stored.catalogueId == record ? null : stored.catalogueId,
+        clearCatalogueId: stored.catalogueId == record,
+        catalogueAnswers: stored.catalogueAnswers.withNotSame(record),
+      ),
+    );
+  }
+
+  /// No thanks for a linked item: the fields the record offered ticked are
+  /// declined, so the pairing leaves the list until the record offers more.
+  Future<void> noThanks(GearCataloguePair pair) async {
+    final stored = await _current(pair);
+    if (stored == null) return;
+    await _write(
+      stored.copyWith(
+        catalogueAnswers: stored.catalogueAnswers.withDeclined(pair.record.id, [
+          for (final row in pair.offer.rows)
+            if (row.startTicked) row.fieldName,
+        ]),
+      ),
+    );
+  }
+
+  Future<EquipmentItem?> _current(GearCataloguePair pair) =>
+      _repository.getEquipmentById(pair.item.id);
+
+  Future<void> _write(EquipmentItem item, {bool notify = true}) =>
+      _repository.setCatalogueLink(
+        item.id,
+        catalogueId: item.catalogueId,
+        answers: item.catalogueAnswers,
+        notify: notify,
+      );
+}
