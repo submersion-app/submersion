@@ -23,6 +23,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v287: dive_tanks.passport_id (issue #2650).
     await _assertTankPassportIdColumn();
 
+    // v400: service_records.firmware_version (issue #5104). Every service
+    // record read selects the whole row, for the same reason.
+    await _assertFirmwareRecordColumn();
+
     // v270: the weight name columns (issue #956), defaulted to ''.
     await _assertWeightLabelColumns();
 
@@ -81,7 +85,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v385: trip_equipment.bag_equipment_id and bag_hlc (issue #4945).
     await _assertTripEquipmentBagColumn();
 
-    // v400: dive_weights.side and weight_preset_entries.side (issue #5028).
+    // v401: dive_weights.side and weight_preset_entries.side (issue #5028).
     // Every weight and preset entry read selects the whole row, for the same
     // reason.
     await _assertWeightSideColumns();

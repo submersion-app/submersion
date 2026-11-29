@@ -423,11 +423,18 @@ extension RungsFromV340 on AppDatabase {
     if (from < 399) await _assertSharedDocumentSchema();
     if (from < 399) await reportProgress();
 
-    // v400 (issue #5028): dive_weights.side and weight_preset_entries.side,
+    // v400 (issue #5104): service_records.firmware_version, the version a
+    // firmware update installed. Column only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 400 because main and
+    // open work hold 388 to 399.
+    if (from < 400) await _assertFirmwareRecordColumn();
+    if (from < 400) await reportProgress();
+
+    // v401 (issue #5028): dive_weights.side and weight_preset_entries.side,
     // the side a weight is carried on, for the trim figure's roll. Nullable
     // with no backfill, null meaning both sides; re-asserted in beforeOpen.
     // The floor does not move.
-    if (from < 400) await _assertWeightSideColumns();
-    if (from < 400) await reportProgress();
+    if (from < 401) await _assertWeightSideColumns();
+    if (from < 401) await reportProgress();
   }
 }

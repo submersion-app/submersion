@@ -196,6 +196,9 @@ enum ServiceCategory {
   replacement('Part Replacement'),
   cleaning('Cleaning'),
   calibration('Calibration'),
+  // A firmware update (issue #5104): not a service, so it never moves the
+  // item's last service date. Older builds read it as `other`.
+  firmwareUpdate('Firmware Update'),
   warranty('Warranty Service'),
   recall('Recall/Safety'),
   other('Other');
@@ -287,7 +290,7 @@ enum WeightType {
 
 /// Which side of the diver a weight is carried on (issue #5028), for the
 /// trim figure's roll. A weight with no side is carried on both sides,
-/// split evenly, which is how every weight logged before v400 reads.
+/// split evenly, which is how every weight logged before v401 reads.
 enum WeightSide { left, right }
 
 /// The [WeightSide] a stored `dive_weights.side` names, or null for both
