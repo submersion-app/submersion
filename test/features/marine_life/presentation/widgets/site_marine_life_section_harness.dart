@@ -193,9 +193,10 @@ Future<RecordingSpeciesRepository> pumpCard(
 TextStyle renderedStyle(WidgetTester tester, String text) =>
     tester.renderObject<RenderParagraph>(find.text(text).first).text.style!;
 
-/// The chip whose label is [label].
+/// The chip whose label is [label]: any kind, since every chip on the card
+/// builds a RawChip.
 Rect chipRect(WidgetTester tester, String label) => tester.getRect(
-  find.ancestor(of: find.text(label), matching: find.byType(Chip)).first,
+  find.ancestor(of: find.text(label), matching: find.byType(RawChip)).first,
 );
 
 /// The section header titled [title].
