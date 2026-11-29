@@ -39,6 +39,7 @@ void main() {
     String serial, {
     String role = 'stage',
     int at = 0,
+    bool planned = false,
   }) async {
     await db
         .into(db.dives)
@@ -46,6 +47,7 @@ void main() {
           DivesCompanion.insert(
             id: diveId,
             diverId: const Value('d1'),
+            isPlanned: Value(planned),
             diveDateTime: at,
             createdAt: 0,
             updatedAt: 0,
@@ -111,6 +113,20 @@ void main() {
       final row = (await TransmitterRepository().getForDiver('d1')).single;
       expect(row.role.name, 'stage');
     });
+
+    // Issue #5166: a plan can be dated months ahead.
+    test(
+      'a plan dated later does not set the role a logged dive reported',
+      () async {
+        await diveWithSerial('dive1', '7C0B19', role: 'deco');
+        await diveWithSerial('plan', '7C0B19', at: 1000, planned: true);
+
+        await registrar().registerNewSerials(['7C0B19'], diverId: 'd1');
+
+        final row = (await TransmitterRepository().getForDiver('d1')).single;
+        expect(row.role.name, 'deco');
+      },
+    );
 
     test('treats a serial padded with whitespace as the same serial', () async {
       await registrar().registerNewSerials(['7C0B19'], diverId: 'd1');

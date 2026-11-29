@@ -652,7 +652,9 @@ class CourseRequirementRepository {
   }
 
   /// The dives of [course]'s diver not yet credited to any of its
-  /// requirements. Binds ?1 to the course and ?2 to the diver; [window] and
+  /// requirements. A planned dive has not happened, so it earns no credit,
+  /// and it can be dated months ahead (issue #5166), where it would head the
+  /// suggestions. Binds ?1 to the course and ?2 to the diver; [window] and
   /// [orderAndLimit] number their own [variables] from ?3.
   // stats-scope-exempt: course credit is deliberate, not descriptive
   Future<List<RequirementDiveSummary>> _selectCandidates(
@@ -669,6 +671,7 @@ class CourseRequirementRepository {
             FROM dives d
             LEFT JOIN dive_sites s ON s.id = d.site_id
             WHERE d.diver_id = ?2
+              AND d.is_planned = 0
               $window
               AND d.id NOT IN (
                 SELECT l.dive_id

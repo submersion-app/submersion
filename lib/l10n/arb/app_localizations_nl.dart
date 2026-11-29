@@ -8329,6 +8329,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Wacht op duikcomputergegevens. Geen duiknummer tot de duik is gelogd.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Gedateerd na morgen. Zet Te water op de dag van de duik om hem te loggen.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profiel tekenen';
 
   @override
@@ -24867,6 +24871,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'Bibliotheek hersteld';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bibliotheek hersteld. $count gedeelde documenten konden niet worden hersteld: de pagina\'s staan niet meer in de opslag.',
+      one:
+          'Bibliotheek hersteld. $count gedeeld document kon niet worden hersteld: de pagina\'s staan niet meer in de opslag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'Deze back-up is verzegeld met een eerdere wachtwoordzin. Voer die wachtwoordzin of de herstelcode van toen in.';
 
@@ -25569,6 +25586,19 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'Ze worden automatisch toegepast zodra de appstore-update voor dit apparaat die versie bereikt. De update is mogelijk nog in beoordeling of, als het andere apparaat een bèta gebruikt (TestFlight of Google Play-test), nog niet uitgebracht: neem op dit apparaat deel aan dezelfde bèta, of wacht op de volgende versie.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Ze komen binnen zodra deze site een minstens even nieuwe versie gebruikt. Als het andere apparaat op de bèta zit, open dan de bèta-webapp op $address, of wacht op de volgende stabiele versie.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Laad deze pagina opnieuw om ze te ontvangen.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Ze komen binnen zodra deze site is bijgewerkt naar een minstens even nieuwe versie.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -32123,6 +32153,22 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Krijg nieuwe functies eerder via het bètaprogramma';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Probeer de bèta-webapp';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Nieuwe functies eerder, op $address. Die heeft een eigen bibliotheek; synchroniseer om je duiken daar te zien.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Gebruik de stabiele webapp';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Op $address. Die heeft een eigen bibliotheek, los van deze.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Laatst gecontroleerd';
@@ -42975,6 +43021,36 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrHelper_sku => 'Van de bon of het etiket, niet het serienummer';
+
+  @override
+  String get settings_conflict_ref_soldBy => 'Verkocht door';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Buddy';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Duikcentrum';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '\"$name\" behouden zoals getypt';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Verkoper wissen';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Gekocht van $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Hier gekocht';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Alles tonen ($count)';
+  }
 
   @override
   String get attrLabel_retailer => 'Verkoper';
@@ -64622,6 +64698,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Latere gegevens gebruiken dit record nog.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Dit document hoort bij een gedeelde bibliotheek met duiklocaties. Wijzig het op de pagina van het document.';
+
+  @override
   String get changeLog_reverted => 'Teruggezet';
 
   @override
@@ -67242,6 +67322,59 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compact is een smalle balk met statuslampjes. Banner is de welkomstbanner met je duiktotalen. Opgeslagen op dit apparaat.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Delen met $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'Elk lid van de bibliotheek kan het openen';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Gedeeld met $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Alleen jij';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary =>
+      'Uit de bibliotheek verwijderen';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Niet meer delen met $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'Andere leden verliezen dit document bij hun volgende synchronisatie. Jij houdt een privékopie.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Niet meer delen';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Verwijderen uit $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Alle leden verliezen dit document bij hun volgende synchronisatie.';
+
+  @override
+  String get documents_libraryShare_removed => 'Uit de bibliotheek verwijderd';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Laatst bewerkt door $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Gedeelde bibliotheken';
 
   @override
   String get popOut_openProfileWindow => 'Openen in een nieuw venster';

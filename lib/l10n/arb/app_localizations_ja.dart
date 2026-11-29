@@ -8069,6 +8069,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダイブコンピューターのデータ待ちです。記録されるまでダイブ番号は付きません。';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      '明日より後の日付です。記録するには、エントリーを潜った日に変更してください。';
+
+  @override
   String get diveLog_edit_profile_draw => 'プロファイルを描く';
 
   @override
@@ -24072,6 +24076,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'ライブラリを復元しました';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ライブラリを復元しました。共有ドキュメント$count件を復元できませんでした。ページがストレージに残っていません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'このバックアップは以前のパスフレーズで保護されています。そのパスフレーズか、当時のリカバリーコードを入力してください。';
 
@@ -24751,6 +24765,19 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'このデバイスのアプリストアのアップデートがそのバージョンに達すると、自動的に適用されます。まだ審査中か、相手のデバイスがベータ（TestFlightまたはGoogle Playのテスト）を使用している場合は未リリースの可能性があります。このデバイスでも同じベータに参加するか、次のリリースをお待ちください。';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'このサイトが同じかそれより新しいバージョンになると届きます。相手のデバイスがベータ版を使用している場合は、$address のベータ版ウェブアプリを開くか、次の安定版リリースをお待ちください。';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      '受け取るには、このページを再読み込みしてください。';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'このサイトが同じかそれより新しいバージョンに更新されると届きます。';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -30913,6 +30940,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_updates_joinBetaSubtitle => 'ベータプログラムで新機能をいち早く利用';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'ベータ版ウェブアプリを試す';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return '新機能をいち早く、$address で。独自のライブラリを持つため、同期するとそこでダイビングが表示されます。';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => '安定版ウェブアプリを使う';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return '$address で利用できます。このライブラリとは別の、独自のライブラリを持ちます。';
+  }
 
   @override
   String get settings_updates_lastChecked => '最終確認';
@@ -41391,7 +41434,37 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrHelper_sku => 'シリアル番号ではなく、レシートや製品ラベルに記載の番号';
 
   @override
-  String get attrLabel_retailer => '販売店';
+  String get settings_conflict_ref_soldBy => '販売者';
+
+  @override
+  String get equipment_seller_kindBuddy => 'バディ';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'ダイブセンター';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '「$name」を入力どおりに使う';
+  }
+
+  @override
+  String get equipment_seller_clear => '販売者をクリア';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return '$nameから購入';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'ここで購入';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'すべて表示（$count）';
+  }
+
+  @override
+  String get attrLabel_retailer => '販売者';
 
   @override
   String get attrLabel_product_url => 'ウェブリンク';
@@ -62357,6 +62430,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_block_inUse => 'この記録は後のデータでまだ使用されています。';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'このドキュメントは共有サイトライブラリに属しています。ドキュメントのページで変更してください。';
+
+  @override
   String get changeLog_reverted => '取り消し済み';
 
   @override
@@ -64902,6 +64979,57 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return '$libraryと共有';
+  }
+
+  @override
+  String get documents_libraryShare_hint => 'ライブラリのメンバー全員が開けます';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return '$libraryと共有中';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => '自分のみ';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'ライブラリから削除';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return '$libraryとの共有を停止しますか？';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      '他のメンバーは次回の同期でこのドキュメントを失います。あなたには非公開のコピーが残ります。';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => '共有を停止';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return '$libraryから削除しますか？';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'すべてのメンバーが次回の同期でこのドキュメントを失います。';
+
+  @override
+  String get documents_libraryShare_removed => 'ライブラリから削除しました';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return '最終編集: $name、$date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => '共有ライブラリ';
 
   @override
   String get popOut_openProfileWindow => '新しいウィンドウで開く';
