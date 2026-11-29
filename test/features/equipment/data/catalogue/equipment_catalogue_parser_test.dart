@@ -179,4 +179,25 @@ void main() {
     expect(light.attributeFor('beam_type')!.valueText, 'spot');
     expect(light.attributeFor('missing'), isNull);
   });
+
+  test('keeps a text-like value only when it has text', () {
+    final file = parseEquipmentCatalogue(
+      _file([
+        _record({
+          'id': 'maker-suit',
+          'model': 'Suit',
+          'equipmentType': 'wetsuit',
+          'attributes': {'thickness_mm': '7/5'},
+        }),
+        _record({
+          'id': 'maker-blank',
+          'model': 'Blank',
+          'equipmentType': 'wetsuit',
+          'attributes': {'thickness_mm': '  '},
+        }),
+      ]),
+    )!;
+    expect(file.records.first.attributes, {'thickness_mm': '7/5'});
+    expect(file.records.last.attributes, isEmpty);
+  });
 }

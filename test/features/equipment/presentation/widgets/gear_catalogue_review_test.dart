@@ -274,4 +274,39 @@ void main() {
   test('offerFor is what the sheet shows', () {
     expect(offerFor(_item(), _perdix).tickedByDefault, 2);
   });
+
+  testWidgets('unticking a ticked field leaves it out of the apply', (
+    tester,
+  ) async {
+    await pumpLine(
+      tester,
+      _item(
+        attributes: const [
+          EquipmentAttribute(
+            id: 'm',
+            equipmentId: 'e1',
+            key: 'mount',
+            valueText: 'wrist',
+          ),
+        ],
+      ),
+    );
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('Apply 1'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('catalogue-tick-connectivity')));
+    await tester.pumpAndSettle();
+    expect(find.text('Link only'), findsOneWidget);
+  });
+
+  testWidgets('a ticked brand takes the catalogue spelling', (tester) async {
+    final session = await pumpLine(tester, _item(brand: 'shearwater'));
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('catalogue-tick-brand')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply 3'));
+    await tester.pumpAndSettle();
+    expect(session.valueOf(gearBrandField), 'Shearwater');
+  });
 }
