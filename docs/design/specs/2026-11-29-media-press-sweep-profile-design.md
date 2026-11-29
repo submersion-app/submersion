@@ -76,3 +76,23 @@ as sweeping a mouse across the thumbnails does.
 - Test seams: widget tests for the grid gesture (start, sweep across cells,
   sticky over a gap, lift, selection mode untouched) and for the dive-detail
   wiring (a press moves the profile cursor, a lift clears it).
+
+## Follow-up: a steady Deco Status card (decided during the build)
+
+Measuring the after screenshots showed the Deco Status card, which sits
+above the Media card, grows a row of chips per deco stop at the cursor's
+moment. Every cursor driver (scrub, hover, press) resized it, so the
+thumbnails jumped under the finger mid-sweep (24 px for one stop; far more
+on a dive with stops from 40 m), and a mouse could bounce between a deco
+and a no-deco photo as the layout moved under it.
+
+Options weighed: reserve the card's tallest moment in the dive (chosen);
+one sideways-scrolling line of stops (later stops out of sight); the first
+stop plus a count (most stops reduced to a number).
+
+Design: `CompactDecoStatusCard` takes the dive's longest stop list
+(`reserveStops`, the stops of the moment with the most) and lays its bottom
+row out at least as tall as that list would need, with the reserve drawn
+invisibly and kept out of semantics. Every stop stays readable at every
+moment, a no-deco dive is unchanged, and a deco dive shows blank space at
+its no-deco moments.
