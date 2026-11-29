@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v395: `service_records.firmware_version` (TEXT, nullable), the
+/// Schema v399: `service_records.firmware_version` (TEXT, nullable), the
 /// version a firmware update installed (issue #5104). Nullable, no backfill,
 /// so the sync floor holds.
 void main() {
@@ -38,34 +38,32 @@ void main() {
               .getSingle())
           .data;
 
-  test('v395 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(395));
-    expect(AppDatabase.migrationVersions, contains(395));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(395));
+  test('v399 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(399));
+    expect(AppDatabase.migrationVersions, contains(399));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(399));
   });
 
   test(
-    'upgrading from v394 leaves existing records without a version',
+    'upgrading from v398 leaves existing records without a version',
     () async {
-      final db = AppDatabase(dbAt(394));
+      final db = AppDatabase(dbAt(398));
       addTearDown(db.close);
       expect(await stored(db), {'firmware_version': null});
     },
   );
 
-  test(
-    'a database a main build took past v395 gets the column at open',
-    () async {
-      // Main shipped v396 before this rung landed, so a database at 396 never
-      // runs `from < 395`; beforeOpen adds the column.
-      final db = AppDatabase(dbAt(396));
-      addTearDown(db.close);
-      expect(await stored(db), {'firmware_version': null});
-    },
-  );
+  test('a database at v399 missing the column gets it at open', () async {
+    // No rung runs at the current version; beforeOpen re-asserts the
+    // column, as it does for a database a build of another branch took
+    // past the rung.
+    final db = AppDatabase(dbAt(399));
+    addTearDown(db.close);
+    expect(await stored(db), {'firmware_version': null});
+  });
 
   test('a database already carrying the column keeps its value', () async {
-    final db = AppDatabase(dbAt(394, withColumn: true));
+    final db = AppDatabase(dbAt(398, withColumn: true));
     addTearDown(db.close);
     expect(await stored(db), {'firmware_version': 'V95'});
   });

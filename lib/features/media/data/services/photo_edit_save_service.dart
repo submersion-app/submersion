@@ -6,6 +6,7 @@ import 'package:submersion/core/services/change_log/record_edit_label.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/media/data/repositories/media_color_adjustment_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/site_attachment_repository.dart';
@@ -50,7 +51,9 @@ class PhotoEditSaveService {
     required SiteAttachmentRepository attachments,
     required DiveRepository dives,
     required TagLinkRepository tags,
+    MediaGearRepository? gear,
   }) : _tags = tags,
+       _gear = gear ?? MediaGearRepository(),
        _reader = reader,
        _tagging = tagging,
        _people = people,
@@ -67,6 +70,7 @@ class PhotoEditSaveService {
   final SiteAttachmentRepository _attachments;
   final DiveRepository _dives;
   final TagLinkRepository _tags;
+  final MediaGearRepository _gear;
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -88,6 +92,10 @@ class PhotoEditSaveService {
   /// #4527, phase 2). One unlinked from that site since, and kept for a
   /// dive, is no longer the site's: the save is refused with a
   /// [PhotoGoneError], as for a deleted one, and nothing is written.
+  ///
+  /// [equipmentAtStart] is the gear item a gear photo's sitting began on,
+  /// where the viewer's Unlink unlinks from it (issue #5126). One moved to
+  /// another item since is no longer this one's: refused the same way.
   Future<({PhotoRecord before, PhotoRecord after})?> save({
     required String mediaId,
     required String? diverId,
@@ -97,6 +105,7 @@ class PhotoEditSaveService {
     bool alsoWriteIsAChange = false,
     ({String? id})? diveAtStart,
     String? siteAtStart,
+    String? equipmentAtStart,
   }) {
     // The scope goes outside the transaction it covers, as its own contract
     // requires. An operation that ends with no events is removed when the
@@ -117,7 +126,9 @@ class PhotoEditSaveService {
       body: () => _db.transaction(() async {
         final stored = await _reader.read(mediaId, diverId: diverId);
         if (stored == null ||
-            (siteAtStart != null && stored.item.siteId != siteAtStart)) {
+            (siteAtStart != null && stored.item.siteId != siteAtStart) ||
+            (equipmentAtStart != null &&
+                stored.item.equipmentId != equipmentAtStart)) {
           throw PhotoGoneError(mediaId);
         }
         if (diveAtStart != null && stored.item.diveId != diveAtStart.id) {
@@ -159,6 +170,9 @@ class PhotoEditSaveService {
     final tagIds = [for (final tag in after.tags) tag.id];
     if (!setEquals(tagIds.toSet(), {for (final t in before.tags) t.id})) {
       await _tags.replaceTags(id, tagIds);
+    }
+    if (!setEquals(after.gearIds.toSet(), before.gearIds.toSet())) {
+      await _gear.replaceGear(id, after.gearIds);
     }
     final diveId = after.item.diveId;
     final shift = after.diveShiftSeconds;
