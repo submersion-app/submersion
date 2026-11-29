@@ -1180,8 +1180,8 @@ class ReparseService {
 
     // Which existing row takes each parsed tank index (see
     // [pairReparsedTanks]): a row's source index wins, with the pre-v200
-    // fallback to its order, corrected by start pressure and by the series
-    // this source wrote where the order is ambiguous (issue #5151).
+    // fallback to its order, corrected by the series this source wrote and
+    // then by start pressure where the order is ambiguous (issue #5151).
     final matches = pairReparsedTanks(
       stored: existingTanks,
       parsed: [

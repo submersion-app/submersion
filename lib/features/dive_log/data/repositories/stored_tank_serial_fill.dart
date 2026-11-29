@@ -14,7 +14,7 @@ import 'package:submersion/features/dive_log/domain/services/transmitter_serial.
 /// index, so a re-parse meets the same rows carrying it (issue #5151).
 ///
 /// A reading whose order pairing disagrees on start pressure, or that has no
-/// pairing, takes the one free file-imported cylinder within tolerance of its
+/// pairing, takes the one free order-only cylinder within tolerance of its
 /// start pressure, when no other such reading is within tolerance of that
 /// cylinder. A pairing this cannot improve is kept as it was, so a cylinder
 /// with no pressure on either side behaves as before.
