@@ -28,9 +28,14 @@ class AppDelegate: FlutterAppDelegate {
   /// Designated, not a convenience init calling the one below. The nib creates
   /// this class and aborts the launch if `init` hands back a different object,
   /// which a convenience init delegating to a Swift-only init does.
+  ///
+  /// Registers the supplemental video decoders here rather than at launch:
+  /// nib loading creates this object before it wakes the Flutter window, so
+  /// VP9 is decodable before Dart can open a video (#5211).
   override init() {
     quitWatchdog = QuitWatchdog()
     super.init()
+    SupplementalVideoDecoders.registerAtLaunch()
   }
 
   /// Tests supply their own deadlines and exit action.
