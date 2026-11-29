@@ -4769,11 +4769,68 @@
   "diveLog_detail_profileRevision_editType_trimEndZeros": "Trim end zeros",
   "diveLog_detail_section_equipment": "Equipment",
   "diveLog_detail_section_marineLife": "Species",
+  "diveLog_detail_sightingDepthRange": "{from} to {to}",
+  "@diveLog_detail_sightingDepthRange": {
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "16"
+      },
+      "to": {
+        "type": "String",
+        "example": "18 m"
+      }
+    }
+  },
+  "diveLog_detail_sightingSeenAt": "{time} into the dive",
+  "@diveLog_detail_sightingSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12:30"
+      }
+    }
+  },
+  "diveLog_detail_semantics_showOnProfile": "Show {name} on the profile, {depth}",
+  "@diveLog_detail_semantics_showOnProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "depth": {
+        "type": "String",
+        "example": "27 m"
+      }
+    }
+  },
   "diveLog_detail_sightingPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
   "@diveLog_detail_sightingPhotos": {
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@diveLog_detail_sightingVideos": {
+    "description": "Chip on a species row of the dive page: how many of the dive's videos are tagged with that species (issue #5177).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
+  "@diveLog_detail_sightingPhotosAndVideos": {
+    "description": "Chip on a species row of the dive page when the species is in both photos and videos, such as '2 photos, 1 video' (issue #5177). photos is the photo count and videos the video count, each already worded.",
+    "placeholders": {
+      "photos": {
+        "type": "String",
+        "example": "2 photos"
+      },
+      "videos": {
+        "type": "String",
+        "example": "1 video"
       }
     }
   },
@@ -4806,6 +4863,8 @@
   "diveLog_diveMode_ocDescription": "Standard open circuit scuba with cylinders",
   "diveLog_diveMode_scrDescription": "Semi-closed rebreather with variable ppO₂",
   "diveLog_diveMode_title": "Dive Mode",
+  "diveLog_editSighting_seenAt": "Seen at",
+  "diveLog_editSighting_seenAtClear": "Clear time",
   "diveLog_editSighting_notes": "Notes",
   "diveLog_editSighting_notesHint": "Size, behavior, location...",
   "diveLog_editSighting_remove": "Remove",
@@ -13014,6 +13073,10 @@
   "media_photoViewer_failedToWriteMetadataError": "Failed to write metadata: {error}",
   "media_photoViewer_nextTooltip": "Next media",
   "media_photoViewer_noPhotosAvailable": "No photos available",
+  "media_photoViewer_noPhotosOrVideosAvailable": "No photos or videos available",
+  "@media_photoViewer_noPhotosOrVideosAvailable": {
+    "description": "Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177)."
+  },
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Play original",
   "@media_viewer_playOriginal": {"description": "Video viewer button: a shared album video plays as a smaller conversion; this plays the original file instead"},
@@ -34124,6 +34187,10 @@
   "settings_cloudSync_result_noReplacementMarker": "No library replacement marker found",
   "settings_cloudSync_result_adoptedRestoredLibrary": "Adopted the restored library",
   "settings_cloudSync_result_adoptFailed": "Failed to adopt the restored library: {error}",
+  "settings_cloudSync_result_databaseStopped": "The database in this tab stopped working. Reload the page, then try again.",
+  "@settings_cloudSync_result_databaseStopped": {"description": "Sync or adopt failure when the browser's SQLite engine stopped working in this tab; only a page reload recovers it"},
+  "settings_cloudSync_reloadPage": "Reload page",
+  "@settings_cloudSync_reloadPage": {"description": "Button shown with a sync error when the browser database stopped working; reloads this page and the site's other tabs"},
   "settings_cloudSync_result_previousLibraryUnreadable": "The previous library could not be read; re-established this backend from this device's library.",
   "settings_cloudSync_result_replacementStillUploading": "The replaced library is still uploading. Try again shortly.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "The cloud library was published by a newer version of Submersion. Update this device, then try again.",

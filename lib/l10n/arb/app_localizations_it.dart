@@ -7975,6 +7975,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Specie';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return 'da $from a $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time dall\'inizio dell\'immersione';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'Mostra $name sul profilo, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7983,6 +7998,22 @@ class AppLocalizationsIt extends AppLocalizations {
       one: '1 foto',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count video',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8091,6 +8122,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Modalità immersione';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Visto a';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Cancella l\'ora';
 
   @override
   String get diveLog_editSighting_notes => 'Note';
@@ -21565,6 +21602,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Nessuna foto disponibile';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Nessuna foto o video disponibile';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -57179,6 +57220,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String settings_cloudSync_result_adoptFailed(String error) {
     return 'Impossibile adottare la libreria ripristinata: $error';
   }
+
+  @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'Il database in questa scheda ha smesso di funzionare. Ricarica la pagina, poi riprova.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Ricarica la pagina';
 
   @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>

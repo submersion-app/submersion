@@ -7926,6 +7926,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Soorten';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from tot $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time na het begin van de duik';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return '$name op het profiel tonen, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7934,6 +7949,22 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '1 foto',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count video\'s',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8044,6 +8075,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Duikmodus';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Gezien om';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Tijd wissen';
 
   @override
   String get diveLog_editSighting_notes => 'Notities';
@@ -21433,6 +21470,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Geen foto\'s beschikbaar';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Geen foto\'s of video\'s beschikbaar';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -56827,6 +56868,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String settings_cloudSync_result_adoptFailed(String error) {
     return 'Kan de herstelde bibliotheek niet overnemen: $error';
   }
+
+  @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'De database in dit tabblad werkt niet meer. Herlaad de pagina en probeer het opnieuw.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Pagina opnieuw laden';
 
   @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>

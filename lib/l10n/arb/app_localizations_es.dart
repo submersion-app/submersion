@@ -7976,6 +7976,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Especies';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from a $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return 'a los $time de inmersión';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'Mostrar $name en el perfil, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7984,6 +7999,22 @@ class AppLocalizationsEs extends AppLocalizations {
       one: '1 foto',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vídeos',
+      one: '1 vídeo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8093,6 +8124,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Modo de buceo';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Visto a los';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Borrar la hora';
 
   @override
   String get diveLog_editSighting_notes => 'Notas';
@@ -21556,6 +21593,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'No hay fotos disponibles';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'No hay fotos ni vídeos disponibles';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -57234,6 +57275,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String settings_cloudSync_result_adoptFailed(String error) {
     return 'No se pudo adoptar la biblioteca restaurada: $error';
   }
+
+  @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'La base de datos de esta pestaña dejó de funcionar. Vuelve a cargar la página y vuelve a intentarlo.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Volver a cargar la página';
 
   @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>

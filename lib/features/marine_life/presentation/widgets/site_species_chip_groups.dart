@@ -11,6 +11,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One species chip in a section of a site's Marine life card.
 class SiteSpeciesChipData {
+  /// The species the chip opens.
+  final String speciesId;
   final String name;
   final SpeciesCategory category;
 
@@ -18,6 +20,7 @@ class SiteSpeciesChipData {
   final int? count;
 
   const SiteSpeciesChipData({
+    required this.speciesId,
     required this.name,
     required this.category,
     this.count,
@@ -38,12 +41,22 @@ class SiteSpeciesChipData {
 /// toggle, as Recorded nearby does beneath it, so a site with hundreds of
 /// species logged does not run the card to thousands of pixels. Give it a
 /// key per site, so another site opens collapsed.
+///
+/// Each chip opens its species through [onSpeciesTap], as a Recorded nearby
+/// chip does (issue #5172).
 class SiteSpeciesChipGroups extends StatefulWidget {
   /// In display order: categories appear in the order of their first
   /// species.
   final List<SiteSpeciesChipData> species;
 
-  const SiteSpeciesChipGroups({super.key, required this.species});
+  /// Called with a chip's species id when it is tapped.
+  final ValueChanged<String> onSpeciesTap;
+
+  const SiteSpeciesChipGroups({
+    super.key,
+    required this.species,
+    required this.onSpeciesTap,
+  });
 
   /// As many chips as Recorded nearby shows collapsed.
   static const int collapsedLimit = 12;
@@ -279,25 +292,27 @@ class _SiteSpeciesChipGroupsState extends State<SiteSpeciesChipGroups> {
   ) {
     final theme = Theme.of(context);
     final count = s.count;
-    // The one announcement for the chip: Chip builds a container node of
-    // its own, so its visible label would otherwise be read a second time.
-    // Nothing on the chip is tappable, so excluding it loses no action.
-    return Semantics(
-      excludeSemantics: true,
-      label: count != null
-          ? context.l10n.marineLife_siteSection_spottedCountSemantics(
-              s.name,
-              count,
-            )
-          : s.name,
-      child: Chip(
-        // Chip takes its height from the label measured at the chip's whole
-        // width, then lays it out narrower, less its padding and any avatar:
-        // a name that fit the one but not the other wrapped onto a line the
-        // chip had no room for, and lost its count. The label is held under
-        // both widths, so both lay it out alike, and the icon sits in it
-        // rather than in the avatar slot so nothing else is taken away.
-        label: ConstrainedBox(
+    return ActionChip(
+      onPressed: () => widget.onSpeciesTap(s.speciesId),
+      // The chip's one node carries the button and its tap; the label
+      // gives that node its words, the count spelled out rather than read
+      // as the bracketed number drawn (issue #5172).
+      label: Semantics(
+        excludeSemantics: true,
+        label: count != null
+            ? context.l10n.marineLife_siteSection_spottedCountSemantics(
+                s.name,
+                count,
+              )
+            : s.name,
+        // A chip takes its height from the label measured at the chip's
+        // whole width, then lays it out narrower, less its padding and any
+        // avatar: a name that fit the one but not the other wrapped onto a
+        // line the chip had no room for, and lost its count. The label is
+        // held under both widths, so both lay it out alike, and the icon
+        // sits in it rather than in the avatar slot so nothing else is
+        // taken away.
+        child: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: math.max(0, chipWidth - _chipChrome),
           ),
@@ -334,10 +349,10 @@ class _SiteSpeciesChipGroupsState extends State<SiteSpeciesChipGroups> {
             ],
           ),
         ),
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        visualDensity: VisualDensity.compact,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
       ),
+      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      visualDensity: VisualDensity.compact,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
     );
   }
 }

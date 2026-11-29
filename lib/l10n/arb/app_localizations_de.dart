@@ -7973,6 +7973,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Arten';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time nach Tauchbeginn';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return '$name im Profil zeigen, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7981,6 +7996,22 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Foto',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Videos',
+      one: '1 Video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -8088,6 +8119,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Tauchmodus';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Gesehen bei';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Zeit löschen';
 
   @override
   String get diveLog_editSighting_notes => 'Notizen';
@@ -21541,6 +21578,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Keine Fotos verfügbar';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Keine Fotos oder Videos verfügbar';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -57050,6 +57091,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String settings_cloudSync_result_adoptFailed(String error) {
     return 'Wiederhergestellte Bibliothek konnte nicht übernommen werden: $error';
   }
+
+  @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'Die Datenbank in diesem Tab funktioniert nicht mehr. Lade die Seite neu und versuche es erneut.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Seite neu laden';
 
   @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>

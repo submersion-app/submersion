@@ -12476,11 +12476,41 @@ abstract class AppLocalizations {
   /// **'Species'**
   String get diveLog_detail_section_marineLife;
 
+  /// No description provided for @diveLog_detail_sightingDepthRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String diveLog_detail_sightingDepthRange(String from, String to);
+
+  /// No description provided for @diveLog_detail_sightingSeenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} into the dive'**
+  String diveLog_detail_sightingSeenAt(String time);
+
+  /// No description provided for @diveLog_detail_semantics_showOnProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {name} on the profile, {depth}'**
+  String diveLog_detail_semantics_showOnProfile(String name, String depth);
+
   /// No description provided for @diveLog_detail_sightingPhotos.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
   String diveLog_detail_sightingPhotos(int count);
+
+  /// Chip on a species row of the dive page: how many of the dive's videos are tagged with that species (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String diveLog_detail_sightingVideos(int count);
+
+  /// Chip on a species row of the dive page when the species is in both photos and videos, such as '2 photos, 1 video' (issue #5177). photos is the photo count and videos the video count, each already worded.
+  ///
+  /// In en, this message translates to:
+  /// **'{photos}, {videos}'**
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos);
 
   /// No description provided for @diveLog_detail_section_notes.
   ///
@@ -12655,6 +12685,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive Mode'**
   String get diveLog_diveMode_title;
+
+  /// No description provided for @diveLog_editSighting_seenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen at'**
+  String get diveLog_editSighting_seenAt;
+
+  /// No description provided for @diveLog_editSighting_seenAtClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear time'**
+  String get diveLog_editSighting_seenAtClear;
 
   /// No description provided for @diveLog_editSighting_notes.
   ///
@@ -33914,6 +33956,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No photos available'**
   String get media_photoViewer_noPhotosAvailable;
+
+  /// Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos available'**
+  String get media_photoViewer_noPhotosOrVideosAvailable;
 
   /// No description provided for @media_photoViewer_pageIndicator.
   ///
@@ -89471,6 +89519,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to adopt the restored library: {error}'**
   String settings_cloudSync_result_adoptFailed(String error);
+
+  /// Sync or adopt failure when the browser's SQLite engine stopped working in this tab; only a page reload recovers it
+  ///
+  /// In en, this message translates to:
+  /// **'The database in this tab stopped working. Reload the page, then try again.'**
+  String get settings_cloudSync_result_databaseStopped;
+
+  /// Button shown with a sync error when the browser database stopped working; reloads this page and the site's other tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Reload page'**
+  String get settings_cloudSync_reloadPage;
 
   /// No description provided for @settings_cloudSync_result_previousLibraryUnreadable.
   ///

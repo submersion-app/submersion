@@ -7809,6 +7809,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'מינים';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time מתחילת הצלילה';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'הצגת $name בפרופיל, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7817,6 +7832,22 @@ class AppLocalizationsHe extends AppLocalizations {
       one: 'תמונה אחת',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count סרטונים',
+      one: 'סרטון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -7920,6 +7951,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'מצב צלילה';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'נצפה ב-';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'ניקוי הזמן';
 
   @override
   String get diveLog_editSighting_notes => 'הערות';
@@ -21098,6 +21135,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'אין תמונות זמינות';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'אין תמונות או סרטונים זמינים';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -55978,6 +56019,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String settings_cloudSync_result_adoptFailed(String error) {
     return 'אימוץ הספרייה המשוחזרת נכשל: $error';
   }
+
+  @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'מסד הנתונים בכרטיסייה זו הפסיק לעבוד. טענו מחדש את הדף ונסו שוב.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'טעינת הדף מחדש';
 
   @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>

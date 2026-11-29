@@ -7857,6 +7857,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'Species';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time into the dive';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'Show $name on the profile, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7865,6 +7880,22 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 photo',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videos',
+      one: '1 video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -7970,6 +8001,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'Dive Mode';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'Seen at';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'Clear time';
 
   @override
   String get diveLog_editSighting_notes => 'Notes';
@@ -21251,6 +21288,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'No photos available';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'No photos or videos available';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -56303,6 +56344,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String settings_cloudSync_result_adoptFailed(String error) {
     return 'Failed to adopt the restored library: $error';
   }
+
+  @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'The database in this tab stopped working. Reload the page, then try again.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Reload page';
 
   @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
