@@ -51,9 +51,9 @@ dead_pid() {
     printf '%s' "$pid"
 }
 
-# Writes a ticket for pid $2 that arrived at epoch $3, labelled $4.
+# Queues pid $1, labelled $2, the way a hook joins the queue.
 add_ticket() {
-    printf '%s\n' "$4" > "$1/$(test_slot_ticket_name "$3" "$2")"
+    test_slot_enqueue "$1" "$2" > /dev/null
 }
 
 # A fresh queue directory and settings for one case. Claims run in this shell,
@@ -87,7 +87,7 @@ rm -rf "$TEST_SLOT_DIR"
 
 new_queue
 start_live 30
-add_ticket "$TEST_SLOT_DIR" "$live" "$(($(now) - 60))" 'other-worktree'
+add_ticket "$live" 'other-worktree'
 claim_test_slot > /dev/null
 if [ "$TEST_SLOT_AHEAD" -eq 1 ] && [ -f "$TEST_SLOT_TICKET" ]; then
     pass 'a free slot beside a running push is taken at once, counting the runner'
@@ -99,7 +99,7 @@ fi
 # --- Releasing removes only this push's ticket --------------------------------
 
 release_test_slot
-remaining="$(ls "$TEST_SLOT_DIR")"
+remaining="$(cd "$TEST_SLOT_DIR" && compgen -G 't-*')"
 if [ -z "$TEST_SLOT_TICKET" ] && [ "$(printf '%s\n' "$remaining" | grep -c .)" -eq 1 ] \
     && [ "$(printf '%s\n' "$remaining" | grep -c "$(printf '%010d' "$live")\$")" -eq 1 ]; then
     pass 'releasing removes only this push'"'"'s ticket'
@@ -113,12 +113,11 @@ rm -rf "$TEST_SLOT_DIR"
 new_queue
 TEST_SLOTS=1
 gone="$(dead_pid)"
-add_ticket "$TEST_SLOT_DIR" "$gone" "$(($(now) - 60))" 'crashed-worktree'
+add_ticket "$gone" 'crashed-worktree'
 started="$(now)"
 claim_test_slot > /dev/null
 elapsed=$(($(now) - started))
 if [ "$TEST_SLOT_AHEAD" -eq 0 ] && [ "$elapsed" -le 1 ] \
-    && [ ! -e "$TEST_SLOT_DIR/$(test_slot_ticket_name "$(($(now) - 60))" "$gone")" ] \
     && ! compgen -G "$TEST_SLOT_DIR/t-*-$(printf '%010d' "$gone")" > /dev/null; then
     pass 'a ticket whose push has exited is cleared, not waited on'
 else
@@ -128,17 +127,61 @@ fi
 release_test_slot
 rm -rf "$TEST_SLOT_DIR"
 
-# --- A push that arrived later does not count as ahead ------------------------
+# --- Pushes in the same second keep the order they joined, whatever the pids -
+
+# The parent shell is alive, ours, and has a lower pid than this one, so a
+# queue ordered by pid within a second would put it first.
+new_queue
+TEST_SLOT_TICKET="$(test_slot_enqueue "$$" 'this-worktree')"
+add_ticket "$PPID" 'later-worktree'
+_test_slot_prune
+rank="$(_test_slot_rank)"
+if [ "$PPID" -lt "$$" ] && [ "$rank" -eq 0 ] \
+    && [ "$(compgen -G "$TEST_SLOT_DIR/t-*" | wc -l | tr -d ' ')" -eq 2 ]; then
+    pass 'a push that joined later counts behind, even with a lower pid'
+else
+    fail 'a push that joined later counts behind, even with a lower pid' \
+        "ppid=$PPID pid=$$ rank=$rank queue: $(ls "$TEST_SLOT_DIR")"
+fi
+release_test_slot
+rm -rf "$TEST_SLOT_DIR"
+
+# --- A lost counter still puts a new push behind the queued ones -------------
 
 new_queue
 TEST_SLOTS=1
+TEST_SLOT_WAIT=1
 start_live 30
-add_ticket "$TEST_SLOT_DIR" "$live" "$(($(now) + 60))" 'later-worktree'
+add_ticket "$live" 'queued-worktree'
+rm -f "$TEST_SLOT_DIR/sequence"
 claim_test_slot > /dev/null
-if [ "$TEST_SLOT_AHEAD" -eq 0 ]; then
-    pass 'a push that arrived later does not count as ahead'
+if [ "$TEST_SLOT_AHEAD" -eq 1 ]; then
+    pass 'a lost counter still puts a new push behind the queued ones'
 else
-    fail 'a push that arrived later does not count as ahead' "ahead=$TEST_SLOT_AHEAD"
+    fail 'a lost counter still puts a new push behind the queued ones' "ahead=$TEST_SLOT_AHEAD"
+fi
+release_test_slot
+rm -rf "$TEST_SLOT_DIR"
+
+# --- A ticket whose pid now belongs to another process is cleared ------------
+
+# A hook killed outright leaves its ticket, and its pid can later go to an
+# unrelated process. The recorded start time no longer matches that process.
+new_queue
+TEST_SLOTS=1
+start_live 30
+add_ticket "$live" 'killed-worktree'
+reused="$(compgen -G "$TEST_SLOT_DIR/t-*-$(printf '%010d' "$live")")"
+printf 'killed-worktree\nMon Jan  1 00:00:00 2001\n' > "$reused"
+started="$(now)"
+claim_test_slot > /dev/null
+if [ -z "$(_test_slot_started "$live")" ]; then
+    pass 'a ticket whose pid now belongs to another process is cleared (skipped: ps has no start time here)'
+elif [ "$TEST_SLOT_AHEAD" -eq 0 ] && [ ! -e "$reused" ] && [ $(($(now) - started)) -le 1 ]; then
+    pass 'a ticket whose pid now belongs to another process is cleared'
+else
+    fail 'a ticket whose pid now belongs to another process is cleared' \
+        "ahead=$TEST_SLOT_AHEAD; queue: $(ls "$TEST_SLOT_DIR")"
 fi
 release_test_slot
 rm -rf "$TEST_SLOT_DIR"
@@ -148,7 +191,7 @@ rm -rf "$TEST_SLOT_DIR"
 new_queue
 TEST_SLOTS=1
 start_live 2
-add_ticket "$TEST_SLOT_DIR" "$live" "$(($(now) - 60))" 'busy-worktree'
+add_ticket "$live" 'busy-worktree'
 started="$(now)"
 output="$(claim_test_slot; printf 'ahead=%s' "$TEST_SLOT_AHEAD")"
 elapsed=$(($(now) - started))
@@ -173,7 +216,7 @@ new_queue
 TEST_SLOTS=1
 TEST_SLOT_WAIT=2
 start_live 60
-add_ticket "$TEST_SLOT_DIR" "$live" "$(($(now) - 60))" 'wedged-worktree'
+add_ticket "$live" 'wedged-worktree'
 started="$(now)"
 output="$(claim_test_slot; printf 'ahead=%s' "$TEST_SLOT_AHEAD")"
 elapsed=$(($(now) - started))

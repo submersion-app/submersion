@@ -1391,8 +1391,11 @@ make_queue_fixture() {
     mkdir -p "$queue"
     sleep 60 &
     holder=$!
-    printf 'other-worktree\n' \
-        > "$queue/$(printf 't-%010d-%010d' "$(($(date +%s) - 60))" "$holder")"
+    (
+        # shellcheck source=test_slots.sh
+        . "$REPO_ROOT/scripts/testing/test_slots.sh"
+        TEST_SLOT_DIR="$queue" test_slot_enqueue "$holder" 'other-worktree' > /dev/null
+    )
 }
 
 # The tickets left in the queue, other than the holder's.
