@@ -7,6 +7,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/widgets/toolbar_progress_ring.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
@@ -25,7 +26,8 @@ const double kToolbarButtonExtent = 48;
 const double _indicatorMinWidth = 72;
 
 /// A progress ring round a toolbar icon (issue #4825): filled to [value],
-/// or spinning when it is null.
+/// with a percentage badge, or spinning when it is null. Always in motion
+/// (issue #5209).
 @immutable
 class ToolbarRing {
   const ToolbarRing([this.value]);
@@ -57,8 +59,15 @@ Color? toolbarToneColor(
 }) {
   if (tone == null) return null;
   final palette = onDarkBar ? StatusColors.dark : StatusColors.of(context);
+  final scheme = Theme.of(context).colorScheme;
   return switch (tone) {
-    ToolbarTone.active => Theme.of(context).colorScheme.primary,
+    // A light theme's primary is a dark tone that all but vanished on the
+    // dark bar; its inverse is the one made for a dark surface (issue
+    // #5209). A dark theme's primary is light already.
+    ToolbarTone.active =>
+      onDarkBar && scheme.brightness == Brightness.light
+          ? scheme.inversePrimary
+          : scheme.primary,
     ToolbarTone.warn => palette.warn.accent,
     ToolbarTone.ok => palette.ok.accent,
   };
@@ -562,6 +571,7 @@ List<Widget> toolbarActionButtons(
       key: ValueKey('viewer_${action.id}'),
       builder: (anchor) => IconButton(
         icon: _withRing(
+          context,
           Icon(
             action.icon,
             color:
@@ -571,6 +581,8 @@ List<Widget> toolbarActionButtons(
             semanticLabel: action.disabledReason == null ? null : action.label,
           ),
           action.ring,
+          color,
+          onDarkBar: onDarkBar,
         ),
         tooltip: action.disabledReason ?? action.label,
         onPressed: action.disabledReason == null
@@ -626,29 +638,23 @@ List<Widget> toolbarActionButtons(
     ),
 ];
 
-/// How far [_withRing]'s ring reaches past each side of the icon, into the
-/// button's padding.
-const double _ringOverhang = 4;
-
-/// [icon] inside [ring], when there is one. The icon alone sizes the
-/// button: the ring is painted out into the padding round it, so the
-/// button, and the bar it sits in, keep their size while work runs
-/// (issue #4870).
-Widget _withRing(Widget icon, ToolbarRing? ring) {
+/// [icon] inside [ring], when there is one (issue #5209): in the colour
+/// work under way takes on this bar, with its moving highlight in the
+/// bar's own foreground [highlight]. The icon alone sizes the button: the
+/// ring is painted out into the padding round it, so the button, and the
+/// bar it sits in, keep their size while work runs (issue #4870).
+Widget _withRing(
+  BuildContext context,
+  Widget icon,
+  ToolbarRing? ring,
+  Color? highlight, {
+  required bool onDarkBar,
+}) {
   if (ring == null) return icon;
-  return Stack(
-    alignment: Alignment.center,
-    clipBehavior: Clip.none,
-    children: [
-      // Under the icon, as before; the icon still sizes the stack.
-      Positioned(
-        left: -_ringOverhang,
-        top: -_ringOverhang,
-        right: -_ringOverhang,
-        bottom: -_ringOverhang,
-        child: CircularProgressIndicator(strokeWidth: 2, value: ring.value),
-      ),
-      icon,
-    ],
+  return ToolbarProgressRing(
+    value: ring.value,
+    accent: toolbarToneColor(context, ToolbarTone.active, onDarkBar: onDarkBar),
+    highlight: highlight,
+    child: icon,
   );
 }
