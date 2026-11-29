@@ -19724,7 +19724,7 @@
   "equipment_catalogueReview_record": "الكتالوج: {model}",
   "equipment_catalogueReview_apply": "تطبيق ({count})",
   "equipment_catalogueReview_empty": "لا يوجد في الكتالوج بعد ما يطابق معداتك. تصل الطرازات الجديدة مع تحديثات الكتالوج.",
-  "equipment_catalogueReview_applied": "{count, plural, =1{تم تحديث عنصر واحد} other{تم تحديث {count} عناصر}}",
+  "equipment_catalogueReview_applied": "{count, plural, =1{تم تحديث عنصر واحد} =2{تم تحديث عنصرين} few{تم تحديث {count} عناصر} many{تم تحديث {count} عنصرًا} other{تم تحديث {count} عنصر}}",
   "equipment_catalogueReview_error": "تعذّر تطبيق التغييرات",
   "equipment_catalogueReview_loadError": "تعذّرت قراءة معداتك أو الكتالوج",
   "equipment_catalogueReview_notice": "تتوفر تفاصيل الكتالوج لمعداتك",
