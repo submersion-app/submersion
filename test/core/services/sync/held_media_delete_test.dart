@@ -131,6 +131,38 @@ void main() {
     },
   );
 
+  test(
+    'kept media not held yet ignores an older device\'s delete too',
+    () async {
+      // Kept with no place since the last publish: nothing has held it yet.
+      await MediaRepository().createMedia(
+        MediaItem(
+          id: 'fresh',
+          mediaType: MediaType.video,
+          sourceType: MediaSourceType.localFile,
+          filePath: p.join(Directory.systemTemp.path, 'clips', 'fresh.mp4'),
+          localPath: p.join(Directory.systemTemp.path, 'clips', 'fresh.mp4'),
+          retainInLibrary: true,
+          takenAt: DateTime.utc(2026, 11, 1),
+          createdAt: DateTime.utc(2026, 11, 1),
+          updatedAt: DateTime.utc(2026, 11, 1),
+        ),
+      );
+      expect(await HeldMediaStore().isHeld('fresh'), isFalse);
+      // Published before it lost its place: no pending mark protects it.
+      await SyncRepository().clearAllSyncRecords();
+
+      await service(FakeCloudStorageProvider()).applyNearbyPayload(
+        deleteFrom('tablet', 'fresh'),
+        lastSync: null,
+        peerDeviceId: 'tablet',
+        peerSchemaVersion: heldMediaSchemaVersion - 1,
+      );
+
+      expect(await MediaRepository().getMediaById('fresh'), isNotNull);
+    },
+  );
+
   test('a delete from a cloud device on this build is applied', () async {
     final cloud = await holding('clip');
     await seedPeerBaseFromPayload(

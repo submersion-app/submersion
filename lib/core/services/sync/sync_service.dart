@@ -3056,16 +3056,23 @@ class SyncService {
               continue;
             }
           }
-          if (heldMedia.isNotEmpty &&
+          // Held here, or kept with no place and not held yet (it lost its
+          // place since the last publish): an older device's sweep or
+          // cascade could send this delete.
+          if ((entityType == 'media' ||
+                  heldMediaChildEntities.contains(entityType)) &&
               !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
-            if (entityType == 'media' && heldMedia.contains(recordId)) {
-              continue;
-            }
-            if (heldMediaChildEntities.contains(entityType)) {
-              final local = await _serializer.fetchRecord(entityType, recordId);
-              if (local != null && heldMedia.contains(local['mediaId'])) {
-                continue;
-              }
+            final mediaId = entityType == 'media'
+                ? recordId
+                : (await _serializer.fetchRecord(
+                        entityType,
+                        recordId,
+                      ))?['mediaId']
+                      as String?;
+            if (mediaId != null) {
+              if (heldMedia.contains(mediaId)) continue;
+              final media = await _serializer.fetchRecord('media', mediaId);
+              if (media != null && isUnplacedKeptMediaRow(media)) continue;
             }
           }
           if (pendingByEntity[entityType]?.contains(recordId) == true) {
