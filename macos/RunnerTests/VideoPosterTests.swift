@@ -40,17 +40,12 @@ class VideoPosterTests: XCTestCase {
   }
 
   /// Cuts a real frame from a fixture with the production frame grabber.
-  private func grabbedFrame(_ fixture: String, maxDimension: Int = 64) -> CGImage? {
-    let done = expectation(description: "frame")
-    var frame: CGImage?
-    VideoPoster.grabFrame(
-      Self.fixtures.appendingPathComponent(fixture), maxDimension
-    ) {
-      frame = $0
-      done.fulfill()
+  private func grabbedFrame(_ fixture: String, maxDimension: Int = 64) async -> CGImage? {
+    await withCheckedContinuation { done in
+      VideoPoster.grabFrame(Self.fixtures.appendingPathComponent(fixture), maxDimension) {
+        done.resume(returning: $0)
+      }
     }
-    wait(for: [done], timeout: 30)
-    return frame
   }
 
   // MARK: - Quick Look first, then a frame grabbed in this process
@@ -108,8 +103,9 @@ class VideoPosterTests: XCTestCase {
 
   // MARK: - Real files
 
-  func testGrabsAFrameFromAnH264Clip() throws {
-    let frame = try XCTUnwrap(grabbedFrame("poster_h264.mp4"))
+  func testGrabsAFrameFromAnH264Clip() async throws {
+    let grabbed = await grabbedFrame("poster_h264.mp4")
+    let frame = try XCTUnwrap(grabbed)
     XCTAssertLessThanOrEqual(max(frame.width, frame.height), 64)
     XCTAssertGreaterThan(frame.width, 0)
   }
@@ -117,12 +113,18 @@ class VideoPosterTests: XCTestCase {
   /// Where the system has a VP9 decoder (every Apple silicon Mac, once the
   /// app has registered it) a VP9 clip gets a poster. A machine without one
   /// still gets no poster rather than a crash or a hang.
-  func testGrabsAFrameFromAVP9ClipWhereTheSystemDecodesVP9() {
+  ///
+  /// Whether a decoder is present is asked of AVFoundation, the way the
+  /// player asks it: a decodable track covers a hardware or a software
+  /// decoder, where `VTIsHardwareDecodeSupported` would only see hardware.
+  func testGrabsAFrameFromAVP9ClipWhereTheSystemDecodesVP9() async throws {
     SupplementalVideoDecoders.register(using: VTRegisterSupplementalVideoDecoderIfAvailable)
-    let frame = grabbedFrame("poster_vp9.mp4")
-    let decodable = VTIsHardwareDecodeSupported(kCMVideoCodecType_VP9)
+    let asset = AVURLAsset(url: Self.fixtures.appendingPathComponent("poster_vp9.mp4"))
+    let tracks = try await asset.loadTracks(withMediaType: .video)
+    let decodable = try await XCTUnwrap(tracks.first).load(.isDecodable)
+    let frame = await grabbedFrame("poster_vp9.mp4")
     // A pass says nothing about which branch ran, so the log does.
-    print("VideoPosterTests: VP9 decoder present: \(decodable)")
+    print("VideoPosterTests: VP9 track decodable: \(decodable)")
     if decodable {
       XCTAssertNotNil(frame, "VP9 is decodable here, so the clip must give a poster")
     } else {
