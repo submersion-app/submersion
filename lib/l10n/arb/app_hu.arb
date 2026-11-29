@@ -13088,6 +13088,7 @@
   "emergencyTag_size_tooBig": "Túl nagy a szokásos címkékhez. Néhány adat kimarad, hogy elférjen.",
   "emergencyTag_write": "NFC-címke írása",
   "emergencyTag_print": "Kártya nyomtatása",
+  "emergencyTag_saveFailed": "Nem sikerült menteni a vészhelyzeti címke beállításait. Próbáld újra.",
   "emergencyTag_open": "Vészhelyzeti címke",
   "emergencyTag_text_header": "VÉSZHELYZETI ADATOK",
   "emergencyTag_text_name": "Név",

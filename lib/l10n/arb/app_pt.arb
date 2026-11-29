@@ -13088,6 +13088,7 @@
   "emergencyTag_size_tooBig": "Demasiado grande para as etiquetas comuns. Alguns dados serão omitidos para caber.",
   "emergencyTag_write": "Gravar etiqueta NFC",
   "emergencyTag_print": "Imprimir cartão",
+  "emergencyTag_saveFailed": "Não foi possível guardar as suas escolhas da etiqueta de emergência. Tente novamente.",
   "emergencyTag_open": "Etiqueta de emergência",
   "emergencyTag_text_header": "DADOS DE EMERGÊNCIA",
   "emergencyTag_text_name": "Nome",

@@ -13088,6 +13088,7 @@
   "emergencyTag_size_tooBig": "超出常见标签的容量。部分信息将被省略以适应容量。",
   "emergencyTag_write": "写入 NFC 标签",
   "emergencyTag_print": "打印卡片",
+  "emergencyTag_saveFailed": "无法保存紧急标签设置，请重试。",
   "emergencyTag_open": "紧急标签",
   "emergencyTag_text_header": "紧急信息",
   "emergencyTag_text_name": "姓名",

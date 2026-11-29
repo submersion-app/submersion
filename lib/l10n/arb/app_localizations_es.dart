@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -44792,6 +44793,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get emergencyTag_print => 'Imprimir tarjeta';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'No se pudieron guardar tus opciones de la etiqueta de emergencia. Inténtalo de nuevo.';
 
   @override
   String get emergencyTag_open => 'Etiqueta de emergencia';

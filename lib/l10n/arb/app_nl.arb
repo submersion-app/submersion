@@ -13088,6 +13088,7 @@
   "emergencyTag_size_tooBig": "Te groot voor gangbare tags. Sommige gegevens worden weggelaten om te passen.",
   "emergencyTag_write": "NFC-tag schrijven",
   "emergencyTag_print": "Kaart afdrukken",
+  "emergencyTag_saveFailed": "Je keuzes voor de noodtag konden niet worden opgeslagen. Probeer het opnieuw.",
   "emergencyTag_open": "Noodtag",
   "emergencyTag_text_header": "NOODINFORMATIE",
   "emergencyTag_text_name": "Naam",

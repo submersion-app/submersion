@@ -13088,6 +13088,7 @@
   "emergencyTag_size_tooBig": "أكبر مما تتسع له البطاقات الشائعة. ستُحذف بعض التفاصيل لتتسع.",
   "emergencyTag_write": "كتابة بطاقة NFC",
   "emergencyTag_print": "طباعة بطاقة",
+  "emergencyTag_saveFailed": "تعذّر حفظ اختياراتك لبطاقة NFC للطوارئ. يُرجى المحاولة مرة أخرى.",
   "emergencyTag_open": "بطاقة NFC للطوارئ",
   "emergencyTag_text_header": "معلومات الطوارئ",
   "emergencyTag_text_name": "الاسم",

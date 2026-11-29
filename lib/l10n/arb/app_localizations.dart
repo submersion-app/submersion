@@ -70147,6 +70147,12 @@ abstract class AppLocalizations {
   /// **'Print card'**
   String get emergencyTag_print;
 
+  /// Shown when a change to the emergency tag choices could not be stored
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your emergency tag choices. Please try again.'**
+  String get emergencyTag_saveFailed;
+
   /// No description provided for @emergencyTag_open.
   ///
   /// In en, this message translates to:

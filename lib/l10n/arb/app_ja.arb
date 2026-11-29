@@ -13354,6 +13354,7 @@
   "emergencyTag_size_tooBig": "一般的なタグには大きすぎます。収まるように一部の情報が省かれます。",
   "emergencyTag_write": "NFCタグに書き込む",
   "emergencyTag_print": "カードを印刷",
+  "emergencyTag_saveFailed": "緊急タグの設定を保存できませんでした。もう一度お試しください。",
   "emergencyTag_open": "緊急タグ",
   "emergencyTag_text_header": "緊急情報",
   "emergencyTag_text_name": "名前",

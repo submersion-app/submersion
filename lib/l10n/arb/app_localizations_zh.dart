@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -42089,6 +42090,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emergencyTag_print => '打印卡片';
+
+  @override
+  String get emergencyTag_saveFailed => '无法保存紧急标签设置，请重试。';
 
   @override
   String get emergencyTag_open => '紧急标签';

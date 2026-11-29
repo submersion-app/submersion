@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,6 +44,7 @@ void main() {
     WidgetTester tester, {
     Future<Diver?> Function()? currentDiver,
     NfcTagService? nfc,
+    EmergencyTagSave? save,
   }) async {
     printed = [];
     saved = [];
@@ -73,7 +76,7 @@ void main() {
           home: EmergencyTagPage(
             export: (content, origin, localization) async =>
                 printed.add(content),
-            save: (ref, choices) async => saved.add(choices),
+            save: save ?? (container, choices) async => saved.add(choices),
           ),
         ),
       ),
@@ -115,6 +118,51 @@ void main() {
       saved.single.fields.contains(EmergencyTagField.medicalNotes),
       isTrue,
     );
+  });
+
+  testWidgets('quick changes save one at a time, ending on the newest', (
+    tester,
+  ) async {
+    final inFlight = <Completer<void>>[];
+    await pump(
+      tester,
+      save: (container, choices) {
+        saved.add(choices);
+        return (inFlight..add(Completer<void>())).last.future;
+      },
+    );
+    await tester.tap(find.byKey(const Key('emergencyTag_field_medicalNotes')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('emergencyTag_includeText')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('emergencyTag_includeText')));
+    await tester.pump();
+    // The first save is still running, so nothing else has started.
+    expect(saved, hasLength(1));
+    inFlight.last.complete();
+    await tester.pump();
+    // The two later changes collapse into one save of the newest choices.
+    expect(saved, hasLength(2));
+    expect(saved.last.includeText, isTrue);
+    expect(saved.last.fields, contains(EmergencyTagField.medicalNotes));
+    inFlight.last.complete();
+    await tester.pumpAndSettle();
+    expect(saved, hasLength(2));
+  });
+
+  testWidgets('a save that fails says so', (tester) async {
+    await pump(
+      tester,
+      save: (container, choices) async => throw StateError('disk full'),
+    );
+    await tester.tap(find.byKey(const Key('emergencyTag_field_medicalNotes')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text("Couldn't save your emergency tag choices. Please try again."),
+      findsOneWidget,
+    );
+    // The switch keeps the diver's choice while they try again.
+    expect(preview(tester), contains('Medical notes: Asthma as a child'));
   });
 
   testWidgets('no NFC: no write button, and the card still prints', (

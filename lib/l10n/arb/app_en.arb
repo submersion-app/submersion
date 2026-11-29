@@ -27407,6 +27407,10 @@
   "emergencyTag_size_tooBig": "Too big for common tags. Some details will be left off to fit.",
   "emergencyTag_write": "Write NFC tag",
   "emergencyTag_print": "Print card",
+  "emergencyTag_saveFailed": "Couldn't save your emergency tag choices. Please try again.",
+  "@emergencyTag_saveFailed": {
+    "description": "Shown when a change to the emergency tag choices could not be stored"
+  },
   "emergencyTag_open": "Emergency tag",
   "emergencyTag_text_header": "EMERGENCY INFO",
   "@emergencyTag_text_header": {

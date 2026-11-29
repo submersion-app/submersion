@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -54,29 +53,16 @@ void main() {
     expect(await container.read(myEmergencyTagChoicesProvider.future), call);
   });
 
-  Future<WidgetRef> refIn(WidgetTester tester, List<Object> overrides) async {
-    late WidgetRef captured;
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: overrides.cast(),
-        child: Consumer(
-          builder: (context, ref, _) {
-            captured = ref;
-            return const SizedBox();
-          },
-        ),
-      ),
-    );
-    return captured;
-  }
-
-  testWidgets('saving stores the choices on the current diver', (tester) async {
+  test('saving stores the choices on the current diver', () async {
     final notifier = _RecordingDiverListNotifier();
-    final ref = await refIn(tester, [
-      currentDiverProvider.overrideWith((ref) async => diver),
-      diverListNotifierProvider.overrideWith((ref) => notifier),
-    ]);
-    await tester.runAsync(() => saveMyEmergencyTagChoices(ref, call));
+    final container = ProviderContainer(
+      overrides: [
+        currentDiverProvider.overrideWith((ref) async => diver),
+        diverListNotifierProvider.overrideWith((ref) => notifier),
+      ],
+    );
+    addTearDown(container.dispose);
+    await saveMyEmergencyTagChoices(container, call);
     expect(notifier.updated.single.id, 'd1');
     expect(
       EmergencyTagChoices.fromJson(notifier.updated.single.emergencyTagShare),
@@ -84,13 +70,16 @@ void main() {
     );
   });
 
-  testWidgets('saving with no current diver stores nothing', (tester) async {
+  test('saving with no current diver stores nothing', () async {
     final notifier = _RecordingDiverListNotifier();
-    final ref = await refIn(tester, [
-      currentDiverProvider.overrideWith((ref) async => null),
-      diverListNotifierProvider.overrideWith((ref) => notifier),
-    ]);
-    await tester.runAsync(() => saveMyEmergencyTagChoices(ref, call));
+    final container = ProviderContainer(
+      overrides: [
+        currentDiverProvider.overrideWith((ref) async => null),
+        diverListNotifierProvider.overrideWith((ref) => notifier),
+      ],
+    );
+    addTearDown(container.dispose);
+    await saveMyEmergencyTagChoices(container, call);
     expect(notifier.updated, isEmpty);
   });
 }

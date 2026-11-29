@@ -13088,6 +13088,7 @@
   "emergencyTag_size_tooBig": "גדול מדי לתגים נפוצים. חלק מהפרטים יושמטו כדי שייכנס.",
   "emergencyTag_write": "כתיבת תג NFC",
   "emergencyTag_print": "הדפסת כרטיס",
+  "emergencyTag_saveFailed": "לא ניתן היה לשמור את הבחירות שלך לתג החירום. נסה שוב.",
   "emergencyTag_open": "תג חירום",
   "emergencyTag_text_header": "מידע לחירום",
   "emergencyTag_text_name": "שם",

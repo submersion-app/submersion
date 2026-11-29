@@ -22,12 +22,11 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Hands the finished card on: the PDF share sheet in the app, a capture in
 /// tests.
-typedef EmergencyCardExport =
-    Future<void> Function(
-      EmergencyCardContent content,
-      Rect? origin,
-      PdfLocalization localization,
-    );
+typedef EmergencyCardExport = Future<void> Function(
+  EmergencyCardContent content,
+  Rect? origin,
+  PdfLocalization localization,
+);
 
 Future<void> _shareCardPdf(
   EmergencyCardContent content,
@@ -41,8 +40,10 @@ Future<void> _shareCardPdf(
 
 /// Stores the diver's choices: on their diver row in the app, a capture in
 /// tests.
-typedef EmergencyTagSave =
-    Future<void> Function(WidgetRef ref, EmergencyTagChoices choices);
+typedef EmergencyTagSave = Future<void> Function(
+  ProviderContainer container,
+  EmergencyTagChoices choices,
+);
 
 /// Puts the diver's emergency details on an NFC tag or a printed card
 /// (issue #5060).
@@ -105,9 +106,46 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   /// switch answers at once.
   late EmergencyTagChoices _choices = widget.stored;
 
+  /// Choices waiting for the save in flight to finish. Only the newest is
+  /// kept, so saves land in the order the diver made them.
+  EmergencyTagChoices? _unsaved;
+  bool _saving = false;
+
   void _change(EmergencyTagChoices next) {
     setState(() => _choices = next);
-    unawaited(widget.save(ref, next));
+    _unsaved = next;
+    if (!_saving) {
+      unawaited(
+        _saveInOrder(
+          ProviderScope.containerOf(context, listen: false),
+          ScaffoldMessenger.of(context),
+          context.l10n.emergencyTag_saveFailed,
+        ),
+      );
+    }
+  }
+
+  /// Saves the newest choices until none are left, one save at a time. It
+  /// holds the container and messenger itself so that it finishes, and can
+  /// still report a failure, after the diver leaves the page.
+  Future<void> _saveInOrder(
+    ProviderContainer container,
+    ScaffoldMessengerState messenger,
+    String failed,
+  ) async {
+    _saving = true;
+    try {
+      for (var choices = _unsaved; choices != null; choices = _unsaved) {
+        _unsaved = null;
+        try {
+          await widget.save(container, choices);
+        } catch (_) {
+          messenger.showSnackBar(SnackBar(content: Text(failed)));
+        }
+      }
+    } finally {
+      _saving = false;
+    }
   }
 
   EmergencyTagDraft _draft() {

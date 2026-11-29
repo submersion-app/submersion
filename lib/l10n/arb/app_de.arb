@@ -13240,6 +13240,7 @@
   "emergencyTag_size_tooBig": "Zu groß für gängige Tags. Einige Angaben werden weggelassen, damit es passt.",
   "emergencyTag_write": "NFC-Tag beschreiben",
   "emergencyTag_print": "Karte drucken",
+  "emergencyTag_saveFailed": "Deine Auswahl für den Notfall-Tag konnte nicht gespeichert werden. Bitte versuche es erneut.",
   "emergencyTag_open": "Notfall-Tag",
   "emergencyTag_text_header": "NOTFALL-INFO",
   "emergencyTag_text_name": "Name",

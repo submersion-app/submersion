@@ -16,13 +16,16 @@ Diver withEmergencyTagChoices(Diver diver, EmergencyTagChoices choices) =>
     diver.copyWith(emergencyTagShare: choices.toJson());
 
 /// Saves [choices] on the current diver's row, where they sync with it.
+///
+/// It takes the [container] rather than a widget's ref so that a save the
+/// page started still completes after the diver leaves the page.
 Future<void> saveMyEmergencyTagChoices(
-  WidgetRef ref,
+  ProviderContainer container,
   EmergencyTagChoices choices,
 ) async {
-  final diver = await ref.read(currentDiverProvider.future);
+  final diver = await container.read(currentDiverProvider.future);
   if (diver == null) return;
-  await ref
+  await container
       .read(diverListNotifierProvider.notifier)
       .updateDiver(withEmergencyTagChoices(diver, choices));
 }
