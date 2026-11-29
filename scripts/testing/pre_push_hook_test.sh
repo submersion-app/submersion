@@ -1368,6 +1368,130 @@ else
 fi
 rm -rf "$tmp"
 
+# --- The test queue: only TEST_SLOTS pushes on a machine run tests at once ---
+#
+# Eight worktrees pushing after a merge wave from main each started 16 test
+# isolates, a load average of 53 on 18 cores, and every hook took over 30
+# minutes. The hook now takes a turn from scripts/testing/test_slots.sh, whose
+# own cases are in scripts/testing/test_slots_test.sh; these check the wiring.
+# The queue lives in the fixture's own common git directory, so these runs
+# never touch a real one. sysctl and nproc are stubbed to report 16 cores so
+# the shared isolate count is the same on any machine.
+
+# A fixture whose main checkout carries the queue helper, with a push already
+# running tests from another worktree: a live process holding the first
+# ticket. Sets tmp, queue and holder.
+make_queue_fixture() {
+    tmp="$(make_fixture '')"
+    cp "$REPO_ROOT/scripts/testing/test_slots.sh" "$tmp/main/scripts/testing/test_slots.sh"
+    printf '#!/bin/bash\necho 16\n' > "$tmp/bin/sysctl"
+    printf '#!/bin/bash\necho 16\n' > "$tmp/bin/nproc"
+    chmod +x "$tmp/bin/sysctl" "$tmp/bin/nproc"
+    queue="$tmp/main/.git/pre-push-test-slots"
+    mkdir -p "$queue"
+    sleep 60 &
+    holder=$!
+    (
+        # shellcheck source=test_slots.sh
+        . "$REPO_ROOT/scripts/testing/test_slots.sh"
+        TEST_SLOT_DIR="$queue" test_slot_enqueue "$holder" 'other-worktree' > /dev/null
+    )
+}
+
+# The tickets left in the queue, other than the holder's.
+leftover_tickets() {
+    find "$queue" -name 't-*' ! -name "*-$(printf '%010d' "$holder")" | wc -l | tr -d ' '
+}
+
+make_queue_fixture
+run_hook_live "$tmp"
+case "$hook_output" in
+    *'Sharing the machine with 1 other push(es) running tests: concurrency 16 -> 8.'*)
+        case "$flutter_test_args" in
+            *'--concurrency=8 '*)
+                pass 'a push beside a running one takes a free slot and halves the isolates'
+                ;;
+            *)
+                fail 'a push beside a running one takes a free slot and halves the isolates' \
+                    "flutter was invoked as: $flutter_test_args"
+                ;;
+        esac
+        ;;
+    *)
+        fail 'a push beside a running one takes a free slot and halves the isolates' "$hook_output"
+        ;;
+esac
+if [ "$hook_status" -eq 0 ] && [ "$(leftover_tickets)" -eq 0 ]; then
+    pass 'the push leaves the queue when its tests finish'
+else
+    fail 'the push leaves the queue when its tests finish' \
+        "exit $hook_status; queue: $(ls "$queue")"
+fi
+
+run_hook_live "$tmp" TEST_CONCURRENCY=5
+case "$hook_output$flutter_test_args" in
+    *'Sharing the machine'*)
+        fail 'TEST_CONCURRENCY is kept beside a running push' "$hook_output"
+        ;;
+    *'--concurrency=5 '*)
+        pass 'TEST_CONCURRENCY is kept beside a running push'
+        ;;
+    *)
+        fail 'TEST_CONCURRENCY is kept beside a running push' \
+            "flutter was invoked as: $flutter_test_args"
+        ;;
+esac
+
+run_hook_live "$tmp" TEST_SLOTS=1 TEST_SLOT_WAIT=1 TEST_SLOT_POLL=1
+case "$hook_output" in
+    *'Waiting for a test slot'*'other-worktree'*'running anyway'*)
+        if [ "$hook_status" -eq 0 ] && [ -n "$flutter_test_args" ] \
+            && [ "$(leftover_tickets)" -eq 0 ]; then
+            pass 'a full queue waits, then runs anyway after TEST_SLOT_WAIT'
+        else
+            fail 'a full queue waits, then runs anyway after TEST_SLOT_WAIT' \
+                "exit $hook_status; flutter: '$flutter_test_args'; queue: $(ls "$queue")"
+        fi
+        ;;
+    *)
+        fail 'a full queue waits, then runs anyway after TEST_SLOT_WAIT' "$hook_output"
+        ;;
+esac
+
+started="$(date +%s)"
+run_hook_live "$tmp" TEST_SLOTS=1 TEST_SLOT_WAIT=30 SKIP_TESTS=1
+case "$hook_output" in
+    *'Waiting for a test slot'*)
+        fail 'a SKIP_TESTS=1 push never queues' "$hook_output"
+        ;;
+    *)
+        if [ $(($(date +%s) - started)) -lt 30 ] && [ "$hook_status" -eq 0 ]; then
+            pass 'a SKIP_TESTS=1 push never queues'
+        else
+            fail 'a SKIP_TESTS=1 push never queues' "exit $hook_status: $hook_output"
+        fi
+        ;;
+esac
+
+started="$(date +%s)"
+run_hook_live "$tmp" TEST_SLOTS=0 TEST_SLOT_WAIT=30
+case "$hook_output" in
+    *'Waiting for a test slot'*|*'Sharing the machine'*)
+        fail 'TEST_SLOTS=0 turns the queue off' "$hook_output"
+        ;;
+    *)
+        if [ $(($(date +%s) - started)) -lt 30 ] && [ -n "$flutter_test_args" ]; then
+            pass 'TEST_SLOTS=0 turns the queue off'
+        else
+            fail 'TEST_SLOTS=0 turns the queue off' "flutter: '$flutter_test_args'"
+        fi
+        ;;
+esac
+
+kill "$holder" 2>/dev/null
+wait "$holder" 2>/dev/null
+rm -rf "$tmp"
+
 # --- Summary ---------------------------------------------------------------
 
 if [ "$failures" -eq 0 ]; then

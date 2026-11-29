@@ -436,11 +436,10 @@ extension RungsFromV340 on AppDatabase {
     if (from < 401) await _assertHeldMediaSchema();
     if (from < 401) await reportProgress();
 
-    // v402 (issue #5028): dive_weights.side and weight_preset_entries.side,
-    // the side a weight is carried on, for the trim figure's roll. Nullable
-    // with no backfill, null meaning both sides; re-asserted in beforeOpen.
-    // The floor does not move.
-    if (from < 402) await _assertWeightSideColumns();
+    // v402 (issue #5092): sightings.seen_at_seconds, when in the dive the
+    // diver saw the species. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor rises to 402 (see minimumCompatibleSchemaVersion).
+    if (from < 402) await _assertSightingSeenAtColumn();
     if (from < 402) await reportProgress();
 
     // v403: diver_settings.preferred_currency_codes, the currencies a diver
@@ -449,5 +448,12 @@ extension RungsFromV340 on AppDatabase {
     // Numbered 403 because main and open work hold 388 to 402.
     if (from < 403) await _assertPreferredCurrencyCodesColumn();
     if (from < 403) await reportProgress();
+
+    // v404 (issue #5028): dive_weights.side and weight_preset_entries.side,
+    // the side a weight is carried on, for the trim figure's roll. Nullable
+    // with no backfill, null meaning both sides; re-asserted in beforeOpen.
+    // The floor does not move.
+    if (from < 404) await _assertWeightSideColumns();
+    if (from < 404) await reportProgress();
   }
 }

@@ -347,7 +347,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 403;
+  static const int currentSchemaVersion = 404;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -553,7 +553,16 @@ class AppDatabase extends _$AppDatabase {
   /// dive linked here with no altitude and replay its deco at sea level.
   /// Held below the floor until it updates. Its own payloads still arrive
   /// here, and the copies they carry are cleared after the apply.
-  static const int minimumCompatibleSchemaVersion = 398;
+  ///
+  /// Raised 398 -> 402 by the time on a sighting (#5092): v402 adds the
+  /// synced column sightings.seen_at_seconds, where null is no time. A peer
+  /// below 402 drops the time. Once that peer upgrades, the column is null
+  /// there, and its next edit of the sighting publishes an explicit null,
+  /// which the merge applies as a real value (only an omitted key is
+  /// refilled from the local row), erasing the diver's time on every
+  /// device. Peers below 402 are held until they update. Their own payloads
+  /// still arrive here and decode cleanly: a missing time is null.
+  static const int minimumCompatibleSchemaVersion = 402;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -1893,15 +1902,20 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. A build below it deletes such media. Numbered
     // 401 because open work claims 397 to 400.
     401,
-    // v402: dive_weights.side and weight_preset_entries.side, the side a
-    // weight is carried on, for the trim figure's roll (issue #5028).
-    // Nullable, null meaning both sides; no backfill, the floor does not move.
+    // v402: sightings.seen_at_seconds, when in the dive a species was seen
+    // (issue #5092). Nullable, no backfill; the floor rises to 402.
+    // Numbered 402 when main held 400 and open work claimed up to 401;
+    // main has since landed 401 and 403 on either side of it.
     402,
     // v403: diver_settings.preferred_currency_codes, the currencies a diver
     // lists first in the pickers (issue #4997). Nullable, no backfill; the
     // floor does not move. Numbered 403 because main and open work hold 388
     // to 402.
     403,
+    // v404: dive_weights.side and weight_preset_entries.side, the side a
+    // weight is carried on, for the trim figure's roll (issue #5028).
+    // Nullable, null meaning both sides; no backfill, the floor does not move.
+    404,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
