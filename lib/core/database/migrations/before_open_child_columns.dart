@@ -37,7 +37,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v324: buddy card swap columns (issue #3728).
     await _assertBuddyCardColumns();
 
-    // v395: divers.emergency_tag_share (issue #5060).
+    // v399: divers.emergency_tag_share (issue #5060).
     await _assertEmergencyTagColumn();
 
     // v325: trips.parent_trip_id (issue #3658). Every trip read selects the
@@ -116,7 +116,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // library_site_notes. Every read of either table selects the whole row.
     await _assertSiteCatalogueAnswersColumns();
 
-    // v395: a dive site's address, contact details and opening hours
+    // v388: a dive site's address, contact details and opening hours
     // (issue #5073). Every site read selects the whole row.
     await _assertSiteContactHoursColumns();
 
