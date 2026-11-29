@@ -189,7 +189,12 @@ class GearCatalogueReviewNotifier
   Future<int?> _apply(List<GearCatalogueApplyRequest> requests) =>
       requests.isEmpty
       ? Future.value()
-      : _write((service) => service.apply(requests));
+      : _write(
+          (service) async => service.apply(
+            requests,
+            catalogue: await _container.read(equipmentCatalogueProvider.future),
+          ),
+        );
 
   /// Remembers that [pair]'s record is not the item.
   Future<void> notSame(GearCataloguePair pair) =>

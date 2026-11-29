@@ -2,6 +2,8 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -24,24 +26,38 @@ class GearCatalogueApplyService {
 
   final EquipmentRepository _repository;
 
-  /// Applies [requests] as one bulk change; returns how many items it wrote.
-  Future<int> apply(List<GearCatalogueApplyRequest> requests) async {
+  /// Applies [requests] as one bulk change in one transaction, so a write
+  /// that fails leaves none of them written; returns how many items it
+  /// wrote.
+  ///
+  /// An item is skipped when it was deleted, or linked or unlinked
+  /// elsewhere, since the list was built, and when the link would be one
+  /// its names do not show ([catalogueNamesRecord] against [catalogue]):
+  /// such a link has no card and no Unlink, and keeps the item off the list
+  /// for good.
+  Future<int> apply(
+    List<GearCatalogueApplyRequest> requests, {
+    required EquipmentCatalogue catalogue,
+  }) async {
     if (requests.isEmpty) return 0;
     final written = await ChangeLogScope.bulk(
       DatabaseService.instance.databaseOrNull,
       label: ChangeLogLabels.bulkEdit,
-      body: () async {
+      body: () => _repository.transaction(() async {
         var count = 0;
         for (final (:pair, :ticked) in requests) {
           final stored = await _current(pair);
-          if (stored == null) continue;
+          if (stored == null || stored.catalogueId != pair.item.catalogueId) {
+            continue;
+          }
           final next = gearItemWithCatalogueApplied(stored, pair.offer, ticked);
+          if (!catalogueNamesRecord(next, pair.record, catalogue)) continue;
           await _repository.updateEquipment(next, notify: false);
           await _write(next, notify: false);
           count++;
         }
         return count;
-      },
+      }),
     );
     if (written > 0) SyncEventBus.notifyLocalChange();
     return written;

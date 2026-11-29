@@ -40,6 +40,15 @@ EquipmentItem _item(String id, {String? link}) => EquipmentItem(
   catalogueId: link,
 );
 
+/// Fails the write of item 'b', the way a full disk would.
+class _FailingRepository extends EquipmentRepository {
+  @override
+  Future<void> updateEquipment(EquipmentItem item, {bool notify = true}) {
+    if (item.id == 'b') throw StateError('disk full');
+    return super.updateEquipment(item, notify: notify);
+  }
+}
+
 Object? _value(EquipmentItem item, String key) =>
     item.attributes.where((a) => a.key == key).firstOrNull?.valueNum;
 
@@ -68,7 +77,7 @@ void main() {
     final changeLog = ChangeLogRepository();
     await changeLog.settleAll();
     await db.customStatement('DELETE FROM change_log_operations');
-    final written = await service.apply([
+    final written = await service.apply(catalogue: _catalogue, [
       (pair: a, ticked: {'cold_water_rated', 'dry_weight_kg'}),
       (pair: b, ticked: {'cold_water_rated'}),
     ]);
@@ -101,7 +110,7 @@ void main() {
       ],
     );
     await repo.updateEquipment(changed);
-    await service.apply([
+    await service.apply(catalogue: _catalogue, [
       (pair: pair, ticked: {'dry_weight_kg'}),
     ]);
     final stored = (await repo.getEquipmentById('a'))!;
@@ -113,7 +122,7 @@ void main() {
     final pair = await listed(_item('a'));
     await repo.deleteEquipment('a');
     expect(
-      await service.apply([
+      await service.apply(catalogue: _catalogue, [
         (pair: pair, ticked: {'dry_weight_kg'}),
       ]),
       0,
@@ -140,5 +149,60 @@ void main() {
     });
     expect(stored.catalogueId, 'apeks-mtx-r');
     expect(findGearCataloguePairs([stored], _catalogue), isEmpty);
+  });
+
+  test('an item linked elsewhere since listing is left as it is', () async {
+    final pair = await listed(_item('a'));
+    await repo.setCatalogueLink(
+      'a',
+      catalogueId: 'other-record',
+      answers: pair.item.catalogueAnswers,
+    );
+    expect(
+      await service.apply(catalogue: _catalogue, [
+        (pair: pair, ticked: {'dry_weight_kg'}),
+      ]),
+      0,
+    );
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueId, 'other-record');
+    expect(_value(stored, 'dry_weight_kg'), isNull);
+  });
+
+  test('a link the names would not show is not made', () async {
+    // No brand: rule 2 pairs it by model, and leaving the brand unticked
+    // would make a link no page shows and no Unlink can reach.
+    final pair = await listed(
+      const EquipmentItem(
+        id: 'a',
+        name: 'Reg a',
+        type: EquipmentType.secondStage,
+        model: 'MTX-R',
+      ),
+    );
+    expect(pair.kind, GearPairKind.checkThese);
+    expect(
+      await service.apply(catalogue: _catalogue, [
+        (pair: pair, ticked: {'dry_weight_kg'}),
+      ]),
+      0,
+    );
+    expect((await repo.getEquipmentById('a'))!.catalogueId, isNull);
+  });
+
+  test('a write that fails leaves the whole batch unwritten', () async {
+    final a = await listed(_item('a'));
+    final b = await listed(_item('b'));
+    final failing = GearCatalogueApplyService(repository: _FailingRepository());
+    await expectLater(
+      failing.apply(catalogue: _catalogue, [
+        (pair: a, ticked: {'dry_weight_kg'}),
+        (pair: b, ticked: {'dry_weight_kg'}),
+      ]),
+      throwsStateError,
+    );
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueId, isNull);
+    expect(_value(stored, 'dry_weight_kg'), isNull);
   });
 }

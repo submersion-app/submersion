@@ -53,7 +53,10 @@ class _FakeService implements GearCatalogueApplyService {
   final rejected = <String>[];
 
   @override
-  Future<int> apply(List<GearCatalogueApplyRequest> requests) async {
+  Future<int> apply(
+    List<GearCatalogueApplyRequest> requests, {
+    required EquipmentCatalogue catalogue,
+  }) async {
     applied.addAll(requests);
     items = [
       for (final item in items)
