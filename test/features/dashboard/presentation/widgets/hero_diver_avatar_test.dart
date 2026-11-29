@@ -230,9 +230,7 @@ void main() {
       expect(find.text(_eric.name), findsNothing);
     });
 
-    testWidgets('on a desktop: the full name, before the logo', (
-      tester,
-    ) async {
+    testWidgets('on a desktop: the full name, before the logo', (tester) async {
       await pumpHeader(tester, diver: () async => _eric, width: 1280);
       expect(find.text(_eric.name), findsOneWidget);
       final pill = tester.getRect(switcher());
