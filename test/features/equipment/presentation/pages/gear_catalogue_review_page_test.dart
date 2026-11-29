@@ -55,6 +55,9 @@ class _FakeService implements GearCatalogueApplyService {
   /// Skips every request, as the real write does for an item changed
   /// since the list was built.
   bool skipAll = false;
+
+  /// Fails every write, as a full disk would.
+  bool failAll = false;
   final rejected = <String>[];
 
   @override
@@ -63,6 +66,7 @@ class _FakeService implements GearCatalogueApplyService {
     required EquipmentCatalogue catalogue,
     String? diverId,
   }) async {
+    if (failAll) throw StateError('disk full');
     if (skipAll) return 0;
     applied.addAll(requests);
     items = [
@@ -276,5 +280,30 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Updated'), findsNothing);
+  });
+
+  testWidgets("a row's tick adds it to the Apply", (tester) async {
+    await pumpPage(tester, [exact, near]);
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is Checkbox && w.semanticLabel == 'Octopus',
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Apply (2)'), findsOneWidget);
+  });
+
+  testWidgets('a write that fails says so and keeps the rows', (tester) async {
+    final service = await pumpPage(tester, [exact]);
+    service.failAll = true;
+    await tester.tap(find.text('Apply (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not apply the changes'), findsOneWidget);
+    expect(find.text('Primary'), findsOneWidget);
+    // The list takes another write once the failed one is over.
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
   });
 }

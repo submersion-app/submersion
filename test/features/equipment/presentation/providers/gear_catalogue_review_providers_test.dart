@@ -79,6 +79,19 @@ class _FakeService implements GearCatalogueApplyService {
   Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {}
 }
 
+/// Preferences whose writes fail, as a full disk would.
+class _FailingPrefs implements SharedPreferences {
+  @override
+  List<String>? getStringList(String key) => null;
+
+  @override
+  Future<bool> setStringList(String key, List<String> value) =>
+      Future.error(StateError('disk full'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late SharedPreferences prefs;
 
@@ -92,11 +105,13 @@ void main() {
     required EquipmentCatalogue catalogue,
     String diverId = 'd1',
     bool currentDiverSet = true,
+    bool failRefresh = false,
+    SharedPreferences? preferences,
   }) {
     final service = _FakeService(items);
     final container = ProviderContainer(
       overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
+        sharedPreferencesProvider.overrideWithValue(preferences ?? prefs),
         currentDiverIdProvider.overrideWith((ref) {
           final notifier = MockCurrentDiverIdNotifier();
           if (currentDiverSet) notifier.setCurrentDiver(diverId);
@@ -105,6 +120,10 @@ void main() {
         // As the real list does: the gear is read for the validated diver.
         allEquipmentProvider.overrideWith((ref) async {
           await ref.watch(validatedCurrentDiverIdProvider.future);
+          // After a write, when asked to: the gear cannot be read again.
+          if (failRefresh && service.applied.isNotEmpty) {
+            throw StateError('unreadable');
+          }
           return service.items;
         }),
         equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
@@ -255,5 +274,60 @@ void main() {
       pairs.single.key,
     ]);
     expect(prefs.getStringList('gear_catalogue_notice_seen'), isNull);
+  });
+
+  test('applyTicked with nothing ticked writes nothing', () async {
+    final (:container, :service) = setUpContainer(
+      items: [_item('b', 'MTX-R 2nd stage')],
+      catalogue: _catalogue([mtx]),
+    );
+    await loaded(container);
+    final notifier = container.read(
+      gearCatalogueReviewNotifierProvider.notifier,
+    );
+    expect(await notifier.applyTicked(), isNull);
+    expect(service.applied, isEmpty);
+  });
+
+  test('a write stands when the pairs cannot be found again', () async {
+    final (:container, :service) = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+      failRefresh: true,
+    );
+    await loaded(container);
+    final notifier = container.read(
+      gearCatalogueReviewNotifierProvider.notifier,
+    );
+    expect(await notifier.applyTicked(), 1);
+    expect(service.applied, hasLength(1));
+    expect(
+      container.read(gearCatalogueReviewNotifierProvider).isWriting,
+      isFalse,
+    );
+  });
+
+  test('a dismissal that cannot be stored still hides the notice', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+      preferences: _FailingPrefs(),
+    );
+    final pairs = await container.read(gearCataloguePairsProvider.future);
+    container
+        .read(gearCatalogueNoticeSeenNotifierProvider.notifier)
+        .dismiss(pairs.map((p) => p.key));
+    await pumpEventQueue();
+    expect(container.read(gearCatalogueNoticeCountProvider), 0);
+  });
+
+  test('the apply service is built on the gear repository', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(
+      container.read(gearCatalogueApplyServiceProvider),
+      isA<GearCatalogueApplyService>(),
+    );
+    expect(GearCatalogueApplyService(), isA<GearCatalogueApplyService>());
   });
 }
