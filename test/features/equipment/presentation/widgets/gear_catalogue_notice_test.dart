@@ -65,6 +65,8 @@ void main() {
     WidgetTester tester, {
     List<EquipmentItem> items = _items,
     EquipmentFilterState filter = const EquipmentFilterState(),
+    ListViewMode mode = ListViewMode.detailed,
+    bool showAppBar = true,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(500, 1000);
@@ -76,7 +78,7 @@ void main() {
         GoRoute(
           path: '/',
           builder: (_, _) =>
-              const Scaffold(body: EquipmentListContent(showAppBar: true)),
+              Scaffold(body: EquipmentListContent(showAppBar: showAppBar)),
         ),
         GoRoute(
           path: kGearCatalogueReviewRoute,
@@ -99,9 +101,7 @@ void main() {
         allEquipmentProvider.overrideWith((ref) async => items),
         serviceDueEquipmentProvider.overrideWith((ref, _) async => const []),
         fakeEquipmentQueryIds(),
-        equipmentListViewModeProvider.overrideWith(
-          (ref) => ListViewMode.detailed,
-        ),
+        equipmentListViewModeProvider.overrideWith((ref) => mode),
         equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
         equipmentFilterProvider.overrideWith((ref) => filter),
       ].cast(),
@@ -162,6 +162,17 @@ void main() {
       ],
     );
     expect(find.text(_notice), findsNothing);
+  });
+
+  // The notice is in each of the list's layouts (issue #5196).
+  testWidgets('the notice shows in table mode', (tester) async {
+    await pumpList(tester, mode: ListViewMode.table);
+    expect(find.text(_notice), findsOneWidget);
+  });
+
+  testWidgets('the notice shows under the pane header', (tester) async {
+    await pumpList(tester, showAppBar: false);
+    expect(find.text(_notice), findsOneWidget);
   });
 
   testWidgets('the menu opens the page', (tester) async {

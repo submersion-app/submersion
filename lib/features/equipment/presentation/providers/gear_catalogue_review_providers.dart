@@ -288,17 +288,21 @@ class GearCatalogueNoticeNotifier extends StateNotifier<Set<String>> {
   }
 }
 
+/// Keyed by the diver whose gear the pairs come from: the validated diver,
+/// which is the default diver while none is chosen, so a dismissal stays
+/// with that diver once they are chosen by name.
 final gearCatalogueNoticeSeenNotifierProvider =
     StateNotifierProvider<GearCatalogueNoticeNotifier, Set<String>>(
       (ref) => GearCatalogueNoticeNotifier(
         ref.watch(sharedPreferencesProvider),
-        ref.watch(currentDiverIdProvider),
+        ref.watch(validatedCurrentDiverIdProvider).value,
       ),
     );
 
-/// How many items the notice on the gear list announces; 0 hides it. It
-/// shows while at least one pair is new since the diver last dismissed it:
-/// one that was not there, or one whose offer has grown.
+/// Whether the notice on the gear list shows: the number of waiting pairs,
+/// or 0 to hide it (the notice itself shows no number). It shows while at
+/// least one pair is new since the diver last dismissed it: one that was
+/// not there, or one whose offer has grown.
 final gearCatalogueNoticeCountProvider = Provider<int>((ref) {
   final pairs = ref.watch(gearCataloguePairsProvider).value ?? const [];
   if (pairs.isEmpty) return 0;

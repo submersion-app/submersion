@@ -91,6 +91,7 @@ void main() {
     required List<EquipmentItem> items,
     required EquipmentCatalogue catalogue,
     String diverId = 'd1',
+    bool currentDiverSet = true,
   }) {
     final service = _FakeService(items);
     final container = ProviderContainer(
@@ -98,13 +99,17 @@ void main() {
         sharedPreferencesProvider.overrideWithValue(prefs),
         currentDiverIdProvider.overrideWith((ref) {
           final notifier = MockCurrentDiverIdNotifier();
-          notifier.setCurrentDiver(diverId);
+          if (currentDiverSet) notifier.setCurrentDiver(diverId);
           return notifier;
         }),
-        allEquipmentProvider.overrideWith((ref) async => service.items),
+        // As the real list does: the gear is read for the validated diver.
+        allEquipmentProvider.overrideWith((ref) async {
+          await ref.watch(validatedCurrentDiverIdProvider.future);
+          return service.items;
+        }),
         equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
         gearCatalogueApplyServiceProvider.overrideWithValue(service),
-        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
       ],
     );
     addTearDown(container.dispose);
@@ -231,5 +236,24 @@ void main() {
     );
     await grown.container.read(gearCataloguePairsProvider.future);
     expect(grown.container.read(gearCatalogueNoticeCountProvider), 1);
+  });
+
+  // With no diver chosen the pairs are the default diver's, so the
+  // dismissal is kept under that diver, not the shared key.
+  test('a dismissal is kept under the diver whose pairs they are', () async {
+    final (:container, service: _) = setUpContainer(
+      items: [_item('a', 'MTX-R')],
+      catalogue: _catalogue([mtx]),
+      currentDiverSet: false,
+    );
+    final pairs = await container.read(gearCataloguePairsProvider.future);
+    container
+        .read(gearCatalogueNoticeSeenNotifierProvider.notifier)
+        .dismiss(pairs.map((p) => p.key));
+    await pumpEventQueue();
+    expect(prefs.getStringList('gear_catalogue_notice_seen_d1'), [
+      pairs.single.key,
+    ]);
+    expect(prefs.getStringList('gear_catalogue_notice_seen'), isNull);
   });
 }
