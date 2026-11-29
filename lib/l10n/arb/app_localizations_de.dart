@@ -8367,6 +8367,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wartet auf Tauchcomputerdaten. Keine Tauchgangsnummer, bis er protokolliert ist.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Datiert auf einen Tag nach morgen. Zum Protokollieren den Einstieg auf den Tag des Tauchgangs setzen.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profil zeichnen';
 
   @override

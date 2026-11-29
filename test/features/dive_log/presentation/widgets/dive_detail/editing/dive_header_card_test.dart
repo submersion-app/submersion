@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
@@ -392,6 +393,34 @@ void main() {
         row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
         isTrue,
       );
+    });
+
+    testWidgets('a plan dated next month cannot be switched to logged', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      final switchRow = find.byKey(const Key('dive_edit_planned_switch'));
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+      );
+      await tester.pump();
+
+      final ahead = DateTime.now().add(const Duration(days: 40));
+      setEntryTime(
+        controller.session!,
+        DateTime.utc(ahead.year, ahead.month, ahead.day, 9),
+      );
+      await tester.pump();
+
+      expect(tester.widget<FormRow>(switchRow).enabled, isFalse);
+      expect(find.text(l.diveLog_planned_datedAhead), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(working(controller).isPlanned, isTrue);
     });
 
     testWidgets('a stored plan shows a row that cannot be changed', (

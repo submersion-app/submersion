@@ -53,6 +53,7 @@ import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/new_dive_request.dart';
 import 'package:submersion/features/dive_log/presentation/pages/new_dive_after_create.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/new_dive_prefill.dart';

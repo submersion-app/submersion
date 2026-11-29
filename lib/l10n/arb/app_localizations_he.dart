@@ -8196,6 +8196,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'ממתין לנתוני מחשב הצלילה. אין מספר צלילה עד שהיא נרשמת.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'בתאריך מאוחר ממחר. כדי לרשום אותה, שנו את הכניסה ליום הצלילה.';
+
+  @override
   String get diveLog_edit_profile_draw => 'שרטוט פרופיל';
 
   @override

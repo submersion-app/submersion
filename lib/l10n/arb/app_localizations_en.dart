@@ -8245,6 +8245,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Awaiting dive computer data. No dive number until it is logged.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Dated after tomorrow. Change the entry to the day it was dived to log it.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Draw a profile';
 
   @override

@@ -306,6 +306,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   /// Favourite, and the planned switch where the dive can take it.
   List<Widget> _flags(AppLocalizations l10n, bool? hasPrimarySource) {
     final session = widget.session;
+    final planned = session.valueOf(divePlannedField);
+    // A plan dated after tomorrow cannot have been dived: it stays planned
+    // until its entry is moved (issue #5166).
+    final heldPlanned =
+        planned && datedAfterTomorrow(session.valueOf(diveEntryField));
     return [
       FormRow.toggle(
         label: l10n.diveLog_bulkEdit_fieldFavorite,
@@ -319,8 +324,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         FormRow.toggle(
           key: const Key('dive_edit_planned_switch'),
           label: l10n.diveLog_edit_planned_switch,
-          helpText: l10n.diveLog_edit_planned_switchSubtitle,
-          value: session.valueOf(divePlannedField),
+          helpText: heldPlanned
+              ? l10n.diveLog_planned_datedAhead
+              : l10n.diveLog_edit_planned_switchSubtitle,
+          value: planned,
+          enabled: !heldPlanned,
           onChanged: (planned) =>
               setPlanned(session, planned, nextNumber: _nextNumber),
         )

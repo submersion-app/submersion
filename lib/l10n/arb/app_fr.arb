@@ -3007,6 +3007,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Renseignez les détails maintenant, ajoutez les données de l'ordinateur plus tard",
   "diveLog_edit_planned_switch": "Plongée planifiée",
   "diveLog_edit_planned_switchSubtitle": "En attente des données de l'ordinateur. Pas de numéro de plongée tant qu'elle n'est pas enregistrée.",
+  "diveLog_planned_datedAhead": "Datée au-delà de demain. Pour l'enregistrer, placez la mise à l'eau au jour de la plongée.",
   "diveLog_listPage_compactTitle": "Plongées",
   "diveLog_listPage_count": "{count, plural, =1{{count} plongée} other{{count} plongées}}",
   "diveLog_listPage_countFiltered": "{shown} sur {total, plural, =1{{total} plongée} other{{total} plongées}}",

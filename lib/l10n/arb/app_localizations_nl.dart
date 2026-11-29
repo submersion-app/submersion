@@ -8323,6 +8323,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Wacht op duikcomputergegevens. Geen duiknummer tot de duik is gelogd.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Gedateerd na morgen. Zet Te water op de dag van de duik om hem te loggen.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profiel tekenen';
 
   @override

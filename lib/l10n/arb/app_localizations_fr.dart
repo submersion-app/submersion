@@ -8387,6 +8387,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'En attente des données de l\'ordinateur. Pas de numéro de plongée tant qu\'elle n\'est pas enregistrée.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Datée au-delà de demain. Pour l\'enregistrer, placez la mise à l\'eau au jour de la plongée.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Dessiner un profil';
 
   @override

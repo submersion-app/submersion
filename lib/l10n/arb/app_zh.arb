@@ -3244,6 +3244,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "现在填写详情，稍后添加潜水电脑数据",
   "diveLog_edit_planned_switch": "计划的潜水",
   "diveLog_edit_planned_switchSubtitle": "等待潜水电脑数据。记录前没有潜水编号。",
+  "diveLog_planned_datedAhead": "日期晚于明天。要记录它，请将入水改为潜水当天。",
   "diveLog_listPage_compactTitle": "潜水",
   "diveLog_listPage_count": "{count, plural, =1{{count} 次潜水} other{{count} 次潜水}}",
   "diveLog_listPage_countFiltered": "{shown} / {total, plural, =1{{total} 次潜水} other{{total} 次潜水}}",

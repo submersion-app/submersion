@@ -3160,6 +3160,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Details jetzt eintragen, Tauchcomputerdaten später ergänzen",
   "diveLog_edit_planned_switch": "Geplanter Tauchgang",
   "diveLog_edit_planned_switchSubtitle": "Wartet auf Tauchcomputerdaten. Keine Tauchgangsnummer, bis er protokolliert ist.",
+  "diveLog_planned_datedAhead": "Datiert auf einen Tag nach morgen. Zum Protokollieren den Einstieg auf den Tag des Tauchgangs setzen.",
   "diveLog_listPage_compactTitle": "Tauchgänge",
   "diveLog_listPage_count": "{count, plural, =1{{count} Tauchgang} other{{count} Tauchgänge}}",
   "diveLog_listPage_countFiltered": "{shown} von {total, plural, =1{{total} Tauchgang} other{{total} Tauchgänge}}",

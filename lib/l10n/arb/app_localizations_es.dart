@@ -8373,6 +8373,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'A la espera de los datos del ordenador. Sin número de inmersión hasta que se registre.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Con fecha posterior a mañana. Para registrarla, cambia la entrada al día de la inmersión.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Dibujar un perfil';
 
   @override

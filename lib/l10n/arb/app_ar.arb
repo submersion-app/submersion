@@ -3134,6 +3134,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "أدخل التفاصيل الآن وأضف بيانات كمبيوتر الغوص لاحقا",
   "diveLog_edit_planned_switch": "غوصة مخططة",
   "diveLog_edit_planned_switchSubtitle": "في انتظار بيانات كمبيوتر الغوص. لا رقم للغوصة حتى يتم تسجيلها.",
+  "diveLog_planned_datedAhead": "بتاريخ لاحق للغد. لتسجيله، غيّر الدخول إلى يوم الغطس.",
   "diveLog_listPage_compactTitle": "الغوصات",
   "diveLog_listPage_count": "{count, plural, =1{غوصة واحدة} two{غوصتان} few{{count} غوصات} many{{count} غوصة} other{{count} غوصة}}",
   "diveLog_listPage_countFiltered": "{shown} من {total, plural, =1{غوصة واحدة} two{غوصتين} few{{total} غوصات} many{{total} غوصة} other{{total} غوصة}}",

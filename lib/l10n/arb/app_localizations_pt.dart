@@ -8371,6 +8371,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aguardando os dados do computador. Sem número de mergulho até ser registrado.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Com data posterior a amanhã. Para registrar, mude a entrada para o dia do mergulho.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Desenhar um perfil';
 
   @override
