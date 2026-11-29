@@ -49,6 +49,20 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
       currencyCodesWith(defaultCode, preferred: kDefaultPreferredCurrencyCodes),
     );
     final l10n = context.l10n;
+    // Read through the container, not this page's ref: the snack bar
+    // outlives the page, so Undo can be tapped after the diver leaves it.
+    final container = ProviderScope.containerOf(context, listen: false);
+    void undo() {
+      // The default may have moved while the snack bar showed; keep it
+      // enabled, as every other edit on this page does.
+      final defaultNow = container.read(defaultCurrencyProvider);
+      container
+          .read(settingsProvider.notifier)
+          .setPreferredCurrencyCodes(
+            currencyCodesWith(defaultNow, preferred: enabled),
+          );
+    }
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -58,13 +72,7 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: l10n.settings_currencies_undo,
-            // The default may have moved since the reset; it stays enabled.
-            onPressed: () => _setEnabled(
-              currencyCodesWith(
-                ref.read(defaultCurrencyProvider),
-                preferred: enabled,
-              ),
-            ),
+            onPressed: undo,
           ),
         ),
       );

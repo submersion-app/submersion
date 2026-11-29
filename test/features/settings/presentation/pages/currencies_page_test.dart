@@ -269,6 +269,52 @@ void main() {
     expect(notifier.state.preferredCurrencyCodes, ['GBP', 'USD', 'BRL']);
   });
 
+  testWidgets('undo still works after leaving the page', (tester) async {
+    notifier = MockSettingsNotifier(
+      const AppSettings(
+        defaultCurrency: 'USD',
+        preferredCurrencyCodes: ['GBP', 'USD', 'BRL'],
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [settingsProvider.overrideWith((ref) => notifier)],
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const CurrenciesPage(),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('currencies-reset')));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.byType(CurrenciesPage), findsNothing);
+
+    // The snack bar outlives the page; its Undo must not use the page.
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(notifier.state.preferredCurrencyCodes, ['GBP', 'USD', 'BRL']);
+  });
+
   testWidgets('reset keeps a default outside the built-in list enabled', (
     tester,
   ) async {
