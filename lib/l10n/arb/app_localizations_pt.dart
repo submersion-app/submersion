@@ -8371,6 +8371,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Aguardando os dados do computador. Sem número de mergulho até ser registrado.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Com data posterior a amanhã. Para registrar, mude a entrada para o dia do mergulho.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Desenhar um perfil';
 
   @override
@@ -24887,6 +24891,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'Biblioteca restaurada';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Biblioteca restaurada. $count documentos partilhados não puderam ser restaurados: as suas páginas já não estão no armazenamento.',
+      one:
+          'Biblioteca restaurada. $count documento partilhado não pôde ser restaurado: as suas páginas já não estão no armazenamento.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'Esta cópia foi selada com uma frase-passe anterior. Introduza essa frase-passe ou o código de recuperação dessa altura.';
 
@@ -25587,6 +25604,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'Serão aplicadas automaticamente quando a atualização da loja de aplicações deste dispositivo alcançar essa versão. Ela pode ainda estar em revisão ou, se o outro dispositivo usar uma beta (TestFlight ou teste do Google Play), ainda não ter sido lançada: entre na mesma beta neste dispositivo, ou aguarde a próxima versão.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'Chegarão quando este site usar uma versão pelo menos tão recente. Se o outro dispositivo estiver na beta, abra o app web beta em $address, ou aguarde a próxima versão estável.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'Recarregue esta página para as receber.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'Chegarão quando este site for atualizado para uma versão pelo menos tão recente.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -32170,6 +32200,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'Receba novos recursos antes através do programa beta';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'Experimente o app web beta';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'Novos recursos antes, em $address. Ele tem sua própria biblioteca; sincronize para ver seus mergulhos lá.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'Usar o app web estável';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'Em $address. Ele tem sua própria biblioteca, separada desta.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'Última verificação';
@@ -43091,7 +43137,37 @@ class AppLocalizationsPt extends AppLocalizations {
       'Do recibo ou da etiqueta, não o número de série';
 
   @override
-  String get attrLabel_retailer => 'Revendedor';
+  String get settings_conflict_ref_soldBy => 'Vendido por';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Parceiro';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Centro de mergulho';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'Manter \"$name\" como digitado';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Limpar vendedor';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Comprado de $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Comprado aqui';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Mostrar tudo ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Vendedor';
 
   @override
   String get attrLabel_product_url => 'Link web';
@@ -63488,6 +63564,91 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_info_noTags => 'Ainda sem etiquetas';
 
   @override
+  String get media_info_gear => 'Equipamento';
+
+  @override
+  String get media_info_noGear => 'Nenhum equipamento associado';
+
+  @override
+  String get media_info_editGear => 'Editar equipamento';
+
+  @override
+  String media_info_openGear(String name) {
+    return 'Abrir $name';
+  }
+
+  @override
+  String get media_gearSheet_title => 'Equipamento nesta foto';
+
+  @override
+  String get media_gearSheet_onThisDive => 'Neste mergulho';
+
+  @override
+  String get media_gearSheet_yourGear => 'O seu equipamento';
+
+  @override
+  String get media_gearSheet_search => 'Pesquisar equipamento';
+
+  @override
+  String get media_gearSheet_empty => 'Ainda sem equipamento no inventário';
+
+  @override
+  String get media_library_linkToGear => 'Associar a equipamento';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Equipamento em $count itens de mídia',
+      one: 'Equipamento em $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Associando a todos os $count itens de mídia',
+      one: 'Associando a $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Desassociando de todos os $count itens de mídia',
+      one: 'Desassociando de $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Equipamento atualizado em $count itens de mídia',
+      one: 'Equipamento atualizado em $count item de mídia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'Não foi possível atualizar o equipamento: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed =>
+      'Não foi possível desfazer a alteração do equipamento.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'Mostrar mídia com a etiqueta $tagName';
   }
@@ -64766,6 +64927,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dados posteriores ainda usam este registo.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Este documento pertence a uma biblioteca de locais partilhada. Altere-o na página do documento.';
+
+  @override
   String get changeLog_reverted => 'Revertido';
 
   @override
@@ -65116,6 +65281,50 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_photos_title => 'Fotos';
+
+  @override
+  String get equipment_divePhotos_title => 'Em fotos de mergulho';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'Associe fotos dos seus mergulhos em que este equipamento aparece.';
+
+  @override
+  String get equipment_divePhotos_link => 'Associar fotos';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'Mostrar todas ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'Desassociar';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'Associar fotos a $name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear =>
+      'Mergulhos com este equipamento';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'Todas as fotos';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aplicar $count alterações',
+      one: 'Aplicar $count alteração',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'Ainda não há fotos aqui';
 
   @override
   String get equipment_photos_add => 'Adicionar fotos';
@@ -67359,6 +67568,59 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compacto é uma barra estreita com luzes de status. Faixa é a faixa de boas-vindas com seus totais de mergulho. Salvo neste dispositivo.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Partilhar com $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'Qualquer membro da biblioteca pode abri-lo';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Partilhado com $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Só tu';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary =>
+      'Remover da biblioteca';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Deixar de partilhar com $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'Os outros membros perdem este documento na próxima sincronização. Ficas com uma cópia privada.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Deixar de partilhar';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Remover de $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Todos os membros perdem este documento na próxima sincronização.';
+
+  @override
+  String get documents_libraryShare_removed => 'Removido da biblioteca';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Última edição por $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Bibliotecas partilhadas';
 
   @override
   String get popOut_openProfileWindow => 'Abrir em uma nova janela';

@@ -362,6 +362,7 @@ extension RungsFromV340 on AppDatabase {
     // floor does not move.
     if (from < 388) await _assertSiteContactHoursColumns();
     if (from < 388) await reportProgress();
+
     // v389 (issue #5069): diver_settings.profile_zoom_time_only, the profile
     // chart's Time only zoom choice. Nullable, no backfill, re-asserted in
     // beforeOpen; the floor does not move. Numbered 389 because open work
@@ -381,12 +382,25 @@ extension RungsFromV340 on AppDatabase {
     if (from < 394) await _assertTankPresetRatedCapacityColumn();
     if (from < 394) await reportProgress();
 
+    // v395 (issue #5046): media_equipment, gear items linked to photos and
+    // videos. A new synced table, re-asserted in beforeOpen; the floor does
+    // not move.
+    if (from < 395) await _assertMediaEquipmentSchema();
+    if (from < 395) await reportProgress();
+
     // v396 (issue #5001): a country flags switch for dives, buddies and
     // trips, each seeded from show_country_flags, which now covers sites
     // only. The copy runs here and never in beforeOpen, which would undo a
     // switch changed later. The floor does not move.
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
+
+    // v397 (issue #5140): equipment.seller_buddy_id and
+    // seller_dive_center_id, who sold a gear item. Nullable, no backfill,
+    // re-asserted in beforeOpen; the floor does not move. Numbered 397
+    // because open work claims 395.
+    if (from < 397) await _assertEquipmentSellerColumns();
+    if (from < 397) await reportProgress();
 
     // v398 (issue #5040): a dive reads its site's altitude and water type
     // rather than a copy, so the copies linking a site made (a value equal
@@ -401,10 +415,18 @@ extension RungsFromV340 on AppDatabase {
     if (from < 398) await fillDiveEntryExitFromSites(this);
     if (from < 398) await reportProgress();
 
-    // v399: the default visibility and palette colour of the trim line on
+    // v399 (issue #4713): documents shared through a shared site library.
+    // documents.diver_id becomes nullable by a table rebuild, plus
+    // documents.shared_library_id, document_pages.library_file_id and
+    // shared_document_states; re-asserted in beforeOpen. The floor does not
+    // move. Numbered 399 because main and open work hold 388 to 398.
+    if (from < 399) await _assertSharedDocumentSchema();
+    if (from < 399) await reportProgress();
+
+    // v400: the default visibility and palette colour of the trim line on
     // the dive profile (issue #5098). Columns only, defaulted off or null;
     // re-asserted in beforeOpen. The floor does not move.
-    if (from < 399) await _assertTrimLineColumns();
-    if (from < 399) await reportProgress();
+    if (from < 400) await _assertTrimLineColumns();
+    if (from < 400) await reportProgress();
   }
 }

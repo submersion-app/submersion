@@ -69,6 +69,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_doc
 import 'package:submersion/features/equipment/presentation/widgets/equipment_header_status.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_history_card.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_card.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_photos_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_photos_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tag_chips.dart';
@@ -100,6 +101,9 @@ import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_open_unlocked.dart';
 import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_seller.dart';
 
 part 'equipment_detail_page_creating.dart';
 part 'equipment_detail_page_editing.dart';
@@ -445,6 +449,13 @@ class _EquipmentDetailContent extends ConsumerWidget {
           _framed(
             GearItemCardId.photos,
             EquipmentPhotosSection(equipment: equipment, shown: _session),
+          ),
+          const SizedBox(height: 24),
+          // Dive photos that show the item (issue #5046), apart from its
+          // reference photos above.
+          _framed(
+            GearItemCardId.divePhotos,
+            EquipmentDivePhotosSection(equipment: equipment, shown: _session),
           ),
           const SizedBox(height: 24),
           _framed(
