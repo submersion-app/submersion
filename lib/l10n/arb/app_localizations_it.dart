@@ -24093,16 +24093,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Distese';
 
   @override
-  String get trim_tryout_kneesBent => 'Piegate a 90 gradi';
-
-  @override
   String get trim_tryout_tankHeight => 'Altezza della bombola';
-
-  @override
-  String get trim_tryout_tankUp => 'Più in alto nel cinghiolo';
-
-  @override
-  String get trim_tryout_tankDown => 'Più in basso nel cinghiolo';
 
   @override
   String get trim_tryout_tankAsLogged => 'Come registrato';
@@ -24133,13 +24124,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_tryout_reset => 'Ripristina';
 
   @override
-  String get trim_tryout_pieces => 'Elementi';
-
-  @override
   String get trim_tryout_moveTo => 'Sposta in';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Sposta o cambia lato';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24251,6 +24236,54 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Destra';
+
+  @override
+  String get trim_behind_title => 'Da dietro';
+
+  @override
+  String get trim_behind_hint =>
+      'Trascina un peso dall\'altra parte per cambiarne il lato.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Sinistra $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Destra $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Visto da dietro: $left a sinistra, $right a destra.';
+  }
+
+  @override
+  String get trim_weights_title => 'Pesi e attrezzatura';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Affonda $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Galleggia $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Lato';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% in avanti';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'Piegate a $degrees°';
+  }
 
   @override
   String get trim_chip_left => 'S';

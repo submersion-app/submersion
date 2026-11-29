@@ -23950,16 +23950,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Gestrekt';
 
   @override
-  String get trim_tryout_kneesBent => '90 graden gebogen';
-
-  @override
   String get trim_tryout_tankHeight => 'Fleshoogte';
-
-  @override
-  String get trim_tryout_tankUp => 'Hoger in de band';
-
-  @override
-  String get trim_tryout_tankDown => 'Lager in de band';
 
   @override
   String get trim_tryout_tankAsLogged => 'Zoals gelogd';
@@ -23990,13 +23981,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_tryout_reset => 'Herstellen';
 
   @override
-  String get trim_tryout_pieces => 'Onderdelen';
-
-  @override
   String get trim_tryout_moveTo => 'Verplaatsen naar';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Verplaatsen of van kant wisselen';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24109,6 +24094,54 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Rechts';
+
+  @override
+  String get trim_behind_title => 'Van achteren';
+
+  @override
+  String get trim_behind_hint =>
+      'Sleep een gewicht naar de andere kant om van kant te wisselen.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Links $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Rechts $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Van achteren gezien: $left links, $right rechts.';
+  }
+
+  @override
+  String get trim_weights_title => 'Gewichten en uitrusting';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Zinkt $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Drijft $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Kant';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% naar voren';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees° gebogen';
+  }
 
   @override
   String get trim_chip_left => 'L';

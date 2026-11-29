@@ -37881,29 +37881,11 @@ abstract class AppLocalizations {
   /// **'Straight'**
   String get trim_tryout_kneesStraight;
 
-  /// No description provided for @trim_tryout_kneesBent.
-  ///
-  /// In en, this message translates to:
-  /// **'Bent 90 degrees'**
-  String get trim_tryout_kneesBent;
-
   /// No description provided for @trim_tryout_tankHeight.
   ///
   /// In en, this message translates to:
   /// **'Cylinder height'**
   String get trim_tryout_tankHeight;
-
-  /// No description provided for @trim_tryout_tankUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Up the band'**
-  String get trim_tryout_tankUp;
-
-  /// No description provided for @trim_tryout_tankDown.
-  ///
-  /// In en, this message translates to:
-  /// **'Down the band'**
-  String get trim_tryout_tankDown;
 
   /// No description provided for @trim_tryout_tankAsLogged.
   ///
@@ -37953,23 +37935,11 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get trim_tryout_reset;
 
-  /// No description provided for @trim_tryout_pieces.
-  ///
-  /// In en, this message translates to:
-  /// **'Pieces'**
-  String get trim_tryout_pieces;
-
   /// No description provided for @trim_tryout_moveTo.
   ///
   /// In en, this message translates to:
   /// **'Move to'**
   String get trim_tryout_moveTo;
-
-  /// No description provided for @trim_tryout_pieceMenu.
-  ///
-  /// In en, this message translates to:
-  /// **'Move or change side'**
-  String get trim_tryout_pieceMenu;
 
   /// No description provided for @trim_tryout_testWeight.
   ///
@@ -38144,6 +38114,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Right'**
   String get trim_gauge_right;
+
+  /// No description provided for @trim_behind_title.
+  ///
+  /// In en, this message translates to:
+  /// **'From behind'**
+  String get trim_behind_title;
+
+  /// No description provided for @trim_behind_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a weight across to change its side.'**
+  String get trim_behind_hint;
+
+  /// No description provided for @trim_behind_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Left {weight}'**
+  String trim_behind_left(String weight);
+
+  /// No description provided for @trim_behind_right.
+  ///
+  /// In en, this message translates to:
+  /// **'Right {weight}'**
+  String trim_behind_right(String weight);
+
+  /// No description provided for @trim_behind_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen from behind: {left} on the left, {right} on the right.'**
+  String trim_behind_summary(String left, String right);
+
+  /// No description provided for @trim_weights_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weights and gear'**
+  String get trim_weights_title;
+
+  /// No description provided for @trim_weights_sinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Sinks {weight}'**
+  String trim_weights_sinks(String weight);
+
+  /// No description provided for @trim_weights_floats.
+  ///
+  /// In en, this message translates to:
+  /// **'Floats {weight}'**
+  String trim_weights_floats(String weight);
+
+  /// No description provided for @trim_weights_side.
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get trim_weights_side;
+
+  /// No description provided for @trim_tryout_armsForward.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% forward'**
+  String trim_tryout_armsForward(String percent);
+
+  /// No description provided for @trim_tryout_kneesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{degrees}° bent'**
+  String trim_tryout_kneesValue(String degrees);
 
   /// No description provided for @trim_chip_left.
   ///

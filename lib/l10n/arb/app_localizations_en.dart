@@ -23742,16 +23742,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Straight';
 
   @override
-  String get trim_tryout_kneesBent => 'Bent 90 degrees';
-
-  @override
   String get trim_tryout_tankHeight => 'Cylinder height';
-
-  @override
-  String get trim_tryout_tankUp => 'Up the band';
-
-  @override
-  String get trim_tryout_tankDown => 'Down the band';
 
   @override
   String get trim_tryout_tankAsLogged => 'As logged';
@@ -23782,13 +23773,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_tryout_reset => 'Reset';
 
   @override
-  String get trim_tryout_pieces => 'Pieces';
-
-  @override
   String get trim_tryout_moveTo => 'Move to';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Move or change side';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -23900,6 +23885,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Right';
+
+  @override
+  String get trim_behind_title => 'From behind';
+
+  @override
+  String get trim_behind_hint => 'Drag a weight across to change its side.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Left $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Right $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Seen from behind: $left on the left, $right on the right.';
+  }
+
+  @override
+  String get trim_weights_title => 'Weights and gear';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Sinks $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Floats $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Side';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% forward';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees° bent';
+  }
 
   @override
   String get trim_chip_left => 'L';

@@ -3,15 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
+import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_pieces_list.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_view.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_test_item_form.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_view.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_weights_list.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -51,13 +55,14 @@ void main() {
     WidgetTester tester, {
     UnitFormatter units = metric,
     TrimSceneAt? at,
+    double width = 400,
     List<TrimMoment> moments = const [
       TrimMoment(timestamp: 0, depthM: 0),
       TrimMoment(timestamp: 600, depthM: 18),
       TrimMoment(timestamp: 1200, depthM: 5),
     ],
   }) async {
-    tester.view.physicalSize = const Size(800, 6000);
+    tester.view.physicalSize = Size(width * 2, 6000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     controller = TrimTryoutController(
@@ -183,49 +188,53 @@ void main() {
     expect(find.textContaining('lb·ft'), findsOneWidget);
   });
 
-  testWidgets('the Pieces list holds every element and moves one', (
+  testWidgets('the list is Weights and gear, with every element', (
     tester,
   ) async {
     await pump(tester);
-    expect(find.byKey(const ValueKey('trim-piece-belt')), findsOneWidget);
-    expect(find.byKey(const ValueKey('trim-piece-light')), findsOneWidget);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('trim-piece-belt')),
-        matching: find.byType(PopupMenuButton<TrimPieceAction>),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Move to').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Trim pockets').last);
-    await tester.pumpAndSettle();
-    expect(
-      controller.scene.elements.singleWhere((e) => e.id == 'belt').spot,
-      TrimSpot.trimPockets,
-    );
+    expect(find.text('Weights and gear'), findsOneWidget);
+    expect(find.text('Pieces'), findsNothing);
+    expect(find.byKey(TrimWeightsList.rowKey('belt')), findsOneWidget);
+    expect(find.byKey(TrimWeightsList.rowKey('light')), findsOneWidget);
   });
 
-  testWidgets('the Pieces list changes a side', (tester) async {
+  testWidgets('each slider is one row: name, slider and its value', (
+    tester,
+  ) async {
     await pump(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('trim-piece-light')),
-        matching: find.byType(PopupMenuButton<TrimPieceAction>),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byType(CheckedPopupMenuItem<TrimPieceAction>),
-        matching: find.text('Right'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      controller.scene.elements.singleWhere((e) => e.id == 'light').lateral,
-      TrimLateral.right,
-    );
+    final slider = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    final name = tester.getRect(find.text('Arms'));
+    final percent = (TrimPose.standard.armReach * 100).round();
+    final value = tester.getRect(find.text('$percent% forward'));
+    expect(name.right, lessThanOrEqualTo(slider.left));
+    expect(value.left, greaterThanOrEqualTo(slider.right));
+    expect((name.center.dy - slider.center.dy).abs(), lessThan(4));
+    expect((value.center.dy - slider.center.dy).abs(), lessThan(4));
+  });
+
+  testWidgets('a phone stacks the behind view and the controls', (
+    tester,
+  ) async {
+    await pump(tester, width: 390);
+    final side = tester.getRect(find.byType(TrimFigure));
+    final behind = tester.getRect(find.byType(TrimBehindView));
+    expect(behind.top, greaterThanOrEqualTo(side.bottom));
+    final gauges = tester.getRect(find.byType(TrimGauges));
+    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    expect(arms.top, greaterThan(gauges.bottom));
+  });
+
+  testWidgets('a wide window sets the views side by side, and the controls '
+      'beside the results', (tester) async {
+    await pump(tester, width: 1100);
+    final side = tester.getRect(find.byType(TrimFigure));
+    final behind = tester.getRect(find.byType(TrimBehindView));
+    expect(behind.left, greaterThanOrEqualTo(side.right));
+    expect(behind.top, lessThan(side.bottom));
+    final gauges = tester.getRect(find.byType(TrimGauges));
+    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    expect(arms.left, greaterThanOrEqualTo(gauges.right));
+    expect(arms.top, lessThan(gauges.bottom + 200));
   });
 
   testWidgets('Reset puts everything back', (tester) async {
@@ -517,7 +526,7 @@ void main() {
     });
   });
 
-  testWidgets("the Pieces list weighs a tank whole, valve included", (
+  testWidgets("the Weights and gear list weighs a tank whole, valve included", (
     tester,
   ) async {
     await pump(
@@ -536,7 +545,7 @@ void main() {
         ],
       ),
     );
-    expect(find.textContaining('-0.8 kg'), findsWidgets);
-    expect(find.textContaining('-1.5 kg'), findsNothing);
+    expect(find.text('Floats ${metric.formatWeight(0.8)}'), findsOneWidget);
+    expect(find.text('Floats ${metric.formatWeight(1.5)}'), findsNothing);
   });
 }

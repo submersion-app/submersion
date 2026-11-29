@@ -53,7 +53,7 @@ class TrimFigure extends StatelessWidget {
   /// Lead and test items always; with [showAllChips], tanks and any gear
   /// heavy or light enough to matter too. Gear lighter than [minChipKg], and
   /// a suit spread over the body, would only crowd the figure; the trim
-  /// calculator's Pieces list names them.
+  /// calculator's Weights and gear list names them.
   bool _chipped(TrimElement e) => switch (e.kind) {
     TrimElementKind.lead || TrimElementKind.test => true,
     TrimElementKind.tank => showAllChips,

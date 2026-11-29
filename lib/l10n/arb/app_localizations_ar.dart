@@ -24503,16 +24503,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'مستقيمتان';
 
   @override
-  String get trim_tryout_kneesBent => 'مثنيتان 90 درجة';
-
-  @override
   String get trim_tryout_tankHeight => 'ارتفاع الأسطوانة';
-
-  @override
-  String get trim_tryout_tankUp => 'أعلى في الحزام';
-
-  @override
-  String get trim_tryout_tankDown => 'أسفل في الحزام';
 
   @override
   String get trim_tryout_tankAsLogged => 'كما سُجّل';
@@ -24543,13 +24534,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_tryout_reset => 'إعادة تعيين';
 
   @override
-  String get trim_tryout_pieces => 'العناصر';
-
-  @override
   String get trim_tryout_moveTo => 'انقل إلى';
-
-  @override
-  String get trim_tryout_pieceMenu => 'انقل أو غيّر الجانب';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24661,6 +24646,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'يمين';
+
+  @override
+  String get trim_behind_title => 'من الخلف';
+
+  @override
+  String get trim_behind_hint => 'اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'يسار $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'يمين $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'من الخلف: $left على اليسار، $right على اليمين.';
+  }
+
+  @override
+  String get trim_weights_title => 'الأوزان والمعدات';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'يغوص $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'يطفو $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'الجانب';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% إلى الأمام';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'منثنيتان $degrees°';
+  }
 
   @override
   String get trim_chip_left => 'ي';

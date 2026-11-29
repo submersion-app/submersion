@@ -24087,16 +24087,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Rectas';
 
   @override
-  String get trim_tryout_kneesBent => 'Flexionadas 90 grados';
-
-  @override
   String get trim_tryout_tankHeight => 'Altura de la botella';
-
-  @override
-  String get trim_tryout_tankUp => 'Más arriba en la cincha';
-
-  @override
-  String get trim_tryout_tankDown => 'Más abajo en la cincha';
 
   @override
   String get trim_tryout_tankAsLogged => 'Como se registró';
@@ -24127,13 +24118,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_tryout_reset => 'Restablecer';
 
   @override
-  String get trim_tryout_pieces => 'Piezas';
-
-  @override
   String get trim_tryout_moveTo => 'Mover a';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Mover o cambiar de lado';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24246,6 +24231,54 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Derecha';
+
+  @override
+  String get trim_behind_title => 'Desde atrás';
+
+  @override
+  String get trim_behind_hint =>
+      'Arrastra un peso al otro lado para cambiarlo de lado.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Izquierda $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Derecha $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Visto desde atrás: $left a la izquierda, $right a la derecha.';
+  }
+
+  @override
+  String get trim_weights_title => 'Pesos y equipo';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Hunde $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Flota $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Lado';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent % hacia delante';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'Dobladas $degrees°';
+  }
 
   @override
   String get trim_chip_left => 'I';

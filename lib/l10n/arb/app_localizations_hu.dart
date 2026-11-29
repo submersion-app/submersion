@@ -23996,16 +23996,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Nyújtva';
 
   @override
-  String get trim_tryout_kneesBent => '90 fokban hajlítva';
-
-  @override
   String get trim_tryout_tankHeight => 'Palack magassága';
-
-  @override
-  String get trim_tryout_tankUp => 'Feljebb a pántban';
-
-  @override
-  String get trim_tryout_tankDown => 'Lejjebb a pántban';
 
   @override
   String get trim_tryout_tankAsLogged => 'Ahogy rögzítve';
@@ -24036,13 +24027,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_tryout_reset => 'Visszaállítás';
 
   @override
-  String get trim_tryout_pieces => 'Elemek';
-
-  @override
   String get trim_tryout_moveTo => 'Áthelyezés ide';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Áthelyezés vagy oldalváltás';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24154,6 +24139,54 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Jobb';
+
+  @override
+  String get trim_behind_title => 'Hátulról';
+
+  @override
+  String get trim_behind_hint =>
+      'Húzz át egy súlyt a másik oldalra, hogy oldalt válts.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Bal $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Jobb $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Hátulról: bal oldalon $left, jobb oldalon $right.';
+  }
+
+  @override
+  String get trim_weights_title => 'Súlyok és felszerelés';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Süllyeszt $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Felhajt $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Oldal';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% előre';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees°-ban hajlítva';
+  }
 
   @override
   String get trim_chip_left => 'B';

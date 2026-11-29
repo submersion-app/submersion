@@ -24085,16 +24085,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Esticados';
 
   @override
-  String get trim_tryout_kneesBent => 'Dobrados a 90 graus';
-
-  @override
   String get trim_tryout_tankHeight => 'Altura do cilindro';
-
-  @override
-  String get trim_tryout_tankUp => 'Mais acima na cinta';
-
-  @override
-  String get trim_tryout_tankDown => 'Mais abaixo na cinta';
 
   @override
   String get trim_tryout_tankAsLogged => 'Como registrado';
@@ -24125,13 +24116,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_tryout_reset => 'Redefinir';
 
   @override
-  String get trim_tryout_pieces => 'Peças';
-
-  @override
   String get trim_tryout_moveTo => 'Mover para';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Mover ou mudar de lado';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24244,6 +24229,54 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Direita';
+
+  @override
+  String get trim_behind_title => 'Por trás';
+
+  @override
+  String get trim_behind_hint =>
+      'Arraste um peso para o outro lado para mudá-lo de lado.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Esquerda $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Direita $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Visto por trás: $left à esquerda, $right à direita.';
+  }
+
+  @override
+  String get trim_weights_title => 'Pesos e equipamento';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Afunda $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Flutua $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Lado';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% para a frente';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'Dobrados a $degrees°';
+  }
 
   @override
   String get trim_chip_left => 'E';

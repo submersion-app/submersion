@@ -113,6 +113,19 @@ void main() {
     expect(r.pitch, TrimVerdict.feetHeavy);
   });
 
+  test('roll tilts the behind view toward the heavy side, capped', () {
+    const level = TrimResult(pitchKgM: 0, rollKgM: 0, balancingLiftKg: 0);
+    expect(level.rollTiltDeg, 0);
+    const slight = TrimResult(
+      pitchKgM: 0,
+      rollKgM: kRollSlightBandKgM,
+      balancingLiftKg: 0,
+    );
+    expect(slight.rollTiltDeg, closeTo(9, 1e-9));
+    const heavyLeft = TrimResult(pitchKgM: 0, rollKgM: -5, balancingLiftKg: 0);
+    expect(heavyLeft.rollTiltDeg, -kMaxRollTiltDeg);
+  });
+
   test('verdicts follow the bands', () {
     expect(verdictForPitch(0), TrimVerdict.level);
     expect(verdictForPitch(kSlightBandKgM), TrimVerdict.feetHeavy);

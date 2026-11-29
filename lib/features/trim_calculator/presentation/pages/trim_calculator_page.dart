@@ -34,9 +34,9 @@ class TrimCalculatorPage extends ConsumerStatefulWidget {
 
   static const changeDiveKey = ValueKey('trim-calculator-change-dive');
 
-  /// Wide windows keep the figure at a readable size rather than stretching
-  /// it across the whole page.
-  static const double maxContentWidth = 720;
+  /// Wide windows use the room for the two views side by side and the
+  /// results beside the controls, up to a width that keeps lines readable.
+  static const double maxContentWidth = 1200;
 
   @override
   ConsumerState<TrimCalculatorPage> createState() => _TrimCalculatorPageState();

@@ -24145,16 +24145,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'Tendus';
 
   @override
-  String get trim_tryout_kneesBent => 'Pliés à 90 degrés';
-
-  @override
   String get trim_tryout_tankHeight => 'Hauteur du bloc';
-
-  @override
-  String get trim_tryout_tankUp => 'Plus haut dans la sangle';
-
-  @override
-  String get trim_tryout_tankDown => 'Plus bas dans la sangle';
 
   @override
   String get trim_tryout_tankAsLogged => 'Comme enregistré';
@@ -24185,13 +24176,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_tryout_reset => 'Réinitialiser';
 
   @override
-  String get trim_tryout_pieces => 'Éléments';
-
-  @override
   String get trim_tryout_moveTo => 'Déplacer vers';
-
-  @override
-  String get trim_tryout_pieceMenu => 'Déplacer ou changer de côté';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -24304,6 +24289,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'Droite';
+
+  @override
+  String get trim_behind_title => 'De dos';
+
+  @override
+  String get trim_behind_hint =>
+      'Faites glisser un lest de l\'autre côté pour changer son côté.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'Gauche $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'Droite $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'Vu de dos : $left à gauche, $right à droite.';
+  }
+
+  @override
+  String get trim_weights_title => 'Lest et équipement';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Coule $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Flotte $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'Côté';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent % vers l\'avant';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'Fléchis à $degrees°';
+  }
 
   @override
   String get trim_chip_left => 'G';

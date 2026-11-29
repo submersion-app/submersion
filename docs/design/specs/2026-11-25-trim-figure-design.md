@@ -416,3 +416,31 @@ Eric moved the figure out of the dive page and into its own Planning tool:
   dive (`?dive=<id>`), pushed so Back returns to the dive.
 
 This replaces section 9's figure on the card and the bottom sheet of 9.4.
+
+## 16. Roll view and a denser page (decided 2026-11-29)
+
+Roll was worked out but only shown as a verdict, a thin bar and a number:
+the side view draws a left and a right hip pocket in the same place. Eric
+chose:
+
+- **Behind view:** the diver seen from the fins, back up, beside the side
+  view (below it on phones). It leans toward the heavy side (30 degrees
+  per kg·m, capped at 20; it pictures the pull, not the angle the diver
+  would settle at, which needs the lift's height above the lead). It draws
+  only what roll depends on: cylinders, for orientation and sidemount, and
+  every piece on a spot that has sides, a both-sides piece as two halves.
+  Each weight is labelled on its outer side, with what each side carries
+  below. Dragging a piece across the spine moves it to the other side,
+  onto the spine carries it on both; a tap changes its side, as on the
+  side view.
+- **Layout:** on a wide window both views run across the top, then the
+  results (gauges, moments, what would level you) and the controls
+  (sliders, test item, the list, Reset) in two columns. The page grows to
+  1,200 px wide from 720.
+- **Sliders:** one row each: name, slider and its value now ("50%
+  forward", "90° bent", "5 cm up", "10:00, 18.0 m"), in place of a name,
+  a slider and two end labels on three lines.
+- **Weights and gear** (was Pieces): each row says whether the item sinks
+  or floats and by how much, with where it is carried as a dropdown (plain
+  text when it cannot move) and, on a spot with sides, a Left / Both /
+  Right toggle, in place of "3.0 kg, Hip pockets (L)" and a menu.

@@ -127,6 +127,12 @@ const double kRollSlightBandKgM = 0.30;
 const double kTiltDegPerKgM = 10;
 const double kMaxTiltDeg = 20;
 
+/// How far the behind view leans per kg·m of roll, capped at
+/// [kMaxRollTiltDeg]: steeper than pitch, as roll's bands are tighter, so
+/// the "slightly" band edge leans a visible 9 degrees.
+const double kRollTiltDegPerKgM = 30;
+const double kMaxRollTiltDeg = 20;
+
 TrimVerdict verdictForPitch(double kgM) {
   final a = kgM.abs();
   if (a < kLevelBandKgM) return TrimVerdict.level;
@@ -168,6 +174,11 @@ class TrimResult {
   /// How far the figure is drawn tipped, feet down positive.
   double get tiltDeg =>
       (pitchKgM * kTiltDegPerKgM).clamp(-kMaxTiltDeg, kMaxTiltDeg);
+
+  /// How far the behind view is drawn leaning, right side down positive.
+  /// It pictures the pull, not the angle the diver would settle at.
+  double get rollTiltDeg =>
+      (rollKgM * kRollTiltDegPerKgM).clamp(-kMaxRollTiltDeg, kMaxRollTiltDeg);
 }
 
 /// Sums every element's pull about [body]'s float point in [pose].

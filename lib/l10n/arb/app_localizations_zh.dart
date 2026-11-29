@@ -22866,16 +22866,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_tryout_kneesStraight => '伸直';
 
   @override
-  String get trim_tryout_kneesBent => '弯曲90度';
-
-  @override
   String get trim_tryout_tankHeight => '气瓶高度';
-
-  @override
-  String get trim_tryout_tankUp => '绑带上移';
-
-  @override
-  String get trim_tryout_tankDown => '绑带下移';
 
   @override
   String get trim_tryout_tankAsLogged => '按记录';
@@ -22906,13 +22897,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_tryout_reset => '重置';
 
   @override
-  String get trim_tryout_pieces => '部件';
-
-  @override
   String get trim_tryout_moveTo => '移至';
-
-  @override
-  String get trim_tryout_pieceMenu => '移动或切换左右';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -23024,6 +23009,53 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_gauge_right => '右';
+
+  @override
+  String get trim_behind_title => '从后方看';
+
+  @override
+  String get trim_behind_hint => '把配重拖到另一侧即可换边。';
+
+  @override
+  String trim_behind_left(String weight) {
+    return '左 $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return '右 $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return '从后方看：左侧 $left，右侧 $right。';
+  }
+
+  @override
+  String get trim_weights_title => '配重和装备';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return '下沉 $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return '上浮 $weight';
+  }
+
+  @override
+  String get trim_weights_side => '侧';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '向前 $percent%';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '弯曲 $degrees°';
+  }
 
   @override
   String get trim_chip_left => '左';

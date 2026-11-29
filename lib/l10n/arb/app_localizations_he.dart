@@ -23570,16 +23570,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'ישרות';
 
   @override
-  String get trim_tryout_kneesBent => 'כפופות ב-90 מעלות';
-
-  @override
   String get trim_tryout_tankHeight => 'גובה המכל';
-
-  @override
-  String get trim_tryout_tankUp => 'גבוה יותר ברצועה';
-
-  @override
-  String get trim_tryout_tankDown => 'נמוך יותר ברצועה';
 
   @override
   String get trim_tryout_tankAsLogged => 'כפי שתועד';
@@ -23610,13 +23601,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_tryout_reset => 'איפוס';
 
   @override
-  String get trim_tryout_pieces => 'פריטים';
-
-  @override
   String get trim_tryout_moveTo => 'העבר אל';
-
-  @override
-  String get trim_tryout_pieceMenu => 'הזז או החלף צד';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -23728,6 +23713,53 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_gauge_right => 'ימין';
+
+  @override
+  String get trim_behind_title => 'מאחור';
+
+  @override
+  String get trim_behind_hint => 'גרור משקולת לצד השני כדי לשנות את הצד שלה.';
+
+  @override
+  String trim_behind_left(String weight) {
+    return 'שמאל $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return 'ימין $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return 'במבט מאחור: $left בצד שמאל, $right בצד ימין.';
+  }
+
+  @override
+  String get trim_weights_title => 'משקולות וציוד';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'שוקע $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'צף $weight';
+  }
+
+  @override
+  String get trim_weights_side => 'צד';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% קדימה';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'כפופות $degrees°';
+  }
 
   @override
   String get trim_chip_left => 'ש';

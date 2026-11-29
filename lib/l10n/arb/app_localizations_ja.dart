@@ -23207,16 +23207,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_tryout_kneesStraight => 'まっすぐ';
 
   @override
-  String get trim_tryout_kneesBent => '90度に曲げる';
-
-  @override
   String get trim_tryout_tankHeight => 'タンクの高さ';
-
-  @override
-  String get trim_tryout_tankUp => 'バンドの上へ';
-
-  @override
-  String get trim_tryout_tankDown => 'バンドの下へ';
 
   @override
   String get trim_tryout_tankAsLogged => '記録どおり';
@@ -23247,13 +23238,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_tryout_reset => 'リセット';
 
   @override
-  String get trim_tryout_pieces => '構成';
-
-  @override
   String get trim_tryout_moveTo => '移動先';
-
-  @override
-  String get trim_tryout_pieceMenu => '移動または左右を変更';
 
   @override
   String trim_tryout_testWeight(String unit) {
@@ -23365,6 +23350,53 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_gauge_right => '右';
+
+  @override
+  String get trim_behind_title => '後ろから';
+
+  @override
+  String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
+
+  @override
+  String trim_behind_left(String weight) {
+    return '左 $weight';
+  }
+
+  @override
+  String trim_behind_right(String weight) {
+    return '右 $weight';
+  }
+
+  @override
+  String trim_behind_summary(String left, String right) {
+    return '後ろから見て左に$left、右に$right。';
+  }
+
+  @override
+  String get trim_weights_title => 'ウェイトと器材';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return '沈む $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return '浮く $weight';
+  }
+
+  @override
+  String get trim_weights_side => '左右';
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% 前方';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees° 曲げ';
+  }
 
   @override
   String get trim_chip_left => '左';

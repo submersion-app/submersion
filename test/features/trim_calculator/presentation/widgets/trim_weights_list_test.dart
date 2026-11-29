@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/buoyancy/trim/trim_body.dart';
+import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
+import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
+import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_weights_list.dart';
+
+import '../../../../helpers/test_app.dart';
+
+/// The Weights and gear list (issue #5028): every weight on the diver,
+/// whether it sinks or floats, and where and on which side it is carried,
+/// each changeable in place.
+void main() {
+  const metric = UnitFormatter(AppSettings());
+
+  TrimScene sceneAt(int? t) => TrimScene(
+    elements: const [
+      TrimElement(
+        id: 'belt',
+        label: 'Belt',
+        kind: TrimElementKind.lead,
+        sinkKg: 6,
+        spot: TrimSpot.waist,
+      ),
+      TrimElement(
+        id: 'tank',
+        label: 'AL80',
+        kind: TrimElementKind.tank,
+        sinkKg: -2.1,
+        spot: TrimSpot.backTank,
+        valveSinkKg: 0.7,
+      ),
+      TrimElement(
+        id: 'suit',
+        label: 'Wetsuit',
+        kind: TrimElementKind.gear,
+        sinkKg: 0.5,
+        spot: TrimSpot.floatPoint,
+      ),
+    ],
+    modelNetKg: -1,
+    liftSpot: TrimSpot.wing,
+    body: TrimBody(heightCm: 175, bodyMassKg: 80),
+    timestamp: t ?? 0,
+    suitLiftKg: 5,
+  );
+
+  late TrimTryoutController controller;
+
+  Future<void> pump(WidgetTester tester) async {
+    controller = TrimTryoutController(sceneAt: sceneAt, openingTimestamp: 0);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: SingleChildScrollView(
+          child: TrimWeightsList(controller: controller, units: metric),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  TrimElement element(String id) =>
+      controller.scene.elements.singleWhere((e) => e.id == id);
+
+  testWidgets('says whether each sinks or floats, and by how much', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Sinks ${metric.formatWeight(6)}'), findsOneWidget);
+    expect(find.text('Floats ${metric.formatWeight(1.4)}'), findsOneWidget);
+  });
+
+  testWidgets('a side toggle shows only where the spot has sides', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byKey(TrimWeightsList.sideKey('belt')), findsOneWidget);
+    expect(find.byKey(TrimWeightsList.sideKey('tank')), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(TrimWeightsList.sideKey('belt')),
+        matching: find.text('Both'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the side toggle moves a weight to one side', (tester) async {
+    await pump(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(TrimWeightsList.sideKey('belt')),
+        matching: find.text('Left'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(element('belt').lateral, TrimLateral.left);
+  });
+
+  testWidgets('the spot button moves a weight', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(TrimWeightsList.spotKey('belt')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Trim pockets').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trim pockets').last);
+    await tester.pumpAndSettle();
+    expect(element('belt').spot, TrimSpot.trimPockets);
+  });
+
+  testWidgets('what cannot move shows its spot without a button', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byKey(TrimWeightsList.spotKey('suit')), findsNothing);
+    expect(find.byKey(TrimWeightsList.rowKey('suit')), findsOneWidget);
+  });
+}
