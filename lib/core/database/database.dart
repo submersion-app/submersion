@@ -344,7 +344,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 399;
+  static const int currentSchemaVersion = 400;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1881,6 +1881,10 @@ class AppDatabase extends _$AppDatabase {
     // so the floor does not move. Numbered 399 because main and open work
     // hold 388 to 398.
     399,
+    // v400: service_records.firmware_version, the version a firmware update
+    // installed (issue #5104). Nullable, no backfill; the floor does not
+    // move. Numbered 400 because main and open work hold 388 to 399.
+    400,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
