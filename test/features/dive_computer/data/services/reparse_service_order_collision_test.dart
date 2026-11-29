@@ -337,4 +337,39 @@ void main() {
     expectUntouchedDeco(await row('deco-al80'), o2: 50.0);
     expect(await db.select(db.diveTanks).get(), hasLength(4));
   });
+
+  Future<void> setStart(String id, double bar) =>
+      (db.update(db.diveTanks)..where((t) => t.id.equals(id))).write(
+        DiveTanksCompanion(startPressure: Value(bar)),
+      );
+
+  test('the series outranks a start pressure that only happens to agree '
+      'on another cylinder', () async {
+    await storeOldImport();
+    await setStart('deco-al80', 210.0);
+    await setStart('back-twin', 208.0);
+    await storeSeries('back-twin');
+
+    await reparse();
+
+    expect((await row('back-twin')).transmitterSerial, '109623');
+    final al80 = await row('deco-al80');
+    expectUntouchedDeco(al80, o2: 50.0);
+    expect(al80.volume, 11.1);
+    expect(await seriesTankIds(), {'back-twin'});
+    expect(await db.select(db.diveTanks).get(), hasLength(3));
+  });
+
+  test('the series wins even when its stored start pressure differs from '
+      'the header by more than the tolerance', () async {
+    await storeOldImport();
+    await setStart('back-twin', 205.0);
+    await storeSeries('back-twin');
+
+    await reparse();
+
+    expect((await row('back-twin')).transmitterSerial, '109623');
+    expectUntouchedDeco(await row('deco-al80'), o2: 50.0);
+    expect(await db.select(db.diveTanks).get(), hasLength(3));
+  });
 }

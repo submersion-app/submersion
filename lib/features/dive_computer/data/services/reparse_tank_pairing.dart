@@ -22,12 +22,13 @@ typedef ReparsedTank = ({
 /// order-only rows share one order, so the order cannot tell them apart,
 /// the pairing with those rows is corrected, strongest evidence first:
 ///
-/// 1. By start pressure, as a download does since #4388
+/// 1. By the pressure series this source wrote before ([seriesTankIds]):
+///    the one transmitter among those readings takes the one such row
+///    carrying a series. The series is this source's own earlier pairing,
+///    so a start pressure that differs (a header value against the
+///    series' cleaned endpoint) does not override it.
+/// 2. By start pressure, as a download does since #4388
 ///    ([pairFileTanksByPressure]).
-/// 2. By the pressure series this source wrote before
-///    ([seriesTankIds]): the one transmitter left unconfirmed takes the
-///    one such row carrying a series, unless its start pressure says
-///    otherwise.
 /// 3. A pairing nothing confirms is dropped: overwriting the wrong row
 ///    replaces a cylinder's mix, size and pressures. The parsed cylinder
 ///    becomes a row of its own and the stored ones stay as they were. A
@@ -56,6 +57,10 @@ Map<int, DiveTank> pairReparsedTanks({
         sameCylinderStartPressure(stored, reading);
   }
 
+  bool sameMix(DiveTank row, ReparsedTank tank) =>
+      (row.o2Percent - tank.o2Percent).abs() <= 0.5 &&
+      (row.hePercent - tank.hePercent).abs() <= 0.5;
+
   final matches = matchStoredTanks(stored, [
     for (final tank in parsed) tank.index,
   ], computerId: computerId);
@@ -69,59 +74,52 @@ Map<int, DiveTank> pairReparsedTanks({
   ];
   final ambiguousRows = stored.where(ambiguous).toList();
 
-  // 1. Start pressure, among the ambiguous rows only.
-  final result = {
-    ...fixed,
-    ...pairFileTanksByPressure(
-      {
-        for (final MapEntry(key: index, value: row) in matches.entries)
-          if (ambiguous(row)) index: row,
-      },
-      ambiguousRows,
-      [
-        for (final tank in open)
-          (index: tank.index, startPressure: tank.startPressure),
-      ],
-      computerId: computerId,
-    ),
-  };
-
-  // 2. The series this source wrote marks the transmitter's cylinder.
-  final unconfirmed = [
+  // 1. The series this source wrote marks the transmitter's cylinder.
+  final transmitters = [
     for (final tank in open)
-      if (tank.transmitter)
-        if (result[tank.index] case final row
-            when row == null || !confirmed(row, tank))
-          tank,
+      if (tank.transmitter) tank,
   ];
-  final taken = {for (final row in result.values) row.id};
   final seriesRows = [
     for (final row in ambiguousRows)
-      if (seriesTankIds.contains(row.id) && !taken.contains(row.id)) row,
+      if (seriesTankIds.contains(row.id)) row,
   ];
-  if (unconfirmed.length == 1 && seriesRows.length == 1) {
-    final tank = unconfirmed.single;
-    final row = seriesRows.single;
-    final stored = row.startPressure;
-    final reading = tank.startPressure;
-    if (stored == null ||
-        reading == null ||
-        sameCylinderStartPressure(stored, reading)) {
-      result[tank.index] = row;
-    }
-  }
+  final bySeries = transmitters.length == 1 && seriesRows.length == 1
+      ? {transmitters.single.index: seriesRows.single}
+      : const <int, DiveTank>{};
+  final seriesRowIds = {for (final row in bySeries.values) row.id};
+
+  // 2. Start pressure, among the ambiguous rows the series left.
+  final byPressure = pairFileTanksByPressure(
+    {
+      for (final MapEntry(key: index, value: row) in matches.entries)
+        if (ambiguous(row) &&
+            !bySeries.containsKey(index) &&
+            !seriesRowIds.contains(row.id))
+          index: row,
+    },
+    [
+      for (final row in ambiguousRows)
+        if (!seriesRowIds.contains(row.id)) row,
+    ],
+    [
+      for (final tank in open)
+        if (!bySeries.containsKey(tank.index))
+          (index: tank.index, startPressure: tank.startPressure),
+    ],
+    computerId: computerId,
+  );
 
   // 3. A pairing with an ambiguous row that nothing confirms is dropped.
-  bool sameMix(DiveTank row, ReparsedTank tank) =>
-      (row.o2Percent - tank.o2Percent).abs() <= 0.5 &&
-      (row.hePercent - tank.hePercent).abs() <= 0.5;
-  for (final tank in open) {
-    final row = result[tank.index];
-    if (row == null || confirmed(row, tank)) continue;
-    if (tank.startPressure == null && !tank.transmitter && sameMix(row, tank)) {
-      continue;
-    }
-    result.remove(tank.index);
-  }
-  return result;
+  final tankByIndex = {for (final tank in parsed) tank.index: tank};
+  return {
+    ...fixed,
+    ...bySeries,
+    for (final MapEntry(key: index, value: row) in byPressure.entries)
+      if (tankByIndex[index] case final tank?)
+        if (confirmed(row, tank) ||
+            (tank.startPressure == null &&
+                !tank.transmitter &&
+                sameMix(row, tank)))
+          index: row,
+  };
 }
