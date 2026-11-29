@@ -394,11 +394,11 @@ extension RungsFromV340 on AppDatabase {
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
 
-    // v397 (issue #5122): the device-local held_media table, the media this
-    // device keeps back from older devices. Never synced; the floor does not
-    // move. Re-asserted in beforeOpen, which also gives it to a database
-    // already past this rung on a build without it.
-    if (from < 397) await _assertHeldMediaSchema();
+    // v397 (issue #5140): equipment.seller_buddy_id and
+    // seller_dive_center_id, who sold a gear item. Nullable, no backfill,
+    // re-asserted in beforeOpen; the floor does not move. Numbered 397
+    // because open work claims 395.
+    if (from < 397) await _assertEquipmentSellerColumns();
     if (from < 397) await reportProgress();
 
     // v398 (issue #5040): a dive reads its site's altitude and water type
@@ -413,5 +413,11 @@ extension RungsFromV340 on AppDatabase {
     if (from < 398) await clearSiteCopiedDiveValues(this);
     if (from < 398) await fillDiveEntryExitFromSites(this);
     if (from < 398) await reportProgress();
+
+    // v401 (issue #5122): the device-local held_media table, the media this
+    // device keeps back from older devices. Never synced; the floor does not
+    // move. Re-asserted in beforeOpen.
+    if (from < 401) await _assertHeldMediaSchema();
+    if (from < 401) await reportProgress();
   }
 }

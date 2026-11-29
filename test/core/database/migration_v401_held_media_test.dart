@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/sync/held_media_export.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v397: the device-local `held_media` table, the media this device
+/// Schema v401: the device-local `held_media` table, the media this device
 /// keeps back from older devices (issue #5122). Never synced, so the floor
 /// holds.
 void main() {
@@ -24,10 +24,10 @@ void main() {
 
   // The rung itself never moves the floor: the table is local only. (Main
   // raised the floor to 398 for issue #5040.)
-  test('v397 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(397));
-    expect(AppDatabase.migrationVersions, contains(397));
-    expect(heldMediaSchemaVersion, 397);
+  test('v401 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(401));
+    expect(AppDatabase.migrationVersions, contains(401));
+    expect(heldMediaSchemaVersion, 401);
   });
 
   test('upgrading from v393 adds an empty held_media table', () async {
@@ -39,9 +39,9 @@ void main() {
   });
 
   test(
-    'a database already at v397 gets the table back from beforeOpen',
+    'a database already at v401 gets the table back from beforeOpen',
     () async {
-      final db = AppDatabase(dbAt(397));
+      final db = AppDatabase(dbAt(401));
       addTearDown(db.close);
 
       expect(await hasHeldMedia(db), isTrue);

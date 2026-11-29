@@ -8323,6 +8323,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Wacht op duikcomputergegevens. Geen duiknummer tot de duik is gelogd.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Gedateerd na morgen. Zet Te water op de dag van de duik om hem te loggen.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profiel tekenen';
 
   @override
@@ -42966,6 +42970,36 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrHelper_sku => 'Van de bon of het etiket, niet het serienummer';
+
+  @override
+  String get settings_conflict_ref_soldBy => 'Verkocht door';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Buddy';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Duikcentrum';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '\"$name\" behouden zoals getypt';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Verkoper wissen';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Gekocht van $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Hier gekocht';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Alles tonen ($count)';
+  }
 
   @override
   String get attrLabel_retailer => 'Verkoper';

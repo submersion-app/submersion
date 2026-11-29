@@ -7946,6 +7946,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_planned_switchSubtitle => '等待潜水电脑数据。记录前没有潜水编号。';
 
   @override
+  String get diveLog_planned_datedAhead => '日期晚于明天。要记录它，请将入水改为潜水当天。';
+
+  @override
   String get diveLog_edit_profile_draw => '绘制潜水曲线';
 
   @override
@@ -40626,7 +40629,37 @@ class AppLocalizationsZh extends AppLocalizations {
   String get attrHelper_sku => '见收据或标签，并非序列编号';
 
   @override
-  String get attrLabel_retailer => '零售商';
+  String get settings_conflict_ref_soldBy => '卖家';
+
+  @override
+  String get equipment_seller_kindBuddy => '潜伴';
+
+  @override
+  String get equipment_seller_kindDiveCenter => '潜店';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '保留输入的“$name”';
+  }
+
+  @override
+  String get equipment_seller_clear => '清除卖家';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return '从$name购买';
+  }
+
+  @override
+  String get equipment_boughtHere_title => '在此购买';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return '显示全部（$count）';
+  }
+
+  @override
+  String get attrLabel_retailer => '卖家';
 
   @override
   String get attrLabel_product_url => '网页链接';

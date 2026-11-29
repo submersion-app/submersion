@@ -141,9 +141,12 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         stored: diveEntryField.read(session.stored),
         onPicked: (time) => setEntryTime(session, time),
         firstDate: DateTime(1950),
-        // As the form, up to tomorrow; a planned dive further ahead keeps
-        // its own day.
-        lastDate: _later(DateTime.now().add(const Duration(days: 1)), entryDay),
+        // A logged dive has happened: up to tomorrow, and one already dated
+        // further ahead keeps its own day. A plan is dated as far ahead as
+        // the dive it is for (issue #5166).
+        lastDate: working.isPlanned
+            ? _planHorizon
+            : _later(DateTime.now().add(const Duration(days: 1)), entryDay),
       ),
       DiveTimeRow(
         label: l10n.diveLog_edit_row_exit,
@@ -167,6 +170,10 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   }
 
   static DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
+  /// The latest day a planned dive's entry can be picked for: as far as
+  /// the trip editor's own dates reach.
+  static final DateTime _planHorizon = DateTime(2100);
 
   /// The dive mode (edited on the Tanks card) and the dive types (edited
   /// on Details): the hero shows both, so the open card keeps them.
@@ -299,6 +306,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   /// Favourite, and the planned switch where the dive can take it.
   List<Widget> _flags(AppLocalizations l10n, bool? hasPrimarySource) {
     final session = widget.session;
+    final planned = session.valueOf(divePlannedField);
+    // A plan dated after tomorrow cannot have been dived: it stays planned
+    // until its entry is moved (issue #5166).
+    final heldPlanned =
+        planned && datedAfterTomorrow(session.valueOf(diveEntryField));
     return [
       FormRow.toggle(
         label: l10n.diveLog_bulkEdit_fieldFavorite,
@@ -312,8 +324,11 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         FormRow.toggle(
           key: const Key('dive_edit_planned_switch'),
           label: l10n.diveLog_edit_planned_switch,
-          helpText: l10n.diveLog_edit_planned_switchSubtitle,
-          value: session.valueOf(divePlannedField),
+          helpText: heldPlanned
+              ? l10n.diveLog_planned_datedAhead
+              : l10n.diveLog_edit_planned_switchSubtitle,
+          value: planned,
+          enabled: !heldPlanned,
           onChanged: (planned) =>
               setPlanned(session, planned, nextNumber: _nextNumber),
         )

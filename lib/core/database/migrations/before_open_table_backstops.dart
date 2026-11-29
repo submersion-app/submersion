@@ -134,7 +134,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v320 backstop: nearby peers and the relay floor (local, idempotent).
     await _assertNearbySchema();
 
-    // v397 backstop: media held back from older devices (issue #5122;
+    // v401 backstop: media held back from older devices (issue #5122;
     // local, idempotent).
     await _assertHeldMediaSchema();
 
@@ -159,6 +159,9 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v352 backstop: media.observation_id and equipment.cover_media_id
     // (issue #3355; idempotent).
     await _assertEquipmentPhotoColumns();
+
+    // v397 backstop: who sold a gear item (issue #5140; idempotent).
+    await _assertEquipmentSellerColumns();
 
     // v375 backstop: the marine life identification tables (issue #4668;
     // local, idempotent).

@@ -345,7 +345,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 398;
+  static const int currentSchemaVersion = 401;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1865,9 +1865,9 @@ class AppDatabase extends _$AppDatabase {
     // and show_trip_country_flags, seeded from show_country_flags (issue
     // #5001). The floor does not move.
     396,
-    // v397: the device-local held_media table, for keeping media with no
-    // place away from older devices (issue #5122). Never synced, so the
-    // floor does not move. A build below it deletes such media.
+    // v397: equipment.seller_buddy_id and equipment.seller_dive_center_id,
+    // who sold a gear item (issue #5140). Nullable, no backfill; the floor
+    // does not move. Numbered 397 because open work claims 395.
     397,
     // v398 (issue #5040): a dive reads its site's altitude and water type;
     // the copies linking a site made are cleared and an empty entry or exit
@@ -1875,6 +1875,11 @@ class AppDatabase extends _$AppDatabase {
     // minimumCompatibleSchemaVersion). Numbered 398 because main and open
     // work hold 388 to 397.
     398,
+    // v401: the device-local held_media table, for keeping media with no
+    // place away from older devices (issue #5122). Never synced, so the
+    // floor does not move. A build below it deletes such media. Numbered
+    // 401 because open work claims 397 to 400.
+    401,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

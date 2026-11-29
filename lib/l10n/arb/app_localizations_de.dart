@@ -8367,6 +8367,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wartet auf Tauchcomputerdaten. Keine Tauchgangsnummer, bis er protokolliert ist.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Datiert auf einen Tag nach morgen. Zum Protokollieren den Einstieg auf den Tag des Tauchgangs setzen.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profil zeichnen';
 
   @override
@@ -43159,7 +43163,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Von Quittung oder Etikett, nicht die Seriennummer';
 
   @override
-  String get attrLabel_retailer => 'Händler';
+  String get settings_conflict_ref_soldBy => 'Verkauft von';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Buddy';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Tauchbasis';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '„$name“ wie eingegeben übernehmen';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Verkäufer entfernen';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Gekauft von $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Hier gekauft';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Alle anzeigen ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Verkäufer';
 
   @override
   String get attrLabel_product_url => 'Weblink';

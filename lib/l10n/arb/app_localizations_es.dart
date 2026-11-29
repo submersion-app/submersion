@@ -8373,6 +8373,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'A la espera de los datos del ordenador. Sin número de inmersión hasta que se registre.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Con fecha posterior a mañana. Para registrarla, cambia la entrada al día de la inmersión.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Dibujar un perfil';
 
   @override
@@ -43274,6 +43278,36 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get attrHelper_sku =>
       'Del recibo o la etiqueta, no el número de serie';
+
+  @override
+  String get settings_conflict_ref_soldBy => 'Vendido por';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Compañero';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Centro de buceo';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'Mantener «$name» sin vincular';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Quitar vendedor';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Comprado a $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Comprado aquí';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Mostrar todo ($count)';
+  }
 
   @override
   String get attrLabel_retailer => 'Vendedor';
