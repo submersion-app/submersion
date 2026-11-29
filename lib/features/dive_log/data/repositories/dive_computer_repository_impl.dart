@@ -2134,6 +2134,7 @@ class DiveComputerRepository {
               for (final tank in tanks)
                 (index: tank.index, startPressure: tank.startPressure),
             ],
+            computerId: computerId,
           );
           final serialNow = DateTime.now().millisecondsSinceEpoch;
           for (final MapEntry(key: index, value: row) in matches.entries) {
