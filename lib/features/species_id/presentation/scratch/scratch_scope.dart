@@ -20,6 +20,7 @@ import 'package:submersion/features/species_id/data/services/identification_crop
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
 import 'package:submersion/features/species_id/data/services/suggestion_acceptor.dart';
+import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
@@ -134,6 +135,7 @@ List<Override> scratchOverrides(
       databaseGeneration: () => 0,
       namingLevel: () => awaitLevelInForce(ref.container),
       chosenLevel: () => ref.read(namingLevelNotifierProvider),
+      boxLimit: () => ref.read(boxLimitNotifierProvider),
     );
     ref.onDispose(service.dispose);
     return service;
