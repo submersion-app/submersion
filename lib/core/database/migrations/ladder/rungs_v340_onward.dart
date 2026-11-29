@@ -381,10 +381,10 @@ extension RungsFromV340 on AppDatabase {
     if (from < 394) await _assertTankPresetRatedCapacityColumn();
     if (from < 394) await reportProgress();
 
-    // v395: diver_settings.preferred_currency_codes, the currencies a diver
-    // lists first in the currency pickers (issue #4997). Nullable, no
-    // backfill, so the floor does not move; re-asserted in beforeOpen.
-    if (from < 395) await _assertPreferredCurrencyCodesColumn();
+    // v395 (issue #5046): media_equipment, gear items linked to photos and
+    // videos. A new synced table, re-asserted in beforeOpen; the floor does
+    // not move.
+    if (from < 395) await _assertMediaEquipmentSchema();
     if (from < 395) await reportProgress();
 
     // v396 (issue #5001): a country flags switch for dives, buddies and
@@ -393,5 +393,24 @@ extension RungsFromV340 on AppDatabase {
     // switch changed later. The floor does not move.
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
+
+    // v398 (issue #5040): a dive reads its site's altitude and water type
+    // rather than a copy, so the copies linking a site made (a value equal
+    // to the site's) are cleared, and an empty entry or exit method is
+    // filled from a site that lists exactly one, as linking it does. The
+    // floor rises to 398 (see minimumCompatibleSchemaVersion). Neither
+    // column joins changeLogRewrittenColumns (see
+    // site_derived_dive_values.dart). The clear runs again after each
+    // inbound sync apply; the fill runs here only. Numbered 398 because
+    // main and open work hold 388 to 397.
+    if (from < 398) await clearSiteCopiedDiveValues(this);
+    if (from < 398) await fillDiveEntryExitFromSites(this);
+    if (from < 398) await reportProgress();
+
+    // v399: diver_settings.preferred_currency_codes, the currencies a diver
+    // lists first in the currency pickers (issue #4997). Nullable, no
+    // backfill, so the floor does not move; re-asserted in beforeOpen.
+    if (from < 399) await _assertPreferredCurrencyCodesColumn();
+    if (from < 399) await reportProgress();
   }
 }
