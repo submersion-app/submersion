@@ -98,6 +98,30 @@ void main() {
     expect(plan.dives.map((d) => d.diveId), ['d1']);
   });
 
+  test('without counting what is not here, the library is not asked', () async {
+    var asked = 0;
+    final counting = SpeciesBatchPlanner(
+      mediaForDives: (ids) async => {for (final id in ids) id: media[id]!},
+      placesOf: (ids) async => {
+        for (final id in ids) id: (exists: true, site: null, entry: null),
+      },
+      upToDate: (_, _) async => const {},
+      withOpenSuggestions: (_) async => const {},
+      canApply: () => false,
+      libraryOriginalHere: (_) async {
+        asked++;
+        return false;
+      },
+      fileExists: (_) => false,
+    );
+
+    final plan = await counting.plan(['d1'], countNotOnDevice: false).last;
+
+    expect(asked, 0);
+    expect(plan.notOnDevice, 0);
+    expect(plan.dives.single.toLookAt, plan.dives.single.items);
+  });
+
   test('up to date media are not counted as to download', () async {
     upToDate = {'a2'};
 

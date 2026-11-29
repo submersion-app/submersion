@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -148,9 +149,13 @@ final speciesNewMediaProvider = FutureProvider.autoDispose<SpeciesNewMedia?>((
   );
   if (running) return null;
   ref.invalidateSelfWhen(ref.read(mediaRepositoryProvider).watchMediaChanges());
-  // A dive's own run looks at some of them meanwhile.
+  // A dive's own run looks at some of them meanwhile: counted again once it
+  // has been quiet a moment, not after every photo it writes.
   ref.invalidateSelfWhen(
-    ref.read(mediaIdentificationRepositoryProvider).watchChanges(),
+    ref
+        .read(mediaIdentificationRepositoryProvider)
+        .watchChanges()
+        .debounce(kSpeciesNewMediaQuiet),
   );
   final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
   if (diverId == null) return null;
@@ -159,6 +164,13 @@ final speciesNewMediaProvider = FutureProvider.autoDispose<SpeciesNewMedia?>((
     mark: ref.read(speciesNewMediaMarkProvider),
     diveIdsAddedAfter: (after) =>
         media.diveIdsWithMedia(diverId: diverId, addedAfter: after),
-    plan: ref.read(speciesBatchPlannerProvider).plan,
+    // What is to look at, without asking the photo library where each
+    // original is: the confirmation asks that once Find species is tapped.
+    plan: (ids) => ref
+        .read(speciesBatchPlannerProvider)
+        .plan(ids, countNotOnDevice: false),
   );
 });
+
+/// How long analyses must have stopped before Home counts its hint again.
+const kSpeciesNewMediaQuiet = Duration(seconds: 2);

@@ -54,7 +54,14 @@ class SpeciesBatchPlanner {
 
   /// The plan for [diveIds], growing chunk by chunk; the last one is whole.
   /// Always yields at least once.
-  Stream<SpeciesBatchPlan> plan(List<String> diveIds) async* {
+  ///
+  /// [countNotOnDevice] false leaves out what is not on this device, and so
+  /// the photo library lookups that count it: for a caller that needs only
+  /// what is to look at, such as Home's hint.
+  Stream<SpeciesBatchPlan> plan(
+    List<String> diveIds, {
+    bool countNotOnDevice = true,
+  }) async* {
     var plan = const SpeciesBatchPlan();
     if (diveIds.isEmpty) {
       yield plan;
@@ -67,7 +74,11 @@ class SpeciesBatchPlanner {
           ? start + chunkSize
           : diveIds.length;
       final chunk = diveIds.sublist(start, end);
-      final counted = await _planChunk(chunk, canApply: canApply);
+      final counted = await _planChunk(
+        chunk,
+        canApply: canApply,
+        countNotOnDevice: countNotOnDevice,
+      );
       plan = SpeciesBatchPlan(
         dives: [...plan.dives, ...counted.dives],
         notOnDevice: plan.notOnDevice + counted.notOnDevice,
@@ -83,6 +94,7 @@ class SpeciesBatchPlanner {
   Future<SpeciesBatchPlan> _planChunk(
     List<String> chunk, {
     required bool canApply,
+    required bool countNotOnDevice,
   }) async {
     final byDive = await _mediaForDives(chunk);
     final looked = {
@@ -134,11 +146,13 @@ class SpeciesBatchPlanner {
     }
     // One pass over every item: what a run opens and what looking at
     // everything again would open both come from it.
-    final missing = await notOnDeviceIds(
-      all,
-      libraryOriginalHere: _libraryOriginalHere,
-      fileExists: _fileExists,
-    );
+    final missing = !countNotOnDevice
+        ? const <String>{}
+        : await notOnDeviceIds(
+            all,
+            libraryOriginalHere: _libraryOriginalHere,
+            fileExists: _fileExists,
+          );
     final planned = {for (final d in dives) d.diveId};
     final notOnDevice = all
         .where(
