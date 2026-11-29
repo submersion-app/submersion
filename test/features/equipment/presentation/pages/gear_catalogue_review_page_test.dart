@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
@@ -60,6 +61,7 @@ class _FakeService implements GearCatalogueApplyService {
   Future<int> apply(
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
+    String? diverId,
   }) async {
     if (skipAll) return 0;
     applied.addAll(requests);
@@ -75,7 +77,7 @@ class _FakeService implements GearCatalogueApplyService {
   }
 
   @override
-  Future<void> notSame(GearCataloguePair pair) async {
+  Future<void> notSame(GearCataloguePair pair, {String? diverId}) async {
     rejected.add(pair.item.id);
     items = [
       for (final item in items)
@@ -92,7 +94,7 @@ class _FakeService implements GearCatalogueApplyService {
   final declined = <String>[];
 
   @override
-  Future<void> noThanks(GearCataloguePair pair) async {
+  Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {
     declined.add(pair.item.id);
     items = [
       for (final item in items)
@@ -140,6 +142,7 @@ void main() {
           ),
           equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
           gearCatalogueApplyServiceProvider.overrideWithValue(service),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
         ].cast(),
         child: const MaterialApp(
           locale: Locale('en'),

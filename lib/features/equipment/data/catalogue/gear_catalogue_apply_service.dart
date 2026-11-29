@@ -30,14 +30,18 @@ class GearCatalogueApplyService {
   /// that fails leaves none of them written; returns how many items it
   /// wrote.
   ///
-  /// An item is skipped when it was deleted, or linked or unlinked
-  /// elsewhere, since the list was built, and when the link would be one
+  /// An item is skipped when it was deleted, linked or unlinked elsewhere,
+  /// or stopped being [diverId]'s to see (unshared), since the list was
+  /// built; when [catalogue] now holds a different version of the record
+  /// (an update landed while the diver reviewed the old one); and when the
+  /// link would be one
   /// its names do not show ([catalogueNamesRecord] against [catalogue]):
   /// such a link has no card and no Unlink, and keeps the item off the list
   /// for good.
   Future<int> apply(
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
+    String? diverId,
   }) async {
     if (requests.isEmpty) return 0;
     final written = await ChangeLogScope.bulk(
@@ -46,7 +50,8 @@ class GearCatalogueApplyService {
       body: () => _repository.transaction(() async {
         var count = 0;
         for (final (:pair, :ticked) in requests) {
-          final stored = await _current(pair);
+          if (catalogue.byId(pair.record.id) != pair.record) continue;
+          final stored = await _current(pair, diverId);
           if (stored == null || stored.catalogueId != pair.item.catalogueId) {
             continue;
           }
@@ -65,8 +70,8 @@ class GearCatalogueApplyService {
 
   /// The record is not this item: remembered, and an item linked to it is
   /// unlinked.
-  Future<void> notSame(GearCataloguePair pair) async {
-    final stored = await _current(pair);
+  Future<void> notSame(GearCataloguePair pair, {String? diverId}) async {
+    final stored = await _current(pair, diverId);
     if (stored == null) return;
     final record = pair.record.id;
     await _write(
@@ -80,8 +85,8 @@ class GearCatalogueApplyService {
 
   /// No thanks for a linked item: the fields the record offered ticked are
   /// declined, so the pairing leaves the list until the record offers more.
-  Future<void> noThanks(GearCataloguePair pair) async {
-    final stored = await _current(pair);
+  Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {
+    final stored = await _current(pair, diverId);
     if (stored == null) return;
     await _write(
       stored.copyWith(
@@ -93,8 +98,19 @@ class GearCatalogueApplyService {
     );
   }
 
-  Future<EquipmentItem?> _current(GearCataloguePair pair) =>
-      _repository.getEquipmentById(pair.item.id);
+  /// [pair]'s item as stored now, or null when it is gone or, with
+  /// [diverId], no longer that diver's to see (owned or shared), as the
+  /// gear list reads it.
+  Future<EquipmentItem?> _current(
+    GearCataloguePair pair,
+    String? diverId,
+  ) async {
+    final id = pair.item.id;
+    if (diverId != null && !await _repository.isVisibleTo(id, diverId)) {
+      return null;
+    }
+    return _repository.getEquipmentById(id);
+  }
 
   Future<void> _write(EquipmentItem item, {bool notify = true}) =>
       _repository.setCatalogueLink(

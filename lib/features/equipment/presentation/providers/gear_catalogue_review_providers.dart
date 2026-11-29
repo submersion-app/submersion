@@ -170,28 +170,36 @@ class GearCatalogueReviewNotifier
       requests.isEmpty
       ? Future.value()
       : _write(
-          (service) async => service.apply(
+          (service, diverId) async => service.apply(
             requests,
             catalogue: await _container.read(equipmentCatalogueProvider.future),
+            diverId: diverId,
           ),
         );
 
   /// Remembers that [pair]'s record is not the item.
   Future<void> notSame(GearCataloguePair pair) =>
-      _write((service) => service.notSame(pair));
+      _write((service, diverId) => service.notSame(pair, diverId: diverId));
 
   /// Turns down what [pair]'s record offers a linked item.
   Future<void> noThanks(GearCataloguePair pair) =>
-      _write((service) => service.noThanks(pair));
+      _write((service, diverId) => service.noThanks(pair, diverId: diverId));
 
   Future<T?> _write<T>(
-    Future<T> Function(GearCatalogueApplyService service) write,
+    Future<T> Function(GearCatalogueApplyService service, String? diverId)
+    write,
   ) async {
     if (state.isWriting) return null;
     state = state.copyWith(isWriting: true);
     try {
+      // The diver the list was built for: an item unshared since is not
+      // written.
+      final diverId = await _container.read(
+        validatedCurrentDiverIdProvider.future,
+      );
       final result = await write(
         _container.read(gearCatalogueApplyServiceProvider),
+        diverId,
       );
       await _afterWrite();
       return result;

@@ -58,6 +58,7 @@ class _FakeService implements GearCatalogueApplyService {
   Future<int> apply(
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
+    String? diverId,
   }) async {
     applied.addAll(requests);
     items = [
@@ -72,10 +73,10 @@ class _FakeService implements GearCatalogueApplyService {
   }
 
   @override
-  Future<void> notSame(GearCataloguePair pair) async {}
+  Future<void> notSame(GearCataloguePair pair, {String? diverId}) async {}
 
   @override
-  Future<void> noThanks(GearCataloguePair pair) async {}
+  Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {}
 }
 
 void main() {
@@ -103,6 +104,7 @@ void main() {
         allEquipmentProvider.overrideWith((ref) async => service.items),
         equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
         gearCatalogueApplyServiceProvider.overrideWithValue(service),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
       ],
     );
     addTearDown(container.dispose);

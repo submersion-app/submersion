@@ -205,4 +205,50 @@ void main() {
     expect(stored.catalogueId, isNull);
     expect(_value(stored, 'dry_weight_kg'), isNull);
   });
+
+  // Copilot review of #5204: a catalogue update while the page is open.
+  test('a record changed since listing is not applied', () async {
+    final pair = await listed(_item('a'));
+    final updated = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 11, 30),
+        records: const [
+          EquipmentCatalogueRecord(
+            id: 'apeks-mtx-r',
+            manufacturer: 'Apeks',
+            model: 'MTX-R',
+            type: EquipmentType.secondStage,
+            attributes: {'cold_water_rated': true, 'dry_weight_kg': 0.25},
+          ),
+        ],
+      ),
+    );
+    expect(
+      await service.apply(catalogue: updated, [
+        (pair: pair, ticked: {'dry_weight_kg'}),
+      ]),
+      0,
+    );
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueId, isNull);
+    expect(_value(stored, 'dry_weight_kg'), isNull);
+  });
+
+  // Copilot review of #5204: an item unshared while the page is open. An
+  // ownerless item is visible to no diver by id, as the gear list reads it.
+  test('an item the diver can no longer see is left alone', () async {
+    final pair = await listed(_item('a'));
+    expect(
+      await service.apply(catalogue: _catalogue, diverId: 'd2', [
+        (pair: pair, ticked: {'dry_weight_kg'}),
+      ]),
+      0,
+    );
+    await service.notSame(pair, diverId: 'd2');
+    await service.noThanks(pair, diverId: 'd2');
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueId, isNull);
+    expect(stored.catalogueAnswers.isEmpty, isTrue);
+  });
 }
