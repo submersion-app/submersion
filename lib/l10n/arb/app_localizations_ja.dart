@@ -65222,13 +65222,16 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count件をリンクしました',
+      other: '$count件を更新しました',
     );
     return '$_temp0';
   }
 
   @override
   String get equipment_catalogueReview_error => '変更を適用できませんでした';
+
+  @override
+  String get equipment_catalogueReview_loadError => '器材またはカタログを読み込めませんでした';
 
   @override
   String get equipment_catalogueReview_notice => '器材のカタログ情報があります';

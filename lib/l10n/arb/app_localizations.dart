@@ -106108,7 +106108,7 @@ abstract class AppLocalizations {
   /// No description provided for @equipment_catalogueReview_applied.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Linked 1 item} other{Linked {count} items}}'**
+  /// **'{count, plural, =1{Updated {count} item} other{Updated {count} items}}'**
   String equipment_catalogueReview_applied(int count);
 
   /// No description provided for @equipment_catalogueReview_error.
@@ -106116,6 +106116,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not apply the changes'**
   String get equipment_catalogueReview_error;
+
+  /// No description provided for @equipment_catalogueReview_loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your gear or the catalogue'**
+  String get equipment_catalogueReview_loadError;
 
   /// No description provided for @equipment_catalogueReview_notice.
   ///

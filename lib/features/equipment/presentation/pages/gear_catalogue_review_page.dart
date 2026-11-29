@@ -27,7 +27,7 @@ class GearCatalogueReviewPage extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(gearCatalogueReviewProvider);
     final notifier = ref.read(gearCatalogueReviewProvider.notifier);
-    final loading = ref.watch(gearCataloguePairsProvider).isLoading;
+    final pairsAsync = ref.watch(gearCataloguePairsProvider);
     final units = ref.watch(unitFormatterProvider);
 
     void say(String message) => ScaffoldMessenger.of(
@@ -97,14 +97,18 @@ class GearCatalogueReviewPage extends ConsumerWidget {
     };
 
     final Widget body;
-    if (state.pairs.isEmpty && loading) {
+    if (state.pairs.isEmpty && pairsAsync.isLoading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (state.pairs.isEmpty) {
+      // Gear or a catalogue that could not be read is not "nothing
+      // matches": the diver should know the check did not run.
       body = Center(
         child: Padding(
           padding: const EdgeInsets.all(Spacing.s24),
           child: Text(
-            l10n.equipment_catalogueReview_empty,
+            pairsAsync.hasError
+                ? l10n.equipment_catalogueReview_loadError
+                : l10n.equipment_catalogueReview_empty,
             textAlign: TextAlign.center,
           ),
         ),

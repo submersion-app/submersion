@@ -67578,8 +67578,8 @@ class AppLocalizationsNl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items gekoppeld',
-      one: '1 item gekoppeld',
+      other: '$count items bijgewerkt',
+      one: '$count item bijgewerkt',
     );
     return '$_temp0';
   }
@@ -67587,6 +67587,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get equipment_catalogueReview_error =>
       'De wijzigingen konden niet worden toegepast';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Je uitrusting of de catalogus kon niet worden gelezen';
 
   @override
   String get equipment_catalogueReview_notice =>

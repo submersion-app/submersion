@@ -67986,8 +67986,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count elementi collegati',
-      one: '1 elemento collegato',
+      other: '$count elementi aggiornati',
+      one: '$count elemento aggiornato',
     );
     return '$_temp0';
   }
@@ -67995,6 +67995,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get equipment_catalogueReview_error =>
       'Impossibile applicare le modifiche';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Impossibile leggere la tua attrezzatura o il catalogo';
 
   @override
   String get equipment_catalogueReview_notice =>

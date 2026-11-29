@@ -66956,14 +66956,18 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Linked $count items',
-      one: 'Linked 1 item',
+      other: 'Updated $count items',
+      one: 'Updated $count item',
     );
     return '$_temp0';
   }
 
   @override
   String get equipment_catalogueReview_error => 'Could not apply the changes';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Could not read your gear or the catalogue';
 
   @override
   String get equipment_catalogueReview_notice =>

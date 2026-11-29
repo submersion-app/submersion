@@ -66595,14 +66595,18 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count פריטים קושרו',
-      one: 'פריט אחד קושר',
+      other: '$count פריטים עודכנו',
+      one: 'פריט אחד עודכן',
     );
     return '$_temp0';
   }
 
   @override
   String get equipment_catalogueReview_error => 'לא ניתן היה להחיל את השינויים';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'לא ניתן לקרוא את הציוד שלך או את הקטלוג';
 
   @override
   String get equipment_catalogueReview_notice => 'יש פרטי קטלוג לציוד שלך';

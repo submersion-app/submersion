@@ -67589,7 +67589,7 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count tétel összekapcsolva',
+      other: '$count tétel frissítve',
     );
     return '$_temp0';
   }
@@ -67597,6 +67597,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get equipment_catalogueReview_error =>
       'A módosításokat nem sikerült alkalmazni';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Nem sikerült beolvasni a felszerelésedet vagy a katalógust';
 
   @override
   String get equipment_catalogueReview_notice =>

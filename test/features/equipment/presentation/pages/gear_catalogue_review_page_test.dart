@@ -84,8 +84,24 @@ class _FakeService implements GearCatalogueApplyService {
     ];
   }
 
+  final declined = <String>[];
+
   @override
-  Future<void> noThanks(GearCataloguePair pair) async {}
+  Future<void> noThanks(GearCataloguePair pair) async {
+    declined.add(pair.item.id);
+    items = [
+      for (final item in items)
+        item.id == pair.item.id
+            ? item.copyWith(
+                catalogueAnswers: item.catalogueAnswers
+                    .withDeclined(pair.record.id, [
+                      for (final row in pair.offer.rows)
+                        if (row.startTicked) row.fieldName,
+                    ]),
+              )
+            : item,
+    ];
+  }
 }
 
 void main() {
@@ -100,6 +116,7 @@ void main() {
     WidgetTester tester,
     List<EquipmentItem> items, {
     WeightUnit weight = WeightUnit.kilograms,
+    bool failing = false,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 1200);
@@ -112,7 +129,10 @@ void main() {
       ProviderScope(
         overrides: [
           ...overrides,
-          allEquipmentProvider.overrideWith((ref) async => service.items),
+          allEquipmentProvider.overrideWith(
+            (ref) async =>
+                failing ? throw StateError('unreadable') : service.items,
+          ),
           equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
           gearCatalogueApplyServiceProvider.overrideWithValue(service),
         ].cast(),
@@ -162,7 +182,7 @@ void main() {
     await tester.tap(find.text('Apply (1)'));
     await tester.pumpAndSettle();
     expect(service.applied.single.pair.item.id, 'a');
-    expect(find.text('Linked 1 item'), findsOneWidget);
+    expect(find.text('Updated 1 item'), findsOneWidget);
     expect(find.text('Same model (1)'), findsNothing);
     expect(find.text('Check these (1)'), findsOneWidget);
   });
@@ -195,7 +215,7 @@ void main() {
     await tester.tap(find.text('Apply 1'));
     await tester.pumpAndSettle();
     expect(service.applied.single.pair.item.id, 'b');
-    expect(find.text('Linked 1 item'), findsOneWidget);
+    expect(find.text('Updated 1 item'), findsOneWidget);
   });
 
   testWidgets('the empty state shows with no pairs', (tester) async {
@@ -208,5 +228,30 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Apply'), findsNothing);
+  });
+
+  testWidgets('a linked item turns new details down with No thanks', (
+    tester,
+  ) async {
+    final linked = exact.copyWith(catalogueId: 'apeks-mtx-r');
+    final service = await pumpPage(tester, [linked]);
+    expect(find.text('Same model (1)'), findsOneWidget);
+    await tester.tap(find.text('Primary'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No thanks'));
+    await tester.pumpAndSettle();
+    expect(service.declined, ['a']);
+    expect(find.text('Primary'), findsNothing);
+  });
+
+  testWidgets('gear that cannot be read says so, not that nothing matches', (
+    tester,
+  ) async {
+    await pumpPage(tester, [exact], failing: true);
+    expect(
+      find.text('Could not read your gear or the catalogue'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Nothing in the catalogue'), findsNothing);
   });
 }

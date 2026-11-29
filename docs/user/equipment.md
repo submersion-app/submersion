@@ -69,7 +69,9 @@ one size, is left out rather than guessed.
   catalogue**, in the card's menu, removes the link and keeps your values.
   Changing a linked item's brand or model to another model also unlinks it
   at **Save**. Extra words keep the link: an item linked to the MTX-R stays
-  linked as "MTX-R 2nd stage".
+  linked as "MTX-R 2nd stage". A name that is exactly another catalogue
+  model is that model, so an item linked to the XTX50 Nitrox and renamed
+  "XTX50" is unlinked.
 - Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
   estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
   model of the same type (same maker first, then the most matching specs).
@@ -99,8 +101,9 @@ be checked against it all at once.
 - **Check these** lists near misses, unticked: a model with extra words
   ("MTX-R 2nd stage" for the MTX-R), or an item with no brand whose model,
   or name when it has no model, is exactly one catalogue model of its type.
-  When two models fit equally well, nothing is offered; link it from the
-  item's editor instead. A typo ("MXT-R") is never matched.
+  When two models fit equally well, nothing is offered: to link it, type
+  the model in the item's editor as the catalogue spells it (the **Model**
+  field suggests the names). A typo ("MXT-R") is never matched.
 - Each row shows your item, the catalogue model when its name differs from
   yours, and what applying adds. Tick a section's title to tick or untick
   every row in it.
@@ -111,6 +114,9 @@ be checked against it all at once.
 - Tap a row to see its details side by side, as in the editor. There you
   can tick a field where your value differs. **Apply** applies that row
   alone; **Not this model** removes it and is remembered for that item.
+  Apply skips an item that was linked or unlinked on another device since
+  the list was built, and one whose link its names would not show (an
+  item with no brand whose brand you left unticked).
 - An item already linked to a model comes back only when the catalogue
   learns something it has empty. Its review offers **No thanks**, which
   turns those fields down so they are not offered again.

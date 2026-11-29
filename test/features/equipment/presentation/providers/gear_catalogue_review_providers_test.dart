@@ -156,18 +156,6 @@ void main() {
     expect(container.read(gearCatalogueReviewProvider).ticked, {'a'});
   });
 
-  test('the fields chosen for a row are what it applies', () async {
-    final (:container, :service) = setUpContainer(
-      items: [_item('a', 'MTX-R')],
-      catalogue: _catalogue([mtx]),
-    );
-    final state = await loaded(container);
-    final notifier = container.read(gearCatalogueReviewProvider.notifier);
-    notifier.setFields(state.pairs.single, const {});
-    await notifier.applyTicked();
-    expect(service.applied.single.ticked, isEmpty);
-  });
-
   test('the notice counts only while a pair is unseen', () async {
     final (:container, service: _) = setUpContainer(
       items: [_item('a', 'MTX-R')],

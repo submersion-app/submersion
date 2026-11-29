@@ -63710,13 +63710,16 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '已关联 $count 件',
+      other: '已更新 $count 件',
     );
     return '$_temp0';
   }
 
   @override
   String get equipment_catalogueReview_error => '无法应用更改';
+
+  @override
+  String get equipment_catalogueReview_loadError => '无法读取你的装备或目录';
 
   @override
   String get equipment_catalogueReview_notice => '你的装备有可用的目录信息';

@@ -43,24 +43,17 @@ void gearCatalogueWritten(ProviderContainer container) {
     ..invalidate(equipmentListNotifierProvider);
 }
 
-/// What the review list shows: the pairs, the ticked rows (by item id),
-/// the fields chosen for a row in its comparison, and whether a write is
-/// under way.
+/// What the review list shows: the pairs, the ticked rows (by item id), and
+/// whether a write is under way.
 class GearCatalogueReviewState {
   const GearCatalogueReviewState({
     this.pairs = const [],
     this.ticked = const {},
-    this.fieldsByKey = const {},
     this.isWriting = false,
   });
 
   final List<GearCataloguePair> pairs;
   final Set<String> ticked;
-
-  /// By [GearCataloguePair.key], the fields the diver left ticked in the
-  /// row's comparison. A grown offer is a new key, so its new fields are
-  /// never turned down without having been shown.
-  final Map<String, Set<String>> fieldsByKey;
 
   /// A write is under way and the pairs have not been found again since,
   /// so nothing more is sent until the list has caught up.
@@ -68,14 +61,13 @@ class GearCatalogueReviewState {
 
   int get tickedCount => ticked.length;
 
-  /// The fields applying [pair] takes: what the diver chose in its
-  /// comparison, else the ones its offer ticks.
-  Set<String> fieldsFor(GearCataloguePair pair) =>
-      fieldsByKey[pair.key] ??
-      {
-        for (final row in pair.offer.rows)
-          if (row.startTicked) row.fieldName,
-      };
+  /// The fields applying [pair]'s row takes: the ones its offer ticks. A
+  /// different choice is made in the row's review sheet, which applies it
+  /// at once.
+  Set<String> fieldsFor(GearCataloguePair pair) => {
+    for (final row in pair.offer.rows)
+      if (row.startTicked) row.fieldName,
+  };
 
   List<GearCataloguePair> of(GearPairKind kind) => [
     for (final pair in pairs)
@@ -85,12 +77,10 @@ class GearCatalogueReviewState {
   GearCatalogueReviewState copyWith({
     List<GearCataloguePair>? pairs,
     Set<String>? ticked,
-    Map<String, Set<String>>? fieldsByKey,
     bool? isWriting,
   }) => GearCatalogueReviewState(
     pairs: pairs ?? this.pairs,
     ticked: ticked ?? this.ticked,
-    fieldsByKey: fieldsByKey ?? this.fieldsByKey,
     isWriting: isWriting ?? this.isWriting,
   );
 }
@@ -135,7 +125,6 @@ class GearCatalogueReviewNotifier
       for (final pair in pairs)
         if (seededBefore.contains(_seedKey(pair))) pair.item.id,
     };
-    final keys = {for (final pair in pairs) pair.key};
     state = state.copyWith(
       pairs: pairs,
       ticked: {
@@ -144,10 +133,6 @@ class GearCatalogueReviewNotifier
           if (pair.kind == GearPairKind.sameModel &&
               !seededBefore.contains(_seedKey(pair)))
             pair.item.id,
-      },
-      fieldsByKey: {
-        for (final entry in state.fieldsByKey.entries)
-          if (keys.contains(entry.key)) entry.key: entry.value,
       },
     );
   }
@@ -164,13 +149,6 @@ class GearCatalogueReviewNotifier
     final all = ids.every(state.ticked.contains);
     state = state.copyWith(
       ticked: all ? state.ticked.difference(ids) : {...state.ticked, ...ids},
-    );
-  }
-
-  /// Keeps the fields the diver left ticked in [pair]'s comparison.
-  void setFields(GearCataloguePair pair, Set<String> fields) {
-    state = state.copyWith(
-      fieldsByKey: {...state.fieldsByKey, pair.key: fields},
     );
   }
 

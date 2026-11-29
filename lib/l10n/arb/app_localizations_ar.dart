@@ -69040,14 +69040,18 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تم ربط $count عناصر',
-      one: 'تم ربط عنصر واحد',
+      other: 'تم تحديث $count عناصر',
+      one: 'تم تحديث عنصر واحد',
     );
     return '$_temp0';
   }
 
   @override
   String get equipment_catalogueReview_error => 'تعذّر تطبيق التغييرات';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'تعذّرت قراءة معداتك أو الكتالوج';
 
   @override
   String get equipment_catalogueReview_notice =>
