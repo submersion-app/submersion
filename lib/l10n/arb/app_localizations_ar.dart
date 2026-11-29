@@ -8511,6 +8511,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'في انتظار بيانات كمبيوتر الغوص. لا رقم للغوصة حتى يتم تسجيلها.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'بتاريخ لاحق للغد. لتسجيله، غيّر الدخول إلى يوم الغطس.';
+
+  @override
   String get diveLog_edit_profile_draw => 'رسم ملف الغوص';
 
   @override

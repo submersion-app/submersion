@@ -4979,6 +4979,10 @@
   },
   "diveLog_edit_planned_switch": "Planned dive",
   "diveLog_edit_planned_switchSubtitle": "Awaiting dive computer data. No dive number until it is logged.",
+  "diveLog_planned_datedAhead": "Dated after tomorrow. Change the entry to the day it was dived to log it.",
+  "@diveLog_planned_datedAhead": {
+    "description": "Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet"
+  },
   "diveLog_edit_profile_draw": "Draw a profile",
   "@diveLog_edit_profile_draw": {
     "description": "Dive profile row placeholder when no profile exists; tapping opens the draw editor"

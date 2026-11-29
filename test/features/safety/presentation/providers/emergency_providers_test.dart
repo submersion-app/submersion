@@ -38,9 +38,14 @@ class _FakeDiveRepository extends Fake implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) async {
     queriedDiverId = diverId;
-    return summaries;
+    // As the repository: loggedOnly leaves planned dives out.
+    return [
+      for (final s in summaries)
+        if (!loggedOnly || !s.isPlanned) s,
+    ];
   }
 }
 
@@ -62,9 +67,11 @@ DiveSummary _summary({
   String? countryCode,
   double? lat,
   double? lon,
+  bool isPlanned = false,
 }) {
   return DiveSummary(
     id: 'd1',
+    isPlanned: isPlanned,
     dateTime: DateTime.utc(2026, 7, 1),
     sortTimestamp: 0,
     siteCountry: country,
@@ -234,6 +241,25 @@ void main() {
         reason: entry.key,
       );
     }
+  });
+
+  // Issue #5166: a plan can be dated next month, somewhere else.
+  test('next month\'s plan does not move the region or the chambers', () async {
+    final container = _container(
+      summaries: [
+        _summary(countryCode: 'FR', lat: 43.2, lon: 5.3, isPlanned: true),
+        _summary(countryCode: 'AU', lat: -16.9, lon: 145.8),
+      ],
+      userChambers: [
+        _chamber('near-plan', 'FR', lat: 43.3, lon: 5.4),
+        _chamber('near-dive', 'AU', lat: -16.9, lon: 145.7),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    expect(await container.read(emergencyRegionProvider.future), 'AU');
+    final chambers = await container.read(chamberListingsProvider.future);
+    expect(chambers.first.chamber.id, 'near-dive');
   });
 
   test('region uses the shared country recognizer (issue #4426)', () async {

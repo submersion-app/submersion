@@ -34,6 +34,7 @@ class _FailingRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) => Future.error(StateError('boom'));
 }
 
@@ -58,6 +59,7 @@ class _NumberFailingRepository implements DiveRepository {
     int limit = 50,
     SortState<DiveSortField>? sort,
     Set<String> disabledSafetyRules = const {},
+    bool loggedOnly = false,
   }) => filter.query is ConditionNode
       ? Future.error(StateError('number lookup failed'))
       : inner.getDiveSummaries(

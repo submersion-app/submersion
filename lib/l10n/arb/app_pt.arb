@@ -3134,6 +3134,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Preencha os detalhes agora e adicione os dados do computador depois",
   "diveLog_edit_planned_switch": "Mergulho planejado",
   "diveLog_edit_planned_switchSubtitle": "Aguardando os dados do computador. Sem número de mergulho até ser registrado.",
+  "diveLog_planned_datedAhead": "Com data posterior a amanhã. Para registrar, mude a entrada para o dia do mergulho.",
   "diveLog_listPage_compactTitle": "Mergulhos",
   "diveLog_listPage_count": "{count, plural, =1{{count} mergulho} other{{count} mergulhos}}",
   "diveLog_listPage_countFiltered": "{shown} de {total, plural, =1{{total} mergulho} other{{total} mergulhos}}",

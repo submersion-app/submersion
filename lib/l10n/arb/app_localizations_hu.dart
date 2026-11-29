@@ -8349,6 +8349,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Búvárkomputer-adatokra vár. Nincs merülésszám, amíg nincs naplózva.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'Holnapnál későbbi dátumú. A naplózáshoz a beszállást a merülés napjára kell állítani.';
+
+  @override
   String get diveLog_edit_profile_draw => 'Profil rajzolása';
 
   @override

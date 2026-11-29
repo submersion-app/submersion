@@ -3007,6 +3007,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Inserisci i dettagli ora, aggiungi i dati del computer più tardi",
   "diveLog_edit_planned_switch": "Immersione pianificata",
   "diveLog_edit_planned_switchSubtitle": "In attesa dei dati del computer. Nessun numero di immersione finché non viene registrata.",
+  "diveLog_planned_datedAhead": "Con data successiva a domani. Per registrarla, sposta l'entrata al giorno dell'immersione.",
   "diveLog_listPage_compactTitle": "Immersioni",
   "diveLog_listPage_count": "{count, plural, =1{{count} immersione} other{{count} immersioni}}",
   "diveLog_listPage_countFiltered": "{shown} di {total, plural, =1{{total} immersione} other{{total} immersioni}}",

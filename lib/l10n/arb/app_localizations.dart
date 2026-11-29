@@ -13106,6 +13106,12 @@ abstract class AppLocalizations {
   /// **'Awaiting dive computer data. No dive number until it is logged.'**
   String get diveLog_edit_planned_switchSubtitle;
 
+  /// Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet
+  ///
+  /// In en, this message translates to:
+  /// **'Dated after tomorrow. Change the entry to the day it was dived to log it.'**
+  String get diveLog_planned_datedAhead;
+
   /// Dive profile row placeholder when no profile exists; tapping opens the draw editor
   ///
   /// In en, this message translates to:

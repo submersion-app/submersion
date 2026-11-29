@@ -8063,6 +8063,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダイブコンピューターのデータ待ちです。記録されるまでダイブ番号は付きません。';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      '明日より後の日付です。記録するには、エントリーを潜った日に変更してください。';
+
+  @override
   String get diveLog_edit_profile_draw => 'プロファイルを描く';
 
   @override

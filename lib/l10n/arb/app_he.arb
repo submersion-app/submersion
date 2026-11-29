@@ -3007,6 +3007,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "מלאו את הפרטים עכשיו והוסיפו את נתוני מחשב הצלילה מאוחר יותר",
   "diveLog_edit_planned_switch": "צלילה מתוכננת",
   "diveLog_edit_planned_switchSubtitle": "ממתין לנתוני מחשב הצלילה. אין מספר צלילה עד שהיא נרשמת.",
+  "diveLog_planned_datedAhead": "בתאריך מאוחר ממחר. כדי לרשום אותה, שנו את הכניסה ליום הצלילה.",
   "diveLog_listPage_compactTitle": "צלילות",
   "diveLog_listPage_count": "{count, plural, =1{צלילה אחת} other{{count} צלילות}}",
   "diveLog_listPage_countFiltered": "{shown} מתוך {total, plural, =1{צלילה אחת} other{{total} צלילות}}",

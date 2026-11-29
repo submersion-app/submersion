@@ -2615,6 +2615,7 @@
   "diveLog_edit_overline_tanks": "タンク",
   "diveLog_edit_planned_switch": "予定のダイブ",
   "diveLog_edit_planned_switchSubtitle": "ダイブコンピューターのデータ待ちです。記録されるまでダイブ番号は付きません。",
+  "diveLog_planned_datedAhead": "明日より後の日付です。記録するには、エントリーを潜った日に変更してください。",
   "diveLog_edit_profile_draw": "プロファイルを描く",
   "diveLog_edit_profile_outliers": "{count, plural, one{外れ値の可能性がある点を1件検出しました} other{外れ値の可能性がある点を{count}件検出しました}}",
   "diveLog_edit_row_addSite": "サイトを追加",

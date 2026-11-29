@@ -3007,6 +3007,7 @@
   "diveLog_listPage_bottomSheet_planDiveSubtitle": "Töltsd ki a részleteket most, a búvárkomputer adatait add hozzá később",
   "diveLog_edit_planned_switch": "Tervezett merülés",
   "diveLog_edit_planned_switchSubtitle": "Búvárkomputer-adatokra vár. Nincs merülésszám, amíg nincs naplózva.",
+  "diveLog_planned_datedAhead": "Holnapnál későbbi dátumú. A naplózáshoz a beszállást a merülés napjára kell állítani.",
   "diveLog_listPage_compactTitle": "Merülések",
   "diveLog_listPage_count": "{count, plural, =1{{count} merülés} other{{count} merülés}}",
   "diveLog_listPage_countFiltered": "{shown} / {total, plural, =1{{total} merülés} other{{total} merülés}}",
