@@ -156,6 +156,9 @@ extension TableBackstopsFromV217 on AppDatabase {
     // (issue #3355; idempotent).
     await _assertEquipmentPhotoColumns();
 
+    // v397 backstop: who sold a gear item (issue #5140; idempotent).
+    await _assertEquipmentSellerColumns();
+
     // v375 backstop: the marine life identification tables (issue #4668;
     // local, idempotent).
     await _assertMediaIdentificationTables();
@@ -183,5 +186,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v395 backstop: gear linked to photos and videos (issue #5046; synced,
     // idempotent).
     await _assertMediaEquipmentSchema();
+
+    // v399 backstop: shared library documents (issue #4713; idempotent,
+    // the rebuild is skipped once diver_id is nullable). After the v289
+    // backstop, which creates the library tables.
+    await _assertSharedDocumentSchema();
   }
 }

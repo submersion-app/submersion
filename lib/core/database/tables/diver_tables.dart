@@ -121,7 +121,7 @@ class DiverSettings extends Table {
       text().withDefault(const Constant('salt'))();
   TextColumn get defaultCurrency => text().withDefault(const Constant('USD'))();
 
-  /// v399: the currencies this diver lists first in every currency picker, a
+  /// v401: the currencies this diver lists first in every currency picker, a
   /// JSON list of ISO 4217 codes in the diver's order (issue #4997). Null
   /// means the built-in defaults; an empty list means none.
   TextColumn get preferredCurrencyCodes => text().nullable()();
