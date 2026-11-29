@@ -230,6 +230,8 @@
   "@enum_equipmentField_location": {"description": "Table column header for the place an item is kept (issue #3625)"},
   "enum_equipmentField_location_short": "Location",
   "@enum_equipmentField_location_short": {"description": "Short table column label for the place an item is kept"},
+  "enum_equipmentField_firmware": "Firmware",
+  "enum_equipmentField_firmware_short": "Firmware",
   "equipment_set_noLongerShared": "No longer shared",
   "equipment_history_title": "History",
   "equipment_history_empty": "Not used on any dive yet",
@@ -4979,6 +4981,10 @@
   },
   "diveLog_edit_planned_switch": "Planned dive",
   "diveLog_edit_planned_switchSubtitle": "Awaiting dive computer data. No dive number until it is logged.",
+  "diveLog_planned_datedAhead": "Dated after tomorrow. Change the entry to the day it was dived to log it.",
+  "@diveLog_planned_datedAhead": {
+    "description": "Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet"
+  },
   "diveLog_edit_profile_draw": "Draw a profile",
   "@diveLog_edit_profile_draw": {
     "description": "Dive profile row placeholder when no profile exists; tapping opens the draw editor"
@@ -10814,6 +10820,48 @@
   "equipment_serviceCategory_replacement": "Part Replacement",
   "equipment_serviceCategory_cleaning": "Cleaning",
   "equipment_serviceCategory_calibration": "Calibration",
+  "equipment_serviceCategory_firmwareUpdate": "Firmware update",
+  "firmware_history_updatedTo": "Firmware updated to {version}",
+  "@firmware_history_updatedTo": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_history_changedTo": "Firmware changed to {version}",
+  "@firmware_history_changedTo": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_title": "Firmware",
+  "firmware_badge_updateAvailable": "Update available",
+  "firmware_home_version": "Firmware {version}",
+  "@firmware_home_version": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_column_update": "{installed} (update: {latest})",
+  "@firmware_column_update": {"placeholders": {"installed": {"type": "String"}, "latest": {"type": "String"}}},
+  "firmware_home_more": "{count, plural, one{{count} more firmware update} other{{count} more firmware updates}}",
+  "@firmware_home_more": {"placeholders": {"count": {"type": "int"}}},
+  "firmware_notify_title": "Firmware update for {item}",
+  "@firmware_notify_title": {"placeholders": {"item": {"type": "String"}}},
+  "firmware_notify_body": "{version} is available. Tap for release notes.",
+  "@firmware_notify_body": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_notify_bodySafety": "{version} is a safety update. Tap for release notes.",
+  "@firmware_notify_bodySafety": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_notify_summaryTitle": "Firmware updates available",
+  "firmware_notify_summaryBody": "Tap to see which gear has newer firmware.",
+  "firmware_card_installed": "Installed",
+  "firmware_card_notRecorded": "Not recorded",
+  "firmware_card_updateAvailable": "Update available: {version}",
+  "@firmware_card_updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_upToDate": "Up to date",
+  "firmware_card_unknownVersion": "Not in the firmware list. Latest: {version}",
+  "@firmware_card_unknownVersion": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_noVersion": "Latest: {version}. Record yours to compare.",
+  "@firmware_card_noVersion": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_safety": "Safety",
+  "firmware_card_releaseNotes": "Release notes",
+  "firmware_card_howToUpdate": "How to update",
+  "firmware_card_showAll": "Show all releases ({count})",
+  "@firmware_card_showAll": {"placeholders": {"count": {"type": "int"}}},
+  "firmware_card_showFewer": "Show fewer",
+  "firmware_card_log": "Log firmware update",
+  "firmware_log_version": "New version",
+  "firmware_log_versionRequired": "Enter the version",
+  "firmware_log_date": "Date",
+  "firmware_log_notes": "Notes",
+  "firmware_log_saveFailed": "Couldn't save the update. Try again.",
   "equipment_serviceCategory_warranty": "Warranty Service",
   "equipment_serviceCategory_recall": "Recall/Safety",
   "equipment_serviceCategory_other": "Other",
@@ -12821,6 +12869,14 @@
       }
     }
   },
+  "media_photoPicker_files_allOnSite": "Put all on a site",
+  "@media_photoPicker_files_allOnSite": {
+    "description": "Unmatched files group action: put every unmatched file on one dive site"
+  },
+  "media_photoPicker_files_allUnplaced": "Keep all without a place",
+  "@media_photoPicker_files_allUnplaced": {
+    "description": "Unmatched files group action: keep every unmatched file in the library with no dive and no site"
+  },
   "media_photoPicker_files_addToDiveTooltip": "Add to this dive",
   "media_photoPicker_files_chooseDiveTooltip": "Choose a dive",
   "media_photoPicker_files_removeTooltip": "Remove from selection",
@@ -13375,9 +13431,134 @@
   "@media_import_review_chooseDive": {
     "description": "Review row menu: pick a dive"
   },
+  "media_import_review_keepUnplaced": "Keep without a place",
+  "@media_import_review_keepUnplaced": {
+    "description": "Review row menu: keep the file in the media library with no dive and no site"
+  },
+  "media_import_review_unplaced": "Keep in the library, no dive or site",
+  "@media_import_review_unplaced": {
+    "description": "Review row subtitle for a file kept with no dive and no site"
+  },
+  "media_import_review_allOnSite": "Put the rest on a site",
+  "@media_import_review_allOnSite": {
+    "description": "Review action: put every file that has no dive or site yet on one dive site"
+  },
+  "media_import_review_allUnplaced": "Keep the rest without a place",
+  "@media_import_review_allUnplaced": {
+    "description": "Review action: keep every file that has no dive or site yet in the library with no place"
+  },
   "media_console_sources": "Sources",
   "@media_console_sources": {
     "description": "Media console label for the sources section"
+  },
+  "media_console_identify": "Identify species",
+  "@media_console_identify": {
+    "description": "Media console button: identify species in photos or videos without keeping them"
+  },
+  "media_identify_notKeptBanner": "Not in your library. Nothing is kept unless you keep it.",
+  "@media_identify_notKeptBanner": {
+    "description": "Identify viewer banner over a file that is not in the media library"
+  },
+  "media_identify_keep": "Keep",
+  "@media_identify_keep": {
+    "description": "Identify viewer button: keep this file in the media library"
+  },
+  "media_identify_kept": "Kept in your library",
+  "@media_identify_kept": {
+    "description": "Identify viewer banner once the file is kept"
+  },
+  "media_identify_leaveTitle": "Leave without keeping?",
+  "@media_identify_leaveTitle": {
+    "description": "Identify viewer: dialog title when leaving with species chosen on files not kept"
+  },
+  "media_identify_leaveBody": "The species you chose on files you have not kept will be lost.",
+  "@media_identify_leaveBody": {
+    "description": "Identify viewer: dialog body when leaving with species chosen on files not kept"
+  },
+  "media_identify_leave": "Leave",
+  "@media_identify_leave": {
+    "description": "Identify viewer: dialog button that leaves without keeping"
+  },
+  "media_identify_keepTitle": "Keep in your library",
+  "@media_identify_keepTitle": {
+    "description": "Keep sheet title"
+  },
+  "media_identify_keepOnDive": "Put on a dive",
+  "@media_identify_keepOnDive": {
+    "description": "Keep sheet choice: keep the file on a dive"
+  },
+  "media_identify_keepOnSite": "Put on a site",
+  "@media_identify_keepOnSite": {
+    "description": "Keep sheet choice: keep the file on a dive site"
+  },
+  "media_identify_keepUnplaced": "Keep without a place",
+  "@media_identify_keepUnplaced": {
+    "description": "Keep sheet choice: keep the file with no dive and no site"
+  },
+  "media_identify_keepThis": "This file",
+  "@media_identify_keepThis": {
+    "description": "Keep sheet scope: only the file on screen"
+  },
+  "media_identify_keepAll": "All files not kept yet",
+  "@media_identify_keepAll": {
+    "description": "Keep sheet scope: every file in the Identify viewer not kept yet"
+  },
+  "media_identify_cameraTitle": "Identify",
+  "@media_identify_cameraTitle": {
+    "description": "Identify camera screen title"
+  },
+  "media_identify_photo": "Photo",
+  "@media_identify_photo": {
+    "description": "Identify camera mode: take photos"
+  },
+  "media_identify_video": "Video",
+  "@media_identify_video": {
+    "description": "Identify camera mode: record clips"
+  },
+  "media_identify_namesOn": "Names",
+  "@media_identify_namesOn": {
+    "description": "Identify camera switch: show species suggestions over the live picture"
+  },
+  "media_identify_noLocation": "Suggestions only, from anywhere: your location is not used.",
+  "@media_identify_noLocation": {
+    "description": "Identify camera line under the picture: names are suggestions and not limited to the diver's location"
+  },
+  "media_identify_namesPaused": "Names paused: the device is low on memory.",
+  "@media_identify_namesPaused": {
+    "description": "Identify camera line when live naming has paused to save memory"
+  },
+  "media_identify_cameraDenied": "Submersion can't use the camera. Allow camera access in Settings, or pick files instead.",
+  "@media_identify_cameraDenied": {
+    "description": "Identify camera when camera access is refused"
+  },
+  "media_identify_pickFiles": "Pick files",
+  "@media_identify_pickFiles": {
+    "description": "Identify camera button: pick photos or videos instead"
+  },
+  "media_identify_takePhoto": "Take photo",
+  "@media_identify_takePhoto": {
+    "description": "Identify camera shutter tooltip in photo mode"
+  },
+  "media_identify_record": "Record",
+  "@media_identify_record": {
+    "description": "Identify camera shutter tooltip in video mode"
+  },
+  "media_identify_stop": "Stop",
+  "@media_identify_stop": {
+    "description": "Identify camera shutter tooltip while recording"
+  },
+  "media_identify_captures": "Photos and clips taken",
+  "@media_identify_captures": {
+    "description": "Identify camera button: open the photos and clips taken in the Identify viewer"
+  },
+  "media_identify_keepFailed": "{name} could not be kept",
+  "@media_identify_keepFailed": {
+    "description": "Snackbar when a file in the Identify viewer could not be kept, usually because it was moved or deleted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "media_sources_browseHeader": "Browse by source",
   "@media_sources_browseHeader": {
@@ -15825,6 +16006,8 @@
   "sharedLibrary_backups_restoreConfirm": "Restore the library to how it was on {date}? Every member gets this version on their next sync. A pinned backup of the library as it is now is made first.",
   "@sharedLibrary_backups_restoreConfirm": {"description": "Asks an owner to confirm restoring a shared site library backup; date is when the backup was made", "placeholders": {"date": {"type": "String"}}},
   "sharedLibrary_backups_restoreDone": "Library restored",
+  "sharedLibrary_backups_restoreDocumentsMissing": "{count, plural, one{Library restored. {count} shared document could not be restored: its pages are no longer in storage.} other{Library restored. {count} shared documents could not be restored: their pages are no longer in storage.}}",
+  "@sharedLibrary_backups_restoreDocumentsMissing": {"description": "Snackbar after a shared site library restore that left out shared documents whose page files are gone; count is how many", "placeholders": {"count": {"type": "int"}}},
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
@@ -18055,6 +18238,10 @@
   "settings_notifications_disabled_title": "Notifications Disabled",
   "settings_notifications_draftReminder": "Remind me about draft dives",
   "settings_notifications_draftReminder_subtitle": "Three days after a draft dive's exit, if it is still waiting for a download",
+  "settings_notifications_firmwareChecks": "Check for firmware updates",
+  "settings_notifications_firmwareChecks_subtitle": "Reads the public firmware list once a day. Nothing about you is sent.",
+  "settings_notifications_firmwareNotices": "Firmware update notifications",
+  "settings_notifications_firmwareNotices_subtitle": "Once per new release for each piece of gear",
   "settings_notifications_enableServiceReminders": "Enable Service Reminders",
   "settings_notifications_enableServiceReminders_subtitle": "Get notified when equipment service is due",
   "settings_notifications_header_reminderSchedule": "Reminder Schedule",
@@ -26428,8 +26615,57 @@
   "attrLabel_tow_speed_factor": "Tow speed factor",
   "attrLabel_sku": "Product number (SKU)",
   "attrHelper_sku": "From the receipt or product label, not the serial number",
-  "attrLabel_retailer": "Retailer",
+  "settings_conflict_ref_soldBy": "Sold by",
+  "@settings_conflict_ref_soldBy": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was bought from"
+  },
+  "equipment_seller_kindBuddy": "Buddy",
+  "@equipment_seller_kindBuddy": {
+    "description": "Tag on a Seller suggestion that is one of the diver's buddies"
+  },
+  "equipment_seller_kindDiveCenter": "Dive center",
+  "@equipment_seller_kindDiveCenter": {
+    "description": "Tag on a Seller suggestion that is a saved dive center"
+  },
+  "equipment_seller_keepTyped": "Keep \"{name}\" as typed",
+  "@equipment_seller_keepTyped": {
+    "description": "Seller suggestion that keeps the typed text as the seller name instead of linking a buddy or dive center",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_seller_clear": "Clear seller",
+  "@equipment_seller_clear": {
+    "description": "Tooltip of the button that removes the linked seller from a gear item"
+  },
+  "equipment_boughtFrom_title": "Bought from {name}",
+  "@equipment_boughtFrom_title": {
+    "description": "Heading on a buddy page above the gear bought from that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_boughtHere_title": "Bought here",
+  "@equipment_boughtHere_title": {
+    "description": "Heading on a dive center page above the gear bought there"
+  },
+  "equipment_boughtFrom_showAll": "Show all ({count})",
+  "@equipment_boughtFrom_showAll": {
+    "description": "Button that expands the bought-gear list to every item; count is the total",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attrLabel_retailer": "Seller",
   "attrLabel_product_url": "Web link",
+  "attrLabel_firmware_version": "Firmware version",
+  "attrLabel_firmware_page_url": "Firmware page",
   "attrLabel_color": "Color",
   "attrLabel_figure_position": "Position on figure",
   "attrLabel_sleeve_length": "Sleeves",
@@ -38368,6 +38604,8 @@
   "changeLog_block_parentGone": "The record this belongs to no longer exists.",
   "changeLog_block_alreadyRestored": "This record is already back.",
   "changeLog_block_inUse": "Later data still uses this record.",
+  "changeLog_block_sharedLibrary": "This document belongs to a shared site library. Change it on the document's page.",
+  "@changeLog_block_sharedLibrary": {"description": "Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here"},
   "changeLog_reverted": "Reverted",
   "changeLog_revert_failed": "Couldn't revert this change. Nothing was changed.",
   "changeLog_menu_settings": "Log settings",
@@ -39198,6 +39436,32 @@
   "@settings_homeHeader_banner": {"description": "Option name: the welcome banner"},
   "settings_homeHeader_description": "Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.",
   "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"},
+  "documents_libraryShare_switch": "Share with {library}",
+  "@documents_libraryShare_switch": {"description": "Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_hint": "Every member of the library can open it",
+  "@documents_libraryShare_hint": {"description": "Document details: subtitle of the share switch"},
+  "documents_libraryShare_sharedWith": "Shared with {library}",
+  "@documents_libraryShare_sharedWith": {"description": "Document details: line shown to a reader for a document shared with a library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_onlyYou": "Only you",
+  "@documents_libraryShare_onlyYou": {"description": "Documents card: subtitle of a private document on a shared library site"},
+  "documents_libraryShare_removeFromLibrary": "Remove from library",
+  "@documents_libraryShare_removeFromLibrary": {"description": "Documents card / document menu: removes a shared document from its library for every member"},
+  "documents_libraryShare_unshareTitle": "Stop sharing with {library}?",
+  "@documents_libraryShare_unshareTitle": {"description": "Dialog title when turning off the share switch", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_unshareBody": "Other members lose this document on their next sync. You keep a private copy.",
+  "@documents_libraryShare_unshareBody": {"description": "Dialog body when turning off the share switch"},
+  "documents_libraryShare_unshareConfirm": "Stop sharing",
+  "@documents_libraryShare_unshareConfirm": {"description": "Dialog button that stops sharing a document"},
+  "documents_libraryShare_removeTitle": "Remove from {library}?",
+  "@documents_libraryShare_removeTitle": {"description": "Dialog title when removing a shared document from its library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_removeBody": "Every member loses this document on their next sync.",
+  "@documents_libraryShare_removeBody": {"description": "Dialog body when removing a shared document from its library"},
+  "documents_libraryShare_removed": "Removed from the library",
+  "@documents_libraryShare_removed": {"description": "Snackbar after a shared document is removed from its library"},
+  "documents_libraryShare_lastEdited": "Last edited by {name}, {date}",
+  "@documents_libraryShare_lastEdited": {"description": "Document details: who last edited a shared document and when", "placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "documents_filter_sharedLibraries": "Shared libraries",
+  "@documents_filter_sharedLibraries": {"description": "Documents page: filter chip listing documents shared with the diver's site libraries"},
   "popOut_openProfileWindow": "Open in a new window",
   "@popOut_openProfileWindow": {"description": "Dive profile card: button opening the profile in its own desktop window"},
   "popOut_pin": "Pin to this dive",

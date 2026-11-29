@@ -619,6 +619,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_equipmentField_location_short => 'Posizione';
 
   @override
+  String get enum_equipmentField_firmware => 'Firmware';
+
+  @override
+  String get enum_equipmentField_firmware_short => 'Firmware';
+
+  @override
   String get equipment_set_noLongerShared => 'Non più condiviso';
 
   @override
@@ -8369,6 +8375,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveLog_edit_planned_switchSubtitle =>
       'In attesa dei dati del computer. Nessun numero di immersione finché non viene registrata.';
+
+  @override
+  String get diveLog_planned_datedAhead =>
+      'Con data successiva a domani. Per registrarla, sposta l\'entrata al giorno dell\'immersione.';
 
   @override
   String get diveLog_edit_profile_draw => 'Disegna un profilo';
@@ -18025,6 +18035,130 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_serviceCategory_calibration => 'Calibrazione';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate =>
+      'Aggiornamento firmware';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return 'Firmware aggiornato a $version';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return 'Firmware cambiato in $version';
+  }
+
+  @override
+  String get firmware_card_title => 'Firmware';
+
+  @override
+  String get firmware_badge_updateAvailable => 'Aggiornamento disponibile';
+
+  @override
+  String firmware_home_version(String version) {
+    return 'Firmware $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed (aggiornamento: $latest)';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'altri $count aggiornamenti firmware',
+      one: '$count altro aggiornamento firmware',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return 'Aggiornamento firmware per $item';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return '$version è disponibile. Tocca per le note di rilascio.';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version è un aggiornamento di sicurezza. Tocca per le note di rilascio.';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle =>
+      'Aggiornamenti firmware disponibili';
+
+  @override
+  String get firmware_notify_summaryBody =>
+      'Tocca per vedere quale attrezzatura ha un firmware più recente.';
+
+  @override
+  String get firmware_card_installed => 'Installato';
+
+  @override
+  String get firmware_card_notRecorded => 'Non registrato';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return 'Aggiornamento disponibile: $version';
+  }
+
+  @override
+  String get firmware_card_upToDate => 'Aggiornato';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return 'Non presente nell\'elenco firmware. Ultimo: $version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return 'Ultimo: $version. Registra il tuo per confrontare.';
+  }
+
+  @override
+  String get firmware_card_safety => 'Sicurezza';
+
+  @override
+  String get firmware_card_releaseNotes => 'Note di rilascio';
+
+  @override
+  String get firmware_card_howToUpdate => 'Come aggiornare';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return 'Mostra tutte le versioni ($count)';
+  }
+
+  @override
+  String get firmware_card_showFewer => 'Mostra meno';
+
+  @override
+  String get firmware_card_log => 'Registra aggiornamento firmware';
+
+  @override
+  String get firmware_log_version => 'Nuova versione';
+
+  @override
+  String get firmware_log_versionRequired => 'Inserisci la versione';
+
+  @override
+  String get firmware_log_date => 'Data';
+
+  @override
+  String get firmware_log_notes => 'Note';
+
+  @override
+  String get firmware_log_saveFailed =>
+      'Impossibile salvare l\'aggiornamento. Riprova.';
+
+  @override
   String get equipment_serviceCategory_warranty => 'Assistenza in garanzia';
 
   @override
@@ -21124,6 +21258,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'Metti tutto in un sito';
+
+  @override
+  String get media_photoPicker_files_allUnplaced =>
+      'Conserva tutto senza luogo';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip =>
       'Aggiungi a questa immersione';
 
@@ -21777,7 +21918,105 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_import_review_chooseDive => 'Scegli immersione';
 
   @override
+  String get media_import_review_keepUnplaced => 'Conserva senza luogo';
+
+  @override
+  String get media_import_review_unplaced =>
+      'Conserva nella libreria, senza immersione né sito';
+
+  @override
+  String get media_import_review_allOnSite => 'Metti il resto in un sito';
+
+  @override
+  String get media_import_review_allUnplaced => 'Conserva il resto senza luogo';
+
+  @override
   String get media_console_sources => 'Origini';
+
+  @override
+  String get media_console_identify => 'Identifica specie';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'Non è nella tua libreria. Non viene conservato nulla se non lo conservi tu.';
+
+  @override
+  String get media_identify_keep => 'Conserva';
+
+  @override
+  String get media_identify_kept => 'Conservato nella tua libreria';
+
+  @override
+  String get media_identify_leaveTitle => 'Uscire senza conservare?';
+
+  @override
+  String get media_identify_leaveBody =>
+      'Le specie scelte sui file non conservati andranno perse.';
+
+  @override
+  String get media_identify_leave => 'Esci';
+
+  @override
+  String get media_identify_keepTitle => 'Conserva nella tua libreria';
+
+  @override
+  String get media_identify_keepOnDive => 'Metti in un\'immersione';
+
+  @override
+  String get media_identify_keepOnSite => 'Metti in un sito';
+
+  @override
+  String get media_identify_keepUnplaced => 'Conserva senza luogo';
+
+  @override
+  String get media_identify_keepThis => 'Questo file';
+
+  @override
+  String get media_identify_keepAll => 'Tutti i file non ancora conservati';
+
+  @override
+  String get media_identify_cameraTitle => 'Identifica';
+
+  @override
+  String get media_identify_photo => 'Foto';
+
+  @override
+  String get media_identify_video => 'Video';
+
+  @override
+  String get media_identify_namesOn => 'Nomi';
+
+  @override
+  String get media_identify_noLocation =>
+      'Solo suggerimenti, da ovunque: la tua posizione non viene usata.';
+
+  @override
+  String get media_identify_namesPaused =>
+      'Nomi in pausa: il dispositivo ha poca memoria.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'Submersion non può usare la fotocamera. Consenti l\'accesso alla fotocamera nelle Impostazioni oppure scegli dei file.';
+
+  @override
+  String get media_identify_pickFiles => 'Scegli file';
+
+  @override
+  String get media_identify_takePhoto => 'Scatta foto';
+
+  @override
+  String get media_identify_record => 'Registra';
+
+  @override
+  String get media_identify_stop => 'Ferma';
+
+  @override
+  String get media_identify_captures => 'Foto e clip scattati';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return 'Impossibile conservare $name';
+  }
 
   @override
   String get media_sources_browseHeader => 'Sfoglia per origine';
@@ -24883,6 +25122,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sharedLibrary_backups_restoreDone => 'Libreria ripristinata';
+
+  @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Libreria ripristinata. $count documenti condivisi non sono stati ripristinati: le loro pagine non sono più nello spazio di archiviazione.',
+      one:
+          'Libreria ripristinata. $count documento condiviso non è stato ripristinato: le sue pagine non sono più nello spazio di archiviazione.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get sharedLibrary_backups_oldKey =>
@@ -30981,6 +31233,22 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_notifications_draftReminder_subtitle =>
       'Tre giorni dopo l\'uscita dall\'acqua di una bozza, se attende ancora un download';
+
+  @override
+  String get settings_notifications_firmwareChecks =>
+      'Controlla aggiornamenti firmware';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      'Legge l\'elenco pubblico dei firmware una volta al giorno. Non viene inviato nulla su di te.';
+
+  @override
+  String get settings_notifications_firmwareNotices =>
+      'Notifiche aggiornamenti firmware';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      'Una volta per ogni nuova versione di ciascuna attrezzatura';
 
   @override
   String get settings_notifications_enableServiceReminders =>
@@ -43148,10 +43416,46 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dallo scontrino o dall\'etichetta, non il numero di serie';
 
   @override
-  String get attrLabel_retailer => 'Rivenditore';
+  String get settings_conflict_ref_soldBy => 'Venduto da';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Compagno';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Diving center';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'Mantieni \"$name\" come scritto';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Rimuovi venditore';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Acquistato da $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Acquistato qui';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Mostra tutto ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Venditore';
 
   @override
   String get attrLabel_product_url => 'Link web';
+
+  @override
+  String get attrLabel_firmware_version => 'Versione firmware';
+
+  @override
+  String get attrLabel_firmware_page_url => 'Pagina firmware';
 
   @override
   String get attrLabel_color => 'Colore';
@@ -64898,6 +65202,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dati successivi usano ancora questo record.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Questo documento appartiene a una libreria di siti condivisa. Modificalo nella pagina del documento.';
+
+  @override
   String get changeLog_reverted => 'Ripristinato';
 
   @override
@@ -67527,6 +67835,59 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Compatta è una barra sottile con le spie di stato. Banner è il banner di benvenuto con i totali delle tue immersioni. Salvato su questo dispositivo.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Condividi con $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'Ogni membro della biblioteca può aprirlo';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Condiviso con $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Solo tu';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary =>
+      'Rimuovi dalla biblioteca';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Smettere di condividere con $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'Gli altri membri perderanno questo documento alla prossima sincronizzazione. Tu ne conservi una copia privata.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Smetti di condividere';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Rimuovere da $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Tutti i membri perderanno questo documento alla prossima sincronizzazione.';
+
+  @override
+  String get documents_libraryShare_removed => 'Rimosso dalla biblioteca';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Ultima modifica di $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Biblioteche condivise';
 
   @override
   String get popOut_openProfileWindow => 'Apri in una nuova finestra';

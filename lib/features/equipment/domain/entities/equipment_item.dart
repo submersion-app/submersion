@@ -39,6 +39,12 @@ class EquipmentItem extends Equatable {
   /// by an item's save.
   final String? coverMediaId;
 
+  /// Who sold the item (issue #5140): a buddy or a saved dive centre, at
+  /// most one. The `retailer` attribute holds the seller's name either way;
+  /// see `resolveEquipmentSeller` for how the two read together.
+  final String? sellerBuddyId;
+  final String? sellerDiveCenterId;
+
   /// Row creation time (null for entities built before persistence); used as
   /// the last anchor fallback for service clocks.
   final DateTime? createdAt;
@@ -64,6 +70,8 @@ class EquipmentItem extends Equatable {
     this.customReminderDays,
     this.parentEquipmentId,
     this.coverMediaId,
+    this.sellerBuddyId,
+    this.sellerDiveCenterId,
     this.createdAt,
   });
 
@@ -85,6 +93,12 @@ class EquipmentItem extends Equatable {
   String? get thickness => attrText(EquipmentAttrKeys.thicknessMm);
   double? get buoyancyKg => attrNum(EquipmentAttrKeys.buoyancyKg);
   double? get weightKg => attrNum(EquipmentAttrKeys.dryWeightKg);
+
+  /// The installed firmware version as recorded on the item (issue #5104).
+  String? get firmwareVersion => attrText(EquipmentAttrKeys.firmwareVersion);
+
+  /// The maker's firmware page the diver saved for this item.
+  String? get firmwarePageUrl => attrText(EquipmentAttrKeys.firmwarePageUrl);
 
   /// The O2 cell slot this item sits in, 1 to 6 (the `o2Sensor1` to
   /// `o2Sensor6` a dive computer reports), or null when unset or out of that
@@ -284,6 +298,9 @@ class EquipmentItem extends Equatable {
     bool clearParentEquipmentId = false,
     String? coverMediaId,
     bool clearCoverMediaId = false,
+    String? sellerBuddyId,
+    String? sellerDiveCenterId,
+    bool clearSellerLinks = false,
     DateTime? createdAt,
   }) {
     return EquipmentItem(
@@ -312,6 +329,13 @@ class EquipmentItem extends Equatable {
       coverMediaId: clearCoverMediaId
           ? null
           : (coverMediaId ?? this.coverMediaId),
+      // Cleared first, then any link given: one call moves a seller from a
+      // buddy to a centre.
+      sellerBuddyId:
+          sellerBuddyId ?? (clearSellerLinks ? null : this.sellerBuddyId),
+      sellerDiveCenterId:
+          sellerDiveCenterId ??
+          (clearSellerLinks ? null : this.sellerDiveCenterId),
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -338,6 +362,8 @@ class EquipmentItem extends Equatable {
     customReminderDays,
     parentEquipmentId,
     coverMediaId,
+    sellerBuddyId,
+    sellerDiveCenterId,
     createdAt,
   ];
 }

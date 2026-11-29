@@ -1060,6 +1060,18 @@ abstract class AppLocalizations {
   /// **'Location'**
   String get enum_equipmentField_location_short;
 
+  /// No description provided for @enum_equipmentField_firmware.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get enum_equipmentField_firmware;
+
+  /// No description provided for @enum_equipmentField_firmware_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get enum_equipmentField_firmware_short;
+
   /// No description provided for @equipment_set_noLongerShared.
   ///
   /// In en, this message translates to:
@@ -13105,6 +13117,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Awaiting dive computer data. No dive number until it is logged.'**
   String get diveLog_edit_planned_switchSubtitle;
+
+  /// Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet
+  ///
+  /// In en, this message translates to:
+  /// **'Dated after tomorrow. Change the entry to the day it was dived to log it.'**
+  String get diveLog_planned_datedAhead;
 
   /// Dive profile row placeholder when no profile exists; tapping opens the draw editor
   ///
@@ -28606,6 +28624,186 @@ abstract class AppLocalizations {
   /// **'Calibration'**
   String get equipment_serviceCategory_calibration;
 
+  /// No description provided for @equipment_serviceCategory_firmwareUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update'**
+  String get equipment_serviceCategory_firmwareUpdate;
+
+  /// No description provided for @firmware_history_updatedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware updated to {version}'**
+  String firmware_history_updatedTo(String version);
+
+  /// No description provided for @firmware_history_changedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware changed to {version}'**
+  String firmware_history_changedTo(String version);
+
+  /// No description provided for @firmware_card_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware'**
+  String get firmware_card_title;
+
+  /// No description provided for @firmware_badge_updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get firmware_badge_updateAvailable;
+
+  /// No description provided for @firmware_home_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware {version}'**
+  String firmware_home_version(String version);
+
+  /// No description provided for @firmware_column_update.
+  ///
+  /// In en, this message translates to:
+  /// **'{installed} (update: {latest})'**
+  String firmware_column_update(String installed, String latest);
+
+  /// No description provided for @firmware_home_more.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} more firmware update} other{{count} more firmware updates}}'**
+  String firmware_home_more(int count);
+
+  /// No description provided for @firmware_notify_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update for {item}'**
+  String firmware_notify_title(String item);
+
+  /// No description provided for @firmware_notify_body.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} is available. Tap for release notes.'**
+  String firmware_notify_body(String version);
+
+  /// No description provided for @firmware_notify_bodySafety.
+  ///
+  /// In en, this message translates to:
+  /// **'{version} is a safety update. Tap for release notes.'**
+  String firmware_notify_bodySafety(String version);
+
+  /// No description provided for @firmware_notify_summaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware updates available'**
+  String get firmware_notify_summaryTitle;
+
+  /// No description provided for @firmware_notify_summaryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to see which gear has newer firmware.'**
+  String get firmware_notify_summaryBody;
+
+  /// No description provided for @firmware_card_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get firmware_card_installed;
+
+  /// No description provided for @firmware_card_notRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get firmware_card_notRecorded;
+
+  /// No description provided for @firmware_card_updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available: {version}'**
+  String firmware_card_updateAvailable(String version);
+
+  /// No description provided for @firmware_card_upToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get firmware_card_upToDate;
+
+  /// No description provided for @firmware_card_unknownVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in the firmware list. Latest: {version}'**
+  String firmware_card_unknownVersion(String version);
+
+  /// No description provided for @firmware_card_noVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest: {version}. Record yours to compare.'**
+  String firmware_card_noVersion(String version);
+
+  /// No description provided for @firmware_card_safety.
+  ///
+  /// In en, this message translates to:
+  /// **'Safety'**
+  String get firmware_card_safety;
+
+  /// No description provided for @firmware_card_releaseNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Release notes'**
+  String get firmware_card_releaseNotes;
+
+  /// No description provided for @firmware_card_howToUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'How to update'**
+  String get firmware_card_howToUpdate;
+
+  /// No description provided for @firmware_card_showAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all releases ({count})'**
+  String firmware_card_showAll(int count);
+
+  /// No description provided for @firmware_card_showFewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show fewer'**
+  String get firmware_card_showFewer;
+
+  /// No description provided for @firmware_card_log.
+  ///
+  /// In en, this message translates to:
+  /// **'Log firmware update'**
+  String get firmware_card_log;
+
+  /// No description provided for @firmware_log_version.
+  ///
+  /// In en, this message translates to:
+  /// **'New version'**
+  String get firmware_log_version;
+
+  /// No description provided for @firmware_log_versionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the version'**
+  String get firmware_log_versionRequired;
+
+  /// No description provided for @firmware_log_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get firmware_log_date;
+
+  /// No description provided for @firmware_log_notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get firmware_log_notes;
+
+  /// No description provided for @firmware_log_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the update. Try again.'**
+  String get firmware_log_saveFailed;
+
   /// No description provided for @equipment_serviceCategory_warranty.
   ///
   /// In en, this message translates to:
@@ -33273,6 +33471,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Add 1 to this dive} other{Add all {count} to this dive}}'**
   String media_photoPicker_files_addAllToDive(int count);
 
+  /// Unmatched files group action: put every unmatched file on one dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Put all on a site'**
+  String get media_photoPicker_files_allOnSite;
+
+  /// Unmatched files group action: keep every unmatched file in the library with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all without a place'**
+  String get media_photoPicker_files_allUnplaced;
+
   /// No description provided for @media_photoPicker_files_addToDiveTooltip.
   ///
   /// In en, this message translates to:
@@ -34239,11 +34449,191 @@ abstract class AppLocalizations {
   /// **'Choose dive'**
   String get media_import_review_chooseDive;
 
+  /// Review row menu: keep the file in the media library with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep without a place'**
+  String get media_import_review_keepUnplaced;
+
+  /// Review row subtitle for a file kept with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in the library, no dive or site'**
+  String get media_import_review_unplaced;
+
+  /// Review action: put every file that has no dive or site yet on one dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Put the rest on a site'**
+  String get media_import_review_allOnSite;
+
+  /// Review action: keep every file that has no dive or site yet in the library with no place
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the rest without a place'**
+  String get media_import_review_allUnplaced;
+
   /// Media console label for the sources section
   ///
   /// In en, this message translates to:
   /// **'Sources'**
   String get media_console_sources;
+
+  /// Media console button: identify species in photos or videos without keeping them
+  ///
+  /// In en, this message translates to:
+  /// **'Identify species'**
+  String get media_console_identify;
+
+  /// Identify viewer banner over a file that is not in the media library
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your library. Nothing is kept unless you keep it.'**
+  String get media_identify_notKeptBanner;
+
+  /// Identify viewer button: keep this file in the media library
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get media_identify_keep;
+
+  /// Identify viewer banner once the file is kept
+  ///
+  /// In en, this message translates to:
+  /// **'Kept in your library'**
+  String get media_identify_kept;
+
+  /// Identify viewer: dialog title when leaving with species chosen on files not kept
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without keeping?'**
+  String get media_identify_leaveTitle;
+
+  /// Identify viewer: dialog body when leaving with species chosen on files not kept
+  ///
+  /// In en, this message translates to:
+  /// **'The species you chose on files you have not kept will be lost.'**
+  String get media_identify_leaveBody;
+
+  /// Identify viewer: dialog button that leaves without keeping
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get media_identify_leave;
+
+  /// Keep sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Keep in your library'**
+  String get media_identify_keepTitle;
+
+  /// Keep sheet choice: keep the file on a dive
+  ///
+  /// In en, this message translates to:
+  /// **'Put on a dive'**
+  String get media_identify_keepOnDive;
+
+  /// Keep sheet choice: keep the file on a dive site
+  ///
+  /// In en, this message translates to:
+  /// **'Put on a site'**
+  String get media_identify_keepOnSite;
+
+  /// Keep sheet choice: keep the file with no dive and no site
+  ///
+  /// In en, this message translates to:
+  /// **'Keep without a place'**
+  String get media_identify_keepUnplaced;
+
+  /// Keep sheet scope: only the file on screen
+  ///
+  /// In en, this message translates to:
+  /// **'This file'**
+  String get media_identify_keepThis;
+
+  /// Keep sheet scope: every file in the Identify viewer not kept yet
+  ///
+  /// In en, this message translates to:
+  /// **'All files not kept yet'**
+  String get media_identify_keepAll;
+
+  /// Identify camera screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Identify'**
+  String get media_identify_cameraTitle;
+
+  /// Identify camera mode: take photos
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get media_identify_photo;
+
+  /// Identify camera mode: record clips
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get media_identify_video;
+
+  /// Identify camera switch: show species suggestions over the live picture
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get media_identify_namesOn;
+
+  /// Identify camera line under the picture: names are suggestions and not limited to the diver's location
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions only, from anywhere: your location is not used.'**
+  String get media_identify_noLocation;
+
+  /// Identify camera line when live naming has paused to save memory
+  ///
+  /// In en, this message translates to:
+  /// **'Names paused: the device is low on memory.'**
+  String get media_identify_namesPaused;
+
+  /// Identify camera when camera access is refused
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t use the camera. Allow camera access in Settings, or pick files instead.'**
+  String get media_identify_cameraDenied;
+
+  /// Identify camera button: pick photos or videos instead
+  ///
+  /// In en, this message translates to:
+  /// **'Pick files'**
+  String get media_identify_pickFiles;
+
+  /// Identify camera shutter tooltip in photo mode
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get media_identify_takePhoto;
+
+  /// Identify camera shutter tooltip in video mode
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get media_identify_record;
+
+  /// Identify camera shutter tooltip while recording
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get media_identify_stop;
+
+  /// Identify camera button: open the photos and clips taken in the Identify viewer
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and clips taken'**
+  String get media_identify_captures;
+
+  /// Snackbar when a file in the Identify viewer could not be kept, usually because it was moved or deleted
+  ///
+  /// In en, this message translates to:
+  /// **'{name} could not be kept'**
+  String media_identify_keepFailed(String name);
 
   /// Sources section: per-source browse list header
   ///
@@ -39172,6 +39562,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Library restored'**
   String get sharedLibrary_backups_restoreDone;
+
+  /// Snackbar after a shared site library restore that left out shared documents whose page files are gone; count is how many
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Library restored. {count} shared document could not be restored: its pages are no longer in storage.} other{Library restored. {count} shared documents could not be restored: their pages are no longer in storage.}}'**
+  String sharedLibrary_backups_restoreDocumentsMissing(int count);
 
   /// No description provided for @sharedLibrary_backups_oldKey.
   ///
@@ -49052,6 +49448,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Three days after a draft dive\'s exit, if it is still waiting for a download'**
   String get settings_notifications_draftReminder_subtitle;
+
+  /// No description provided for @settings_notifications_firmwareChecks.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for firmware updates'**
+  String get settings_notifications_firmwareChecks;
+
+  /// No description provided for @settings_notifications_firmwareChecks_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reads the public firmware list once a day. Nothing about you is sent.'**
+  String get settings_notifications_firmwareChecks_subtitle;
+
+  /// No description provided for @settings_notifications_firmwareNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware update notifications'**
+  String get settings_notifications_firmwareNotices;
+
+  /// No description provided for @settings_notifications_firmwareNotices_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Once per new release for each piece of gear'**
+  String get settings_notifications_firmwareNotices_subtitle;
 
   /// No description provided for @settings_notifications_enableServiceReminders.
   ///
@@ -67350,10 +67770,58 @@ abstract class AppLocalizations {
   /// **'From the receipt or product label, not the serial number'**
   String get attrHelper_sku;
 
+  /// Conflict dialog label for the buddy or dive center a gear item was bought from
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by'**
+  String get settings_conflict_ref_soldBy;
+
+  /// Tag on a Seller suggestion that is one of the diver's buddies
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy'**
+  String get equipment_seller_kindBuddy;
+
+  /// Tag on a Seller suggestion that is a saved dive center
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center'**
+  String get equipment_seller_kindDiveCenter;
+
+  /// Seller suggestion that keeps the typed text as the seller name instead of linking a buddy or dive center
+  ///
+  /// In en, this message translates to:
+  /// **'Keep \"{name}\" as typed'**
+  String equipment_seller_keepTyped(String name);
+
+  /// Tooltip of the button that removes the linked seller from a gear item
+  ///
+  /// In en, this message translates to:
+  /// **'Clear seller'**
+  String get equipment_seller_clear;
+
+  /// Heading on a buddy page above the gear bought from that buddy
+  ///
+  /// In en, this message translates to:
+  /// **'Bought from {name}'**
+  String equipment_boughtFrom_title(String name);
+
+  /// Heading on a dive center page above the gear bought there
+  ///
+  /// In en, this message translates to:
+  /// **'Bought here'**
+  String get equipment_boughtHere_title;
+
+  /// Button that expands the bought-gear list to every item; count is the total
+  ///
+  /// In en, this message translates to:
+  /// **'Show all ({count})'**
+  String equipment_boughtFrom_showAll(int count);
+
   /// No description provided for @attrLabel_retailer.
   ///
   /// In en, this message translates to:
-  /// **'Retailer'**
+  /// **'Seller'**
   String get attrLabel_retailer;
 
   /// No description provided for @attrLabel_product_url.
@@ -67361,6 +67829,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Web link'**
   String get attrLabel_product_url;
+
+  /// No description provided for @attrLabel_firmware_version.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware version'**
+  String get attrLabel_firmware_version;
+
+  /// No description provided for @attrLabel_firmware_page_url.
+  ///
+  /// In en, this message translates to:
+  /// **'Firmware page'**
+  String get attrLabel_firmware_page_url;
 
   /// No description provided for @attrLabel_color.
   ///
@@ -101309,6 +101789,12 @@ abstract class AppLocalizations {
   /// **'Later data still uses this record.'**
   String get changeLog_block_inUse;
 
+  /// Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here
+  ///
+  /// In en, this message translates to:
+  /// **'This document belongs to a shared site library. Change it on the document\'s page.'**
+  String get changeLog_block_sharedLibrary;
+
   /// No description provided for @changeLog_reverted.
   ///
   /// In en, this message translates to:
@@ -105408,6 +105894,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
   String get settings_homeHeader_description;
+
+  /// Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)
+  ///
+  /// In en, this message translates to:
+  /// **'Share with {library}'**
+  String documents_libraryShare_switch(String library);
+
+  /// Document details: subtitle of the share switch
+  ///
+  /// In en, this message translates to:
+  /// **'Every member of the library can open it'**
+  String get documents_libraryShare_hint;
+
+  /// Document details: line shown to a reader for a document shared with a library
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with {library}'**
+  String documents_libraryShare_sharedWith(String library);
+
+  /// Documents card: subtitle of a private document on a shared library site
+  ///
+  /// In en, this message translates to:
+  /// **'Only you'**
+  String get documents_libraryShare_onlyYou;
+
+  /// Documents card / document menu: removes a shared document from its library for every member
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from library'**
+  String get documents_libraryShare_removeFromLibrary;
+
+  /// Dialog title when turning off the share switch
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing with {library}?'**
+  String documents_libraryShare_unshareTitle(String library);
+
+  /// Dialog body when turning off the share switch
+  ///
+  /// In en, this message translates to:
+  /// **'Other members lose this document on their next sync. You keep a private copy.'**
+  String get documents_libraryShare_unshareBody;
+
+  /// Dialog button that stops sharing a document
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get documents_libraryShare_unshareConfirm;
+
+  /// Dialog title when removing a shared document from its library
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from {library}?'**
+  String documents_libraryShare_removeTitle(String library);
+
+  /// Dialog body when removing a shared document from its library
+  ///
+  /// In en, this message translates to:
+  /// **'Every member loses this document on their next sync.'**
+  String get documents_libraryShare_removeBody;
+
+  /// Snackbar after a shared document is removed from its library
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the library'**
+  String get documents_libraryShare_removed;
+
+  /// Document details: who last edited a shared document and when
+  ///
+  /// In en, this message translates to:
+  /// **'Last edited by {name}, {date}'**
+  String documents_libraryShare_lastEdited(String name, String date);
+
+  /// Documents page: filter chip listing documents shared with the diver's site libraries
+  ///
+  /// In en, this message translates to:
+  /// **'Shared libraries'**
+  String get documents_filter_sharedLibraries;
 
   /// Dive profile card: button opening the profile in its own desktop window
   ///

@@ -245,6 +245,8 @@ void main() {
     String diverId,
     String serial, {
     String role = 'stage',
+    int at = 0,
+    bool planned = false,
   }) async {
     await db
         .into(db.dives)
@@ -252,7 +254,8 @@ void main() {
           DivesCompanion.insert(
             id: diveId,
             diverId: Value(diverId),
-            diveDateTime: 0,
+            isPlanned: Value(planned),
+            diveDateTime: at,
             createdAt: 0,
             updatedAt: 0,
           ),
@@ -293,6 +296,21 @@ void main() {
       expect(item.type, 'transmitter');
       expect(item.serialNumber, '7C0B19');
       expect(item.diverId, 'd1');
+    });
+
+    // Issue #5166: a plan can be dated months ahead.
+    test('a logged dive role wins over a later plan', () async {
+      await diveWithSerial('dive1', 'd1', '7C0B19', role: 'deco');
+      await diveWithSerial('plan', 'd1', '7C0B19', at: 1000, planned: true);
+
+      await registerUnassignedSerials(db);
+
+      final row =
+          await (db.select(db.transmitters)..where(
+                (r) => r.id.equals(autoTransmitterRowId('d1', '7C0B19')),
+              ))
+              .getSingle();
+      expect(row.tankRole, 'deco');
     });
 
     test('skips a serial whose row a peer already deleted', () async {

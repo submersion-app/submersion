@@ -505,9 +505,12 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'wind_speed': 'Weather conditions',
   },
   'document_pages': {
+    'library_file_id': 'The `pages/<id>.bin` file of a shared library that holds these bytes',
     'side': '\'front\' or \'back\' for card types',
   },
   'documents': {
+    'diver_id': 'Null exactly when sharedLibraryId is set',
+    'shared_library_id': 'The shared site library this document belongs to',
     'type': 'DocumentType storage name',
   },
   'equipment': {
@@ -516,6 +519,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'custom_reminder_days': 'JSON array override, e.g. "[7, 30]"',
     'custom_reminder_enabled': 'Notification overrides',
     'parent_equipment_id': 'the item this one is installed in (an O2 cell in a rebreather, a battery in a computer)',
+    'seller_buddy_id': 'Who sold the item: a buddy or a saved dive centre',
+    'seller_dive_center_id': 'The saved dive centre that sold the item',
     'size': 'S, M, L, XL, or specific size',
     'status': 'active, needsService, retired, etc.',
     'thickness': '2,3,4,5,6 or 6mm',
@@ -732,6 +737,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'exposure_intervals': 'JSON object of ExposureUnit name to interval for the units that have no column of their own ({"coldDives": 50})',
   },
   'service_records': {
+    'firmware_version': 'the version a firmware update installed',
     'provider': 'Shop or technician name',
     'service_category': 'renamed from serviceType',
     'service_kind_id': 'which service kind this record fulfills (resets that clock)',
