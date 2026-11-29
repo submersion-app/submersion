@@ -8,14 +8,17 @@ import 'package:submersion/core/theme/spacing.dart';
 
 /// [value] (0 to 1) as a percentage in the app's locale, rounded down, so a
 /// scan never reads 100% while it still has work to do.
-String scanPercentText(BuildContext context, double value) =>
-    NumberFormat.percentPattern(
-      Localizations.localeOf(context).toString(),
-    ).format(
-      // The nudge keeps a whole percent whole: 0.29 * 100 is
-      // 28.999999999999996 in binary floating point.
-      (value.clamp(0, 1) * 100 + _floorNudge).floorToDouble() / 100,
-    );
+String scanPercentText(BuildContext context, double value) {
+  final share = value.clamp(0, 1).toDouble();
+  // The nudge keeps a whole percent whole: 0.29 * 100 is
+  // 28.999999999999996 in binary floating point. It must never carry an
+  // unfinished scan up to 100%, so anything short of 1 stops at 99.
+  var percent = (share * 100 + _floorNudge).floorToDouble();
+  if (share < 1 && percent >= 100) percent = 99;
+  return NumberFormat.percentPattern(
+    Localizations.localeOf(context).toString(),
+  ).format(percent / 100);
+}
 
 /// Far below a hundredth of a percent, far above floating-point error.
 const double _floorNudge = 1e-9;

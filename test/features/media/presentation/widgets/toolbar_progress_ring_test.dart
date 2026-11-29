@@ -102,6 +102,24 @@ void main() {
       expect(badge(), findsNothing);
     });
 
+    testWidgets('the nudge never carries an unfinished scan to 100%', (
+      tester,
+    ) async {
+      await pumpRing(tester, value: 0.99999999999);
+      expect(
+        find.descendant(of: badge(), matching: find.text('99%')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a finished scan reads 100%', (tester) async {
+      await pumpRing(tester, value: 1);
+      expect(
+        find.descendant(of: badge(), matching: find.text('100%')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a whole percent is not lost to floating point', (
       tester,
     ) async {
