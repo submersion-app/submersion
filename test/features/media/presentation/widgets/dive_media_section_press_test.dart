@@ -139,5 +139,46 @@ void main() {
       );
       expect(grid.onItemPressHover, isNull);
     });
+
+    // A touchscreen laptop or a tablet with a trackpad has both pointers:
+    // lifting the finger must hand the mark back to what the mouse rests on,
+    // not clear it under a mouse that never moved.
+    testWidgets('lifting a press returns the mark to a resting mouse', (
+      tester,
+    ) async {
+      final reported = <MediaItem?>[];
+      await tester.pumpWidget(
+        host([_item('a'), _item('b')], onHoverMedia: reported.add),
+      );
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(thumbnails().at(0)));
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+      expect(ids(reported), ['a']);
+
+      final finger = await press(tester, 1);
+      await finger.up();
+      await tester.pump();
+
+      expect(ids(reported), ['a', null, 'b', null, 'a']);
+    });
+
+    testWidgets('lifting a press on the thumbnail the mouse rests on keeps '
+        'the mark', (tester) async {
+      final reported = <MediaItem?>[];
+      await tester.pumpWidget(host([_item('a')], onHoverMedia: reported.add));
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(thumbnails().at(0)));
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+
+      final finger = await press(tester, 0);
+      await finger.up();
+      await tester.pump();
+
+      expect(reported.last?.id, 'a');
+    });
   });
 }

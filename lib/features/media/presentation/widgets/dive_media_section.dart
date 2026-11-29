@@ -127,55 +127,62 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
 
   /// The item last reported through [DiveMediaSection.onHoverMedia], and the
   /// callback it was reported to. Not build state: nothing here draws
-  /// differently for them.
+  /// differently for them, nor for the two owners below.
   String? _hoveredMediaId;
   void Function(MediaItem? item)? _hoverReportedTo;
 
-  /// Passes a thumbnail's hover on, dropping a leave that is not for the
-  /// item last reported. A removed thumbnail reports its leave after the
-  /// frame ([MediaHoverRegion]), by which time its neighbour may already
-  /// have reported an enter; that late leave must not clear the neighbour.
-  ///
-  /// The leave goes to the callback that was told about the enter. By the
-  /// time a late leave arrives this State may have been handed another
-  /// dive's callback (the page reuses it from dive to dive), and telling
-  /// that one would leave the first dive marked for good.
+  /// The thumbnail under the mouse, and the one under a touch press (issue
+  /// #5217). Each has its own owner, so a press that lifts hands the mark
+  /// back to a mouse still resting on a thumbnail instead of clearing it
+  /// (a touchscreen laptop, a tablet with a trackpad).
+  MediaItem? _mouseItem;
+  MediaItem? _pressedItem;
+
+  /// Takes a thumbnail's mouse hover, dropping a leave that is not for the
+  /// item the mouse last entered. A removed thumbnail reports its leave
+  /// after the frame ([MediaHoverRegion]), by which time its neighbour may
+  /// already have reported an enter; that late leave must not clear the
+  /// neighbour.
   void _onTileHover(MediaItem item, bool hovered) {
     if (hovered) {
-      // Another thumbnail still marked hovered has not reported its leave
-      // yet (it is the late one). Close it now, so every callback told
-      // about an enter hears the leave that ends it.
-      if (_hoveredMediaId != null && _hoveredMediaId != item.id) {
-        _hoverReportedTo?.call(null);
-      }
-      _hoveredMediaId = item.id;
-      _hoverReportedTo = widget.onHoverMedia;
-      _hoverReportedTo?.call(item);
-    } else if (_hoveredMediaId == item.id) {
+      _mouseItem = item;
+    } else if (_mouseItem?.id == item.id) {
+      _mouseItem = null;
+    } else {
+      return;
+    }
+    _reportMarked();
+  }
+
+  /// Takes a touch press on the grid ([index] into [media], or null when it
+  /// ends). The pressed item is held, so its lift ends that item even if the
+  /// list changed under the finger.
+  void _onPressHover(List<MediaItem> media, int? index) {
+    _pressedItem = index != null && index < media.length ? media[index] : null;
+    _reportMarked();
+  }
+
+  /// Reports what is marked now, a press over the mouse, if it changed.
+  ///
+  /// The item before it is ended with null first, and that null goes to the
+  /// callback that was told about the item. By the time a late leave
+  /// arrives this State may have been handed another dive's callback (the
+  /// page reuses it from dive to dive), and telling that one would leave
+  /// the first dive marked for good.
+  void _reportMarked() {
+    final marked = _pressedItem ?? _mouseItem;
+    if (marked?.id == _hoveredMediaId) return;
+    if (_hoveredMediaId != null) {
       final reportedTo = _hoverReportedTo;
       _hoveredMediaId = null;
       _hoverReportedTo = null;
       reportedTo?.call(null);
     }
-  }
-
-  /// The item a touch press last reported (issue #5217), held so its lift
-  /// ends that item even if the list changed under the finger.
-  MediaItem? _pressedItem;
-
-  /// Passes a touch press on the grid ([index] into [media], or null when
-  /// it ends) through the same funnel as a hover, so a press is reported,
-  /// and ended, exactly as a hover is.
-  void _onPressHover(List<MediaItem> media, int? index) {
-    if (index != null && index < media.length) {
-      _pressedItem = media[index];
-      _onTileHover(_pressedItem!, true);
-      return;
+    if (marked != null) {
+      _hoveredMediaId = marked.id;
+      _hoverReportedTo = widget.onHoverMedia;
+      _hoverReportedTo?.call(marked);
     }
-    final pressed = _pressedItem;
-    if (pressed == null) return;
-    _pressedItem = null;
-    _onTileHover(pressed, false);
   }
 
   /// The last layout, kept while the card's width and the items' shapes

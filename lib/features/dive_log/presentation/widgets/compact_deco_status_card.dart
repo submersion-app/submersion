@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -10,45 +12,26 @@ import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/features/dive_log/presentation/info/deco_status_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_reserve.dart';
 
-/// The deco stops of the moment in [statuses] whose chips need the most
-/// room, or none for a dive that never needs a stop: what
-/// [CompactDecoStatusCard] reserves room for, so it keeps one height through
-/// the dive.
-///
-/// Room, not count: the chips wrap by width, so two lists of as many stops
-/// can wrap onto different numbers of lines.
-///
-/// Kept per [statuses] list, which an analysis never changes: the card
-/// rebuilds on every cursor move, and a long dive has thousands of moments.
-List<DecoStop> mostDecoStops(List<DecoStatus> statuses) =>
-    _mostDecoStops[statuses] ??= _scanMostDecoStops(statuses);
+/// The least height of the card's stop row for each width it has been laid
+/// out at, kept per dive (its statuses list) and per look (unit, text scale,
+/// labels and styles): the card rebuilds on every cursor move, and the
+/// answer for a width does not change between moments.
+final _reservedHeights = Expando<Map<String, Map<double, double>>>(
+  'decoStopRowHeights',
+);
 
-final _mostDecoStops = Expando<List<DecoStop>>('mostDecoStops');
-
-List<DecoStop> _scanMostDecoStops(List<DecoStatus> statuses) {
-  var most = const <DecoStop>[];
-  var mostRoom = 0;
-  for (final status in statuses) {
-    final room = _chipRoom(status.decoStops);
-    if (room > mostRoom) {
-      most = status.decoStops;
-      mostRoom = room;
-    }
-  }
-  return most;
-}
-
-/// About how wide [stops]' chips lay out, in characters: each chip's label
-/// (in metres; feet differ by a character at most) plus its padding and the
-/// gap after it.
-int _chipRoom(List<DecoStop> stops) {
-  var room = 0;
-  for (final stop in stops) {
-    room += '${stop.durationFormatted} @ ${stop.depthFormatted()}'.length + 3;
-  }
-  return room;
-}
+/// A stop chip's and the gradient factor chip's padding, plus their 0.5
+/// border on each side, which a [Container]'s decoration adds to its size.
+const EdgeInsets _chipPadding = EdgeInsets.symmetric(
+  horizontal: 6,
+  vertical: 2,
+);
+const EdgeInsets _chipInset = EdgeInsets.symmetric(
+  horizontal: 6.5,
+  vertical: 2.5,
+);
 
 /// A stop chip's text, its depth in the diver's unit.
 String _stopLabel(DecoStop stop, UnitFormatter units) =>
@@ -77,21 +60,21 @@ class CompactDecoStatusCard extends ConsumerWidget {
   /// Optional time label (e.g. "at 3:42") shown next to the title on hover
   final String? subtitle;
 
-  /// The longest stop list of the dive ([mostDecoStops]), which the card
-  /// keeps room for at every moment, drawn invisibly and kept out of
-  /// semantics (issue #5217).
+  /// Every moment of the dive [status] is one of (issue #5217). The card
+  /// keeps its stop row as tall as the tallest of their stop lists wraps at
+  /// the card's width, so its height never changes as the cursor moves.
   ///
   /// [status] follows the profile cursor, so without this the card grew and
   /// shrank as its stop chips came and went, moving everything below it:
   /// the media thumbnails jumped under a finger or a pointer sweeping them.
-  final List<DecoStop> reserveStops;
+  final List<DecoStatus> diveStatuses;
 
   const CompactDecoStatusCard({
     super.key,
     required this.status,
     this.gfSource,
     this.subtitle,
-    this.reserveStops = const [],
+    this.diveStatuses = const [],
   });
 
   @override
@@ -313,8 +296,23 @@ class CompactDecoStatusCard extends ConsumerWidget {
       gfTooltip = null;
     }
 
+    final gfStyle = textTheme.labelSmall?.copyWith(
+      fontSize: 10,
+      fontWeight: FontWeight.w600,
+      color: colorScheme.primary,
+    );
+    final stopsLabel = '${context.l10n.diveLog_deco_sectionDecoStops}:';
+    final stopsLabelStyle = textTheme.labelSmall?.copyWith(
+      color: colorScheme.onSurfaceVariant,
+    );
+    final chipStyle = textTheme.labelSmall?.copyWith(
+      fontSize: 10,
+      fontWeight: FontWeight.w600,
+      color: Colors.orange.shade800,
+    );
+
     final gfChip = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: _chipPadding,
       decoration: BoxDecoration(
         color: colorScheme.primary.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(4),
@@ -323,17 +321,11 @@ class CompactDecoStatusCard extends ConsumerWidget {
           width: 0.5,
         ),
       ),
-      child: Text(
-        gfLabel,
-        style: textTheme.labelSmall?.copyWith(
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-          color: colorScheme.primary,
-        ),
-      ),
+      child: Text(gfLabel, style: gfStyle),
     );
 
-    Wrap row(List<DecoStop> stops) => Wrap(
+    final stops = status.decoStops;
+    final shown = Wrap(
       spacing: 4,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -343,15 +335,10 @@ class CompactDecoStatusCard extends ConsumerWidget {
         else
           gfChip,
         if (stops.isNotEmpty) ...[
-          Text(
-            '${context.l10n.diveLog_deco_sectionDecoStops}:',
-            style: textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
+          Text(stopsLabel, style: stopsLabelStyle),
           ...stops.map(
             (stop) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: _chipPadding,
               decoration: BoxDecoration(
                 color: Colors.orange.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(4),
@@ -360,21 +347,13 @@ class CompactDecoStatusCard extends ConsumerWidget {
                   width: 0.5,
                 ),
               ),
-              child: Text(
-                _stopLabel(stop, units),
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.orange.shade800,
-                ),
-              ),
+              child: Text(_stopLabel(stop, units), style: chipStyle),
             ),
           ),
         ],
       ],
     );
 
-    final shown = row(status.decoStops);
     return Semantics(
       // Spelled out rather than reusing the chip's compact label, whose
       // separators do not read aloud well. Localized, so a non-English app
@@ -385,23 +364,89 @@ class CompactDecoStatusCard extends ConsumerWidget {
           '${context.l10n.diveLog_deco_gf_semantics(low, high)}'
           '${gfTooltip != null ? '. $gfTooltip' : ''}'
           '${status.decoStops.isNotEmpty ? '. ${context.l10n.diveLog_deco_sectionDecoStops}: ${status.decoStops.map((s) => '${s.durationFormatted} at ${units.formatDepth(s.depthMeters, decimals: 0)}').join(', ')}' : ''}',
-      child: reserveStops.isNotEmpty
-          ? Stack(
-              children: [
-                // Takes the room the dive's longest stop list needs, unseen,
-                // untouchable and unread, so the card never changes height.
-                Visibility(
-                  visible: false,
-                  maintainSize: true,
-                  maintainAnimation: true,
-                  maintainState: true,
-                  child: row(reserveStops),
-                ),
-                shown,
-              ],
-            )
-          : shown,
+      child: diveStatuses.isEmpty
+          ? shown
+          : ReservedHeight(
+              minHeightFor: _stopRowHeights(
+                context,
+                units,
+                gf: (gfLabel, gfStyle),
+                stopsLabel: (stopsLabel, stopsLabelStyle),
+                chipStyle: chipStyle,
+              ),
+              child: shown,
+            ),
     );
+  }
+
+  /// How tall the stop row gets at a width, over every stop list of the
+  /// dive: each list laid out as the row's [Wrap] lays it, from the chips'
+  /// measured sizes in this card's text style, scale and depth unit.
+  double Function(double width) _stopRowHeights(
+    BuildContext context,
+    UnitFormatter units, {
+    required (String, TextStyle?) gf,
+    required (String, TextStyle?) stopsLabel,
+    required TextStyle? chipStyle,
+  }) {
+    final lists = distinctDecoStopLists(diveStatuses);
+    if (lists.isEmpty) return (_) => 0;
+    final base = DefaultTextStyle.of(context).style;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final look = [
+      units.settings.depthUnit,
+      scaler,
+      direction,
+      gf.$1,
+      base.merge(gf.$2),
+      stopsLabel.$1,
+      base.merge(stopsLabel.$2),
+      base.merge(chipStyle),
+    ].join('|');
+    final byWidth = (_reservedHeights[diveStatuses] ??= {})[look] ??= {};
+
+    Size measure(String text, TextStyle? style, EdgeInsets inset) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: base.merge(style)),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final size = Size(
+        painter.width + inset.horizontal,
+        painter.height + inset.vertical,
+      );
+      painter.dispose();
+      return size;
+    }
+
+    return (width) => byWidth[width] ??= () {
+      final lead = [
+        measure(gf.$1, gf.$2, _chipInset),
+        measure(stopsLabel.$1, stopsLabel.$2, EdgeInsets.zero),
+      ];
+      final chips = <String, Size>{};
+      var tallest = 0.0;
+      for (final stops in lists) {
+        final height = wrapHeight(
+          [
+            ...lead,
+            for (final stop in stops)
+              chips[_stopLabel(stop, units)] ??= measure(
+                _stopLabel(stop, units),
+                chipStyle,
+                _chipInset,
+              ),
+          ],
+          maxWidth: width,
+          spacing: 4,
+          runSpacing: 4,
+        );
+        tallest = math.max(tallest, height);
+      }
+      return tallest;
+    }();
   }
 
   /// Display form of a recorded deco model.

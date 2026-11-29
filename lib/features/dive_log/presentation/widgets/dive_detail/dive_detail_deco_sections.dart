@@ -205,9 +205,9 @@ _decoPanelCards(
     status: status,
     gfSource: analysis.gfSource,
     subtitle: timeSubtitle,
-    // Room for the dive's longest stop list at every moment, so the card
-    // keeps its height as the cursor moves (issue #5217).
-    reserveStops: mostDecoStops(analysis.decoStatuses),
+    // Every moment's stops, so the card keeps the height of the tallest as
+    // the cursor moves (issue #5217).
+    diveStatuses: analysis.decoStatuses,
   );
 
   final efficiency = analysis.gasSwitchEfficiency;
