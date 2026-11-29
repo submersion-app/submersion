@@ -51,12 +51,13 @@ void main() {
     discoveredAt: DateTime(2026),
   );
 
-  DiveComputerAdapter adapter() => DiveComputerAdapter(
+  DiveComputerAdapter adapter({String? bindEquipmentId}) => DiveComputerAdapter(
     importService: importService,
     computerRepository: computers,
     diveRepository: dives,
     consolidationService: consolidation,
     diverId: 'diver-1',
+    bindEquipmentId: bindEquipmentId,
     reportFirmware: (computer, version, previous) async =>
         reports.add((computer.equipmentId, version, previous)),
   );
@@ -80,6 +81,29 @@ void main() {
     );
 
     expect(reports, [('eq1', '95', '92')]);
+  });
+
+  test('a new registration bound to an item reports its firmware', () async {
+    when(
+      computers.findByHardwareIdentity(
+        manufacturer: anyNamed('manufacturer'),
+        model: anyNamed('model'),
+        serialNumber: anyNamed('serialNumber'),
+        diverId: anyNamed('diverId'),
+      ),
+    ).thenAnswer((_) async => null);
+    when(computers.createComputer(any)).thenAnswer(
+      (call) async => call.positionalArguments.single as DiveComputer,
+    );
+
+    await adapter(bindEquipmentId: 'eq1').ensureComputer(
+      device: device,
+      serialNumber: 'A1B2C3D4',
+      firmwareVersion: '95',
+    );
+
+    // No registration held a version before: the item's own is compared.
+    expect(reports, [('eq1', '95', null)]);
   });
 
   test('no reported firmware reports nothing', () async {

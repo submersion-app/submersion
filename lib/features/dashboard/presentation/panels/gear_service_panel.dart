@@ -50,9 +50,13 @@ class GearServicePanel extends ConsumerWidget {
       // out while loading, or after a failed read, would be untrue.
       semanticsValue: !bars.hasValue
           ? ''
-          : list.isEmpty
-          ? emptyText
-          : '${list.first.itemName} ${gearRemainingText(l10n, list.first.status)}',
+          : list.isNotEmpty
+          ? '${list.first.itemName} ${gearRemainingText(l10n, list.first.status)}'
+          // With no clocks the panel shows its firmware updates (#5104).
+          : updates.isNotEmpty
+          ? '${updates.first.item.name} '
+                '${l10n.firmware_home_version(updates.first.status.latest.version)}'
+          : emptyText,
       onTap: bars.hasValue && list.isEmpty && !hasGear
           ? () => context.push('/equipment/new')
           : due != null

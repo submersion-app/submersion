@@ -289,7 +289,7 @@ class _ServiceHistorySectionState extends ConsumerState<ServiceHistorySection> {
                               record: record,
                               previousFirmware: previousFirmwareOf(
                                 record,
-                                visible,
+                                records,
                               ),
                               kindsById: kindsById,
                               onTap: !_canAct
@@ -723,12 +723,26 @@ class _ServiceRecordTile extends ConsumerWidget {
 /// [records] newest first; null for any other record or the first update.
 String? previousFirmwareOf(ServiceRecord record, List<ServiceRecord> records) {
   if (record.serviceCategory != ServiceCategory.firmwareUpdate) return null;
-  final index = records.indexOf(record);
-  for (final r in records.skip(index + 1)) {
-    if (r.serviceCategory == ServiceCategory.firmwareUpdate &&
-        r.firmwareVersion != null) {
-      return r.firmwareVersion;
+  ServiceRecord? before;
+  for (final r in records) {
+    if (r.id == record.id ||
+        r.serviceCategory != ServiceCategory.firmwareUpdate ||
+        r.firmwareVersion == null ||
+        _firmwareOrder(r, record) >= 0) {
+      continue;
     }
+    if (before == null || _firmwareOrder(r, before) > 0) before = r;
   }
-  return null;
+  return before?.firmwareVersion;
+}
+
+/// The order firmware updates happened in, whatever order [records] lists
+/// them in: by service day, then by when each was logged, as the repository
+/// picks the item's version (`_followFirmware`); the id settles the rest.
+int _firmwareOrder(ServiceRecord a, ServiceRecord b) {
+  final byDay = a.serviceDate.compareTo(b.serviceDate);
+  if (byDay != 0) return byDay;
+  final byLogged = a.createdAt.compareTo(b.createdAt);
+  if (byLogged != 0) return byLogged;
+  return a.id.compareTo(b.id);
 }

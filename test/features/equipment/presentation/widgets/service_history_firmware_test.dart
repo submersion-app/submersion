@@ -20,16 +20,31 @@ import '../../../../helpers/mock_providers.dart';
 void main() {
   const equipmentId = 'e1';
 
-  ServiceRecord firmware(String id, String version, DateTime when) =>
-      ServiceRecord(
-        id: id,
-        equipmentId: equipmentId,
-        serviceCategory: ServiceCategory.firmwareUpdate,
-        serviceDate: when,
-        firmwareVersion: version,
-        createdAt: when,
-        updatedAt: when,
-      );
+  ServiceRecord firmware(
+    String id,
+    String version,
+    DateTime when, {
+    DateTime? created,
+  }) => ServiceRecord(
+    id: id,
+    equipmentId: equipmentId,
+    serviceCategory: ServiceCategory.firmwareUpdate,
+    serviceDate: when,
+    firmwareVersion: version,
+    createdAt: created ?? when,
+    updatedAt: created ?? when,
+  );
+
+  const perdix = FirmwareModel(
+    id: 'm',
+    manufacturer: 'Shearwater',
+    model: 'Perdix 2',
+    equipmentTypes: {EquipmentType.computer},
+    releases: [
+      FirmwareRelease(version: 'V95'),
+      FirmwareRelease(version: 'V94'),
+    ],
+  );
 
   Future<void> pump(
     WidgetTester tester,
@@ -99,6 +114,34 @@ void main() {
       firmware('f2', 'V94', DateTime(2026, 11, 1)),
       firmware('f1', 'V95', DateTime(2026, 10, 1)),
     ], status: const FirmwareUpToDate(model));
+    expect(find.text('Firmware changed to V94'), findsOneWidget);
+    expect(find.text('Firmware updated to V95'), findsOneWidget);
+  });
+
+  testWidgets('a year filter keeps the version a downgrade came from', (
+    tester,
+  ) async {
+    await pump(tester, [
+      firmware('f2', 'V94', DateTime(2026, 11, 1)),
+      firmware('f1', 'V95', DateTime(2025, 10, 1)),
+    ], status: const FirmwareUpToDate(perdix));
+    await tester.tap(find.text('All years'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2026').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Firmware changed to V94'), findsOneWidget);
+  });
+
+  testWidgets('two updates on one day follow the order they were logged', (
+    tester,
+  ) async {
+    final day = DateTime(2026, 11, 1);
+    // Listed in the wrong order: same day, so nothing but the creation
+    // time says which came first.
+    await pump(tester, [
+      firmware('f1', 'V95', day, created: DateTime(2026, 11, 1, 9)),
+      firmware('f2', 'V94', day, created: DateTime(2026, 11, 1, 10)),
+    ], status: const FirmwareUpToDate(perdix));
     expect(find.text('Firmware changed to V94'), findsOneWidget);
     expect(find.text('Firmware updated to V95'), findsOneWidget);
   });

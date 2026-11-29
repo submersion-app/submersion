@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dashboard/presentation/panels/gear_service_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
@@ -114,6 +115,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Perdix 2'), findsOneWidget);
     expect(find.text('No service clocks'), findsNothing);
+  });
+
+  testWidgets('with no bars the panel reads out the update it shows', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const GearServicePanel(),
+      overrides: overrides([], [update('a', 'Perdix 2', 'V95')]),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<HomePanel>(find.byType(HomePanel)).semanticsValue,
+      'Perdix 2 Firmware V95',
+    );
   });
 
   testWidgets('a firmware row opens its item', (tester) async {

@@ -535,7 +535,11 @@ class DiveComputerAdapter
           equipmentId: _bindEquipmentId,
         );
 
-    _computer = await _computerRepository.createComputer(newComputer);
+    final created = await _computerRepository.createComputer(newComputer);
+    _computer = created;
+    // A new registration bound to an item: the item's own version is the
+    // one before (issue #5104).
+    await _reportFirmwareOf(created, firmwareVersion, null);
     await _recordDirectConnection(device, serialNumber);
   }
 
