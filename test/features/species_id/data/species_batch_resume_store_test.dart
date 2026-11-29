@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
@@ -20,46 +21,56 @@ void main() {
     onDeviceOnly: true,
     fresh: false,
     database: '/logbook.db',
+    diverId: 'me',
   );
 
-  late SharedPreferences prefs;
+  late Directory dir;
   late SpeciesBatchResumeStore store;
 
+  File file(String name) => File(p.join(dir.path, name));
+
   setUp(() async {
-    SharedPreferences.setMockInitialValues({});
-    prefs = await SharedPreferences.getInstance();
-    store = SpeciesBatchResumeStore(prefs);
+    dir = await Directory.systemTemp.createTemp('species_batch_resume');
+    store = SpeciesBatchResumeStore(() async => dir);
+  });
+  tearDown(() async {
+    if (await dir.exists()) await dir.delete(recursive: true);
   });
 
   group('the store', () {
     test('keeps a batch and forgets it', () async {
-      expect(store.read(), isNull);
+      expect(await store.read(), isNull);
 
       await store.write(kept);
-      expect(store.read(), kept);
+      expect(await store.read(), kept);
 
       await store.write(null);
-      expect(store.read(), isNull);
-      expect(prefs.containsKey(SpeciesBatchResumeStore.key), isFalse);
+      expect(await store.read(), isNull);
+      expect(file(SpeciesBatchResumeStore.listFile).existsSync(), isFalse);
+      expect(file(SpeciesBatchResumeStore.doneFile).existsSync(), isFalse);
     });
 
     test('something unreadable is dropped', () async {
-      await prefs.setString(SpeciesBatchResumeStore.key, '{broken');
+      await file(SpeciesBatchResumeStore.listFile).writeAsString('{broken');
 
-      expect(store.read(), isNull);
-      await pumpEventQueue();
-      expect(prefs.containsKey(SpeciesBatchResumeStore.key), isFalse);
+      expect(await store.read(), isNull);
+      expect(file(SpeciesBatchResumeStore.listFile).existsSync(), isFalse);
     });
 
-    test('remembers what a batch hands it, with the logbook', () async {
-      await store.remember((
-        dives: kept.dives,
-        done: 0,
-        onDeviceOnly: true,
-        fresh: false,
-        discardDownloads: false,
-      ), database: () async => '/logbook.db');
-      expect(store.read(), kept);
+    test('remembers what a batch hands it, with the logbook and the '
+        'diver', () async {
+      await store.remember(
+        (
+          dives: kept.dives,
+          done: 0,
+          onDeviceOnly: true,
+          fresh: false,
+          discardDownloads: false,
+        ),
+        database: () async => '/logbook.db',
+        diverId: () async => 'me',
+      );
+      expect(await store.read(), kept);
 
       // Another batch: another list, written in full.
       await store.remember((
@@ -69,12 +80,13 @@ void main() {
         fresh: false,
         discardDownloads: true,
       ), database: () async => '/logbook.db');
-      expect(store.read()!.discardDownloads, isTrue);
-      expect(store.read()!.onDeviceOnly, isFalse);
+      final again = await store.read();
+      expect(again!.discardDownloads, isTrue);
+      expect(again.onDeviceOnly, isFalse);
+      expect(again.diverId, isNull);
 
       await store.remember(null, database: () async => '/logbook.db');
-      expect(store.read(), isNull);
-      expect(prefs.containsKey(SpeciesBatchResumeStore.doneKey), isFalse);
+      expect(await store.read(), isNull);
     });
 
     test('while one batch goes on, only its count is written', () async {
@@ -92,7 +104,9 @@ void main() {
         fresh: false,
         discardDownloads: false,
       ), database: database);
-      final written = prefs.getString(SpeciesBatchResumeStore.key);
+      final list = file(SpeciesBatchResumeStore.listFile);
+      final writtenAt = list.lastModifiedSync();
+      final written = list.readAsStringSync();
 
       await store.remember((
         dives: planned,
@@ -103,16 +117,26 @@ void main() {
       ), database: database);
 
       // The list was not written again, nor the logbook asked again.
-      expect(prefs.getString(SpeciesBatchResumeStore.key), same(written));
+      expect(list.readAsStringSync(), written);
+      expect(list.lastModifiedSync(), writtenAt);
       expect(asked, 1);
-      expect(store.read()!.dives.map((d) => d.diveId), ['d2']);
+      expect(file(SpeciesBatchResumeStore.doneFile).readAsStringSync(), '1');
+      expect((await store.read())!.dives.map((d) => d.diveId), ['d2']);
     });
 
-    test('a count past the end leaves nothing to resume', () async {
+    test('a count past the end leaves nothing, and drops it', () async {
       await store.write(kept);
-      await prefs.setInt(SpeciesBatchResumeStore.doneKey, 2);
+      await file(SpeciesBatchResumeStore.doneFile).writeAsString('2');
 
-      expect(store.read(), isNull);
+      expect(await store.read(), isNull);
+      expect(file(SpeciesBatchResumeStore.listFile).existsSync(), isFalse);
+    });
+
+    test('a count that is not a number reads as none done', () async {
+      await store.write(kept);
+      await file(SpeciesBatchResumeStore.doneFile).writeAsString('soon');
+
+      expect((await store.read())!.dives, hasLength(2));
     });
   });
 
@@ -154,19 +178,22 @@ void main() {
         newOperationId: () => 'op',
       );
     });
-    tearDown(() {
+    tearDown(() async {
       if (!gate.isCompleted) gate.complete();
+      await batch.done;
       batch.dispose();
       runs.dispose();
     });
 
     Future<int?> resume({
       String database = '/logbook.db',
+      String? diver = 'me',
       bool available = true,
     }) => resumeSpeciesBatch(
       store: store,
       batch: batch,
       database: () async => database,
+      diverId: () async => diver,
       available: () async => available,
     );
 
@@ -192,7 +219,28 @@ void main() {
 
       expect(await resume(database: '/other.db'), isNull);
       expect(batch.state, isNull);
-      expect(store.read(), isNull);
+      expect(await store.read(), isNull);
+    });
+
+    test('another diver active keeps it for when they are back', () async {
+      await store.write(kept);
+
+      expect(await resume(diver: 'buddy'), isNull);
+      expect(batch.state, isNull);
+      expect(await store.read(), kept);
+    });
+
+    test('a batch kept before the diver was noted carries on', () async {
+      await store.write(
+        SpeciesBatchResume(
+          dives: kept.dives,
+          onDeviceOnly: false,
+          fresh: false,
+          database: '/logbook.db',
+        ),
+      );
+
+      expect(await resume(diver: 'buddy'), 2);
     });
 
     test('no model here yet keeps it for a later start', () async {
@@ -200,7 +248,7 @@ void main() {
 
       expect(await resume(available: false), isNull);
       expect(batch.state, isNull);
-      expect(store.read(), kept);
+      expect(await store.read(), kept);
     });
 
     test('a batch already going is left as it is', () async {
@@ -226,7 +274,7 @@ void main() {
       );
 
       expect(resumed, isNull);
-      expect(store.read(), kept);
+      expect(await store.read(), kept);
     });
   });
 }

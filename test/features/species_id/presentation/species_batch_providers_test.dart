@@ -1,14 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/species_batch_resume_store.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch_resume.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
@@ -73,20 +73,22 @@ void main() {
     late Completer<void> gate;
     late List<String> operations;
     late ProviderContainer container;
-    late SharedPreferences prefs;
+    late Directory dir;
 
     setUp(() async {
       await setUpTestDatabase();
-      SharedPreferences.setMockInitialValues({});
-      prefs = await SharedPreferences.getInstance();
+      dir = await Directory.systemTemp.createTemp('species_batch_providers');
       gate = Completer<void>();
       operations = [];
       container = ProviderContainer(
         overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
+          speciesBatchResumeStoreProvider.overrideWithValue(
+            SpeciesBatchResumeStore(() async => dir),
+          ),
           speciesBatchDatabaseProvider.overrideWithValue(
             () async => '/logbook.db',
           ),
+          speciesBatchDiverProvider.overrideWithValue(() async => 'me'),
           installedSpeciesPackProvider.overrideWith((ref) async => pack),
           diveSpeciesRunProvider.overrideWith(
             (ref) => DiveSpeciesRun(
@@ -110,10 +112,23 @@ void main() {
       );
       addTearDown(() async {
         if (!gate.isCompleted) gate.complete();
+        await container.read(speciesBatchRunProvider.notifier).done;
         container.dispose();
         await tearDownTestDatabase();
+        if (await dir.exists()) await dir.delete(recursive: true);
       });
     });
+
+    /// Until the batch reached its first dive: it keeps its dives in a file
+    /// before each, which takes more than one turn of the event loop.
+    Future<void> untilRunning() async {
+      for (var i = 0; i < 200; i++) {
+        if (container.read(speciesBatchRunProvider)?.currentDiveId != null) {
+          return;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+    }
 
     test('no progress with no batch going', () {
       expect(container.read(speciesBatchProgressProvider), isNull);
@@ -131,7 +146,7 @@ void main() {
           ],
         ),
       );
-      await pumpEventQueue();
+      await untilRunning();
 
       final progress = container.read(speciesBatchProgressProvider)!;
       expect(progress.diveNumber, 1);
@@ -158,15 +173,16 @@ void main() {
           ],
         ),
       );
-      await pumpEventQueue();
+      await untilRunning();
 
-      final kept = store.read()!;
+      final kept = (await store.read())!;
       expect(kept.dives.map((d) => d.diveId), ['d1', 'd2']);
       expect(kept.database, '/logbook.db');
+      expect(kept.diverId, 'me');
 
       gate.complete();
       await batch.done;
-      expect(store.read(), isNull);
+      expect(await store.read(), isNull);
     });
 
     test('at the start, a batch kept in this logbook carries on', () async {

@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/platform/app_directories.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -54,10 +57,18 @@ final speciesBatchDatabaseProvider = Provider<Future<String> Function()>(
       () => DatabaseService.instance.databasePath,
 );
 
+/// The diver active now, whose batch a kept one must be to carry on.
+final speciesBatchDiverProvider = Provider<Future<String?> Function()>(
+  (ref) =>
+      () => ref.read(validatedCurrentDiverIdProvider.future),
+);
+
 /// Keeps the dives of a batch not finished yet, to carry on after the app
 /// was closed (issue #5127).
 final speciesBatchResumeStoreProvider = Provider<SpeciesBatchResumeStore>(
-  (ref) => SpeciesBatchResumeStore(ref.watch(sharedPreferencesProvider)),
+  (ref) => SpeciesBatchResumeStore(
+    () async => Directory(await AppDirectories.support()),
+  ),
 );
 
 /// Find species over many dives (issue #5127). Lives for the app session,
@@ -81,6 +92,7 @@ final speciesBatchRunProvider =
             .remember(
               remaining,
               database: ref.read(speciesBatchDatabaseProvider),
+              diverId: ref.read(speciesBatchDiverProvider),
             ),
       );
     });
@@ -93,6 +105,7 @@ final speciesBatchResumerProvider = Provider<Future<int?> Function()>(
         store: ref.read(speciesBatchResumeStoreProvider),
         batch: ref.read(speciesBatchRunProvider.notifier),
         database: ref.read(speciesBatchDatabaseProvider),
+        diverId: ref.read(speciesBatchDiverProvider),
         available: () async =>
             marineLifeIdEnabled &&
             await ref.read(installedSpeciesPackProvider.future) != null,

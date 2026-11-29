@@ -14,6 +14,7 @@ class SpeciesBatchResume extends Equatable {
     required this.fresh,
     this.discardDownloads = false,
     required this.database,
+    this.diverId,
   });
 
   static const _version = 1;
@@ -34,12 +35,17 @@ class SpeciesBatchResume extends Equatable {
   /// next start means nothing is resumed.
   final String database;
 
+  /// The diver who started it; another one active at the next start keeps
+  /// it for when they are back. Null when unknown.
+  final String? diverId;
+
   /// The plan the run carries on with.
   SpeciesBatchPlan get plan => SpeciesBatchPlan(dives: dives);
 
   String encode() => jsonEncode({
     'v': _version,
     'database': database,
+    'diverId': ?diverId,
     'onDeviceOnly': onDeviceOnly,
     'fresh': fresh,
     'discardDownloads': discardDownloads,
@@ -80,6 +86,10 @@ class SpeciesBatchResume extends Equatable {
       fresh: decoded['fresh'] == true,
       discardDownloads: decoded['discardDownloads'] == true,
       database: database,
+      diverId: switch (decoded['diverId']) {
+        final String id when id.isNotEmpty => id,
+        _ => null,
+      },
     );
   }
 
@@ -90,5 +100,6 @@ class SpeciesBatchResume extends Equatable {
     fresh,
     discardDownloads,
     database,
+    diverId,
   ];
 }
