@@ -64,6 +64,8 @@ void main() {
     bool reportsDecoSettings = true,
     DateTime? startTime,
     double? surfacePressure,
+    List<ProfileSample>? profile,
+    int? bottomTimeSeconds,
   }) => DownloadedDive(
     startTime: startTime ?? DateTime(2026, 6, 1, 9, 3),
     durationSeconds: 2700,
@@ -71,10 +73,13 @@ void main() {
     avgDepth: 11.2,
     minTemperature: 17,
     surfacePressure: surfacePressure,
-    profile: [
-      for (var t = 0; t <= 2700; t += 30)
-        ProfileSample(timeSeconds: t, depth: t < 2400 ? 15 : 3),
-    ],
+    bottomTimeSeconds: bottomTimeSeconds,
+    profile:
+        profile ??
+        [
+          for (var t = 0; t <= 2700; t += 30)
+            ProfileSample(timeSeconds: t, depth: t < 2400 ? 15 : 3),
+        ],
     tanks:
         tanks ??
         const [
@@ -99,6 +104,7 @@ void main() {
       id: '',
       diverId: eric,
       dateTime: dateTime ?? DateTime(2026, 6, 1, 9),
+      bottomTime: const Duration(minutes: 30),
       surfacePressure: 0.9,
       name: 'Blue Hole plan',
       notes: 'bring the camera',
@@ -209,6 +215,69 @@ void main() {
 
   // Dive times are the wall clock flagged UTC, in the app and so here: a local
   // DateTime reads back as another day in a zone far from UTC.
+  group('the bottom time of a fill (issue #5184)', () {
+    test(
+      'is worked out from the downloaded profile, not the runtime',
+      () async {
+        final planned = await plannedDive();
+
+        await service.fill(
+          targetDiveId: planned.id,
+          dive: download(),
+          computerId: computerId,
+        );
+
+        final filled = await dives.getDiveById(planned.id);
+        expect(filled?.runtime, const Duration(seconds: 2700));
+        // 15 m until t=2400, then a stop at 3 m: the last sample at or below
+        // the 6 m threshold is t=2370, so the final ascent starts there.
+        expect(filled?.bottomTime, const Duration(seconds: 2370));
+      },
+    );
+
+    test('is the one the computer reported when it reports one', () async {
+      final planned = await plannedDive();
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(bottomTimeSeconds: 2100),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.bottomTime, const Duration(seconds: 2100));
+    });
+
+    test('a reported one is bounded by the runtime', () async {
+      final planned = await plannedDive();
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(bottomTimeSeconds: 9000),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.bottomTime, const Duration(seconds: 2700));
+    });
+
+    test('is left unset, not the plan\'s or the runtime, when the profile '
+        'gives none', () async {
+      final planned = await plannedDive();
+      expect(planned.bottomTime, const Duration(minutes: 30));
+
+      await service.fill(
+        targetDiveId: planned.id,
+        dive: download(profile: const []),
+        computerId: computerId,
+      );
+
+      final filled = await dives.getDiveById(planned.id);
+      expect(filled?.runtime, const Duration(seconds: 2700));
+      expect(filled?.bottomTime, isNull);
+    });
+  });
+
   group('the date of a fill', () {
     final plannedAt = DateTime.utc(2026, 6, 1, 9);
 

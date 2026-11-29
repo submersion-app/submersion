@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/data/services/dive_consolidation_se
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/bottom_time_calculator.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// What one fill wrote, enough to undo it.
@@ -99,10 +100,25 @@ class PlannedDiveFillService {
         for (final tank in dive.tanks)
           tank.endPressureFor(atSurfacing: atSurfacing),
       ]);
+      // The computer's bottom time, else the profile's, as a fresh download
+      // gets: durationSeconds is the runtime, ascent and stops included
+      // (issue #5184). The attach below leaves an existing row's alone.
+      final bottomSeconds = BottomTimeCalculator.secondsForRecordedDive(
+        reportedSeconds: dive.bottomTimeSeconds,
+        samples: [
+          for (final p in dive.profile)
+            (timestamp: p.timeSeconds, depth: p.depth),
+        ],
+        totalDurationSeconds: dive.durationSeconds,
+      );
       final measured = planned.copyWith(
         entryTime: dive.startTime,
         exitTime: dive.startTime.add(Duration(seconds: dive.durationSeconds)),
-        bottomTime: Duration(seconds: dive.durationSeconds),
+        // None measured: the plan's own bottom time goes with its curve.
+        bottomTime: bottomSeconds == null
+            ? null
+            : Duration(seconds: bottomSeconds),
+        clearBottomTime: bottomSeconds == null,
         runtime: Duration(seconds: dive.durationSeconds),
         maxDepth: dive.maxDepth,
         avgDepth: dive.avgDepth ?? planned.avgDepth,

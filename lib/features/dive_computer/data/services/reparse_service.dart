@@ -827,7 +827,9 @@ class ReparseService {
           ? Value(parsedStartMs)
           : const Value.absent(),
       exitTime: Value(exitTimeMs),
-      bottomTime: Value(bottomTimeSeconds ?? parsed.durationSeconds),
+      // Null when the samples give none, as a fresh download leaves it; the
+      // duration is the runtime, ascent and stops included (issue #5184).
+      bottomTime: Value(bottomTimeSeconds),
       // Only overwrite the dive's water temp when this parse produced one,
       // for the same reason as the GPS fields below: Value.absent() keeps a
       // temperature stamped by hand or by another source, while the

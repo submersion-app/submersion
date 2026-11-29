@@ -1682,14 +1682,6 @@ class DiveComputerRepository {
       String? defaultSetId;
       var computerSetIds = const <String>[];
 
-      // A bottom time the source reported, bounded by the runtime so it
-      // cannot come out longer than the dive (issue #1642).
-      final reportedBottomTimeSeconds = bottomTimeSeconds == null
-          ? null
-          : (bottomTimeSeconds < durationSeconds
-                ? bottomTimeSeconds
-                : durationSeconds);
-
       if (isNewDive) {
         // Create a new dive for this profile
         _log.info('No matching dive found, creating new dive');
@@ -1719,9 +1711,12 @@ class DiveComputerRepository {
         // otherwise calculate it from the profile, bounded by that runtime
         // so it cannot come out longer than the dive (issue #1642).
         final effectiveBottomTimeSeconds =
-            reportedBottomTimeSeconds ??
-            _calculateBottomTimeFromPoints(
-              points,
+            BottomTimeCalculator.secondsForRecordedDive(
+              reportedSeconds: bottomTimeSeconds,
+              samples: [
+                for (final point in points)
+                  (timestamp: point.timestamp, depth: point.depth),
+              ],
               totalDurationSeconds: durationSeconds,
             );
 
@@ -2970,24 +2965,6 @@ class DiveComputerRepository {
         aveloGasRemaining: p.aveloGasRemaining,
         computerRmv: p.computerRmv,
       );
-
-  /// Calculate bottom time (seconds) from profile points.
-  ///
-  /// Delegates to [BottomTimeCalculator]: bottom time runs from surface
-  /// departure to the start of the final ascent, so multilevel dives
-  /// count their shallower segments. The result never exceeds
-  /// [totalDurationSeconds], the computer's own reported runtime.
-  ///
-  /// Returns null if profile data is insufficient for calculation.
-  int? _calculateBottomTimeFromPoints(
-    List<ProfilePointData> points, {
-    required int totalDurationSeconds,
-  }) {
-    return BottomTimeCalculator.secondsFromSamples([
-      for (final point in points)
-        (timestamp: point.timestamp, depth: point.depth),
-    ], totalDurationSeconds: totalDurationSeconds);
-  }
 
   /// Map libdivecomputer event type strings to ProfileEventType enum names.
   ///
