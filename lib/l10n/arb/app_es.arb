@@ -6216,6 +6216,7 @@
   "media_photoViewer_failedToWriteMetadataError": "Error al escribir los metadatos: {error}",
   "media_photoViewer_nextTooltip": "Elemento siguiente",
   "media_photoViewer_noPhotosAvailable": "No hay fotos disponibles",
+  "media_photoViewer_noPhotosOrVideosAvailable": "No hay fotos ni vídeos disponibles",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Reproducir original",
   "media_viewer_playMotion": "Reproducir movimiento",

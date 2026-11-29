@@ -21510,6 +21510,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_photoViewer_noPhotosAvailable => 'Nincsenek elérhető fotók';
 
   @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Nincs elérhető fotó vagy videó';
+
+  @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
     return '$current / $total';
   }

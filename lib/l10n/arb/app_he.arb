@@ -6089,6 +6089,7 @@
   "media_photoViewer_failedToWriteMetadataError": "כתיבת המטא-נתונים נכשלה: {error}",
   "media_photoViewer_nextTooltip": "המדיה הבאה",
   "media_photoViewer_noPhotosAvailable": "אין תמונות זמינות",
+  "media_photoViewer_noPhotosOrVideosAvailable": "אין תמונות או סרטונים זמינים",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "הפעלת המקור",
   "media_viewer_playMotion": "הפעלת התנועה",

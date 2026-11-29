@@ -6089,6 +6089,7 @@
   "media_photoViewer_failedToWriteMetadataError": "Nem sikerült a metaadat írása: {error}",
   "media_photoViewer_nextTooltip": "Következő médiaelem",
   "media_photoViewer_noPhotosAvailable": "Nincsenek elérhető fotók",
+  "media_photoViewer_noPhotosOrVideosAvailable": "Nincs elérhető fotó vagy videó",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Eredeti lejátszása",
   "media_viewer_playMotion": "Mozgás lejátszása",

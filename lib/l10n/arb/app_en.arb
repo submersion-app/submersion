@@ -13073,6 +13073,10 @@
   "media_photoViewer_failedToWriteMetadataError": "Failed to write metadata: {error}",
   "media_photoViewer_nextTooltip": "Next media",
   "media_photoViewer_noPhotosAvailable": "No photos available",
+  "media_photoViewer_noPhotosOrVideosAvailable": "No photos or videos available",
+  "@media_photoViewer_noPhotosOrVideosAvailable": {
+    "description": "Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177)."
+  },
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Play original",
   "@media_viewer_playOriginal": {"description": "Video viewer button: a shared album video plays as a smaller conversion; this plays the original file instead"},

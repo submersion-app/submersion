@@ -6199,6 +6199,7 @@
   "media_photoViewer_failedToWriteMetadataError": "メタデータの書き込みに失敗しました：{error}",
   "media_photoViewer_nextTooltip": "次のメディア",
   "media_photoViewer_noPhotosAvailable": "写真がありません",
+  "media_photoViewer_noPhotosOrVideosAvailable": "写真や動画はありません",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "オリジナルを再生",
   "media_viewer_playMotion": "モーションを再生",

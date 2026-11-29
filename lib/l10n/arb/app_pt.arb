@@ -6216,6 +6216,7 @@
   "media_photoViewer_failedToWriteMetadataError": "Falha ao gravar metadados: {error}",
   "media_photoViewer_nextTooltip": "Próxima mídia",
   "media_photoViewer_noPhotosAvailable": "Nenhuma foto disponível",
+  "media_photoViewer_noPhotosOrVideosAvailable": "Nenhuma foto ou vídeo disponível",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Reproduzir original",
   "media_viewer_playMotion": "Reproduzir movimento",

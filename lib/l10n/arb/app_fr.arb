@@ -6089,6 +6089,7 @@
   "media_photoViewer_failedToWriteMetadataError": "Échec de l'écriture des métadonnées : {error}",
   "media_photoViewer_nextTooltip": "Média suivant",
   "media_photoViewer_noPhotosAvailable": "Aucune photo disponible",
+  "media_photoViewer_noPhotosOrVideosAvailable": "Aucune photo ni vidéo disponible",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Lire l'original",
   "media_viewer_playMotion": "Lire le mouvement",

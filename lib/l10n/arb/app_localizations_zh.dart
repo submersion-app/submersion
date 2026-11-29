@@ -20522,6 +20522,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_photoViewer_noPhotosAvailable => '无照片可用';
 
   @override
+  String get media_photoViewer_noPhotosOrVideosAvailable => '没有可用的照片或视频';
+
+  @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
     return '$current / $total';
   }

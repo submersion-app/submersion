@@ -21290,6 +21290,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_photoViewer_noPhotosAvailable => 'No photos available';
 
   @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'No photos or videos available';
+
+  @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
     return '$current / $total';
   }

@@ -6216,6 +6216,7 @@
   "media_photoViewer_failedToWriteMetadataError": "فشل في كتابة البيانات الوصفية: {error}",
   "media_photoViewer_nextTooltip": "الوسائط التالية",
   "media_photoViewer_noPhotosAvailable": "لا توجد صور متاحة",
+  "media_photoViewer_noPhotosOrVideosAvailable": "لا توجد صور أو مقاطع فيديو",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "تشغيل الأصل",
   "media_viewer_playMotion": "تشغيل الحركة",

@@ -6361,6 +6361,7 @@
   "media_photoViewer_failedToWriteMetadataError": "写入元数据失败：{error}",
   "media_photoViewer_nextTooltip": "下一个媒体",
   "media_photoViewer_noPhotosAvailable": "无照片可用",
+  "media_photoViewer_noPhotosOrVideosAvailable": "没有可用的照片或视频",
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "播放原始视频",
   "media_viewer_playMotion": "播放动态",

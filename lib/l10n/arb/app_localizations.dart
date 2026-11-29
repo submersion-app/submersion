@@ -33957,6 +33957,12 @@ abstract class AppLocalizations {
   /// **'No photos available'**
   String get media_photoViewer_noPhotosAvailable;
 
+  /// Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos available'**
+  String get media_photoViewer_noPhotosOrVideosAvailable;
+
   /// No description provided for @media_photoViewer_pageIndicator.
   ///
   /// In en, this message translates to:

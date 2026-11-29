@@ -49,7 +49,7 @@ class DiveSpeciesPhotoViewerPage extends ConsumerWidget {
             ),
             body: Center(
               child: Text(
-                context.l10n.media_photoViewer_noPhotosAvailable,
+                context.l10n.media_photoViewer_noPhotosOrVideosAvailable,
                 style: const TextStyle(color: Colors.white),
               ),
             ),

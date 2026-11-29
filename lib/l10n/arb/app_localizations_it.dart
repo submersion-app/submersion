@@ -21604,6 +21604,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_photoViewer_noPhotosAvailable => 'Nessuna foto disponibile';
 
   @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Nessuna foto o video disponibile';
+
+  @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
     return '$current / $total';
   }
