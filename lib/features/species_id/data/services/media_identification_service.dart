@@ -86,6 +86,7 @@ class MediaIdentificationService {
     NamingLevel Function()? chosenLevel,
     Future<String?> Function()? deviceId,
     String Function()? newRunId,
+    int? Function()? boxLimit,
   }) : _engine = engine,
        _loadPack = loadPack,
        _identifications = identifications,
@@ -108,7 +109,8 @@ class MediaIdentificationService {
        _namingLevel = namingLevel ?? (() async => null),
        _chosenLevel = chosenLevel,
        _deviceId = deviceId ?? syncDeviceIdOrNull,
-       _newRunId = newRunId ?? const Uuid().v4;
+       _newRunId = newRunId ?? const Uuid().v4,
+       _boxLimit = boxLimit ?? (() => null);
 
   final VisionEngine _engine;
   final Future<LoadedPack?> Function() _loadPack;
@@ -172,6 +174,11 @@ class MediaIdentificationService {
 
   /// A run id, minted when an analysis of a media starts (issue #4876).
   final String Function() _newRunId;
+
+  /// The most animals one photo or video frame yields, the diver's choice,
+  /// or null for the pack's own. A new limit applies to what is looked at
+  /// next: media already analysed keep what they found.
+  final int? Function() _boxLimit;
 
   final _log = LoggerService.forClass(MediaIdentificationService);
 
@@ -809,14 +816,19 @@ class MediaIdentificationService {
   }
 
   Future<void> _ensureLoaded(LoadedPack pack) async {
-    final key = '${pack.pack.directory}|${pack.pack.manifest.packVersion}';
+    // The limit is read at every load check, so a new one is loaded before
+    // the next photo or frame is looked at.
+    final limit = _boxLimit();
+    final key =
+        '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
+        '${limit ?? ''}';
     if (_loadedModels == key) return;
     await _engine.load(
       VisionModels.fromManifest(
         pack.pack.manifest,
         detectorPaths: pack.pack.detectorPaths,
         classifierPath: pack.pack.classifierPath,
-      ),
+      ).withBoxLimit(limit),
     );
     _loadedModels = key;
     _memoryReadout?.recordLater(() => 'load');
