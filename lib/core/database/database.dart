@@ -1881,6 +1881,10 @@ class AppDatabase extends _$AppDatabase {
     // so the floor does not move. Numbered 399 because main and open work
     // hold 388 to 398.
     399,
+    // v400: service_records.firmware_version, the version a firmware update
+    // installed (issue #5104). Nullable, no backfill; the floor does not
+    // move. Numbered 400 because main and open work hold 388 to 399.
+    400,
     // v401: diver_settings.preferred_currency_codes, the currencies a diver
     // lists first in the pickers (issue #4997). Nullable, no backfill; the
     // floor does not move. Numbered 401 because main and open work hold 388
