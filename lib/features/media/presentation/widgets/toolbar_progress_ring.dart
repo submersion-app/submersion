@@ -141,10 +141,9 @@ class _ToolbarProgressRingState extends State<ToolbarProgressRing>
                 motion: _motion,
                 value: value?.clamp(0, 1).toDouble(),
                 accent: accent,
-                highlight:
-                    widget.highlight ??
-                    IconTheme.of(context).color ??
-                    scheme.onSurface,
+                // IconTheme.of fills a missing colour from the fallback
+                // icon theme, so it never answers null.
+                highlight: widget.highlight ?? IconTheme.of(context).color!,
               ),
             ),
           ),
