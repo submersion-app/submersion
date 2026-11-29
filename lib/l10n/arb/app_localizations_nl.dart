@@ -67556,6 +67556,82 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'Niet dit model';
 
   @override
+  String get equipment_catalogue_noThanks => 'Nee, bedankt';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Uitrusting vergelijken met de uitrustingscatalogus';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Catalogusgegevens voor je uitrusting';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Zelfde model ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Controleer deze ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Voegt toe: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'links van de fabrikant';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Koppelt het aan dit model';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catalogus: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Toepassen ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Nog niets in de catalogus komt overeen met je uitrusting. Nieuwe modellen komen met catalogusupdates.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items bijgewerkt',
+      one: '$count item bijgewerkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'De wijzigingen konden niet worden toegepast';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Er is niets bijgewerkt. De uitrusting is gewijzigd sinds deze lijst is gemaakt, of mist merk en model.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Je uitrusting of de catalogus kon niet worden gelezen';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Er zijn catalogusgegevens voor je uitrusting';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Bekijken';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -68002,6 +68002,82 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'No es este modelo';
 
   @override
+  String get equipment_catalogue_noThanks => 'No, gracias';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Comprobar el equipo con el catálogo de equipos';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Datos del catálogo para tu equipo';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Mismo modelo ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Revisa estos ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Añade: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'enlaces del fabricante';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Lo vincula a este modelo';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catálogo: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Aplicar ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Aún no hay nada en el catálogo que coincida con tu equipo. Los modelos nuevos llegan con las actualizaciones del catálogo.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos actualizados',
+      one: '$count elemento actualizado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'No se pudieron aplicar los cambios';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'No se actualizó nada. El equipo cambió desde que se creó esta lista, o le faltan la marca y el modelo.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'No se pudo leer tu equipo ni el catálogo';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Hay datos del catálogo para tu equipo';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Revisar';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

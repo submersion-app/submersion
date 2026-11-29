@@ -66934,6 +66934,81 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'Not this model';
 
   @override
+  String get equipment_catalogue_noThanks => 'No thanks';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Check gear against equipment catalogue';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Catalogue details for your gear';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Same model ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Check these ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Adds: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'manufacturer links';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Links it to this model';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catalogue: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Apply ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Nothing in the catalogue matches your gear yet. New models arrive with catalogue updates.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Updated $count items',
+      one: 'Updated $count item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'Could not apply the changes';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Nothing was updated. The gear changed since this list was made, or needs its brand and model.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Could not read your gear or the catalogue';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Catalogue details are available for your gear';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Review';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

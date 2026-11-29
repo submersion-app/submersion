@@ -66575,6 +66575,78 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_notThisModel => 'לא הדגם הזה';
 
   @override
+  String get equipment_catalogue_noThanks => 'לא תודה';
+
+  @override
+  String get equipment_catalogueReview_menu => 'בדיקת הציוד מול קטלוג הציוד';
+
+  @override
+  String get equipment_catalogueReview_title => 'פרטי קטלוג לציוד שלך';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'אותו דגם ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'כדאי לבדוק ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'מוסיף: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'קישורי היצרן';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'מקשר אותו לדגם הזה';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'קטלוג: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'החל ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'עדיין אין בקטלוג דבר שתואם לציוד שלך. דגמים חדשים מגיעים עם עדכוני הקטלוג.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים עודכנו',
+      one: 'פריט אחד עודכן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'לא ניתן היה להחיל את השינויים';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'דבר לא עודכן. הציוד השתנה מאז שהרשימה נוצרה, או שחסרים לו המותג והדגם.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'לא ניתן לקרוא את הציוד שלך או את הקטלוג';
+
+  @override
+  String get equipment_catalogueReview_notice => 'יש פרטי קטלוג לציוד שלך';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'בדיקה';
+
+  @override
   String equipment_catalogue_apply(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
