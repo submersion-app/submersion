@@ -42,7 +42,7 @@ class VideoFrames private constructor(
     private var sequential: SequentialFrames? = null
 
     /** Set once the decoder has failed: the retriever reads the rest. */
-    private var sequentialFailed = false
+    private var sequentialFailed = path in unreadableInOrder
 
     /**
      * Pass 1: the first frame shown at or after [atOrAfterMs], with its own
@@ -58,6 +58,7 @@ class VideoFrames private constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "Reading frames one at a time: ${e.message ?: e}")
                 sequentialFailed = true
+                unreadableInOrder += path
                 sequential?.close()
                 sequential = null
             }
@@ -125,6 +126,14 @@ class VideoFrames private constructor(
 
     companion object {
         private const val TAG = "SubmersionVision"
+
+        /**
+         * Videos the decoder could not read in order: each chunk opens the
+         * video again, and goes straight to the retriever rather than set up
+         * a decoder that will fail. Read and written on the plugin's one
+         * thread.
+         */
+        private val unreadableInOrder = HashSet<String>()
 
         /** Opens [path], a file path or a `content://` URI. */
         fun open(context: Context, path: String): VideoFrames {

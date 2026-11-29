@@ -1019,6 +1019,8 @@ void main() {
           (startMs: 0, endMs: 10000),
         ]);
         expect(await identifications.forMedia('v1'), isEmpty);
+        // What the dropped chunk read is not counted (issue #5141).
+        expect(s.progress, closeTo(10000 / 60000, 1e-9));
         await s.runChunk();
         expect(engine.detectCalls, [
           (0, 10000),
@@ -1035,6 +1037,7 @@ void main() {
       await s.runChunk();
       engine.onEmbedMoments = () => seekTo(50000);
       expect(await s.runChunk(), isTrue);
+      expect(s.progress, closeTo(10000 / 60000, 1e-9));
       engine.onEmbedMoments = null;
       expect(engine.embedCalls, hasLength(1));
       expect(await identifications.forMedia('v1'), isEmpty);
