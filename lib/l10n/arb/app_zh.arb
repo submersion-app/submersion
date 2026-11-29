@@ -19699,6 +19699,8 @@
   "settings_homeHeader_description": "紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。",
   "equipment_catalogue_offerLine": "内置装备目录中有此型号的资料",
   "equipment_catalogue_review": "查看",
+  "equipment_catalogue_linkedLine": "已关联到装备目录",
+  "equipment_catalogue_unlink": "取消关联",
   "equipment_catalogue_sheetSource": "来自{publisher}，核实于{date}",
   "equipment_catalogue_publisher_manufacturer": "制造商",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

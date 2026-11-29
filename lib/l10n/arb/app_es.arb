@@ -19699,6 +19699,8 @@
   "settings_homeHeader_description": "Compacto es una barra estrecha con luces de estado. Banner es el banner de bienvenida con tus totales de inmersión. Se guarda en este dispositivo.",
   "equipment_catalogue_offerLine": "El catálogo de equipo integrado tiene datos de este modelo",
   "equipment_catalogue_review": "Revisar",
+  "equipment_catalogue_linkedLine": "Vinculado al catálogo de equipo",
+  "equipment_catalogue_unlink": "Desvincular",
   "equipment_catalogue_sheetSource": "De {publisher}, comprobado el {date}",
   "equipment_catalogue_publisher_manufacturer": "el fabricante",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

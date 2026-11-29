@@ -50,7 +50,13 @@ class EquipmentCatalogueClient {
       throw EquipmentCatalogueFetchException('HTTP ${response.statusCode}');
     }
     // Always UTF-8: release assets come with no charset, and
-    // `response.body` would then read them as Latin-1.
-    return utf8.decode(response.bodyBytes, allowMalformed: true);
+    // `response.body` would then read them as Latin-1. Strictly: a damaged
+    // body would otherwise parse with replacement characters in its names
+    // and be kept over the copy the app has.
+    try {
+      return utf8.decode(response.bodyBytes);
+    } on FormatException catch (e) {
+      throw EquipmentCatalogueFetchException('not UTF-8: ${e.message}');
+    }
   }
 }

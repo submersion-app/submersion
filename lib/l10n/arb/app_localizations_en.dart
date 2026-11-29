@@ -66857,6 +66857,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_catalogue_review => 'Review';
 
   @override
+  String get equipment_catalogue_linkedLine =>
+      'Linked to the equipment catalogue';
+
+  @override
+  String get equipment_catalogue_unlink => 'Unlink';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'From $publisher, checked $date';
   }

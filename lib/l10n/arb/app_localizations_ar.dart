@@ -68943,6 +68943,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_catalogue_review => 'مراجعة';
 
   @override
+  String get equipment_catalogue_linkedLine => 'مرتبط بكتالوج المعدات';
+
+  @override
+  String get equipment_catalogue_unlink => 'إلغاء الربط';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'من $publisher، تم التحقق في $date';
   }

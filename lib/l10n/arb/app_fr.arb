@@ -19699,6 +19699,8 @@
   "settings_homeHeader_description": "Compact est une barre fine avec des voyants d'état. Bannière est la bannière d'accueil avec vos totaux de plongée. Enregistré sur cet appareil.",
   "equipment_catalogue_offerLine": "Le catalogue d'équipement intégré contient des détails pour ce modèle",
   "equipment_catalogue_review": "Vérifier",
+  "equipment_catalogue_linkedLine": "Lié au catalogue d'équipement",
+  "equipment_catalogue_unlink": "Délier",
   "equipment_catalogue_sheetSource": "Source : {publisher}, vérifié le {date}",
   "equipment_catalogue_publisher_manufacturer": "le fabricant",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

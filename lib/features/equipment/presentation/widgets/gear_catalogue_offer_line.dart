@@ -12,9 +12,14 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Under the gear editor's brand and model: that the built-in equipment
 /// catalogue has the model typed, and the way to review it (issue #5118).
-/// Nothing shows while the catalogue loads, for a name it lacks, or when
-/// there is nothing left to offer ([showOfferLine]). The review never opens
-/// by itself.
+/// The review never opens by itself.
+///
+/// With nothing left to offer ([showOfferLine]), a linked item shows that
+/// it is linked instead, with Unlink: the one way to unlink an item whose
+/// record has no manufacturer pages, since the item page shows no card for
+/// it. Only while Save would keep the link ([catalogueIdAfterRename]): a
+/// brand and model that now name another record or none unlink at Save.
+/// Nothing shows while the catalogue loads.
 class GearCatalogueOfferLine extends ConsumerWidget {
   const GearCatalogueOfferLine({super.key, required this.session});
 
@@ -30,12 +35,54 @@ class GearCatalogueOfferLine extends ConsumerWidget {
       working.brand,
       working.model,
     );
-    if (record == null) return const SizedBox.shrink();
-    final offer = offerFor(working, record);
-    if (!showOfferLine(working, offer)) return const SizedBox.shrink();
-
-    final theme = Theme.of(context);
+    final offer = record == null ? null : offerFor(working, record);
     final l10n = context.l10n;
+    if (offer != null && showOfferLine(working, offer)) {
+      return _Line(
+        text: l10n.equipment_catalogue_offerLine,
+        action: TextButton(
+          key: const ValueKey('gear-catalogue-review'),
+          style: _Line.buttonStyle,
+          onPressed: () async {
+            final result = await showGearCatalogueReview(context, offer);
+            if (result != null) {
+              holdGearCatalogueReview(session, offer, result);
+            }
+          },
+          child: Text(l10n.equipment_catalogue_review),
+        ),
+      );
+    }
+    if (catalogueIdAfterRename(working, catalogue) != null) {
+      return _Line(
+        text: l10n.equipment_catalogue_linkedLine,
+        action: TextButton(
+          key: const ValueKey('gear-catalogue-unlink'),
+          style: _Line.buttonStyle,
+          onPressed: () => holdGearCatalogueUnlink(session),
+          child: Text(l10n.equipment_catalogue_unlink),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+/// A muted line with one compact action beside it.
+class _Line extends StatelessWidget {
+  const _Line({required this.text, required this.action});
+
+  final String text;
+  final Widget action;
+
+  static final buttonStyle = TextButton.styleFrom(
+    padding: EdgeInsets.zero,
+    visualDensity: VisualDensity.compact,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: Spacing.s8),
       child: Wrap(
@@ -43,25 +90,12 @@ class GearCatalogueOfferLine extends ConsumerWidget {
         spacing: Spacing.s8,
         children: [
           Text(
-            l10n.equipment_catalogue_offerLine,
+            text,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          TextButton(
-            key: const ValueKey('gear-catalogue-review'),
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              visualDensity: VisualDensity.compact,
-            ),
-            onPressed: () async {
-              final result = await showGearCatalogueReview(context, offer);
-              if (result != null) {
-                holdGearCatalogueReview(session, offer, result);
-              }
-            },
-            child: Text(l10n.equipment_catalogue_review),
-          ),
+          action,
         ],
       ),
     );

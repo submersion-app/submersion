@@ -19824,6 +19824,8 @@
   "settings_homeHeader_description": "Kompakt ist eine schmale Leiste mit Statusanzeigen. Banner ist das Begrüßungsbanner mit deinen Tauchsummen. Wird auf diesem Gerät gespeichert.",
   "equipment_catalogue_offerLine": "Der integrierte Ausrüstungskatalog hat Angaben zu diesem Modell",
   "equipment_catalogue_review": "Prüfen",
+  "equipment_catalogue_linkedLine": "Mit dem Ausrüstungskatalog verknüpft",
+  "equipment_catalogue_unlink": "Verknüpfung lösen",
   "equipment_catalogue_sheetSource": "Von {publisher}, geprüft am {date}",
   "equipment_catalogue_publisher_manufacturer": "dem Hersteller",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

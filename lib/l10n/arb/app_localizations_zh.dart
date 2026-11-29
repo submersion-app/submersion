@@ -63616,6 +63616,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogue_review => '查看';
 
   @override
+  String get equipment_catalogue_linkedLine => '已关联到装备目录';
+
+  @override
+  String get equipment_catalogue_unlink => '取消关联';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return '来自$publisher，核实于$date';
   }

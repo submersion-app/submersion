@@ -66499,6 +66499,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_review => 'עיון';
 
   @override
+  String get equipment_catalogue_linkedLine => 'מקושר לקטלוג הציוד';
+
+  @override
+  String get equipment_catalogue_unlink => 'ביטול הקישור';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'מאת $publisher, נבדק ב-$date';
   }

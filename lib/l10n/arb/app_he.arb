@@ -19699,6 +19699,8 @@
   "settings_homeHeader_description": "דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.",
   "equipment_catalogue_offerLine": "בקטלוג הציוד המובנה יש פרטים על הדגם הזה",
   "equipment_catalogue_review": "עיון",
+  "equipment_catalogue_linkedLine": "מקושר לקטלוג הציוד",
+  "equipment_catalogue_unlink": "ביטול הקישור",
   "equipment_catalogue_sheetSource": "מאת {publisher}, נבדק ב-{date}",
   "equipment_catalogue_publisher_manufacturer": "היצרן",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

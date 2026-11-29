@@ -105955,6 +105955,18 @@ abstract class AppLocalizations {
   /// **'Review'**
   String get equipment_catalogue_review;
 
+  /// No description provided for @equipment_catalogue_linkedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked to the equipment catalogue'**
+  String get equipment_catalogue_linkedLine;
+
+  /// No description provided for @equipment_catalogue_unlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get equipment_catalogue_unlink;
+
   /// No description provided for @equipment_catalogue_sheetSource.
   ///
   /// In en, this message translates to:
