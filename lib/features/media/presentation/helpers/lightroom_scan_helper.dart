@@ -36,18 +36,21 @@ Future<void> runLightroomScan(
       state: state,
     );
     await state.setLastError(null);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.settings_lightroom_scan_summary(
-            summary.attached,
-            summary.suggested,
-            summary.skippedExisting,
+    // The page can close while the scan runs; its messenger is then gone.
+    if (messenger.mounted) {
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n.settings_lightroom_scan_summary(
+              summary.attached,
+              summary.suggested,
+              summary.skippedExisting,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    }
     for (final dive in dives) {
       ref.invalidate(pendingSuggestionsForDiveProvider(dive.id));
       ref.invalidate(mediaForDiveProvider(dive.id));
@@ -60,6 +63,7 @@ Future<void> runLightroomScan(
         ? e.displayMessage
         : e.toString();
     await state.setLastError(message);
+    if (!messenger.mounted) return;
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
@@ -95,13 +99,16 @@ Future<void> runLightroomScanForDivesInSitting<T>(
         )).rows,
     ];
     await state.setLastError(null);
-    messenger.hideCurrentSnackBar();
-    if (rows.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.media_diveScan_noPhotosFound)),
-      );
-      return;
+    // The page can close while the scan runs; its messenger is then gone.
+    if (messenger.mounted) {
+      messenger.hideCurrentSnackBar();
+      if (rows.isEmpty) {
+        messenger.showSnackBar(
+          SnackBar(content: Text(l10n.media_diveScan_noPhotosFound)),
+        );
+      }
     }
+    if (rows.isEmpty) return;
     if (session.isDisposed || session.isFrozen) return;
     addMediaToSitting(session, [for (final r in rows) HeldMediaRow(r)]);
   } on Exception catch (e) {
@@ -109,6 +116,7 @@ Future<void> runLightroomScanForDivesInSitting<T>(
         ? e.displayMessage
         : e.toString();
     await state.setLastError(message);
+    if (!messenger.mounted) return;
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }

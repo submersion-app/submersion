@@ -98,6 +98,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a scan that finishes after the page has closed is quiet', (
+    tester,
+  ) async {
+    await pump(tester, withAccount: account);
+    await tester.runAsync(() async {
+      await tester.tap(find.byTooltip('Scan Lightroom'));
+      // The page goes away while the scan is still running, as when CI is
+      // slow or the diver leaves; its snackbar messenger is disposed.
+      await tester.pumpWidget(const SizedBox());
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('hides the Lightroom scan action when not connected', (
     tester,
   ) async {
