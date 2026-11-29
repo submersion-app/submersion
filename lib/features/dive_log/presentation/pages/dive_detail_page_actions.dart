@@ -193,6 +193,14 @@ mixin _DiveDetailPageActions on ConsumerState<DiveDetailPage> {
     // the flag is already cleared. The promotion throws then, and nothing
     // awaits this callback, so it must not escape.
     if (_promoting) return false;
+    // A plan dated after tomorrow cannot have been dived: it is logged once
+    // its entry is moved to the day it was (issue #5166).
+    if (!dive.isDraft && datedAfterTomorrow(dive.effectiveEntryTime)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.diveLog_planned_datedAhead)),
+      );
+      return false;
+    }
     _promoting = true;
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);

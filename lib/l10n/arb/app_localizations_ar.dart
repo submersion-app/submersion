@@ -649,6 +649,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentField_location_short => 'الموقع';
 
   @override
+  String get enum_equipmentField_firmware => 'البرنامج الثابت';
+
+  @override
+  String get enum_equipmentField_firmware_short => 'البرنامج الثابت';
+
+  @override
   String get equipment_set_noLongerShared => 'لم يعد مُشارَكًا';
 
   @override
@@ -8509,6 +8515,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_edit_planned_switchSubtitle =>
       'في انتظار بيانات كمبيوتر الغوص. لا رقم للغوصة حتى يتم تسجيلها.';
+
+  @override
+  String get diveLog_planned_datedAhead =>
+      'بتاريخ لاحق للغد. لتسجيله، غيّر الدخول إلى يوم الغطس.';
 
   @override
   String get diveLog_edit_profile_draw => 'رسم ملف الغوص';
@@ -18318,6 +18328,132 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_serviceCategory_calibration => 'معايرة';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate =>
+      'تحديث البرنامج الثابت';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return 'تم تحديث البرنامج الثابت إلى $version';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return 'تم تغيير البرنامج الثابت إلى $version';
+  }
+
+  @override
+  String get firmware_card_title => 'البرنامج الثابت';
+
+  @override
+  String get firmware_badge_updateAvailable => 'يتوفر تحديث';
+
+  @override
+  String firmware_home_version(String version) {
+    return 'البرنامج الثابت $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed (تحديث: $latest)';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تحديث آخر للبرامج الثابتة',
+      many: '$count تحديثًا آخر للبرامج الثابتة',
+      few: '$count تحديثات أخرى للبرامج الثابتة',
+      two: 'تحديثان آخران للبرنامج الثابت',
+      one: 'تحديث واحد آخر للبرنامج الثابت',
+      zero: 'لا توجد تحديثات أخرى للبرامج الثابتة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return 'تحديث البرنامج الثابت لـ $item';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return '$version متاح. انقر لعرض ملاحظات الإصدار.';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version تحديث أمان. انقر لعرض ملاحظات الإصدار.';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle => 'تتوفر تحديثات للبرامج الثابتة';
+
+  @override
+  String get firmware_notify_summaryBody =>
+      'انقر لمعرفة المعدات التي لها برنامج ثابت أحدث.';
+
+  @override
+  String get firmware_card_installed => 'المثبت';
+
+  @override
+  String get firmware_card_notRecorded => 'غير مسجل';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return 'يتوفر تحديث: $version';
+  }
+
+  @override
+  String get firmware_card_upToDate => 'محدّث';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return 'ليس في قائمة البرامج الثابتة. الأحدث: $version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return 'الأحدث: $version. سجّل إصدارك للمقارنة.';
+  }
+
+  @override
+  String get firmware_card_safety => 'أمان';
+
+  @override
+  String get firmware_card_releaseNotes => 'ملاحظات الإصدار';
+
+  @override
+  String get firmware_card_howToUpdate => 'طريقة التحديث';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return 'عرض كل الإصدارات ($count)';
+  }
+
+  @override
+  String get firmware_card_showFewer => 'عرض أقل';
+
+  @override
+  String get firmware_card_log => 'تسجيل تحديث البرنامج الثابت';
+
+  @override
+  String get firmware_log_version => 'الإصدار الجديد';
+
+  @override
+  String get firmware_log_versionRequired => 'أدخل الإصدار';
+
+  @override
+  String get firmware_log_date => 'التاريخ';
+
+  @override
+  String get firmware_log_notes => 'ملاحظات';
+
+  @override
+  String get firmware_log_saveFailed => 'تعذر حفظ التحديث. حاول مرة أخرى.';
+
+  @override
   String get equipment_serviceCategory_warranty => 'خدمة الضمان';
 
   @override
@@ -21492,6 +21628,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'وضع الكل في موقع';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => 'الاحتفاظ بالكل دون مكان';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => 'إضافة إلى هذه الغوصة';
 
   @override
@@ -22157,7 +22299,105 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_import_review_chooseDive => 'اختيار الغطسة';
 
   @override
+  String get media_import_review_keepUnplaced => 'الاحتفاظ دون مكان';
+
+  @override
+  String get media_import_review_unplaced =>
+      'الاحتفاظ في المكتبة دون غطسة أو موقع';
+
+  @override
+  String get media_import_review_allOnSite => 'وضع الباقي في موقع';
+
+  @override
+  String get media_import_review_allUnplaced => 'الاحتفاظ بالباقي دون مكان';
+
+  @override
   String get media_console_sources => 'المصادر';
+
+  @override
+  String get media_console_identify => 'التعرف على الأنواع';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'ليس في مكتبتك. لا يُحتفظ بشيء ما لم تحتفظ به.';
+
+  @override
+  String get media_identify_keep => 'احتفاظ';
+
+  @override
+  String get media_identify_kept => 'تم الاحتفاظ به في مكتبتك';
+
+  @override
+  String get media_identify_leaveTitle => 'المغادرة دون احتفاظ؟';
+
+  @override
+  String get media_identify_leaveBody =>
+      'ستضيع الأنواع التي اخترتها في الملفات التي لم تحتفظ بها.';
+
+  @override
+  String get media_identify_leave => 'مغادرة';
+
+  @override
+  String get media_identify_keepTitle => 'الاحتفاظ في مكتبتك';
+
+  @override
+  String get media_identify_keepOnDive => 'وضعه في غطسة';
+
+  @override
+  String get media_identify_keepOnSite => 'وضعه في موقع';
+
+  @override
+  String get media_identify_keepUnplaced => 'الاحتفاظ دون مكان';
+
+  @override
+  String get media_identify_keepThis => 'هذا الملف';
+
+  @override
+  String get media_identify_keepAll => 'كل الملفات التي لم يُحتفظ بها بعد';
+
+  @override
+  String get media_identify_cameraTitle => 'تعرّف';
+
+  @override
+  String get media_identify_photo => 'صورة';
+
+  @override
+  String get media_identify_video => 'فيديو';
+
+  @override
+  String get media_identify_namesOn => 'الأسماء';
+
+  @override
+  String get media_identify_noLocation =>
+      'اقتراحات فقط، من أي مكان: لا يُستخدم موقعك.';
+
+  @override
+  String get media_identify_namesPaused =>
+      'الأسماء متوقفة مؤقتًا: ذاكرة الجهاز منخفضة.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'لا يستطيع Submersion استخدام الكاميرا. اسمح بالوصول إلى الكاميرا في الإعدادات، أو اختر ملفات بدلًا من ذلك.';
+
+  @override
+  String get media_identify_pickFiles => 'اختيار ملفات';
+
+  @override
+  String get media_identify_takePhoto => 'التقاط صورة';
+
+  @override
+  String get media_identify_record => 'تسجيل';
+
+  @override
+  String get media_identify_stop => 'إيقاف';
+
+  @override
+  String get media_identify_captures => 'الصور والمقاطع الملتقطة';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return 'تعذّر الاحتفاظ بـ $name';
+  }
 
   @override
   String get media_sources_browseHeader => 'التصفح حسب المصدر';
@@ -25291,6 +25531,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sharedLibrary_backups_restoreDone => 'تمت استعادة المكتبة';
+
+  @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تمت استعادة المكتبة. تعذرت استعادة $count مستند مشترك: لم تعد صفحاتها في التخزين.',
+      many:
+          'تمت استعادة المكتبة. تعذرت استعادة $count مستندًا مشتركًا: لم تعد صفحاتها في التخزين.',
+      few:
+          'تمت استعادة المكتبة. تعذرت استعادة $count مستندات مشتركة: لم تعد صفحاتها في التخزين.',
+      two:
+          'تمت استعادة المكتبة. تعذرت استعادة مستندين مشتركين: لم تعد صفحاتهما في التخزين.',
+      one:
+          'تمت استعادة المكتبة. تعذرت استعادة مستند مشترك واحد: لم تعد صفحاته في التخزين.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get sharedLibrary_backups_oldKey =>
@@ -31304,6 +31563,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_notifications_draftReminder_subtitle =>
       'بعد ثلاثة أيام من خروج مسودة الغوصة من الماء، إذا كانت لا تزال تنتظر التنزيل';
+
+  @override
+  String get settings_notifications_firmwareChecks =>
+      'التحقق من تحديثات البرامج الثابتة';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      'يقرأ قائمة البرامج الثابتة العامة مرة يوميًا. لا يُرسل أي شيء عنك.';
+
+  @override
+  String get settings_notifications_firmwareNotices =>
+      'إشعارات تحديثات البرامج الثابتة';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      'مرة واحدة لكل إصدار جديد لكل قطعة معدات';
 
   @override
   String get settings_notifications_enableServiceReminders =>
@@ -43731,10 +44006,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrHelper_sku => 'من الإيصال أو الملصق، وليس الرقم التسلسلي';
 
   @override
-  String get attrLabel_retailer => 'المتجر';
+  String get settings_conflict_ref_soldBy => 'البائع';
+
+  @override
+  String get equipment_seller_kindBuddy => 'رفيق';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'مركز غوص';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'الإبقاء على \"$name\" كما كُتب';
+  }
+
+  @override
+  String get equipment_seller_clear => 'مسح البائع';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'تم الشراء من $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'تم الشراء هنا';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'البائع';
 
   @override
   String get attrLabel_product_url => 'رابط الويب';
+
+  @override
+  String get attrLabel_firmware_version => 'إصدار البرنامج الثابت';
+
+  @override
+  String get attrLabel_firmware_page_url => 'صفحة البرنامج الثابت';
 
   @override
   String get attrLabel_color => 'اللون';
@@ -65912,6 +66223,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_block_inUse => 'لا تزال بيانات لاحقة تستخدم هذا السجل.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'ينتمي هذا المستند إلى مكتبة مواقع مشتركة. غيّره من صفحة المستند.';
+
+  @override
   String get changeLog_reverted => 'تم الإرجاع';
 
   @override
@@ -68574,6 +68889,57 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'المشاركة مع $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint => 'يمكن لكل أعضاء المكتبة فتحه';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'تمت مشاركته مع $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'أنت فقط';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'إزالة من المكتبة';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'إيقاف المشاركة مع $library؟';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'سيفقد الأعضاء الآخرون هذا المستند في المزامنة التالية. ستحتفظ بنسخة خاصة.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'إيقاف المشاركة';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'إزالة من $library؟';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'سيفقد كل الأعضاء هذا المستند في المزامنة التالية.';
+
+  @override
+  String get documents_libraryShare_removed => 'تمت الإزالة من المكتبة';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'آخر تعديل بواسطة $name، $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'المكتبات المشتركة';
 
   @override
   String get popOut_openProfileWindow => 'فتح في نافذة جديدة';

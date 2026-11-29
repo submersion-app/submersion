@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/sync/held_media_export.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
@@ -209,6 +210,42 @@ void main() {
     expect(pOut.applied, 1);
   });
 
+  // Issue #5122: media kept with no place stays away from a peer whose
+  // build would delete it, and goes to one that keeps it.
+  for (final (schema, holds) in [
+    (heldMediaSchemaVersion - 1, true),
+    (heldMediaSchemaVersion, false),
+  ]) {
+    test(
+      'a delta to a peer at schema $schema holds kept media: $holds',
+      () async {
+        final laptop = await device(
+          'L',
+          peerId: 'P',
+          marks: {'L': fakeHlc(50, 'L')},
+        );
+        final phone = await device(
+          'P',
+          peerId: 'L',
+          identity: _id('P', schema: schema),
+          marks: {'L': fakeHlc(20, 'L')},
+          marksAfterApply: {'L': fakeHlc(50, 'L')},
+        );
+        laptop.engine.delta = fakeTagsPayload([('new', fakeHlc(50, 'L'))]);
+
+        final (lOut, _) = await session(laptop, phone);
+
+        expect(lOut.error, isNull);
+        expect(laptop.engine.holdRequests, [holds]);
+        // Rows held back before go to a peer that keeps them, stamped
+        // again first so the watermarks show them.
+        expect(laptop.engine.heldMediaReleases, holds ? 0 : 1);
+        // Its deletes are weighed by its build.
+        expect(phone.engine.appliedPeerSchemas, [320]);
+      },
+    );
+  }
+
   test(
     'a caught-up pair exchanges nothing but still records the session',
     () async {
@@ -293,6 +330,34 @@ void main() {
     await session(laptop, phone);
     expect(laptop.engine.exportDeltaCalls, isEmpty);
     expect(phone.engine.appliedFiles.single, '{"big":true}');
+  });
+
+  test('a copy cut before the peer updated is made again once media held '
+      'back from it is released (issue #5122)', () async {
+    final laptop = await device(
+      'L',
+      peerId: 'P',
+      marks: {'L': fakeHlc(5, 'L')},
+    );
+    laptop.engine.fullContent = incompressibleJson(60000);
+    final phone = await device(
+      'P',
+      peerId: 'L',
+      marksAfterApply: {'L': fakeHlc(5, 'L')},
+    );
+    hub.cutAfterBytes('L', 20000);
+    final (cutL, _) = await session(laptop, phone, partSize: 4096);
+    expect(cutL.error, NearbyPeerError.unreachable);
+
+    // Updated, the phone keeps media with no place: the laptop releases
+    // what it held back, which the cut copy lacks.
+    phone.engine.self = _id('P', schema: heldMediaSchemaVersion);
+    laptop.engine.heldMediaReleasedRows = 1;
+    hub.heal('L');
+    final (lOut, _) = await session(laptop, phone, partSize: 4096);
+
+    expect(lOut.error, isNull);
+    expect(laptop.engine.exportFullCalls, 2);
   });
 
   test('a cut mid-copy resumes where it stopped and applies once', () async {

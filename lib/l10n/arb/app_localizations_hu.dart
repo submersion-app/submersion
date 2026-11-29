@@ -617,6 +617,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentField_location_short => 'Hely';
 
   @override
+  String get enum_equipmentField_firmware => 'Firmware';
+
+  @override
+  String get enum_equipmentField_firmware_short => 'Firmware';
+
+  @override
   String get equipment_set_noLongerShared => 'Már nincs megosztva';
 
   @override
@@ -8347,6 +8353,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_edit_planned_switchSubtitle =>
       'Búvárkomputer-adatokra vár. Nincs merülésszám, amíg nincs naplózva.';
+
+  @override
+  String get diveLog_planned_datedAhead =>
+      'Holnapnál későbbi dátumú. A naplózáshoz a beszállást a merülés napjára kell állítani.';
 
   @override
   String get diveLog_edit_profile_draw => 'Profil rajzolása';
@@ -17963,6 +17973,128 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_serviceCategory_calibration => 'Kalibrálás';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate => 'Firmware-frissítés';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return 'Firmware frissítve: $version';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return 'Firmware módosítva: $version';
+  }
+
+  @override
+  String get firmware_card_title => 'Firmware';
+
+  @override
+  String get firmware_badge_updateAvailable => 'Frissítés érhető el';
+
+  @override
+  String firmware_home_version(String version) {
+    return 'Firmware $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed (frissítés: $latest)';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count firmware-frissítés',
+      one: 'még $count firmware-frissítés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return 'Firmware-frissítés: $item';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return 'Elérhető: $version. Koppints a kiadási megjegyzésekért.';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version biztonsági frissítés. Koppints a kiadási megjegyzésekért.';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle => 'Firmware-frissítések érhetők el';
+
+  @override
+  String get firmware_notify_summaryBody =>
+      'Koppints, és megnézheted, melyik felszereléshez van újabb firmware.';
+
+  @override
+  String get firmware_card_installed => 'Telepítve';
+
+  @override
+  String get firmware_card_notRecorded => 'Nincs rögzítve';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return 'Frissítés érhető el: $version';
+  }
+
+  @override
+  String get firmware_card_upToDate => 'Naprakész';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return 'Nincs a firmware-listában. Legújabb: $version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return 'Legújabb: $version. Rögzítsd a sajátodat az összevetéshez.';
+  }
+
+  @override
+  String get firmware_card_safety => 'Biztonsági';
+
+  @override
+  String get firmware_card_releaseNotes => 'Kiadási megjegyzések';
+
+  @override
+  String get firmware_card_howToUpdate => 'A frissítés módja';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return 'Összes kiadás ($count)';
+  }
+
+  @override
+  String get firmware_card_showFewer => 'Kevesebb';
+
+  @override
+  String get firmware_card_log => 'Firmware-frissítés rögzítése';
+
+  @override
+  String get firmware_log_version => 'Új verzió';
+
+  @override
+  String get firmware_log_versionRequired => 'Add meg a verziót';
+
+  @override
+  String get firmware_log_date => 'Dátum';
+
+  @override
+  String get firmware_log_notes => 'Megjegyzések';
+
+  @override
+  String get firmware_log_saveFailed =>
+      'Nem sikerült menteni a frissítést. Próbáld újra.';
+
+  @override
   String get equipment_serviceCategory_warranty => 'Garanciális szerviz';
 
   @override
@@ -21034,6 +21166,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'Mindet egy merülőhelyre';
+
+  @override
+  String get media_photoPicker_files_allUnplaced =>
+      'Mindet hely nélkül megtartani';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip =>
       'Hozzáadás ehhez a merüléshez';
 
@@ -21685,7 +21824,106 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_import_review_chooseDive => 'Merülés kiválasztása';
 
   @override
+  String get media_import_review_keepUnplaced => 'Megtartás hely nélkül';
+
+  @override
+  String get media_import_review_unplaced =>
+      'Megtartás a könyvtárban, merülés és merülőhely nélkül';
+
+  @override
+  String get media_import_review_allOnSite => 'A többit egy merülőhelyre';
+
+  @override
+  String get media_import_review_allUnplaced =>
+      'A többit hely nélkül megtartani';
+
+  @override
   String get media_console_sources => 'Források';
+
+  @override
+  String get media_console_identify => 'Fajok azonosítása';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'Nincs a könyvtáradban. Semmi sem marad meg, hacsak meg nem tartod.';
+
+  @override
+  String get media_identify_keep => 'Megtartás';
+
+  @override
+  String get media_identify_kept => 'Megtartva a könyvtáradban';
+
+  @override
+  String get media_identify_leaveTitle => 'Kilépsz megtartás nélkül?';
+
+  @override
+  String get media_identify_leaveBody =>
+      'A meg nem tartott fájlokon választott fajok elvesznek.';
+
+  @override
+  String get media_identify_leave => 'Kilépés';
+
+  @override
+  String get media_identify_keepTitle => 'Megtartás a könyvtáradban';
+
+  @override
+  String get media_identify_keepOnDive => 'Merülésre tenni';
+
+  @override
+  String get media_identify_keepOnSite => 'Merülőhelyre tenni';
+
+  @override
+  String get media_identify_keepUnplaced => 'Megtartás hely nélkül';
+
+  @override
+  String get media_identify_keepThis => 'Ez a fájl';
+
+  @override
+  String get media_identify_keepAll => 'Minden még meg nem tartott fájl';
+
+  @override
+  String get media_identify_cameraTitle => 'Azonosítás';
+
+  @override
+  String get media_identify_photo => 'Fotó';
+
+  @override
+  String get media_identify_video => 'Videó';
+
+  @override
+  String get media_identify_namesOn => 'Nevek';
+
+  @override
+  String get media_identify_noLocation =>
+      'Csak javaslatok, bárhonnan: a helyzeted nincs felhasználva.';
+
+  @override
+  String get media_identify_namesPaused =>
+      'Nevek szüneteltetve: kevés a memória az eszközön.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'A Submersion nem tudja használni a kamerát. Engedélyezd a kamera-hozzáférést a Beállításokban, vagy válassz inkább fájlokat.';
+
+  @override
+  String get media_identify_pickFiles => 'Fájlok választása';
+
+  @override
+  String get media_identify_takePhoto => 'Fotó készítése';
+
+  @override
+  String get media_identify_record => 'Felvétel';
+
+  @override
+  String get media_identify_stop => 'Leállítás';
+
+  @override
+  String get media_identify_captures => 'Készített fotók és klipek';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return '$name nem tartható meg';
+  }
 
   @override
   String get media_sources_browseHeader => 'Böngészés forrás szerint';
@@ -24783,6 +25021,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get sharedLibrary_backups_restoreDone => 'A könyvtár visszaállítva';
+
+  @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'A könyvtár visszaállítva. $count megosztott dokumentumot nem sikerült visszaállítani: az oldalaik már nincsenek a tárhelyen.',
+      one:
+          'A könyvtár visszaállítva. $count megosztott dokumentumot nem sikerült visszaállítani: az oldalai már nincsenek a tárhelyen.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get sharedLibrary_backups_oldKey =>
@@ -30807,6 +31058,22 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_notifications_draftReminder_subtitle =>
       'Három nappal azután, hogy egy vázlat kiszállt a vízből, ha még mindig letöltésre vár';
+
+  @override
+  String get settings_notifications_firmwareChecks =>
+      'Firmware-frissítések keresése';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      'Naponta egyszer beolvassa a nyilvános firmware-listát. Rólad semmit nem küld el.';
+
+  @override
+  String get settings_notifications_firmwareNotices =>
+      'Firmware-frissítési értesítések';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      'Minden felszereléshez új kiadásonként egyszer';
 
   @override
   String get settings_notifications_enableServiceReminders =>
@@ -42881,10 +43148,46 @@ class AppLocalizationsHu extends AppLocalizations {
       'A blokkon vagy a címkén található, nem a sorozatszám';
 
   @override
-  String get attrLabel_retailer => 'Forgalmazó';
+  String get settings_conflict_ref_soldBy => 'Eladó';
+
+  @override
+  String get equipment_seller_kindBuddy => 'Búvártárs';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'Búvárközpont';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '„$name” megtartása beírva';
+  }
+
+  @override
+  String get equipment_seller_clear => 'Eladó törlése';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'Vásárolva: $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'Itt vásárolt';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'Az összes ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'Eladó';
 
   @override
   String get attrLabel_product_url => 'Webhivatkozás';
+
+  @override
+  String get attrLabel_firmware_version => 'Firmware-verzió';
+
+  @override
+  String get attrLabel_firmware_page_url => 'Firmware-oldal';
 
   @override
   String get attrLabel_color => 'Szín';
@@ -64511,6 +64814,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Későbbi adatok még használják ezt a rekordot.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'Ez a dokumentum egy megosztott merülőhely-könyvtárhoz tartozik. A dokumentum oldalán módosítsd.';
+
+  @override
   String get changeLog_reverted => 'Visszaállítva';
 
   @override
@@ -67130,6 +67437,59 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'A Kompakt egy keskeny sáv állapotjelzőkkel. A Szalag az üdvözlő szalag a merülési összesítőiddel. Ezen az eszközön mentve.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'Megosztás ezzel: $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint =>
+      'A könyvtár minden tagja megnyithatja';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'Megosztva ezzel: $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'Csak te';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary =>
+      'Eltávolítás a könyvtárból';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'Megszünteted a megosztást ezzel: $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'A többi tag a következő szinkronizáláskor elveszíti ezt a dokumentumot. Te megtartasz egy privát másolatot.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'Megosztás megszüntetése';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'Eltávolítod innen: $library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'Minden tag a következő szinkronizáláskor elveszíti ezt a dokumentumot.';
+
+  @override
+  String get documents_libraryShare_removed => 'Eltávolítva a könyvtárból';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'Utoljára szerkesztette: $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'Megosztott könyvtárak';
 
   @override
   String get popOut_openProfileWindow => 'Megnyitás új ablakban';

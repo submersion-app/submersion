@@ -601,6 +601,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentField_location_short => '場所';
 
   @override
+  String get enum_equipmentField_firmware => 'ファームウェア';
+
+  @override
+  String get enum_equipmentField_firmware_short => 'ファームウェア';
+
+  @override
   String get equipment_set_noLongerShared => '共有が解除されました';
 
   @override
@@ -8061,6 +8067,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get diveLog_edit_planned_switchSubtitle =>
       'ダイブコンピューターのデータ待ちです。記録されるまでダイブ番号は付きません。';
+
+  @override
+  String get diveLog_planned_datedAhead =>
+      '明日より後の日付です。記録するには、エントリーを潜った日に変更してください。';
 
   @override
   String get diveLog_edit_profile_draw => 'プロファイルを描く';
@@ -17398,6 +17408,125 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_serviceCategory_calibration => '校正';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate => 'ファームウェア更新';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return 'ファームウェアを $version に更新';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return 'ファームウェアを $version に変更';
+  }
+
+  @override
+  String get firmware_card_title => 'ファームウェア';
+
+  @override
+  String get firmware_badge_updateAvailable => 'アップデートあり';
+
+  @override
+  String firmware_home_version(String version) {
+    return 'ファームウェア $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed（更新: $latest）';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほか $count 件のファームウェア更新',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return '$item のファームウェア更新';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return '$version が利用可能です。タップしてリリースノートを表示。';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version は安全に関わる更新です。タップしてリリースノートを表示。';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle => 'ファームウェアの更新があります';
+
+  @override
+  String get firmware_notify_summaryBody => 'タップして新しいファームウェアがある器材を確認。';
+
+  @override
+  String get firmware_card_installed => 'インストール済み';
+
+  @override
+  String get firmware_card_notRecorded => '未記録';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return 'アップデートあり: $version';
+  }
+
+  @override
+  String get firmware_card_upToDate => '最新です';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return 'ファームウェア一覧にありません。最新: $version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return '最新: $version。比較するにはお使いのバージョンを記録してください。';
+  }
+
+  @override
+  String get firmware_card_safety => '安全';
+
+  @override
+  String get firmware_card_releaseNotes => 'リリースノート';
+
+  @override
+  String get firmware_card_howToUpdate => '更新方法';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return 'すべてのリリースを表示 ($count)';
+  }
+
+  @override
+  String get firmware_card_showFewer => '表示を減らす';
+
+  @override
+  String get firmware_card_log => 'ファームウェア更新を記録';
+
+  @override
+  String get firmware_log_version => '新しいバージョン';
+
+  @override
+  String get firmware_log_versionRequired => 'バージョンを入力してください';
+
+  @override
+  String get firmware_log_date => '日付';
+
+  @override
+  String get firmware_log_notes => 'メモ';
+
+  @override
+  String get firmware_log_saveFailed => '更新を保存できませんでした。もう一度お試しください。';
+
+  @override
   String get equipment_serviceCategory_warranty => '保証修理';
 
   @override
@@ -20361,6 +20490,12 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'すべてをサイトに追加';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => 'すべてを場所なしで保持';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => 'このダイブに追加';
 
   @override
@@ -20981,7 +21116,100 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_import_review_chooseDive => 'ダイブを選択';
 
   @override
+  String get media_import_review_keepUnplaced => '場所なしで保持';
+
+  @override
+  String get media_import_review_unplaced => 'ダイブやサイトなしでライブラリに保持';
+
+  @override
+  String get media_import_review_allOnSite => '残りをサイトに追加';
+
+  @override
+  String get media_import_review_allUnplaced => '残りを場所なしで保持';
+
+  @override
   String get media_console_sources => 'ソース';
+
+  @override
+  String get media_console_identify => '生物を識別';
+
+  @override
+  String get media_identify_notKeptBanner => 'ライブラリにありません。保持しない限り何も残りません。';
+
+  @override
+  String get media_identify_keep => '保持';
+
+  @override
+  String get media_identify_kept => 'ライブラリに保持済み';
+
+  @override
+  String get media_identify_leaveTitle => '保持せずに終了しますか?';
+
+  @override
+  String get media_identify_leaveBody => '保持していないファイルで選んだ生物は失われます。';
+
+  @override
+  String get media_identify_leave => '終了';
+
+  @override
+  String get media_identify_keepTitle => 'ライブラリに保持';
+
+  @override
+  String get media_identify_keepOnDive => 'ダイブに追加';
+
+  @override
+  String get media_identify_keepOnSite => 'サイトに追加';
+
+  @override
+  String get media_identify_keepUnplaced => '場所なしで保持';
+
+  @override
+  String get media_identify_keepThis => 'このファイル';
+
+  @override
+  String get media_identify_keepAll => 'まだ保持していないすべてのファイル';
+
+  @override
+  String get media_identify_cameraTitle => '識別';
+
+  @override
+  String get media_identify_photo => '写真';
+
+  @override
+  String get media_identify_video => '動画';
+
+  @override
+  String get media_identify_namesOn => '名前';
+
+  @override
+  String get media_identify_noLocation => '候補のみ、地域を問わず:位置情報は使用しません。';
+
+  @override
+  String get media_identify_namesPaused => '名前を一時停止中:端末のメモリが不足しています。';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'Submersion はカメラを使用できません。設定でカメラへのアクセスを許可するか、代わりにファイルを選んでください。';
+
+  @override
+  String get media_identify_pickFiles => 'ファイルを選択';
+
+  @override
+  String get media_identify_takePhoto => '写真を撮る';
+
+  @override
+  String get media_identify_record => '録画';
+
+  @override
+  String get media_identify_stop => '停止';
+
+  @override
+  String get media_identify_captures => '撮影した写真とクリップ';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return '$name を保持できませんでした';
+  }
 
   @override
   String get media_sources_browseHeader => 'ソース別に表示';
@@ -23945,6 +24173,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sharedLibrary_backups_restoreDone => 'ライブラリを復元しました';
+
+  @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ライブラリを復元しました。共有ドキュメント$count件を復元できませんでした。ページがストレージに残っていません。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get sharedLibrary_backups_oldKey =>
@@ -29616,6 +29854,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_notifications_draftReminder_subtitle =>
       '下書きのダイブのエキジットから3日後、まだダウンロード待ちの場合';
+
+  @override
+  String get settings_notifications_firmwareChecks => 'ファームウェア更新を確認';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      '公開ファームウェア一覧を1日1回読み込みます。あなたに関する情報は送信されません。';
+
+  @override
+  String get settings_notifications_firmwareNotices => 'ファームウェア更新の通知';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      '器材ごとに新しいリリースにつき1回';
 
   @override
   String get settings_notifications_enableServiceReminders =>
@@ -41281,10 +41533,46 @@ class AppLocalizationsJa extends AppLocalizations {
   String get attrHelper_sku => 'シリアル番号ではなく、レシートや製品ラベルに記載の番号';
 
   @override
-  String get attrLabel_retailer => '販売店';
+  String get settings_conflict_ref_soldBy => '販売者';
+
+  @override
+  String get equipment_seller_kindBuddy => 'バディ';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'ダイブセンター';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return '「$name」を入力どおりに使う';
+  }
+
+  @override
+  String get equipment_seller_clear => '販売者をクリア';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return '$nameから購入';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'ここで購入';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'すべて表示（$count）';
+  }
+
+  @override
+  String get attrLabel_retailer => '販売者';
 
   @override
   String get attrLabel_product_url => 'ウェブリンク';
+
+  @override
+  String get attrLabel_firmware_version => 'ファームウェアバージョン';
+
+  @override
+  String get attrLabel_firmware_page_url => 'ファームウェアページ';
 
   @override
   String get attrLabel_color => '色';
@@ -62241,6 +62529,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_block_inUse => 'この記録は後のデータでまだ使用されています。';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'このドキュメントは共有サイトライブラリに属しています。ドキュメントのページで変更してください。';
+
+  @override
   String get changeLog_reverted => '取り消し済み';
 
   @override
@@ -64786,6 +65078,57 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return '$libraryと共有';
+  }
+
+  @override
+  String get documents_libraryShare_hint => 'ライブラリのメンバー全員が開けます';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return '$libraryと共有中';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => '自分のみ';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'ライブラリから削除';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return '$libraryとの共有を停止しますか？';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      '他のメンバーは次回の同期でこのドキュメントを失います。あなたには非公開のコピーが残ります。';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => '共有を停止';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return '$libraryから削除しますか？';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'すべてのメンバーが次回の同期でこのドキュメントを失います。';
+
+  @override
+  String get documents_libraryShare_removed => 'ライブラリから削除しました';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return '最終編集: $name、$date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => '共有ライブラリ';
 
   @override
   String get popOut_openProfileWindow => '新しいウィンドウで開く';
