@@ -429,5 +429,11 @@ extension RungsFromV340 on AppDatabase {
     // open work hold 388 to 399.
     if (from < 400) await _assertFirmwareRecordColumn();
     if (from < 400) await reportProgress();
+
+    // v401 (issue #5122): the device-local held_media table, the media this
+    // device keeps back from older devices. Never synced; the floor does not
+    // move. Re-asserted in beforeOpen.
+    if (from < 401) await _assertHeldMediaSchema();
+    if (from < 401) await reportProgress();
   }
 }
