@@ -139,13 +139,13 @@ final diveSpeciesMediaCountsProvider =
       return repository.getMediaCountsBySpeciesForDive(diveId);
     });
 
-/// Identifies one dive's photos of one species.
+/// Identifies one dive's photos and videos of one species.
 typedef DiveSpeciesKey = ({String diveId, String speciesId});
 
-/// The photos on [DiveSpeciesKey.diveId] tagged with
+/// The photos and videos on [DiveSpeciesKey.diveId] tagged with
 /// [DiveSpeciesKey.speciesId], in the species gallery's order: that gallery
 /// narrowed to one dive, so the viewer opened from a sighting row shows the
-/// same photos the Species page would.
+/// same media the Species page would.
 final mediaForDiveSpeciesProvider =
     FutureProvider.family<List<MediaItem>, DiveSpeciesKey>((ref, key) async {
       final repository = ref.watch(mediaSpeciesRepositoryProvider);
