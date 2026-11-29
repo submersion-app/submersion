@@ -244,4 +244,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(identical(watchSpeciesPositions(capturedRef, dive), first), isTrue);
   });
+
+  testWidgets('a dive with no profile never loads its media inputs', (
+    tester,
+  ) async {
+    var reads = 0;
+    final flat = Dive(id: 'd1', dateTime: DateTime.utc(2026, 11, 27));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          diveSightingsProvider('d1').overrideWith((ref) async => [shark]),
+          diveSpeciesMediaInputsProvider('d1').overrideWith((ref) async {
+            reads++;
+            return noMedia;
+          }),
+          activeSourceProfileProvider('d1').overrideWith((ref) => null),
+        ],
+        child: MaterialApp(
+          home: Consumer(
+            builder: (context, ref, _) {
+              ref.watch(diveSightingsProvider('d1'));
+              watchSpeciesPositions(ref, flat);
+              return const SizedBox();
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(reads, 0);
+  });
 }

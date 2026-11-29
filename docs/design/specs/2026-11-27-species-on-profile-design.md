@@ -148,9 +148,10 @@ chart's cursor uses).
 - New schema rung on the current ladder file (`rungs_v340_onward.dart`), the
   column added to the before-open child-column backstop the way v350's
   `abundance` was (`before_open_child_columns.dart`), and
-  `currentSchemaVersion` bumped. Main is at 386; several open PRs claim 387 and
-  388, so check open PRs for claimed numbers when building and take the next
-  free one.
+  `currentSchemaVersion` bumped, taking the next number that neither main nor
+  an open PR holds. Built as v400: main was at 386 when this was written, and
+  the rung moved from 390 to 396, 398 and then 400 as main passed it, with main
+  at 398 and open PRs claiming 397 and 399 at the last move.
 - The domain `Sighting` entity gains the field with `copyWith` and `props`.
   `MarineSighting` (dive merge) carries it.
 - **Sync:** the column travels with the sighting like `abundance`. The sync

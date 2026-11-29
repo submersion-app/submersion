@@ -113,8 +113,10 @@ Map<String, SpeciesProfilePositions> watchSpeciesPositions(
   final sightings = ref.watch(diveSightingsProvider(dive.id)).value;
   // A dive with no sightings has nothing to place: its media are not read.
   if (sightings == null || sightings.isEmpty) return const {};
-  final inputs = ref.watch(diveSpeciesMediaInputsProvider(dive.id)).value;
+  // Nor does a dive the chart draws no profile for.
   final profile = watchChartProfile(ref, dive);
+  if (profile.isEmpty) return const {};
+  final inputs = ref.watch(diveSpeciesMediaInputsProvider(dive.id)).value;
   if (inputs == null) return const {};
   final cached = _positionsMemo[sightings];
   // Parts compared, not the record: records have no guaranteed identity,
