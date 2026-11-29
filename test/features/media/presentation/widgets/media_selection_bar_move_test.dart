@@ -94,7 +94,10 @@ void main() {
     final selected =
         items ??
         [_item('a', diveId: 'd1'), _item('b', diveId: 'd1'), _item('c')];
-    tester.view.physicalSize = const Size(420, 900);
+    // Wide enough that the bar keeps Move inline: it fits its inline extras
+    // to the width (#5188), and the test font renders the title far wider
+    // than a real one.
+    tester.view.physicalSize = const Size(480, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     repo = _RecordingMediaRepo();

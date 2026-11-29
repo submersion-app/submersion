@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
+import 'package:submersion/shared/selection/selection_bar_budget.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 
 /// Which container the selection bar is rendered into.
@@ -33,9 +34,14 @@ enum SelectionBarShell {
 ///
 /// The action set and its ordering are computed once in [_buildControls] and
 /// are identical in both shells; only the split between inline icons and the
-/// overflow menu depends on [maxInlineActions] and the width available. That
-/// is what stops the pane
-/// variant from quietly offering fewer actions than the full-width one.
+/// overflow menu depends on [maxInlineActions] and the width available (see
+/// [SelectionBarBudget]). That is what stops the pane variant from quietly
+/// offering fewer actions than the full-width one.
+///
+/// Because that split moves with the width, a destructive extra can land in
+/// the overflow beside benign ones. The menu therefore lists destructive
+/// extras after the benign ones, behind a divider and in the error colour,
+/// the same way it fences the baseline delete.
 ///
 /// Leaving selection mode after an action is the third property injected
 /// here rather than left to each surface. Every control -- inline icon,
@@ -114,14 +120,6 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Whether this surface offers a delete at all.
   bool get _hasDelete => onDelete != null;
 
-  /// Width of one control in the bar: an [IconButton] or the overflow
-  /// [PopupMenuButton], both padded out to the minimum tap target.
-  static const double _controlWidth = kMinInteractiveDimension;
-
-  /// Room the title keeps for "N selected" before an inline extra may take
-  /// it, so the count never disappears behind the controls on a phone.
-  static const double _minTitleWidth = 96;
-
   /// Gap between the close button and the title in the pane shell.
   static const double _paneTitleGap = Spacing.s8;
 
@@ -136,11 +134,23 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         builder: (context, _) {
           final state = controller.value;
           final count = state.count;
+          final titleText = context.l10n.common_selection_countSelected(count);
           final title = Text(
-            context.l10n.common_selection_countSelected(count),
+            titleText,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           );
+          final budget = switch (shell) {
+            SelectionBarShell.appBar => SelectionBarBudget.appBar(
+              context,
+              titleText,
+            ),
+            SelectionBarShell.pane => SelectionBarBudget.pane(
+              context,
+              titleText,
+              gap: _paneTitleGap,
+            ),
+          };
           final leading = IconButton(
             key: const ValueKey('selection_exit'),
             icon: const Icon(Icons.close),
@@ -152,7 +162,12 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
             count,
             state.checkedIds,
             settled: controller.rowsSettled.value,
-            inlineCount: _inlineCountFor(constraints.maxWidth),
+            inlineCount: budget.inlineCount(
+              width: constraints.maxWidth,
+              maxInline: maxInlineActions,
+              actionCount: actions.length,
+              hasDelete: _hasDelete,
+            ),
           );
 
           switch (shell) {
@@ -177,45 +192,6 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         },
       ),
     );
-  }
-
-  /// How many extras render inline at [width] (issue #5188).
-  ///
-  /// [maxInlineActions] is the surface's wish; this lowers it to what fits
-  /// beside the close button, a readable title, select all, deselect all and
-  /// the overflow button. Without the cap a phone-width [AppBar] lays its
-  /// actions over the leading close button, which then cannot be tapped, and
-  /// clips the overflow button off the right edge.
-  ///
-  /// The overflow button is budgeted whenever it renders: always with a
-  /// delete, otherwise only once an extra no longer fits inline.
-  int _inlineCountFor(double width) {
-    final wanted = maxInlineActions.clamp(0, actions.length);
-    if (!width.isFinite) return wanted;
-
-    final leadingWidth = switch (shell) {
-      SelectionBarShell.appBar => kToolbarHeight,
-      SelectionBarShell.pane => _controlWidth + _paneTitleGap,
-    };
-    // AppBar keeps NavigationToolbar.kMiddleSpacing on each side of the title.
-    final titleWidth = switch (shell) {
-      SelectionBarShell.appBar =>
-        _minTitleWidth + 2 * NavigationToolbar.kMiddleSpacing,
-      SelectionBarShell.pane => _minTitleWidth,
-    };
-    final fixed = leadingWidth + titleWidth + 2 * _controlWidth;
-
-    int fitting({required bool withOverflow}) {
-      final room = width - fixed - (withOverflow ? _controlWidth : 0);
-      return room <= 0 ? 0 : (room / _controlWidth).floor();
-    }
-
-    final overflowAnyway = _hasDelete || wanted < actions.length;
-    if (!overflowAnyway && fitting(withOverflow: false) >= wanted) {
-      return wanted;
-    }
-    final fit = fitting(withOverflow: true);
-    return fit < wanted ? fit : wanted;
   }
 
   /// Run [handler] and end selection mode if it reports it finished.
@@ -297,6 +273,14 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         settled && action.isEnabledForSelection(count, checkedIds);
     final inline = actions.take(inlineCount).toList();
     final overflow = actions.skip(inlineCount).toList();
+    final benignOverflow = [
+      for (final action in overflow)
+        if (!action.isDestructive) action,
+    ];
+    final destructiveOverflow = [
+      for (final action in overflow)
+        if (action.isDestructive) action,
+    ];
 
     return [
       IconButton(
@@ -327,17 +311,20 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         PopupMenuButton<String>(
           key: const ValueKey('selection_overflow'),
           itemBuilder: (context) => [
-            for (final action in overflow)
-              PopupMenuItem<String>(
-                key: ValueKey('selection_menu_${action.id}'),
-                value: action.id,
-                enabled: enabledFor(action),
-                child: ListTile(
-                  leading: Icon(action.icon),
-                  title: Text(action.label),
-                  contentPadding: EdgeInsets.zero,
+            for (final action in benignOverflow)
+              _buildOverflowItem(context, action, enabled: enabledFor(action)),
+            // Destructive extras follow the benign ones behind a divider, so
+            // a width that pushes benign entries into the menu never sets
+            // them right beside one.
+            if (destructiveOverflow.isNotEmpty) ...[
+              if (benignOverflow.isNotEmpty) const PopupMenuDivider(),
+              for (final action in destructiveOverflow)
+                _buildOverflowItem(
+                  context,
+                  action,
+                  enabled: enabledFor(action),
                 ),
-              ),
+            ],
             if (_hasDelete) ...[
               // Delete sorts last, behind a divider, so it is never adjacent
               // to a benign entry the user is aiming for.
@@ -372,6 +359,35 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     final handler = onDelete;
     if (handler == null) return;
     await _runAndMaybeExit(handler);
+  }
+
+  /// A surface extra in the overflow menu.
+  ///
+  /// A destructive extra takes the error colour, resolved here for the same
+  /// reason as in [_buildDeleteItem]: the [ListTile] would otherwise keep a
+  /// disabled row looking live.
+  PopupMenuItem<String> _buildOverflowItem(
+    BuildContext context,
+    BulkAction action, {
+    required bool enabled,
+  }) {
+    final theme = Theme.of(context);
+    final Color? color = !action.isDestructive
+        ? null
+        : enabled
+        ? theme.colorScheme.error
+        : theme.disabledColor;
+
+    return PopupMenuItem<String>(
+      key: ValueKey('selection_menu_${action.id}'),
+      value: action.id,
+      enabled: enabled,
+      child: ListTile(
+        leading: Icon(action.icon, color: color),
+        title: Text(action.label, style: TextStyle(color: color)),
+        contentPadding: EdgeInsets.zero,
+      ),
+    );
   }
 
   /// The baseline delete entry.
