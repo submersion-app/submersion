@@ -99,4 +99,51 @@ void main() {
     expect(draft.smallestTag, isNull);
     expect(draft.planFor(888)!.droppedKeys, contains('mn'));
   });
+
+  group('the printed card QR code', () {
+    test('carries the whole link while it fits', () {
+      final draft = draftOf(base, EmergencyTagChoices.defaults);
+      expect(draft.qrUri, draft.firstUri);
+    });
+
+    test('fits a long link to a size a phone reads, marked trimmed', () {
+      // Percent-encoding makes each kanji 9 bytes: 300 of them pass what a
+      // QR code holds at all.
+      final diver = base.copyWith(medicalNotes: '喘息' * 150);
+      final draft = draftOf(
+        diver,
+        EmergencyTagChoices.defaults.withField(
+          EmergencyTagField.medicalNotes,
+          true,
+        ),
+      );
+      expect(draft.firstUri.length, greaterThan(2331));
+      // The URI record abbreviates "https://" to one byte, so the link may
+      // run that many characters past the message budget.
+      expect(
+        draft.qrUri.length,
+        lessThanOrEqualTo(EmergencyTagDraft.qrMessageBytes + 'https://'.length),
+      );
+      expect(draft.qrUri, startsWith(EmergencyTagCodec.linkPrefix));
+      expect(draft.qrUri, contains('t=1'));
+      expect(draft.qrUri, contains('al=Penicillin'));
+      expect(draft.text, contains('喘息' * 150));
+    });
+
+    test('a call tag carries the number', () {
+      final diver = base.copyWith(
+        emergencyContact: const EmergencyContact(name: 'Alex', phone: '+1 555'),
+      );
+      expect(draftOf(diver, call).qrUri, 'tel:+1555');
+    });
+  });
+
+  test('changes build on the stored choices, not the fallback shown', () {
+    final diver = base.copyWith(
+      emergencyContact: const EmergencyContact(name: 'Alex', phone: '+1 555'),
+    );
+    final draft = draftOf(diver, call);
+    expect(draft.choices.callTarget, EmergencyCallTarget.contact1);
+    expect(draft.stored.callTarget, EmergencyCallTarget.contact2);
+  });
 }

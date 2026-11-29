@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -42134,6 +42133,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get emergencyTag_card_qrCall => '扫码拨打。';
+
+  @override
+  String get emergencyTag_preview_linkOnly => '此标签只写入链接。链接打开的网页显示以下信息：';
+
+  @override
+  String get emergencyTag_printFailed => '无法生成卡片，请重试。';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return '此标签太小（$capacity 字节），连你的姓名和链接或号码都放不下。';
+  }
 
   @override
   String get settings_conflict_field_emergencyTagShare => '紧急标签选项';

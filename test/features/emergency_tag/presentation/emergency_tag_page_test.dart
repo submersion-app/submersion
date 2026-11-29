@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ndef_record/ndef_record.dart';
 
@@ -40,11 +41,16 @@ void main() {
   late List<EmergencyCardContent> printed;
   late List<EmergencyTagChoices> saved;
 
+  /// With [diverSource], the current diver is read from it and the choices
+  /// come from the real provider, so changing the source plays a save or a
+  /// sync landing on the diver row.
   Future<void> pump(
     WidgetTester tester, {
     Future<Diver?> Function()? currentDiver,
+    StateProvider<Diver>? diverSource,
     NfcTagService? nfc,
     EmergencyTagSave? save,
+    EmergencyCardExport? export,
   }) async {
     printed = [];
     saved = [];
@@ -61,21 +67,28 @@ void main() {
                 : currentDeviceCapabilities().copyWith(nfc: true),
           ),
           if (nfc != null) nfcTagServiceProvider.overrideWithValue(nfc),
-          currentDiverProvider.overrideWith(
-            (ref) =>
-                currentDiver == null ? Future.value(diver) : currentDiver(),
-          ),
-          myEmergencyTagChoicesProvider.overrideWith(
-            (ref) async => EmergencyTagChoices.defaults,
-          ),
+          if (diverSource != null)
+            currentDiverProvider.overrideWith(
+              (ref) async => ref.watch(diverSource),
+            )
+          else ...[
+            currentDiverProvider.overrideWith(
+              (ref) =>
+                  currentDiver == null ? Future.value(diver) : currentDiver(),
+            ),
+            myEmergencyTagChoicesProvider.overrideWith(
+              (ref) async => EmergencyTagChoices.defaults,
+            ),
+          ],
         ],
         child: MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: EmergencyTagPage(
-            export: (content, origin, localization) async =>
-                printed.add(content),
+            export:
+                export ??
+                (content, origin, localization) async => printed.add(content),
             save: save ?? (container, choices) async => saved.add(choices),
           ),
         ),
@@ -289,5 +302,134 @@ void main() {
     await tester.tap(find.byKey(const Key('emergencyTag_field_medicalNotes')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Too big for common tags'), findsOneWidget);
+    // Not by colour alone: the line carries an icon too.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('emergencyTag_sizeTooBig')),
+        matching: find.byType(Icon),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  group('when the diver row changes under the page', () {
+    late StateProvider<Diver> source;
+    setUp(() => source = StateProvider<Diver>((ref) => diver));
+
+    testWidgets('a save landing keeps the page, never a spinner', (
+      tester,
+    ) async {
+      await pump(tester, diverSource: source);
+      final before = tester.element(
+        find.byKey(const Key('emergencyTag_previewText')),
+      );
+      final container = ProviderScope.containerOf(before);
+      final next = EmergencyTagChoices.defaults.copyWith(includeText: false);
+      container.read(source.notifier).state = diver.copyWith(
+        emergencyTagShare: next.toJson(),
+      );
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      await tester.pumpAndSettle();
+      final after = tester.element(
+        find.byKey(const Key('emergencyTag_previewText')),
+      );
+      expect(identical(before, after), isTrue);
+    });
+
+    testWidgets('choices synced from elsewhere are shown', (tester) async {
+      await pump(tester, diverSource: source);
+      bool includeText() => tester
+          .widget<SwitchListTile>(
+            find.byKey(const Key('emergencyTag_includeText')),
+          )
+          .value;
+      expect(includeText(), isTrue);
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(EmergencyTagPage)),
+      );
+      container.read(source.notifier).state = diver.copyWith(
+        emergencyTagShare: EmergencyTagChoices.defaults
+            .copyWith(includeText: false)
+            .toJson(),
+      );
+      await tester.pumpAndSettle();
+      expect(includeText(), isFalse);
+    });
+  });
+
+  testWidgets('a card that cannot be made says so', (tester) async {
+    var calls = 0;
+    await pump(
+      tester,
+      export: (content, origin, localization) async {
+        calls++;
+        throw StateError('no share sheet');
+      },
+    );
+    await tester.tap(find.byKey(const Key('emergencyTag_print')));
+    await tester.pumpAndSettle();
+    expect(calls, 1);
+    expect(
+      find.text('The card could not be made. Please try again.'),
+      findsOne,
+    );
+  });
+
+  testWidgets('a second tap while the card is being made is ignored', (
+    tester,
+  ) async {
+    final pending = Completer<void>();
+    var calls = 0;
+    await pump(
+      tester,
+      export: (content, origin, localization) {
+        calls++;
+        return pending.future;
+      },
+    );
+    await tester.tap(find.byKey(const Key('emergencyTag_print')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('emergencyTag_print')));
+    await tester.pump();
+    expect(calls, 1);
+    pending.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('a link tag without the text says the tag holds only the link', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byKey(const Key('emergencyTag_previewLinkOnly')), findsNothing);
+    await tester.tap(find.byKey(const Key('emergencyTag_includeText')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const Key('emergencyTag_previewLinkOnly')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a tag too small for even the name says so in its own words', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      await pump(
+        tester,
+        nfc: FakeNfcTagService(tag: FakeTagHandle(maxMessageBytes: 20)),
+      );
+      await tester.tap(find.byKey(const Key('emergencyTag_write')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'This tag is too small (20 bytes) to hold even your name and the '
+          'link or number.',
+        ),
+        findsOneWidget,
+      );
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
   });
 }

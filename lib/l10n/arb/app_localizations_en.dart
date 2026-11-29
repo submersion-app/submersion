@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -44080,6 +44079,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emergencyTag_card_qrCall => 'Scan to call.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'This tag holds only the link. Its web page shows these details:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'The card could not be made. Please try again.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'This tag is too small ($capacity bytes) to hold even your name and the link or number.';
+  }
 
   @override
   String get settings_conflict_field_emergencyTagShare =>

@@ -70219,6 +70219,24 @@ abstract class AppLocalizations {
   /// **'Scan to call.'**
   String get emergencyTag_card_qrCall;
 
+  /// No description provided for @emergencyTag_preview_linkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This tag holds only the link. Its web page shows these details:'**
+  String get emergencyTag_preview_linkOnly;
+
+  /// No description provided for @emergencyTag_printFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The card could not be made. Please try again.'**
+  String get emergencyTag_printFailed;
+
+  /// The NFC write sheet, when even the name and the first record (the link or the number to call) do not fit the tag
+  ///
+  /// In en, this message translates to:
+  /// **'This tag is too small ({capacity} bytes) to hold even your name and the link or number.'**
+  String emergencyTag_tooSmall(int capacity);
+
   /// No description provided for @settings_conflict_field_emergencyTagShare.
   ///
   /// In en, this message translates to:

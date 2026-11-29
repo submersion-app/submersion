@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_passports/data/services/nfc_tag_service.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
@@ -20,13 +22,16 @@ import 'package:submersion/features/emergency_tag/presentation/utils/emergency_t
 import 'package:submersion/features/emergency_tag/presentation/widgets/emergency_tag_sections.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+final _log = LoggerService.forClass(EmergencyTagPage);
+
 /// Hands the finished card on: the PDF share sheet in the app, a capture in
 /// tests.
-typedef EmergencyCardExport = Future<void> Function(
-  EmergencyCardContent content,
-  Rect? origin,
-  PdfLocalization localization,
-);
+typedef EmergencyCardExport =
+    Future<void> Function(
+      EmergencyCardContent content,
+      Rect? origin,
+      PdfLocalization localization,
+    );
 
 Future<void> _shareCardPdf(
   EmergencyCardContent content,
@@ -40,10 +45,11 @@ Future<void> _shareCardPdf(
 
 /// Stores the diver's choices: on their diver row in the app, a capture in
 /// tests.
-typedef EmergencyTagSave = Future<void> Function(
-  ProviderContainer container,
-  EmergencyTagChoices choices,
-);
+typedef EmergencyTagSave =
+    Future<void> Function(
+      ProviderContainer container,
+      EmergencyTagChoices choices,
+    );
 
 /// Puts the diver's emergency details on an NFC tag or a printed card
 /// (issue #5060).
@@ -64,12 +70,19 @@ class EmergencyTagPage extends ConsumerWidget {
     final choices = ref.watch(myEmergencyTagChoicesProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.emergencyTag_title)),
+      // Matched on hasValue, not on AsyncData: every save rewrites the diver
+      // row, which reloads both providers with their last value kept. The
+      // body stays (its scroll and its pending choices with it) instead of
+      // giving way to a spinner.
       body: switch ((diver, choices)) {
-        (AsyncData(value: final d?), AsyncData(value: final c)) =>
+        (
+          AsyncValue(hasValue: true, value: final d?),
+          AsyncValue(hasValue: true, value: final c?),
+        ) =>
           _EmergencyTagBody(diver: d, stored: c, export: export, save: save),
-        (AsyncData(value: null), _) => Center(
+        (AsyncValue(hasValue: true, value: null), _) => Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(Spacing.s24),
             child: Text(
               l10n.emergencyCard_noDiverData,
               textAlign: TextAlign.center,
@@ -111,6 +124,20 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   EmergencyTagChoices? _unsaved;
   bool _saving = false;
 
+  /// Whether a card is being made, so a second tap does not make another.
+  bool _printing = false;
+
+  @override
+  void didUpdateWidget(covariant _EmergencyTagBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Choices stored from elsewhere (a sync from another device) replace the
+    // ones shown, but not while this page's own saves land: each lands in
+    // turn and would show an older toggle for a moment.
+    if (widget.stored != oldWidget.stored && !_saving && _unsaved == null) {
+      _choices = widget.stored;
+    }
+  }
+
   void _change(EmergencyTagChoices next) {
     setState(() => _choices = next);
     _unsaved = next;
@@ -139,7 +166,12 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
         _unsaved = null;
         try {
           await widget.save(container, choices);
-        } catch (_) {
+        } catch (e, stackTrace) {
+          _log.error(
+            'Saving the emergency tag choices failed',
+            error: e,
+            stackTrace: stackTrace,
+          );
           messenger.showSnackBar(SnackBar(content: Text(failed)));
         }
       }
@@ -161,19 +193,35 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   }
 
   Future<void> _print(BuildContext anchor, EmergencyTagDraft draft) async {
+    if (_printing) return;
     final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
     final box = anchor.findRenderObject() as RenderBox?;
-    await widget.export(
-      EmergencyCardContent(
-        lines: draft.text.split('\n'),
-        qrData: draft.firstUri,
-        qrCaption: draft.callUri == null
-            ? l10n.emergencyTag_card_qrLink
-            : l10n.emergencyTag_card_qrCall,
-      ),
-      box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-      PdfLocalization.forLanguageCode(l10n.localeName),
-    );
+    setState(() => _printing = true);
+    try {
+      await widget.export(
+        EmergencyCardContent(
+          lines: draft.text.split('\n'),
+          qrData: draft.qrUri,
+          qrCaption: draft.callUri == null
+              ? l10n.emergencyTag_card_qrLink
+              : l10n.emergencyTag_card_qrCall,
+        ),
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        PdfLocalization.forLanguageCode(l10n.localeName),
+      );
+    } catch (e, stackTrace) {
+      _log.error(
+        'Making the emergency card failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.emergencyTag_printFailed)),
+      );
+    } finally {
+      if (mounted) setState(() => _printing = false);
+    }
   }
 
   @override
@@ -186,21 +234,21 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
     final nfc = nfcPresent ? ref.watch(nfcSupportProvider).value : null;
     final nfcReason = nfcUnavailableReason(l10n, nfc);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(Spacing.s16),
       children: [
         Text(l10n.emergencyTag_intro, style: theme.textTheme.bodyLarge),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         EmergencyTagWarning(text: l10n.emergencyTag_warning),
-        const SizedBox(height: 16),
+        const SizedBox(height: Spacing.s16),
         EmergencyTagTapSection(draft: draft, onChanged: _change),
-        const SizedBox(height: 16),
+        const SizedBox(height: Spacing.s16),
         EmergencyTagFieldsSection(draft: draft, onChanged: _change),
-        const SizedBox(height: 16),
+        const SizedBox(height: Spacing.s16),
         EmergencyTagPreview(draft: draft),
-        const SizedBox(height: 16),
+        const SizedBox(height: Spacing.s16),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
           children: [
             if (nfcPresent)
               FilledButton.icon(
@@ -212,6 +260,7 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
                           fullUrl: draft.firstUri,
                           planFor: draft.planFor,
                           fieldLabel: emergencyTagDroppedLabel,
+                          tooSmall: emergencyTagTooSmall,
                         ),
                       )
                     : null,
@@ -221,7 +270,9 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
             Builder(
               builder: (anchor) => FilledButton.tonalIcon(
                 key: const Key('emergencyTag_print'),
-                onPressed: () => _print(anchor, draft),
+                onPressed: _printing
+                    ? null
+                    : () => unawaited(_print(anchor, draft)),
                 icon: const Icon(Icons.print),
                 label: Text(l10n.emergencyTag_print),
               ),
@@ -229,7 +280,7 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
           ],
         ),
         if (nfcPresent && nfcReason != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           Text(nfcReason, style: theme.textTheme.bodySmall),
         ],
       ],

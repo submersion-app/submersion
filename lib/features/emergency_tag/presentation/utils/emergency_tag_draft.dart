@@ -9,6 +9,7 @@ import 'package:submersion/features/emergency_tag/domain/services/emergency_tag_
 /// one set of choices: the details, the first record, the text and its size.
 class EmergencyTagDraft {
   EmergencyTagDraft._({
+    required this.stored,
     required this.choices,
     required this.available,
     required this.callTargets,
@@ -37,6 +38,7 @@ class EmergencyTagDraft {
       resolved = resolved.copyWith(primary: EmergencyTagPrimary.link);
     }
     return EmergencyTagDraft._(
+      stored: choices,
       choices: resolved,
       available: EmergencyTagBuilder.availableFields(diver),
       callTargets: targets,
@@ -49,6 +51,12 @@ class EmergencyTagDraft {
     );
   }
 
+  /// The diver's own choices, before any fallback. A change starts from
+  /// these, so flipping one switch never saves a fallback over the diver's
+  /// pick (a call target whose number is only missing for now).
+  final EmergencyTagChoices stored;
+
+  /// [stored] as the tag uses them, fallbacks applied: what the page shows.
   final EmergencyTagChoices choices;
 
   /// The fields the diver has something recorded for.
@@ -71,6 +79,26 @@ class EmergencyTagDraft {
 
   /// The first record's link with nothing left off.
   String get firstUri => callUri ?? EmergencyTagCodec.link(info);
+
+  /// The most the printed card's QR code holds: what an NTAG215 tag takes.
+  /// That keeps the code near version 17, whose modules print about 0.4 mm
+  /// wide in the card's 34 mm square, which a phone reads; a link with every
+  /// detail can pass what a QR code holds at all.
+  static const int qrMessageBytes = NdefFit.ntag215Bytes;
+
+  /// What the printed card's QR code carries: the number a call tag dials,
+  /// or the link fitted to [qrMessageBytes], details left off in the tag's
+  /// order and marked `t=1`. The card's text still lists everything.
+  String get qrUri =>
+      callUri ??
+      EmergencyTagCodec.plan(
+        info,
+        labels: labels,
+        languageCode: languageCode,
+        includeText: false,
+        maxMessageBytes: qrMessageBytes,
+      )?.url ??
+      firstUri;
 
   /// The tag's text with nothing left off.
   String get text => EmergencyTagCodec.text(info, labels);

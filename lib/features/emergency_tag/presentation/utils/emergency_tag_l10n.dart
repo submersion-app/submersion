@@ -52,6 +52,11 @@ String emergencyTagDroppedLabel(AppLocalizations l10n, String key) =>
       _ => key,
     };
 
+/// What the write sheet says when even the name and the first record do
+/// not fit a tag of [capacity] bytes.
+String emergencyTagTooSmall(AppLocalizations l10n, int capacity) =>
+    l10n.emergencyTag_tooSmall(capacity);
+
 /// The menu label for a call [target].
 String emergencyCallTargetName(
   AppLocalizations l10n,

@@ -49,7 +49,7 @@ Only `n` is required; `f` defaults to `1`. A reader ignores keys it does not kno
 
 ## Text record
 
-Plain text, one item per line, labels in the language of the diver's app. The order puts what a responder needs first:
+Plain text, one item per line, labels in the language of the diver's app and the date on the last line in the diver's date format (the link's `w` is always `YYYY-MM-DD`). The order puts what a responder needs first:
 
     EMERGENCY INFO
     Name: Sam Diver (born 1984)

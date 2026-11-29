@@ -8,6 +8,17 @@ class EmergencyTagContact extends Equatable {
 
   const EmergencyTagContact({this.name, this.relation, this.phone});
 
+  /// A null argument keeps the current value.
+  EmergencyTagContact copyWith({
+    String? name,
+    String? relation,
+    String? phone,
+  }) => EmergencyTagContact(
+    name: name ?? this.name,
+    relation: relation ?? this.relation,
+    phone: phone ?? this.phone,
+  );
+
   @override
   List<Object?> get props => [name, relation, phone];
 }

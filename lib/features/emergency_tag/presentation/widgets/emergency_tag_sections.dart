@@ -1,9 +1,26 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/emergency_tag/domain/entities/emergency_tag_choices.dart';
 import 'package:submersion/features/emergency_tag/presentation/utils/emergency_tag_draft.dart';
 import 'package:submersion/features/emergency_tag/presentation/utils/emergency_tag_l10n.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// A section title's inset inside its card.
+const _titlePadding = EdgeInsets.fromLTRB(
+  Spacing.s16,
+  Spacing.s8,
+  Spacing.s16,
+  0,
+);
+
+/// A note's inset under a section's rows.
+const _notePadding = EdgeInsets.fromLTRB(
+  Spacing.s16,
+  Spacing.s4,
+  Spacing.s16,
+  Spacing.s8,
+);
 
 /// That anyone who taps the tag can read it.
 class EmergencyTagWarning extends StatelessWidget {
@@ -17,12 +34,12 @@ class EmergencyTagWarning extends StatelessWidget {
     return Card(
       color: scheme.errorContainer,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Spacing.s12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(Icons.visibility_outlined, color: scheme.onErrorContainer),
-            const SizedBox(width: 12),
+            const SizedBox(width: Spacing.s12),
             Expanded(
               child: Text(
                 text,
@@ -37,6 +54,10 @@ class EmergencyTagWarning extends StatelessWidget {
 }
 
 /// What a tap on the tag does, and with a call, which number it dials.
+///
+/// It shows [EmergencyTagDraft.choices], fallbacks applied, and builds each
+/// change from [EmergencyTagDraft.stored], so only what the diver touched
+/// changes.
 class EmergencyTagTapSection extends StatelessWidget {
   const EmergencyTagTapSection({
     super.key,
@@ -51,23 +72,24 @@ class EmergencyTagTapSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final choices = draft.choices;
+    final shown = draft.choices;
+    final stored = draft.stored;
     final canCall = draft.callTargets.isNotEmpty;
     void pick(EmergencyTagPrimary? primary) {
-      if (primary != null) onChanged(choices.copyWith(primary: primary));
+      if (primary != null) onChanged(stored.copyWith(primary: primary));
     }
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
         child: RadioGroup<EmergencyTagPrimary>(
-          groupValue: choices.primary,
+          groupValue: shown.primary,
           onChanged: pick,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                padding: _titlePadding,
                 child: Text(
                   l10n.emergencyTag_tap_title,
                   style: theme.textTheme.titleMedium,
@@ -90,12 +112,12 @@ class EmergencyTagTapSection extends StatelessWidget {
                       : l10n.emergencyTag_noCallNumber,
                 ),
               ),
-              if (choices.primary == EmergencyTagPrimary.call)
+              if (shown.primary == EmergencyTagPrimary.call)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  padding: _notePadding,
                   child: DropdownButtonFormField<EmergencyCallTarget>(
                     key: const Key('emergencyTag_callTarget'),
-                    initialValue: choices.callTarget,
+                    initialValue: shown.callTarget,
                     decoration: InputDecoration(
                       labelText: l10n.emergencyTag_callTarget,
                     ),
@@ -108,7 +130,7 @@ class EmergencyTagTapSection extends StatelessWidget {
                     ],
                     onChanged: (target) {
                       if (target != null) {
-                        onChanged(choices.copyWith(callTarget: target));
+                        onChanged(stored.copyWith(callTarget: target));
                       }
                     },
                   ),
@@ -118,13 +140,13 @@ class EmergencyTagTapSection extends StatelessWidget {
                   key: const Key('emergencyTag_includeText'),
                   title: Text(l10n.emergencyTag_includeText),
                   subtitle: Text(l10n.emergencyTag_includeText_hint),
-                  value: choices.includeText,
+                  value: shown.includeText,
                   onChanged: (on) =>
-                      onChanged(choices.copyWith(includeText: on)),
+                      onChanged(stored.copyWith(includeText: on)),
                 )
               else
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  padding: _notePadding,
                   child: Text(
                     l10n.emergencyTag_tap_textNote,
                     style: theme.textTheme.bodySmall,
@@ -155,19 +177,22 @@ class EmergencyTagFieldsSection extends StatelessWidget {
     final theme = Theme.of(context);
     return Card(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: _titlePadding,
               child: Text(
                 l10n.emergencyTag_include_title,
                 style: theme.textTheme.titleMedium,
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.s16,
+                vertical: Spacing.s4,
+              ),
               child: Text(
                 l10n.emergencyTag_include_nameAlways,
                 style: theme.textTheme.bodySmall,
@@ -190,13 +215,15 @@ class EmergencyTagFieldsSection extends StatelessWidget {
       subtitle: recorded ? null : Text(l10n.emergencyTag_notRecorded),
       value: recorded && draft.choices.fields.contains(field),
       onChanged: recorded
-          ? (on) => onChanged(draft.choices.withField(field, on))
+          ? (on) => onChanged(draft.stored.withField(field, on))
           : null,
     );
   }
 }
 
-/// The tag's text exactly as written, and how much room it takes.
+/// The tag's text exactly as written, and how much room it takes. A link
+/// tag with the text left off carries only the link, which the preview says
+/// above the details its web page shows.
 class EmergencyTagPreview extends StatelessWidget {
   const EmergencyTagPreview({super.key, required this.draft});
 
@@ -209,7 +236,7 @@ class EmergencyTagPreview extends StatelessWidget {
     final smallest = draft.smallestTag;
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -217,13 +244,21 @@ class EmergencyTagPreview extends StatelessWidget {
               l10n.emergencyTag_preview_title,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 12),
+            if (!draft.includeText) ...[
+              const SizedBox(height: Spacing.s8),
+              Text(
+                l10n.emergencyTag_preview_linkOnly,
+                key: const Key('emergencyTag_previewLinkOnly'),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+            const SizedBox(height: Spacing.s12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(Spacing.s12),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(Radii.r8),
               ),
               child: SelectableText(
                 draft.text,
@@ -231,18 +266,31 @@ class EmergencyTagPreview extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s12),
             Text(l10n.emergencyTag_size(draft.tagBytes)),
-            Text(
-              smallest == null
-                  ? l10n.emergencyTag_size_tooBig
-                  : l10n.emergencyTag_size_fits(smallest),
-              style: smallest == null
-                  ? theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.error,
-                    )
-                  : theme.textTheme.bodyMedium,
-            ),
+            if (smallest == null)
+              Row(
+                key: const Key('emergencyTag_sizeTooBig'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    size: 20,
+                    color: theme.colorScheme.error,
+                  ),
+                  const SizedBox(width: Spacing.s8),
+                  Expanded(
+                    child: Text(
+                      l10n.emergencyTag_size_tooBig,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Text(l10n.emergencyTag_size_fits(smallest)),
           ],
         ),
       ),

@@ -128,5 +128,43 @@ void main() {
         'tel:+15551234567',
       );
     });
+
+    test('drops an extension a dialler cannot take', () {
+      expect(
+        EmergencyTagBuilder.dialable('+1 919 684 9111 ext. 2'),
+        'tel:+19196849111',
+      );
+      expect(
+        EmergencyTagBuilder.dialable('+1 919 684 9111 x204'),
+        'tel:+19196849111',
+      );
+    });
+
+    test('keeps the plus after a label, and stops at a note', () {
+      expect(
+        EmergencyTagBuilder.dialable('Mobile: +61 400 123 456'),
+        'tel:+61400123456',
+      );
+      expect(
+        EmergencyTagBuilder.dialable('+61 400 123 456 (after 6pm 2)'),
+        'tel:+61400123456',
+      );
+    });
+
+    test('dials only the first of two numbers', () {
+      expect(
+        EmergencyTagBuilder.dialable('+61 400 123 456 / +61 2 9876 5432'),
+        'tel:+61400123456',
+      );
+      expect(
+        EmergencyTagBuilder.dialable('+61 400 123 456, +61 2 9876 5432'),
+        'tel:+61400123456',
+      );
+    });
+
+    test('a field with no digit has nothing to dial', () {
+      expect(EmergencyTagBuilder.dialable('ask the boat crew'), isNull);
+      expect(EmergencyTagBuilder.dialable('+'), isNull);
+    });
   });
 }

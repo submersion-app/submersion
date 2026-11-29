@@ -1,3 +1,4 @@
+import 'package:submersion/core/util/phone_uri.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/emergency_tag/domain/entities/emergency_tag_choices.dart';
 import 'package:submersion/features/emergency_tag/domain/entities/emergency_tag_info.dart';
@@ -82,7 +83,9 @@ abstract final class EmergencyTagBuilder {
   static final _directionMarks = RegExp(
     '[\u200e\u200f\u202a-\u202e\u2066-\u2069]',
   );
-  static final _trunkZero = RegExp(r'^(\+\d{1,4})\s*\(\s*0\s*\)');
+
+  /// Where a second number starts in a field that holds two.
+  static final _nextNumber = RegExp('[/,;]');
 
   /// The call targets [diver] has a number for, in menu order.
   static List<EmergencyCallTarget> callTargets(Diver diver) => [
@@ -90,20 +93,20 @@ abstract final class EmergencyTagBuilder {
       if (dialable(_number(diver, target)) != null) target,
   ];
 
-  /// [number] as a `tel:` link: digits, with a leading plus kept. Null when
-  /// no digit is left. The invisible direction marks a copied number can
-  /// carry are dropped first, and so is a bracketed 0 after the country code
-  /// ("+44 (0)20 ..."), the trunk prefix dialled only from inside that
-  /// country.
+  /// [number] as a `tel:` link, by the rules every dialler in the app uses
+  /// ([phoneUri]): a plus before the digits kept, a bracketed trunk 0 and an
+  /// extension dropped, a label before the number skipped and a note after
+  /// it ignored. Null when no digit is left. The invisible direction marks a
+  /// copied number can carry are dropped first, and only the first of two
+  /// numbers ("... / ...") is dialled.
   static String? dialable(String? number) {
     if (number == null) return null;
-    final trimmed = number
+    final first = number
         .replaceAll(_directionMarks, '')
-        .trim()
-        .replaceFirstMapped(_trunkZero, (m) => m[1]!);
-    final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.isEmpty) return null;
-    return 'tel:${trimmed.startsWith('+') ? '+' : ''}$digits';
+        .split(_nextNumber)
+        .first;
+    final path = phoneUri(first).path;
+    return path.replaceAll('+', '').isEmpty ? null : 'tel:$path';
   }
 
   /// The `tel:` link a call tag dials for [target]; null when [diver] has no

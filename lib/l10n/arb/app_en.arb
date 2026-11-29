@@ -27457,6 +27457,17 @@
   "emergencyTag_text_someLeftOff": "Some details were left off to fit the tag.",
   "emergencyTag_card_qrLink": "Scan for these details on a phone.",
   "emergencyTag_card_qrCall": "Scan to call.",
+  "emergencyTag_preview_linkOnly": "This tag holds only the link. Its web page shows these details:",
+  "emergencyTag_printFailed": "The card could not be made. Please try again.",
+  "emergencyTag_tooSmall": "This tag is too small ({capacity} bytes) to hold even your name and the link or number.",
+  "@emergencyTag_tooSmall": {
+    "description": "The NFC write sheet, when even the name and the first record (the link or the number to call) do not fit the tag",
+    "placeholders": {
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
   "settings_conflict_field_emergencyTagShare": "Emergency tag choices",
   "addChamber_title": "Add chamber",
   "addChamber_name": "Name",
