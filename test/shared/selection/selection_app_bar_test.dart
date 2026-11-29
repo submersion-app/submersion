@@ -865,6 +865,34 @@ void main() {
       );
     });
 
+    testWidgets('select all on a paged list keeps the inline split', (
+      tester,
+    ) async {
+      // The loaded page holds 3 rows; Select all reaches 15,000. Measured
+      // for the page alone, the title would grow by two digits after it and
+      // push inline extras into the menu (Copilot on #5202).
+      setWidth(tester, 700);
+      controller.enterImplicit('a');
+      await tester.pumpWidget(
+        host(maxInlineActions: 5, actions: fiveExtras(), hasUnloadedRows: true),
+      );
+      await tester.pumpAndSettle();
+      int inlineCount() => [
+        for (final id in const ['one', 'two', 'three', 'four', 'five'])
+          if (find
+              .byKey(ValueKey('selection_action_$id'))
+              .evaluate()
+              .isNotEmpty)
+            id,
+      ].length;
+      final before = inlineCount();
+
+      controller.selectAll([for (var i = 0; i < 15000; i++) 'id$i']);
+      await tester.pumpAndSettle();
+      expect(find.text('15000 selected'), findsOneWidget);
+      expect(inlineCount(), before);
+    });
+
     testWidgets('a wide screen still shows every requested extra inline', (
       tester,
     ) async {

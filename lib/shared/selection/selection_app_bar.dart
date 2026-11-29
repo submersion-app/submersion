@@ -200,7 +200,10 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// The title's room is the width of the count the selection can reach (every
   /// selectable row, or the current count if higher), not of the current one,
   /// so the split holds steady while the diver checks rows rather than
-  /// shuffling an icon into the menu as the count gains a digit. The title is
+  /// shuffling an icon into the menu as the count gains a digit. A paged list
+  /// with rows still unloaded can reach a total the bar is not told, so it
+  /// reserves for [_unloadedCountBound] instead, which keeps Select all (which
+  /// loads every row first) from moving an icon too. The title is
   /// a soft claim: when even zero extras leave it less room, it is the title
   /// that shrinks (the toolbar ellipsizes it), never a control.
   int _inlineCountFor(BuildContext context, double width, int count) {
@@ -224,7 +227,13 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     final room =
         width -
         chrome -
-        _titleWidth(context, math.max(count, selectableIds.length)) -
+        _titleWidth(
+          context,
+          math.max(
+            count,
+            hasUnloadedRows ? _unloadedCountBound : selectableIds.length,
+          ),
+        ) -
         _baselineControlCount * _controlWidth;
     final slots = math.max(0, (room / _controlWidth).floor());
 
@@ -233,6 +242,11 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     // Something overflows, so the menu button takes one of the slots.
     return (slots - 1).clamp(0, requested);
   }
+
+  /// The count a paged list's title is measured for while rows are still
+  /// unloaded: five digits, past the largest logs the app serves (around
+  /// 15,000 dives).
+  static const int _unloadedCountBound = 99999;
 
   /// Gap between the close button and the title in the pane shell.
   static const double _paneTitleGap = Spacing.s8;
