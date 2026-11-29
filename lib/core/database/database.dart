@@ -1862,6 +1862,10 @@ class AppDatabase extends _$AppDatabase {
     // and show_trip_country_flags, seeded from show_country_flags (issue
     // #5001). The floor does not move.
     396,
+    // v397: equipment.seller_buddy_id and equipment.seller_dive_center_id,
+    // who sold a gear item (issue #5140). Nullable, no backfill; the floor
+    // does not move. Numbered 397 because open work claims 395.
+    397,
     // v398 (issue #5040): a dive reads its site's altitude and water type;
     // the copies linking a site made are cleared and an empty entry or exit
     // method is filled from a site listing one. The floor rises to 398 (see

@@ -394,6 +394,13 @@ extension RungsFromV340 on AppDatabase {
     if (from < 396) await _seedCountryFlagSwitches();
     if (from < 396) await reportProgress();
 
+    // v397 (issue #5140): equipment.seller_buddy_id and
+    // seller_dive_center_id, who sold a gear item. Nullable, no backfill,
+    // re-asserted in beforeOpen; the floor does not move. Numbered 397
+    // because open work claims 395.
+    if (from < 397) await _assertEquipmentSellerColumns();
+    if (from < 397) await reportProgress();
+
     // v398 (issue #5040): a dive reads its site's altitude and water type
     // rather than a copy, so the copies linking a site made (a value equal
     // to the site's) are cleared, and an empty entry or exit method is
