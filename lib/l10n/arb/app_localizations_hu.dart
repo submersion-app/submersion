@@ -7982,6 +7982,22 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count videó',
+      one: '1 videó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => 'Jegyzetek';
 
   @override
@@ -21492,6 +21508,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Nincsenek elérhető fotók';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Nincs elérhető fotó vagy videó';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {

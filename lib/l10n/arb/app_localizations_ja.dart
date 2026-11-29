@@ -7710,6 +7710,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '動画$count本',
+      one: '動画1本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos、$videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => 'メモ';
 
   @override
@@ -20803,6 +20819,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => '写真がありません';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable => '写真や動画はありません';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {

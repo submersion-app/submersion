@@ -8002,6 +8002,22 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vídeos',
+      one: '1 vídeo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => 'Notas';
 
   @override
@@ -21577,6 +21593,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'No hay fotos disponibles';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'No hay fotos ni vídeos disponibles';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {

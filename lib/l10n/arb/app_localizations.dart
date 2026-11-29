@@ -12500,6 +12500,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
   String diveLog_detail_sightingPhotos(int count);
 
+  /// Chip on a species row of the dive page: how many of the dive's videos are tagged with that species (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String diveLog_detail_sightingVideos(int count);
+
+  /// Chip on a species row of the dive page when the species is in both photos and videos, such as '2 photos, 1 video' (issue #5177). photos is the photo count and videos the video count, each already worded.
+  ///
+  /// In en, this message translates to:
+  /// **'{photos}, {videos}'**
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos);
+
   /// No description provided for @diveLog_detail_section_notes.
   ///
   /// In en, this message translates to:
@@ -33944,6 +33956,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No photos available'**
   String get media_photoViewer_noPhotosAvailable;
+
+  /// Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos available'**
+  String get media_photoViewer_noPhotosOrVideosAvailable;
 
   /// No description provided for @media_photoViewer_pageIndicator.
   ///

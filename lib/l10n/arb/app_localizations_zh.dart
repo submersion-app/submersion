@@ -7596,6 +7596,22 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个视频',
+      one: '1 个视频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos，$videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => '备注';
 
   @override
@@ -20504,6 +20520,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => '无照片可用';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable => '没有可用的照片或视频';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
