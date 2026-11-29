@@ -94,6 +94,18 @@
 # off. The default per-file cost comes from a real push (see TEST_FILE_COST
 # below), not from the whole suite, whose even mix costs less per file.
 #
+# The test queue: every worktree shares one machine, and each hook used to
+# size its test run as if it had that machine to itself. Eight pushes after a
+# merge wave from main ran 46 test processes at a load average of 53 on 18
+# cores; each took over 30 minutes and every other git command crawled. So the
+# test stage now takes a turn from scripts/testing/test_slots.sh: at most
+# TEST_SLOTS pushes run tests at once, first come first served, and the rest
+# wait. A push that starts beside a running one divides the isolates between
+# them, keeping the total near the 16 that test_concurrency.sh measured as the
+# knee. Format, analyze and the l10n check do not wait, and neither does a
+# SKIP_TESTS=1 or DRY_RUN=1 push. A slot held by a hook that has exited is
+# freed at once, and a push that has waited TEST_SLOT_WAIT seconds runs anyway.
+#
 # Escape hatches:
 #   RUN_ALL_TESTS=1    git push   run the entire suite locally, as bundles, via
 #                                 scripts/testing/run_all_tests.sh (also runnable alone)
@@ -110,6 +122,10 @@
 #   RUN_ALL_TESTS_ARG_LIMIT=N git push  the longest path list one flutter test
 #                                 call may carry, in characters (default 8000)
 #   TEST_CONCURRENCY=N git push   override the parallel test-isolate count
+#   TEST_SLOTS=N       git push   how many pushes on this machine may run their
+#                                 tests at once (default 2; 0 turns the queue off)
+#   TEST_SLOT_WAIT=N   git push   the longest a push waits for a turn, in
+#                                 seconds (default 1800), before running anyway
 #   L10N_SAMPLE=N      git push   override the generated-l10n importer sample
 #   HUB_SAMPLE=N       git push   override the hub importer sample
 #   HUB_THRESHOLD=N    git push   override the importer count that makes a hub
@@ -533,6 +549,61 @@ if [ -n "${TEST_FILE_SECONDS:-}" ]; then
     fi
 fi
 
+# The test queue (see the header). TEST_SLOTS of zero in any spelling turns it
+# off, which sanitized_override would refuse, so it is settled first.
+TEST_SLOT_COUNT=2
+case "${TEST_SLOTS:-}" in
+    '') ;;
+    *[!0]*) TEST_SLOT_COUNT="$(sanitized_override TEST_SLOTS "$TEST_SLOTS" 2)" ;;
+    *) TEST_SLOT_COUNT=0 ;;
+esac
+TEST_SLOT_WAIT_SECONDS=1800
+if [ -n "${TEST_SLOT_WAIT:-}" ]; then
+    TEST_SLOT_WAIT_SECONDS="$(sanitized_override TEST_SLOT_WAIT "$TEST_SLOT_WAIT" 1800)"
+fi
+
+# Waits for this push's turn to run tests, then divides the isolates with the
+# pushes already running, unless TEST_CONCURRENCY set them. Called just before
+# a test run, so a push that runs no tests never queues. The queue lives in the
+# common git directory, which every worktree of this clone shares, and the
+# helper comes from beside this hook, like test_concurrency.sh; without it the
+# push runs as before.
+take_test_turn() {
+    local common_dir share
+    if [ "$TEST_SLOT_COUNT" -eq 0 ] || [ ! -f "$HOOK_SCRIPTS/test_slots.sh" ]; then
+        return 0
+    fi
+    common_dir="$(git rev-parse --git-common-dir 2>/dev/null || true)"
+    if [ -z "$common_dir" ] || ! common_dir="$(cd "$common_dir" 2>/dev/null && pwd)"; then
+        return 0
+    fi
+    # shellcheck source=../scripts/testing/test_slots.sh
+    . "$HOOK_SCRIPTS/test_slots.sh"
+    # Read by the sourced helper.
+    # shellcheck disable=SC2034
+    TEST_SLOT_DIR="$common_dir/pre-push-test-slots"
+    TEST_SLOTS="$TEST_SLOT_COUNT"
+    TEST_SLOT_WAIT="$TEST_SLOT_WAIT_SECONDS"
+    # shellcheck disable=SC2034
+    TEST_SLOT_LABEL="$(basename "$PROJECT_ROOT")"
+    # Leave the queue however the hook ends. An interrupt is turned into an
+    # exit so the EXIT trap runs; a ticket left by a harder kill is cleared by
+    # the next push, since its hook is gone.
+    trap release_test_slot EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    claim_test_slot
+    if [ "$TEST_SLOT_AHEAD" -gt 0 ] && [ -z "${TEST_CONCURRENCY:-}" ]; then
+        share=$((CONCURRENCY / (TEST_SLOT_AHEAD + 1)))
+        if [ "$share" -lt 2 ]; then share=2; fi
+        if [ "$share" -lt "$CONCURRENCY" ]; then
+            echo "Sharing the machine with ${TEST_SLOT_AHEAD} other push(es) running tests:" \
+                "concurrency ${CONCURRENCY} -> ${share}."
+            CONCURRENCY="$share"
+        fi
+    fi
+}
+
 # Shared test runner: "$@" is an explicit file list; empty means whole suite.
 run_tests() {
     flutter test --exclude-tags performance --concurrency="$CONCURRENCY" "$@"
@@ -644,6 +715,7 @@ run_full_suite() {
 }
 
 if [ "${RUN_ALL_TESTS:-0}" = "1" ]; then
+    take_test_turn
     echo "🧪 Running FULL test suite (RUN_ALL_TESTS=1, concurrency $CONCURRENCY)..."
     if ! run_full_suite; then
         echo ""
@@ -1049,6 +1121,7 @@ fi
 if [ "$run_whole_suite" = "1" ]; then
     printf '%s\n' "$budget_notes"
     echo ""
+    take_test_turn
     echo "Running the whole test suite as bundles (concurrency $CONCURRENCY)..."
     if ! run_full_suite; then
         echo ""
@@ -1062,6 +1135,7 @@ elif [ "${#test_files[@]}" -gt 0 ]; then
         printf '%s\n' "$budget_notes"
         echo ""
     fi
+    take_test_turn
     if selection_bundles "${#test_files[@]}"; then
         echo "Running ${#test_files[@]} affected test file(s) as bundles (concurrency $CONCURRENCY)..."
     else

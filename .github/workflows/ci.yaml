@@ -991,6 +991,13 @@ jobs:
         # no error message. Stubs dart/flutter, so no toolchain is needed here.
         run: ./scripts/testing/pre_push_hook_test.sh
 
+      - name: Run pre-push test queue test
+        # The hook lets only a few pushes on one machine run tests at once
+        # (scripts/testing/test_slots.sh): eight worktrees pushing together
+        # ran the load average to 53 on 18 cores. Uses sleep processes as the
+        # other pushes, so no toolchain is needed here.
+        run: ./scripts/testing/test_slots_test.sh
+
       - name: Run full-suite runner test
         # scripts/testing/run_all_tests.sh bundles the whole suite for a local run and
         # names the failing files (issue #2512). Stubs flutter, so no toolchain
