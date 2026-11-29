@@ -6,6 +6,15 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // A move takes the media's species tags along (issue #5122).
+  'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDive':
+      'moveMediaToDive',
+  'lib/features/media/data/repositories/media_species_repository.dart:setTagSighting':
+      'moveMediaToDive',
+  // The photo viewer's and gear page's saves make the same link edit the
+  // media writer makes with addGear and removeGear (issue #5046).
+  '$media/media_gear_repository.dart:replaceGear': 'addGear',
+  '$media/media_gear_repository.dart:replaceMedia': 'addGear',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart:bulkUpdateFields':
       'BulkDiveEditService',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart:bulkSetSite':
@@ -114,6 +123,9 @@ final reachedThrough = <String, String>{
       'deleteOwnedEquipment',
   'lib/features/equipment/data/repositories/equipment_repository_impl.dart:saveAttributes':
       'updateEquipment',
+  // Saving the newest firmware record sets the item's version (#5104).
+  'lib/features/equipment/data/repositories/equipment_firmware_version.dart:setRecordedFirmwareVersion':
+      'createRecord',
   'lib/features/equipment/data/repositories/service_schedule_repository.dart:applyBaselines':
       'createEquipment',
   'lib/features/planner/data/repositories/dive_plan_mission_store.dart:deleteAll':
@@ -398,6 +410,8 @@ final covered = <String, String>{
   '$gear/service_schedule_repository.dart:applyBaselines': 'equipment',
   for (final method in const ['createRecord', 'updateRecord', 'deleteRecord'])
     '$gear/service_record_repository.dart:$method': 'service_records',
+  '$gear/equipment_firmware_version.dart:setRecordedFirmwareVersion':
+      'service_records',
   '$gear/equipment_repository_impl.dart:replaceChild': 'equipment',
   for (final method in const ['create', 'update', 'delete'])
     '$gear/equipment_observation_repository.dart:$method':
@@ -717,6 +731,11 @@ final covered = <String, String>{
     ('media_people_repository.dart', 'removeTag'),
     ('media_species_repository.dart', 'addTag'),
     ('media_species_repository.dart', 'removeTag'),
+    ('media_species_repository.dart', 'setTagSighting'),
+    ('media_gear_repository.dart', 'addGear'),
+    ('media_gear_repository.dart', 'removeGear'),
+    ('media_gear_repository.dart', 'replaceGear'),
+    ('media_gear_repository.dart', 'replaceMedia'),
     ('media_color_adjustment_repository.dart', 'setColorAdjustment'),
     ('media_color_adjustment_repository.dart', 'applySlidersToDive'),
     ('site_attachment_repository.dart', 'setAttachmentDetails'),

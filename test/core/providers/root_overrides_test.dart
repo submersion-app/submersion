@@ -20,6 +20,7 @@ import 'package:submersion/features/settings/presentation/providers/media_cache_
 import 'package:submersion/features/settings/presentation/providers/network_proxy_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
@@ -179,6 +180,28 @@ void main() {
       prefs.getBool(SettingsKeys.speciesIdDownloadPromptDismissed),
       isTrue,
     );
+  });
+
+  test('backs the marine life box limit with SharedPreferences', () async {
+    SharedPreferences.setMockInitialValues({
+      SettingsKeys.speciesIdBoxLimit: 16,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final logFileService = LogFileService(
+      logDirectory: p.join(Directory.systemTemp.path, 'submersion-test'),
+    );
+
+    final container = ProviderContainer(
+      overrides: rootProviderOverrides(
+        prefs: prefs,
+        logFileService: logFileService,
+      ).cast(),
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(boxLimitNotifierProvider), 16);
+    await container.read(boxLimitNotifierProvider.notifier).setLimit(24);
+    expect(prefs.getInt(SettingsKeys.speciesIdBoxLimit), 24);
   });
 
   test('backs the viewer fullscreen mode with SharedPreferences', () async {

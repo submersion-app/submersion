@@ -4,13 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// v397 adds `trip_site_wishes`: the dive sites a diver wants to dive on a
+/// v406 adds `trip_site_wishes`: the dive sites a diver wants to dive on a
 /// trip. A new synced table; the compatibility floor does not move.
 void main() {
-  test('v397 is in the migration ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(397));
-    expect(AppDatabase.migrationVersions, contains(397));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(397));
+  test('v406 is in the migration ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(406));
+    expect(AppDatabase.migrationVersions, contains(406));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(406));
   });
 
   test('a fresh database has the table, its columns and its index', () async {

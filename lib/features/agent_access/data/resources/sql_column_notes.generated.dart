@@ -381,6 +381,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'planner_scr_vo2': 'Planner default diver VO2 on a CMF loop, surface L per minute',
     'planner_turn_pressure_rule': 'planner air-break and turn-pressure global defaults',
     'pp_o2_deco_bands_enabled': 'Per-O2-band deco ppO2 limits: an optional, finer-grained alternative to the single ppO2MaxDeco above, scoped to the Dive Planner only',
+    'preferred_currency_codes': 'the currencies this diver lists first in every currency picker, a JSON list of ISO 4217 codes in the diver\'s order',
     'profile_color_avelo_buoyancy': 'the three Avelo lines',
     'profile_metrics_follow_viewport': 'profile metric overlays follow the zoomed depth window, and the passive-SCR ratio',
     'profile_zoom_time_only': 'the profile chart zooms time alone',
@@ -437,7 +438,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'social_handle': 'buddy card swap: a handle shared on the diver\'s card, and which fields the diver shares, as JSON (null = defaults)',
   },
   'dives': {
-    'altitude': 'Altitude for altitude diving',
+    'altitude': 'The dive\'s own altitude in meters',
     'assumed_vo2': 'Assumed O2 consumption L per minute',
     'bottom_time': 'seconds (bottom time)',
     'cns_end': 'CNS% at dive end',
@@ -495,6 +496,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'visibility_max_meters': 'high end of a visibility range in meters, exclusive',
     'visibility_meters': 'measured horizontal visibility in meters, canonical from v144 on',
     'visibility_min_meters': 'low end of a visibility range in meters, inclusive',
+    'water_type': 'The dive\'s own water type',
     'weather_code': 'Raw WMO weather code from the forecast provider',
     'weather_fetched_at': 'Unix seconds',
     'weather_source': 'enum: WeatherSource.name',
@@ -504,17 +506,24 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'wind_speed': 'Weather conditions',
   },
   'document_pages': {
+    'library_file_id': 'The `pages/<id>.bin` file of a shared library that holds these bytes',
     'side': '\'front\' or \'back\' for card types',
   },
   'documents': {
+    'diver_id': 'Null exactly when sharedLibraryId is set',
+    'shared_library_id': 'The shared site library this document belongs to',
     'type': 'DocumentType storage name',
   },
   'equipment': {
     'buoyancy_kg': 'Buoyancy metadata: net in-water buoyancy in kg (positive floats), and dry weight in kg (feeds displacement scaling)',
+    'catalogue_answers': 'What the diver has settled about equipment catalogue records for this item, as JSON: records that are not this item and fields left empty when offered',
+    'catalogue_id': 'The equipment catalogue record this item is',
     'cover_media_id': 'The media row chosen to represent this item in the equipment list and page header',
     'custom_reminder_days': 'JSON array override, e.g. "[7, 30]"',
     'custom_reminder_enabled': 'Notification overrides',
     'parent_equipment_id': 'the item this one is installed in (an O2 cell in a rebreather, a battery in a computer)',
+    'seller_buddy_id': 'Who sold the item: a buddy or a saved dive centre',
+    'seller_dive_center_id': 'The saved dive centre that sold the item',
     'size': 'S, M, L, XL, or specific size',
     'status': 'active, needsService, retired, etc.',
     'thickness': '2,3,4,5,6 or 6mm',
@@ -731,6 +740,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'exposure_intervals': 'JSON object of ExposureUnit name to interval for the units that have no column of their own ({"coldDives": 50})',
   },
   'service_records': {
+    'firmware_version': 'the version a firmware update installed',
     'provider': 'Shop or technician name',
     'service_category': 'renamed from serviceType',
     'service_kind_id': 'which service kind this record fulfills (resets that clock)',
@@ -744,6 +754,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'sightings': {
     'abundance': 'NULL when count is exact, else seen, single, few, many or abundant with count 1',
+    'seen_at_seconds': 'when in the dive the diver saw the species, in seconds from the dive start (the profile\'s time axis)',
   },
   'site_features': {
     'bearing_deg': '0-359 compass degrees',

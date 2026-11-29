@@ -5,20 +5,28 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_name_row.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_offer_line.dart';
+import 'package:submersion/features/equipment/presentation/widgets/gear_value_estimate_line.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_seller_field.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_custom_fields_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
@@ -126,7 +134,13 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
     final now = _session.valueOf(gearPriceField);
     _session.set(gearPriceField, (
       price: now.price,
-      currency: gearCurrencyOrDefault(_currency.text, _fallbackCurrency),
+      currency: gearCurrencyOrDefault(
+        _currency.text,
+        _fallbackCurrency,
+        unresolved: _initialCurrency.trim().isEmpty
+            ? _fallbackCurrency
+            : _initialCurrency,
+      ),
     ));
   }
 
@@ -157,6 +171,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
+    final catalogue = ref.watch(equipmentCatalogueProvider).value;
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {
@@ -165,15 +180,47 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
         final wanted = working.isWanted;
         final attributes = _attributes(type);
         final purchaseDate = _session.valueOf(gearPurchaseDateField);
+        final estimateOffers = <String, GearValueEstimate>{};
+        final estimatedFrom = <String, String>{};
+        for (final key in gearEstimableKeys) {
+          if (isGearValueEstimated(working, key)) {
+            final from = working.catalogueAnswers.estimates[key]!.from;
+            estimatedFrom[key] = switch (catalogue?.byId(from)) {
+              final record? => gearEstimateModelName(record),
+              null => from,
+            };
+          } else if (catalogue != null) {
+            if (estimateGearValue(working, catalogue, key) case final offer?) {
+              estimateOffers[key] = offer;
+            }
+          }
+        }
         Widget attributeSection(AttributeGroup group) =>
             EquipmentAttributeFormSection(
-              key: ValueKey('gear-attrs-${group.name}-${type.name}'),
+              // A catalogue review sets values the inputs took once: a new
+              // revision rebuilds them (issue #5118).
+              key: ValueKey(
+                'gear-attrs-${group.name}-${type.name}-'
+                '${gearCatalogueRevision(_session)}',
+              ),
               type: type,
               group: group,
               values: attributes,
               units: units,
               onChanged: _attributeChanged,
               onCleared: _attributeCleared,
+              estimateOffers: estimateOffers,
+              estimatedFrom: estimatedFrom,
+              onUseEstimate: (estimate) =>
+                  holdGearValueEstimate(_session, estimate),
+              fieldOverrides: {
+                // Who sold it: a buddy, a dive centre or a typed name
+                // (issue #5140).
+                EquipmentAttrKeys.retailer: EquipmentSellerField(
+                  value: _session.valueOf(gearSellerField),
+                  onChanged: (v) => _session.set(gearSellerField, v),
+                ),
+              },
             );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -205,31 +252,13 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               _ParentPicker(session: _session, type: type),
               const SizedBox(height: 16),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('gear-edit-brand'),
-                    controller: _brand.controller,
-                    decoration: InputDecoration(
-                      labelText: l10n.equipment_edit_brandLabel,
-                      prefixIcon: const Icon(Icons.business),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: TextField(
-                    key: const ValueKey('gear-edit-model'),
-                    controller: _model.controller,
-                    decoration: InputDecoration(
-                      labelText: l10n.equipment_edit_modelLabel,
-                      prefixIcon: const Icon(Icons.info_outline),
-                    ),
-                  ),
-                ),
-              ],
+            GearCatalogueNameRow(
+              type: type,
+              brand: _brand.controller,
+              model: _model.controller,
             ),
+            // The catalogue has the model typed (issue #5118).
+            GearCatalogueOfferLine(session: _session),
             const SizedBox(height: 16),
             attributeSection(AttributeGroup.spec),
             // The item's colour and its place on the figure (#2326, #4493).
@@ -244,6 +273,11 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                   prefixIcon: const Icon(Icons.numbers),
                 ),
               ),
+            // The firmware it runs and its maker's firmware page (#5104).
+            if (EquipmentAttributeCatalog.hasFirmware(type)) ...[
+              const SizedBox(height: 16),
+              attributeSection(AttributeGroup.firmware),
+            ],
             const SizedBox(height: 24),
             Text(
               l10n.equipment_edit_purchaseInfoTitle,
@@ -301,25 +335,24 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  // Common currencies as presets; any ISO code can still be
-                  // typed.
+                  // Every ISO currency, the diver's preferred ones first,
+                  // searchable by code or name; any other code can still be
+                  // typed. The stored code leads the list when it is not a
+                  // preferred one, so it stays visible and re-selectable.
                   child: DropdownMenu<String>(
                     controller: _currency,
                     expandedInsets: EdgeInsets.zero,
                     requestFocusOnTap: true,
                     enableFilter: true,
+                    filterCallback: filterCurrencyMenuEntries,
+                    searchCallback: searchCurrencyMenuEntries,
                     label: Text(l10n.equipment_edit_currencyLabel),
-                    dropdownMenuEntries: [
-                      for (final code in currencyCodesWith(_initialCurrency))
-                        DropdownMenuEntry(
-                          value: code,
-                          label: code,
-                          leadingIcon: SizedBox(
-                            width: 28,
-                            child: Center(child: Text(currencySymbol(code))),
-                          ),
-                        ),
-                    ],
+                    dropdownMenuEntries: currencyMenuEntries(
+                      allCurrencyCodesWith(
+                        _initialCurrency,
+                        preferred: ref.watch(preferredCurrencyCodesProvider),
+                      ),
+                    ),
                   ),
                 ),
               ],
