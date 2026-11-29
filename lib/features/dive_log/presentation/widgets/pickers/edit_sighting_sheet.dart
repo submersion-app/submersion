@@ -208,10 +208,14 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
                   onChanged: (s) => setState(() => _seenAt = s),
                   label: l10n.diveLog_editSighting_seenAt,
                   formatErrorText: l10n.diveLog_annotation_time_invalid,
-                  // A stored time the profile now ends before is kept until
-                  // the diver changes it: it never blocks another edit.
+                  // The field reads a leading minus, but a sighting is seen
+                  // during the dive. A stored time the profile now ends
+                  // before is kept until the diver changes it: it never
+                  // blocks another edit.
                   validator: (s) =>
-                      s > time.maxSeconds && s != widget.sighting.seenAtSeconds
+                      s < 0 ||
+                          (s > time.maxSeconds &&
+                              s != widget.sighting.seenAtSeconds)
                       ? l10n.diveLog_annotation_time_outsideDive
                       : null,
                   allowEmpty: true,

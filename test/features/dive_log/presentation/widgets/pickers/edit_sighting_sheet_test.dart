@@ -256,6 +256,19 @@ void main() {
       expect(find.text('Must be within the dive'), findsOneWidget);
     });
 
+    testWidgets('a time before the dive starts shows the error and does not '
+        'save', (tester) async {
+      // The shared field reads a leading minus (a gas switch can sit before
+      // the start), but a sighting is seen during the dive.
+      Sighting? saved;
+      await pumpTimed(tester, onSave: (s) => saved = s);
+      await tester.enterText(seenAtField(), '-1:00');
+      await tester.tap(find.text('Save Changes'));
+      await tester.pump();
+      expect(saved, isNull);
+      expect(find.text('Must be within the dive'), findsOneWidget);
+    });
+
     testWidgets('a stored time past the dive does not block other edits', (
       tester,
     ) async {
