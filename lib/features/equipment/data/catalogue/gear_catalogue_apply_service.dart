@@ -31,9 +31,10 @@ class GearCatalogueApplyService {
   /// that fails leaves none of them written; returns how many items it
   /// wrote.
   ///
-  /// An item is skipped when it was deleted, linked or unlinked elsewhere,
-  /// or stopped being [diverId]'s to see (unshared), since the list was
-  /// built; when [catalogue] now holds a different version of the record
+  /// An item is skipped when it was deleted, linked, unlinked or answered
+  /// elsewhere (a Not this model or a declined field), or stopped being
+  /// [diverId]'s to see (unshared), since the list was built: the newer
+  /// decision wins; when [catalogue] now holds a different version of the record
   /// (an update landed while the diver reviewed the old one); and when the
   /// link would be one
   /// its names do not show ([catalogueNamesRecord] against [catalogue]):
@@ -53,9 +54,7 @@ class GearCatalogueApplyService {
         for (final (:pair, :ticked) in requests) {
           if (catalogue.byId(pair.record.id) != pair.record) continue;
           final stored = await _current(pair, diverId);
-          if (stored == null || stored.catalogueId != pair.item.catalogueId) {
-            continue;
-          }
+          if (stored == null || !_unchanged(stored, pair)) continue;
           final next = gearItemWithCatalogueApplied(stored, pair.offer, ticked);
           if (!catalogueNamesRecord(next, pair.record, catalogue)) continue;
           await _repository.updateEquipment(next, notify: false);
@@ -70,10 +69,11 @@ class GearCatalogueApplyService {
   }
 
   /// The record is not this item: remembered, and an item linked to it is
-  /// unlinked.
+  /// unlinked. Not when the item was linked or unlinked since the list was
+  /// built: the answer was about a pairing that is no longer the item's.
   Future<void> notSame(GearCataloguePair pair, {String? diverId}) async {
     final stored = await _current(pair, diverId);
-    if (stored == null) return;
+    if (stored == null || stored.catalogueId != pair.item.catalogueId) return;
     final record = pair.record.id;
     await _write(
       stored.copyWith(
@@ -91,7 +91,9 @@ class GearCatalogueApplyService {
   /// ever cleared.
   Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {
     final stored = await _current(pair, diverId);
-    if (stored == null) return;
+    // Only for an item still linked to the record: declines for a link
+    // that has gone would hide the fields if it were ever made again.
+    if (stored == null || stored.catalogueId != pair.record.id) return;
     final stillOffered = {
       for (final row in offerFor(stored, pair.record).rows)
         if (row.startTicked) row.fieldName,
@@ -106,6 +108,11 @@ class GearCatalogueApplyService {
       ),
     );
   }
+
+  /// Whether [stored] still has the link and answers [pair] was built from.
+  static bool _unchanged(EquipmentItem stored, GearCataloguePair pair) =>
+      stored.catalogueId == pair.item.catalogueId &&
+      stored.catalogueAnswers == pair.item.catalogueAnswers;
 
   /// [pair]'s item as stored now, or null when it is gone or, with
   /// [diverId], no longer that diver's to see (owned or shared), as the

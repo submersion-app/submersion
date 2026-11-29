@@ -270,4 +270,48 @@ void main() {
     final stored = (await repo.getEquipmentById('a'))!;
     expect(stored.catalogueAnswers.declined['apeks-mtx-r'], {'dry_weight_kg'});
   });
+
+  // Copilot review of #5204: answers given elsewhere since listing win.
+  test('an item answered elsewhere since listing is left as it is', () async {
+    final pair = await listed(_item('a'));
+    await repo.setCatalogueLink(
+      'a',
+      catalogueId: null,
+      answers: pair.item.catalogueAnswers.withNotSame('apeks-mtx-r'),
+    );
+    expect(
+      await service.apply(catalogue: _catalogue, [
+        (pair: pair, ticked: {'dry_weight_kg'}),
+      ]),
+      0,
+    );
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueId, isNull);
+    expect(_value(stored, 'dry_weight_kg'), isNull);
+  });
+
+  test('Not this model leaves a link made since listing', () async {
+    final pair = await listed(_item('a'));
+    await repo.setCatalogueLink(
+      'a',
+      catalogueId: 'apeks-mtx-r',
+      answers: pair.item.catalogueAnswers,
+    );
+    await service.notSame(pair);
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueId, 'apeks-mtx-r');
+    expect(stored.catalogueAnswers.notSame, isEmpty);
+  });
+
+  test('No thanks leaves an item unlinked since listing', () async {
+    final pair = await listed(_item('a', link: 'apeks-mtx-r'));
+    await repo.setCatalogueLink(
+      'a',
+      catalogueId: null,
+      answers: pair.item.catalogueAnswers,
+    );
+    await service.noThanks(pair);
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueAnswers.declined, isEmpty);
+  });
 }

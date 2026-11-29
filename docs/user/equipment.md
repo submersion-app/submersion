@@ -114,9 +114,10 @@ be checked against it all at once.
 - Tap a row to see its details side by side, as in the editor. There you
   can tick a field where your value differs. **Apply** applies that row
   alone; **Not this model** removes it and is remembered for that item.
-  Apply skips an item that was linked or unlinked on another device since
-  the list was built, and one whose link its names would not show (an
-  item with no brand whose brand you left unticked).
+  Apply skips an item that was linked, unlinked or answered on another
+  device since the list was built (the newer choice wins), and one whose
+  link its names would not show (an item with no brand whose brand you
+  left unticked).
 - An item already linked to a model comes back only when the catalogue
   learns something it has empty. Its review offers **No thanks**, which
   turns those fields down so they are not offered again.
