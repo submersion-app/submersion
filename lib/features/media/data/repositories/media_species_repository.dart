@@ -12,6 +12,7 @@ import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 
@@ -27,8 +28,16 @@ import 'package:submersion/features/media/domain/entities/species_tag_chip.dart'
 /// published nothing, because tagging a photo never edits the photo
 /// (issue #1638).
 class MediaSpeciesRepository {
-  AppDatabase get _db => DatabaseService.instance.database;
-  final SyncRepository _syncRepository = SyncRepository();
+  /// [database] is the open logbook unless given: the Identify viewer gives
+  /// its own in-memory one (issue #5122), and sync bookkeeping goes there
+  /// with the rows.
+  MediaSpeciesRepository({AppDatabase? database})
+    : _database = database,
+      _syncRepository = SyncRepository(database: database);
+
+  final AppDatabase? _database;
+  AppDatabase get _db => _database ?? DatabaseService.instance.database;
+  final SyncRepository _syncRepository;
   static const Uuid _uuid = Uuid();
 
   /// Bound-variable budget per `isIn` chunk, well under SQLite's 999 limit.
@@ -155,6 +164,34 @@ class MediaSpeciesRepository {
         sightingId: sightingId == null
             ? const Value.absent()
             : Value(sightingId),
+      ),
+    );
+    await _syncRepository.markRecordPending(
+      entityType: 'mediaSpecies',
+      recordId: existing.id,
+      localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+    );
+    SyncEventBus.notifyLocalChange();
+  }
+
+  /// Points the tag linking [mediaId] and [speciesId] at [sightingId], or at
+  /// no sighting when null, for media moved onto another dive (issue #5122).
+  /// The tag's "created the sighting" mark goes with the old link: the app
+  /// created that sighting, not the one the tag points at now. No tag, or a
+  /// tag already pointing there, is left alone.
+  Future<void> setTagSighting({
+    required String mediaId,
+    required String speciesId,
+    required String? sightingId,
+  }) async {
+    final existing = await _findTag(mediaId, speciesId);
+    if (existing == null || existing.sightingId == sightingId) return;
+    await (_db.update(
+      _db.mediaSpecies,
+    )..where((t) => t.id.equals(existing.id))).write(
+      MediaSpeciesCompanion(
+        sightingId: Value(sightingId),
+        createdSighting: const Value(null),
       ),
     );
     await _syncRepository.markRecordPending(
@@ -456,12 +493,21 @@ class MediaSpeciesRepository {
     }).toList();
   }
 
-  /// How many distinct photos on [diveId] are tagged with each species.
-  Future<Map<String, int>> getPhotoCountsBySpeciesForDive(String diveId) async {
+  /// How many distinct photos and videos on [diveId] are tagged with each
+  /// species. Videos are counted apart, so the dive page can call them
+  /// videos (issue #5177); every other tagged item counts as a photo, as
+  /// the dive's species viewer shows it among the photos.
+  Future<Map<String, SpeciesMediaCount>> getMediaCountsBySpeciesForDive(
+    String diveId,
+  ) async {
     final rows = await _db
         .customSelect(
           '''
-      SELECT ms.species_id, COUNT(DISTINCT ms.media_id) AS n
+      SELECT ms.species_id,
+             COUNT(DISTINCT CASE WHEN m.file_type = 'video'
+                                 THEN NULL ELSE ms.media_id END) AS photos,
+             COUNT(DISTINCT CASE WHEN m.file_type = 'video'
+                                 THEN ms.media_id END) AS videos
       FROM media_species ms
       JOIN media m ON m.id = ms.media_id
       WHERE m.dive_id = ?
@@ -472,7 +518,10 @@ class MediaSpeciesRepository {
         .get();
     return {
       for (final row in rows)
-        row.read<String>('species_id'): row.read<int>('n'),
+        row.read<String>('species_id'): SpeciesMediaCount(
+          photos: row.read<int>('photos'),
+          videos: row.read<int>('videos'),
+        ),
     };
   }
 

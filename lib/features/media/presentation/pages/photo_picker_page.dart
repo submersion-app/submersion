@@ -15,12 +15,12 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/files_tab.dart';
 import 'package:submersion/features/media/presentation/widgets/import_elsewhere_hint.dart';
+import 'package:submersion/features/media/presentation/widgets/photo_picker_grid.dart';
 import 'package:submersion/features/media/presentation/widgets/gallery_album_filter_bar.dart';
 import 'package:submersion/features/media/presentation/widgets/gallery_selection_toolbar.dart';
 import 'package:submersion/features/media/presentation/widgets/url_tab.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_tab_metrics.dart';
-import 'package:submersion/shared/widgets/drag_select_grid_view.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 
 /// Page for selecting photos from the device gallery within a date range.
@@ -349,11 +349,6 @@ class _PhotoPickerPageState extends ConsumerState<PhotoPickerPage>
     return _buildBody(context, state, colorScheme);
   }
 
-  Set<int> _indicesOf(List<AssetInfo> visible, Set<String> ids) => {
-    for (var i = 0; i < visible.length; i++)
-      if (ids.contains(visible[i].id)) i,
-  };
-
   /// Takes the grid's report of its whole selection, which covers only the
   /// [visible] assets, without dropping picks the album filter hides.
   void _syncSelectionToNotifier(List<AssetInfo> visible, Set<int> indices) {
@@ -432,40 +427,21 @@ class _PhotoPickerPageState extends ConsumerState<PhotoPickerPage>
             ref.read(photoPickerNotifierProvider.notifier).clearSelection();
           },
         ),
-        // Photo grid
         Expanded(
-          child: DragSelectGridView<AssetInfo>(
+          child: PhotoPickerGrid(
             // A fresh grid per album: its scroll offset and index-based
             // selection belong to the list it was built with.
-            key: ValueKey(_albumName),
-            items: visible,
-            startInSelectionMode: state.selectionCount > 0,
-            initialSelection: _indicesOf(visible, state.selectedIds),
-            disabledIndices: _indicesOf(visible, state.alreadyLinkedIds),
+            gridKey: ValueKey(_albumName),
+            assets: visible,
+            selectedIds: state.selectedIds,
+            alreadyLinkedIds: state.alreadyLinkedIds,
             onSelectionChanged: (indices) {
               _syncSelectionToNotifier(visible, indices);
             },
-            // Selection visibility is derived from state.selectionCount,
-            // so no additional local tracking is needed here.
-            onSelectionModeChanged: (_) {},
             onItemTap: (index) {
               ref
                   .read(photoPickerNotifierProvider.notifier)
                   .toggleSelection(visible[index].id);
-            },
-            padding: const EdgeInsets.all(4),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              crossAxisSpacing: 4,
-              mainAxisSpacing: 4,
-            ),
-            itemBuilder: (context, asset, isSelected) {
-              final alreadyLinked = state.alreadyLinkedIds.contains(asset.id);
-              return _PhotoThumbnail(
-                asset: asset,
-                isSelected: isSelected,
-                alreadyLinked: alreadyLinked,
-              );
             },
           ),
         ),
@@ -518,148 +494,6 @@ class _DateRangeHeader extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-/// Individual photo thumbnail with selection overlay.
-class _PhotoThumbnail extends ConsumerWidget {
-  final AssetInfo asset;
-  final bool isSelected;
-  final bool alreadyLinked;
-  const _PhotoThumbnail({
-    required this.asset,
-    required this.isSelected,
-    this.alreadyLinked = false,
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final thumbnailAsync = ref.watch(assetThumbnailProvider(asset.id));
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Semantics(
-      label: alreadyLinked
-          ? context.l10n.media_photoPicker_thumbnailAlreadyLinkedLabel
-          : isSelected
-          ? context.l10n.media_photoPicker_thumbnailToggleSelectedLabel
-          : context.l10n.media_photoPicker_thumbnailToggleLabel,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Thumbnail
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: thumbnailAsync.when(
-              data: (bytes) {
-                if (bytes == null) {
-                  return _buildPlaceholder(colorScheme);
-                }
-                return Image.memory(
-                  bytes,
-                  fit: BoxFit.cover,
-                  cacheWidth: 200,
-                  cacheHeight: 200,
-                  errorBuilder: (context, error, stack) =>
-                      _buildPlaceholder(colorScheme),
-                );
-              },
-              loading: () => Container(
-                color: colorScheme.surfaceContainerHighest,
-                child: const Center(
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              ),
-              error: (error, stack) => _buildPlaceholder(colorScheme),
-            ),
-          ),
-
-          // Selection overlay
-          if (isSelected)
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: colorScheme.primary, width: 3),
-                color: colorScheme.primary.withValues(alpha: 0.2),
-              ),
-            ),
-
-          // Checkmark
-          if (isSelected)
-            Positioned(
-              top: 4,
-              right: 4,
-              child: Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: colorScheme.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check,
-                  size: 16,
-                  color: colorScheme.onPrimary,
-                ),
-              ),
-            ),
-
-          // Video icon
-          if (asset.isVideo)
-            Positioned(
-              bottom: 4,
-              left: 4,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.black54,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.videocam, size: 14, color: Colors.white),
-                    if (asset.durationSeconds != null) ...[
-                      const SizedBox(width: 2),
-                      Text(
-                        _formatDuration(asset.durationSeconds!),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-
-          // Already-linked overlay (dimmed with link icon)
-          if (alreadyLinked)
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Center(
-                child: Icon(Icons.link, color: Colors.white70, size: 20),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPlaceholder(ColorScheme colorScheme) {
-    return Container(
-      color: colorScheme.surfaceContainerHighest,
-      child: Icon(Icons.photo, color: colorScheme.onSurfaceVariant),
-    );
-  }
-
-  String _formatDuration(int seconds) {
-    final minutes = seconds ~/ 60;
-    final secs = seconds % 60;
-    return '$minutes:${secs.toString().padLeft(2, '0')}';
   }
 }
 

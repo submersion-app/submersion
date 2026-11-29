@@ -611,6 +611,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentField_location_short => 'מיקום';
 
   @override
+  String get enum_equipmentField_firmware => 'קושחה';
+
+  @override
+  String get enum_equipmentField_firmware_short => 'קושחה';
+
+  @override
   String get equipment_set_noLongerShared => 'כבר לא משותף';
 
   @override
@@ -7803,6 +7809,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_section_marineLife => 'מינים';
 
   @override
+  String diveLog_detail_sightingDepthRange(String from, String to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String diveLog_detail_sightingSeenAt(String time) {
+    return '$time מתחילת הצלילה';
+  }
+
+  @override
+  String diveLog_detail_semantics_showOnProfile(String name, String depth) {
+    return 'הצגת $name בפרופיל, $depth';
+  }
+
+  @override
   String diveLog_detail_sightingPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7811,6 +7832,22 @@ class AppLocalizationsHe extends AppLocalizations {
       one: 'תמונה אחת',
     );
     return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count סרטונים',
+      one: 'סרטון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
   }
 
   @override
@@ -7914,6 +7951,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_diveMode_title => 'מצב צלילה';
+
+  @override
+  String get diveLog_editSighting_seenAt => 'נצפה ב-';
+
+  @override
+  String get diveLog_editSighting_seenAtClear => 'ניקוי הזמן';
 
   @override
   String get diveLog_editSighting_notes => 'הערות';
@@ -8194,6 +8237,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveLog_edit_planned_switchSubtitle =>
       'ממתין לנתוני מחשב הצלילה. אין מספר צלילה עד שהיא נרשמת.';
+
+  @override
+  String get diveLog_planned_datedAhead =>
+      'בתאריך מאוחר ממחר. כדי לרשום אותה, שנו את הכניסה ליום הצלילה.';
 
   @override
   String get diveLog_edit_profile_draw => 'שרטוט פרופיל';
@@ -17650,6 +17697,128 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_serviceCategory_calibration => 'כיול';
 
   @override
+  String get equipment_serviceCategory_firmwareUpdate => 'עדכון קושחה';
+
+  @override
+  String firmware_history_updatedTo(String version) {
+    return 'הקושחה עודכנה ל-$version';
+  }
+
+  @override
+  String firmware_history_changedTo(String version) {
+    return 'הקושחה שונתה ל-$version';
+  }
+
+  @override
+  String get firmware_card_title => 'קושחה';
+
+  @override
+  String get firmware_badge_updateAvailable => 'עדכון זמין';
+
+  @override
+  String firmware_home_version(String version) {
+    return 'קושחה $version';
+  }
+
+  @override
+  String firmware_column_update(String installed, String latest) {
+    return '$installed (עדכון: $latest)';
+  }
+
+  @override
+  String firmware_home_more(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עוד $count עדכוני קושחה',
+      two: 'עוד שני עדכוני קושחה',
+      one: 'עוד עדכון קושחה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String firmware_notify_title(String item) {
+    return 'עדכון קושחה עבור $item';
+  }
+
+  @override
+  String firmware_notify_body(String version) {
+    return '$version זמינה. הקש להערות הגרסה.';
+  }
+
+  @override
+  String firmware_notify_bodySafety(String version) {
+    return '$version היא עדכון בטיחות. הקש להערות הגרסה.';
+  }
+
+  @override
+  String get firmware_notify_summaryTitle => 'עדכוני קושחה זמינים';
+
+  @override
+  String get firmware_notify_summaryBody =>
+      'הקש כדי לראות לאיזה ציוד יש קושחה חדשה יותר.';
+
+  @override
+  String get firmware_card_installed => 'מותקן';
+
+  @override
+  String get firmware_card_notRecorded => 'לא נרשם';
+
+  @override
+  String firmware_card_updateAvailable(String version) {
+    return 'עדכון זמין: $version';
+  }
+
+  @override
+  String get firmware_card_upToDate => 'מעודכן';
+
+  @override
+  String firmware_card_unknownVersion(String version) {
+    return 'לא ברשימת הקושחה. האחרונה: $version';
+  }
+
+  @override
+  String firmware_card_noVersion(String version) {
+    return 'האחרונה: $version. רשום את שלך כדי להשוות.';
+  }
+
+  @override
+  String get firmware_card_safety => 'בטיחות';
+
+  @override
+  String get firmware_card_releaseNotes => 'הערות גרסה';
+
+  @override
+  String get firmware_card_howToUpdate => 'איך לעדכן';
+
+  @override
+  String firmware_card_showAll(int count) {
+    return 'הצג את כל הגרסאות ($count)';
+  }
+
+  @override
+  String get firmware_card_showFewer => 'הצג פחות';
+
+  @override
+  String get firmware_card_log => 'רישום עדכון קושחה';
+
+  @override
+  String get firmware_log_version => 'גרסה חדשה';
+
+  @override
+  String get firmware_log_versionRequired => 'הזן את הגרסה';
+
+  @override
+  String get firmware_log_date => 'תאריך';
+
+  @override
+  String get firmware_log_notes => 'הערות';
+
+  @override
+  String get firmware_log_saveFailed => 'לא ניתן לשמור את העדכון. נסה שוב.';
+
+  @override
   String get equipment_serviceCategory_warranty => 'שירות אחריות';
 
   @override
@@ -20670,6 +20839,12 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get media_photoPicker_files_allOnSite => 'לשים הכול באתר צלילה';
+
+  @override
+  String get media_photoPicker_files_allUnplaced => 'לשמור הכול ללא מקום';
+
+  @override
   String get media_photoPicker_files_addToDiveTooltip => 'הוספה לצלילה זו';
 
   @override
@@ -20960,6 +21135,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'אין תמונות זמינות';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'אין תמונות או סרטונים זמינים';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -21301,7 +21480,102 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_import_review_chooseDive => 'בחירת צלילה';
 
   @override
+  String get media_import_review_keepUnplaced => 'שמירה ללא מקום';
+
+  @override
+  String get media_import_review_unplaced => 'שמירה בספרייה, ללא צלילה או אתר';
+
+  @override
+  String get media_import_review_allOnSite => 'לשים את השאר באתר צלילה';
+
+  @override
+  String get media_import_review_allUnplaced => 'לשמור את השאר ללא מקום';
+
+  @override
   String get media_console_sources => 'מקורות';
+
+  @override
+  String get media_console_identify => 'זיהוי מינים';
+
+  @override
+  String get media_identify_notKeptBanner =>
+      'לא בספרייה שלך. שום דבר לא נשמר אלא אם תשמור אותו.';
+
+  @override
+  String get media_identify_keep => 'שמירה';
+
+  @override
+  String get media_identify_kept => 'נשמר בספרייה שלך';
+
+  @override
+  String get media_identify_leaveTitle => 'לצאת בלי לשמור?';
+
+  @override
+  String get media_identify_leaveBody => 'המינים שבחרת בקבצים שלא נשמרו יאבדו.';
+
+  @override
+  String get media_identify_leave => 'יציאה';
+
+  @override
+  String get media_identify_keepTitle => 'שמירה בספרייה שלך';
+
+  @override
+  String get media_identify_keepOnDive => 'לשים בצלילה';
+
+  @override
+  String get media_identify_keepOnSite => 'לשים באתר צלילה';
+
+  @override
+  String get media_identify_keepUnplaced => 'שמירה ללא מקום';
+
+  @override
+  String get media_identify_keepThis => 'הקובץ הזה';
+
+  @override
+  String get media_identify_keepAll => 'כל הקבצים שעדיין לא נשמרו';
+
+  @override
+  String get media_identify_cameraTitle => 'זיהוי';
+
+  @override
+  String get media_identify_photo => 'תמונה';
+
+  @override
+  String get media_identify_video => 'וידאו';
+
+  @override
+  String get media_identify_namesOn => 'שמות';
+
+  @override
+  String get media_identify_noLocation =>
+      'הצעות בלבד, מכל מקום: המיקום שלך אינו בשימוש.';
+
+  @override
+  String get media_identify_namesPaused => 'השמות מושהים: חסר זיכרון במכשיר.';
+
+  @override
+  String get media_identify_cameraDenied =>
+      'ל-Submersion אין גישה למצלמה. אפשר גישה למצלמה בהגדרות, או בחר קבצים במקום.';
+
+  @override
+  String get media_identify_pickFiles => 'בחירת קבצים';
+
+  @override
+  String get media_identify_takePhoto => 'צילום תמונה';
+
+  @override
+  String get media_identify_record => 'הקלטה';
+
+  @override
+  String get media_identify_stop => 'עצירה';
+
+  @override
+  String get media_identify_captures => 'תמונות וקטעים שצולמו';
+
+  @override
+  String media_identify_keepFailed(String name) {
+    return 'לא ניתן היה לשמור את $name';
+  }
 
   @override
   String get media_sources_browseHeader => 'עיון לפי מקור';
@@ -24341,6 +24615,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'הספרייה שוחזרה';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'הספרייה שוחזרה. לא ניתן היה לשחזר $count מסמכים משותפים: הדפים שלהם כבר אינם באחסון.',
+      one:
+          'הספרייה שוחזרה. לא ניתן היה לשחזר מסמך משותף אחד: הדפים שלו כבר אינם באחסון.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'הגיבוי הזה נחתם במשפט סיסמה קודם. הזינו את משפט הסיסמה ההוא או את קוד השחזור מאותה עת.';
 
@@ -25024,6 +25311,19 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'הם יוחלו אוטומטית ברגע שעדכון חנות האפליקציות של מכשיר זה יגיע לגרסה הזו. ייתכן שהעדכון עדיין בבדיקה, או, אם המכשיר האחר מריץ גרסת בטא (TestFlight או בדיקת Google Play), שהוא עדיין לא פורסם: הצטרף לאותה בטא במכשיר זה, או המתן לגרסה הבאה.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'הם יגיעו ברגע שאתר זה יריץ גרסה חדשה לפחות באותה מידה. אם המכשיר האחר נמצא בגרסת הבטא, פתח את אפליקציית הרשת בגרסת בטא ב-$address, או המתן לגרסה היציבה הבאה.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'טען מחדש דף זה כדי לקבל אותם.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'הם יגיעו ברגע שאתר זה יעודכן לגרסה חדשה לפחות באותה מידה.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -29151,6 +29451,18 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_speciesId_boxLimit => 'בעלי חיים לכל תמונה או פריים';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      'המספר המרבי של בעלי חיים שנמצאים בתמונה אחת או בפריים אחד של סרטון. מגבלה גבוהה יותר מוצאת יותר בסצנה צפופה, אבל לוקחת יותר זמן. תמונות וסרטונים שכבר נבדקו שומרים את מה שנמצא בהם עד שבוחרים ב„ניתוח מחדש”.';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'ברירת המחדל של המודל ($count)';
+  }
+
+  @override
   String get settings_speciesId_kept => 'הצעות שנשמרו במכשיר הזה';
 
   @override
@@ -30182,6 +30494,20 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_notifications_draftReminder_subtitle =>
       'שלושה ימים אחרי היציאה מהמים של טיוטה, אם היא עדיין ממתינה להורדה';
+
+  @override
+  String get settings_notifications_firmwareChecks => 'בדיקת עדכוני קושחה';
+
+  @override
+  String get settings_notifications_firmwareChecks_subtitle =>
+      'קורא את רשימת הקושחה הציבורית פעם ביום. שום דבר עליך לא נשלח.';
+
+  @override
+  String get settings_notifications_firmwareNotices => 'התראות על עדכוני קושחה';
+
+  @override
+  String get settings_notifications_firmwareNotices_subtitle =>
+      'פעם אחת לכל גרסה חדשה של כל פריט ציוד';
 
   @override
   String get settings_notifications_enableServiceReminders =>
@@ -31259,12 +31585,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_units_gasConsumption => 'צריכת גז';
 
   @override
-  String get settings_units_defaultCurrency => 'מטבע ברירת מחדל';
-
-  @override
-  String get settings_units_dialog_defaultCurrency => 'מטבע ברירת מחדל';
-
-  @override
   String get settings_units_temperature => 'טמפרטורה';
 
   @override
@@ -31381,6 +31701,22 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'קבל תכונות חדשות מוקדם דרך תוכנית הבטא';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'נסו את אפליקציית הרשת בגרסת בטא';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'תכונות חדשות מוקדם, ב-$address. יש לה ספרייה משלה; סנכרנו כדי לראות שם את הצלילות שלכם.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'השתמשו באפליקציית הרשת היציבה';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'ב-$address. יש לה ספרייה משלה, נפרדת מזו.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'בדיקה אחרונה';
@@ -42054,10 +42390,46 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrHelper_sku => 'מהקבלה או מהתווית, לא המספר הסידורי';
 
   @override
-  String get attrLabel_retailer => 'קמעונאי';
+  String get settings_conflict_ref_soldBy => 'נמכר על ידי';
+
+  @override
+  String get equipment_seller_kindBuddy => 'שותף';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'מרכז צלילה';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'להשאיר את \"$name\" כפי שהוקלד';
+  }
+
+  @override
+  String get equipment_seller_clear => 'ניקוי המוכר';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'נקנה מ-$name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'נקנה כאן';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'הצג הכול ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'מוכר';
 
   @override
   String get attrLabel_product_url => 'קישור אינטרנט';
+
+  @override
+  String get attrLabel_firmware_version => 'גרסת קושחה';
+
+  @override
+  String get attrLabel_firmware_page_url => 'דף הקושחה';
 
   @override
   String get attrLabel_color => 'צבע';
@@ -55661,6 +56033,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'מסד הנתונים בכרטיסייה זו הפסיק לעבוד. טענו מחדש את הדף ונסו שוב.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'טעינת הדף מחדש';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'לא ניתן היה לקרוא את הספרייה הקודמת; השירות הזה הוקם מחדש מהספרייה של מכשיר זה.';
 
@@ -62374,6 +62753,90 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_info_noTags => 'אין תגיות עדיין';
 
   @override
+  String get media_info_gear => 'ציוד';
+
+  @override
+  String get media_info_noGear => 'אין ציוד מקושר';
+
+  @override
+  String get media_info_editGear => 'עריכת ציוד';
+
+  @override
+  String media_info_openGear(String name) {
+    return 'פתיחת $name';
+  }
+
+  @override
+  String get media_gearSheet_title => 'ציוד בתמונה זו';
+
+  @override
+  String get media_gearSheet_onThisDive => 'בצלילה זו';
+
+  @override
+  String get media_gearSheet_yourGear => 'הציוד שלך';
+
+  @override
+  String get media_gearSheet_search => 'חיפוש ציוד';
+
+  @override
+  String get media_gearSheet_empty => 'עדיין אין ציוד במלאי';
+
+  @override
+  String get media_library_linkToGear => 'קישור לציוד';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ציוד ב-$count פריטי מדיה',
+      one: 'ציוד בפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'קישור לכל $count פריטי המדיה',
+      one: 'קישור לפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ביטול קישור מכל $count פריטי המדיה',
+      one: 'ביטול קישור מפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הציוד עודכן ב-$count פריטי מדיה',
+      one: 'הציוד עודכן בפריט מדיה אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'לא ניתן לעדכן את הציוד: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed => 'לא ניתן לבטל את שינוי הציוד.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'הצג מדיה עם התגית $tagName';
   }
@@ -63650,6 +64113,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'נתונים מאוחרים יותר עדיין משתמשים ברשומה הזו.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'המסמך הזה שייך לספריית אתרים משותפת. יש לשנות אותו בדף המסמך.';
+
+  @override
   String get changeLog_reverted => 'הוחזר';
 
   @override
@@ -63995,6 +64462,49 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_photos_title => 'תמונות';
+
+  @override
+  String get equipment_divePhotos_title => 'בתמונות צלילה';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'קשרו תמונות מהצלילות שלכם שבהן הפריט הזה מופיע.';
+
+  @override
+  String get equipment_divePhotos_link => 'קישור תמונות';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'הצג הכול ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'ביטול קישור';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'קישור תמונות ל-$name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear => 'צלילות עם ציוד זה';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'כל התמונות';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'החלת $count שינויים',
+      one: 'החלת שינוי אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'אין כאן תמונות עדיין';
 
   @override
   String get equipment_photos_add => 'הוספת תמונות';
@@ -66211,6 +66721,227 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.';
+
+  @override
+  String get equipment_catalogue_offerLine =>
+      'בקטלוג הציוד המובנה יש פרטים על הדגם הזה';
+
+  @override
+  String get equipment_catalogue_review => 'עיון';
+
+  @override
+  String get equipment_catalogue_linkedLine => 'מקושר לקטלוג הציוד';
+
+  @override
+  String get equipment_catalogue_unlink => 'ביטול הקישור';
+
+  @override
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return 'מאת $publisher, נבדק ב-$date';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'היצרן';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => 'צד שלישי';
+
+  @override
+  String get equipment_catalogue_col_yours => 'שלך';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'קטלוג';
+
+  @override
+  String get equipment_catalogue_none => 'אין';
+
+  @override
+  String get equipment_catalogue_linksNote =>
+      'קישורי היצרן יופיעו בדף הציוד לאחר הקישור.';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'לא הדגם הזה';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'החלת $count',
+      one: 'החלת $count',
+      zero: 'קישור בלבד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      'הערכים שלך כבר תואמים לדגם הזה. לאחר הקישור, דף הציוד יציג את קישורי היצרן.';
+
+  @override
+  String get equipment_manufacturer_title => 'מאת היצרן';
+
+  @override
+  String get equipment_manufacturer_product => 'דף המוצר';
+
+  @override
+  String get equipment_manufacturer_manual => 'מדריך';
+
+  @override
+  String get equipment_manufacturer_support => 'תמיכה';
+
+  @override
+  String get equipment_manufacturer_unlink => 'ביטול הקישור לקטלוג';
+
+  @override
+  String get settings_equipmentCatalogue_title =>
+      'הורדת עדכונים של קטלוג הציוד';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'בודק ב-GitHub לכל היותר פעם ביום. שום מידע עליך או על הציוד שלך לא נשלח.';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return 'נבדק ב-$date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'אטום סביבתית';
+
+  @override
+  String get attrLabel_lp_ports => 'יציאות לחץ נמוך';
+
+  @override
+  String get attrLabel_hp_ports => 'יציאות לחץ גבוה';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'נפח פנימי (מ\"ל)';
+
+  @override
+  String get attrHelper_burn_time_h => 'בעוצמה מלאה, לפי היצרן';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'המשקל שהכיסים מחזיקים';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'כ-$value, כמו $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'שימוש';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'הערכה לפי $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'כ-$value';
+  }
+
+  @override
+  String get currencyPicker_searchHint => 'חיפוש לפי קוד או שם';
+
+  @override
+  String get currencyPicker_section_preferred => 'מועדפים';
+
+  @override
+  String get currencyPicker_section_all => 'כל המטבעות';
+
+  @override
+  String get currencyPicker_noMatches => 'אין מטבע תואם';
+
+  @override
+  String get settings_currencies_title => 'מטבעות';
+
+  @override
+  String get settings_currencies_subtitle =>
+      'מטבע ברירת המחדל והמטבעות שמופיעים ראשונים';
+
+  @override
+  String get settings_currencies_enabled => 'מטבעות מופעלים';
+
+  @override
+  String get settings_currencies_enabledHint =>
+      'מופיעים ראשונים בכל בורר מטבע, בסדר הזה. גררו כדי לשנות את הסדר. הקישו על הכוכב כדי לבחור את ברירת המחדל.';
+
+  @override
+  String get settings_currencies_other => 'מטבעות נוספים';
+
+  @override
+  String get settings_currencies_default => 'ברירת מחדל';
+
+  @override
+  String get settings_currencies_setDefault => 'הגדרה כמטבע ברירת המחדל';
+
+  @override
+  String get settings_currencies_reset => 'איפוס לברירות המחדל';
+
+  @override
+  String get settings_currencies_resetDone => 'המטבעות המופעלים אופסו';
+
+  @override
+  String get settings_currencies_undo => 'ביטול';
+
+  @override
+  String get settings_conflict_field_preferredCurrencyCodes => 'מטבעות מופעלים';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'שיתוף עם $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint => 'כל חברי הספרייה יכולים לפתוח אותו';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'משותף עם $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'רק את/ה';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'הסרה מהספרייה';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'להפסיק לשתף עם $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'שאר החברים יאבדו את המסמך בסנכרון הבא שלהם. נשאר אצלך עותק פרטי.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'הפסקת שיתוף';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'להסיר מ-$library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'כל החברים יאבדו את המסמך בסנכרון הבא שלהם.';
+
+  @override
+  String get documents_libraryShare_removed => 'הוסר מהספרייה';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'נערך לאחרונה על ידי $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'ספריות משותפות';
 
   @override
   String get popOut_openProfileWindow => 'פתיחה בחלון חדש';

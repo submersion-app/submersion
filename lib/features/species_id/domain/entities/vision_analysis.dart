@@ -231,6 +231,20 @@ class VisionModels extends Equatable {
     smallBoxSide: smallBoxSide ?? this.smallBoxSide,
   );
 
+  /// These models finding at most [limit] animals in one photo or video
+  /// frame, the diver's limit in place of the pack's own; null keeps the
+  /// pack's. Every detector takes it too: a lone detector's boxes are used
+  /// as they come, and two detectors' are merged from what each kept.
+  VisionModels withBoxLimit(int? limit) => limit == null
+      ? this
+      : copyWith(
+          maxBoxes: limit,
+          detectors: List.unmodifiable([
+            for (final detector in detectors)
+              detector.copyWith(maxBoxes: limit),
+          ]),
+        );
+
   @override
   List<Object?> get props => [
     detectors,

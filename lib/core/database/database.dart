@@ -24,6 +24,7 @@ import 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart
 import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
+import 'package:submersion/core/database/tables/media_equipment_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
 import 'package:submersion/core/database/tables/media_tables.dart';
 import 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -31,6 +32,7 @@ import 'package:submersion/core/database/tables/quality_tables.dart';
 import 'package:submersion/core/database/tables/insight_tables.dart';
 import 'package:submersion/core/database/tables/species_revamp_tables.dart';
 import 'package:submersion/core/database/tables/nearby_tables.dart';
+import 'package:submersion/core/database/tables/held_media_tables.dart';
 import 'package:submersion/core/database/tables/query_tables.dart';
 import 'package:submersion/core/database/tables/rule_tables.dart';
 import 'package:submersion/core/database/tables/safety_tables.dart';
@@ -66,6 +68,7 @@ export 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart
 export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
+export 'package:submersion/core/database/tables/media_equipment_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
 export 'package:submersion/core/database/tables/media_tables.dart';
 export 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -73,6 +76,7 @@ export 'package:submersion/core/database/tables/quality_tables.dart';
 export 'package:submersion/core/database/tables/insight_tables.dart';
 export 'package:submersion/core/database/tables/species_revamp_tables.dart';
 export 'package:submersion/core/database/tables/nearby_tables.dart';
+export 'package:submersion/core/database/tables/held_media_tables.dart';
 export 'package:submersion/core/database/tables/query_tables.dart';
 export 'package:submersion/core/database/tables/rule_tables.dart';
 export 'package:submersion/core/database/tables/safety_tables.dart';
@@ -138,6 +142,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     MediaTags,
     // People tagged on photos and videos (v326, issue #1745)
     MediaPeople,
+    // Gear linked to photos and videos (v395, issue #5046)
+    MediaEquipment,
     PendingPhotoSuggestions,
     MediaRepairLog,
     MediaIdentificationRuns,
@@ -225,6 +231,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SyncPeerCursors,
     LocalPublishStates,
     NearbyPeers,
+    HeldMedia,
     // Maps & Visualization
     CachedRegions,
     // Notifications
@@ -321,6 +328,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SharedLibraryMembers,
     SharedLibraryMemberships,
     SharedSiteStates,
+    // Shared library documents (v388, issue #4713)
+    SharedDocumentStates,
     SharedSiteSuggestions,
     SharedLibraryBackups,
     LibrarySiteNotes,
@@ -338,7 +347,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 396;
+  static const int currentSchemaVersion = 405;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -536,7 +545,24 @@ class AppDatabase extends _$AppDatabase {
   /// the new kinds as manually credited dives and discard the conditions.
   /// Holding those readers also prevents them from publishing explicit nulls
   /// for the discarded conditions after they upgrade.
-  static const int minimumCompatibleSchemaVersion = 386;
+  ///
+  /// Raised 386 -> 398 by site-derived dive values (#5040): from v398 a
+  /// dive's altitude reads through to its site, so linking a site stores
+  /// none on the dive and the rung clears the copies older builds made. A
+  /// peer below 398 reads only the dive's own altitude, so it would show a
+  /// dive linked here with no altitude and replay its deco at sea level.
+  /// Held below the floor until it updates. Its own payloads still arrive
+  /// here, and the copies they carry are cleared after the apply.
+  ///
+  /// Raised 398 -> 402 by the time on a sighting (#5092): v402 adds the
+  /// synced column sightings.seen_at_seconds, where null is no time. A peer
+  /// below 402 drops the time. Once that peer upgrades, the column is null
+  /// there, and its next edit of the sighting publishes an explicit null,
+  /// which the merge applies as a real value (only an omitted key is
+  /// refilled from the local row), erasing the diver's time on every
+  /// device. Peers below 402 are held until they update. Their own payloads
+  /// still arrive here and decode cleanly: a missing time is null.
+  static const int minimumCompatibleSchemaVersion = 402;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -1843,10 +1869,54 @@ class AppDatabase extends _$AppDatabase {
     // v394: tank_presets.rated_capacity_cuft, the rated capacity a copy of a
     // built-in preset keeps (issue #800). Nullable; the floor does not move.
     394,
+    // v395: media_equipment, gear items linked to photos and videos (issue
+    // #5046). A new synced table; the floor does not move.
+    395,
     // v396: diver_settings.show_dive_country_flags, show_buddy_country_flags
     // and show_trip_country_flags, seeded from show_country_flags (issue
     // #5001). The floor does not move.
     396,
+    // v397: equipment.seller_buddy_id and equipment.seller_dive_center_id,
+    // who sold a gear item (issue #5140). Nullable, no backfill; the floor
+    // does not move. Numbered 397 because open work claims 395.
+    397,
+    // v398 (issue #5040): a dive reads its site's altitude and water type;
+    // the copies linking a site made are cleared and an empty entry or exit
+    // method is filled from a site listing one. The floor rises to 398 (see
+    // minimumCompatibleSchemaVersion). Numbered 398 because main and open
+    // work hold 388 to 397.
+    398,
+    // v399: documents shared through a shared site library (issue #4713):
+    // documents.diver_id nullable (table rebuild), documents.
+    // shared_library_id, document_pages.library_file_id and the device-local
+    // shared_document_states. Library rows never travel by personal sync,
+    // so the floor does not move. Numbered 399 because main and open work
+    // hold 388 to 398.
+    399,
+    // v400: service_records.firmware_version, the version a firmware update
+    // installed (issue #5104). Nullable, no backfill; the floor does not
+    // move. Numbered 400 because main and open work hold 388 to 399.
+    400,
+    // v401: the device-local held_media table, for keeping media with no
+    // place away from older devices (issue #5122). Never synced, so the
+    // floor does not move. A build below it deletes such media. Numbered
+    // 401 because open work claims 397 to 400.
+    401,
+    // v402: sightings.seen_at_seconds, when in the dive a species was seen
+    // (issue #5092). Nullable, no backfill; the floor rises to 402.
+    // Numbered 402 when main held 400 and open work claimed up to 401;
+    // main has since landed 401 and 403 on either side of it.
+    402,
+    // v403: diver_settings.preferred_currency_codes, the currencies a diver
+    // lists first in the pickers (issue #4997). Nullable, no backfill; the
+    // floor does not move. Numbered 403 because main and open work hold 388
+    // to 402.
+    403,
+    // v405: equipment.catalogue_id and equipment.catalogue_answers, an
+    // item's equipment catalogue link and answers (issue #5118). Nullable,
+    // no backfill; the floor does not move. Numbered 405: main holds 399 to
+    // 403 and open work claims 402 and 404.
+    405,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

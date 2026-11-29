@@ -230,6 +230,8 @@
   "@enum_equipmentField_location": {"description": "Table column header for the place an item is kept (issue #3625)"},
   "enum_equipmentField_location_short": "Location",
   "@enum_equipmentField_location_short": {"description": "Short table column label for the place an item is kept"},
+  "enum_equipmentField_firmware": "Firmware",
+  "enum_equipmentField_firmware_short": "Firmware",
   "equipment_set_noLongerShared": "No longer shared",
   "equipment_history_title": "History",
   "equipment_history_empty": "Not used on any dive yet",
@@ -4767,11 +4769,68 @@
   "diveLog_detail_profileRevision_editType_trimEndZeros": "Trim end zeros",
   "diveLog_detail_section_equipment": "Equipment",
   "diveLog_detail_section_marineLife": "Species",
+  "diveLog_detail_sightingDepthRange": "{from} to {to}",
+  "@diveLog_detail_sightingDepthRange": {
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "16"
+      },
+      "to": {
+        "type": "String",
+        "example": "18 m"
+      }
+    }
+  },
+  "diveLog_detail_sightingSeenAt": "{time} into the dive",
+  "@diveLog_detail_sightingSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "12:30"
+      }
+    }
+  },
+  "diveLog_detail_semantics_showOnProfile": "Show {name} on the profile, {depth}",
+  "@diveLog_detail_semantics_showOnProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "depth": {
+        "type": "String",
+        "example": "27 m"
+      }
+    }
+  },
   "diveLog_detail_sightingPhotos": "{count, plural, =1{1 photo} other{{count} photos}}",
   "@diveLog_detail_sightingPhotos": {
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@diveLog_detail_sightingVideos": {
+    "description": "Chip on a species row of the dive page: how many of the dive's videos are tagged with that species (issue #5177).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
+  "@diveLog_detail_sightingPhotosAndVideos": {
+    "description": "Chip on a species row of the dive page when the species is in both photos and videos, such as '2 photos, 1 video' (issue #5177). photos is the photo count and videos the video count, each already worded.",
+    "placeholders": {
+      "photos": {
+        "type": "String",
+        "example": "2 photos"
+      },
+      "videos": {
+        "type": "String",
+        "example": "1 video"
       }
     }
   },
@@ -4804,6 +4863,8 @@
   "diveLog_diveMode_ocDescription": "Standard open circuit scuba with cylinders",
   "diveLog_diveMode_scrDescription": "Semi-closed rebreather with variable ppO₂",
   "diveLog_diveMode_title": "Dive Mode",
+  "diveLog_editSighting_seenAt": "Seen at",
+  "diveLog_editSighting_seenAtClear": "Clear time",
   "diveLog_editSighting_notes": "Notes",
   "diveLog_editSighting_notesHint": "Size, behavior, location...",
   "diveLog_editSighting_remove": "Remove",
@@ -4979,6 +5040,10 @@
   },
   "diveLog_edit_planned_switch": "Planned dive",
   "diveLog_edit_planned_switchSubtitle": "Awaiting dive computer data. No dive number until it is logged.",
+  "diveLog_planned_datedAhead": "Dated after tomorrow. Change the entry to the day it was dived to log it.",
+  "@diveLog_planned_datedAhead": {
+    "description": "Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet"
+  },
   "diveLog_edit_profile_draw": "Draw a profile",
   "@diveLog_edit_profile_draw": {
     "description": "Dive profile row placeholder when no profile exists; tapping opens the draw editor"
@@ -10814,6 +10879,48 @@
   "equipment_serviceCategory_replacement": "Part Replacement",
   "equipment_serviceCategory_cleaning": "Cleaning",
   "equipment_serviceCategory_calibration": "Calibration",
+  "equipment_serviceCategory_firmwareUpdate": "Firmware update",
+  "firmware_history_updatedTo": "Firmware updated to {version}",
+  "@firmware_history_updatedTo": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_history_changedTo": "Firmware changed to {version}",
+  "@firmware_history_changedTo": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_title": "Firmware",
+  "firmware_badge_updateAvailable": "Update available",
+  "firmware_home_version": "Firmware {version}",
+  "@firmware_home_version": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_column_update": "{installed} (update: {latest})",
+  "@firmware_column_update": {"placeholders": {"installed": {"type": "String"}, "latest": {"type": "String"}}},
+  "firmware_home_more": "{count, plural, one{{count} more firmware update} other{{count} more firmware updates}}",
+  "@firmware_home_more": {"placeholders": {"count": {"type": "int"}}},
+  "firmware_notify_title": "Firmware update for {item}",
+  "@firmware_notify_title": {"placeholders": {"item": {"type": "String"}}},
+  "firmware_notify_body": "{version} is available. Tap for release notes.",
+  "@firmware_notify_body": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_notify_bodySafety": "{version} is a safety update. Tap for release notes.",
+  "@firmware_notify_bodySafety": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_notify_summaryTitle": "Firmware updates available",
+  "firmware_notify_summaryBody": "Tap to see which gear has newer firmware.",
+  "firmware_card_installed": "Installed",
+  "firmware_card_notRecorded": "Not recorded",
+  "firmware_card_updateAvailable": "Update available: {version}",
+  "@firmware_card_updateAvailable": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_upToDate": "Up to date",
+  "firmware_card_unknownVersion": "Not in the firmware list. Latest: {version}",
+  "@firmware_card_unknownVersion": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_noVersion": "Latest: {version}. Record yours to compare.",
+  "@firmware_card_noVersion": {"placeholders": {"version": {"type": "String"}}},
+  "firmware_card_safety": "Safety",
+  "firmware_card_releaseNotes": "Release notes",
+  "firmware_card_howToUpdate": "How to update",
+  "firmware_card_showAll": "Show all releases ({count})",
+  "@firmware_card_showAll": {"placeholders": {"count": {"type": "int"}}},
+  "firmware_card_showFewer": "Show fewer",
+  "firmware_card_log": "Log firmware update",
+  "firmware_log_version": "New version",
+  "firmware_log_versionRequired": "Enter the version",
+  "firmware_log_date": "Date",
+  "firmware_log_notes": "Notes",
+  "firmware_log_saveFailed": "Couldn't save the update. Try again.",
   "equipment_serviceCategory_warranty": "Warranty Service",
   "equipment_serviceCategory_recall": "Recall/Safety",
   "equipment_serviceCategory_other": "Other",
@@ -12821,6 +12928,14 @@
       }
     }
   },
+  "media_photoPicker_files_allOnSite": "Put all on a site",
+  "@media_photoPicker_files_allOnSite": {
+    "description": "Unmatched files group action: put every unmatched file on one dive site"
+  },
+  "media_photoPicker_files_allUnplaced": "Keep all without a place",
+  "@media_photoPicker_files_allUnplaced": {
+    "description": "Unmatched files group action: keep every unmatched file in the library with no dive and no site"
+  },
   "media_photoPicker_files_addToDiveTooltip": "Add to this dive",
   "media_photoPicker_files_chooseDiveTooltip": "Choose a dive",
   "media_photoPicker_files_removeTooltip": "Remove from selection",
@@ -12958,6 +13073,10 @@
   "media_photoViewer_failedToWriteMetadataError": "Failed to write metadata: {error}",
   "media_photoViewer_nextTooltip": "Next media",
   "media_photoViewer_noPhotosAvailable": "No photos available",
+  "media_photoViewer_noPhotosOrVideosAvailable": "No photos or videos available",
+  "@media_photoViewer_noPhotosOrVideosAvailable": {
+    "description": "Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177)."
+  },
   "media_photoViewer_pageIndicator": "{current} / {total}",
   "media_viewer_playOriginal": "Play original",
   "@media_viewer_playOriginal": {"description": "Video viewer button: a shared album video plays as a smaller conversion; this plays the original file instead"},
@@ -13375,9 +13494,134 @@
   "@media_import_review_chooseDive": {
     "description": "Review row menu: pick a dive"
   },
+  "media_import_review_keepUnplaced": "Keep without a place",
+  "@media_import_review_keepUnplaced": {
+    "description": "Review row menu: keep the file in the media library with no dive and no site"
+  },
+  "media_import_review_unplaced": "Keep in the library, no dive or site",
+  "@media_import_review_unplaced": {
+    "description": "Review row subtitle for a file kept with no dive and no site"
+  },
+  "media_import_review_allOnSite": "Put the rest on a site",
+  "@media_import_review_allOnSite": {
+    "description": "Review action: put every file that has no dive or site yet on one dive site"
+  },
+  "media_import_review_allUnplaced": "Keep the rest without a place",
+  "@media_import_review_allUnplaced": {
+    "description": "Review action: keep every file that has no dive or site yet in the library with no place"
+  },
   "media_console_sources": "Sources",
   "@media_console_sources": {
     "description": "Media console label for the sources section"
+  },
+  "media_console_identify": "Identify species",
+  "@media_console_identify": {
+    "description": "Media console button: identify species in photos or videos without keeping them"
+  },
+  "media_identify_notKeptBanner": "Not in your library. Nothing is kept unless you keep it.",
+  "@media_identify_notKeptBanner": {
+    "description": "Identify viewer banner over a file that is not in the media library"
+  },
+  "media_identify_keep": "Keep",
+  "@media_identify_keep": {
+    "description": "Identify viewer button: keep this file in the media library"
+  },
+  "media_identify_kept": "Kept in your library",
+  "@media_identify_kept": {
+    "description": "Identify viewer banner once the file is kept"
+  },
+  "media_identify_leaveTitle": "Leave without keeping?",
+  "@media_identify_leaveTitle": {
+    "description": "Identify viewer: dialog title when leaving with species chosen on files not kept"
+  },
+  "media_identify_leaveBody": "The species you chose on files you have not kept will be lost.",
+  "@media_identify_leaveBody": {
+    "description": "Identify viewer: dialog body when leaving with species chosen on files not kept"
+  },
+  "media_identify_leave": "Leave",
+  "@media_identify_leave": {
+    "description": "Identify viewer: dialog button that leaves without keeping"
+  },
+  "media_identify_keepTitle": "Keep in your library",
+  "@media_identify_keepTitle": {
+    "description": "Keep sheet title"
+  },
+  "media_identify_keepOnDive": "Put on a dive",
+  "@media_identify_keepOnDive": {
+    "description": "Keep sheet choice: keep the file on a dive"
+  },
+  "media_identify_keepOnSite": "Put on a site",
+  "@media_identify_keepOnSite": {
+    "description": "Keep sheet choice: keep the file on a dive site"
+  },
+  "media_identify_keepUnplaced": "Keep without a place",
+  "@media_identify_keepUnplaced": {
+    "description": "Keep sheet choice: keep the file with no dive and no site"
+  },
+  "media_identify_keepThis": "This file",
+  "@media_identify_keepThis": {
+    "description": "Keep sheet scope: only the file on screen"
+  },
+  "media_identify_keepAll": "All files not kept yet",
+  "@media_identify_keepAll": {
+    "description": "Keep sheet scope: every file in the Identify viewer not kept yet"
+  },
+  "media_identify_cameraTitle": "Identify",
+  "@media_identify_cameraTitle": {
+    "description": "Identify camera screen title"
+  },
+  "media_identify_photo": "Photo",
+  "@media_identify_photo": {
+    "description": "Identify camera mode: take photos"
+  },
+  "media_identify_video": "Video",
+  "@media_identify_video": {
+    "description": "Identify camera mode: record clips"
+  },
+  "media_identify_namesOn": "Names",
+  "@media_identify_namesOn": {
+    "description": "Identify camera switch: show species suggestions over the live picture"
+  },
+  "media_identify_noLocation": "Suggestions only, from anywhere: your location is not used.",
+  "@media_identify_noLocation": {
+    "description": "Identify camera line under the picture: names are suggestions and not limited to the diver's location"
+  },
+  "media_identify_namesPaused": "Names paused: the device is low on memory.",
+  "@media_identify_namesPaused": {
+    "description": "Identify camera line when live naming has paused to save memory"
+  },
+  "media_identify_cameraDenied": "Submersion can't use the camera. Allow camera access in Settings, or pick files instead.",
+  "@media_identify_cameraDenied": {
+    "description": "Identify camera when camera access is refused"
+  },
+  "media_identify_pickFiles": "Pick files",
+  "@media_identify_pickFiles": {
+    "description": "Identify camera button: pick photos or videos instead"
+  },
+  "media_identify_takePhoto": "Take photo",
+  "@media_identify_takePhoto": {
+    "description": "Identify camera shutter tooltip in photo mode"
+  },
+  "media_identify_record": "Record",
+  "@media_identify_record": {
+    "description": "Identify camera shutter tooltip in video mode"
+  },
+  "media_identify_stop": "Stop",
+  "@media_identify_stop": {
+    "description": "Identify camera shutter tooltip while recording"
+  },
+  "media_identify_captures": "Photos and clips taken",
+  "@media_identify_captures": {
+    "description": "Identify camera button: open the photos and clips taken in the Identify viewer"
+  },
+  "media_identify_keepFailed": "{name} could not be kept",
+  "@media_identify_keepFailed": {
+    "description": "Snackbar when a file in the Identify viewer could not be kept, usually because it was moved or deleted",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
   },
   "media_sources_browseHeader": "Browse by source",
   "@media_sources_browseHeader": {
@@ -15825,6 +16069,8 @@
   "sharedLibrary_backups_restoreConfirm": "Restore the library to how it was on {date}? Every member gets this version on their next sync. A pinned backup of the library as it is now is made first.",
   "@sharedLibrary_backups_restoreConfirm": {"description": "Asks an owner to confirm restoring a shared site library backup; date is when the backup was made", "placeholders": {"date": {"type": "String"}}},
   "sharedLibrary_backups_restoreDone": "Library restored",
+  "sharedLibrary_backups_restoreDocumentsMissing": "{count, plural, one{Library restored. {count} shared document could not be restored: its pages are no longer in storage.} other{Library restored. {count} shared documents could not be restored: their pages are no longer in storage.}}",
+  "@sharedLibrary_backups_restoreDocumentsMissing": {"description": "Snackbar after a shared site library restore that left out shared documents whose page files are gone; count is how many", "placeholders": {"count": {"type": "int"}}},
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
@@ -16076,6 +16322,16 @@
   "settings_cloudSync_peerRequiresUpdate_updateAction": "Update this device to receive them.",
   "settings_cloudSync_peerRequiresUpdate_stableAction": "They arrive once this device runs a version at least as new. If that device is on the beta channel, a stable update may not exist yet: switch this device to the beta update channel too, or wait for the next stable release.",
   "settings_cloudSync_peerRequiresUpdate_storeAction": "They apply automatically once this device's app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.",
+  "settings_cloudSync_peerRequiresUpdate_stableWebAction": "They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at {address}, or wait for the next stable release.",
+  "@settings_cloudSync_peerRequiresUpdate_stableWebAction": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_cloudSync_peerRequiresUpdate_betaWebAction": "Reload this page to receive them.",
+  "settings_cloudSync_peerRequiresUpdate_selfHostedWebAction": "They arrive once this site is updated to a version at least as new.",
   "settings_cloudSync_provider_connectedTo": "Connected to {providerName}",
   "settings_cloudSync_provider_connectionFailed": "{providerName} connection failed: {error}",
   "settings_cloudSync_dropbox_connect_codeLabel": "Authorization code",
@@ -17555,6 +17811,12 @@
   "@settings_speciesId_levelEagerAccuracy": {"description": "Under Eager: how often its names were right when measured on held-out still photos (issue #5121); video frames were not measured", "placeholders": {"percent": {"type": "int"}}},
   "settings_speciesId_levelFallback": "{chosen} is not in this version of the model, so the app uses {inForce} until an update adds {chosen}. Choose {inForce} to keep using it.",
   "@settings_speciesId_levelFallback": {"description": "Under the naming levels when the level the diver chose is not in the installed model: the app names at the nearest surer level it has, and choosing that one keeps it", "placeholders": {"chosen": {"type": "String"}, "inForce": {"type": "String"}}},
+  "settings_speciesId_boxLimit": "Animals per photo or frame",
+  "@settings_speciesId_boxLimit": {"description": "Marine life identification settings: label of the choice of the most animals one photo or video frame can yield"},
+  "settings_speciesId_boxLimitDescription": "The most animals found in one photo or video frame. A higher limit finds more of a crowded scene but takes longer. Photos and videos already looked at keep what they found until you choose Analyse again.",
+  "@settings_speciesId_boxLimitDescription": {"description": "Under the animals-per-photo choice: what the limit does, its cost in time, and that media already analysed keep their results until the diver chooses Analyse again (media_labels_analyseAgain)"},
+  "settings_speciesId_boxLimitDefault": "Model default ({count})",
+  "@settings_speciesId_boxLimitDefault": {"description": "The default choice of the animals-per-photo limit: the installed model's own limit", "placeholders": {"count": {"type": "int"}}},
   "settings_speciesId_kept": "Suggestions kept on this device",
   "settings_speciesId_keptValue": "{count} ({size})",
   "@settings_speciesId_keptValue": {"placeholders": {"count": {"type": "int"}, "size": {"type": "String"}}},
@@ -18045,6 +18307,10 @@
   "settings_notifications_disabled_title": "Notifications Disabled",
   "settings_notifications_draftReminder": "Remind me about draft dives",
   "settings_notifications_draftReminder_subtitle": "Three days after a draft dive's exit, if it is still waiting for a download",
+  "settings_notifications_firmwareChecks": "Check for firmware updates",
+  "settings_notifications_firmwareChecks_subtitle": "Reads the public firmware list once a day. Nothing about you is sent.",
+  "settings_notifications_firmwareNotices": "Firmware update notifications",
+  "settings_notifications_firmwareNotices_subtitle": "Once per new release for each piece of gear",
   "settings_notifications_enableServiceReminders": "Enable Service Reminders",
   "settings_notifications_enableServiceReminders_subtitle": "Get notified when equipment service is due",
   "settings_notifications_header_reminderSchedule": "Reminder Schedule",
@@ -18476,8 +18742,6 @@
   "settings_units_gasConsumption_sac_subtitle": "Cylinder pressure drop per minute ({unit}). Works with any logged pressures.",
   "settings_units_dialog_gasConsumption": "Gas consumption display",
   "settings_units_gasConsumption": "Gas consumption",
-  "settings_units_defaultCurrency": "Default Currency",
-  "settings_units_dialog_defaultCurrency": "Default Currency",
   "settings_units_temperature": "Temperature",
   "settings_units_temperature_celsius": "Celsius (°C)",
   "settings_units_temperature_fahrenheit": "Fahrenheit (°F)",
@@ -18535,6 +18799,24 @@
   "settings_updates_header": "Updates",
   "settings_updates_joinBeta": "Join the Beta",
   "settings_updates_joinBetaSubtitle": "Get new features early through the beta program",
+  "settings_updates_tryBetaWeb": "Try the beta web app",
+  "settings_updates_tryBetaWebSubtitle": "New features early, at {address}. It keeps its own library; sync to see your dives there.",
+  "@settings_updates_tryBetaWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_updates_useStableWeb": "Use the stable web app",
+  "settings_updates_useStableWebSubtitle": "At {address}. It keeps its own library, separate from this one.",
+  "@settings_updates_useStableWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "settings_updates_lastChecked": "Last checked",
   "settings_updates_never": "Never",
   "settings_updates_readyToInstall": "Version {version} ready to install",
@@ -26400,8 +26682,57 @@
   "attrLabel_tow_speed_factor": "Tow speed factor",
   "attrLabel_sku": "Product number (SKU)",
   "attrHelper_sku": "From the receipt or product label, not the serial number",
-  "attrLabel_retailer": "Retailer",
+  "settings_conflict_ref_soldBy": "Sold by",
+  "@settings_conflict_ref_soldBy": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was bought from"
+  },
+  "equipment_seller_kindBuddy": "Buddy",
+  "@equipment_seller_kindBuddy": {
+    "description": "Tag on a Seller suggestion that is one of the diver's buddies"
+  },
+  "equipment_seller_kindDiveCenter": "Dive center",
+  "@equipment_seller_kindDiveCenter": {
+    "description": "Tag on a Seller suggestion that is a saved dive center"
+  },
+  "equipment_seller_keepTyped": "Keep \"{name}\" as typed",
+  "@equipment_seller_keepTyped": {
+    "description": "Seller suggestion that keeps the typed text as the seller name instead of linking a buddy or dive center",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_seller_clear": "Clear seller",
+  "@equipment_seller_clear": {
+    "description": "Tooltip of the button that removes the linked seller from a gear item"
+  },
+  "equipment_boughtFrom_title": "Bought from {name}",
+  "@equipment_boughtFrom_title": {
+    "description": "Heading on a buddy page above the gear bought from that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_boughtHere_title": "Bought here",
+  "@equipment_boughtHere_title": {
+    "description": "Heading on a dive center page above the gear bought there"
+  },
+  "equipment_boughtFrom_showAll": "Show all ({count})",
+  "@equipment_boughtFrom_showAll": {
+    "description": "Button that expands the bought-gear list to every item; count is the total",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attrLabel_retailer": "Seller",
   "attrLabel_product_url": "Web link",
+  "attrLabel_firmware_version": "Firmware version",
+  "attrLabel_firmware_page_url": "Firmware page",
   "attrLabel_color": "Color",
   "attrLabel_figure_position": "Position on figure",
   "attrLabel_sleeve_length": "Sleeves",
@@ -33862,6 +34193,10 @@
   "settings_cloudSync_result_noReplacementMarker": "No library replacement marker found",
   "settings_cloudSync_result_adoptedRestoredLibrary": "Adopted the restored library",
   "settings_cloudSync_result_adoptFailed": "Failed to adopt the restored library: {error}",
+  "settings_cloudSync_result_databaseStopped": "The database in this tab stopped working. Reload the page, then try again.",
+  "@settings_cloudSync_result_databaseStopped": {"description": "Sync or adopt failure when the browser's SQLite engine stopped working in this tab; only a page reload recovers it"},
+  "settings_cloudSync_reloadPage": "Reload page",
+  "@settings_cloudSync_reloadPage": {"description": "Button shown with a sync error when the browser database stopped working; reloads this page and the site's other tabs"},
   "settings_cloudSync_result_previousLibraryUnreadable": "The previous library could not be read; re-established this backend from this device's library.",
   "settings_cloudSync_result_replacementStillUploading": "The replaced library is still uploading. Try again shortly.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "The cloud library was published by a newer version of Submersion. Update this device, then try again.",
@@ -37828,6 +38163,28 @@
   "tags_action_edit": "Edit tags",
   "media_info_tags": "Tags",
   "media_info_noTags": "No tags yet",
+  "media_info_gear": "Gear",
+  "media_info_noGear": "No gear linked",
+  "media_info_editGear": "Edit gear",
+  "media_info_openGear": "Open {name}",
+  "@media_info_openGear": {"description": "Tooltip on a gear chip in the photo info panel; opens that gear item's page.", "placeholders": {"name": {"type": "String"}}},
+  "media_gearSheet_title": "Gear in this photo",
+  "media_gearSheet_onThisDive": "On this dive",
+  "media_gearSheet_yourGear": "Your gear",
+  "media_gearSheet_search": "Search gear",
+  "media_gearSheet_empty": "No gear in your inventory yet",
+  "media_library_linkToGear": "Link to gear",
+  "media_bulkGear_title": "{count, plural, =1{Gear on 1 media item} other{Gear on {count} media items}}",
+  "@media_bulkGear_title": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_confirmAdding": "{count, plural, =1{Linking to 1 media item} other{Linking to all {count} media items}}",
+  "@media_bulkGear_confirmAdding": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_confirmRemoving": "{count, plural, =1{Unlinking from 1 media item} other{Unlinking from all {count} media items}}",
+  "@media_bulkGear_confirmRemoving": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_applied": "{count, plural, =1{Updated gear on 1 media item} other{Updated gear on {count} media items}}",
+  "@media_bulkGear_applied": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_failed": "Could not update gear: {error}",
+  "@media_bulkGear_failed": {"placeholders": {"error": {"type": "String"}}},
+  "media_bulkGear_undoFailed": "Couldn't undo the gear change.",
   "media_info_showWithTag": "Show media tagged {tagName}",
   "@media_info_showWithTag": {"placeholders": {"tagName": {"type": "String"}}},
   "media_library_filter_tags": "Tags",
@@ -38376,6 +38733,8 @@
   "changeLog_block_parentGone": "The record this belongs to no longer exists.",
   "changeLog_block_alreadyRestored": "This record is already back.",
   "changeLog_block_inUse": "Later data still uses this record.",
+  "changeLog_block_sharedLibrary": "This document belongs to a shared site library. Change it on the document's page.",
+  "@changeLog_block_sharedLibrary": {"description": "Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here"},
   "changeLog_reverted": "Reverted",
   "changeLog_revert_failed": "Couldn't revert this change. Nothing was changed.",
   "changeLog_menu_settings": "Log settings",
@@ -38502,6 +38861,20 @@
   "@equipment_photos_deleteCheckInWithPhotos": {"placeholders": {"count": {"type": "int"}}},
   "media_import_review_linkToGear": "Link to equipment",
   "equipment_photos_title": "Photos",
+  "equipment_divePhotos_title": "In dive photos",
+  "@equipment_divePhotos_title": {"description": "Gear page card listing dive photos and videos linked to the item as showing it (not its own reference photos)."},
+  "equipment_divePhotos_empty": "Link photos from your dives that show this item.",
+  "equipment_divePhotos_link": "Link photos",
+  "equipment_divePhotos_showAll": "Show all ({count})",
+  "@equipment_divePhotos_showAll": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_divePhotos_unlink": "Unlink",
+  "equipment_divePhotos_sheetTitle": "Link photos to {name}",
+  "@equipment_divePhotos_sheetTitle": {"placeholders": {"name": {"type": "String"}}},
+  "equipment_divePhotos_divesWithGear": "Dives with this gear",
+  "equipment_divePhotos_allPhotos": "All photos",
+  "equipment_divePhotos_apply": "{count, plural, =1{Apply 1 change} other{Apply {count} changes}}",
+  "@equipment_divePhotos_apply": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_divePhotos_noPhotos": "No photos here yet",
   "equipment_photos_add": "Add photos",
   "equipment_photos_empty": "Add photos of this item, its serial number label or markings, for reference.",
   "equipment_photos_setCover": "Use as cover photo",
@@ -39192,6 +39565,102 @@
   "@settings_homeHeader_banner": {"description": "Option name: the welcome banner"},
   "settings_homeHeader_description": "Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.",
   "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"},
+  "equipment_catalogue_offerLine": "Built-in equipment catalogue has details for this model",
+  "equipment_catalogue_review": "Review",
+  "equipment_catalogue_linkedLine": "Linked to the equipment catalogue",
+  "equipment_catalogue_unlink": "Unlink",
+  "equipment_catalogue_sheetSource": "From {publisher}, checked {date}",
+  "@equipment_catalogue_sheetSource": {"placeholders": {"publisher": {"type": "String"}, "date": {"type": "String"}}},
+  "equipment_catalogue_publisher_manufacturer": "the manufacturer",
+  "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",
+  "equipment_catalogue_publisher_thirdParty": "a third party",
+  "equipment_catalogue_col_yours": "Yours",
+  "equipment_catalogue_col_catalogue": "Catalogue",
+  "equipment_catalogue_none": "None",
+  "equipment_catalogue_linksNote": "Manufacturer links show on the gear page once linked.",
+  "equipment_catalogue_notThisModel": "Not this model",
+  "equipment_catalogue_apply": "{count, plural, =0{Link only} =1{Apply {count}} other{Apply {count}}}",
+  "@equipment_catalogue_apply": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_catalogue_nothingToFill": "Your values already match this model. Linking it shows the manufacturer's links on the gear page.",
+  "equipment_manufacturer_title": "From the manufacturer",
+  "equipment_manufacturer_product": "Product page",
+  "equipment_manufacturer_manual": "Manual",
+  "equipment_manufacturer_support": "Support",
+  "equipment_manufacturer_unlink": "Unlink from catalogue",
+  "settings_equipmentCatalogue_title": "Download equipment catalogue updates",
+  "settings_equipmentCatalogue_subtitle": "Checks GitHub at most once a day. Nothing about you or your gear is sent.",
+  "equipment_manufacturer_checked": "Checked {date}",
+  "@equipment_manufacturer_checked": {"placeholders": {"date": {"type": "String"}}},
+  "attrLabel_environmentally_sealed": "Environmentally sealed",
+  "attrLabel_lp_ports": "LP ports",
+  "attrLabel_hp_ports": "HP ports",
+  "attrLabel_internal_volume_ml": "Internal volume (mL)",
+  "attrHelper_burn_time_h": "At full power, as the maker states it",
+  "attrHelper_pocket_capacity_kg": "The weight its pockets hold",
+  "equipment_estimate_offer": "About {value}, like the {model}",
+  "@equipment_estimate_offer": {"description": "Gear editor: an estimate offered for an empty weight or buoyancy, from a similar catalogue model", "placeholders": {"value": {"type": "String"}, "model": {"type": "String"}}},
+  "equipment_estimate_use": "Use",
+  "@equipment_estimate_use": {"description": "Gear editor: button that takes the offered estimate"},
+  "equipment_estimate_source": "Estimated from the {model}",
+  "@equipment_estimate_source": {"description": "Gear editor and gear page: which catalogue model an estimated value came from", "placeholders": {"model": {"type": "String"}}},
+  "equipment_estimate_about": "about {value}",
+  "@equipment_estimate_about": {"description": "Gear page and totals: a value that is, or includes, an estimate", "placeholders": {"value": {"type": "String"}}},
+  "currencyPicker_searchHint": "Search by code or name",
+  "@currencyPicker_searchHint": {"description": "Hint in the search field of the currency picker, which searches ISO currency codes and their English names"},
+  "currencyPicker_section_preferred": "Preferred",
+  "@currencyPicker_section_preferred": {"description": "Heading in the currency picker above the diver's preferred currencies"},
+  "currencyPicker_section_all": "All currencies",
+  "@currencyPicker_section_all": {"description": "Heading in the currency picker above the rest of the ISO 4217 currency catalog"},
+  "currencyPicker_noMatches": "No currency matches",
+  "@currencyPicker_noMatches": {"description": "Shown in the currency picker when the search matches no currency"},
+  "settings_currencies_title": "Currencies",
+  "@settings_currencies_title": {"description": "Settings row and page title for choosing the default currency and the currencies listed first in every currency picker"},
+  "settings_currencies_subtitle": "Default currency and the ones listed first in pickers",
+  "@settings_currencies_subtitle": {"description": "Explains the currencies settings row"},
+  "settings_currencies_enabled": "Enabled currencies",
+  "@settings_currencies_enabled": {"description": "Currencies page: heading over the currencies every picker lists first"},
+  "settings_currencies_enabledHint": "Listed first in every currency picker, in this order. Drag to reorder. Tap the star to choose the default.",
+  "@settings_currencies_enabledHint": {"description": "Currencies page: explains the enabled list, its order and the default star"},
+  "settings_currencies_other": "Other currencies",
+  "@settings_currencies_other": {"description": "Currencies page: heading over the rest of the ISO 4217 catalog"},
+  "settings_currencies_default": "Default",
+  "@settings_currencies_default": {"description": "Currencies page: marks the default currency in its row"},
+  "settings_currencies_setDefault": "Set as default currency",
+  "@settings_currencies_setDefault": {"description": "Currencies page: tooltip of the star that makes a currency the default"},
+  "settings_currencies_reset": "Reset to defaults",
+  "@settings_currencies_reset": {"description": "Currencies page: app bar button that restores the built-in enabled currencies"},
+  "settings_currencies_resetDone": "Enabled currencies reset",
+  "@settings_currencies_resetDone": {"description": "Currencies page: snack bar shown after Reset restores the built-in enabled currencies"},
+  "settings_currencies_undo": "Undo",
+  "@settings_currencies_undo": {"description": "Currencies page: snack bar action that restores the enabled currencies from before Reset"},
+  "settings_conflict_field_preferredCurrencyCodes": "Enabled currencies",
+  "@settings_conflict_field_preferredCurrencyCodes": {"description": "Sync conflict dialog label for the enabled currencies a diver lists first in the currency pickers"},
+  "documents_libraryShare_switch": "Share with {library}",
+  "@documents_libraryShare_switch": {"description": "Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_hint": "Every member of the library can open it",
+  "@documents_libraryShare_hint": {"description": "Document details: subtitle of the share switch"},
+  "documents_libraryShare_sharedWith": "Shared with {library}",
+  "@documents_libraryShare_sharedWith": {"description": "Document details: line shown to a reader for a document shared with a library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_onlyYou": "Only you",
+  "@documents_libraryShare_onlyYou": {"description": "Documents card: subtitle of a private document on a shared library site"},
+  "documents_libraryShare_removeFromLibrary": "Remove from library",
+  "@documents_libraryShare_removeFromLibrary": {"description": "Documents card / document menu: removes a shared document from its library for every member"},
+  "documents_libraryShare_unshareTitle": "Stop sharing with {library}?",
+  "@documents_libraryShare_unshareTitle": {"description": "Dialog title when turning off the share switch", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_unshareBody": "Other members lose this document on their next sync. You keep a private copy.",
+  "@documents_libraryShare_unshareBody": {"description": "Dialog body when turning off the share switch"},
+  "documents_libraryShare_unshareConfirm": "Stop sharing",
+  "@documents_libraryShare_unshareConfirm": {"description": "Dialog button that stops sharing a document"},
+  "documents_libraryShare_removeTitle": "Remove from {library}?",
+  "@documents_libraryShare_removeTitle": {"description": "Dialog title when removing a shared document from its library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_removeBody": "Every member loses this document on their next sync.",
+  "@documents_libraryShare_removeBody": {"description": "Dialog body when removing a shared document from its library"},
+  "documents_libraryShare_removed": "Removed from the library",
+  "@documents_libraryShare_removed": {"description": "Snackbar after a shared document is removed from its library"},
+  "documents_libraryShare_lastEdited": "Last edited by {name}, {date}",
+  "@documents_libraryShare_lastEdited": {"description": "Document details: who last edited a shared document and when", "placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "documents_filter_sharedLibraries": "Shared libraries",
+  "@documents_filter_sharedLibraries": {"description": "Documents page: filter chip listing documents shared with the diver's site libraries"},
   "popOut_openProfileWindow": "Open in a new window",
   "@popOut_openProfileWindow": {"description": "Dive profile card: button opening the profile in its own desktop window"},
   "popOut_pin": "Pin to this dive",

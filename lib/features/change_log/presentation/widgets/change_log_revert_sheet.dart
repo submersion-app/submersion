@@ -22,6 +22,7 @@ String changeLogBlockText(AppLocalizations l, ChangeLogBlock block) =>
       ChangeLogBlock.parentGone => l.changeLog_block_parentGone,
       ChangeLogBlock.alreadyRestored => l.changeLog_block_alreadyRestored,
       ChangeLogBlock.inUse => l.changeLog_block_inUse,
+      ChangeLogBlock.sharedLibrary => l.changeLog_block_sharedLibrary,
     };
 
 enum _Choice { rest, all }

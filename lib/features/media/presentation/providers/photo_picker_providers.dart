@@ -98,6 +98,23 @@ final assetThumbnailProvider = FutureProvider.family<Uint8List?, String>((
   return service.getThumbnail(assetId);
 }, isAutoDispose: true);
 
+/// The longest edge, in pixels, the Select Photos grid asks the gallery for
+/// and decodes its thumbnails at: a 120 pt row on a 3x screen (issue #5178).
+const int kPhotoPickerGridThumbnailEdge = 360;
+
+/// [assetThumbnailProvider] at [kPhotoPickerGridThumbnailEdge], for the
+/// Select Photos grid, whose justified rows are taller than the 200 px
+/// default thumbnail on a high-density screen (issue #5178). Auto-disposing
+/// with the same retention window.
+final assetGridThumbnailProvider = FutureProvider.family<Uint8List?, String>((
+  ref,
+  assetId,
+) async {
+  retainFor(ref, thumbnailRetention);
+  final service = ref.watch(photoPickerServiceProvider);
+  return service.getThumbnail(assetId, size: kPhotoPickerGridThumbnailEdge);
+}, isAutoDispose: true);
+
 /// Provider for getting full-resolution image bytes for a specific asset.
 ///
 /// Use this for displaying photos in the full-screen viewer.

@@ -227,17 +227,7 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                       (a) => !a.isCustom && a.key == def.key,
                     )
                     case final attr? when attr.hasValue)
-                  _buildDetailRow(
-                    context,
-                    attributeLabel(context.l10n, def.key),
-                    formatAttributeValue(
-                      attr,
-                      def,
-                      units,
-                      context.l10n,
-                      workingPressureBar: equipment.workingPressureBar,
-                    ),
-                  ),
+                  _buildSpecRow(context, ref, equipment, def, attr, units),
               // The item's colour (issue #2326): its own row with a swatch,
               // only when the stored value is a colour code and the type has
               // a colour. On a type without one it shows as a custom field
@@ -289,7 +279,11 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
               // Purchase record (issue #1517): the receipt trail, shown with
               // the date and price rather than among the physical specs.
               for (final def in EquipmentAttributeCatalog.purchase)
-                if (equipment.attributes.firstWhereOrNull(
+                // Who sold it: a buddy or centre to open, or a typed name
+                // (issue #5140).
+                if (def.key == EquipmentAttrKeys.retailer)
+                  ?_buildSellerRow(context, ref, equipment)
+                else if (equipment.attributes.firstWhereOrNull(
                       (a) => !a.isCustom && a.key == def.key,
                     )
                     case final attr? when attr.hasValue)
@@ -414,6 +408,64 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     );
   }
 
+  /// The Seller row, or null when the item records none. A buddy or dive
+  /// centre this profile can open is a link to it; a typed name, or a link
+  /// to another profile's buddy, is plain text.
+  Widget? _buildSellerRow(
+    BuildContext context,
+    WidgetRef ref,
+    EquipmentItem equipment,
+  ) {
+    final seller = resolveEquipmentSeller(
+      equipment,
+      buddies: {
+        for (final b in ref.watch(allBuddiesProvider).value ?? const [])
+          b.id: b,
+      },
+      centers: {
+        for (final c in ref.watch(allDiveCentersProvider).value ?? const [])
+          c.id: c,
+      },
+    );
+    if (seller == null) return null;
+    final label = attributeLabel(context.l10n, EquipmentAttrKeys.retailer);
+    final route = switch (seller.kind) {
+      EquipmentSellerKind.buddy => '/buddies/${seller.id}',
+      EquipmentSellerKind.diveCenter => '/dive-centers/${seller.id}',
+      EquipmentSellerKind.typed => null,
+    };
+    if (route == null) return _buildDetailRow(context, label, seller.name);
+    final theme = Theme.of(context);
+    return DetailRow(
+      label: label,
+      value: InkWell(
+        key: const ValueKey('equipment-detail-seller-link'),
+        onTap: () => context.push(route),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              seller.kind == EquipmentSellerKind.buddy
+                  ? Icons.person_outline
+                  : Icons.storefront_outlined,
+              size: 16,
+              color: theme.colorScheme.primary,
+            ),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                seller.name,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// [_buildDetailRow] with the value rendered as a tappable link.
   Widget _buildLinkRow(
     BuildContext context,
@@ -467,6 +519,60 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
             child: Text(
               equipmentColorName(context.l10n, code),
               style: theme.textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// A curated spec's row. A value the diver took as an estimate from a
+  /// similar catalogue model (issue #5145) reads "about", with the model
+  /// it came from beneath, until they type their own.
+  Widget _buildSpecRow(
+    BuildContext context,
+    WidgetRef ref,
+    EquipmentItem equipment,
+    EquipmentAttributeDef def,
+    EquipmentAttribute attr,
+    UnitFormatter units,
+  ) {
+    final l10n = context.l10n;
+    final shown = formatAttributeValue(
+      attr,
+      def,
+      units,
+      l10n,
+      workingPressureBar: equipment.workingPressureBar,
+    );
+    final estimate = equipment.catalogueAnswers.estimateFor(
+      def.key,
+      attr.valueNum,
+    );
+    if (estimate == null) {
+      return _buildDetailRow(context, attributeLabel(l10n, def.key), shown);
+    }
+    final theme = Theme.of(context);
+    final source = switch (ref
+        .watch(equipmentCatalogueProvider)
+        .value
+        ?.byId(estimate.from)) {
+      final record? => gearEstimateModelName(record),
+      null => estimate.from,
+    };
+    return DetailRow(
+      label: attributeLabel(l10n, def.key),
+      value: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.equipment_estimate_about(shown),
+            style: theme.textTheme.bodyMedium,
+          ),
+          Text(
+            l10n.equipment_estimate_source(source),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ],

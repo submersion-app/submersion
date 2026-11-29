@@ -13,6 +13,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/data/services/repair/media_repair_service.dart';
@@ -29,6 +30,7 @@ class MediaRepository {
   final SyncRepository _syncRepository = SyncRepository();
   final _tagLinks = TagLinkRepository(TagScope.media);
   final _people = MediaPeopleRepository();
+  final _gear = MediaGearRepository();
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(MediaRepository);
 
@@ -577,6 +579,7 @@ class MediaRepository {
         await _dropEnrichmentRows([id]);
         await _tagLinks.deleteLinksFor([id]);
         await _people.deleteForMedia([id]);
+        await _gear.deleteForMedia([id]);
         await (_db.delete(_db.media)..where((t) => t.id.equals(id))).go();
         await _syncRepository.logDeletion(entityType: 'media', recordId: id);
       });
@@ -625,9 +628,11 @@ class MediaRepository {
         // the FK cascade, which removes them without logging anything. See
         // [_dropEnrichmentRows] for why the tombstone matters.
         await _dropEnrichmentRows(targets);
-        // The tag links likewise (issue #1970), and people tags (#1745).
+        // The tag links likewise (issue #1970), people tags (#1745) and
+        // gear links (#5046).
         await _tagLinks.deleteLinksFor(targets);
         await _people.deleteForMedia(targets);
+        await _gear.deleteForMedia(targets);
         for (final id in targets) {
           await (_db.delete(_db.media)..where((t) => t.id.equals(id))).go();
           await _syncRepository.logDeletion(entityType: 'media', recordId: id);
@@ -1568,6 +1573,8 @@ class MediaRepository {
         // People tags (issue #1745) would otherwise go by the cascade with
         // no tombstone, and a peer would keep them.
         await _people.deleteForMedia([for (final item in orphaned) item.id]);
+        // Gear links (issue #5046) likewise.
+        await _gear.deleteForMedia([for (final item in orphaned) item.id]);
 
         // Delete and log each deletion
         for (final item in orphaned) {
@@ -1769,6 +1776,14 @@ class MediaRepository {
   Future<List<domain.MediaItem>> getGalleryLinksForSite(String siteId) =>
       _getGalleryLinks(_db.media.siteId.equals(siteId), 'site: $siteId');
 
+  /// Gallery links of the rows kept with no dive, site or gear (issue
+  /// #5122), for skipping picks already kept that way. A stray unlinked row
+  /// (one the sweep has not reached) is not a keep, so it does not count.
+  Future<List<domain.MediaItem>> getGalleryLinksUnplaced() => _getGalleryLinks(
+    isLinkedToLogbook(_db.media).not() & _db.media.retainInLibrary.equals(true),
+    'no place',
+  );
+
   Future<List<domain.MediaItem>> _getGalleryLinks(
     Expression<bool> scope,
     String scopeLabel,
@@ -1833,6 +1848,28 @@ class MediaRepository {
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get linked local paths for site: $siteId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
+  /// Local paths of the rows kept with no dive, site or gear (issue #5122).
+  Future<Set<String>> getLinkedLocalPathsUnplaced() async {
+    try {
+      final result = await _db
+          .customSelect(
+            'SELECT local_path FROM media '
+            'WHERE dive_id IS NULL AND site_id IS NULL '
+            'AND equipment_id IS NULL AND retain_in_library = 1 '
+            'AND local_path IS NOT NULL',
+          )
+          .get();
+      return result.map((row) => row.data['local_path'] as String).toSet();
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to get linked local paths for media with no place',
         error: e,
         stackTrace: stackTrace,
       );
@@ -2198,7 +2235,8 @@ class MediaRepository {
     for (final row in rows) {
       // Any surviving link keeps the row: a photo the site gallery still
       // shows, or an invoice still filed against a piece of gear.
-      final keep = row.siteId != null || row.equipmentId != null;
+      final keep =
+          row.retainInLibrary || row.siteId != null || row.equipmentId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2280,7 +2318,8 @@ class MediaRepository {
     final doomed = <domain.MediaItem>[];
     final unlinkIds = <String>[];
     for (final row in rows) {
-      final keep = row.diveId != null || row.equipmentId != null;
+      final keep =
+          row.retainInLibrary || row.diveId != null || row.equipmentId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2295,10 +2334,10 @@ class MediaRepository {
   /// to other devices instead of diverging. Site counterpart of
   /// [unlinkMediaFromDeletedDives].
   ///
-  /// Deliberately NOT routed through [_unlinkColumns]: that path also sets
-  /// retain_in_library, which is a one-way latch that permanently excludes a
-  /// row from the orphan sweep. Site-deletion leftovers must stay sweepable,
-  /// the same distinction [unlinkMediaFromDeletedDives] draws.
+  /// Leaves `retain_in_library` as it is: a row the diver kept (issue #5122)
+  /// stays out of the orphan sweep with no place, and any other leftover
+  /// stays sweepable, the same distinction [unlinkMediaFromDeletedDives]
+  /// draws.
   Future<void> unlinkMediaFromDeletedSites(List<String> mediaIds) async {
     if (mediaIds.isEmpty) return;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -2335,7 +2374,8 @@ class MediaRepository {
     final doomed = <domain.MediaItem>[];
     final unlinkIds = <String>[];
     for (final row in rows) {
-      final keep = row.diveId != null || row.siteId != null;
+      final keep =
+          row.retainInLibrary || row.diveId != null || row.siteId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2626,8 +2666,8 @@ class MediaRepository {
   }
 
   /// Of [mediaIds], those carrying metadata a user typed or set that no
-  /// source file holds: a caption, the favorite flag, a species tag, or a
-  /// person tagged on it (issue #1745).
+  /// source file holds: a caption, the favorite flag, a species tag, a
+  /// person tagged on it (issue #1745), or gear linked to it (issue #5046).
   ///
   /// Used to decide whether an unlink needs to warn before it removes the
   /// rows.
@@ -2660,10 +2700,16 @@ class MediaRepository {
                 ..addColumns([_db.mediaPeople.mediaId])
                 ..where(_db.mediaPeople.mediaId.isIn(chunk)))
               .get();
+      final withGear =
+          await (_db.selectOnly(_db.mediaEquipment)
+                ..addColumns([_db.mediaEquipment.mediaId])
+                ..where(_db.mediaEquipment.mediaId.isIn(chunk)))
+              .get();
       out
         ..addAll(rows.map((row) => row.id))
         ..addAll(tagged.map((row) => row.read(_db.mediaSpecies.mediaId)!))
-        ..addAll(withPeople.map((row) => row.read(_db.mediaPeople.mediaId)!));
+        ..addAll(withPeople.map((row) => row.read(_db.mediaPeople.mediaId)!))
+        ..addAll(withGear.map((row) => row.read(_db.mediaEquipment.mediaId)!));
     }
     return out;
   }
@@ -2766,9 +2812,10 @@ class MediaRepository {
   }
 
   /// Unlinked rows older than [olderThan]. Every source type qualifies: a
-  /// row with no dive and no site has no business in the library, and the
-  /// age guard only exists so an insert racing this query is never caught
-  /// mid-flight.
+  /// row with no dive and no site has no business in the library, unless
+  /// the diver kept it there with no place (`retain_in_library`, issue
+  /// #5122). The age guard only exists so an insert racing this query is
+  /// never caught mid-flight.
   Future<List<String>> getSweepableOrphanIds({
     required DateTime olderThan,
   }) async {
@@ -2777,6 +2824,7 @@ class MediaRepository {
       ..addColumns([id])
       ..where(
         isLinkedToLogbook(_db.media).not() &
+            _db.media.retainInLibrary.equals(false) &
             _db.media.createdAt.isSmallerThanValue(
               olderThan.millisecondsSinceEpoch,
             ),

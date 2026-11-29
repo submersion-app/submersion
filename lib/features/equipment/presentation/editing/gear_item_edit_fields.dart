@@ -1,10 +1,15 @@
 import 'package:collection/collection.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_colors.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
@@ -44,6 +49,10 @@ EquipmentItem _with(
   Object? customReminderDays = _keep,
   Object? parentEquipmentId = _keep,
   Object? coverMediaId = _keep,
+  Object? catalogueId = _keep,
+  EquipmentCatalogueAnswers? catalogueAnswers,
+  Object? sellerBuddyId = _keep,
+  Object? sellerDiveCenterId = _keep,
 }) => EquipmentItem(
   id: e.id,
   diverId: e.diverId,
@@ -68,6 +77,10 @@ EquipmentItem _with(
   customReminderDays: _or<List<int>>(customReminderDays, e.customReminderDays),
   parentEquipmentId: _or<String>(parentEquipmentId, e.parentEquipmentId),
   coverMediaId: _or<String>(coverMediaId, e.coverMediaId),
+  catalogueId: _or<String>(catalogueId, e.catalogueId),
+  catalogueAnswers: catalogueAnswers ?? e.catalogueAnswers,
+  sellerBuddyId: _or<String>(sellerBuddyId, e.sellerBuddyId),
+  sellerDiveCenterId: _or<String>(sellerDiveCenterId, e.sellerDiveCenterId),
   createdAt: e.createdAt,
 );
 
@@ -205,6 +218,46 @@ final gearCustomFieldsField =
       equals: const ListEquality<EquipmentAttribute>().equals,
     );
 
+/// Who sold the item (issue #5140): a linked buddy or dive centre, or none,
+/// with the seller's name, which is the `retailer` attribute either way.
+typedef GearSeller = ({String? buddyId, String? centerId, String name});
+
+String _trimmedName(GearSeller v) => v.name.trim();
+
+/// The seller as one value, so a pick that sets a link and its name is one
+/// change. A blank name with no link removes the `retailer` row.
+final gearSellerField = EditField<EquipmentItem, GearSeller>(
+  id: 'seller',
+  cardId: _details,
+  read: (e) => (
+    buddyId: e.sellerBuddyId,
+    centerId: e.sellerDiveCenterId,
+    name: e.retailer ?? '',
+  ),
+  write: (e, v) {
+    final name = _trimmedName(v);
+    return _with(
+      e,
+      sellerBuddyId: v.buddyId,
+      sellerDiveCenterId: v.centerId,
+      attributes: [
+        for (final a in e.attributes)
+          if (a.isCustom || a.key != EquipmentAttrKeys.retailer) a,
+        if (name.isNotEmpty)
+          EquipmentAttribute.curated(
+            equipmentId: e.id,
+            key: EquipmentAttrKeys.retailer,
+            valueText: name,
+          ),
+      ],
+    );
+  },
+  equals: (a, b) =>
+      a.buddyId == b.buddyId &&
+      a.centerId == b.centerId &&
+      _trimmedName(a) == _trimmedName(b),
+);
+
 final gearPurchaseDateField = EditField<EquipmentItem, DateTime?>(
   id: 'purchaseDate',
   cardId: _details,
@@ -254,6 +307,66 @@ final gearCoverField = EditField<EquipmentItem, String?>(
   read: (e) => e.coverMediaId,
   write: (e, v) => _with(e, coverMediaId: v),
 );
+
+/// The equipment catalogue record the item is (issue #5118). Set by
+/// applying a catalogue review, cleared by Unlink or by a Save whose brand
+/// and model no longer name the record; never typed.
+final gearCatalogueIdField = EditField<EquipmentItem, String?>(
+  id: 'catalogueId',
+  cardId: _details,
+  read: (e) => e.catalogueId,
+  write: (e, v) => _with(e, catalogueId: v),
+);
+
+/// What the diver settled about catalogue records for the item: "Not this
+/// model", and empty fields left unticked (issue #5118).
+final gearCatalogueAnswersField =
+    EditField<EquipmentItem, EquipmentCatalogueAnswers>(
+      id: 'catalogueAnswers',
+      cardId: _details,
+      read: (e) => e.catalogueAnswers,
+      write: (e, v) => _with(e, catalogueAnswers: v),
+    );
+
+/// [item] with the catalogue link it keeps at Save: dropped when [catalogue]
+/// holds the linked record and the item's brand and model no longer name
+/// it ([catalogueIdAfterRename]). The values taken from it stay. With
+/// [stored], the rule applies only when the sitting changed the brand or
+/// the model: a later catalogue that respells a model must not unlink an
+/// item whose name the diver did not touch.
+EquipmentItem gearItemCatalogueAtSave(
+  EquipmentItem item,
+  EquipmentCatalogue catalogue, {
+  EquipmentItem? stored,
+}) {
+  final live = _withLiveEstimates(item);
+  if (stored != null &&
+      _sameText(stored.brand, live.brand) &&
+      _sameText(stored.model, live.model)) {
+    return live;
+  }
+  final kept = catalogueIdAfterRename(live, catalogue);
+  return kept == live.catalogueId ? live : _with(live, catalogueId: kept);
+}
+
+/// [item] without estimate marks its values no longer match (issue #5145):
+/// a value typed over an estimate, or taken from the catalogue, is the
+/// diver's own from then on.
+EquipmentItem _withLiveEstimates(EquipmentItem item) {
+  final answers = item.catalogueAnswers;
+  final stale = [
+    for (final key in answers.estimates.keys)
+      if (!isGearValueEstimated(item, key)) key,
+  ];
+  if (stale.isEmpty) return item;
+  return _with(
+    item,
+    catalogueAnswers: stale.fold<EquipmentCatalogueAnswers>(
+      answers,
+      (kept, key) => kept.withoutEstimate(key),
+    ),
+  );
+}
 
 final gearNotesField = EditField<EquipmentItem, String>(
   id: 'notes',
@@ -380,8 +493,15 @@ List<int> gearReminderDaysToggled(List<int> days, int day) {
   ]..sort();
 }
 
-/// The currency typed, or [fallback] when it is blank, as the form saved it.
-String gearCurrencyOrDefault(String typed, String fallback) {
-  final code = typed.trim();
-  return code.isEmpty ? fallback : code;
+/// The code the currency field saves: [fallback] when it is blank, the code
+/// the typed text stands for ([resolveTypedCurrency]), and [unresolved] when
+/// the text names several currencies or none, so a name is never saved as a
+/// code.
+String gearCurrencyOrDefault(
+  String typed,
+  String fallback, {
+  required String unresolved,
+}) {
+  if (typed.trim().isEmpty) return fallback;
+  return resolveTypedCurrency(typed) ?? unresolved;
 }
