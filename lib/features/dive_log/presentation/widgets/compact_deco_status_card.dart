@@ -8,6 +8,17 @@ import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/features/dive_log/presentation/info/deco_status_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
 
+/// The deco stops of the moment in [statuses] with the most of them, or
+/// none for a dive that never needs a stop: what [CompactDecoStatusCard]
+/// reserves room for, so it keeps one height through the dive.
+List<DecoStop> mostDecoStops(Iterable<DecoStatus> statuses) {
+  var most = const <DecoStop>[];
+  for (final status in statuses) {
+    if (status.decoStops.length > most.length) most = status.decoStops;
+  }
+  return most;
+}
+
 /// Compact card displaying decompression status metrics.
 ///
 /// Shows the header (deco/no-deco badge), key metrics (NDL/Ceiling, TTS,
@@ -31,11 +42,21 @@ class CompactDecoStatusCard extends StatelessWidget {
   /// Optional time label (e.g. "at 3:42") shown next to the title on hover
   final String? subtitle;
 
+  /// The longest stop list of the dive ([mostDecoStops]), which the card
+  /// keeps room for at every moment, drawn invisibly and kept out of
+  /// semantics (issue #5217).
+  ///
+  /// [status] follows the profile cursor, so without this the card grew and
+  /// shrank as its stop chips came and went, moving everything below it:
+  /// the media thumbnails jumped under a finger or a pointer sweeping them.
+  final List<DecoStop> reserveStops;
+
   const CompactDecoStatusCard({
     super.key,
     required this.status,
     this.gfSource,
     this.subtitle,
+    this.reserveStops = const [],
   });
 
   @override
@@ -201,11 +222,18 @@ class CompactDecoStatusCard extends StatelessWidget {
                 ),
               ),
             ),
-            Text(
-              label,
-              style: textTheme.labelSmall?.copyWith(
-                fontSize: 10,
-                color: colorScheme.onSurfaceVariant,
+            // One line, as the value: NDL becomes Ceiling as the cursor
+            // enters deco, and a label that wrapped at a large text size
+            // changed the card's height (issue #5217).
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -267,6 +295,48 @@ class CompactDecoStatusCard extends StatelessWidget {
       ),
     );
 
+    Wrap row(List<DecoStop> stops) => Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (gfTooltip != null)
+          Tooltip(message: gfTooltip, child: gfChip)
+        else
+          gfChip,
+        if (stops.isNotEmpty) ...[
+          Text(
+            '${context.l10n.diveLog_deco_sectionDecoStops}:',
+            style: textTheme.labelSmall?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+          ...stops.map(
+            (stop) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.orange.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(4),
+                border: Border.all(
+                  color: Colors.orange.withValues(alpha: 0.3),
+                  width: 0.5,
+                ),
+              ),
+              child: Text(
+                '${stop.durationFormatted} @ ${stop.depthFormatted()}',
+                style: textTheme.labelSmall?.copyWith(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.orange.shade800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final shown = row(status.decoStops);
     return Semantics(
       // Spelled out rather than reusing the chip's compact label, whose
       // separators do not read aloud well. Localized, so a non-English app
@@ -277,46 +347,22 @@ class CompactDecoStatusCard extends StatelessWidget {
           '${context.l10n.diveLog_deco_gf_semantics(low, high)}'
           '${gfTooltip != null ? '. $gfTooltip' : ''}'
           '${status.decoStops.isNotEmpty ? '. ${context.l10n.diveLog_deco_sectionDecoStops}: ${status.decoStops.map((s) => '${s.durationFormatted} at ${s.depthFormatted()}').join(', ')}' : ''}',
-      child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (gfTooltip != null)
-            Tooltip(message: gfTooltip, child: gfChip)
-          else
-            gfChip,
-          if (status.decoStops.isNotEmpty) ...[
-            Text(
-              '${context.l10n.diveLog_deco_sectionDecoStops}:',
-              style: textTheme.labelSmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-            ...status.decoStops.map(
-              (stop) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.orange.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: Colors.orange.withValues(alpha: 0.3),
-                    width: 0.5,
-                  ),
+      child: reserveStops.isNotEmpty
+          ? Stack(
+              children: [
+                // Takes the room the dive's longest stop list needs, unseen,
+                // untouchable and unread, so the card never changes height.
+                Visibility(
+                  visible: false,
+                  maintainSize: true,
+                  maintainAnimation: true,
+                  maintainState: true,
+                  child: row(reserveStops),
                 ),
-                child: Text(
-                  '${stop.durationFormatted} @ ${stop.depthFormatted()}',
-                  style: textTheme.labelSmall?.copyWith(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.orange.shade800,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
+                shown,
+              ],
+            )
+          : shown,
     );
   }
 
