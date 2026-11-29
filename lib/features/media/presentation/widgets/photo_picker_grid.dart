@@ -11,10 +11,21 @@ import 'package:submersion/features/media/presentation/widgets/justified_media_g
 import 'package:submersion/features/media/presentation/widgets/photo_picker_thumbnail.dart';
 import 'package:submersion/shared/widgets/drag_select_grid_view.dart';
 
-/// The height a Select Photos row aims for before it is scaled to end flush
-/// with the pane: about four photos across a phone, as the old square grid
-/// had, and more on a wide window.
+/// The tallest a Select Photos row aims for, on a wide pane, before it is
+/// scaled to end flush with the pane.
 const double kPhotoPickerRowHeight = 120;
+
+/// How many squares across the grid had before its rows became justified.
+const int _kOldSquareColumns = 4;
+
+/// The height a row aims for across a pane [width] wide: the side the old
+/// square tiles had, so a phone shows about as many photos as it did, and no
+/// taller than [kPhotoPickerRowHeight] on a wide window.
+double photoPickerRowHeight(double width) {
+  final square =
+      (width - Spacing.s4 * (_kOldSquareColumns - 1)) / _kOldSquareColumns;
+  return square.clamp(kMediaThumbnailMinTileWidth, kPhotoPickerRowHeight);
+}
 
 /// The Select Photos gallery in justified rows (issue #5178): each photo or
 /// video at its own shape, rows of a shared height, ending flush with the
@@ -78,7 +89,7 @@ class _PhotoPickerGridState extends State<PhotoPickerGrid> {
     final table = JustifiedMediaTable.build(
       sections: [JustifiedSection(headerExtents: const [], ratios: ratios)],
       paneWidth: width,
-      targetHeight: kPhotoPickerRowHeight,
+      targetHeight: photoPickerRowHeight(width),
       gap: Spacing.s4,
       inset: 0,
       minTileWidth: kMediaThumbnailMinTileWidth,

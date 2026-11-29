@@ -110,6 +110,28 @@ void main() {
     expect(_tileAspect(tester, 'square'), closeTo(1, 0.01));
   });
 
+  testWidgets('a phone-width pane rows about as many photos as the old '
+      'four squares', (tester) async {
+    await _pumpGrid(tester, [
+      for (var i = 0; i < 12; i++) _asset('s$i', 3000, 3000),
+    ]);
+
+    final tops = [
+      for (final element in find.byType(PhotoPickerThumbnail).evaluate())
+        (element.renderObject! as RenderBox)
+            .localToGlobal(Offset.zero)
+            .dy
+            .roundToDouble(),
+    ];
+    // Square photos across a 400 px pane: four to a row, as before.
+    expect(tops.where((top) => top == tops.first).length, 4);
+  });
+
+  test('rows stop growing at the cap on a wide pane', () {
+    expect(photoPickerRowHeight(2000), kPhotoPickerRowHeight);
+    expect(photoPickerRowHeight(392), closeTo(95, 0.5));
+  });
+
   testWidgets('fills each closed row to the pane width', (tester) async {
     await _pumpGrid(tester, [
       for (var i = 0; i < 12; i++) _asset('p$i', 4000, 3000),
@@ -162,11 +184,14 @@ void main() {
     );
     expect(_tileAspect(tester, 'rotated'), closeTo(4 / 3, 0.01));
 
-    for (var i = 0; i < 5; i++) {
+    // The decode is real work, so it gets real time: slices until the
+    // grid re-lays, with a limit far beyond a loaded runner's decode.
+    for (var i = 0; i < 200; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
       await tester.pump();
+      if (_tileAspect(tester, 'rotated') < 1) break;
     }
     await tester.pumpAndSettle();
 
