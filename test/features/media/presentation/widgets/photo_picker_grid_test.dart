@@ -20,9 +20,14 @@ class _ThumbnailService implements PhotoPickerService {
 
   final Map<String, Uint8List> thumbnails;
 
+  /// Every size a thumbnail was asked for at, in order.
+  final List<int> requestedSizes = [];
+
   @override
-  Future<Uint8List?> getThumbnail(String assetId, {int size = 200}) async =>
-      thumbnails[assetId];
+  Future<Uint8List?> getThumbnail(String assetId, {int size = 200}) async {
+    requestedSizes.add(size);
+    return thumbnails[assetId];
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -56,12 +61,13 @@ Future<void> _pumpGrid(
   Set<String> alreadyLinkedIds = const {},
   Key? gridKey,
   bool settle = true,
+  _ThumbnailService? service,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         photoPickerServiceProvider.overrideWithValue(
-          _ThumbnailService(thumbnails),
+          service ?? _ThumbnailService(thumbnails),
         ),
       ],
       child: MaterialApp(
@@ -174,6 +180,15 @@ void main() {
     await _pumpGrid(tester, [_asset('turned', 4000, 3000, orientation: 90)]);
 
     expect(_tileAspect(tester, 'turned'), closeTo(3 / 4, 0.01));
+  });
+
+  testWidgets('asks the gallery for thumbnails as large as a tall row needs', (
+    tester,
+  ) async {
+    final service = _ThumbnailService();
+    await _pumpGrid(tester, [_asset('a', 4000, 3000)], service: service);
+
+    expect(service.requestedSizes, [kPhotoPickerGridThumbnailEdge]);
   });
 
   testWidgets('decodes the thumbnail keeping its shape', (tester) async {

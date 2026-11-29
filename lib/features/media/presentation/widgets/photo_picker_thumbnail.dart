@@ -9,12 +9,6 @@ import 'package:submersion/features/media/data/services/photo_picker_service.dar
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The longest edge, in pixels, a Select Photos thumbnail is decoded at. A
-/// 120 pt row on a 3x screen; the gallery's own thumbnails are smaller, and
-/// a desktop file is the whole photo, which this keeps from being decoded at
-/// full size.
-const int kPhotoPickerThumbnailDecodeEdge = 360;
-
 /// One asset in the Select Photos grid, with its selection, video and
 /// already-linked overlays.
 ///
@@ -94,7 +88,7 @@ class _PhotoPickerThumbnailState extends ConsumerState<PhotoPickerThumbnail> {
   @override
   Widget build(BuildContext context) {
     final asset = widget.asset;
-    final thumbnailAsync = ref.watch(assetThumbnailProvider(asset.id));
+    final thumbnailAsync = ref.watch(assetGridThumbnailProvider(asset.id));
     final colorScheme = Theme.of(context).colorScheme;
 
     return Semantics(
@@ -178,12 +172,14 @@ class _PhotoPickerThumbnailState extends ConsumerState<PhotoPickerThumbnail> {
     );
   }
 
-  /// [bytes] decoded to fit within a [kPhotoPickerThumbnailDecodeEdge]
-  /// square, keeping their shape and never enlarged.
+  /// [bytes] decoded to fit within a [kPhotoPickerGridThumbnailEdge]
+  /// square, keeping their shape and never enlarged. The gallery already
+  /// answers at that size; a desktop file is the whole photo, which this
+  /// keeps from being decoded at full size.
   static ImageProvider _decodeProvider(Uint8List bytes) => ResizeImage(
     MemoryImage(bytes),
-    width: kPhotoPickerThumbnailDecodeEdge,
-    height: kPhotoPickerThumbnailDecodeEdge,
+    width: kPhotoPickerGridThumbnailEdge,
+    height: kPhotoPickerGridThumbnailEdge,
     policy: ResizeImagePolicy.fit,
   );
 
