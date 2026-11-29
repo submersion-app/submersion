@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_card_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/shared/widgets/forms/form_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_time_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_area_anchor_repository.dart';
@@ -344,6 +345,84 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
 
+    // Issue #5166: a plan dated today can be moved to the day it is for.
+    testWidgets('a plan dated today can be dated a year ahead', (tester) async {
+      final today = DateTime.now().toUtc();
+      await pumpEditor(
+        tester,
+        full.copyWith(
+          dateTime: today,
+          entryTime: today,
+          clearExitTime: true,
+          isPlanned: true,
+        ),
+      );
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
+        isTrue,
+      );
+    });
+
+    testWidgets('a logged dive is still dated no later than tomorrow', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full);
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 2))),
+        isFalse,
+      );
+    });
+
+    testWidgets('turning the switch on lets the entry go further ahead', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full);
+      final switchRow = find.byKey(const Key('dive_edit_planned_switch'));
+
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+      );
+      await tester.pump();
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
+        isTrue,
+      );
+    });
+
+    testWidgets('a plan dated next month cannot be switched to logged', (
+      tester,
+    ) async {
+      final controller = await pumpEditor(tester, full);
+      final l = l10nOf(tester);
+      final switchRow = find.byKey(const Key('dive_edit_planned_switch'));
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+      );
+      await tester.pump();
+
+      final ahead = DateTime.now().add(const Duration(days: 40));
+      setEntryTime(
+        controller.session!,
+        DateTime.utc(ahead.year, ahead.month, ahead.day, 9),
+      );
+      await tester.pump();
+
+      expect(tester.widget<FormRow>(switchRow).enabled, isFalse);
+      expect(find.text(l.diveLog_planned_datedAhead), findsOneWidget);
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+      expect(working(controller).isPlanned, isTrue);
+    });
+
     testWidgets('a stored plan shows a row that cannot be changed', (
       tester,
     ) async {
@@ -423,7 +502,9 @@ void main() {
       const DiveSite(id: 'salt', name: 'Reef', waterType: WaterType.salt),
     );
     await tester.pumpAndSettle();
-    expect(session.valueOf(diveWaterTypeField), WaterType.salt);
+    // Read through from the site, not set on the dive (issue #5040).
+    expect(session.valueOf(diveWaterTypeField), isNull);
+    expect(working(controller).effectiveWaterType, WaterType.salt);
 
     await tester.tap(
       find.descendant(
@@ -435,6 +516,7 @@ void main() {
 
     expect(working(controller).site, isNull);
     expect(session.valueOf(diveWaterTypeField), isNull);
+    expect(working(controller).effectiveWaterType, isNull);
   });
 
   // PR review: the area lookup runs before the picker opens, so a sitting

@@ -59,6 +59,55 @@ void main() {
     expect(await repo.getLastRegulatorsForPreset('lp85'), isEmpty);
   });
 
+  // Issue #5166: a plan can be dated months ahead.
+  test('a logged dive regulator comes before a later plan one', () async {
+    Future<void> dive(
+      String id,
+      int ms,
+      String reg, {
+      bool planned = false,
+    }) async {
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: id,
+              diveDateTime: ms,
+              createdAt: ms,
+              updatedAt: ms,
+            ).copyWith(isPlanned: Value(planned)),
+          );
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(id: 't-$id', diveId: id).copyWith(
+              presetName: const Value('al80'),
+              regulatorEquipmentId: Value(reg),
+            ),
+          );
+    }
+
+    for (final id in ['reg-logged', 'reg-planned']) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              name: id,
+              type: 'regulator',
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+    }
+    await dive('logged', 1000, 'reg-logged');
+    await dive('plan', 2000, 'reg-planned', planned: true);
+
+    expect(await EquipmentRepository().getLastRegulatorsForPreset('al80'), [
+      'reg-logged',
+    ]);
+  });
+
   test('skips a regulator that has since left the kit (#3210)', () async {
     // Prefilling a new tank with gear retired or sold would put it back in
     // use; the newest pairing still in the kit wins instead.

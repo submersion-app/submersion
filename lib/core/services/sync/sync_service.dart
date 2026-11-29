@@ -17,6 +17,7 @@ import 'package:submersion/core/database/weather_fetched_at_repair.dart';
 import 'package:submersion/core/database/combine_source_slot_stamp.dart';
 import 'package:submersion/core/database/combined_dive_summary_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
+import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
@@ -27,6 +28,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/child_column_clears.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/library_document_guards.dart';
 import 'package:submersion/core/services/sync/peer_device_name_store.dart';
 import 'package:submersion/core/services/sync/peer_sync_snapshot.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
@@ -1537,6 +1539,10 @@ class SyncService {
   /// download with no primary row, which the v356 stamp then took for a
   /// combined dive, and a live series duplicating its source's own under
   /// another computer's label (issue #4847); both read the touched dives.
+  /// One below v398 copies a site's altitude and water type onto a dive it
+  /// links (issue #5040); that clear reads the touched dives. The v398 fill
+  /// of empty entry and exit methods is not repeated here: it would put
+  /// back a method the diver cleared on another device.
   Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1547,6 +1553,9 @@ class SyncService {
       // base-file path runs this after its apply has committed.
       if (await fillDiveWaterTempsFromSources(db, diveIds: touchedDiveIds) >
           0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
+      if (await clearSiteCopiedDiveValues(db, diveIds: touchedDiveIds) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.dives)});
       }
       if (await stampCombinedDiveSourceSlots(db, diveIds: touchedDiveIds) > 0) {
@@ -2244,6 +2253,12 @@ class SyncService {
           (type: 'media', records: data.media, hasUpdatedAt: false),
           // After both parents (media and tags), issue #1970.
           (type: 'mediaTags', records: data.mediaTags, hasUpdatedAt: false),
+          // After both parents (media and equipment), issue #5046.
+          (
+            type: 'mediaEquipment',
+            records: data.mediaEquipment,
+            hasUpdatedAt: false,
+          ),
           (
             type: 'mediaEnrichment',
             records: data.mediaEnrichment,
@@ -2962,8 +2977,12 @@ class SyncService {
     var applied = 0;
     var conflicts = 0;
     var failed = 0;
-    // A library site ignores a personal tombstone (issue #2567).
+    // A library site ignores a personal tombstone (issue #2567), and so
+    // does a library document (issue #4713).
     final librarySites = await _serializer.librarySiteIds();
+    final libraryDocuments = await libraryDocumentIds(
+      DatabaseService.instance.database,
+    );
 
     for (final entry in deletions.entries) {
       final entityType = entry.key;
@@ -2995,6 +3014,18 @@ class SyncService {
           if (isDeviceLocalRecord(entityType, recordId)) continue;
           if (entityType == 'diveSites' && librarySites.contains(recordId)) {
             continue;
+          }
+          if (entityType == 'documents' &&
+              libraryDocuments.contains(recordId)) {
+            continue;
+          }
+          if (libraryDocuments.isNotEmpty &&
+              libraryDocumentChildEntities.contains(entityType)) {
+            final local = await _serializer.fetchRecord(entityType, recordId);
+            if (local != null &&
+                libraryDocuments.contains(local['documentId'])) {
+              continue;
+            }
           }
           // A child row of a library site (its types, tags, species, hides
           // or features) is just as much outside the personal sync.
@@ -3278,6 +3309,7 @@ class SyncService {
     'siteTags': false,
     'equipmentTags': false,
     'mediaTags': false,
+    'mediaEquipment': false,
     'documentTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
@@ -3587,6 +3619,10 @@ class SyncService {
     // in. Nullable: deleting the parent orphans the child, never drops it.
     'equipment': [
       (field: 'parentEquipmentId', parent: 'equipment', nullable: true),
+      // v397: who sold the item (issue #5140). Cleared, not skipped: the
+      // item outlives its seller, whose name stays in `retailer`.
+      (field: 'sellerBuddyId', parent: 'buddies', nullable: true),
+      (field: 'sellerDiveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'diveTanks': [
       (field: 'diveId', parent: 'dives', nullable: false),
@@ -3723,6 +3759,11 @@ class SyncService {
     'mediaTags': [
       (field: 'mediaId', parent: 'media', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    // v395: gear linked to photos and videos (issue #5046).
+    'mediaEquipment': [
+      (field: 'mediaId', parent: 'media', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
     ],
     'documentTags': [
       (field: 'documentId', parent: 'documents', nullable: false),
@@ -4030,6 +4071,17 @@ class SyncService {
         if (records.isEmpty) {
           return const _MergeResult(recordsApplied: 0, conflictsFound: 0);
         }
+      }
+    }
+    // Nor a row of a shared library document (issue #4713).
+    if (entityType == 'documents' ||
+        libraryDocumentChildEntities.contains(entityType)) {
+      final guarded = await libraryDocumentIds(
+        DatabaseService.instance.database,
+      );
+      records = withoutLibraryDocumentRows(entityType, records, guarded);
+      if (records.isEmpty) {
+        return const _MergeResult(recordsApplied: 0, conflictsFound: 0);
       }
     }
     // Before anything fills a key the peer left out (issue #4954).

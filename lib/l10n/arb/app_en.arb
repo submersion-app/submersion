@@ -4979,6 +4979,10 @@
   },
   "diveLog_edit_planned_switch": "Planned dive",
   "diveLog_edit_planned_switchSubtitle": "Awaiting dive computer data. No dive number until it is logged.",
+  "diveLog_planned_datedAhead": "Dated after tomorrow. Change the entry to the day it was dived to log it.",
+  "@diveLog_planned_datedAhead": {
+    "description": "Shown on the Planned switch, and as a snackbar from Mark as logged, when a planned dive is dated after tomorrow and so cannot be logged yet"
+  },
   "diveLog_edit_profile_draw": "Draw a profile",
   "@diveLog_edit_profile_draw": {
     "description": "Dive profile row placeholder when no profile exists; tapping opens the draw editor"
@@ -11950,11 +11954,11 @@
   "marineLife_siteSection_editExpectedTooltip": "Edit expected species",
   "marineLife_siteSection_errorLoadingExpected": "Error loading expected species",
   "marineLife_siteSection_errorLoadingSightings": "Error loading sightings",
-  "marineLife_siteSection_expectedSpecies": "Expected Species",
+  "marineLife_siteSection_expectedSpecies": "Expected species",
   "marineLife_siteSection_noExpected": "No expected species added",
   "marineLife_siteSection_noSpotted": "No species spotted yet",
   "marineLife_siteSection_spottedCountSemantics": "{name}, spotted {count} times",
-  "marineLife_siteSection_spottedHere": "Spotted Here",
+  "marineLife_siteSection_spottedHere": "Spotted here",
   "marineLife_siteSection_title": "Species",
   "marineLife_speciesDetail_backTooltip": "Back",
   "marineLife_speciesDetail_depthRangeTitle": "Depth Range",
@@ -14000,6 +14004,54 @@
   "@media_viewer_movedWhileEditing": {
     "description": "Shown when Save is refused because the photo or video being edited was moved to another dive (on another device, or by a sync) after the diver unlocked it. Cancel ends the sitting; unlocking again starts one on the new dive."
   },
+  "media_viewer_unlinkFromDive": "Unlink from dive",
+  "@media_viewer_unlinkFromDive": {
+    "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
+  },
+  "media_viewer_unlinkFromSite": "Unlink from site",
+  "@media_viewer_unlinkFromSite": {
+    "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
+  },
+  "media_viewer_unlinkFromGear": "Unlink from gear",
+  "@media_viewer_unlinkFromGear": {
+    "description": "Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save."
+  },
+  "media_viewer_unlink": "Unlink",
+  "@media_viewer_unlink": {
+    "description": "Media viewer editing bar action, opened from the media library or map: removes the item from the library at Save."
+  },
+  "media_viewer_unlinkHeldDive": "Will be unlinked from this dive when you save",
+  "@media_viewer_unlinkHeldDive": {
+    "description": "Strip over a photo whose unlink from its dive is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldSite": "Will be unlinked from this site when you save",
+  "@media_viewer_unlinkHeldSite": {
+    "description": "Strip over an item whose unlink from its site is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldGear": "Will be unlinked from this gear item when you save",
+  "@media_viewer_unlinkHeldGear": {
+    "description": "Strip over an item whose unlink from its gear item is held until the diver saves."
+  },
+  "media_viewer_unlinkHeldLibrary": "Will be removed from your library when you save",
+  "@media_viewer_unlinkHeldLibrary": {
+    "description": "Strip over an item whose removal from the library is held until the diver saves."
+  },
+  "media_viewer_unlinkUndo": "Undo",
+  "@media_viewer_unlinkUndo": {
+    "description": "Button on that strip: drops the held unlink and keeps the item."
+  },
+  "media_viewer_unlinkConfirmDiveBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmDiveBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its dive. An item a dive site or gear item still uses is kept, with only its dive link cleared."
+  },
+  "media_viewer_unlinkConfirmSiteBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmSiteBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its site. An item a dive or gear item still uses is kept, with only its site link cleared."
+  },
+  "media_viewer_unlinkConfirmGearBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.",
+  "@media_viewer_unlinkConfirmGearBody": {
+    "description": "Body of the media viewer's question before it holds unlinking the one item on screen from its gear item. An item a dive or dive site still uses is kept, with only its gear link cleared."
+  },
   "media_viewer_locatedFileChanged": "The file you located has changed or moved since. Locate it again, or cancel.",
   "@media_viewer_locatedFileChanged": {
     "description": "Shown when Save is refused because the file found with Locate file was deleted, moved or edited after it was found. Locating it again holds the file as it is now; Cancel drops the relink."
@@ -15777,6 +15829,8 @@
   "sharedLibrary_backups_restoreConfirm": "Restore the library to how it was on {date}? Every member gets this version on their next sync. A pinned backup of the library as it is now is made first.",
   "@sharedLibrary_backups_restoreConfirm": {"description": "Asks an owner to confirm restoring a shared site library backup; date is when the backup was made", "placeholders": {"date": {"type": "String"}}},
   "sharedLibrary_backups_restoreDone": "Library restored",
+  "sharedLibrary_backups_restoreDocumentsMissing": "{count, plural, one{Library restored. {count} shared document could not be restored: its pages are no longer in storage.} other{Library restored. {count} shared documents could not be restored: their pages are no longer in storage.}}",
+  "@sharedLibrary_backups_restoreDocumentsMissing": {"description": "Snackbar after a shared site library restore that left out shared documents whose page files are gone; count is how many", "placeholders": {"count": {"type": "int"}}},
   "sharedLibrary_backups_oldKey": "This backup was sealed with an earlier passphrase. Enter that passphrase or the recovery code from that time.",
   "sharedLibrary_backups_empty": "No backups yet. Owners' devices make one each day, and Back up now makes one at once.",
   "sharedLibrary_backups_importRefused": "That file is not a backup of this library.",
@@ -16028,6 +16082,16 @@
   "settings_cloudSync_peerRequiresUpdate_updateAction": "Update this device to receive them.",
   "settings_cloudSync_peerRequiresUpdate_stableAction": "They arrive once this device runs a version at least as new. If that device is on the beta channel, a stable update may not exist yet: switch this device to the beta update channel too, or wait for the next stable release.",
   "settings_cloudSync_peerRequiresUpdate_storeAction": "They apply automatically once this device's app store update reaches that version. It may still be in review, or, if that device runs a beta (TestFlight or Google Play testing), not be released yet: join the same beta on this device, or wait for the next release.",
+  "settings_cloudSync_peerRequiresUpdate_stableWebAction": "They arrive once this site runs a version at least as new. If that device is on the beta, open the beta web app at {address}, or wait for the next stable release.",
+  "@settings_cloudSync_peerRequiresUpdate_stableWebAction": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_cloudSync_peerRequiresUpdate_betaWebAction": "Reload this page to receive them.",
+  "settings_cloudSync_peerRequiresUpdate_selfHostedWebAction": "They arrive once this site is updated to a version at least as new.",
   "settings_cloudSync_provider_connectedTo": "Connected to {providerName}",
   "settings_cloudSync_provider_connectionFailed": "{providerName} connection failed: {error}",
   "settings_cloudSync_dropbox_connect_codeLabel": "Authorization code",
@@ -18487,6 +18551,24 @@
   "settings_updates_header": "Updates",
   "settings_updates_joinBeta": "Join the Beta",
   "settings_updates_joinBetaSubtitle": "Get new features early through the beta program",
+  "settings_updates_tryBetaWeb": "Try the beta web app",
+  "settings_updates_tryBetaWebSubtitle": "New features early, at {address}. It keeps its own library; sync to see your dives there.",
+  "@settings_updates_tryBetaWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_updates_useStableWeb": "Use the stable web app",
+  "settings_updates_useStableWebSubtitle": "At {address}. It keeps its own library, separate from this one.",
+  "@settings_updates_useStableWebSubtitle": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "settings_updates_lastChecked": "Last checked",
   "settings_updates_never": "Never",
   "settings_updates_readyToInstall": "Version {version} ready to install",
@@ -26352,7 +26434,54 @@
   "attrLabel_tow_speed_factor": "Tow speed factor",
   "attrLabel_sku": "Product number (SKU)",
   "attrHelper_sku": "From the receipt or product label, not the serial number",
-  "attrLabel_retailer": "Retailer",
+  "settings_conflict_ref_soldBy": "Sold by",
+  "@settings_conflict_ref_soldBy": {
+    "description": "Conflict dialog label for the buddy or dive center a gear item was bought from"
+  },
+  "equipment_seller_kindBuddy": "Buddy",
+  "@equipment_seller_kindBuddy": {
+    "description": "Tag on a Seller suggestion that is one of the diver's buddies"
+  },
+  "equipment_seller_kindDiveCenter": "Dive center",
+  "@equipment_seller_kindDiveCenter": {
+    "description": "Tag on a Seller suggestion that is a saved dive center"
+  },
+  "equipment_seller_keepTyped": "Keep \"{name}\" as typed",
+  "@equipment_seller_keepTyped": {
+    "description": "Seller suggestion that keeps the typed text as the seller name instead of linking a buddy or dive center",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_seller_clear": "Clear seller",
+  "@equipment_seller_clear": {
+    "description": "Tooltip of the button that removes the linked seller from a gear item"
+  },
+  "equipment_boughtFrom_title": "Bought from {name}",
+  "@equipment_boughtFrom_title": {
+    "description": "Heading on a buddy page above the gear bought from that buddy",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_boughtHere_title": "Bought here",
+  "@equipment_boughtHere_title": {
+    "description": "Heading on a dive center page above the gear bought there"
+  },
+  "equipment_boughtFrom_showAll": "Show all ({count})",
+  "@equipment_boughtFrom_showAll": {
+    "description": "Button that expands the bought-gear list to every item; count is the total",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attrLabel_retailer": "Seller",
   "attrLabel_product_url": "Web link",
   "attrLabel_color": "Color",
   "attrLabel_figure_position": "Position on figure",
@@ -34079,6 +34208,10 @@
   "@media_editCard_color": {
     "description": "What a photo's editing sitting changed, in its History entry: its colour adjustment."
   },
+  "media_editCard_unlink": "Unlink",
+  "@media_editCard_unlink": {
+    "description": "What a photo's editing sitting changed, in its History entry: it was unlinked."
+  },
   "media_editCard_details": "Details",
   "@media_editCard_details": {
     "description": "What a photo's editing sitting changed, in its History entry: a site attachment's category and display size."
@@ -37725,6 +37858,28 @@
   "tags_action_edit": "Edit tags",
   "media_info_tags": "Tags",
   "media_info_noTags": "No tags yet",
+  "media_info_gear": "Gear",
+  "media_info_noGear": "No gear linked",
+  "media_info_editGear": "Edit gear",
+  "media_info_openGear": "Open {name}",
+  "@media_info_openGear": {"description": "Tooltip on a gear chip in the photo info panel; opens that gear item's page.", "placeholders": {"name": {"type": "String"}}},
+  "media_gearSheet_title": "Gear in this photo",
+  "media_gearSheet_onThisDive": "On this dive",
+  "media_gearSheet_yourGear": "Your gear",
+  "media_gearSheet_search": "Search gear",
+  "media_gearSheet_empty": "No gear in your inventory yet",
+  "media_library_linkToGear": "Link to gear",
+  "media_bulkGear_title": "{count, plural, =1{Gear on 1 media item} other{Gear on {count} media items}}",
+  "@media_bulkGear_title": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_confirmAdding": "{count, plural, =1{Linking to 1 media item} other{Linking to all {count} media items}}",
+  "@media_bulkGear_confirmAdding": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_confirmRemoving": "{count, plural, =1{Unlinking from 1 media item} other{Unlinking from all {count} media items}}",
+  "@media_bulkGear_confirmRemoving": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_applied": "{count, plural, =1{Updated gear on 1 media item} other{Updated gear on {count} media items}}",
+  "@media_bulkGear_applied": {"placeholders": {"count": {"type": "int"}}},
+  "media_bulkGear_failed": "Could not update gear: {error}",
+  "@media_bulkGear_failed": {"placeholders": {"error": {"type": "String"}}},
+  "media_bulkGear_undoFailed": "Couldn't undo the gear change.",
   "media_info_showWithTag": "Show media tagged {tagName}",
   "@media_info_showWithTag": {"placeholders": {"tagName": {"type": "String"}}},
   "media_library_filter_tags": "Tags",
@@ -38266,6 +38421,8 @@
   "changeLog_block_parentGone": "The record this belongs to no longer exists.",
   "changeLog_block_alreadyRestored": "This record is already back.",
   "changeLog_block_inUse": "Later data still uses this record.",
+  "changeLog_block_sharedLibrary": "This document belongs to a shared site library. Change it on the document's page.",
+  "@changeLog_block_sharedLibrary": {"description": "Change log revert sheet: why a change to a document shared through a shared site library cannot be reverted here"},
   "changeLog_reverted": "Reverted",
   "changeLog_revert_failed": "Couldn't revert this change. Nothing was changed.",
   "changeLog_menu_settings": "Log settings",
@@ -38392,6 +38549,20 @@
   "@equipment_photos_deleteCheckInWithPhotos": {"placeholders": {"count": {"type": "int"}}},
   "media_import_review_linkToGear": "Link to equipment",
   "equipment_photos_title": "Photos",
+  "equipment_divePhotos_title": "In dive photos",
+  "@equipment_divePhotos_title": {"description": "Gear page card listing dive photos and videos linked to the item as showing it (not its own reference photos)."},
+  "equipment_divePhotos_empty": "Link photos from your dives that show this item.",
+  "equipment_divePhotos_link": "Link photos",
+  "equipment_divePhotos_showAll": "Show all ({count})",
+  "@equipment_divePhotos_showAll": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_divePhotos_unlink": "Unlink",
+  "equipment_divePhotos_sheetTitle": "Link photos to {name}",
+  "@equipment_divePhotos_sheetTitle": {"placeholders": {"name": {"type": "String"}}},
+  "equipment_divePhotos_divesWithGear": "Dives with this gear",
+  "equipment_divePhotos_allPhotos": "All photos",
+  "equipment_divePhotos_apply": "{count, plural, =1{Apply 1 change} other{Apply {count} changes}}",
+  "@equipment_divePhotos_apply": {"placeholders": {"count": {"type": "int"}}},
+  "equipment_divePhotos_noPhotos": "No photos here yet",
   "equipment_photos_add": "Add photos",
   "equipment_photos_empty": "Add photos of this item, its serial number label or markings, for reference.",
   "equipment_photos_setCover": "Use as cover photo",
@@ -39071,6 +39242,32 @@
   "dashboard_hero_statCountries": "countries",
   "dashboard_quickActions_sectionTitle": "Quick Actions",
   "dashboard_quickActions_insights": "Insights",
+  "documents_libraryShare_switch": "Share with {library}",
+  "@documents_libraryShare_switch": {"description": "Document details: switch that shares a document filed on a shared site library site with the library (issue #4713)", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_hint": "Every member of the library can open it",
+  "@documents_libraryShare_hint": {"description": "Document details: subtitle of the share switch"},
+  "documents_libraryShare_sharedWith": "Shared with {library}",
+  "@documents_libraryShare_sharedWith": {"description": "Document details: line shown to a reader for a document shared with a library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_onlyYou": "Only you",
+  "@documents_libraryShare_onlyYou": {"description": "Documents card: subtitle of a private document on a shared library site"},
+  "documents_libraryShare_removeFromLibrary": "Remove from library",
+  "@documents_libraryShare_removeFromLibrary": {"description": "Documents card / document menu: removes a shared document from its library for every member"},
+  "documents_libraryShare_unshareTitle": "Stop sharing with {library}?",
+  "@documents_libraryShare_unshareTitle": {"description": "Dialog title when turning off the share switch", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_unshareBody": "Other members lose this document on their next sync. You keep a private copy.",
+  "@documents_libraryShare_unshareBody": {"description": "Dialog body when turning off the share switch"},
+  "documents_libraryShare_unshareConfirm": "Stop sharing",
+  "@documents_libraryShare_unshareConfirm": {"description": "Dialog button that stops sharing a document"},
+  "documents_libraryShare_removeTitle": "Remove from {library}?",
+  "@documents_libraryShare_removeTitle": {"description": "Dialog title when removing a shared document from its library", "placeholders": {"library": {"type": "String"}}},
+  "documents_libraryShare_removeBody": "Every member loses this document on their next sync.",
+  "@documents_libraryShare_removeBody": {"description": "Dialog body when removing a shared document from its library"},
+  "documents_libraryShare_removed": "Removed from the library",
+  "@documents_libraryShare_removed": {"description": "Snackbar after a shared document is removed from its library"},
+  "documents_libraryShare_lastEdited": "Last edited by {name}, {date}",
+  "@documents_libraryShare_lastEdited": {"description": "Document details: who last edited a shared document and when", "placeholders": {"name": {"type": "String"}, "date": {"type": "String"}}},
+  "documents_filter_sharedLibraries": "Shared libraries",
+  "@documents_filter_sharedLibraries": {"description": "Documents page: filter chip listing documents shared with the diver's site libraries"},
   "popOut_openProfileWindow": "Open in a new window",
   "@popOut_openProfileWindow": {"description": "Dive profile card: button opening the profile in its own desktop window"},
   "popOut_pin": "Pin to this dive",
