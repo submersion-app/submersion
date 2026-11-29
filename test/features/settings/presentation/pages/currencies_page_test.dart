@@ -247,6 +247,28 @@ void main() {
     expect(notifier.state.preferredCurrencyCodes, ['GBP', 'USD', 'BRL']);
   });
 
+  testWidgets('undo keeps a default starred after the reset enabled', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const AppSettings(
+        defaultCurrency: 'USD',
+        preferredCurrencyCodes: ['USD', 'BRL'],
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('currencies-reset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('currency-default-GBP')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(notifier.state.defaultCurrency, 'GBP');
+    expect(notifier.state.preferredCurrencyCodes, ['GBP', 'USD', 'BRL']);
+  });
+
   testWidgets('reset keeps a default outside the built-in list enabled', (
     tester,
   ) async {

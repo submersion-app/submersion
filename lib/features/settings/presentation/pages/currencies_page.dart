@@ -58,7 +58,13 @@ class _CurrenciesPageState extends ConsumerState<CurrenciesPage> {
           duration: const Duration(seconds: 5),
           action: SnackBarAction(
             label: l10n.settings_currencies_undo,
-            onPressed: () => _setEnabled(enabled),
+            // The default may have moved since the reset; it stays enabled.
+            onPressed: () => _setEnabled(
+              currencyCodesWith(
+                ref.read(defaultCurrencyProvider),
+                preferred: enabled,
+              ),
+            ),
           ),
         ),
       );
