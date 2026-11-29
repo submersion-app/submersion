@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 
 import '../../../helpers/test_database.dart';
+import 'change_log_support.dart';
 
 ChangeLogTableSpec _specFor(AppDatabase db, String table) =>
     changeLogSpecsFor(db).singleWhere((s) => s.table == table);
@@ -208,4 +209,127 @@ void main() {
     expect(narrowed.columns, ['id', 'notes']);
     expect(narrowed.keyColumns, ['id']);
   });
+
+  group('nesting stays flat however wide the table', () {
+    // SQLite compiles a trigger with one recursion per UNION ALL arm and
+    // per term of a flat OR chain; the 241-column diver_settings delete
+    // trigger overflowed the browser's sqlite3.wasm stack and broke the
+    // engine (test/web/database/web_database_change_log_triggers_test.dart
+    // runs the real thing there).
+    test('no trigger copies columns with a UNION ALL', () {
+      for (final statement in _allTriggers(db)) {
+        expect(statement, isNot(contains('UNION ALL')));
+      }
+    });
+
+    test('no trigger chains more than a few ORs at one level', () {
+      for (final statement in _allTriggers(db)) {
+        expect(
+          _mostOrsAtOneLevel(statement),
+          lessThanOrEqualTo(2),
+          reason: statement.substring(0, 80),
+        );
+      }
+    });
+
+    test('a balanced OR nests by halves', () {
+      expect(changeLogBalancedOr(['a']), 'a');
+      expect(changeLogBalancedOr(['a', 'b']), '(a OR b)');
+      expect(changeLogBalancedOr(['a', 'b', 'c']), '(a OR (b OR c))');
+      final wide = changeLogBalancedOr([for (var i = 0; i < 256; i++) 't$i']);
+      expect(_deepestParenthesis(wide), 8);
+      expect(' OR '.allMatches(wide), hasLength(255));
+    });
+  });
+
+  group('the widest table logs through the flat shape', () {
+    setUp(() async {
+      await insertDiver(db, 'diver');
+      await db
+          .into(db.diverSettings)
+          .insert(
+            DiverSettingsCompanion.insert(
+              id: 'settings',
+              diverId: 'diver',
+              createdAt: 0,
+              updatedAt: 0,
+            ),
+          );
+      await clearLog(db);
+    });
+
+    test('an edit logs only its fields, under its own event', () async {
+      await db.customStatement(
+        "UPDATE diver_settings SET depth_unit = 'feet', "
+        "temperature_unit = 'fahrenheit' WHERE id = 'settings'",
+      );
+
+      final events = await logEvents(db);
+      expect(events, hasLength(1));
+      expect(events.single['action'], 'U');
+      final fields = await logFields(db, events.single['id']! as int);
+      expect(fields.keys, unorderedEquals(['depth_unit', 'temperature_unit']));
+      expect(fields['depth_unit']!.$2, 'feet');
+      expect(fields['temperature_unit']!.$2, 'fahrenheit');
+    });
+
+    test('a delete copies every non-null column under its event', () async {
+      final row = await db
+          .customSelect("SELECT * FROM diver_settings WHERE id = 'settings'")
+          .getSingle();
+
+      await db.customStatement(
+        "DELETE FROM diver_settings WHERE id = 'settings'",
+      );
+
+      final events = await logEvents(db);
+      expect(events, hasLength(1));
+      expect(events.single['action'], 'D');
+      final fields = await logFields(db, events.single['id']! as int);
+      expect(fields['id'], ('settings', null));
+      expect(fields['diver_id'], ('diver', null));
+      expect(fields.length, greaterThan(100));
+      for (final MapEntry(:key, :value) in fields.entries) {
+        expect(value.$1, row.data[key], reason: key);
+      }
+      final strays = await db
+          .customSelect(
+            'SELECT COUNT(*) AS n FROM change_log_fields WHERE event_id '
+            'NOT IN (SELECT id FROM change_log_events)',
+          )
+          .getSingle();
+      expect(strays.read<int>('n'), 0);
+    });
+  });
+}
+
+/// The most ` OR `s joined directly at any one parenthesis level, outside
+/// quoted strings.
+int _mostOrsAtOneLevel(String sql) {
+  final counts = [0];
+  var most = 0;
+  var quoted = false;
+  for (var i = 0; i < sql.length; i++) {
+    final char = sql[i];
+    if (char == "'") quoted = !quoted;
+    if (quoted) continue;
+    if (char == '(') counts.add(0);
+    if (char == ')') counts.removeLast();
+    if (sql.startsWith(' OR ', i)) {
+      counts.last++;
+      if (counts.last > most) most = counts.last;
+    }
+  }
+  return most;
+}
+
+int _deepestParenthesis(String sql) {
+  var depth = 0;
+  var deepest = 0;
+  for (final char in sql.split('')) {
+    if (char == '(') depth++;
+    if (char == ')') depth--;
+    if (depth > deepest) deepest = depth;
+  }
+  return deepest;
 }
