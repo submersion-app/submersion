@@ -1,0 +1,256 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+
+/// Pairing the diver's existing gear with catalogue records (issue #5196):
+/// exact matches are Same model, near misses Check these, and nothing is
+/// offered that the catalogue cannot be sure of.
+EquipmentCatalogueRecord _record(
+  String id,
+  String maker,
+  String model, {
+  EquipmentType type = EquipmentType.secondStage,
+  Map<String, Object> attributes = const {'cold_water_rated': true},
+  List<String> aliases = const [],
+}) => EquipmentCatalogueRecord(
+  id: id,
+  manufacturer: maker,
+  model: model,
+  aliases: aliases,
+  type: type,
+  attributes: attributes,
+);
+
+EquipmentCatalogue _catalogue(List<EquipmentCatalogueRecord> records) =>
+    EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 11, 29),
+        records: records,
+      ),
+    );
+
+EquipmentItem _item(
+  String id, {
+  String? brand = 'Apeks',
+  String? model = 'MTX-R',
+  String name = 'Primary',
+  EquipmentType type = EquipmentType.secondStage,
+  String? link,
+  EquipmentCatalogueAnswers answers = EquipmentCatalogueAnswers.empty,
+  List<EquipmentAttribute> attributes = const [],
+}) => EquipmentItem(
+  id: id,
+  name: name,
+  type: type,
+  brand: brand,
+  model: model,
+  catalogueId: link,
+  catalogueAnswers: answers,
+  attributes: attributes,
+);
+
+final _mtx = _record('apeks-mtx-r', 'Apeks', 'MTX-R');
+final _xtx = _record('apeks-xtx50', 'Apeks', 'XTX50');
+
+void main() {
+  test('an exact match is Same model', () {
+    final pairs = findGearCataloguePairs([_item('e1')], _catalogue([_mtx]));
+    expect(pairs.single.kind, GearPairKind.sameModel);
+    expect(pairs.single.record.id, 'apeks-mtx-r');
+  });
+
+  test('extra words is Check these', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', model: 'MTX-R 2nd stage'),
+    ], _catalogue([_mtx, _xtx]));
+    expect(pairs.single.kind, GearPairKind.checkThese);
+    expect(pairs.single.record.id, 'apeks-mtx-r');
+  });
+
+  test('no brand, model equals one record of the type, is Check these', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', brand: null, model: 'XTX50'),
+    ], _catalogue([_mtx, _xtx]));
+    expect(pairs.single.kind, GearPairKind.checkThese);
+    expect(pairs.single.record.id, 'apeks-xtx50');
+  });
+
+  test('no brand and no model: the name is matched', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', brand: null, model: null, name: 'XTX50'),
+    ], _catalogue([_mtx, _xtx]));
+    expect(pairs.single.record.id, 'apeks-xtx50');
+  });
+
+  test("no brand and two makers' records match: nothing", () {
+    final pairs = findGearCataloguePairs(
+      [_item('e1', brand: null, model: 'Delta')],
+      _catalogue([
+        _record('a-delta', 'Apeks', 'Delta'),
+        _record('o-delta', 'Oceanic', 'Delta'),
+      ]),
+    );
+    expect(pairs, isEmpty);
+  });
+
+  test('two rule 1 candidates tie: nothing', () {
+    final pairs = findGearCataloguePairs(
+      [_item('e1', model: 'MTX-R XTX')],
+      _catalogue([
+        _record('a', 'Apeks', 'MTX-R'),
+        _record('b', 'Apeks', 'R XTX'),
+      ]),
+    );
+    expect(pairs, isEmpty);
+  });
+
+  test('the one sharing more words wins', () {
+    final pairs = findGearCataloguePairs(
+      [_item('e1', model: 'MTX-R Octo 2nd stage')],
+      _catalogue([
+        _record('a', 'Apeks', 'MTX-R'),
+        _record('b', 'Apeks', 'MTX-R Octo'),
+      ]),
+    );
+    expect(pairs.single.record.id, 'b');
+  });
+
+  test('a notSame record is excluded before the tie-break', () {
+    final pairs = findGearCataloguePairs(
+      [
+        _item(
+          'e1',
+          model: 'MTX-R XTX',
+          answers: const EquipmentCatalogueAnswers(notSame: {'b'}),
+        ),
+      ],
+      _catalogue([
+        _record('a', 'Apeks', 'MTX-R'),
+        _record('b', 'Apeks', 'R XTX'),
+      ]),
+    );
+    expect(pairs.single.record.id, 'a');
+  });
+
+  test('a notSame exact record is never offered', () {
+    final pairs = findGearCataloguePairs([
+      _item(
+        'e1',
+        answers: const EquipmentCatalogueAnswers(notSame: {'apeks-mtx-r'}),
+      ),
+    ], _catalogue([_mtx]));
+    expect(pairs, isEmpty);
+  });
+
+  test('a linked item appears only with new empty-field values', () {
+    final filled = _item(
+      'e1',
+      link: 'apeks-mtx-r',
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'e1',
+          key: 'cold_water_rated',
+          valueNum: 1,
+        ),
+      ],
+    );
+    expect(findGearCataloguePairs([filled], _catalogue([_mtx])), isEmpty);
+    final pairs = findGearCataloguePairs([
+      _item('e1', link: 'apeks-mtx-r'),
+    ], _catalogue([_mtx]));
+    expect(pairs.single.kind, GearPairKind.sameModel);
+  });
+
+  test('a linked item whose names no longer name its record is left off', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', model: 'XTX50', link: 'apeks-mtx-r'),
+    ], _catalogue([_mtx, _xtx]));
+    expect(pairs, isEmpty);
+  });
+
+  test('a linked near-miss item still takes part', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', model: 'MTX-R 2nd stage', link: 'apeks-mtx-r'),
+    ], _catalogue([_mtx]));
+    expect(pairs.single.kind, GearPairKind.sameModel);
+  });
+
+  test('two identical items both pair with one record', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1'),
+      _item('e2', name: 'Spare'),
+    ], _catalogue([_mtx]));
+    expect(pairs.map((p) => p.item.id), unorderedEquals(['e1', 'e2']));
+    expect(pairs.map((p) => p.record.id).toSet(), {'apeks-mtx-r'});
+  });
+
+  test('another type never pairs', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', type: EquipmentType.firstStage),
+    ], _catalogue([_mtx]));
+    expect(pairs, isEmpty);
+  });
+
+  test('a typo never pairs', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', model: 'MXT-R'),
+    ], _catalogue([_mtx]));
+    expect(pairs, isEmpty);
+  });
+
+  test('an estimated weight counts as empty', () {
+    final record = _record(
+      'apeks-mtx-r',
+      'Apeks',
+      'MTX-R',
+      attributes: const {'dry_weight_kg': 0.2},
+    );
+    final pairs = findGearCataloguePairs([
+      _item(
+        'e1',
+        link: 'apeks-mtx-r',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'e1',
+            key: 'dry_weight_kg',
+            valueNum: 0.25,
+          ),
+        ],
+        answers: const EquipmentCatalogueAnswers(
+          estimates: {'dry_weight_kg': (from: 'other', value: 0.25)},
+        ),
+      ),
+    ], _catalogue([record]));
+    expect(pairs.single.offer.tickedByDefault, 1);
+  });
+
+  test('a grown offer is a new key', () {
+    final before = findGearCataloguePairs([
+      _item('e1'),
+    ], _catalogue([_mtx])).single.key;
+    final grown = _record(
+      'apeks-mtx-r',
+      'Apeks',
+      'MTX-R',
+      attributes: const {'cold_water_rated': true, 'dry_weight_kg': 0.2},
+    );
+    final after = findGearCataloguePairs([
+      _item('e1'),
+    ], _catalogue([grown])).single.key;
+    expect(after, isNot(before));
+  });
+
+  test('pairs are sorted by item name', () {
+    final pairs = findGearCataloguePairs([
+      _item('e1', name: 'Zeta'),
+      _item('e2', name: 'alpha'),
+    ], _catalogue([_mtx]));
+    expect(pairs.map((p) => p.item.name), ['alpha', 'Zeta']);
+  });
+}
