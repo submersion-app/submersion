@@ -688,4 +688,146 @@ void main() {
       expect(controller.value.isActive, isTrue);
     });
   });
+
+  // Issue #5188: on a phone the dive list asked for five inline extras, which
+  // with the baseline controls and the overflow button is wider than the
+  // screen, so the actions were laid over the close button and the title.
+  group('SelectionAppBar on a narrow screen', () {
+    List<BulkAction> fiveExtras() => [
+      for (final id in const ['one', 'two', 'three', 'four', 'five'])
+        BulkAction(
+          id: id,
+          icon: Icons.label_outline,
+          label: 'Action $id',
+          onInvoke: () => BulkActionOutcome.completed,
+        ),
+    ];
+
+    void setWidth(WidgetTester tester, double width) {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+    }
+
+    Rect rectOf(WidgetTester tester, Key key) =>
+        tester.getRect(find.byKey(key));
+
+    /// Every extra is reachable: inline, or as an entry in the overflow menu.
+    Future<void> expectEveryExtraReachable(WidgetTester tester) async {
+      final inline = [
+        for (final id in const ['one', 'two', 'three', 'four', 'five'])
+          if (find
+              .byKey(ValueKey('selection_action_$id'))
+              .evaluate()
+              .isNotEmpty)
+            id,
+      ];
+      await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+      await tester.pumpAndSettle();
+      for (final id in const ['one', 'two', 'three', 'four', 'five']) {
+        if (inline.contains(id)) continue;
+        expect(
+          find.byKey(ValueKey('selection_menu_$id')),
+          findsOneWidget,
+          reason: '$id is neither inline nor in the overflow menu',
+        );
+      }
+      await tester.tapAt(Offset.zero);
+      await tester.pumpAndSettle();
+    }
+
+    for (final shell in SelectionBarShell.values) {
+      testWidgets('${shell.name}: the controls fit beside the close button '
+          'and the title at 360 dp', (tester) async {
+        setWidth(tester, 360);
+        controller.selectAll(const ['a', 'b', 'c']);
+        await tester.pumpWidget(
+          host(shell: shell, maxInlineActions: 5, actions: fiveExtras()),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final exit = rectOf(tester, const ValueKey('selection_exit'));
+        final selectAll = rectOf(
+          tester,
+          const ValueKey('selection_select_all'),
+        );
+        final overflow = rectOf(tester, const ValueKey('selection_overflow'));
+        final title = tester.getRect(find.text('3 selected'));
+
+        expect(selectAll.left, greaterThanOrEqualTo(exit.right));
+        expect(overflow.right, lessThanOrEqualTo(360));
+        expect(title.left, greaterThanOrEqualTo(exit.right));
+        expect(title.right, lessThanOrEqualTo(selectAll.left));
+        expect(title.width, greaterThan(0));
+
+        await expectEveryExtraReachable(tester);
+      });
+
+      testWidgets('${shell.name}: the close button ends selection with every '
+          'row checked at 360 dp', (tester) async {
+        setWidth(tester, 360);
+        controller.selectAll(const ['a', 'b', 'c']);
+        await tester.pumpWidget(
+          host(shell: shell, maxInlineActions: 5, actions: fiveExtras()),
+        );
+        await tester.pumpAndSettle();
+
+        // tap() hits whatever is painted on top, so an action laid over the
+        // close button would swallow this tap.
+        await tester.tap(find.byKey(const ValueKey('selection_exit')));
+        await tester.pumpAndSettle();
+        expect(controller.value.isActive, isFalse);
+      });
+    }
+
+    testWidgets('a wide screen still shows every requested extra inline', (
+      tester,
+    ) async {
+      setWidth(tester, 1200);
+      controller.selectAll(const ['a', 'b', 'c']);
+      await tester.pumpWidget(host(maxInlineActions: 5, actions: fiveExtras()));
+      await tester.pumpAndSettle();
+      for (final id in const ['one', 'two', 'three', 'four', 'five']) {
+        expect(find.byKey(ValueKey('selection_action_$id')), findsOneWidget);
+      }
+    });
+
+    testWidgets('maxInlineActions stays the upper bound on a wide screen', (
+      tester,
+    ) async {
+      setWidth(tester, 1200);
+      controller.selectAll(const ['a', 'b', 'c']);
+      await tester.pumpWidget(host(maxInlineActions: 2, actions: fiveExtras()));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('selection_action_two')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('selection_action_three')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a very narrow pane keeps the baseline controls and the menu '
+        'on screen', (tester) async {
+      setWidth(tester, 240);
+      controller.selectAll(const ['a', 'b', 'c']);
+      await tester.pumpWidget(
+        host(
+          shell: SelectionBarShell.pane,
+          maxInlineActions: 5,
+          actions: fiveExtras(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        rectOf(tester, const ValueKey('selection_overflow')).right,
+        lessThanOrEqualTo(240),
+      );
+      await expectEveryExtraReachable(tester);
+    });
+  });
 }
