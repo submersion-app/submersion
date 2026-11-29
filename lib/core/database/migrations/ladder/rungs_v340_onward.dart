@@ -435,5 +435,12 @@ extension RungsFromV340 on AppDatabase {
     // move. Re-asserted in beforeOpen.
     if (from < 401) await _assertHeldMediaSchema();
     if (from < 401) await reportProgress();
+
+    // v403: diver_settings.preferred_currency_codes, the currencies a diver
+    // lists first in the currency pickers (issue #4997). Nullable, no
+    // backfill, so the floor does not move; re-asserted in beforeOpen.
+    // Numbered 403 because main and open work hold 388 to 402.
+    if (from < 403) await _assertPreferredCurrencyCodesColumn();
+    if (from < 403) await reportProgress();
   }
 }
