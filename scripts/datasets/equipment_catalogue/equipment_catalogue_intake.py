@@ -30,9 +30,12 @@ def _generated_at(path: Path) -> str | None:
     if not path.is_file():
         return None
     try:
-        return json.loads(path.read_text("utf-8")).get("generatedAt")
+        decoded = json.loads(path.read_text("utf-8"))
     except json.JSONDecodeError as error:
         raise ValueError(f"{path} is not a catalogue: {error}") from error
+    if not isinstance(decoded, dict):
+        raise ValueError(f"{path} is not a catalogue: not a JSON object")
+    return decoded.get("generatedAt")
 
 
 def take(release_dir: Path, tag: str, repo: Path = REPO, *, allow_older: bool = False) -> list[str]:

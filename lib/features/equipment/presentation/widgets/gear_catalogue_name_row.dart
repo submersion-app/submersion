@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
@@ -47,7 +48,7 @@ class GearCatalogueNameRow extends ConsumerWidget {
                 brandSuggestions(catalogue, type, diverBrands, typed),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: Spacing.s16),
         Expanded(
           child: CatalogueNameField(
             key: const ValueKey('gear-edit-model'),

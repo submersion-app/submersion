@@ -33,8 +33,10 @@ int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
 /// Apply sets each ticked field, links the item, and records the empty
 /// fields left unticked as declined for the record. A ticked field is set
 /// only while it still holds the value the sheet showed beside the
-/// record's: a value that changed after the sheet opened stays. Not this model records that answer, and unlinks an
-/// item linked to the record.
+/// record's: a value that changed after the sheet opened stays.
+///
+/// Not this model records that answer, and unlinks an item linked to the
+/// record.
 void holdGearCatalogueReview(
   EditSession<EquipmentItem> session,
   CatalogueOffer offer,

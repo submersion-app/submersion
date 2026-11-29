@@ -66,6 +66,12 @@ class TakeTest(unittest.TestCase):
         shipped = json.loads((self.repo / "assets/data/equipment_catalogue.json").read_text("utf-8"))
         self.assertEqual(shipped["generatedAt"], "2026-11-28T04:13:00Z")
 
+    def test_a_release_that_is_not_a_catalogue_is_refused(self):
+        (self.release / "equipment-catalogue.json").write_text("[]\n", encoding="utf-8")
+        _catalogue(self.repo / "assets/data/equipment_catalogue.json", "2026-11-01T00:00:00Z")
+        with self.assertRaises(ValueError):
+            intake.take(self.release, "2026.11.28", self.repo)
+
     def test_a_bad_tag_is_refused(self):
         with self.assertRaises(ValueError):
             intake.take(self.release, "latest; rm -rf /", self.repo)

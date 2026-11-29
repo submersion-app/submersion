@@ -103,7 +103,9 @@ class EquipmentCatalogueRefresher {
       }
       await _writeCache(body);
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
+      // An Error too (one thrown by the parse, say): the refresh is left
+      // unawaited, so nothing may escape it.
       _log.warning('Equipment catalogue download failed: $e');
       return false;
     }
