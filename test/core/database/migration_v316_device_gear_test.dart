@@ -94,7 +94,8 @@ void main() {
         rawDb.execute('''
           CREATE TABLE dives (
             id TEXT NOT NULL PRIMARY KEY, diver_id TEXT, computer_id TEXT,
-            dive_date_time INTEGER NOT NULL DEFAULT 0
+            dive_date_time INTEGER NOT NULL DEFAULT 0,
+            is_planned INTEGER NOT NULL DEFAULT 0
           )
         ''');
         rawDb.execute(
