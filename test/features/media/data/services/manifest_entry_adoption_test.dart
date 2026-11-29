@@ -236,4 +236,25 @@ void main() {
     ]);
     expect(left.map((e) => e.entryKey), ['kb']);
   });
+
+  test('entriesNotYetIn drops an item the subscription holds under an old '
+      'key', () async {
+    // Its row takes the new key on the next poll (issue #5205); importing
+    // it here would show the item twice.
+    final sub = await subscriptions.createSubscription(
+      manifestUrl: 'https://feed.example.com/m.json',
+      format: ManifestFormat.json,
+    );
+    await insertRow(
+      'a',
+      'https://h/a.jpg',
+      subscriptionId: sub.id,
+      entryKey: 'hash-old',
+    );
+    final left = await entriesNotYetIn(mediaRepo, sub.id, [
+      _entry('hash-new', 'https://h/a.jpg'),
+      _entry('kb', 'https://h/b.jpg'),
+    ]);
+    expect(left.map((e) => e.entryKey), ['kb']);
+  });
 }

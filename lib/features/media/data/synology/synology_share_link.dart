@@ -176,6 +176,14 @@ class SynologyShareLink {
     return link.thumbnailUri(id: id, cacheKey: cacheKey, size: size);
   }
 
+  /// The Synology item a stored URL ([originalUri], [streamUri] or
+  /// [thumbnailUri]) points at, or null when [stored] is not such a URL.
+  /// Unlike the cache key it carries, the id survives a rewrite of the file.
+  static int? itemIdOf(Uri stored) {
+    if (tryParseApiUri(stored) == null) return null;
+    return int.tryParse(stored.queryParameters['id'] ?? '');
+  }
+
   static bool _isHttpsWithHost(Uri uri) =>
       uri.scheme == 'https' && uri.host.isNotEmpty;
 

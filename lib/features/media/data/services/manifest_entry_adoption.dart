@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 /// How a batch of manifest entries that its subscription does not hold yet
@@ -81,8 +82,10 @@ Future<int> applyManifestAdoption(
   return plan.adoptable.length;
 }
 
-/// [entries] minus the ones [subscriptionId] already holds, matched on the
-/// entry key the same way the poller matches them.
+/// [entries] minus the ones [subscriptionId] already holds, matched the
+/// same way the poller matches them: on the entry key, or on the item when
+/// its key changed ([planManifestRekeys]). The poll moves such a row to the
+/// new key, so importing the entry here would show the item twice.
 Future<List<ManifestEntry>> entriesNotYetIn(
   MediaRepository mediaRepo,
   String subscriptionId,
@@ -93,10 +96,17 @@ Future<List<ManifestEntry>> entriesNotYetIn(
     for (final m in existing)
       if (m.entryKey != null) m.entryKey!,
   };
-  return [
-    for (final e in entries)
-      if (!known.contains(e.entryKey)) e,
-  ];
+  final listed = {for (final e in entries) e.entryKey};
+  return planManifestRekeys(
+    stale: [
+      for (final m in existing)
+        if (m.entryKey != null && !listed.contains(m.entryKey)) m,
+    ],
+    fresh: [
+      for (final e in entries)
+        if (!known.contains(e.entryKey)) e,
+    ],
+  ).remaining;
 }
 
 List<String> _spellings(String url) {

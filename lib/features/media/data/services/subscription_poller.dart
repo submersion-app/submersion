@@ -24,11 +24,13 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
+import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/data/services/network_import_targets.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
 /// Drives one polling cycle across all active-due manifest subscriptions.
 ///
@@ -251,28 +253,44 @@ class SubscriptionPoller {
     // fills metadata). Existing entries -> patch in place if any field
     // changed.
     final newEntries = <ManifestEntry>[];
+    final present = <(MediaItem, ManifestEntry)>[];
     for (final entry in parsed.entries) {
       final existingRow = byKey[entry.entryKey];
       if (existingRow == null) {
         newEntries.add(entry);
-        continue;
+      } else {
+        present.add((existingRow, entry));
       }
-      final patched = existingRow.copyWith(
-        url: entry.url,
-        takenAt: entry.takenAt ?? existingRow.takenAt,
-        caption: entry.caption ?? existingRow.caption,
-        latitude: entry.latitude ?? existingRow.latitude,
-        longitude: entry.longitude ?? existingRow.longitude,
-        width: entry.width ?? existingRow.width,
-        height: entry.height ?? existingRow.height,
-        durationSeconds: entry.durationSeconds ?? existingRow.durationSeconds,
-        // Filled in when the row has none (rows from before the feed sent
-        // one); a name the row already carries is left alone.
-        originalFilename: existingRow.originalFilename ?? entry.filename,
+    }
+
+    // An item whose key changed (a corrected capture time rewrites the
+    // file, and its key is built from time and size) keeps its row: the
+    // row takes the new key instead of being marked missing while the item
+    // is imported again without anything recorded on it (issue #5205).
+    final rekeys = planManifestRekeys(
+      stale: [
+        for (final m in existing)
+          if (m.entryKey != null && !fetchedKeys.contains(m.entryKey)) m,
+      ],
+      fresh: newEntries,
+    );
+    final rekeyedIds = {for (final r in rekeys.rekeyed) r.row.id};
+    if (rekeys.rekeyed.isNotEmpty) {
+      _log.info(
+        'Polled ${sub.id}: ${rekeys.rekeyed.length} entries came back '
+        'under a new key and kept their rows',
       );
+    }
+
+    for (final (existingRow, entry) in [
+      ...present,
+      for (final r in rekeys.rekeyed) (r.row, r.entry),
+    ]) {
+      final patched = _patchedFrom(existingRow, entry);
       if (patched != existingRow) {
         await mediaRepo.updateMedia(patched);
       }
+      await _followCaptureTime(existingRow, patched);
       // A row that was previously orphaned (because the manifest had dropped
       // it) is no longer orphaned now that it reappeared. Its own writer,
       // not a field on the patch above: updateMedia writes user fields from
@@ -301,7 +319,7 @@ class SubscriptionPoller {
     // Removed entries: present in DB, absent from the new manifest body.
     for (final m in existing) {
       final key = m.entryKey;
-      if (key == null) continue;
+      if (key == null || rekeyedIds.contains(m.id)) continue;
       if (!fetchedKeys.contains(key) && !m.isOrphaned) {
         await mediaRepo.markOrphaned(m.id, true);
       }
@@ -315,7 +333,7 @@ class SubscriptionPoller {
     // Rows a deleted subscription left at the same URLs are taken over first:
     // they already carry a dive, and importing them again would show every
     // photo twice.
-    final plan = await planManifestAdoption(mediaRepo, newEntries);
+    final plan = await planManifestAdoption(mediaRepo, rekeys.remaining);
     final adopted = await applyManifestAdoption(mediaRepo, plan, sub.id);
     if (adopted > 0) {
       _log.info('Polled ${sub.id}: took over $adopted detached entries');
@@ -337,5 +355,56 @@ class SubscriptionPoller {
         '(no confident dive)',
       );
     }
+  }
+
+  /// [row] with what [entry] says about it now, under [entry]'s key.
+  static MediaItem _patchedFrom(MediaItem row, ManifestEntry entry) =>
+      row.copyWith(
+        entryKey: entry.entryKey,
+        url: entry.url,
+        takenAt: entry.takenAt ?? row.takenAt,
+        caption: entry.caption ?? row.caption,
+        latitude: entry.latitude ?? row.latitude,
+        longitude: entry.longitude ?? row.longitude,
+        width: entry.width ?? row.width,
+        height: entry.height ?? row.height,
+        durationSeconds: entry.durationSeconds ?? row.durationSeconds,
+        // Filled in when the row has none (rows from before the feed sent
+        // one); a name the row already carries is left alone.
+        originalFilename: row.originalFilename ?? entry.filename,
+      );
+
+  /// Moves a photo whose capture time the feed corrected to the dive the
+  /// new time falls in, when that answer is confident and names a
+  /// different dive than the one it sits on.
+  ///
+  /// Left where it is: a row on no dive (a site's or an item's photo), one
+  /// the user placed on its dive by hand (a pinned time means "here",
+  /// whatever the clock says), and one whose new time matches no dive or
+  /// several. Its place on the dive's profile follows the new time without
+  /// help: DiveMediaEnricher recomputes it the next time the dive's media
+  /// renders, and the move drops the enrichment of the dive it leaves.
+  Future<void> _followCaptureTime(MediaItem before, MediaItem after) async {
+    final diveId = before.diveId;
+    if (diveId == null || before.manualElapsedSeconds != null) return;
+    if (after.takenAt == before.takenAt) return;
+    final TimestampMatch match;
+    try {
+      match = await diveLinkMatcher.match(
+        after.takenAt,
+        diverId: activeDiverId?.call(),
+      );
+    } catch (e, st) {
+      _log.warning(
+        'Dive lookup for ${before.id} failed; it stays on its dive',
+        error: e,
+        stackTrace: st,
+      );
+      return;
+    }
+    final target = match.diveId;
+    if (match.kind != TimestampMatchKind.confident || target == null) return;
+    if (target == diveId) return;
+    await mediaRepo.reassignMediaToDive([before.id], target);
   }
 }

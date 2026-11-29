@@ -1,0 +1,308 @@
+// Issue #5205: an item whose entry key changes between polls (a corrected
+// capture time rewrites the file, and a Synology key is built from time and
+// size) keeps its row instead of turning into a missing row plus a fresh
+// duplicate. Real in-memory database and repositories, scripted manifests,
+// as in subscription_poller_test.dart.
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart'
+    as domain;
+import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
+import 'package:submersion/features/media/data/parsers/manifest_format.dart';
+import 'package:submersion/features/media/data/parsers/manifest_parse_result.dart';
+import 'package:submersion/features/media/data/repositories/manifest_subscription_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
+import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
+import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
+import 'package:submersion/features/media/data/services/subscription_poller.dart';
+import 'package:submersion/features/media/data/services/url_metadata_extractor.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+
+const _feedUrl = 'https://nas.example.com/mo/sharing/code1';
+
+/// Serves whatever manifest the test last set.
+class _ScriptedFetcher extends ManifestFetchService {
+  _ScriptedFetcher() : super(client: _ThrowingClient(), credentials: _Creds());
+
+  List<ManifestEntry> entries = const [];
+
+  @override
+  Future<ManifestFetchOutcome> fetch(
+    Uri url, {
+    ManifestFormat? formatOverride,
+    String? ifNoneMatch,
+    String? ifModifiedSince,
+  }) async => ManifestFetchSuccess(
+    parsed: ManifestParseResult(format: ManifestFormat.json, entries: entries),
+  );
+}
+
+class _ThrowingClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    throw StateError('HTTP client should not be called in unit tests');
+  }
+}
+
+class _Creds implements ManifestCredentialsLookup {
+  @override
+  Future<Map<String, String>> headersFor(Uri uri) async => const {};
+}
+
+class _NoExtractExtractor implements UrlMetadataExtractor {
+  @override
+  Future<UrlExtractionResult> extract(Uri uri) async {
+    throw StateError('Extractor should not be called');
+  }
+}
+
+class _FakeDiveRepo implements DiveRepository {
+  _FakeDiveRepo(this.dives);
+  final List<domain.Dive> dives;
+
+  @override
+  Future<List<domain.Dive>> getDivesInRange(
+    DateTime start,
+    DateTime end, {
+    String? diverId,
+  }) async => dives;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+domain.Dive _dive(String id, DateTime start) => domain.Dive(
+  id: id,
+  dateTime: start,
+  entryTime: start,
+  exitTime: start.add(const Duration(minutes: 50)),
+);
+
+final _link = SynologyShareLink.tryParseShareUrl(_feedUrl)!;
+
+/// A Synology entry the way the album source builds one: keyed on capture
+/// time and size, its URL carrying the item id and a cache key that moves
+/// with every rewrite of the file.
+ManifestEntry _synology(int id, DateTime takenAt, {int size = 5000}) {
+  final seconds = takenAt.millisecondsSinceEpoch ~/ 1000;
+  return ManifestEntry(
+    entryKey: 't$seconds-s$size',
+    url: _link.originalUri(id: id, cacheKey: '${id}_$seconds').toString(),
+    takenAt: takenAt,
+    width: 800,
+    height: 600,
+    mediaType: 'photo',
+    metadataComplete: true,
+  );
+}
+
+void main() {
+  late AppDatabase db;
+  late ManifestSubscriptionRepository subscriptions;
+  late MediaRepository mediaRepo;
+  late _ScriptedFetcher fetcher;
+  late SubscriptionPoller poller;
+  late String subId;
+
+  final original = DateTime.utc(2024, 6, 1, 12);
+  final now = DateTime.utc(2024, 6, 2);
+
+  Future<void> insertDive(String id, DateTime start) => db
+      .into(db.dives)
+      .insert(
+        DivesCompanion(
+          id: Value(id),
+          diveDateTime: Value(start.millisecondsSinceEpoch),
+          createdAt: Value(start.millisecondsSinceEpoch),
+          updatedAt: Value(start.millisecondsSinceEpoch),
+        ),
+      );
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory(setup: registerAppSqlFunctions));
+    DatabaseService.instance.setTestDatabase(db);
+    subscriptions = ManifestSubscriptionRepository();
+    mediaRepo = MediaRepository();
+    final d1 = DateTime.utc(2024, 6, 1, 11, 50);
+    final d2 = DateTime.utc(2024, 6, 1, 15);
+    await insertDive('d1', d1);
+    await insertDive('d2', d2);
+    fetcher = _ScriptedFetcher();
+    poller = SubscriptionPoller(
+      subscriptions: subscriptions,
+      mediaRepo: mediaRepo,
+      fetchService: fetcher,
+      pipeline: NetworkFetchPipeline(db: db, extractor: _NoExtractExtractor()),
+      diveLinkMatcher: DiveLinkMatcher(
+        diveRepository: _FakeDiveRepo([_dive('d1', d1), _dive('d2', d2)]),
+      ),
+    );
+    final sub = await subscriptions.createSubscription(
+      manifestUrl: _feedUrl,
+      format: ManifestFormat.json,
+    );
+    subId = sub.id;
+  });
+
+  tearDown(() async {
+    await db.close();
+    DatabaseService.instance.resetForTesting();
+  });
+
+  /// Polls once with [entries] and returns the subscription's rows.
+  Future<List<MediaItem>> poll(List<ManifestEntry> entries) async {
+    fetcher.entries = entries;
+    await poller.pollNow(subId, now);
+    return mediaRepo.getAllBySubscription(subId);
+  }
+
+  /// Imports item 42 at [original] and marks it with something only the
+  /// user could have recorded.
+  Future<MediaItem> importAndEdit() async {
+    final rows = await poll([_synology(42, original)]);
+    final row = rows.single;
+    expect(row.diveId, 'd1');
+    await mediaRepo.updateMedia(
+      row.copyWith(isFavorite: true, caption: 'Frogfish'),
+    );
+    return row;
+  }
+
+  test(
+    'a corrected capture time keeps the row and what the user added',
+    () async {
+      final before = await importAndEdit();
+      final corrected = _synology(
+        42,
+        original.add(const Duration(minutes: 30)),
+      );
+
+      final rows = await poll([corrected]);
+
+      expect(rows, hasLength(1));
+      final row = rows.single;
+      expect(row.id, before.id);
+      expect(row.entryKey, corrected.entryKey);
+      expect(row.url, corrected.url);
+      expect(row.takenAt, corrected.takenAt);
+      expect(row.isOrphaned, isFalse);
+      expect(row.isFavorite, isTrue);
+      expect(row.caption, 'Frogfish');
+      expect(row.diveId, 'd1');
+    },
+  );
+
+  test('a row an earlier poll marked missing comes back', () async {
+    final before = await importAndEdit();
+    // The album briefly listed nothing for the item, then lists it again
+    // under its corrected time.
+    await poll([_synology(7, original, size: 7000)]);
+    expect(
+      (await mediaRepo.getAllBySubscription(
+        subId,
+      )).firstWhere((m) => m.id == before.id).isOrphaned,
+      isTrue,
+    );
+
+    final corrected = _synology(42, original.add(const Duration(minutes: 10)));
+    final rows = await poll([_synology(7, original, size: 7000), corrected]);
+
+    expect(rows, hasLength(2));
+    final row = rows.firstWhere((m) => m.id == before.id);
+    expect(row.entryKey, corrected.entryKey);
+    expect(row.isOrphaned, isFalse);
+    expect(row.isFavorite, isTrue);
+  });
+
+  test('a time that now falls in another dive moves the photo there', () async {
+    final before = await importAndEdit();
+
+    final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 15, 10))]);
+
+    final row = rows.single;
+    expect(row.id, before.id);
+    expect(row.diveId, 'd2');
+    expect(row.isFavorite, isTrue);
+  });
+
+  test('a time that falls in no dive leaves the photo where it is', () async {
+    await importAndEdit();
+
+    final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 21))]);
+
+    expect(rows.single.diveId, 'd1');
+  });
+
+  test('a photo the user pinned on its dive stays on it', () async {
+    final before = await importAndEdit();
+    final edited = (await mediaRepo.getAllBySubscription(subId)).single;
+    await mediaRepo.updateMedia(edited.copyWith(manualElapsedSeconds: 120));
+
+    final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 15, 10))]);
+
+    final row = rows.single;
+    expect(row.id, before.id);
+    expect(row.diveId, 'd1');
+    expect(row.manualElapsedSeconds, 120);
+  });
+
+  test('a moved photo (new id, same key) is still matched by key', () async {
+    final before = await importAndEdit();
+    final moved = _synology(99, original);
+
+    final rows = await poll([moved]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.url, moved.url);
+  });
+
+  test('a feed entry with a stable id follows a corrected time too', () async {
+    const url = 'https://feed.example.com/a.jpg';
+    ManifestEntry entry(DateTime takenAt) => ManifestEntry(
+      entryKey: 'photo-a',
+      url: url,
+      takenAt: takenAt,
+      width: 800,
+      height: 600,
+      metadataComplete: true,
+    );
+    final before = (await poll([entry(original)])).single;
+    expect(before.diveId, 'd1');
+
+    final rows = await poll([entry(DateTime.utc(2024, 6, 1, 15, 10))]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.diveId, 'd2');
+  });
+
+  test('a feed entry keyed on URL and time keeps its row', () async {
+    // Feeds without ids key an entry on a hash of URL and time.
+    const url = 'https://feed.example.com/a.jpg';
+    ManifestEntry entry(String key, DateTime takenAt) => ManifestEntry(
+      entryKey: key,
+      url: url,
+      takenAt: takenAt,
+      width: 800,
+      height: 600,
+      metadataComplete: true,
+    );
+    final before = (await poll([entry('hash-1', original)])).single;
+
+    final rows = await poll([
+      entry('hash-2', original.add(const Duration(minutes: 5))),
+    ]);
+
+    expect(rows, hasLength(1));
+    expect(rows.single.id, before.id);
+    expect(rows.single.entryKey, 'hash-2');
+    expect(rows.single.isOrphaned, isFalse);
+  });
+}
