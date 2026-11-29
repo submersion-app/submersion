@@ -939,6 +939,11 @@ void main() {
         rectOf(tester, const ValueKey('selection_overflow')).right,
         lessThanOrEqualTo(240),
       );
+      // Squeezed, the count shrinks on one line rather than wrapping.
+      final title = tester.renderObject<RenderParagraph>(
+        find.text('3 selected'),
+      );
+      expect(title.size.height, title.getMinIntrinsicHeight(double.infinity));
       await expectEveryExtraReachable(tester);
     });
   });

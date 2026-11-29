@@ -151,7 +151,15 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
       builder: (context, _) {
         final state = controller.value;
         final count = state.count;
-        final title = Text(context.l10n.common_selection_countSelected(count));
+        // One line, ellipsized, in both shells: a squeezed count shrinks
+        // rather than wrapping. AppBar does this for its own title; the pane
+        // shell's Row does not.
+        final title = Text(
+          context.l10n.common_selection_countSelected(count),
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+        );
         final leading = IconButton(
           key: const ValueKey('selection_exit'),
           icon: const Icon(Icons.close),
@@ -205,7 +213,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// reserves for [_unloadedCountBound] instead, which keeps Select all (which
   /// loads every row first) from moving an icon too. The title is
   /// a soft claim: when even zero extras leave it less room, it is the title
-  /// that shrinks (the toolbar ellipsizes it), never a control.
+  /// that shrinks (ellipsized on one line), never a control.
   int _inlineCountFor(BuildContext context, double width, int count) {
     final requested = math.min(maxInlineActions, actions.length);
     if (!width.isFinite || requested <= 0) return math.max(requested, 0);
