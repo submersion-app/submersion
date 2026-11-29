@@ -193,6 +193,14 @@ claim_test_slot() {
             fi
             return 0
         fi
+        # Announced before the deadline is checked, so a push that runs
+        # anyway has always said it waited, however slow its first pass.
+        if [ "$announced" = "0" ]; then
+            echo "Waiting for a test slot: ${TEST_SLOTS} other push(es) are running tests"
+            echo "   ($(_test_slot_runners "$TEST_SLOTS"))."
+            echo "   ${rank} push(es) ahead of this one. TEST_SLOTS=N changes how many run at once."
+            announced=1
+        fi
         now="$(date +%s)"
         waited=$((now - started))
         if [ "$waited" -ge "$TEST_SLOT_WAIT" ]; then
@@ -202,12 +210,6 @@ claim_test_slot() {
             # ahead are waiting too, and use no isolates.
             TEST_SLOT_AHEAD="$TEST_SLOTS"
             return 0
-        fi
-        if [ "$announced" = "0" ]; then
-            echo "Waiting for a test slot: ${TEST_SLOTS} other push(es) are running tests"
-            echo "   ($(_test_slot_runners "$TEST_SLOTS"))."
-            echo "   ${rank} push(es) ahead of this one. TEST_SLOTS=N changes how many run at once."
-            announced=1
         fi
         sleep "$poll"
     done

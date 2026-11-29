@@ -235,6 +235,26 @@ case "$output" in
 esac
 rm -rf "$TEST_SLOT_DIR"
 
+# --- A push that runs anyway always says it waited first ----------------------
+
+# With no wait allowed, the first pass is already past TEST_SLOT_WAIT: the
+# same state a slow runner reaches when that pass crosses the deadline.
+new_queue
+TEST_SLOTS=1
+TEST_SLOT_WAIT=0
+start_live 60
+add_ticket "$live" 'wedged-worktree'
+output="$(claim_test_slot; printf 'ahead=%s' "$TEST_SLOT_AHEAD")"
+case "$output" in
+    'Waiting for a test slot'*'wedged-worktree'*'running anyway'*'ahead=1')
+        pass 'a push past TEST_SLOT_WAIT on its first check announces the wait before running anyway'
+        ;;
+    *)
+        fail 'a push past TEST_SLOT_WAIT on its first check announces the wait before running anyway' "$output"
+        ;;
+esac
+rm -rf "$TEST_SLOT_DIR"
+
 # --- A timed-out push splits isolates only with the pushes running tests ------
 
 # With one slot, one wedged runner and another push waiting ahead, only the
