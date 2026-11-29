@@ -67,6 +67,39 @@ void main() {
       expect(info.trimmed, isFalse);
     });
 
+    test('folds multiline text onto one line, bullets dropped', () {
+      final notes = diver.copyWith(
+        name: 'Sam\nDiver',
+        medicalNotes:
+            '- Asthma as a child\r\n\n* Penicillin rash\n  Ear surgery 2019  ',
+        allergies: 'Penicillin\nLatex',
+        insurance: const DiverInsurance(provider: 'DAN\nEurope'),
+      );
+      final info = EmergencyTagBuilder.build(
+        notes,
+        EmergencyTagChoices.defaults.withField(
+          EmergencyTagField.medicalNotes,
+          true,
+        ),
+        written: written,
+      );
+      expect(info.name, 'Sam; Diver');
+      expect(
+        info.medicalNotes,
+        'Asthma as a child; Penicillin rash; Ear surgery 2019',
+      );
+      expect(info.allergies, 'Penicillin; Latex');
+      expect(info.insurer, 'DAN; Europe');
+    });
+
+    test('a value of only blank lines is not recorded', () {
+      final blank = diver.copyWith(allergies: ' \n\n - \n');
+      expect(
+        EmergencyTagBuilder.availableFields(blank),
+        isNot(contains(EmergencyTagField.allergies)),
+      );
+    });
+
     test('leaves out fields switched off', () {
       final info = EmergencyTagBuilder.build(
         diver,

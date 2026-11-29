@@ -386,6 +386,62 @@ void main() {
       expect(preview(tester), isNot(contains('Medical notes')));
     });
 
+    testWidgets('a change on the next profile never drops the last '
+        "profile's pending change", (tester) async {
+      final inFlight = <Completer<void>>[];
+      final savedFor = <(String, EmergencyTagChoices)>[];
+      await pump(
+        tester,
+        diverSource: source,
+        save: (container, diverId, choices) {
+          savedFor.add((diverId, choices));
+          return (inFlight..add(Completer<void>())).last.future;
+        },
+      );
+      // Sam: one save running, the latest change waiting behind it.
+      await tester.tap(
+        find.byKey(const Key('emergencyTag_field_medicalNotes')),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('emergencyTag_includeText')));
+      await tester.pump();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(EmergencyTagPage)),
+      );
+      container.read(source.notifier).state = diver.copyWith(
+        id: 'd2',
+        name: 'Kim Diver',
+      );
+      await tester.pumpAndSettle();
+      expect(preview(tester), contains('Name: Kim Diver'));
+      expect(savedFor, hasLength(1));
+      // Kim changes something before Sam's first save finishes.
+      await tester.tap(find.byKey(const Key('emergencyTag_field_allergies')));
+      await tester.pump();
+
+      expect(savedFor, hasLength(1));
+      inFlight[0].complete();
+      await tester.pumpAndSettle();
+      expect(savedFor, hasLength(2));
+      inFlight[1].complete();
+      await tester.pumpAndSettle();
+      expect(savedFor, hasLength(3));
+      inFlight[2].complete();
+      await tester.pumpAndSettle();
+
+      expect([for (final (id, _) in savedFor) id], ['d1', 'd1', 'd2']);
+      // Sam's latest change reached Sam's row.
+      expect(savedFor[1].$2.includeText, isFalse);
+      expect(savedFor[1].$2.fields, contains(EmergencyTagField.medicalNotes));
+      // Kim's change is Kim's own, with none of Sam's toggles.
+      expect(savedFor[2].$2.includeText, isTrue);
+      expect(
+        savedFor[2].$2.fields,
+        isNot(contains(EmergencyTagField.allergies)),
+      );
+    });
+
     testWidgets('choices synced from elsewhere are shown', (tester) async {
       await pump(tester, diverSource: source);
       bool includeText() => tester

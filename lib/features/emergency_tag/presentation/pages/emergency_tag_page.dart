@@ -120,11 +120,11 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   /// switch answers at once.
   late EmergencyTagChoices _choices = widget.stored;
 
-  /// Choices waiting for the save in flight to finish, with the diver they
-  /// were made for. Only the newest is kept, so saves land in the order the
-  /// diver made them, each on its own diver's row even if the active
-  /// profile changes meanwhile.
-  ({String diverId, EmergencyTagChoices choices})? _unsaved;
+  /// Choices waiting for the save in flight to finish, by the id of the
+  /// diver they were made for. Each diver keeps only their newest, so saves
+  /// land in the order they were made, each on its own diver's row, and a
+  /// change on the next profile never replaces the last profile's.
+  final Map<String, EmergencyTagChoices> _unsaved = {};
   bool _saving = false;
 
   /// Whether a card is being made, so a second tap does not make another.
@@ -142,14 +142,14 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
     // Choices stored from elsewhere (a sync from another device) replace the
     // ones shown, but not while this page's own saves land: each lands in
     // turn and would show an older toggle for a moment.
-    if (widget.stored != oldWidget.stored && !_saving && _unsaved == null) {
+    if (widget.stored != oldWidget.stored && !_saving && _unsaved.isEmpty) {
       _choices = widget.stored;
     }
   }
 
   void _change(EmergencyTagChoices next) {
     setState(() => _choices = next);
-    _unsaved = (diverId: widget.diver.id, choices: next);
+    _unsaved[widget.diver.id] = next;
     if (!_saving) {
       unawaited(
         _saveInOrder(
@@ -171,10 +171,11 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   ) async {
     _saving = true;
     try {
-      for (var next = _unsaved; next != null; next = _unsaved) {
-        _unsaved = null;
+      while (_unsaved.isNotEmpty) {
+        final MapEntry(key: diverId, value: choices) = _unsaved.entries.first;
+        _unsaved.remove(diverId);
         try {
-          await widget.save(container, next.diverId, next.choices);
+          await widget.save(container, diverId, choices);
         } catch (e, stackTrace) {
           _log.error(
             'Saving the emergency tag choices failed',

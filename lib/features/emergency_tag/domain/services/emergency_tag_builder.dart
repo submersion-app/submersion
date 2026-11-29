@@ -6,9 +6,25 @@ import 'package:submersion/features/emergency_tag/domain/entities/emergency_tag_
 /// Turns a diver's profile and their choices into what the emergency tag
 /// carries (issue #5060).
 abstract final class EmergencyTagBuilder {
+  static final _lineBreak = RegExp(r'\r\n?|\n');
+
+  /// A list bullet at the start of a line. Not "+", which starts a phone
+  /// number ("+ 44 20 ...").
+  static final _bullet = RegExp(r'^[-*\u2022](?:\s+|$)');
+
+  /// [value] as the tag writes it: on one line, since the text record and
+  /// the card give each item one line. A multiline value (medical notes are
+  /// edited as Markdown) has its lines trimmed, list bullets dropped, blank
+  /// lines skipped and the rest joined with "; ". Null when nothing is left.
   static String? _present(String? value) {
-    final trimmed = value?.trim();
-    return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
+    if (value == null) return null;
+    final lines = [
+      for (final line in value.split(_lineBreak))
+        if (line.trim().replaceFirst(_bullet, '').trim() case final kept
+            when kept.isNotEmpty)
+          kept,
+    ];
+    return lines.isEmpty ? null : lines.join('; ');
   }
 
   static EmergencyTagContact? _contact(EmergencyContact c) {
@@ -46,7 +62,7 @@ abstract final class EmergencyTagBuilder {
     bool on(EmergencyTagField field) => choices.fields.contains(field);
     final insurance = on(EmergencyTagField.insurance) ? diver.insurance : null;
     return EmergencyTagInfo(
-      name: diver.name.trim(),
+      name: _present(diver.name) ?? diver.name.trim(),
       birthYear: on(EmergencyTagField.birthYear) ? diver.birthYear : null,
       allergies: on(EmergencyTagField.allergies)
           ? _present(diver.allergies)
@@ -66,9 +82,9 @@ abstract final class EmergencyTagBuilder {
       contact2: on(EmergencyTagField.contact2)
           ? _contact(diver.emergencyContact2)
           : null,
-      insurer: insurance?.providerLabel,
-      policy: insurance?.policyLabel,
-      assistanceLine: insurance?.assistanceLine,
+      insurer: _present(insurance?.providerLabel),
+      policy: _present(insurance?.policyLabel),
+      assistanceLine: _present(insurance?.assistanceLine),
       written: written,
     );
   }
