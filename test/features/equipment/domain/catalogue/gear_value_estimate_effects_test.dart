@@ -12,7 +12,9 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/domain/services/assembly_totals.dart';
 import 'package:submersion/features/equipment/domain/services/components_index.dart';
 import 'package:submersion/features/equipment/domain/services/gear_feature_mapper.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Where an estimated weight or buoyancy feeds in (issue #5145): weaker
 /// than the diver's own figure in the buoyancy model, counted as estimated
@@ -191,6 +193,70 @@ void main() {
       catalogue,
     );
     expect(saved.catalogueAnswers.estimates.keys, [
+      EquipmentAttrKeys.buoyancyKg,
+    ]);
+  });
+
+  test('linking a model that states the value ends the estimate', () {
+    // The linked model states the same 2 kg the estimate took, so no row is
+    // offered for it; the value is now the model's own, not an estimate.
+    const record = EquipmentCatalogueRecord(
+      id: 'apeks-wtx-d40',
+      manufacturer: 'Apeks',
+      model: 'WTX-D40',
+      type: EquipmentType.bcd,
+      attributes: {'buoyancy_kg': 2.0, 'lift_capacity_kg': 18.1},
+    );
+    final session = EditSession(
+      _item(
+        'b',
+        brand: 'Apeks',
+        model: 'WTX-D40',
+        buoyancy: 2.0,
+        answers: _estimatedBuoyancy,
+      ),
+    );
+    addTearDown(session.dispose);
+    final offer = offerFor(session.working, record);
+    expect(
+      offer.rows.map((r) => r.fieldName),
+      isNot(contains(EquipmentAttrKeys.buoyancyKg)),
+    );
+    holdGearCatalogueReview(
+      session,
+      offer,
+      GearCatalogueApply({for (final r in offer.rows) r.fieldName}),
+    );
+    final answers = session.valueOf(gearCatalogueAnswersField);
+    expect(answers.estimates, isEmpty);
+    expect(session.valueOf(gearCatalogueIdField), 'apeks-wtx-d40');
+  });
+
+  test('a review keeps an estimate the linked model does not state', () {
+    const record = EquipmentCatalogueRecord(
+      id: 'apeks-wtx-d40',
+      manufacturer: 'Apeks',
+      model: 'WTX-D40',
+      type: EquipmentType.bcd,
+      attributes: {'lift_capacity_kg': 18.1},
+    );
+    final session = EditSession(
+      _item(
+        'b',
+        brand: 'Apeks',
+        model: 'WTX-D40',
+        buoyancy: 2.0,
+        answers: _estimatedBuoyancy,
+      ),
+    );
+    addTearDown(session.dispose);
+    final offer = offerFor(session.working, record);
+    holdGearCatalogueReview(
+      session,
+      offer,
+      GearCatalogueApply({for (final r in offer.rows) r.fieldName}),
+    );
+    expect(session.valueOf(gearCatalogueAnswersField).estimates.keys, [
       EquipmentAttrKeys.buoyancyKg,
     ]);
   });

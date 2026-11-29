@@ -87,11 +87,17 @@ void holdGearCatalogueReview(
         for (final row in offer.rows)
           if (row.startTicked && !ticked.contains(row.fieldName)) row.fieldName,
       ];
+      // A value the linked model states is that model's own now, even when
+      // it equals an estimate taken from a similar one (issue #5145).
+      final settled = record.attributes.keys.fold(
+        answers,
+        (kept, key) => kept.withoutEstimate(key),
+      );
       session
         ..set(gearCatalogueIdField, record.id)
         ..set(
           gearCatalogueAnswersField,
-          answers.withDeclined(record.id, declined),
+          settled.withDeclined(record.id, declined),
         );
   }
   session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
