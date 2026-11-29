@@ -430,10 +430,16 @@ extension RungsFromV340 on AppDatabase {
     if (from < 400) await _assertFirmwareRecordColumn();
     if (from < 400) await reportProgress();
 
-    // v401: divers.emergency_tag_share, the diver's emergency tag choices
+    // v401 (issue #5122): the device-local held_media table, the media this
+    // device keeps back from older devices. Never synced; the floor does not
+    // move. Re-asserted in beforeOpen.
+    if (from < 401) await _assertHeldMediaSchema();
+    if (from < 401) await reportProgress();
+
+    // v402: divers.emergency_tag_share, the diver's emergency tag choices
     // as JSON (issue #5060). Nullable, no backfill, so the floor does not
     // move. Re-asserted in beforeOpen.
-    if (from < 401) await _assertEmergencyTagColumn();
-    if (from < 401) await reportProgress();
+    if (from < 402) await _assertEmergencyTagColumn();
+    if (from < 402) await reportProgress();
   }
 }
