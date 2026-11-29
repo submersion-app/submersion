@@ -67627,20 +67627,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Deine Tauchstatistiken werden geladen...';
 
   @override
-  String get dashboard_semantics_heroBand => 'Tauchübersicht und Status';
-
-  @override
-  String dashboard_hero_phoneTotals(int dives, String hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives Tauchgänge',
-      one: '1 Tauchgang',
-    );
-    return '$_temp0 · $hours h';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       'Bereit, deinen ersten Tauchgang zu protokollieren?';
 
@@ -67788,4 +67774,55 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Guten Nachmittag';
+
+  @override
+  String get dashboard_greeting_evening => 'Guten Abend';
+
+  @override
+  String get dashboard_greeting_morning => 'Guten Morgen';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Taucher';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 Tauchgang protokolliert';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count Tauchgänge protokolliert';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 Tauchgang';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count Tauchgänge';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours Stunden unter Wasser';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes Minuten unter Wasser';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'Dashboard-Begrüßung';
 }

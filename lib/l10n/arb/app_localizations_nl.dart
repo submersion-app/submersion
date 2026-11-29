@@ -67362,20 +67362,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dashboard_hero_loading => 'Uw duikstatistieken laden...';
 
   @override
-  String get dashboard_semantics_heroBand => 'Duikoverzicht en status';
-
-  @override
-  String dashboard_hero_phoneTotals(int dives, String hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives duiken',
-      one: '1 duik',
-    );
-    return '$_temp0 · $hours u';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'Klaar om uw eerste duik te loggen?';
 
   @override
@@ -67522,4 +67508,56 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Dit venster kon het logboek niet bereiken. Sluit het en probeer het opnieuw.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Goedemiddag';
+
+  @override
+  String get dashboard_greeting_evening => 'Goedenavond';
+
+  @override
+  String get dashboard_greeting_morning => 'Goedemorgen';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Duiker';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 duik gelogd';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count duiken gelogd';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 duik';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count duiken';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours uur onder water';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minuten onder water';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Dashboard begroetingsbanner';
 }

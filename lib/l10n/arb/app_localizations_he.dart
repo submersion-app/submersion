@@ -66383,20 +66383,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_loading => 'טוען את נתוני הצלילה שלך...';
 
   @override
-  String get dashboard_semantics_heroBand => 'סיכום צלילה ומצב';
-
-  @override
-  String dashboard_hero_phoneTotals(int dives, String hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives צלילות',
-      one: 'צלילה אחת',
-    );
-    return '$_temp0 · $hours ש׳';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'מוכן לרשום את הצלילה הראשונה?';
 
   @override
@@ -66538,4 +66524,55 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'החלון הזה לא הצליח לגשת ליומן. סגרו אותו ונסו שוב.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'צהריים טובים';
+
+  @override
+  String get dashboard_greeting_evening => 'ערב טוב';
+
+  @override
+  String get dashboard_greeting_morning => 'בוקר טוב';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'צוללן';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => 'צלילה אחת רשומה';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count צלילות רשומות';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => 'צלילה אחת';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count צלילות';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours שעות מתחת למים';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes דקות מתחת למים';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'באנר ברכה בלוח המחוונים';
 }

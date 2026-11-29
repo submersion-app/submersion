@@ -105775,18 +105775,6 @@ abstract class AppLocalizations {
   /// **'Loading your dive stats...'**
   String get dashboard_hero_loading;
 
-  /// Screen-reader label for the band at the top of Home holding the diver's avatar, quick actions, status lights and career totals
-  ///
-  /// In en, this message translates to:
-  /// **'Dive summary and status'**
-  String get dashboard_semantics_heroBand;
-
-  /// Home hero band on a phone: career dive count and whole hours underwater, short, e.g. 412 dives · 386 h
-  ///
-  /// In en, this message translates to:
-  /// **'{dives, plural, =1{1 dive} other{{dives} dives}} · {hours} h'**
-  String dashboard_hero_phoneTotals(int dives, String hours);
-
   /// No description provided for @dashboard_hero_noDives.
   ///
   /// In en, this message translates to:
@@ -106038,6 +106026,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This window could not reach the logbook. Close it and try again.'**
   String get popOut_connectFailed;
+
+  /// No description provided for @dashboard_greeting_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get dashboard_greeting_afternoon;
+
+  /// No description provided for @dashboard_greeting_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get dashboard_greeting_evening;
+
+  /// No description provided for @dashboard_greeting_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get dashboard_greeting_morning;
+
+  /// No description provided for @dashboard_greeting_withName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}!'**
+  String dashboard_greeting_withName(Object greeting, Object name);
+
+  /// No description provided for @dashboard_greeting_withoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}!'**
+  String dashboard_greeting_withoutName(Object greeting);
+
+  /// No description provided for @dashboard_hero_diverFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get dashboard_hero_diverFallbackName;
+
+  /// No description provided for @dashboard_hero_divesLoggedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive logged'**
+  String get dashboard_hero_divesLoggedOne;
+
+  /// No description provided for @dashboard_hero_divesLoggedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives logged'**
+  String dashboard_hero_divesLoggedOther(Object count);
+
+  /// No description provided for @dashboard_hero_divesTotalOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive'**
+  String get dashboard_hero_divesTotalOne;
+
+  /// No description provided for @dashboard_hero_divesTotalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives'**
+  String dashboard_hero_divesTotalOther(Object count);
+
+  /// No description provided for @dashboard_hero_hoursUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours underwater'**
+  String dashboard_hero_hoursUnderwater(Object hours);
+
+  /// No description provided for @dashboard_hero_minutesUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes underwater'**
+  String dashboard_hero_minutesUnderwater(Object minutes);
+
+  /// No description provided for @dashboard_semantics_greetingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard greeting banner'**
+  String get dashboard_semantics_greetingBanner;
 }
 
 class _AppLocalizationsDelegate

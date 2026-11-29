@@ -9,13 +9,12 @@ The Dashboard is your home screen: a dense, at-a-glance view of your diving, the
 
 ## Header
 
-Home opens on a band of animated ocean, about the height of the original welcome banner, that holds:
+Home opens on the welcome banner: an animated ocean with a greeting for the time of day, your name, and your dive and hour totals. On a wider screen it also shows your dives, hours, sites and countries. It holds:
 
-- your career totals on the left: on a phone, your dives and hours; on a wider screen, your dives, hours, sites and countries,
-- your [diver profile](diver-profile.md): your avatar on a phone, your avatar and full name on a wider screen. Tap it to switch diver or add another,
-- and the Submersion logo at the end. Tap it for **About Submersion**: the version you are running and when it was built.
+- your [diver profile](diver-profile.md) avatar at the left end. Tap it to switch diver or add another,
+- and the Submersion logo at the right end. Tap it for **About Submersion**: the version you are running and when it was built.
 
-The **status lights** (see below) sit in a row under the band: every light on a wider screen, the short form on a phone. The band and the lights stay at the top while the panels scroll under them, so a safety warning is always in view. When no light has anything to show, the row is left out.
+The **status lights** (see below) sit in a row under the banner: every light on a wider screen, the short form on a phone. The banner and the lights stay at the top while the panels scroll under them, so a safety warning is always in view. When no light has anything to show, the row is left out.
 
 The **Quick Actions** card at the top right of the panels holds **Log Dive** (log manually or download from a computer), **Plan Dive** (the [dive planner](planning.md)), **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
 

@@ -66741,20 +66741,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_hero_loading => 'Loading your dive stats...';
 
   @override
-  String get dashboard_semantics_heroBand => 'Dive summary and status';
-
-  @override
-  String dashboard_hero_phoneTotals(int dives, String hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives dives',
-      one: '1 dive',
-    );
-    return '$_temp0 · $hours h';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'Ready to log your first dive?';
 
   @override
@@ -66898,4 +66884,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'This window could not reach the logbook. Close it and try again.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Good afternoon';
+
+  @override
+  String get dashboard_greeting_evening => 'Good evening';
+
+  @override
+  String get dashboard_greeting_morning => 'Good morning';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Diver';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 dive logged';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count dives logged';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 dive';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count dives';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours hours underwater';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutes underwater';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'Dashboard greeting banner';
 }

@@ -67898,20 +67898,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Chargement de tes statistiques de plongée...';
 
   @override
-  String get dashboard_semantics_heroBand => 'Résumé de plongée et état';
-
-  @override
-  String dashboard_hero_phoneTotals(int dives, String hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives plongées',
-      one: '$dives plongée',
-    );
-    return '$_temp0 · $hours h';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       'Prêt à enregistrer ta première plongée ?';
 
@@ -68060,4 +68046,56 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Cette fenêtre n\'a pas pu accéder au carnet de plongée. Fermez-la et réessayez.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Bon après-midi';
+
+  @override
+  String get dashboard_greeting_evening => 'Bonsoir';
+
+  @override
+  String get dashboard_greeting_morning => 'Bonjour';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name !';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting !';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Plongeur';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 plongée enregistrée';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count plongées enregistrées';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 plongée';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count plongées';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours heures sous l\'eau';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutes sous l\'eau';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Bannière d\'accueil du tableau de bord';
 }

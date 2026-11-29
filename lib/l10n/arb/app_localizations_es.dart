@@ -67806,20 +67806,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboard_hero_loading => 'Cargando tus estadísticas de buceo...';
 
   @override
-  String get dashboard_semantics_heroBand => 'Resumen de buceo y estado';
-
-  @override
-  String dashboard_hero_phoneTotals(int dives, String hours) {
-    String _temp0 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives inmersiones',
-      one: '1 inmersión',
-    );
-    return '$_temp0 · $hours h';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       '¿Listo para registrar tu primera inmersión?';
 
@@ -67968,4 +67954,56 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Esta ventana no pudo acceder al registro. Ciérrala e inténtalo de nuevo.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Buenas tardes';
+
+  @override
+  String get dashboard_greeting_evening => 'Buenas noches';
+
+  @override
+  String get dashboard_greeting_morning => 'Buenos días';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '¡$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '¡$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Buzo';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 inmersión registrada';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count inmersiones registradas';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 inmersión';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count inmersiones';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours horas bajo el agua';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutos bajo el agua';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Banner de bienvenida del panel';
 }

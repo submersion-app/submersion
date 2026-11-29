@@ -19669,8 +19669,6 @@
   "settings_homeKeyNumbers_description": "Válaszd ki a Kezdőlap tetején látható számokat. Az a szám, amelyhez még nincs adat, kimarad.",
   "dashboard_hero_error": "Kész felfedezni a mélységet?",
   "dashboard_hero_loading": "Merülési statisztikák betöltése...",
-  "dashboard_semantics_heroBand": "Merülési összegzés és állapot",
-  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 merülés} other{{dives} merülés}} · {hours} ó",
   "dashboard_hero_noDives": "Kész rögzíteni az első merülését?",
   "dashboard_hero_statDives": "merülés",
   "dashboard_hero_statHours": "óra",
@@ -19712,5 +19710,18 @@
   "popOut_selectDivePlaceholder": "Válassz egy merülést a főablakban",
   "popOut_lockedPlaceholder": "Oldd fel a Submersiont a főablakban",
   "popOut_windowTitle": "Profil: {dive}",
-  "popOut_connectFailed": "Ez az ablak nem érte el a merülési naplót. Zárd be, és próbáld újra."
+  "popOut_connectFailed": "Ez az ablak nem érte el a merülési naplót. Zárd be, és próbáld újra.",
+  "dashboard_greeting_afternoon": "Jó délutánt",
+  "dashboard_greeting_evening": "Jó estét",
+  "dashboard_greeting_morning": "Jó reggelt",
+  "dashboard_greeting_withName": "{greeting}, {name}!",
+  "dashboard_greeting_withoutName": "{greeting}!",
+  "dashboard_hero_diverFallbackName": "Búvár",
+  "dashboard_hero_divesLoggedOne": "1 merülés rögzítve",
+  "dashboard_hero_divesLoggedOther": "{count} merülés rögzítve",
+  "dashboard_hero_divesTotalOne": "1 merülés",
+  "dashboard_hero_divesTotalOther": "{count} merülés",
+  "dashboard_hero_hoursUnderwater": "{hours} óra víz alatt",
+  "dashboard_hero_minutesUnderwater": "{minutes} perc víz alatt",
+  "dashboard_semantics_greetingBanner": "Irányítópult üdvözlő banner"
 }

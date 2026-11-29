@@ -1,7 +1,7 @@
 # Home hero band and panel refresh: Design
 
 **Date:** 2026-11-28
-**Status:** Approved; hero band revised 2026-11-28 (see Revision)
+**Status:** Approved; hero band revised 2026-11-28 and 2026-11-29 (see Revision)
 **Issue:** to be opened before the PR ("Home refresh: hero band, panel colour
 and density")
 **Feature area:** `lib/features/dashboard/`, `lib/features/settings/`,
@@ -45,6 +45,25 @@ three mockups, then asked for the + to go):
 - The band is pinned at a fixed height and never collapses, so the
   collapse, the fade and the "ocean stops when collapsed" behaviour are
   gone. The ocean animates while Home is open, as the original banner did.
+
+Third revision (2026-11-29): the maintainer asked for the legacy header
+exactly as it was before this redesign, and chose to pin it rather than
+let it scroll away as main's Banner style did:
+
+- Home shows main's welcome banner (`HeroHeader`) unchanged: the greeting
+  and name, the totals, the diver avatar at the left end and the logo at
+  the right. The one-row band, the totals-first row and the name pill are
+  gone. The only change: the greeting and the phone totals stop at two
+  lines, since a pinned banner with a very long name at text scale 2 would
+  otherwise fill a phone's screen.
+- The banner and the lights row sit above the scroll view, so both stay
+  put while the panels scroll. The demo mode card heads the scrolling part
+  under them.
+- The lights row has no padding of its own: the lights' 44-point hit areas
+  give the gap under the banner, and the grid's top inset drops to 2 points
+  when the row shows, so the gap above the first panel matches.
+- Quick Actions stays a card at the top right, with no + menu, and there
+  is still one header (no compact choice in Settings).
 
 ## Why
 

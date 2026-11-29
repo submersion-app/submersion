@@ -1,25 +1,26 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
+import 'package:submersion/features/insights/domain/career_totals.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/about_submersion.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
-/// The row inside Home's hero band, the original banner's height: the
-/// career totals on the left, then the diver switcher and the app logo,
-/// which opens About Submersion. The status lights sit in their own row
-/// under the band, and the quick actions in their card on Home. No
-/// greeting. The band draws the ocean behind it.
+/// Home's welcome banner (issue #5003): a personalized greeting, key stats,
+/// and animated ambient ocean effects (caustic shimmer + rising bubbles).
+/// Shown when the diver picks the Banner header in Settings > Home.
 ///
-/// From 800 points wide the quiet totals (dives, hours, sites, countries)
-/// lead and the switcher names the diver in full; on a phone a short totals
-/// line leads and the switcher is the avatar alone.
+/// At desktop widths (>=800) subdued lifetime stats fill the center; on
+/// phones the banner keeps the compact greeting + headline stats layout.
+/// The app logo closes the banner and opens About Submersion.
 ///
 /// Dive and time totals come from [careerTotalsProvider], so they include the
 /// diver's pre-app logbook and agree with the Insights overview (issue #808).
@@ -28,73 +29,144 @@ class HeroHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final diverAsync = ref.watch(dashboardDiverProvider);
+    final careerAsync = ref.watch(careerTotalsProvider);
+    final theme = Theme.of(context);
     final isDesktop = ResponsiveBreakpoints.isDesktop(context);
-    return Padding(
-      // Tightest on the right so the logo sits close to the band's edge.
-      padding: const EdgeInsetsDirectional.fromSTEB(10, 4, 8, 4),
-      child: isDesktop ? _wide(context, ref) : _phone(context, ref),
+
+    return Semantics(
+      label: context.l10n.dashboard_semantics_greetingBanner,
+      child: OceanBackground(
+        borderRadius: BorderRadius.circular(20),
+        child: Padding(
+          // Compact insets; tightest on the right so the logo sits close
+          // to the banner edge.
+          padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Collapses only when there is no diver to show; brings its own
+              // gap otherwise.
+              const HeroDiverAvatar(),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Greeting. A reload (a diver switch) keeps the last
+                    // name, as the avatar beside it keeps the last diver.
+                    diverAsync.when(
+                      skipLoadingOnReload: true,
+                      data: (diver) {
+                        final greeting = _getGreeting(context);
+                        final name =
+                            diver?.name.split(' ').first ??
+                            context.l10n.dashboard_hero_diverFallbackName;
+                        return Text(
+                          context.l10n.dashboard_greeting_withName(
+                            greeting,
+                            name,
+                          ),
+                          // Two lines at most: the banner stays pinned, so
+                          // a long name at a large text size must not push
+                          // the panels off the screen.
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        );
+                      },
+                      loading: () => Text(
+                        context.l10n.dashboard_greeting_withoutName(
+                          _getGreeting(context),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      error: (_, _) => Text(
+                        context.l10n.dashboard_greeting_withoutName(
+                          _getGreeting(context),
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    // Desktop shows the greeting alone; the quiet center
+                    // stats carry the numbers.
+                    if (!isDesktop) ...[
+                      const SizedBox(height: 4),
+                      // Headline stats (phone)
+                      // A reload (pull to refresh) keeps the last totals
+                      // on screen rather than flashing the loading line.
+                      careerAsync.when(
+                        skipLoadingOnReload: true,
+                        data: (career) {
+                          final screenWidth = MediaQuery.sizeOf(context).width;
+                          final isNarrow = screenWidth < 600;
+                          return Text(
+                            career.combinedDives == 0
+                                ? _noDivesHeadline(context, ref)
+                                : _buildHeadlineStats(
+                                    context,
+                                    career,
+                                    isNarrow: isNarrow,
+                                  ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.9),
+                            ),
+                          );
+                        },
+                        loading: () => Text(
+                          context.l10n.dashboard_hero_loading,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                        ),
+                        error: (_, _) => Text(
+                          context.l10n.dashboard_hero_error,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (isDesktop) ...[
+                const SizedBox(width: 24),
+                const Expanded(flex: 2, child: _QuietStats()),
+              ],
+              const SizedBox(width: 16),
+              const _AboutLogo(),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  Widget _wide(BuildContext context, WidgetRef ref) => const Row(
-    children: [
-      // The quiet totals lead the band; they scale down rather than
-      // overflow when the window narrows.
-      Expanded(
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: _QuietStats(),
-        ),
-      ),
-      // The diver's full name, just left of the logo. Collapses when there
-      // is no diver to show; brings its own gap otherwise.
-      HeroDiverAvatar(showName: true),
-      SizedBox(width: 8),
-      _AboutLogo(size: _AboutLogo.wideSize),
-    ],
-  );
-
-  Widget _phone(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final style = theme.textTheme.titleMedium?.copyWith(
-      color: Colors.white,
-      fontWeight: FontWeight.w600,
-    );
-    Text line(String text) =>
-        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
-    final totals = ref
-        .watch(careerTotalsProvider)
-        // A reload (pull to refresh) keeps the last totals on screen rather
-        // than flashing the loading line.
-        .when(
-          skipLoadingOnReload: true,
-          data: (career) => line(
-            career.combinedDives == 0
-                ? _noDivesHeadline(context, ref)
-                : context.l10n.dashboard_hero_phoneTotals(
-                    career.combinedDives,
-                    // Whole hours counted down, as the Key numbers tile
-                    // counts them, so one screen never shows two totals.
-                    formatHomeHours(career.combinedTimeSeconds),
-                  ),
-          ),
-          loading: () => line(context.l10n.dashboard_hero_loading),
-          error: (_, _) => line(context.l10n.dashboard_hero_error),
-        );
-    return Row(
-      children: [
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 6),
-            child: totals,
-          ),
-        ),
-        // The avatar alone, just left of the logo.
-        const HeroDiverAvatar(),
-        const SizedBox(width: 4),
-        const _AboutLogo(size: _AboutLogo.phoneSize),
-      ],
-    );
+  String _getGreeting(BuildContext context) {
+    final hour = clock.now().hour;
+    if (hour < 12) return context.l10n.dashboard_greeting_morning;
+    if (hour < 17) return context.l10n.dashboard_greeting_afternoon;
+    return context.l10n.dashboard_greeting_evening;
   }
 
   /// A career of zero is not an empty logbook when every dive is excluded, so
@@ -111,11 +183,54 @@ class HeroHeader extends ConsumerWidget {
               : l10n.dashboard_hero_noDives,
         );
   }
+
+  String _buildHeadlineStats(
+    BuildContext context,
+    CareerTotals career, {
+    bool isNarrow = false,
+  }) {
+    final dives = career.combinedDives;
+
+    final parts = <String>[];
+
+    // "N dives logged" would misdescribe a total that includes the diver's
+    // prior offset: those dives are precisely the ones NOT logged in-app, and
+    // the Insights breakdown reserves "logged" for the in-app count. Divers
+    // without prior experience keep the original copy.
+    final String diveText;
+    if (career.hasPriorDives) {
+      diveText = dives == 1
+          ? context.l10n.dashboard_hero_divesTotalOne
+          : context.l10n.dashboard_hero_divesTotalOther(dives);
+    } else {
+      diveText = dives == 1
+          ? context.l10n.dashboard_hero_divesLoggedOne
+          : context.l10n.dashboard_hero_divesLoggedOther(dives);
+    }
+    parts.add(diveText);
+
+    final totalTimeSeconds = career.combinedTimeSeconds;
+    final hours = totalTimeSeconds / 3600;
+    if (hours >= 1) {
+      // As the Key numbers tile counts them, so banner mode never shows two
+      // different totals on one screen.
+      parts.add(
+        context.l10n.dashboard_hero_hoursUnderwater(
+          formatHomeHours(totalTimeSeconds),
+        ),
+      );
+    } else if (totalTimeSeconds > 0) {
+      final minutes = totalTimeSeconds ~/ 60;
+      parts.add(context.l10n.dashboard_hero_minutesUnderwater(minutes));
+    }
+
+    return parts.join(isNarrow ? '\n' : ' • ');
+  }
 }
 
-/// Subdued lifetime stats for the band on wide screens: regular weight,
-/// reduced opacity and hairline dividers, so they are present but never
-/// louder than the status lights beside them.
+/// Subdued lifetime stats for the desktop hero: regular weight, reduced
+/// opacity and hairline dividers, so they are present but never louder than
+/// the greeting.
 class _QuietStats extends ConsumerWidget {
   const _QuietStats();
 
@@ -144,8 +259,9 @@ class _QuietStats extends ConsumerWidget {
     ];
 
     final theme = Theme.of(context);
-    // FittedBox: at mid desktop widths the stat columns can exceed their
-    // share of the row; scale down rather than overflow it.
+    // FittedBox: at mid desktop widths the five stat columns can exceed
+    // the space between greeting and banner edge; scale down rather than
+    // overflow the row.
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Row(
@@ -187,16 +303,11 @@ class _QuietStats extends ConsumerWidget {
   }
 }
 
-/// The app icon closing the band: opens About Submersion, as Settings'
-/// About section does. One button node, named by its tooltip, with a tap
-/// target no smaller than the icon ([wideSize] or [phoneSize]).
+/// The app icon closing the banner: opens About Submersion, as the compact
+/// bar's logo does. One button node, named by its tooltip, with a tap target
+/// no smaller than the 64 point icon.
 class _AboutLogo extends StatelessWidget {
-  final double size;
-
-  const _AboutLogo({required this.size});
-
-  static const double wideSize = 52;
-  static const double phoneSize = 44;
+  const _AboutLogo();
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +318,7 @@ class _AboutLogo extends StatelessWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Image.asset('assets/icon/icon.png', width: size, height: size),
+      icon: Image.asset('assets/icon/icon.png', width: 64, height: 64),
     );
   }
 }

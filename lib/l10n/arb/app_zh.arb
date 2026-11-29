@@ -19669,8 +19669,6 @@
   "settings_homeKeyNumbers_description": "选择首页顶部显示的数字。尚无内容可显示的数字会被省略。",
   "dashboard_hero_error": "准备好探索深海了吗？",
   "dashboard_hero_loading": "正在加载您的潜水统计...",
-  "dashboard_semantics_heroBand": "潜水概览与状态",
-  "dashboard_hero_phoneTotals": "{dives, plural, other{{dives} 次潜水}} · {hours} 小时",
   "dashboard_hero_noDives": "准备好记录您的第一次潜水了吗？",
   "dashboard_hero_statDives": "潜水",
   "dashboard_hero_statHours": "小时",
@@ -19712,5 +19710,18 @@
   "popOut_selectDivePlaceholder": "请在主窗口中选择一次潜水",
   "popOut_lockedPlaceholder": "请在主窗口中解锁 Submersion",
   "popOut_windowTitle": "剖面图：{dive}",
-  "popOut_connectFailed": "此窗口无法访问日志。请关闭后重试。"
+  "popOut_connectFailed": "此窗口无法访问日志。请关闭后重试。",
+  "dashboard_greeting_afternoon": "下午好",
+  "dashboard_greeting_evening": "晚上好",
+  "dashboard_greeting_morning": "上午好",
+  "dashboard_greeting_withName": "{greeting}, {name}!",
+  "dashboard_greeting_withoutName": "{greeting}!",
+  "dashboard_hero_diverFallbackName": "潜水员",
+  "dashboard_hero_divesLoggedOne": "已记录 1 次潜水",
+  "dashboard_hero_divesLoggedOther": "已记录 {count} 次潜水",
+  "dashboard_hero_divesTotalOne": "1 次潜水",
+  "dashboard_hero_divesTotalOther": "{count} 次潜水",
+  "dashboard_hero_hoursUnderwater": "水下 {hours} 小时",
+  "dashboard_hero_minutesUnderwater": "水下 {minutes} 分钟",
+  "dashboard_semantics_greetingBanner": "仪表盘问候横幅"
 }

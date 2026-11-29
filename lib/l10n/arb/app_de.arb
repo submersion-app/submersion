@@ -19794,8 +19794,6 @@
   "settings_homeKeyNumbers_description": "Wähle die Zahlen oben auf der Startseite. Eine Zahl, für die es noch nichts gibt, wird ausgelassen.",
   "dashboard_hero_error": "Bereit, die Tiefen zu erkunden?",
   "dashboard_hero_loading": "Deine Tauchstatistiken werden geladen...",
-  "dashboard_semantics_heroBand": "Tauchübersicht und Status",
-  "dashboard_hero_phoneTotals": "{dives, plural, =1{1 Tauchgang} other{{dives} Tauchgänge}} · {hours} h",
   "dashboard_hero_noDives": "Bereit, deinen ersten Tauchgang zu protokollieren?",
   "dashboard_hero_statDives": "Tauchgänge",
   "dashboard_hero_statHours": "Stunden",
@@ -19837,5 +19835,18 @@
   "popOut_selectDivePlaceholder": "Wähle einen Tauchgang im Hauptfenster",
   "popOut_lockedPlaceholder": "Entsperre Submersion im Hauptfenster",
   "popOut_windowTitle": "Profil: {dive}",
-  "popOut_connectFailed": "Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut."
+  "popOut_connectFailed": "Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut.",
+  "dashboard_greeting_afternoon": "Guten Nachmittag",
+  "dashboard_greeting_evening": "Guten Abend",
+  "dashboard_greeting_morning": "Guten Morgen",
+  "dashboard_greeting_withName": "{greeting}, {name}!",
+  "dashboard_greeting_withoutName": "{greeting}!",
+  "dashboard_hero_diverFallbackName": "Taucher",
+  "dashboard_hero_divesLoggedOne": "1 Tauchgang protokolliert",
+  "dashboard_hero_divesLoggedOther": "{count} Tauchgänge protokolliert",
+  "dashboard_hero_divesTotalOne": "1 Tauchgang",
+  "dashboard_hero_divesTotalOther": "{count} Tauchgänge",
+  "dashboard_hero_hoursUnderwater": "{hours} Stunden unter Wasser",
+  "dashboard_hero_minutesUnderwater": "{minutes} Minuten unter Wasser",
+  "dashboard_semantics_greetingBanner": "Dashboard-Begrüßung"
 }

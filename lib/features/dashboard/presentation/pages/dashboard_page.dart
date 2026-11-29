@@ -30,7 +30,7 @@ import 'package:submersion/features/dashboard/presentation/providers/gauge_provi
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/dashboard_grid.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
@@ -44,8 +44,9 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/species_id/presentation/widgets/home_species_banner.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// Home as a technical dashboard (issue #4824): a slim header with the
-/// status lights over a grid of panels whose rows always run edge to edge.
+/// Home as a technical dashboard (issue #4824): the welcome banner and the
+/// status lights, pinned above a grid of panels whose rows always run edge
+/// to edge.
 /// Which panels show, and in what order, comes from the diver's layout
 /// (a preset they may have customised).
 class DashboardPage extends ConsumerWidget {
@@ -140,7 +141,7 @@ class DashboardPage extends ConsumerWidget {
     final tier = homeWidthTierOf(context);
     final rows = packHomeRows(visible, tier);
     final noDives = ref.watch(diveStatisticsProvider).value?.totalDives == 0;
-    // The status lights' row under the band, left out when it would be
+    // The status lights' row under the banner, left out when it would be
     // empty.
     final lights = homeHasLights(context, ref);
 
@@ -156,7 +157,15 @@ class DashboardPage extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // The welcome banner and the lights stay above the scroll view,
+            // so they hold their place while the panels scroll.
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: HeroHeader(),
+            ),
+            if (lights) const HomeLightsRow(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async => _refresh(ref),
@@ -164,21 +173,13 @@ class DashboardPage extends ConsumerWidget {
                   slivers: [
                     // Demo mode's way out heads the page (issue #4436).
                     const SliverToBoxAdapter(child: DemoModeDashboardCard()),
-                    // The hero band: totals, switcher and logo on the ocean,
-                    // the status lights under it, pinned whole while the
-                    // panels scroll under them.
-                    SliverPersistentHeader(
-                      pinned: true,
-                      delegate: HomeHeroBandDelegate(
-                        height: homeHeroHeight(context, lights: lights),
-                        lights: lights,
-                      ),
-                    ),
                     // The species model offer, for a diver who would
                     // otherwise never hear of it (issue #4881).
                     const SliverToBoxAdapter(child: HomeSpeciesBanner()),
                     SliverPadding(
-                      padding: const EdgeInsets.all(12),
+                      // The lights' hit areas already leave a gap above the
+                      // first panel; the full 12 would double it.
+                      padding: EdgeInsets.fromLTRB(12, lights ? 2 : 12, 12, 12),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With
                       // dives, no panel to show (all off, or the ones on
@@ -244,7 +245,7 @@ class DashboardPage extends ConsumerWidget {
   /// Everything Home reads, so a pull to refresh reloads all of it.
   void _refresh(WidgetRef ref) {
     ref.invalidate(diveStatisticsProvider);
-    // The hero band's totals and countries.
+    // The welcome banner's totals and countries.
     ref.invalidate(careerTotalsProvider);
     ref.invalidate(logbookDiveCountsProvider);
     ref.invalidate(homeCountriesVisitedProvider);

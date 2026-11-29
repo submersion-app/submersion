@@ -22,8 +22,9 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
@@ -250,7 +251,7 @@ void main() {
     }
   }
 
-  group('hero band', () {
+  group('welcome banner', () {
     Future<void> scrollDown(WidgetTester tester) async {
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
       // Long enough for the overscroll stretch to settle; the ocean never
@@ -261,12 +262,12 @@ void main() {
     }
 
     for (final width in [390.0, 1280.0]) {
-      testWidgets('one-row band and a lights row under it at $width', (
+      testWidgets('the welcome banner and a lights row under it at $width', (
         tester,
       ) async {
         await pumpHome(tester, width: width, height: 900);
-        expect(find.byType(HomeHeroBand), findsOneWidget);
-        expect(find.textContaining(RegExp('^Good ')), findsNothing);
+        expect(find.byType(HeroHeader), findsOneWidget);
+        expect(find.textContaining(RegExp('^Good ')), findsOneWidget);
         // The lights sit in their own row, under the ocean.
         final row = find.byType(HomeLightsRow);
         expect(row, findsOneWidget);
@@ -281,29 +282,22 @@ void main() {
           ),
           findsNothing,
         );
-        expect(
-          tester.getRect(row).top,
-          greaterThanOrEqualTo(
-            tester.getRect(find.byType(OceanBackground)).bottom,
-          ),
-        );
-        final header = tester.getSize(find.byType(HomeHeroBand));
-        expect(
-          header.height,
-          homeHeroHeight(
-            tester.element(find.byType(HomeHeroBand)),
-            lights: true,
-          ),
-        );
+        // Straight under the banner, and the first panel straight under
+        // the lights: the lights' 44-point hit areas are the only gap.
+        final banner = tester.getRect(find.byType(OceanBackground));
+        final rowRect = tester.getRect(row);
+        expect(rowRect.top, moreOrLessEquals(banner.bottom));
+        final keys = tester.getRect(find.byType(KeyNumbersPanel));
+        expect(keys.top - rowRect.bottom, moreOrLessEquals(2));
       });
     }
 
     for (final width in [390.0, 1280.0]) {
-      testWidgets('the band has no + menu at $width', (tester) async {
+      testWidgets('the banner has no + menu at $width', (tester) async {
         await pumpHome(tester, width: width, height: 900);
         expect(
           find.descendant(
-            of: find.byType(HomeHeroBand),
+            of: find.byType(HeroHeader),
             matching: find.byIcon(Icons.add),
           ),
           findsNothing,
@@ -328,7 +322,7 @@ void main() {
             },
           ),
         );
-        final band = tester.getRect(find.byType(OceanBackground));
+        final banner = tester.getRect(find.byType(OceanBackground));
         final first = tester.getRect(
           find
               .descendant(
@@ -337,8 +331,8 @@ void main() {
               )
               .first,
         );
-        // Under the band's left edge, not centred under it.
-        expect(first.left - band.left, lessThan(12));
+        // Under the banner's left edge, not centred under it.
+        expect(first.left - banner.left, lessThan(12));
       });
     }
 
@@ -369,38 +363,29 @@ void main() {
         ),
       );
       expect(find.byType(HomeLightsRow), findsNothing);
-      expect(
-        tester.getSize(find.byType(HomeHeroBand)).height,
-        homeHeroHeight(
-          tester.element(find.byType(HomeHeroBand)),
-          lights: false,
-        ),
-      );
+      // The panels keep their usual 12-point gap under the banner.
+      final banner = tester.getRect(find.byType(OceanBackground));
+      final keys = tester.getRect(find.byType(KeyNumbersPanel));
+      expect(keys.top - banner.bottom, moreOrLessEquals(12));
     });
 
-    testWidgets('a screen reader names the band for what it holds', (
-      tester,
-    ) async {
+    testWidgets('a screen reader names the welcome banner', (tester) async {
       final semantics = tester.ensureSemantics();
       await pumpHome(tester, width: 1280, height: 900);
       expect(
-        find.bySemanticsLabel(RegExp('^Dive summary and status')),
+        find.bySemanticsLabel(RegExp('^Dashboard greeting banner')),
         findsOneWidget,
-      );
-      expect(
-        find.bySemanticsLabel(RegExp('greeting', caseSensitive: false)),
-        findsNothing,
       );
       semantics.dispose();
     });
 
-    testWidgets('the band stays whole at the top when the page scrolls', (
+    testWidgets('the banner stays whole at the top when the page scrolls', (
       tester,
     ) async {
       await pumpHome(tester, width: 1280, height: 700);
-      final before = tester.getRect(find.byType(HomeHeroBand));
+      final before = tester.getRect(find.byType(HeroHeader));
       await scrollDown(tester);
-      expect(tester.getRect(find.byType(HomeHeroBand)), before);
+      expect(tester.getRect(find.byType(HeroHeader)), before);
       expect(find.byType(HomeLightChip).hitTestable(), findsWidgets);
     });
 
@@ -440,7 +425,7 @@ void main() {
     });
 
     for (final textScale in [1.0, 2.0]) {
-      testWidgets('band fits a 320 pt phone at text scale $textScale', (
+      testWidgets('banner fits a 320 pt phone at text scale $textScale', (
         tester,
       ) async {
         await pumpHome(
@@ -520,7 +505,7 @@ void main() {
     tester,
   ) async {
     await pumpHome(tester);
-    expect(find.byType(HomeHeroBand), findsOneWidget);
+    expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.byType(KeyNumbersPanel, skipOffstage: false), findsOneWidget);
     expect(find.byType(RecentDivesPanel, skipOffstage: false), findsOneWidget);
     expect(find.text('Gas mix', skipOffstage: false), findsOneWidget);
@@ -662,7 +647,7 @@ void main() {
         hiddenHomePanels: {for (final p in HomePanelType.values) p.name},
       ),
     );
-    expect(find.byType(HomeHeroBand), findsOneWidget);
+    expect(find.byType(HeroHeader), findsOneWidget);
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(find.text(l10n.dashboard_allHidden_customize), findsOneWidget);
   });
@@ -766,12 +751,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('page order: demo card, hero band, panels', (tester) async {
+  testWidgets('page order: banner, demo card, panels', (tester) async {
     await pumpHome(tester, width: 1280, height: 1600, demo: true);
     final demo = tester.getRect(find.byType(DemoModeDashboardCard));
-    final band = tester.getRect(find.byType(HomeHeroBand));
+    final banner = tester.getRect(find.byType(HeroHeader));
     final keys = tester.getRect(find.byType(KeyNumbersPanel));
-    expect(demo.bottom, lessThanOrEqualTo(band.top));
-    expect(band.bottom, lessThanOrEqualTo(keys.top));
+    // The pinned banner heads the page; demo mode's way out heads the
+    // scrolling part under it.
+    expect(banner.bottom, lessThanOrEqualTo(demo.top));
+    expect(demo.bottom, lessThanOrEqualTo(keys.top));
   });
 }

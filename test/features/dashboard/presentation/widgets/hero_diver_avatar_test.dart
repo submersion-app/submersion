@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
@@ -57,11 +56,10 @@ void main() {
     required Future<Diver?> Function() diver,
     List<Diver>? divers,
     Future<Diver?> Function(String? id)? diverForId,
-    double width = 500,
   }) async {
     // Two profiles by default: that is the case the avatar exists for.
     final allDivers = divers ?? [_eric, _sam];
-    tester.view.physicalSize = Size(width, 900);
+    tester.view.physicalSize = const Size(500, 900);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final overrides = await getBaseOverrides();
@@ -104,8 +102,8 @@ void main() {
     }
   }
 
-  /// The switcher's slot, held while the diver loads.
-  Finder slot() => find.byType(HeroDiverAvatar);
+  /// Every English greeting starts with "Good", with or without a name.
+  Finder greeting() => find.textContaining(RegExp('^Good '));
 
   group('HeroHeader diver avatar', () {
     testWidgets('shows the active diver initials as a Switch Diver button', (
@@ -145,8 +143,11 @@ void main() {
       await pumpHeader(tester, diver: () async => null, divers: const []);
 
       expect(find.byTooltip('Switch Diver'), findsNothing);
-      // No avatar and no placeholder: the slot takes no room.
-      expect(tester.getSize(slot()).width, 0);
+      // The original fallback name, as before the banner was removed.
+      expect(find.textContaining(', Diver!'), findsOneWidget);
+      // No avatar and no placeholder: the greeting keeps the 18px inset.
+      final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
+      expect(tester.getTopLeft(greeting()).dx - headerLeft, 18);
     });
 
     testWidgets('shows the avatar with its swap badge for two profiles', (
@@ -156,6 +157,9 @@ void main() {
 
       expect(find.text('EG'), findsOneWidget);
       expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
+      // 18px inset, 44px tap target, 8px gap.
+      final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
+      expect(tester.getTopLeft(greeting()).dx - headerLeft, 70);
     });
 
     testWidgets('keeps the current avatar while the next diver loads', (
@@ -191,67 +195,50 @@ void main() {
       expect(find.text('EG'), findsNothing);
     });
 
-    testWidgets('the switcher does not shift when the diver finishes loading', (
+    testWidgets('the greeting keeps the name while the next diver loads', (
+      tester,
+    ) async {
+      final samLoads = Completer<Diver?>();
+      await pumpHeader(
+        tester,
+        diver: () async => _eric,
+        divers: [_eric, _sam],
+        diverForId: (id) => id == '2' ? samLoads.future : Future.value(_eric),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(HeroHeader)),
+      );
+      await container
+          .read(currentDiverIdProvider.notifier)
+          .setCurrentDiver('2');
+      await tester.pump();
+      await tester.pump();
+
+      // The avatar still shows EG, so the greeting still names Eric.
+      expect(find.text('EG'), findsOneWidget);
+      expect(find.textContaining(', Eric!'), findsOneWidget);
+
+      samLoads.complete(_sam);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining(', Sam!'), findsOneWidget);
+    });
+
+    testWidgets('greeting does not shift when the diver finishes loading', (
       tester,
     ) async {
       final completer = Completer<Diver?>();
       await pumpHeader(tester, diver: () => completer.future);
-      final loadingLeft = tester.getTopLeft(slot()).dx;
+      final loadingLeft = tester.getTopLeft(greeting()).dx;
 
       completer.complete(_eric);
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
 
-      expect(find.text('EG'), findsOneWidget);
-      expect(tester.getTopLeft(slot()).dx, loadingLeft);
-    });
-  });
-
-  group('the switcher sits just left of the logo', () {
-    Finder switcher() => find.byTooltip('Switch Diver');
-    Finder logo() => find.byTooltip('About Submersion');
-
-    testWidgets('on a phone: the avatar alone, before the logo', (
-      tester,
-    ) async {
-      await pumpHeader(tester, diver: () async => _eric);
-      final avatar = tester.getRect(switcher());
-      final mark = tester.getRect(logo());
-      expect(avatar.right, lessThanOrEqualTo(mark.left));
-      expect(mark.left - avatar.right, lessThan(24));
-      expect(find.text(_eric.name), findsNothing);
-    });
-
-    testWidgets('on a desktop: the full name, before the logo', (tester) async {
-      await pumpHeader(tester, diver: () async => _eric, width: 1280);
-      expect(find.text(_eric.name), findsOneWidget);
-      final pill = tester.getRect(switcher());
-      final mark = tester.getRect(logo());
-      expect(pill.right, lessThanOrEqualTo(mark.left));
-      expect(mark.left - pill.right, lessThan(24));
-    });
-
-    testWidgets('a long name ellipsizes rather than crowding the row', (
-      tester,
-    ) async {
-      final long = Diver(
-        id: '9',
-        name: 'Maximiliana-Alexandrina Wolfeschlegelstein-Featherstonehaugh',
-        createdAt: DateTime(2026),
-        updatedAt: DateTime(2026),
-      );
-      await pumpHeader(
-        tester,
-        diver: () async => long,
-        divers: [long],
-        width: 800,
-      );
-      expect(tester.takeException(), isNull);
-      expect(
-        tester.getSize(find.text(long.name)).width,
-        lessThanOrEqualTo(HeroDiverAvatar.maxNameWidth),
-      );
+      expect(find.textContaining('Eric'), findsOneWidget);
+      expect(tester.getTopLeft(greeting()).dx, loadingLeft);
     });
   });
 }

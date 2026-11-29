@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights_scroller.dart';
@@ -125,4 +126,27 @@ bool homeHasLights(BuildContext context, WidgetRef ref) {
   final lights = _watchLights(context, ref);
   if (lights == null) return ref.watch(dashboardGaugesProvider).hasError;
   return lights.isNotEmpty;
+}
+
+/// The status lights under Home's welcome banner: every light from tablet
+/// width up, scrolling sideways when they do not fit; on a phone, the short
+/// form (amber and red lights named, the rest counted, "All clear" when
+/// nothing needs you). Each light's 44-point hit area is taller than its
+/// pill, so the row needs no padding of its own to clear the banner.
+class HomeLightsRow extends ConsumerWidget {
+  const HomeLightsRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final phone = homeWidthTierOf(context) == HomeWidthTier.phone;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: phone
+            ? HomeLightsScroller(children: homePhoneLightChips(context, ref))
+            : homeWideLights(context, ref),
+      ),
+    );
+  }
 }
