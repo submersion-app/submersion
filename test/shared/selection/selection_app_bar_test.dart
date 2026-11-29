@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -801,6 +802,67 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('selection_exit')));
       await tester.pumpAndSettle();
       expect(controller.value.isActive, isFalse);
+    });
+
+    for (final shell in SelectionBarShell.values) {
+      testWidgets('${shell.name}: the title is cut only when no extra is '
+          'inline', (tester) async {
+        // The rect alone says nothing in the pane, where the title fills its
+        // Expanded slot, so compare the text's own width with its slot.
+        controller.selectAll(const ['a', 'b', 'c']);
+        for (final width in const <double>[280, 320, 360, 412, 480, 600, 800]) {
+          setWidth(tester, width);
+          await tester.pumpWidget(
+            host(shell: shell, maxInlineActions: 5, actions: fiveExtras()),
+          );
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'at $width dp');
+
+          final anyInline = find
+              .byWidgetPredicate(
+                (w) =>
+                    w.key is ValueKey<String> &&
+                    (w.key! as ValueKey<String>).value.startsWith(
+                      'selection_action_',
+                    ),
+              )
+              .evaluate()
+              .isNotEmpty;
+          if (!anyInline) continue;
+          final title = find.text('3 selected');
+          expect(
+            tester
+                .renderObject<RenderParagraph>(title)
+                .getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(tester.getRect(title).width),
+            reason: 'an extra is inline at $width dp while the title is cut',
+          );
+        }
+      });
+    }
+
+    testWidgets('a large text size is measured at the app bar title clamp', (
+      tester,
+    ) async {
+      // AppBar draws its title at no more than 1.34x. Measured at the full
+      // 2x, '3 selected' would claim room the toolbar never gives it and
+      // push extras that fit into the menu.
+      setWidth(tester, 800);
+      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      controller.selectAll(const ['a', 'b', 'c']);
+      await tester.pumpWidget(host(maxInlineActions: 5, actions: fiveExtras()));
+      await tester.pumpAndSettle();
+      for (final id in const ['one', 'two', 'three', 'four', 'five']) {
+        expect(find.byKey(ValueKey('selection_action_$id')), findsOneWidget);
+      }
+      final exit = rectOf(tester, const ValueKey('selection_exit'));
+      final selectAll = rectOf(tester, const ValueKey('selection_select_all'));
+      expect(selectAll.left, greaterThanOrEqualTo(exit.right));
+      expect(
+        tester.getRect(find.text('3 selected')).right,
+        lessThanOrEqualTo(selectAll.left),
+      );
     });
 
     testWidgets('a wide screen still shows every requested extra inline', (

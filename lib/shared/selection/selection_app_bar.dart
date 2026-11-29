@@ -114,6 +114,11 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// all.
   static const int _baselineControlCount = 2;
 
+  /// The text scale [AppBar] clamps its title to (its private
+  /// `_kMaxTitleTextScaleFactor`), so a large system text size is measured
+  /// the way the app bar shell draws it.
+  static const double _appBarTitleMaxTextScale = 1.34;
+
   const SelectionAppBar({
     super.key,
     required this.controller,
@@ -250,7 +255,12 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         style: style,
       ),
       textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
+      textScaler: switch (shell) {
+        SelectionBarShell.appBar => MediaQuery.textScalerOf(
+          context,
+        ).clamp(maxScaleFactor: _appBarTitleMaxTextScale),
+        SelectionBarShell.pane => MediaQuery.textScalerOf(context),
+      },
       maxLines: 1,
     )..layout();
     final width = painter.width;
