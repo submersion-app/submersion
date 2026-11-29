@@ -454,5 +454,13 @@ extension RungsFromV340 on AppDatabase {
     // move. Re-asserted in beforeOpen.
     if (from < 404) await _assertEmergencyTagColumn();
     if (from < 404) await reportProgress();
+
+    // v405: equipment.catalogue_id and equipment.catalogue_answers, an
+    // item's link to its equipment catalogue record and what the diver
+    // settled about catalogue records for it (issue #5118). Nullable, with
+    // nothing to backfill, so the floor does not move. Re-asserted in
+    // beforeOpen.
+    if (from < 405) await _assertEquipmentCatalogueColumns();
+    if (from < 405) await reportProgress();
   }
 }

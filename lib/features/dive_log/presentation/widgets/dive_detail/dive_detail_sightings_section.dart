@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/sighting_depth_label.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/presentation/helpers/elapsed_time_format.dart';
 import 'package:submersion/features/media/presentation/pages/dive_species_photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
@@ -51,9 +52,9 @@ class DiveSightingsSection extends ConsumerWidget {
     // With no model, the offer to download one (issue #4773).
     final prompt = session == null && diveDownloadPromptWanted(ref, dive);
     // Loads beside the sightings: a row shows its chip once the count is in.
-    final photoCounts =
-        ref.watch(diveSpeciesPhotoCountsProvider(dive.id)).value ??
-        const <String, int>{};
+    final mediaCounts =
+        ref.watch(diveSpeciesMediaCountsProvider(dive.id)).value ??
+        const <String, SpeciesMediaCount>{};
     // Where on the dive each species was seen (issue #5092).
     final positions = watchSpeciesPositions(ref, dive);
     final profile = watchChartProfile(ref, dive);
@@ -110,7 +111,7 @@ class DiveSightingsSection extends ConsumerWidget {
                     DiveSightingsList(
                       key: ValueKey(dive.id),
                       sightings: sightings,
-                      photoCounts: photoCounts,
+                      mediaCounts: mediaCounts,
                       onOpen: (sighting) =>
                           context.push('/species/${sighting.speciesId}'),
                       whereSeen: (sighting) => (
@@ -137,7 +138,7 @@ class DiveSightingsSection extends ConsumerWidget {
                               )
                             : null,
                       ),
-                      onOpenPhotos: (sighting) => Navigator.of(context).push(
+                      onOpenMedia: (sighting) => Navigator.of(context).push(
                         MaterialPageRoute(
                           fullscreenDialog: true,
                           builder: (_) => DiveSpeciesPhotoViewerPage(

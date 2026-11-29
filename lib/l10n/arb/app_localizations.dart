@@ -12500,6 +12500,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 photo} other{{count} photos}}'**
   String diveLog_detail_sightingPhotos(int count);
 
+  /// Chip on a species row of the dive page: how many of the dive's videos are tagged with that species (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 video} other{{count} videos}}'**
+  String diveLog_detail_sightingVideos(int count);
+
+  /// Chip on a species row of the dive page when the species is in both photos and videos, such as '2 photos, 1 video' (issue #5177). photos is the photo count and videos the video count, each already worded.
+  ///
+  /// In en, this message translates to:
+  /// **'{photos}, {videos}'**
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos);
+
   /// No description provided for @diveLog_detail_section_notes.
   ///
   /// In en, this message translates to:
@@ -33944,6 +33956,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No photos available'**
   String get media_photoViewer_noPhotosAvailable;
+
+  /// Empty state of the viewer opened from a species row on the dive page, whose gallery holds both photos and videos (issue #5177).
+  ///
+  /// In en, this message translates to:
+  /// **'No photos or videos available'**
+  String get media_photoViewer_noPhotosOrVideosAvailable;
 
   /// No description provided for @media_photoViewer_pageIndicator.
   ///
@@ -89778,6 +89796,18 @@ abstract class AppLocalizations {
   /// **'Failed to adopt the restored library: {error}'**
   String settings_cloudSync_result_adoptFailed(String error);
 
+  /// Sync or adopt failure when the browser's SQLite engine stopped working in this tab; only a page reload recovers it
+  ///
+  /// In en, this message translates to:
+  /// **'The database in this tab stopped working. Reload the page, then try again.'**
+  String get settings_cloudSync_result_databaseStopped;
+
+  /// Button shown with a sync error when the browser database stopped working; reloads this page and the site's other tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Reload page'**
+  String get settings_cloudSync_reloadPage;
+
   /// No description provided for @settings_cloudSync_result_previousLibraryUnreadable.
   ///
   /// In en, this message translates to:
@@ -106188,6 +106218,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
   String get settings_homeHeader_description;
+
+  /// No description provided for @equipment_catalogue_offerLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in equipment catalogue has details for this model'**
+  String get equipment_catalogue_offerLine;
+
+  /// No description provided for @equipment_catalogue_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get equipment_catalogue_review;
+
+  /// No description provided for @equipment_catalogue_sheetSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From {publisher}, checked {date}'**
+  String equipment_catalogue_sheetSource(String publisher, String date);
+
+  /// No description provided for @equipment_catalogue_publisher_manufacturer.
+  ///
+  /// In en, this message translates to:
+  /// **'the manufacturer'**
+  String get equipment_catalogue_publisher_manufacturer;
+
+  /// No description provided for @equipment_catalogue_publisher_libdivecomputer.
+  ///
+  /// In en, this message translates to:
+  /// **'libdivecomputer'**
+  String get equipment_catalogue_publisher_libdivecomputer;
+
+  /// No description provided for @equipment_catalogue_publisher_thirdParty.
+  ///
+  /// In en, this message translates to:
+  /// **'a third party'**
+  String get equipment_catalogue_publisher_thirdParty;
+
+  /// No description provided for @equipment_catalogue_col_yours.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get equipment_catalogue_col_yours;
+
+  /// No description provided for @equipment_catalogue_col_catalogue.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue'**
+  String get equipment_catalogue_col_catalogue;
+
+  /// No description provided for @equipment_catalogue_none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get equipment_catalogue_none;
+
+  /// No description provided for @equipment_catalogue_linksNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Manufacturer links show on the gear page once linked.'**
+  String get equipment_catalogue_linksNote;
+
+  /// No description provided for @equipment_catalogue_notThisModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not this model'**
+  String get equipment_catalogue_notThisModel;
+
+  /// No description provided for @equipment_catalogue_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Link only} =1{Apply {count}} other{Apply {count}}}'**
+  String equipment_catalogue_apply(int count);
+
+  /// No description provided for @equipment_catalogue_nothingToFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Your values already match this model. Linking it shows the manufacturer\'s links on the gear page.'**
+  String get equipment_catalogue_nothingToFill;
+
+  /// No description provided for @equipment_manufacturer_title.
+  ///
+  /// In en, this message translates to:
+  /// **'From the manufacturer'**
+  String get equipment_manufacturer_title;
+
+  /// No description provided for @equipment_manufacturer_product.
+  ///
+  /// In en, this message translates to:
+  /// **'Product page'**
+  String get equipment_manufacturer_product;
+
+  /// No description provided for @equipment_manufacturer_manual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get equipment_manufacturer_manual;
+
+  /// No description provided for @equipment_manufacturer_support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get equipment_manufacturer_support;
+
+  /// No description provided for @equipment_manufacturer_unlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from catalogue'**
+  String get equipment_manufacturer_unlink;
+
+  /// No description provided for @settings_equipmentCatalogue_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Download equipment catalogue updates'**
+  String get settings_equipmentCatalogue_title;
+
+  /// No description provided for @settings_equipmentCatalogue_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks GitHub at most once a day. Nothing about you or your gear is sent.'**
+  String get settings_equipmentCatalogue_subtitle;
+
+  /// No description provided for @equipment_manufacturer_checked.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked {date}'**
+  String equipment_manufacturer_checked(String date);
+
+  /// No description provided for @attrLabel_environmentally_sealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Environmentally sealed'**
+  String get attrLabel_environmentally_sealed;
+
+  /// No description provided for @attrLabel_lp_ports.
+  ///
+  /// In en, this message translates to:
+  /// **'LP ports'**
+  String get attrLabel_lp_ports;
+
+  /// No description provided for @attrLabel_hp_ports.
+  ///
+  /// In en, this message translates to:
+  /// **'HP ports'**
+  String get attrLabel_hp_ports;
+
+  /// No description provided for @attrLabel_internal_volume_ml.
+  ///
+  /// In en, this message translates to:
+  /// **'Internal volume (mL)'**
+  String get attrLabel_internal_volume_ml;
+
+  /// No description provided for @attrHelper_burn_time_h.
+  ///
+  /// In en, this message translates to:
+  /// **'At full power, as the maker states it'**
+  String get attrHelper_burn_time_h;
+
+  /// No description provided for @attrHelper_pocket_capacity_kg.
+  ///
+  /// In en, this message translates to:
+  /// **'The weight its pockets hold'**
+  String get attrHelper_pocket_capacity_kg;
+
+  /// Gear editor: an estimate offered for an empty weight or buoyancy, from a similar catalogue model
+  ///
+  /// In en, this message translates to:
+  /// **'About {value}, like the {model}'**
+  String equipment_estimate_offer(String value, String model);
+
+  /// Gear editor: button that takes the offered estimate
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get equipment_estimate_use;
+
+  /// Gear editor and gear page: which catalogue model an estimated value came from
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from the {model}'**
+  String equipment_estimate_source(String model);
+
+  /// Gear page and totals: a value that is, or includes, an estimate
+  ///
+  /// In en, this message translates to:
+  /// **'about {value}'**
+  String equipment_estimate_about(String value);
 
   /// Hint in the search field of the currency picker, which searches ISO currency codes and their English names
   ///
