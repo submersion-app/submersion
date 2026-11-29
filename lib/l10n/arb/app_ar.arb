@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "التراجع عن هذا التغيير",
   "changeLog_undoByDive": "التراجع لبعض الغطسات…",
   "changeLog_undoByDive_title": "التراجع عن أي غطسات؟",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{التراجع عن غطسة واحدة من هذا الإدخال؟} two{التراجع عن غطستين من هذا الإدخال؟} few{التراجع عن {count} غطسات من هذا الإدخال؟} many{التراجع عن {count} غطسةً من هذا الإدخال؟} other{التراجع عن {count} غطسة من هذا الإدخال؟}}",
   "changeLog_undoByDive_go": "تراجع",
   "changeLog_undoByDive_records": "{count, plural, =1{تغيير واحد} two{تغييران} few{{count} تغييرات} many{{count} تغييرًا} other{{count} تغيير}}",
   "changeLog_undo_explain": "يزيل ما أضافه ويعكس تغييراته الأخرى. يسأل أولًا ويعرض ما عدّلته بعد ذلك.",

@@ -62252,6 +62252,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_undoByDive_title => 'どのダイブを元に戻しますか？';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この項目の$count本のダイブを元に戻しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => '元に戻す';
 
   @override

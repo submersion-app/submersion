@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "撤销此更改",
   "changeLog_undoByDive": "仅撤销部分潜水…",
   "changeLog_undoByDive_title": "撤销哪些潜水？",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, other{撤销此条目中的 {count} 次潜水？}}",
   "changeLog_undoByDive_go": "撤销",
   "changeLog_undoByDive_records": "{count, plural, other{{count} 项更改}}",
   "changeLog_undo_explain": "移除此操作添加的内容并撤销其他更改。会先询问，并列出您之后编辑过的内容。",

@@ -63911,6 +63911,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_undoByDive_title => 'Undo which dives?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Undo $count dives of this entry?',
+      one: 'Undo 1 dive of this entry?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'Undo';
 
   @override

@@ -52,6 +52,7 @@ class ChangeLogUndoByDive extends ConsumerWidget {
       ref,
       plan: (service) => service.planOperation(operationId, onlyRoots: chosen),
       bulk: true,
+      bulkTitle: context.l10n.changeLog_undoByDive_confirmTitle(chosen.length),
     );
   }
 }

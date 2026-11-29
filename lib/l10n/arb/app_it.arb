@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "Annulla questa modifica",
   "changeLog_undoByDive": "Annulla per alcune immersioni…",
   "changeLog_undoByDive_title": "Quali immersioni annullare?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{Annullare 1 immersione di questa voce?} other{Annullare {count} immersioni di questa voce?}}",
   "changeLog_undoByDive_go": "Annulla",
   "changeLog_undoByDive_records": "{count, plural, =1{1 modifica} other{{count} modifiche}}",
   "changeLog_undo_explain": "Rimuove ciò che è stato aggiunto e annulla le altre modifiche. Chiede prima ed elenca ciò che hai modificato nel frattempo.",

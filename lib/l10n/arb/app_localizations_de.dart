@@ -64779,6 +64779,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Welche Tauchgänge rückgängig machen?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge dieses Eintrags rückgängig machen?',
+      one: '1 Tauchgang dieses Eintrags rückgängig machen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'Rückgängig machen';
 
   @override

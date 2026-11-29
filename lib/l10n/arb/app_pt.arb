@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "Anular esta alteração",
   "changeLog_undoByDive": "Desfazer em alguns mergulhos…",
   "changeLog_undoByDive_title": "Que mergulhos desfazer?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{Desfazer {count} mergulho desta entrada?} other{Desfazer {count} mergulhos desta entrada?}}",
   "changeLog_undoByDive_go": "Desfazer",
   "changeLog_undoByDive_records": "{count, plural, =1{{count} alteração} other{{count} alterações}}",
   "changeLog_undo_explain": "Remove o que foi adicionado e reverte as outras alterações. Pergunta primeiro e lista o que editou entretanto.",

@@ -64916,6 +64916,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get changeLog_undoByDive_title => 'Quali immersioni annullare?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Annullare $count immersioni di questa voce?',
+      one: 'Annullare 1 immersione di questa voce?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'Annulla';
 
   @override

@@ -64517,6 +64517,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get changeLog_undoByDive_title => 'Welke duiken ongedaan maken?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken van deze vermelding ongedaan maken?',
+      one: '1 duik van deze vermelding ongedaan maken?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'Ongedaan maken';
 
   @override

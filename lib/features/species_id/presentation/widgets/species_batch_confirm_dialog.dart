@@ -183,6 +183,15 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                           contentPadding: EdgeInsets.zero,
                           value: SpeciesBatchDownloads.discard,
                           title: Text(l10n.speciesBatch_downloadAndDiscard),
+                          // Under the choice it explains, once chosen.
+                          subtitle: _downloads == SpeciesBatchDownloads.discard
+                              ? Text(
+                                  l10n.speciesBatch_downloadAndDiscardNote,
+                                  key: const ValueKey(
+                                    'species_batch_download_discard_note',
+                                  ),
+                                )
+                              : null,
                         ),
                         RadioListTile<SpeciesBatchDownloads>(
                           key: const ValueKey('species_batch_on_device_only'),
@@ -193,14 +202,6 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                       ],
                     ),
                   ),
-                  if (_downloads == SpeciesBatchDownloads.discard)
-                    Text(
-                      l10n.speciesBatch_downloadAndDiscardNote,
-                      key: const ValueKey(
-                        'species_batch_download_discard_note',
-                      ),
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
                 ],
                 if (plan.toLookAt > kSpeciesBatchLongRun) ...[
                   const SizedBox(height: 12),

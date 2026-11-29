@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "Annuler cette modification",
   "changeLog_undoByDive": "Annuler pour certaines plongées…",
   "changeLog_undoByDive_title": "Quelles plongées annuler ?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{Annuler {count} plongée de cette entrée ?} other{Annuler {count} plongées de cette entrée ?}}",
   "changeLog_undoByDive_go": "Annuler",
   "changeLog_undoByDive_records": "{count, plural, =1{{count} modification} other{{count} modifications}}",
   "changeLog_undo_explain": "Supprime ce qui a été ajouté et annule les autres modifications. Demande d'abord et liste ce que vous avez modifié depuis.",

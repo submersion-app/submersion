@@ -101327,6 +101327,12 @@ abstract class AppLocalizations {
   /// **'Undo which dives?'**
   String get changeLog_undoByDive_title;
 
+  /// No description provided for @changeLog_undoByDive_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Undo 1 dive of this entry?} other{Undo {count} dives of this entry?}}'**
+  String changeLog_undoByDive_confirmTitle(int count);
+
   /// No description provided for @changeLog_undoByDive_go.
   ///
   /// In en, this message translates to:

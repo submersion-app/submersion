@@ -64884,6 +64884,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get changeLog_undoByDive_title => 'Que mergulhos desfazer?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Desfazer $count mergulhos desta entrada?',
+      one: 'Desfazer $count mergulho desta entrada?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'Desfazer';
 
   @override

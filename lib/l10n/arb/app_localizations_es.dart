@@ -64959,6 +64959,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get changeLog_undoByDive_title => '¿Qué inmersiones deshacer?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '¿Deshacer $count inmersiones de esta entrada?',
+      one: '¿Deshacer 1 inmersión de esta entrada?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'Deshacer';
 
   @override

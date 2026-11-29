@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "Deze wijziging ongedaan maken",
   "changeLog_undoByDive": "Voor sommige duiken ongedaan maken…",
   "changeLog_undoByDive_title": "Welke duiken ongedaan maken?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{1 duik van deze vermelding ongedaan maken?} other{{count} duiken van deze vermelding ongedaan maken?}}",
   "changeLog_undoByDive_go": "Ongedaan maken",
   "changeLog_undoByDive_records": "{count, plural, =1{1 wijziging} other{{count} wijzigingen}}",
   "changeLog_undo_explain": "Verwijdert wat is toegevoegd en draait de overige wijzigingen terug. Vraagt het eerst en toont wat je sindsdien hebt bewerkt.",

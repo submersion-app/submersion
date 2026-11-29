@@ -60913,6 +60913,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_undoByDive_title => '撤销哪些潜水？';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '撤销此条目中的 $count 次潜水？',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => '撤销';
 
   @override

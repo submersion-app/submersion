@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "ביטול השינוי הזה",
   "changeLog_undoByDive": "ביטול עבור חלק מהצלילות…",
   "changeLog_undoByDive_title": "אילו צלילות לבטל?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{לבטל צלילה אחת מהרשומה הזו?} other{לבטל {count} צלילות מהרשומה הזו?}}",
   "changeLog_undoByDive_go": "ביטול",
   "changeLog_undoByDive_records": "{count, plural, =1{שינוי אחד} other{{count} שינויים}}",
   "changeLog_undo_explain": "מסיר את מה שנוסף ומבטל את שאר השינויים. שואל קודם ומציג מה ערכתם מאז.",

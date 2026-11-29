@@ -63559,6 +63559,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_undoByDive_title => 'אילו צלילות לבטל?';
 
   @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לבטל $count צלילות מהרשומה הזו?',
+      one: 'לבטל צלילה אחת מהרשומה הזו?',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undoByDive_go => 'ביטול';
 
   @override

@@ -38355,6 +38355,8 @@
   "changeLog_undoEntry": "Undo this change",
   "changeLog_undoByDive": "Undo for some dives…",
   "changeLog_undoByDive_title": "Undo which dives?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{Undo 1 dive of this entry?} other{Undo {count} dives of this entry?}}",
+  "@changeLog_undoByDive_confirmTitle": {"placeholders": {"count": {"type": "int"}}},
   "changeLog_undoByDive_go": "Undo",
   "changeLog_undoByDive_records": "{count, plural, =1{1 change} other{{count} changes}}",
   "@changeLog_undoByDive_records": {"placeholders": {"count": {"type": "int"}}},

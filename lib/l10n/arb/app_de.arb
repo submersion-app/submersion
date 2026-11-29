@@ -18979,6 +18979,7 @@
   "changeLog_undoEntry": "Diese Änderung rückgängig machen",
   "changeLog_undoByDive": "Für einzelne Tauchgänge rückgängig machen …",
   "changeLog_undoByDive_title": "Welche Tauchgänge rückgängig machen?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{1 Tauchgang dieses Eintrags rückgängig machen?} other{{count} Tauchgänge dieses Eintrags rückgängig machen?}}",
   "changeLog_undoByDive_go": "Rückgängig machen",
   "changeLog_undoByDive_records": "{count, plural, =1{1 Änderung} other{{count} Änderungen}}",
   "changeLog_undo_explain": "Entfernt, was hinzugefügt wurde, und macht die übrigen Änderungen rückgängig. Fragt vorher und listet auf, was seitdem bearbeitet wurde.",

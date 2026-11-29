@@ -137,7 +137,8 @@ void main() {
     await settle(tester);
     await tester.tap(confirm);
     await settle(tester);
-    // A bulk undo asks first, as the whole entry's does.
+    // A bulk undo asks first, naming the part it undoes.
+    expect(find.text('Undo 1 dive of this entry?'), findsOneWidget);
     await tester.tap(find.text('Revert all'));
     await settle(tester);
 

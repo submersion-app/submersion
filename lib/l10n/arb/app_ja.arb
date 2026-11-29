@@ -18930,6 +18930,7 @@
   "changeLog_undoEntry": "この変更を元に戻す",
   "changeLog_undoByDive": "一部のダイブだけ元に戻す…",
   "changeLog_undoByDive_title": "どのダイブを元に戻しますか？",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, other{この項目の{count}本のダイブを元に戻しますか？}}",
   "changeLog_undoByDive_go": "元に戻す",
   "changeLog_undoByDive_records": "{count, plural, other{{count}件の変更}}",
   "changeLog_undo_explain": "この操作で追加されたものを削除し、その他の変更を元に戻します。実行前に確認し、その後に編集した内容があれば一覧表示します。",

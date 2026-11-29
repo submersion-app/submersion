@@ -18854,6 +18854,7 @@
   "changeLog_undoEntry": "Deshacer este cambio",
   "changeLog_undoByDive": "Deshacer en algunas inmersiones…",
   "changeLog_undoByDive_title": "¿Qué inmersiones deshacer?",
+  "changeLog_undoByDive_confirmTitle": "{count, plural, =1{¿Deshacer 1 inmersión de esta entrada?} other{¿Deshacer {count} inmersiones de esta entrada?}}",
   "changeLog_undoByDive_go": "Deshacer",
   "changeLog_undoByDive_records": "{count, plural, =1{1 cambio} other{{count} cambios}}",
   "changeLog_undo_explain": "Elimina lo añadido y revierte los demás cambios. Pregunta antes y enumera lo que hayas editado después.",
