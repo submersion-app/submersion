@@ -344,6 +344,56 @@ void main() {
       expect(controller.isDirty, isFalse);
     });
 
+    // Issue #5166: a plan dated today can be moved to the day it is for.
+    testWidgets('a plan dated today can be dated a year ahead', (tester) async {
+      final today = DateTime.now().toUtc();
+      await pumpEditor(
+        tester,
+        full.copyWith(
+          dateTime: today,
+          entryTime: today,
+          clearExitTime: true,
+          isPlanned: true,
+        ),
+      );
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
+        isTrue,
+      );
+    });
+
+    testWidgets('a logged dive is still dated no later than tomorrow', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full);
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 2))),
+        isFalse,
+      );
+    });
+
+    testWidgets('turning the switch on lets the entry go further ahead', (
+      tester,
+    ) async {
+      await pumpEditor(tester, full);
+      final switchRow = find.byKey(const Key('dive_edit_planned_switch'));
+
+      await tester.tap(
+        find.descendant(of: switchRow, matching: find.byType(Switch)),
+      );
+      await tester.pump();
+
+      final row = tester.widget<DiveTimeRow>(find.byType(DiveTimeRow).first);
+      expect(
+        row.lastDate.isAfter(DateTime.now().add(const Duration(days: 365))),
+        isTrue,
+      );
+    });
+
     testWidgets('a stored plan shows a row that cannot be changed', (
       tester,
     ) async {

@@ -141,9 +141,12 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
         stored: diveEntryField.read(session.stored),
         onPicked: (time) => setEntryTime(session, time),
         firstDate: DateTime(1950),
-        // As the form, up to tomorrow; a planned dive further ahead keeps
-        // its own day.
-        lastDate: _later(DateTime.now().add(const Duration(days: 1)), entryDay),
+        // A logged dive has happened: up to tomorrow, and one already dated
+        // further ahead keeps its own day. A plan is dated as far ahead as
+        // the dive it is for (issue #5166).
+        lastDate: working.isPlanned
+            ? _planHorizon
+            : _later(DateTime.now().add(const Duration(days: 1)), entryDay),
       ),
       DiveTimeRow(
         label: l10n.diveLog_edit_row_exit,
@@ -167,6 +170,10 @@ class _DiveHeaderCardEditorState extends ConsumerState<DiveHeaderCardEditor> {
   }
 
   static DateTime _later(DateTime a, DateTime b) => a.isAfter(b) ? a : b;
+
+  /// The latest day a planned dive's entry can be picked for: as far as
+  /// the trip editor's own dates reach.
+  static final DateTime _planHorizon = DateTime(2100);
 
   /// The dive mode (edited on the Tanks card) and the dive types (edited
   /// on Details): the hero shows both, so the open card keeps them.
