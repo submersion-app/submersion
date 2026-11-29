@@ -80,9 +80,11 @@ Rendered from the real widget at its 300 px width (each cell about 91 px):
 - **Heading:** the cylinder row sits under a CYLINDERS heading in the face's
   label style, with a hairline above it.
 - **Which cells:** every cylinder with a reading anywhere in the dive, for the
-  whole dive, in tank order. A cylinder with no reading at the current moment
-  keeps its cell with an empty value, matching how the TANK cell already
-  holds its place.
+  whole dive, in tank order. Readings are sampled as the profile readout
+  samples them: a series' first reading is held back to the start of the dive
+  and its last on to the end, so a stage whose transmitter first reports at
+  30 min shows that pressure before then. A cell shows an empty value (`--`)
+  only if its cylinder has no reading at all.
 - **Cell labels:** Sidemount Left / Right roles read LEFT / RIGHT; CCR oxygen
   supply and diluent read O2 / DIL; any other cylinder reads its gas (as the
   GAS cell writes it, for example EAN50, Tx 18/45). Two cylinders that would
