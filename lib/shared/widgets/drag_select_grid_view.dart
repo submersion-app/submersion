@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -15,10 +16,12 @@ typedef DragSelectItemBuilder<T> =
 /// A grid view that supports drag-to-range-select inside selection mode.
 ///
 /// In normal mode, selection mode is entered only through the surface's own
-/// Select control, never by a gesture on an item. No long-press recognizer is
-/// registered at all, so a hold falls through to the tap recognizer -- which
-/// has no upper duration bound -- and fires [onItemTap] on release, exactly as
-/// a quick tap would.
+/// Select control, never by a gesture on an item. Without
+/// [onItemPressHover] no long-press recognizer is registered at all, so a
+/// hold falls through to the tap recognizer -- which has no upper duration
+/// bound -- and fires [onItemTap] on release, exactly as a quick tap would.
+/// With it, a touch hold is a press reported there instead, and only a mouse
+/// hold still taps.
 ///
 /// In selection mode, taps toggle individual items, and long-pressing an item
 /// anchors a drag; dragging from the anchor adds every item between anchor and
@@ -73,6 +76,20 @@ class DragSelectGridView<T> extends StatefulWidget {
   /// out through [startInSelectionMode].
   final bool exitOnEmptySelection;
 
+  /// Called, outside selection mode, as a touch or stylus long press moves
+  /// over the items (issue #5217), so a surface can mark the item under the
+  /// finger the way a mouse hover marks it.
+  ///
+  /// Called with the pressed item's index once the press is accepted, with
+  /// each different index the finger moves onto, and with null when the
+  /// finger lifts or the pointer is cancelled. A gap between items, or a
+  /// point off the grid, reports nothing: the press stays on the last item.
+  /// If the grid is disposed mid-press, the null comes after that frame,
+  /// because the listener may write state a build must not.
+  ///
+  /// A mouse never reports here; it hovers, and its hold still taps.
+  final ValueChanged<int?>? onItemPressHover;
+
   const DragSelectGridView({
     super.key,
     required this.items,
@@ -88,6 +105,7 @@ class DragSelectGridView<T> extends StatefulWidget {
     this.startInSelectionMode = false,
     this.disabledIndices = const {},
     this.exitOnEmptySelection = true,
+    this.onItemPressHover,
   });
 
   @override
@@ -127,13 +145,63 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
     if (widget.startInSelectionMode != oldWidget.startInSelectionMode) {
       _isSelectionMode = widget.startInSelectionMode;
     }
+    // The items stop listening for the press (selection mode, or no
+    // callback), so its lift will never arrive: end it now, telling the
+    // callback that heard it start.
+    if (!_pressHoverActive) _endPressAfterFrame(oldWidget.onItemPressHover);
   }
 
   @override
   void dispose() {
+    _endPressAfterFrame(widget.onItemPressHover);
     _autoScrollTimer?.cancel();
     _scrollController.dispose();
     super.dispose();
+  }
+
+  /// The item a touch press last reported through
+  /// [DragSelectGridView.onItemPressHover], while the finger is down.
+  int? _pressIndex;
+
+  /// Reports [index] as the pressed item, unless it is no item (a gap, off
+  /// the grid) or the one already reported.
+  void _pressMovedTo(int? index) {
+    if (index == null || index == _pressIndex) return;
+    _pressIndex = index;
+    HapticFeedback.selectionClick();
+    widget.onItemPressHover?.call(index);
+  }
+
+  /// Whether items listen for a touch press to report through
+  /// [DragSelectGridView.onItemPressHover].
+  bool get _pressHoverActive =>
+      !_isSelectionMode && widget.onItemPressHover != null;
+
+  /// The pointers a press comes from: everything but a mouse (and a
+  /// trackpad's pan, which is no press).
+  static const Set<PointerDeviceKind> _pressDevices = {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.invertedStylus,
+    PointerDeviceKind.unknown,
+  };
+
+  /// Ends the press, if one was reported, by telling [onItemPressHover]
+  /// null after this frame: it is called from a build or a teardown, where
+  /// the listener may not write state.
+  void _endPressAfterFrame(ValueChanged<int?>? onItemPressHover) {
+    if (_pressIndex == null) return;
+    _pressIndex = null;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => onItemPressHover?.call(null),
+    );
+  }
+
+  /// Ends the press, if one was reported.
+  void _pressEnded() {
+    if (_pressIndex == null) return;
+    _pressIndex = null;
+    widget.onItemPressHover?.call(null);
   }
 
   /// Anchor a range drag on [anchorIndex], keeping what is already checked.
@@ -278,6 +346,11 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
       itemCount: widget.items.length,
       itemBuilder: (context, index) {
         final isSelected = _selectedIndices.contains(index);
+        final item = widget.itemBuilder(
+          context,
+          widget.items[index],
+          isSelected,
+        );
 
         return GestureDetector(
           key: _keyForIndex(index),
@@ -299,7 +372,21 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
               ? (details) => _onDragUpdate(details.globalPosition)
               : null,
           onLongPressEnd: _isSelectionMode ? (_) => _onDragEnd() : null,
-          child: widget.itemBuilder(context, widget.items[index], isSelected),
+          child: _pressHoverActive
+              ? GestureDetector(
+                  // Touch only: a mouse hovers instead, and its hold must
+                  // still reach the tap recognizer above.
+                  supportedDevices: _pressDevices,
+                  onLongPressStart: (_) => _pressMovedTo(index),
+                  onLongPressMoveUpdate: (details) =>
+                      _pressMovedTo(_indexAtPosition(details.globalPosition)),
+                  onLongPressEnd: (_) => _pressEnded(),
+                  // Also called for a pointer cancelled after the press was
+                  // accepted.
+                  onLongPressCancel: _pressEnded,
+                  child: item,
+                )
+              : item,
         );
       },
     );
