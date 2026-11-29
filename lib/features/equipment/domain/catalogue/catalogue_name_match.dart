@@ -30,10 +30,20 @@ bool catalogueExtraWordsMatch(String a, String b) {
 /// record's model or an alias, exactly or with extra words
 /// ([catalogueExtraWordsMatch]). A link stays live while this holds, so a
 /// link the diver made from a near miss keeps the diver's model text.
-bool catalogueNamesRecord(EquipmentItem item, EquipmentCatalogueRecord record) {
+///
+/// Names that are exactly another model of [catalogue] name that one
+/// instead: "XTX50" is the XTX50, not the XTX50 Nitrox it shares a word
+/// with.
+bool catalogueNamesRecord(
+  EquipmentItem item,
+  EquipmentCatalogueRecord record,
+  EquipmentCatalogue catalogue,
+) {
   final brand = item.brand;
   final model = item.model;
   if (item.type != record.type || brand == null || model == null) return false;
+  final exact = catalogue.resolve(item.type, brand, model);
+  if (exact != null && exact.id != record.id) return false;
   final makerKey = catalogueNameKey(brand);
   final isMaker =
       makerKey.isNotEmpty &&

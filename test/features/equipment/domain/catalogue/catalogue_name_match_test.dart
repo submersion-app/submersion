@@ -23,11 +23,18 @@ const _xtx = EquipmentCatalogueRecord(
   type: EquipmentType.secondStage,
 );
 
+const _xtxNitrox = EquipmentCatalogueRecord(
+  id: 'apeks-xtx50-nitrox',
+  manufacturer: 'Apeks',
+  model: 'XTX50 Nitrox',
+  type: EquipmentType.secondStage,
+);
+
 final _catalogue = EquipmentCatalogue(
   EquipmentCatalogueFile(
     format: 1,
     generatedAt: DateTime.utc(2026, 11, 29),
-    records: const [_mtx, _xtx],
+    records: const [_mtx, _xtx, _xtxNitrox],
   ),
 );
 
@@ -61,15 +68,31 @@ void main() {
   });
 
   test('a record is named exactly or by extra words, same maker and type', () {
-    expect(catalogueNamesRecord(_item(), _mtx), isTrue);
-    expect(catalogueNamesRecord(_item(model: 'MTX-R'), _mtx), isTrue);
-    expect(catalogueNamesRecord(_item(brand: 'Apeks Diving'), _mtx), isTrue);
-    expect(catalogueNamesRecord(_item(brand: 'Mares'), _mtx), isFalse);
+    expect(catalogueNamesRecord(_item(), _mtx, _catalogue), isTrue);
     expect(
-      catalogueNamesRecord(_item(type: EquipmentType.firstStage), _mtx),
+      catalogueNamesRecord(_item(model: 'MTX-R'), _mtx, _catalogue),
+      isTrue,
+    );
+    expect(
+      catalogueNamesRecord(_item(brand: 'Apeks Diving'), _mtx, _catalogue),
+      isTrue,
+    );
+    expect(
+      catalogueNamesRecord(_item(brand: 'Mares'), _mtx, _catalogue),
       isFalse,
     );
-    expect(catalogueNamesRecord(_item(model: 'XTX50'), _mtx), isFalse);
+    expect(
+      catalogueNamesRecord(
+        _item(type: EquipmentType.firstStage),
+        _mtx,
+        _catalogue,
+      ),
+      isFalse,
+    );
+    expect(
+      catalogueNamesRecord(_item(model: 'XTX50'), _mtx, _catalogue),
+      isFalse,
+    );
   });
 
   test('a near-miss link stays at Save', () {
@@ -78,5 +101,21 @@ void main() {
 
   test('a rename to another model drops it', () {
     expect(catalogueIdAfterRename(_item(model: 'XTX50'), _catalogue), isNull);
+  });
+
+  // A sibling the catalogue holds exactly (review of #5196): the names now
+  // name that model, so the link to the longer one is not kept.
+  test('a rename to a sibling model the catalogue has exactly drops it', () {
+    final renamed = _item(model: 'XTX50', link: 'apeks-xtx50-nitrox');
+    expect(catalogueNamesRecord(renamed, _xtxNitrox, _catalogue), isFalse);
+    expect(catalogueIdAfterRename(renamed, _catalogue), isNull);
+  });
+
+  test('extra words that name no other record keep the link', () {
+    final item = _item(
+      model: 'XTX50 Nitrox 2nd stage',
+      link: 'apeks-xtx50-nitrox',
+    );
+    expect(catalogueIdAfterRename(item, _catalogue), 'apeks-xtx50-nitrox');
   });
 }

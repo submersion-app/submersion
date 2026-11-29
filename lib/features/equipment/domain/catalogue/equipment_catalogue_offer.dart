@@ -171,5 +171,5 @@ String? catalogueIdAfterRename(
   if (linked == null) return null;
   final record = catalogue.byId(linked);
   if (record == null) return linked;
-  return catalogueNamesRecord(working, record) ? linked : null;
+  return catalogueNamesRecord(working, record, catalogue) ? linked : null;
 }

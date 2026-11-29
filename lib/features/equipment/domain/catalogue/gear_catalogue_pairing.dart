@@ -66,7 +66,7 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
     final record = catalogue.byId(linked);
     if (record == null ||
         item.catalogueAnswers.notSame.contains(record.id) ||
-        !catalogueNamesRecord(item, record)) {
+        !catalogueNamesRecord(item, record, catalogue)) {
       return null;
     }
     final offer = offerFor(item, record);

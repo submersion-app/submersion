@@ -174,6 +174,17 @@ void main() {
     expect(pairs, isEmpty);
   });
 
+  test('a linked item renamed to a sibling model is left off', () {
+    final pairs = findGearCataloguePairs(
+      [_item('e1', model: 'XTX50', link: 'apeks-xtx50-nitrox')],
+      _catalogue([
+        _xtx,
+        _record('apeks-xtx50-nitrox', 'Apeks', 'XTX50 Nitrox'),
+      ]),
+    );
+    expect(pairs, isEmpty);
+  });
+
   test('a linked near-miss item still takes part', () {
     final pairs = findGearCataloguePairs([
       _item('e1', model: 'MTX-R 2nd stage', link: 'apeks-mtx-r'),
