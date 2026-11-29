@@ -102,8 +102,30 @@ void main() {
       expect(badge(), findsNothing);
     });
 
-    testWidgets('the ring is thicker than the old 2 px line', (tester) async {
+    testWidgets('a whole percent is not lost to floating point', (
+      tester,
+    ) async {
+      // 0.29 * 100 is 28.999999999999996.
+      await pumpRing(tester, value: 0.29);
+      expect(
+        find.descendant(of: badge(), matching: find.text('29%')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the ring is drawn thicker than the old 2 px line', (
+      tester,
+    ) async {
+      await pumpRing(tester, value: 0.42);
       expect(ToolbarProgressRing.strokeWidth, greaterThan(2));
+      // Track, progress and highlight, all at the ring's stroke.
+      expect(
+        tester.renderObject(find.byKey(ToolbarProgressRing.ringKey)),
+        paints
+          ..arc(strokeWidth: ToolbarProgressRing.strokeWidth)
+          ..arc(strokeWidth: ToolbarProgressRing.strokeWidth)
+          ..arc(strokeWidth: ToolbarProgressRing.strokeWidth),
+      );
     });
 
     // The ring and its badge are painted out into the button's padding, so

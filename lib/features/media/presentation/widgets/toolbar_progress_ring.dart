@@ -11,7 +11,14 @@ import 'package:submersion/core/theme/spacing.dart';
 String scanPercentText(BuildContext context, double value) =>
     NumberFormat.percentPattern(
       Localizations.localeOf(context).toString(),
-    ).format((value.clamp(0, 1) * 100).floorToDouble() / 100);
+    ).format(
+      // The nudge keeps a whole percent whole: 0.29 * 100 is
+      // 28.999999999999996 in binary floating point.
+      (value.clamp(0, 1) * 100 + _floorNudge).floorToDouble() / 100,
+    );
+
+/// Far below a hundredth of a percent, far above floating-point error.
+const double _floorNudge = 1e-9;
 
 /// How far the ring reaches past each side of its icon, into the button's
 /// padding: a 24 px icon gets a 32 px ring.
