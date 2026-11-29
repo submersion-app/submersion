@@ -108,7 +108,10 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
     final subtitle = [
       if (date != null)
         l10n.equipment_rowLabel_purchased(units.formatDate(date)),
-      if (_leftKit.contains(item.status)) item.status.localizedName(l10n),
+      // The status the diver reads: a legacy row retired by is_active alone
+      // still stores Active.
+      if (_leftKit.contains(item.effectiveStatus))
+        item.effectiveStatus.localizedName(l10n),
     ].join(' · ');
     return ListTile(
       key: ValueKey('gear_bought_${item.id}'),

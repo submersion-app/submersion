@@ -138,6 +138,16 @@ void main() {
     expect(find.textContaining('Active'), findsNothing);
   });
 
+  testWidgets('a legacy item retired by its active flag says Retired', (
+    tester,
+  ) async {
+    // Stored as Active with is_active off, as rows from before #636 are.
+    await pump(tester, [
+      item('old reg', bought: DateTime(2020)).copyWith(isActive: false),
+    ]);
+    expect(find.textContaining('Retired'), findsOneWidget);
+  });
+
   testWidgets('a wishlist item is left out', (tester) async {
     await pump(tester, [item('wish', status: EquipmentStatus.wanted)]);
     expect(find.text('wish'), findsNothing);
