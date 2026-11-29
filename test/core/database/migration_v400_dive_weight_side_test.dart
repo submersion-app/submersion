@@ -4,18 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// v399 adds `dive_weights.side` (issue #5028): which side of the diver a
+/// v400 adds `dive_weights.side` (issue #5028): which side of the diver a
 /// weight is carried on, for the trim figure's roll. Nullable with no
 /// backfill: null means both sides, split evenly, so every existing weight
 /// upgrades unchanged and the floor holds.
 void main() {
-  test('v399 is in the migration ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(399));
-    expect(AppDatabase.migrationVersions, contains(399));
+  test('v400 is in the migration ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(400));
+    expect(AppDatabase.migrationVersions, contains(400));
   });
 
   test('the new column kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(399));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(400));
   });
 
   test('a fresh database has dive_weights.side, nullable TEXT', () async {

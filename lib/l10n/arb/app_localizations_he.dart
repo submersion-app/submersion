@@ -8196,6 +8196,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'ממתין לנתוני מחשב הצלילה. אין מספר צלילה עד שהיא נרשמת.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'בתאריך מאוחר ממחר. כדי לרשום אותה, שנו את הכניסה ליום הצלילה.';
+
+  @override
   String get diveLog_edit_profile_draw => 'שרטוט פרופיל';
 
   @override
@@ -24687,6 +24691,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'הספרייה שוחזרה';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'הספרייה שוחזרה. לא ניתן היה לשחזר $count מסמכים משותפים: הדפים שלהם כבר אינם באחסון.',
+      one:
+          'הספרייה שוחזרה. לא ניתן היה לשחזר מסמך משותף אחד: הדפים שלו כבר אינם באחסון.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'הגיבוי הזה נחתם במשפט סיסמה קודם. הזינו את משפט הסיסמה ההוא או את קוד השחזור מאותה עת.';
 
@@ -25370,6 +25387,19 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'הם יוחלו אוטומטית ברגע שעדכון חנות האפליקציות של מכשיר זה יגיע לגרסה הזו. ייתכן שהעדכון עדיין בבדיקה, או, אם המכשיר האחר מריץ גרסת בטא (TestFlight או בדיקת Google Play), שהוא עדיין לא פורסם: הצטרף לאותה בטא במכשיר זה, או המתן לגרסה הבאה.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'הם יגיעו ברגע שאתר זה יריץ גרסה חדשה לפחות באותה מידה. אם המכשיר האחר נמצא בגרסת הבטא, פתח את אפליקציית הרשת בגרסת בטא ב-$address, או המתן לגרסה היציבה הבאה.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'טען מחדש דף זה כדי לקבל אותם.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'הם יגיעו ברגע שאתר זה יעודכן לגרסה חדשה לפחות באותה מידה.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -31727,6 +31757,22 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'קבל תכונות חדשות מוקדם דרך תוכנית הבטא';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'נסו את אפליקציית הרשת בגרסת בטא';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'תכונות חדשות מוקדם, ב-$address. יש לה ספרייה משלה; סנכרנו כדי לראות שם את הצלילות שלכם.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'השתמשו באפליקציית הרשת היציבה';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'ב-$address. יש לה ספרייה משלה, נפרדת מזו.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'בדיקה אחרונה';
@@ -42400,7 +42446,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attrHelper_sku => 'מהקבלה או מהתווית, לא המספר הסידורי';
 
   @override
-  String get attrLabel_retailer => 'קמעונאי';
+  String get settings_conflict_ref_soldBy => 'נמכר על ידי';
+
+  @override
+  String get equipment_seller_kindBuddy => 'שותף';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'מרכז צלילה';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'להשאיר את \"$name\" כפי שהוקלד';
+  }
+
+  @override
+  String get equipment_seller_clear => 'ניקוי המוכר';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'נקנה מ-$name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'נקנה כאן';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'הצג הכול ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'מוכר';
 
   @override
   String get attrLabel_product_url => 'קישור אינטרנט';
@@ -63861,6 +63937,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'נתונים מאוחרים יותר עדיין משתמשים ברשומה הזו.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'המסמך הזה שייך לספריית אתרים משותפת. יש לשנות אותו בדף המסמך.';
+
+  @override
   String get changeLog_reverted => 'הוחזר';
 
   @override
@@ -66465,6 +66545,57 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'שיתוף עם $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint => 'כל חברי הספרייה יכולים לפתוח אותו';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'משותף עם $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'רק את/ה';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'הסרה מהספרייה';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'להפסיק לשתף עם $library?';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'שאר החברים יאבדו את המסמך בסנכרון הבא שלהם. נשאר אצלך עותק פרטי.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'הפסקת שיתוף';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'להסיר מ-$library?';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'כל החברים יאבדו את המסמך בסנכרון הבא שלהם.';
+
+  @override
+  String get documents_libraryShare_removed => 'הוסר מהספרייה';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'נערך לאחרונה על ידי $name, $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'ספריות משותפות';
 
   @override
   String get popOut_openProfileWindow => 'פתיחה בחלון חדש';
