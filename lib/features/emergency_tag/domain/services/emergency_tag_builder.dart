@@ -79,6 +79,11 @@ abstract final class EmergencyTagBuilder {
         EmergencyCallTarget.insurer => diver.insurance.assistanceLine,
       };
 
+  static final _directionMarks = RegExp(
+    '[\u200e\u200f\u202a-\u202e\u2066-\u2069]',
+  );
+  static final _trunkZero = RegExp(r'^(\+\d{1,4})\s*\(\s*0\s*\)');
+
   /// The call targets [diver] has a number for, in menu order.
   static List<EmergencyCallTarget> callTargets(Diver diver) => [
     for (final target in EmergencyCallTarget.values)
@@ -86,10 +91,16 @@ abstract final class EmergencyTagBuilder {
   ];
 
   /// [number] as a `tel:` link: digits, with a leading plus kept. Null when
-  /// no digit is left.
+  /// no digit is left. The invisible direction marks a copied number can
+  /// carry are dropped first, and so is a bracketed 0 after the country code
+  /// ("+44 (0)20 ..."), the trunk prefix dialled only from inside that
+  /// country.
   static String? dialable(String? number) {
     if (number == null) return null;
-    final trimmed = number.trim();
+    final trimmed = number
+        .replaceAll(_directionMarks, '')
+        .trim()
+        .replaceFirstMapped(_trunkZero, (m) => m[1]!);
     final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.isEmpty) return null;
     return 'tel:${trimmed.startsWith('+') ? '+' : ''}$digits';

@@ -106,5 +106,27 @@ void main() {
         isNull,
       );
     });
+
+    test('leaves out a bracketed trunk 0 after the country code', () {
+      expect(
+        EmergencyTagBuilder.dialable('+44 (0)20 7946 0000'),
+        'tel:+442079460000',
+      );
+      expect(
+        EmergencyTagBuilder.dialable('+49 ( 0 ) 30 1234567'),
+        'tel:+49301234567',
+      );
+      expect(
+        EmergencyTagBuilder.dialable('(020) 7946 0000'),
+        'tel:02079460000',
+      );
+    });
+
+    test('keeps the plus behind the direction marks a copy carries', () {
+      expect(
+        EmergencyTagBuilder.dialable('\u202A+1 (555) 123\u20114567\u202C'),
+        'tel:+15551234567',
+      );
+    });
   });
 }
