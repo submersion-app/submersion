@@ -326,4 +326,179 @@ void main() {
       expect((panel.decoration! as BoxDecoration).border, isNotNull);
     });
   });
+
+  group('cylinder row (#5142)', () {
+    PerdixFaceData withCylinders(List<PerdixCylinderReading> cylinders) =>
+        PerdixFaceData(
+          diveTimeSeconds: 2050,
+          depthMeters: 18.4,
+          ndlSeconds: 22 * 60,
+          gasLabel: 'EAN32',
+          tankPressureBar: 142,
+          cnsPercent: 12,
+          ppO2Bar: 0.89,
+          cylinders: cylinders,
+        );
+    const left = PerdixCylinderReading(
+      tankId: 'l',
+      kind: PerdixCylinderKind.left,
+      pressureBar: 142,
+      isActive: true,
+    );
+    const right = PerdixCylinderReading(
+      tankId: 'r',
+      kind: PerdixCylinderKind.right,
+      pressureBar: 156,
+    );
+
+    testWidgets('two cylinders: heading and labelled cells, no CYL cell', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(data: withCylinders([left, right]), settings: settings),
+        ),
+      );
+      expect(find.byKey(PerdixFace.cylinderHeadingKey), findsOneWidget);
+      expect(find.text('CYLINDERS'), findsOneWidget);
+      expect(find.text('LEFT'), findsOneWidget);
+      expect(find.text('RIGHT'), findsOneWidget);
+      expect(find.text('142 bar'), findsOneWidget);
+      expect(find.text('156 bar'), findsOneWidget);
+      expect(find.text('CYL'), findsNothing);
+    });
+
+    testWidgets('active label is inverted, others dimmed', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(data: withCylinders([left, right]), settings: settings),
+        ),
+      );
+      expect(textColor(tester, 'LEFT'), Colors.black);
+      expect(
+        find.ancestor(
+          of: find.text('LEFT'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                (w.decoration as BoxDecoration?)?.color ==
+                    PerdixFace.perdixCyan,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(textColor(tester, 'RIGHT'), PerdixFace.perdixCyan);
+      expect(textColor(tester, '142 bar'), Colors.white);
+      expect(textColor(tester, '156 bar')!.a, lessThan(1));
+    });
+
+    testWidgets('no active cylinder: all values full white', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders([
+              const PerdixCylinderReading(
+                tankId: 'l',
+                kind: PerdixCylinderKind.left,
+                pressureBar: 142,
+              ),
+              right,
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(textColor(tester, '142 bar'), Colors.white);
+      expect(textColor(tester, '156 bar'), Colors.white);
+    });
+
+    testWidgets('labels: duplicate number, CCR roles, unknown', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders(const [
+              PerdixCylinderReading(
+                tankId: 'a',
+                kind: PerdixCylinderKind.gas,
+                gasLabel: 'EAN50',
+                duplicateNumber: 2,
+                pressureBar: 200,
+              ),
+              PerdixCylinderReading(
+                tankId: 'o',
+                kind: PerdixCylinderKind.oxygen,
+                pressureBar: 190,
+              ),
+              PerdixCylinderReading(
+                tankId: 'd',
+                kind: PerdixCylinderKind.diluent,
+                pressureBar: 180,
+              ),
+              PerdixCylinderReading(
+                tankId: 'x',
+                kind: PerdixCylinderKind.unknown,
+                pressureBar: 170,
+              ),
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(find.text('EAN50 2'), findsOneWidget);
+      expect(find.text('O2'), findsOneWidget);
+      expect(find.text('DIL'), findsOneWidget);
+      expect(find.text('CYL'), findsOneWidget);
+    });
+
+    testWidgets('missing reading shows --', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders([
+              left,
+              const PerdixCylinderReading(
+                tankId: 'r',
+                kind: PerdixCylinderKind.right,
+              ),
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(find.text('--'), findsOneWidget);
+    });
+
+    testWidgets('four cylinders wrap to a second row', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders([
+              left,
+              right,
+              const PerdixCylinderReading(
+                tankId: 'o',
+                kind: PerdixCylinderKind.oxygen,
+                pressureBar: 190,
+              ),
+              const PerdixCylinderReading(
+                tankId: 'd',
+                kind: PerdixCylinderKind.diluent,
+                pressureBar: 180,
+              ),
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.text('DIL')).top,
+        greaterThan(tester.getRect(find.text('LEFT')).top),
+      );
+      expect(
+        tester.getRect(find.text('O2')).top,
+        tester.getRect(find.text('LEFT')).top,
+      );
+    });
+  });
 }

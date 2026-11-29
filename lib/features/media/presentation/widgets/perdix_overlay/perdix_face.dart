@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
 
@@ -15,7 +16,9 @@ import 'package:submersion/features/media/presentation/widgets/perdix_overlay/pe
 /// DEPTH | NDL | TIME, then MAX | TEMP | GAS, then CYL | CNS | PPO2. When
 /// the sample carries a deco obligation the NDL cell becomes STOP (ceiling
 /// rounded up to the next stop increment) and MAX becomes TTS, as on the
-/// real device. Cells without data are omitted; empty rows collapse.
+/// real device. Cells without data are omitted; empty rows collapse. On a
+/// dive with two or more cylinders carrying pressure data, the CYL cell gives
+/// way to a CYLINDERS row with every cylinder's pressure.
 ///
 /// Every value sits on one line and shrinks to fit its cell rather than
 /// wrapping, with its unit drawn small beside the number, as a dive computer
@@ -41,6 +44,9 @@ class PerdixFace extends StatelessWidget {
   /// Identifies the grabber bar for tests.
   static const dragHandleKey = Key('perdix-face-drag-handle');
 
+  /// Identifies the CYLINDERS heading for tests.
+  static const cylinderHeadingKey = Key('perdix-face-cylinders');
+
   /// The face's width over a photo or video (#5142: was 300).
   static const defaultWidth = 248.0;
 
@@ -49,6 +55,9 @@ class PerdixFace extends StatelessWidget {
   static const perdixRed = Color(0xFFFF4A3A);
   static const perdixCyan = Color(0xFF9ADCF0);
   static const _panelColor = Color(0x8C000000); // black at 55% opacity
+
+  /// Pressure of a cylinder that is not being breathed: white at 60%.
+  static const _dimmedValue = Color(0x99FFFFFF);
 
   /// A faint white line round the panel, so the face reads on bright,
   /// sunlit photos.
@@ -110,7 +119,100 @@ class PerdixFace extends StatelessWidget {
             if (i > 0) const SizedBox(height: Spacing.s6),
             _row(rows[i]),
           ],
+          if (data.cylinders.isNotEmpty)
+            ..._cylinderSection(context, units, styles),
         ],
+      ),
+    );
+  }
+
+  /// Every cylinder with pressure data under a CYLINDERS heading, three to a
+  /// row, the breathed one's label inverted and the others' values dimmed
+  /// (#5142). Each pressure carries its own label, so none reads as the
+  /// breathed gas's when it is not (#4006).
+  List<Widget> _cylinderSection(
+    BuildContext context,
+    UnitFormatter units,
+    _FaceStyles styles,
+  ) {
+    final l10n = context.l10n;
+    final anyActive = data.cylinders.any((c) => c.isActive);
+    final cells = [
+      for (final cylinder in data.cylinders)
+        _cellWith(
+          _cylinderLabel(
+            styles,
+            _cylinderName(l10n, cylinder),
+            active: cylinder.isActive,
+          ),
+          _pressure(
+            styles,
+            units,
+            cylinder.pressureBar,
+            anyActive && !cylinder.isActive ? _dimmedValue : Colors.white,
+          ),
+        ),
+    ];
+    return [
+      const SizedBox(height: Spacing.s8),
+      Container(
+        key: cylinderHeadingKey,
+        width: double.infinity,
+        padding: const EdgeInsets.only(top: Spacing.s4),
+        decoration: const BoxDecoration(border: Border(top: _hairline)),
+        child: _fit(
+          Text(
+            l10n.media_perdixOverlay_labelCylinders,
+            maxLines: 1,
+            softWrap: false,
+            style: styles.label,
+          ),
+        ),
+      ),
+      for (var i = 0; i < cells.length; i += 3) ...[
+        const SizedBox(height: Spacing.s4),
+        _row(cells.sublist(i, i + 3 > cells.length ? cells.length : i + 3)),
+      ],
+    ];
+  }
+
+  static String _cylinderName(
+    AppLocalizations l10n,
+    PerdixCylinderReading cylinder,
+  ) {
+    final name = switch (cylinder.kind) {
+      PerdixCylinderKind.left => l10n.media_perdixOverlay_cylinderLeft,
+      PerdixCylinderKind.right => l10n.media_perdixOverlay_cylinderRight,
+      PerdixCylinderKind.oxygen => l10n.media_perdixOverlay_cylinderOxygen,
+      PerdixCylinderKind.diluent => l10n.media_perdixOverlay_cylinderDiluent,
+      PerdixCylinderKind.gas =>
+        cylinder.gasLabel ?? l10n.media_perdixOverlay_labelTank,
+      PerdixCylinderKind.unknown => l10n.media_perdixOverlay_labelTank,
+    };
+    final number = cylinder.duplicateNumber;
+    return number == null ? name : '$name $number';
+  }
+
+  /// A cylinder's label; the breathed cylinder's is inverted.
+  static Widget _cylinderLabel(
+    _FaceStyles styles,
+    String text, {
+    required bool active,
+  }) {
+    if (!active) {
+      return Text(text, maxLines: 1, softWrap: false, style: styles.label);
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Spacing.s2),
+      decoration: BoxDecoration(
+        color: perdixCyan,
+        borderRadius: BorderRadius.circular(Radii.r2),
+      ),
+      child: Text(
+        text,
+        maxLines: 1,
+        softWrap: false,
+        style: styles.label.copyWith(color: Colors.black),
       ),
     );
   }
@@ -239,7 +341,8 @@ class PerdixFace extends StatelessWidget {
     final cns = data.cnsPercent;
     final ppO2 = data.ppO2Bar;
     return [
-      if (data.tankPressureBar != null || data.tankPressureMissing)
+      if (data.cylinders.isEmpty &&
+          (data.tankPressureBar != null || data.tankPressureMissing))
         _cell(
           styles,
           l10n.media_perdixOverlay_labelTank,
@@ -309,14 +412,17 @@ class PerdixFace extends StatelessWidget {
     return '$m:${s.toString().padLeft(2, '0')}';
   }
 
-  static Widget _cell(_FaceStyles styles, String label, Widget value) {
+  static Widget _cell(_FaceStyles styles, String label, Widget value) =>
+      _cellWith(
+        Text(label, maxLines: 1, softWrap: false, style: styles.label),
+        value,
+      );
+
+  static Widget _cellWith(Widget label, Widget value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: [
-        _fit(Text(label, maxLines: 1, softWrap: false, style: styles.label)),
-        _fit(value),
-      ],
+      children: [_fit(label), _fit(value)],
     );
   }
 
