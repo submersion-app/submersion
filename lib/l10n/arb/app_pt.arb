@@ -2765,6 +2765,8 @@
   "diveLog_detail_sightingSeenAt": "{time} após o início do mergulho",
   "diveLog_detail_semantics_showOnProfile": "Mostrar {name} no perfil, {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{{count} foto} other{{count} fotos}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{{count} vídeo} other{{count} vídeos}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
   "diveLog_detail_section_notes": "Anotações",
   "diveLog_detail_section_oxygenToxicity": "Toxicidade de Oxigenio",
   "diveLog_detail_section_sacRateBySegment": "Consumo de gás por segmento",

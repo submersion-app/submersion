@@ -2791,6 +2791,8 @@
   "diveLog_detail_sightingSeenAt": "{time} nach Tauchbeginn",
   "diveLog_detail_semantics_showOnProfile": "{name} im Profil zeigen, {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{1 Foto} other{{count} Fotos}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 Video} other{{count} Videos}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
   "diveLog_detail_section_notes": "Notizen",
   "diveLog_detail_section_oxygenToxicity": "Sauerstofftoxizität",
   "diveLog_detail_section_sacRateBySegment": "Gasverbrauch nach Segment",

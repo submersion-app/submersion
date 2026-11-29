@@ -2638,6 +2638,8 @@
   "diveLog_detail_sightingSeenAt": "{time} מתחילת הצלילה",
   "diveLog_detail_semantics_showOnProfile": "הצגת {name} בפרופיל, {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{תמונה אחת} other{{count} תמונות}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{סרטון אחד} other{{count} סרטונים}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
   "diveLog_detail_section_notes": "הערות",
   "diveLog_detail_section_oxygenToxicity": "רעילות חמצן",
   "diveLog_detail_section_sacRateBySegment": "צריכת גז לפי מקטע",

@@ -6,6 +6,7 @@ import 'package:submersion/features/media/data/repositories/media_species_reposi
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -123,16 +124,19 @@ void invalidateOnSpeciesCoverChanges(Ref ref) {
   );
 }
 
-/// How many photos on one dive carry each species tag, for the sighting
-/// rows' photo chips.
-final diveSpeciesPhotoCountsProvider =
-    FutureProvider.family<Map<String, int>, String>((ref, diveId) async {
+/// How many photos and videos on one dive carry each species tag, for the
+/// sighting rows' media chips (issue #5177).
+final diveSpeciesMediaCountsProvider =
+    FutureProvider.family<Map<String, SpeciesMediaCount>, String>((
+      ref,
+      diveId,
+    ) async {
       final repository = ref.watch(mediaSpeciesRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchTagChanges());
       ref.invalidateSelfWhen(
         ref.watch(mediaRepositoryProvider).watchMediaChanges(),
       );
-      return repository.getPhotoCountsBySpeciesForDive(diveId);
+      return repository.getMediaCountsBySpeciesForDive(diveId);
     });
 
 /// Identifies one dive's photos of one species.

@@ -2638,6 +2638,8 @@
   "diveLog_detail_sightingSeenAt": "{time} après le début de la plongée",
   "diveLog_detail_semantics_showOnProfile": "Afficher {name} sur le profil, {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{{count} photo} other{{count} photos}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{{count} vidéo} other{{count} vidéos}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
   "diveLog_detail_section_notes": "Notes",
   "diveLog_detail_section_oxygenToxicity": "Toxicité de l'oxygène",
   "diveLog_detail_section_sacRateBySegment": "Consommation de gaz par segment",

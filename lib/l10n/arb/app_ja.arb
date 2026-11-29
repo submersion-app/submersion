@@ -2514,6 +2514,8 @@
   "diveLog_detail_sightingSeenAt": "潜水開始から {time}",
   "diveLog_detail_semantics_showOnProfile": "{name}をプロファイルに表示、{depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{写真1枚} other{写真{count}枚}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{動画1本} other{動画{count}本}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}、{videos}",
   "diveLog_detail_section_notes": "メモ",
   "diveLog_detail_section_oxygenToxicity": "酸素中毒",
   "diveLog_detail_section_sacRateBySegment": "区間ごとのガス消費",

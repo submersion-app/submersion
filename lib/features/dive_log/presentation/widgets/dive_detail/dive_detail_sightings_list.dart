@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/presentation/widgets/dive_sighting_row.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A list longer than this starts collapsed (issue #5067).
@@ -36,7 +37,7 @@ class DiveSightingsList extends StatefulWidget {
   const DiveSightingsList({
     super.key,
     required this.sightings,
-    required this.photoCounts,
+    required this.mediaCounts,
     required this.onOpen,
     required this.onOpenPhotos,
     this.whereSeen,
@@ -44,13 +45,13 @@ class DiveSightingsList extends StatefulWidget {
 
   final List<Sighting> sightings;
 
-  /// Photos on the dive tagged with each species, by species id.
-  final Map<String, int> photoCounts;
+  /// Photos and videos on the dive tagged with each species, by species id.
+  final Map<String, SpeciesMediaCount> mediaCounts;
 
   /// Tapping a row.
   final void Function(Sighting sighting) onOpen;
 
-  /// Tapping a row's photo chip.
+  /// Tapping a row's photo and video chip.
   final void Function(Sighting sighting) onOpenPhotos;
 
   /// Where on the dive each was seen (issue #5092): a row's depth chip, its
@@ -129,7 +130,8 @@ class _DiveSightingsListState extends State<DiveSightingsList> {
     final seen = widget.whereSeen?.call(sighting);
     return DiveSightingRow(
       sighting: sighting,
-      photoCount: widget.photoCounts[sighting.speciesId] ?? 0,
+      mediaCount:
+          widget.mediaCounts[sighting.speciesId] ?? const SpeciesMediaCount(),
       onOpen: () => widget.onOpen(sighting),
       onOpenPhotos: () => widget.onOpenPhotos(sighting),
       depthLabel: seen?.depthLabel,

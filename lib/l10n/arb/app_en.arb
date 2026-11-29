@@ -4811,6 +4811,29 @@
       }
     }
   },
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 video} other{{count} videos}}",
+  "@diveLog_detail_sightingVideos": {
+    "description": "Chip on a species row of the dive page: how many of the dive's videos are tagged with that species (issue #5177).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
+  "@diveLog_detail_sightingPhotosAndVideos": {
+    "description": "Chip on a species row of the dive page when the species is in both photos and videos, such as '2 photos, 1 video' (issue #5177). photos is the photo count and videos the video count, each already worded.",
+    "placeholders": {
+      "photos": {
+        "type": "String",
+        "example": "2 photos"
+      },
+      "videos": {
+        "type": "String",
+        "example": "1 video"
+      }
+    }
+  },
   "diveLog_detail_section_notes": "Notes",
   "diveLog_detail_section_oxygenToxicity": "Oxygen Toxicity",
   "diveLog_detail_section_sacRateBySegment": "Gas consumption by segment",

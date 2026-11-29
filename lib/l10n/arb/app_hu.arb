@@ -2638,6 +2638,8 @@
   "diveLog_detail_sightingSeenAt": "{time} a merülés kezdete után",
   "diveLog_detail_semantics_showOnProfile": "{name} megjelenítése a profilon, {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{1 fotó} other{{count} fotó}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 videó} other{{count} videó}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
   "diveLog_detail_section_notes": "Jegyzetek",
   "diveLog_detail_section_oxygenToxicity": "Oxigén toxicitás",
   "diveLog_detail_section_sacRateBySegment": "Gázfogyasztás szakaszonként",

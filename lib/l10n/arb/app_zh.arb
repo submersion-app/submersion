@@ -2860,6 +2860,8 @@
   "diveLog_detail_sightingSeenAt": "下潜后 {time}",
   "diveLog_detail_semantics_showOnProfile": "在剖面图上显示{name}，{depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{1 张照片} other{{count} 张照片}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 个视频} other{{count} 个视频}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}，{videos}",
   "diveLog_detail_section_notes": "备注",
   "diveLog_detail_section_oxygenToxicity": "氧中毒",
   "diveLog_detail_section_sacRateBySegment": "按分段的气体消耗",

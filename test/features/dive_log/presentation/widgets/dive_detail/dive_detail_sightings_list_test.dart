@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_sightings_list.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_sighting_row.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 
 import '../../../../../helpers/mock_providers.dart';
 import '../../../../../helpers/test_app.dart';
@@ -25,7 +26,7 @@ Future<void> _pump(
   List<Sighting> sightings, {
   double width = 400,
   double height = 2400,
-  Map<String, int> photoCounts = const {},
+  Map<String, SpeciesMediaCount> mediaCounts = const {},
   void Function(Sighting)? onOpen,
   void Function(Sighting)? onOpenPhotos,
 }) async {
@@ -42,7 +43,7 @@ Future<void> _pump(
             children: [
               DiveSightingsList(
                 sightings: sightings,
-                photoCounts: photoCounts,
+                mediaCounts: mediaCounts,
                 onOpen: onOpen ?? (_) {},
                 onOpenPhotos: onOpenPhotos ?? (_) {},
               ),
@@ -112,11 +113,11 @@ void main() {
     await _pump(
       tester,
       _sightings(3),
-      photoCounts: const {'sp2': 2},
+      mediaCounts: const {'sp2': SpeciesMediaCount(photos: 2)},
       onOpenPhotos: (s) => opened = s,
     );
 
-    await tester.tap(find.byKey(const ValueKey('sighting_photos')));
+    await tester.tap(find.byKey(const ValueKey('sighting_media')));
     expect(opened?.speciesId, 'sp2');
   });
 

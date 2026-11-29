@@ -2765,6 +2765,8 @@
   "diveLog_detail_sightingSeenAt": "{time} من بداية الغوصة",
   "diveLog_detail_semantics_showOnProfile": "عرض {name} على المخطط، {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{صورة واحدة} two{صورتان} few{{count} صور} many{{count} صورة} other{{count} صورة}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{فيديو واحد} two{مقطعا فيديو} few{{count} مقاطع فيديو} many{{count} مقطع فيديو} other{{count} مقطع فيديو}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}، {videos}",
   "diveLog_detail_section_notes": "الملاحظات",
   "diveLog_detail_section_oxygenToxicity": "سمية الأكسجين",
   "diveLog_detail_section_sacRateBySegment": "استهلاك الغاز حسب المقطع",

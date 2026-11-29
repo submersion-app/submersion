@@ -2765,6 +2765,8 @@
   "diveLog_detail_sightingSeenAt": "{time} na het begin van de duik",
   "diveLog_detail_semantics_showOnProfile": "{name} op het profiel tonen, {depth}",
   "diveLog_detail_sightingPhotos": "{count, plural, =1{1 foto} other{{count} foto's}}",
+  "diveLog_detail_sightingVideos": "{count, plural, =1{1 video} other{{count} video's}}",
+  "diveLog_detail_sightingPhotosAndVideos": "{photos}, {videos}",
   "diveLog_detail_section_notes": "Notities",
   "diveLog_detail_section_oxygenToxicity": "Zuurstoftoxiciteit",
   "diveLog_detail_section_sacRateBySegment": "Gasverbruik per segment",

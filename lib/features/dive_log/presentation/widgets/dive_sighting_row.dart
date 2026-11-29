@@ -7,18 +7,21 @@ import 'package:submersion/features/marine_life/presentation/species_display.dar
 import 'package:submersion/features/marine_life/presentation/utils/species_category_color.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/sighting_amount_badge.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One sighting on the dive detail page: the category avatar, the localized
 /// species name, the note, how many animals (an exact count or a REEF
-/// group; nothing for Seen), when the dive's photos carry this species' tag
-/// a chip that opens those photos, and, when it has a place on the profile,
-/// how deep it was seen (issue #5092).
+/// group; nothing for Seen), when the dive's photos or videos carry this
+/// species' tag a chip that opens them and says which they are (issue
+/// #5177), and, when it has a place on the profile, how deep it was seen
+/// (issue #5092).
 class DiveSightingRow extends StatelessWidget {
   const DiveSightingRow({
     super.key,
     required this.sighting,
-    required this.photoCount,
+    this.mediaCount = const SpeciesMediaCount(),
     required this.onOpen,
     this.onOpenPhotos,
     this.depthLabel,
@@ -29,14 +32,14 @@ class DiveSightingRow extends StatelessWidget {
 
   final Sighting sighting;
 
-  /// Photos on this dive tagged with the sighting's species. The chip only
-  /// appears for a positive count with an [onOpenPhotos] to call.
-  final int photoCount;
+  /// Photos and videos on this dive tagged with the sighting's species. The
+  /// chip only appears for a positive total with an [onOpenPhotos] to call.
+  final SpeciesMediaCount mediaCount;
 
   /// Tapping the row: opens the species detail.
   final VoidCallback onOpen;
 
-  /// Tapping the photo chip.
+  /// Tapping the photo and video chip.
   final VoidCallback? onOpenPhotos;
 
   /// How deep the species was seen (`27 m`, `16 to 18 m`), or null when it
@@ -101,11 +104,11 @@ class DiveSightingRow extends StatelessWidget {
           )
         else
           Text(depthLabel, style: muted),
-      if (photoCount > 0 && onOpenPhotos != null)
+      if (mediaCount.total > 0 && onOpenPhotos != null)
         ActionChip(
-          key: const ValueKey('sighting_photos'),
-          avatar: const Icon(Icons.photo_outlined, size: 16),
-          label: Text(l10n.diveLog_detail_sightingPhotos(photoCount)),
+          key: const ValueKey('sighting_media'),
+          avatar: Icon(_mediaIcon(mediaCount), size: 16),
+          label: Text(_mediaLabel(l10n, mediaCount)),
           onPressed: onOpenPhotos,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: VisualDensity.compact,
@@ -193,5 +196,21 @@ class DiveSightingRow extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Names what the species is in: `2 photos`, `1 video`, or
+  /// `2 photos, 1 video` (issue #5177).
+  static String _mediaLabel(AppLocalizations l10n, SpeciesMediaCount count) {
+    final photos = l10n.diveLog_detail_sightingPhotos(count.photos);
+    final videos = l10n.diveLog_detail_sightingVideos(count.videos);
+    if (count.videos == 0) return photos;
+    if (count.photos == 0) return videos;
+    return l10n.diveLog_detail_sightingPhotosAndVideos(photos, videos);
+  }
+
+  static IconData _mediaIcon(SpeciesMediaCount count) {
+    if (count.videos == 0) return Icons.photo_outlined;
+    if (count.photos == 0) return Icons.videocam_outlined;
+    return Icons.perm_media_outlined;
   }
 }
