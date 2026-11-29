@@ -9,6 +9,7 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:meta/meta.dart' show visibleForTesting;
 
 import 'package:submersion/core/database/change_log/change_log_policy.dart';
 
@@ -194,12 +195,14 @@ String? _updateTrigger(
       .toList();
   if (columns.isEmpty) return null;
 
-  final differs = columns.map((c) => 'OLD."$c" IS NOT NEW."$c"').join(' OR ');
+  final differs = changeLogBalancedOr([
+    for (final c in columns) 'OLD."$c" IS NOT NEW."$c"',
+  ]);
   // One row per column rather than a JSON object, because SQLite's function
   // argument limit is below the width of `diver_settings`.
-  final values = columns
-      .map((c) => "SELECT '$c' AS c, OLD.\"$c\" AS o, NEW.\"$c\" AS n")
-      .join(' UNION ALL ');
+  final values = _columnRows('c, o, n', [
+    for (final c in columns) "('$c', OLD.\"$c\", NEW.\"$c\")",
+  ]);
   return 'CREATE TRIGGER "${_triggerName(spec.table, 'u')}" '
       'AFTER UPDATE ON "${spec.table}" '
       'WHEN ${_guard(spec.table, 'NEW')} '
@@ -208,23 +211,51 @@ String? _updateTrigger(
       'BEGIN ${_eventInsert(spec, 'NEW', 'U', schemaVersion)} '
       'INSERT INTO change_log_fields '
       '(event_id, column_name, old_value, new_value) '
-      'SELECT last_insert_rowid(), c, o, n FROM ($values) WHERE o IS NOT n; '
+      'SELECT last_insert_rowid(), c, o, n FROM $values WHERE o IS NOT n; '
       'END';
 }
 
 /// Keeps ignored columns, unlike an update, because a restore needs them.
 String _deleteTrigger(ChangeLogTableSpec spec, int schemaVersion) {
-  final values = spec.columns
-      .where((c) => !changeLogDeleteCopySkips(c))
-      .map((c) => "SELECT '$c' AS c, OLD.\"$c\" AS o")
-      .join(' UNION ALL ');
+  final values = _columnRows('c, o', [
+    for (final c in spec.columns)
+      if (!changeLogDeleteCopySkips(c)) "('$c', OLD.\"$c\")",
+  ]);
   return 'CREATE TRIGGER "${_triggerName(spec.table, 'd')}" '
       'AFTER DELETE ON "${spec.table}" '
       'WHEN ${_guard(spec.table, 'OLD')} '
       'BEGIN ${_eventInsert(spec, 'OLD', 'D', schemaVersion)} '
       'INSERT INTO change_log_fields '
       '(event_id, column_name, old_value, new_value) '
-      'SELECT last_insert_rowid(), c, o, NULL FROM ($values) '
+      'SELECT last_insert_rowid(), c, o, NULL FROM $values '
       'WHERE o IS NOT NULL; '
       'END';
+}
+
+/// A subquery of [rows], one per column, under the column [names]: a
+/// multi-row VALUES list, never a UNION ALL of SELECTs. SQLite compiles a
+/// trigger when a statement that fires it is prepared, and it handles a
+/// UNION ALL one recursion per arm, so a table as wide as `diver_settings`
+/// overflowed the browser's sqlite3.wasm stack of about 64 KiB. The overflow
+/// does not trap where it happens: it overwrites SQLite's globals and breaks
+/// every later call. A VALUES list is walked in a loop however many rows it
+/// has. The CTE names its columns, since a VALUES list that reads `OLD` in a
+/// trigger body does not answer to its own `column1` names.
+String _columnRows(String names, List<String> rows) =>
+    '(WITH v($names) AS (VALUES ${rows.join(', ')}) SELECT $names FROM v)';
+
+/// [terms] joined with OR, parenthesised as a balanced tree. SQLite walks an
+/// expression recursively, and a flat `a OR b OR c` nests one level per
+/// term; balanced, a table of 200 columns nests about 8. See [_columnRows]
+/// for why the depth matters.
+@visibleForTesting
+String changeLogBalancedOr(List<String> terms) {
+  // Not an assert: an empty list would split into empty halves forever.
+  if (terms.isEmpty) {
+    throw ArgumentError.value(terms, 'terms', 'must not be empty');
+  }
+  if (terms.length == 1) return terms.single;
+  final middle = terms.length ~/ 2;
+  return '(${changeLogBalancedOr(terms.sublist(0, middle))} OR '
+      '${changeLogBalancedOr(terms.sublist(middle))})';
 }

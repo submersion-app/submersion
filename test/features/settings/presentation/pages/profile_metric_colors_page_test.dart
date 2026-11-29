@@ -91,7 +91,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Used on single-tank dives'), findsOneWidget);
+    expect(find.text('Used on single-cylinder dives'), findsOneWidget);
   });
 
   testWidgets('the sheet names a held swatch and tapping it swaps', (
@@ -175,7 +175,7 @@ void main() {
         )
         .map((w) => w.properties.label)
         .toList();
-    expect(labels, hasLength(27));
+    expect(labels, hasLength(28));
     expect(labels.toSet(), hasLength(labels.length), reason: '$labels');
   });
 

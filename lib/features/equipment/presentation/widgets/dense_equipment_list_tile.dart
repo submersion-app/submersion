@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/presentation/utils/condition_findi
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/firmware/presentation/widgets/firmware_update_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
@@ -25,6 +26,14 @@ class DenseEquipmentListTile extends ConsumerWidget {
   final bool isChecked;
   final ValueChanged<bool>? onCheckChanged;
 
+  /// In the Equipment list's assembly view (issue #5071): the parts listed
+  /// under the row by either link, in place of the component count.
+  final int? partCount;
+
+  /// In the assembly view, the badge also rolls up the parts installed in
+  /// the item, which fold under its row there.
+  final bool rollupInstalledParts;
+
   const DenseEquipmentListTile({
     super.key,
     required this.item,
@@ -33,12 +42,20 @@ class DenseEquipmentListTile extends ConsumerWidget {
     this.isSelectionMode = false,
     this.isChecked = false,
     this.onCheckChanged,
+    this.partCount,
+    this.rollupInstalledParts = false,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The rollup (issue #1487): a due part lights its assembly.
-    final rollup = ref.watch(equipmentRollupClockProvider).value?[item.id];
+    final rollup = ref
+        .watch(
+          rollupInstalledParts
+              ? equipmentAssemblyRollupClockProvider
+              : equipmentRollupClockProvider,
+        )
+        .value?[item.id];
     final worstClock =
         rollup == null || rollup.status.severity == ServiceClockSeverity.ok
         ? null
@@ -51,11 +68,13 @@ class DenseEquipmentListTile extends ConsumerWidget {
       finding: finding,
     );
     final isAssembly =
-        ref
-            .watch(equipmentComponentsIndexProvider)
-            .value
-            ?.isAssembly(item.id) ??
-        false;
+        (partCount ??
+            ref
+                .watch(equipmentComponentsIndexProvider)
+                .value
+                ?.componentCount(item.id) ??
+            0) >
+        0;
     final colorScheme = Theme.of(context).colorScheme;
     final rowColor = isSelected
         ? colorScheme.primaryContainer.withValues(alpha: 0.5)
@@ -127,7 +146,11 @@ class DenseEquipmentListTile extends ConsumerWidget {
                   width: 80,
                   child: source == BadgeSource.finding
                       ? _buildFindingStatus(context, finding!)
-                      : _buildServiceStatus(context, worstClock),
+                      : _buildServiceStatus(
+                          context,
+                          worstClock,
+                          firmwareUpdate: hasFirmwareUpdate(ref, item.id),
+                        ),
                 ),
                 RecordListChevron(
                   size: RecordListChevron.denseSize,
@@ -157,7 +180,11 @@ class DenseEquipmentListTile extends ConsumerWidget {
     );
   }
 
-  Widget _buildServiceStatus(BuildContext context, RollupClock? worstClock) {
+  Widget _buildServiceStatus(
+    BuildContext context,
+    RollupClock? worstClock, {
+    bool firmwareUpdate = false,
+  }) {
     final theme = Theme.of(context);
 
     if (worstClock != null) {
@@ -168,6 +195,11 @@ class DenseEquipmentListTile extends ConsumerWidget {
         subjectId: item.id,
         textAlign: TextAlign.right,
       );
+    }
+
+    // A newer firmware release (issue #5104), below the clock.
+    if (firmwareUpdate) {
+      return const FirmwareUpdateBadge(textAlign: TextAlign.right);
     }
 
     if (item.status != EquipmentStatus.active) {

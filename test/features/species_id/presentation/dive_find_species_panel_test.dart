@@ -90,7 +90,7 @@ void main() {
       await mediaTestApp(
         overrides: [
           diveSightingsProvider('d1').overrideWith((ref) async => const []),
-          diveSpeciesPhotoCountsProvider(
+          diveSpeciesMediaCountsProvider(
             'd1',
           ).overrideWith((ref) async => const {}),
           speciesReviewCountProvider(

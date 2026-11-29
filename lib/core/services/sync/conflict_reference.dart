@@ -146,10 +146,15 @@ class ConflictReferenceResolver {
     'viaEquipmentId': 'equipment',
     'viaSetId': 'equipmentSets',
     'parentEquipmentId': 'equipment',
+    // Who sold a gear item (issue #5140).
+    'sellerBuddyId': 'buddies',
+    'sellerDiveCenterId': 'diveCenters',
     'cylinderAId': 'equipment',
     'cylinderBId': 'equipment',
     'componentEquipmentId': 'equipment',
     'transmitterEquipmentId': 'equipment',
+    // The bag a trip's packed item rides in (issue #4945).
+    'bagEquipmentId': 'equipment',
     'diveComputerId': 'diveComputers',
     'linkedDiverId': 'divers',
     'sessionId': 'preDiveSessions',

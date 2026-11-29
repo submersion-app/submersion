@@ -25,8 +25,16 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart'
 const _log = LoggerService('SpeciesRepository');
 
 class SpeciesRepository {
-  AppDatabase get _db => DatabaseService.instance.database;
-  final SyncRepository _syncRepository = SyncRepository();
+  /// [database] is the open logbook unless given: the Identify viewer gives
+  /// its own in-memory one (issue #5122), and sync bookkeeping goes there
+  /// with the rows.
+  SpeciesRepository({AppDatabase? database})
+    : _database = database,
+      _syncRepository = SyncRepository(database: database);
+
+  final AppDatabase? _database;
+  AppDatabase get _db => _database ?? DatabaseService.instance.database;
+  final SyncRepository _syncRepository;
   final LibraryEditStamper _libraryStamper = LibraryEditStamper();
   final _uuid = const Uuid();
 
@@ -207,6 +215,7 @@ class SpeciesRepository {
     SightingAbundance abundance = SightingAbundance.seen,
     int count = 1,
     String notes = '',
+    int? seenAtSeconds,
   }) async {
     final id = _uuid.v4();
     final stored = _storedCount(abundance, count);
@@ -220,6 +229,7 @@ class SpeciesRepository {
             abundance: Value(abundance.storageValue),
             count: Value(stored),
             notes: Value(notes),
+            seenAtSeconds: Value(seenAtSeconds),
           ),
         );
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -248,6 +258,7 @@ class SpeciesRepository {
       abundance: abundance,
       count: stored,
       notes: notes,
+      seenAtSeconds: seenAtSeconds,
     );
   }
 
@@ -314,6 +325,7 @@ class SpeciesRepository {
     abundance: SightingAbundance.fromStorage(row.data['abundance'] as String?),
     count: row.data['count'] as int,
     notes: (row.data['notes'] as String?) ?? '',
+    seenAtSeconds: row.data['seen_at_seconds'] as int?,
   );
 
   /// Batched variant of [getSightingsForDive]: one query for many dives.
@@ -367,6 +379,7 @@ class SpeciesRepository {
           ),
           count: row.data['count'] as int,
           notes: (row.data['notes'] as String?) ?? '',
+          seenAtSeconds: row.data['seen_at_seconds'] as int?,
         );
         byDive.putIfAbsent(sighting.diveId, () => []).add(sighting);
       }
@@ -413,7 +426,14 @@ class SpeciesRepository {
     await (_db.update(
       _db.sightings,
     )..where((t) => t.id.equals(sighting.id))).write(
-      _withAmount(SightingsCompanion(notes: Value(sighting.notes)), sighting),
+      // The time is always written, so clearing it stores null (#5092).
+      _withAmount(
+        SightingsCompanion(
+          notes: Value(sighting.notes),
+          seenAtSeconds: Value(sighting.seenAtSeconds),
+        ),
+        sighting,
+      ),
     );
     final now = DateTime.now().millisecondsSinceEpoch;
     await _syncRepository.markRecordPending(
@@ -511,6 +531,8 @@ class SpeciesRepository {
                   diveId: Value(diveId),
                   speciesId: Value(sighting.speciesId),
                   notes: Value(sighting.notes),
+                  // A template has none; an undo's rows keep theirs.
+                  seenAtSeconds: Value(sighting.seenAtSeconds),
                 ),
                 sighting,
               ),
@@ -556,6 +578,8 @@ class SpeciesRepository {
                   diveId: Value(diveId),
                   speciesId: Value(sighting.speciesId),
                   notes: Value(sighting.notes),
+                  // A template has none; an undo's rows keep theirs.
+                  seenAtSeconds: Value(sighting.seenAtSeconds),
                 ),
                 sighting,
               ),

@@ -12,6 +12,11 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_accessNotes,
     FieldKind.longText,
   ),
+  // A dive site's street address (issue #5073).
+  'address': ConflictField(
+    (l) => l.settings_conflict_field_address,
+    FieldKind.longText,
+  ),
   'affiliations': ConflictField(
     (l) => DiveCenterField.affiliations.localizedDisplayName(l),
     FieldKind.shortText,
@@ -55,6 +60,11 @@ final Map<String, ConflictField> siteTripFields = {
   'avgSpeed': ConflictField(
     (l) => l.settings_conflict_field_avgSpeed,
     FieldKind.speed,
+  ),
+  // The clock of a packed item's bag assignment (trip_equipment, #4945).
+  'bagHlc': ConflictField(
+    (l) => l.settings_conflict_field_bagHlc,
+    FieldKind.opaque,
   ),
   'bearingDeg': ConflictField(
     (l) => l.settings_conflict_field_bearingDeg,
@@ -324,6 +334,11 @@ final Map<String, ConflictField> siteTripFields = {
   'notedAt': ConflictField(
     (l) => l.settings_conflict_field_notedAt,
     FieldKind.dateTime,
+  ),
+  // A dive site's opening hours as stored JSON, chosen as a whole.
+  'openingHours': ConflictField(
+    (l) => l.settings_conflict_field_openingHours,
+    FieldKind.openingHours,
   ),
   'operatorName': ConflictField(
     (l) => l.settings_conflict_field_operatorName,

@@ -1067,6 +1067,11 @@ class UddfImportParsers {
     site['accessNotes'] = getElementText(siteElement, 'accessnotes');
     site['mooringNumber'] = getElementText(siteElement, 'mooringnumber');
     site['parkingInfo'] = getElementText(siteElement, 'parkinginfo');
+    site['address'] = getElementText(siteElement, 'siteaddress');
+    site['phone'] = getElementText(siteElement, 'sitephone');
+    site['email'] = getElementText(siteElement, 'siteemail');
+    site['website'] = getElementText(siteElement, 'sitewebsite');
+    site['openingHours'] = getElementText(siteElement, 'openinghours');
     site['catalogueId'] = getElementText(siteElement, 'catalogueid');
     site['catalogueAnswers'] = getElementText(siteElement, 'catalogueanswers');
 
@@ -1150,6 +1155,9 @@ class UddfImportParsers {
     // Condition phase 3a: the parent link and the check-ins. Kept raw
     // (uddf ids and tag names) for the entity importer to resolve.
     item['parentRef'] = getElementText(itemElement, 'parentref');
+    // The equipment catalogue link and answers (issue #5118).
+    item['catalogueId'] = getElementText(itemElement, 'catalogueid');
+    item['catalogueAnswers'] = getElementText(itemElement, 'catalogueanswers');
     // The item's tag identity (issue #2651); adopted by the entity
     // importer only into an empty slot.
     item['passportId'] = getElementText(itemElement, 'passportid');
@@ -1352,6 +1360,10 @@ class UddfImportParsers {
     }
 
     record['notes'] = getElementText(recordElement, 'notes') ?? '';
+    record['firmwareVersion'] = getElementText(
+      recordElement,
+      'firmwareversion',
+    );
 
     return record;
   }

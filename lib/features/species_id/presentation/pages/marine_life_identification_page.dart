@@ -12,6 +12,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
 import 'package:submersion/features/species_id/presentation/widgets/naming_level_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/auto_apply_settings_section.dart';
+import 'package:submersion/features/species_id/presentation/widgets/box_limit_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -96,6 +97,7 @@ class _MarineLifeIdentificationPageState
                 ref.read(identifyFishOnOpenProvider.notifier).setEnabled(value),
           ),
           const NamingLevelSection(),
+          const BoxLimitSection(),
           const AutoApplySettingsSection(),
           ListTile(
             title: Text(l10n.settings_speciesId_kept),

@@ -17,6 +17,8 @@ import 'package:submersion/core/database/weather_fetched_at_repair.dart';
 import 'package:submersion/core/database/combine_source_slot_stamp.dart';
 import 'package:submersion/core/database/combined_dive_summary_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
+import 'package:submersion/core/database/site_derived_dive_values.dart';
+import 'package:submersion/core/database/engine_failure.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
@@ -27,6 +29,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/child_column_clears.dart';
 import 'package:submersion/core/services/sync/device_local_fields.dart';
+import 'package:submersion/core/services/sync/library_document_guards.dart';
 import 'package:submersion/core/services/sync/peer_device_name_store.dart';
 import 'package:submersion/core/services/sync/peer_sync_snapshot.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
@@ -53,6 +56,9 @@ import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 import 'package:submersion/core/services/sync/changeset_log/tombstone_horizon.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone_applier.dart';
+import 'package:submersion/core/services/sync/held_media_export.dart';
+import 'package:submersion/core/services/sync/held_media_releaser.dart';
+import 'package:submersion/core/services/sync/held_media_store.dart';
 import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
@@ -312,6 +318,17 @@ class SyncService {
 
   /// What the running apply has deleted for [_onIdentificationsDeleted].
   final List<DeletedIdentification> _deletedIdentifications = [];
+
+  /// Each device's schema, by id, as its manifest or a nearby hello gave
+  /// it: whose delete of held media is the diver's (issue #5122). Kept for
+  /// the app's run; each pull reads every manifest again before applying.
+  Map<String, int> _writerSchemas = const {};
+
+  void _recordWriterSchema(String? deviceId, int? schema) {
+    if (deviceId == null || schema == null) return;
+    _writerSchemas = {..._writerSchemas, deviceId: schema};
+  }
+
   final _log = LoggerService.forClass(SyncService);
   final _uuid = const Uuid();
 
@@ -443,11 +460,17 @@ class SyncService {
   /// when this device last synced with that peer: it scopes the two-sided
   /// edit conflict and the tombstone age guard to the peer, as the cloud
   /// path scopes them to its backend.
+  ///
+  /// [peerSchemaVersion] is the peer's build, from its hello: a delete of
+  /// held media it made is applied only from a build that keeps such media.
   Future<NearbyApplyResult> applyNearbyPayload(
     SyncPayload payload, {
     required DateTime? lastSync,
+    String? peerDeviceId,
+    int? peerSchemaVersion,
   }) {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
       final r = await _applyRemotePayload(payload, lastSync);
       return (
@@ -465,9 +488,11 @@ class SyncService {
     String filePath, {
     required DateTime? lastSync,
     String? peerDeviceId,
+    int? peerSchemaVersion,
     void Function(double fraction)? onProgress,
   }) {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
       final r = await _applyRemoteBaseFile(
         filePath,
@@ -782,6 +807,10 @@ class SyncService {
         // the folder and needs a fresh view).
         preListedFiles: fence.files,
         peerNames: _peerNames,
+        onPeerManifest: (manifest) => _recordWriterSchema(
+          manifest.deviceId,
+          manifest.writerSchemaVersion ?? manifest.schemaVersion,
+        ),
         apply: (payload) async {
           final r = await _applyRemotePayload(payload, lastSyncTime);
           recordsSynced += r.recordsApplied;
@@ -888,6 +917,24 @@ class SyncService {
         0.8,
         _l10n.settings_cloudSync_progress_publishing,
       );
+      // Media kept with no place stays out of the export while a device in
+      // the library would delete it (issue #5122). Rows held back before go
+      // out once it is safe: stamped again before the export reads them.
+      // Peers on another library epoch are inert (the reader skips them),
+      // so they never hold anything back.
+      final holdUnplacedMedia = olderPeersPresent(pullResult.peerManifests, {
+        ...fencedPeerIds,
+        ...pullResult.skippedPeerDeviceIds,
+        deviceId,
+      });
+      try {
+        await HeldMediaReleaser(
+          db: DatabaseService.instance.database,
+          sync: _syncRepository,
+        ).release(holding: holdUnplacedMedia);
+      } catch (e) {
+        _log.warning('Held media release failed (non-fatal): $e');
+      }
       final deletions = await _syncRepository.getAllDeletions();
       var publishAttempted = false;
       // When the publish read its export snapshot (see
@@ -919,6 +966,7 @@ class SyncService {
               _recordUploadNonce(nonce, provider.providerId),
           deviceName: await _deviceNameForManifest(),
           appliedPeerHlc: appliedPeerHlc,
+          holdUnplacedMedia: holdUnplacedMedia,
           // Republish our log from what we actually hold now. Without this
           // the cold-start above never converges: our manifest keeps
           // claiming an HLC we no longer have, so the next sync detects the
@@ -1099,7 +1147,9 @@ class SyncService {
       _log.error('Changeset sync failed', error: e, stackTrace: stackTrace);
       return SyncResult(
         status: SyncResultStatus.error,
-        message: _formatSyncError(e, stackTrace),
+        message: isWasmEngineTrap(e)
+            ? _l10n.settings_cloudSync_result_databaseStopped
+            : _formatSyncError(e, stackTrace),
       );
     }
   }
@@ -1317,7 +1367,7 @@ class SyncService {
       );
       return _libraryFailure(
         e,
-        _l10n.settings_cloudSync_result_rebuildFailed('$e'),
+        _failureText(e, _l10n.settings_cloudSync_result_rebuildFailed),
       );
     }
   }
@@ -1431,6 +1481,15 @@ class SyncService {
 
   /// What a library operation that failed on [e] reports: a refusal as one, so
   /// its error offers a sign-in (issue #3811), anything else as [message].
+  /// [e] as a diver reads it in [wrap]: one line naming the failure that
+  /// started it, never drift's stack-carrying text (issue #5174). A browser
+  /// engine that stopped working says to reload instead, since a retry in
+  /// the same page fails the same way.
+  String _failureText(Object e, String Function(String error) wrap) =>
+      isWasmEngineTrap(e)
+      ? _l10n.settings_cloudSync_result_databaseStopped
+      : wrap(errorSummary(e));
+
   SyncResult _libraryFailure(Object e, String message) =>
       e is CloudStorageException && e.accessRefused
       ? SyncResult(
@@ -1458,11 +1517,12 @@ class SyncService {
       (line) => line.contains('lib/'),
       orElse: () => '',
     );
+    final summary = errorSummary(error);
     if (location.isEmpty) {
-      return error.toString();
+      return summary;
     }
     final cleaned = location.trim().replaceFirst(RegExp(r'^#\\d+\\s+'), '');
-    return '${error.toString()} ($cleaned)';
+    return '$summary ($cleaned)';
   }
 
   Future<_MergeResult> _applyRemotePayload(
@@ -1537,6 +1597,10 @@ class SyncService {
   /// download with no primary row, which the v356 stamp then took for a
   /// combined dive, and a live series duplicating its source's own under
   /// another computer's label (issue #4847); both read the touched dives.
+  /// One below v398 copies a site's altitude and water type onto a dive it
+  /// links (issue #5040); that clear reads the touched dives. The v398 fill
+  /// of empty entry and exit methods is not repeated here: it would put
+  /// back a method the diver cleared on another device.
   Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1547,6 +1611,9 @@ class SyncService {
       // base-file path runs this after its apply has committed.
       if (await fillDiveWaterTempsFromSources(db, diveIds: touchedDiveIds) >
           0) {
+        db.notifyUpdates({TableUpdate.onTable(db.dives)});
+      }
+      if (await clearSiteCopiedDiveValues(db, diveIds: touchedDiveIds) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.dives)});
       }
       if (await stampCombinedDiveSourceSlots(db, diveIds: touchedDiveIds) > 0) {
@@ -2244,6 +2311,12 @@ class SyncService {
           (type: 'media', records: data.media, hasUpdatedAt: false),
           // After both parents (media and tags), issue #1970.
           (type: 'mediaTags', records: data.mediaTags, hasUpdatedAt: false),
+          // After both parents (media and equipment), issue #5046.
+          (
+            type: 'mediaEquipment',
+            records: data.mediaEquipment,
+            hasUpdatedAt: false,
+          ),
           (
             type: 'mediaEnrichment',
             records: data.mediaEnrichment,
@@ -2962,8 +3035,16 @@ class SyncService {
     var applied = 0;
     var conflicts = 0;
     var failed = 0;
-    // A library site ignores a personal tombstone (issue #2567).
+    // A library site ignores a personal tombstone (issue #2567), and so
+    // does a library document (issue #4713).
     final librarySites = await _serializer.librarySiteIds();
+    // Media held back from an older device ignores that device's delete
+    // (issue #5122): its orphan sweep or a delete cascade. A delete the
+    // diver made on a device that keeps such media is applied.
+    final heldMedia = await HeldMediaStore().heldIds();
+    final libraryDocuments = await libraryDocumentIds(
+      DatabaseService.instance.database,
+    );
 
     for (final entry in deletions.entries) {
       final entityType = entry.key;
@@ -2996,6 +3077,18 @@ class SyncService {
           if (entityType == 'diveSites' && librarySites.contains(recordId)) {
             continue;
           }
+          if (entityType == 'documents' &&
+              libraryDocuments.contains(recordId)) {
+            continue;
+          }
+          if (libraryDocuments.isNotEmpty &&
+              libraryDocumentChildEntities.contains(entityType)) {
+            final local = await _serializer.fetchRecord(entityType, recordId);
+            if (local != null &&
+                libraryDocuments.contains(local['documentId'])) {
+              continue;
+            }
+          }
           // A child row of a library site (its types, tags, species, hides
           // or features) is just as much outside the personal sync.
           if (librarySites.isNotEmpty &&
@@ -3005,6 +3098,25 @@ class SyncService {
             final local = await _serializer.fetchRecord(entityType, recordId);
             if (local != null && librarySites.contains(local['siteId'])) {
               continue;
+            }
+          }
+          // Held here, or kept with no place and not held yet (it lost its
+          // place since the last publish): an older device's sweep or
+          // cascade could send this delete.
+          if ((entityType == 'media' ||
+                  heldMediaChildEntities.contains(entityType)) &&
+              !isDeliberateHeldMediaDelete(deletion.hlc, _writerSchemas)) {
+            final mediaId = entityType == 'media'
+                ? recordId
+                : (await _serializer.fetchRecord(
+                        entityType,
+                        recordId,
+                      ))?['mediaId']
+                      as String?;
+            if (mediaId != null) {
+              if (heldMedia.contains(mediaId)) continue;
+              final media = await _serializer.fetchRecord('media', mediaId);
+              if (media != null && isUnplacedKeptMediaRow(media)) continue;
             }
           }
           if (pendingByEntity[entityType]?.contains(recordId) == true) {
@@ -3278,6 +3390,7 @@ class SyncService {
     'siteTags': false,
     'equipmentTags': false,
     'mediaTags': false,
+    'mediaEquipment': false,
     'documentTags': false,
     'equipmentShares': false,
     'tripEquipment': false,
@@ -3587,6 +3700,10 @@ class SyncService {
     // in. Nullable: deleting the parent orphans the child, never drops it.
     'equipment': [
       (field: 'parentEquipmentId', parent: 'equipment', nullable: true),
+      // v397: who sold the item (issue #5140). Cleared, not skipped: the
+      // item outlives its seller, whose name stays in `retailer`.
+      (field: 'sellerBuddyId', parent: 'buddies', nullable: true),
+      (field: 'sellerDiveCenterId', parent: 'diveCenters', nullable: true),
     ],
     'diveTanks': [
       (field: 'diveId', parent: 'dives', nullable: false),
@@ -3723,6 +3840,11 @@ class SyncService {
     'mediaTags': [
       (field: 'mediaId', parent: 'media', nullable: false),
       (field: 'tagId', parent: 'tags', nullable: false),
+    ],
+    // v395: gear linked to photos and videos (issue #5046).
+    'mediaEquipment': [
+      (field: 'mediaId', parent: 'media', nullable: false),
+      (field: 'equipmentId', parent: 'equipment', nullable: false),
     ],
     'documentTags': [
       (field: 'documentId', parent: 'documents', nullable: false),
@@ -4030,6 +4152,17 @@ class SyncService {
         if (records.isEmpty) {
           return const _MergeResult(recordsApplied: 0, conflictsFound: 0);
         }
+      }
+    }
+    // Nor a row of a shared library document (issue #4713).
+    if (entityType == 'documents' ||
+        libraryDocumentChildEntities.contains(entityType)) {
+      final guarded = await libraryDocumentIds(
+        DatabaseService.instance.database,
+      );
+      records = withoutLibraryDocumentRows(entityType, records, guarded);
+      if (records.isEmpty) {
+        return const _MergeResult(recordsApplied: 0, conflictsFound: 0);
       }
     }
     // Before anything fills a key the peer left out (issue #4954).
@@ -5234,7 +5367,7 @@ class SyncService {
       );
       return _libraryFailure(
         e,
-        _l10n.settings_cloudSync_result_libraryReplaceFailed('$e'),
+        _failureText(e, _l10n.settings_cloudSync_result_libraryReplaceFailed),
       );
     }
   }
@@ -5305,11 +5438,24 @@ class SyncService {
     final watermark = state?.publishedHlcHigh;
     SyncPayload? pending;
     if (watermark != null) {
+      // Media held back from an older device (issue #5122) is in no cloud
+      // log, and sits below the watermark: stamped again, it is in the
+      // snapshot. The snapshot holds nothing back, as it never leaves this
+      // device; the next publish decides what to hold.
+      try {
+        await HeldMediaReleaser(
+          db: db,
+          sync: _syncRepository,
+        ).release(holding: false);
+      } catch (e) {
+        _log.warning('Held media release before rejoin failed: $e');
+      }
       pending = await _serializer.exportChangeset(
         deviceId: deviceId,
         hlcWatermark: watermark,
         deletions: await _syncRepository.getAllDeletions(),
         seq: 0,
+        holdUnplacedMedia: false,
       );
     }
 
@@ -5719,7 +5865,7 @@ class SyncService {
       );
       return _libraryFailure(
         e,
-        _l10n.settings_cloudSync_result_adoptFailed('$e'),
+        _failureText(e, _l10n.settings_cloudSync_result_adoptFailed),
       );
     }
   }

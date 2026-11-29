@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:xml/xml.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/constants/enums.dart' hide Visibility;
 import 'package:submersion/core/constants/enums.dart' as enums;
 import 'package:submersion/core/services/export/models/currency_backup_data.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/core/services/export/models/export_service_record.dar
 import 'package:submersion/core/services/export/uddf/uddf_sighting_amount.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
+import 'package:submersion/core/services/export/uddf/uddf_sighting_time.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_custom_fields.dart';
 import 'package:submersion/core/services/export/uddf/uddf_dive_durations.dart';
@@ -121,6 +123,30 @@ class UddfExportBuilders {
         if (site.parkingInfo != null && site.parkingInfo!.isNotEmpty) {
           builder.element('parkinginfo', nest: site.parkingInfo);
         }
+        // Contact details and opening hours (issue #5073), in Submersion's
+        // own elements; UDDF's <address> belongs to people, not sites.
+        // The pretty-printed file reflows text, so the address's lines are
+        // joined to stay readable as one.
+        for (final (element, value) in [
+          (
+            'siteaddress',
+            site.address
+                ?.split(RegExp(r'\s*\n\s*'))
+                .where((line) => line.trim().isNotEmpty)
+                .join(', '),
+          ),
+          ('sitephone', site.phone),
+          ('siteemail', site.email),
+          ('sitewebsite', site.website),
+        ]) {
+          if (value != null && value.trim().isNotEmpty) {
+            builder.element(element, nest: value);
+          }
+        }
+        final openingHours = encodeOpeningHours(site.openingHours);
+        if (openingHours != null) {
+          builder.element('openinghours', nest: openingHours);
+        }
         // The built-in catalogue record the site was adopted from. Nothing
         // else in the file can rebuild it.
         if (site.catalogueId != null && site.catalogueId!.isNotEmpty) {
@@ -217,8 +243,13 @@ class UddfExportBuilders {
                 nest: (dive.airTemp! + 273.15).toString(),
               );
             }
-            if (dive.altitude != null) {
-              builder.element('altitude', nest: dive.altitude.toString());
+            // The effective altitude, as the water type below: a reader
+            // of the file has no site fallback (issue #5040).
+            if (dive.effectiveAltitude != null) {
+              builder.element(
+                'altitude',
+                nest: dive.effectiveAltitude.toString(),
+              );
             }
             if (dive.surfacePressure != null) {
               // UDDF stores pressure in Pascal (bar * 100000)
@@ -493,6 +524,7 @@ class UddfExportBuilders {
                       attributes: {
                         'speciesref': 'species_${sighting.speciesId}',
                         ...UddfSightingAmount.attributes(sighting.amount),
+                        ...UddfSightingTime.attributes(sighting.seenAtSeconds),
                       },
                       nest: () {
                         if (sighting.notes.isNotEmpty) {
@@ -928,6 +960,18 @@ class UddfExportBuilders {
                             when itemIds.contains(parent)) {
                           builder.element('parentref', nest: 'equip_$parent');
                         }
+                        // The equipment catalogue record the item is and
+                        // what the diver settled about catalogue records
+                        // for it (issue #5118). Nothing else in the file
+                        // can rebuild either.
+                        if (item.catalogueId case final id?
+                            when id.isNotEmpty) {
+                          builder.element('catalogueid', nest: id);
+                        }
+                        if (item.catalogueAnswers.encode()
+                            case final answers?) {
+                          builder.element('catalogueanswers', nest: answers);
+                        }
                         final mine =
                             observationsByItem[item.id] ??
                             const <EquipmentObservation>[];
@@ -1185,6 +1229,10 @@ class UddfExportBuilders {
                         }
                         if (record.notes.isNotEmpty) {
                           builder.element('notes', nest: record.notes);
+                        }
+                        // The version a firmware update installed (#5104).
+                        if (record.firmwareVersion case final version?) {
+                          builder.element('firmwareversion', nest: version);
                         }
                       },
                     );

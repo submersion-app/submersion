@@ -437,4 +437,37 @@ void main() {
       expect(plannedSwitchOffered(timed, hasPrimarySource: null), isFalse);
     });
   });
+
+  // Issue #5166.
+  group('datedAfterTomorrow', () {
+    DateTime now() => DateTime(2026, 11, 28, 23, 30);
+
+    test('today and tomorrow are not', () {
+      expect(
+        datedAfterTomorrow(DateTime.utc(2026, 11, 28, 9), now: now),
+        isFalse,
+      );
+      expect(
+        datedAfterTomorrow(DateTime.utc(2026, 11, 29, 23), now: now),
+        isFalse,
+      );
+    });
+
+    test('the day after tomorrow and later are', () {
+      expect(datedAfterTomorrow(DateTime.utc(2026, 11, 30), now: now), isTrue);
+      expect(datedAfterTomorrow(DateTime.utc(2027, 1, 1), now: now), isTrue);
+    });
+
+    test('the month end rolls over', () {
+      DateTime monthEnd() => DateTime(2026, 11, 30, 8);
+      expect(
+        datedAfterTomorrow(DateTime.utc(2026, 12, 1), now: monthEnd),
+        isFalse,
+      );
+      expect(
+        datedAfterTomorrow(DateTime.utc(2026, 12, 2), now: monthEnd),
+        isTrue,
+      );
+    });
+  });
 }

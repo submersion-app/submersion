@@ -121,6 +121,11 @@ class DiverSettings extends Table {
       text().withDefault(const Constant('salt'))();
   TextColumn get defaultCurrency => text().withDefault(const Constant('USD'))();
 
+  /// v403: the currencies this diver lists first in every currency picker, a
+  /// JSON list of ISO 4217 codes in the diver's order (issue #4997). Null
+  /// means the built-in defaults; an empty list means none.
+  TextColumn get preferredCurrencyCodes => text().nullable()();
+
   /// v144: per-diver calibration deciding which measured distances count as
   /// excellent/good/moderate/poor visibility.
   ///
@@ -226,6 +231,11 @@ class DiverSettings extends Table {
   // the ppO2 a diluent may reach on a flush, which sets its MOD.
   RealColumn get ccrSetpointLow => real().withDefault(const Constant(0.7))();
   RealColumn get ccrSetpointHigh => real().withDefault(const Constant(1.3))();
+  // The depth (m) a CCR plan switches from the low to the high setpoint
+  // (v387, issue #3793). A plan's own switch depth, or its switch-off flag,
+  // overrides it.
+  RealColumn get ccrSetpointSwitchDepth =>
+      real().withDefault(const Constant(10.0))();
   RealColumn get ccrDiluentModPpO2 => real().withDefault(const Constant(1.6))();
   IntColumn get cnsWarningThreshold =>
       integer().withDefault(const Constant(80))();
@@ -347,8 +357,24 @@ class DiverSettings extends Table {
   BoolColumn get showMapBackgroundOnSiteCards =>
       boolean().withDefault(const Constant(false))();
 
-  /// A small flag beside site locations and trips (v360, issue #4426).
+  /// A small flag beside site locations (v360, issue #4426). Covered every
+  /// flag until v396; now the Sites switch only (issue #5001).
   BoolColumn get showCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag beside each dive's site location (v396, issue #5001),
+  /// seeded from [showCountryFlags] on upgrade.
+  BoolColumn get showDiveCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// A small flag badge on each buddy's photo (v396, issue #5001), seeded
+  /// from [showCountryFlags] on upgrade.
+  BoolColumn get showBuddyCountryFlags =>
+      boolean().withDefault(const Constant(true))();
+
+  /// The flags of each trip's countries (v396, issue #5001), seeded from
+  /// [showCountryFlags] on upgrade.
+  BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
   // Dive profile markers
   BoolColumn get showMaxDepthMarker =>
@@ -452,6 +478,13 @@ class DiverSettings extends Table {
   /// SettingsNotifier). Null reads as off and 100.
   BoolColumn get profileMetricsFollowViewport => boolean().nullable()();
   RealColumn get pscrRatio => real().nullable()();
+
+  /// v389 (issue #5069): the profile chart zooms time alone. Pairs with
+  /// [profileMetricsFollowViewport] as one Zoom choice, so it has the same
+  /// shape: nullable ON PURPOSE, null marking a row that has never held a
+  /// value, adopted from this device's pref like the pair above. Null reads
+  /// as off.
+  BoolColumn get profileZoomTimeOnly => boolean().nullable()();
   // Map style (v67)
   TextColumn get mapStyle =>
       text().withDefault(const Constant('openStreetMap'))();
@@ -524,6 +557,10 @@ class DiverSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get defaultShowComputerRmv =>
       boolean().withDefault(const Constant(false))();
+  // v406: default visibility for the trim line on the dive profile, the
+  // angle a computer such as the Halcyon Symbios logs (issue #5098).
+  BoolColumn get defaultShowTrim =>
+      boolean().withDefault(const Constant(false))();
   // v371: the dive types this diver starred to list first in the pickers, a
   // sorted JSON list of ids (issue #4413). Null means none.
   TextColumn get favouriteDiveTypeIds => text().nullable()();
@@ -592,6 +629,8 @@ class DiverSettings extends Table {
   IntColumn get profileColorAveloBuoyancy => integer().nullable()();
   IntColumn get profileColorAveloGasRemaining => integer().nullable()();
   IntColumn get profileColorComputerRmv => integer().nullable()();
+  // v406: the trim line (issue #5098).
+  IntColumn get profileColorTrim => integer().nullable()();
   // coverage:ignore-end
   // Data source badge visibility (v55)
   BoolColumn get showDataSourceBadges =>

@@ -24,6 +24,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_profile_series.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/pop_out/presentation/widgets/shown_dive_reporter.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -52,6 +53,7 @@ import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/new_dive_request.dart';
 import 'package:submersion/features/dive_log/presentation/pages/new_dive_after_create.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_site_row.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_rules.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/new_dive_prefill.dart';
@@ -438,7 +440,13 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ShownDiveReporter(
+    // The profile pop-out follows the dive shown here (issue #5078).
+    diveId: widget.newDiveRequest != null ? '' : widget.diveId,
+    child: _buildPage(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
     // A new dive has no stored row to read, review or redirect for.
     if (widget.newDiveRequest != null) return buildNewDive(context);
     final embeddedSiteId = widget.embeddedSiteId;

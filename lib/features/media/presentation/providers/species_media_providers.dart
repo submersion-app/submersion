@@ -6,6 +6,7 @@ import 'package:submersion/features/media/data/repositories/media_species_reposi
 import 'package:submersion/features/media/data/services/species_tagging_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_library_filter.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_candidate_group.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -87,14 +88,18 @@ final speciesTagCandidatesProvider =
 /// The species tags on one photo, as the viewer's chips show them. Ticks on
 /// species too, so a renamed custom species relabels its chip.
 final mediaTagChipsProvider =
-    FutureProvider.family<List<SpeciesTagChip>, String>((ref, mediaId) async {
-      final repository = ref.watch(mediaSpeciesRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchTagChanges());
-      ref.invalidateSelfWhen(
-        ref.watch(speciesRepositoryProvider).watchSpeciesChanges(),
-      );
-      return repository.getTagChipsForMedia(mediaId);
-    });
+    FutureProvider.family<List<SpeciesTagChip>, String>(readMediaTagChips);
+
+/// The body of [mediaTagChipsProvider], also read by the Identify viewer's scope
+/// (issue #5122), where it reads that session's stores.
+Future<List<SpeciesTagChip>> readMediaTagChips(Ref ref, String mediaId) async {
+  final repository = ref.watch(mediaSpeciesRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchTagChanges());
+  ref.invalidateSelfWhen(
+    ref.watch(speciesRepositoryProvider).watchSpeciesChanges(),
+  );
+  return repository.getTagChipsForMedia(mediaId);
+}
 
 /// Newest tagged photo per species, for the Species page's tile avatars.
 /// One query for the whole list; derived, never chosen (built-in species
@@ -119,25 +124,28 @@ void invalidateOnSpeciesCoverChanges(Ref ref) {
   );
 }
 
-/// How many photos on one dive carry each species tag, for the sighting
-/// rows' photo chips.
-final diveSpeciesPhotoCountsProvider =
-    FutureProvider.family<Map<String, int>, String>((ref, diveId) async {
+/// How many photos and videos on one dive carry each species tag, for the
+/// sighting rows' media chips (issue #5177).
+final diveSpeciesMediaCountsProvider =
+    FutureProvider.family<Map<String, SpeciesMediaCount>, String>((
+      ref,
+      diveId,
+    ) async {
       final repository = ref.watch(mediaSpeciesRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchTagChanges());
       ref.invalidateSelfWhen(
         ref.watch(mediaRepositoryProvider).watchMediaChanges(),
       );
-      return repository.getPhotoCountsBySpeciesForDive(diveId);
+      return repository.getMediaCountsBySpeciesForDive(diveId);
     });
 
-/// Identifies one dive's photos of one species.
+/// Identifies one dive's photos and videos of one species.
 typedef DiveSpeciesKey = ({String diveId, String speciesId});
 
-/// The photos on [DiveSpeciesKey.diveId] tagged with
+/// The photos and videos on [DiveSpeciesKey.diveId] tagged with
 /// [DiveSpeciesKey.speciesId], in the species gallery's order: that gallery
 /// narrowed to one dive, so the viewer opened from a sighting row shows the
-/// same photos the Species page would.
+/// same media the Species page would.
 final mediaForDiveSpeciesProvider =
     FutureProvider.family<List<MediaItem>, DiveSpeciesKey>((ref, key) async {
       final repository = ref.watch(mediaSpeciesRepositoryProvider);

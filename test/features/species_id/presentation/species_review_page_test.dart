@@ -138,7 +138,7 @@ void main() {
       expect(markerIn(suggestedRowKey), findsOneWidget);
       expect(markerIn(taggedRowKey), findsNothing);
       // The dive's list: a review row passes no photo position.
-      expect(nearbyAsked.toSet(), {(diveId: 'd1', photo: null)});
+      expect(nearbyAsked.toSet(), {(diveId: 'd1', photo: null, siteId: null)});
     });
 
     testWidgets('a tagged row of a catalogue species on the list says so', (
@@ -227,7 +227,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(nearbyAsked.toSet(), {
-        (diveId: null, photo: const GeoPoint(12.2, -68.3)),
+        (diveId: null, photo: const GeoPoint(12.2, -68.3), siteId: null),
       });
       expect(markerIn('species_review_row_g:1_e'), findsOneWidget);
     });
@@ -356,6 +356,27 @@ void main() {
       await tester.tap(find.text('Queen Parrotfish'));
       await tester.pumpAndSettle();
       expect(find.text('Recorded nearby'), findsOneWidget);
+    });
+
+    testWidgets('neither a row nor its photos show a score: a model score is '
+        'not how often a name is right (issue #5121)', (tester) async {
+      final twoPhotos = ReviewRow(
+        key: 'g:1',
+        candidate: suggestedRow.candidate,
+        items: [
+          ...suggestedRow.items,
+          ReviewItem(
+            media: testMediaItem(id: 'c', diveId: 'd1'),
+            suggestion: suggestion,
+            score: 0.64,
+          ),
+        ],
+      );
+      await pump(tester, taggedRows: const [], suggestedRows: [twoPhotos]);
+      expect(find.textContaining('%'), findsNothing);
+      await tester.tap(find.text('Queen Parrotfish'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('%'), findsNothing);
     });
   });
 

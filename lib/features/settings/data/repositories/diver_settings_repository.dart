@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/material.dart';
+
 import 'package:drift/drift.dart';
 import 'package:submersion/features/insights/domain/trend_gap_threshold.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
@@ -11,13 +14,13 @@ import 'package:submersion/features/settings/data/repositories/profile_metric_co
 import 'package:submersion/core/built_ins/hidden_built_ins_codec.dart';
 import 'package:submersion/core/constants/place_name_language.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
-import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/card_color.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
@@ -140,12 +143,19 @@ class DiverSettingsRepository {
   /// Which of the diver's settings columns that adopt a device-local pref
   /// (v262, issue #2948) have never held a value. A missing row counts as
   /// unset for both: the load creates it with both columns null.
-  Future<({bool pscrRatio, bool profileMetricsFollowViewport})>
+  Future<
+    ({
+      bool pscrRatio,
+      bool profileMetricsFollowViewport,
+      bool profileZoomTimeOnly,
+    })
+  >
   unsetAdoptableColumns(String diverId) async {
     final row = await _rowFor(diverId);
     return (
       pscrRatio: row?.pscrRatio == null,
       profileMetricsFollowViewport: row?.profileMetricsFollowViewport == null,
+      profileZoomTimeOnly: row?.profileZoomTimeOnly == null,
     );
   }
 
@@ -160,8 +170,11 @@ class DiverSettingsRepository {
     String diverId, {
     double? pscrRatio,
     bool? profileMetricsFollowViewport,
+    bool? profileZoomTimeOnly,
   }) async {
-    if (pscrRatio == null && profileMetricsFollowViewport == null) {
+    if (pscrRatio == null &&
+        profileMetricsFollowViewport == null &&
+        profileZoomTimeOnly == null) {
       return false;
     }
     try {
@@ -197,6 +210,20 @@ class DiverSettingsRepository {
                       profileMetricsFollowViewport: Value(
                         profileMetricsFollowViewport,
                       ),
+                      updatedAt: Value(now),
+                    ),
+                  );
+        }
+        if (profileZoomTimeOnly != null) {
+          written +=
+              await (_db.update(_db.diverSettings)..where(
+                    (t) =>
+                        t.diverId.equals(diverId) &
+                        t.profileZoomTimeOnly.isNull(),
+                  ))
+                  .write(
+                    DiverSettingsCompanion(
+                      profileZoomTimeOnly: Value(profileZoomTimeOnly),
                       updatedAt: Value(now),
                     ),
                   );
@@ -249,6 +276,9 @@ class DiverSettingsRepository {
                 gasModel: Value(s.gasModel.name),
                 defaultPlannerWaterType: Value(s.defaultPlannerWaterType.name),
                 defaultCurrency: Value(s.defaultCurrency),
+                preferredCurrencyCodes: Value(
+                  encodePreferredCurrencyCodes(s.preferredCurrencyCodes),
+                ),
                 visibilityScalePreset: Value(s.visibilityScalePreset.name),
                 visibilityScaleExcellentM: Value(s.visibilityScaleExcellentM),
                 visibilityScaleGoodM: Value(s.visibilityScaleGoodM),
@@ -287,6 +317,7 @@ class DiverSettingsRepository {
                 maxO2DepthMeters: Value(s.maxO2DepthMeters),
                 ccrSetpointLow: Value(s.ccrSetpointLow),
                 ccrSetpointHigh: Value(s.ccrSetpointHigh),
+                ccrSetpointSwitchDepth: Value(s.ccrSetpointSwitchDepth),
                 ccrDiluentModPpO2: Value(s.ccrDiluentModPpO2),
                 cnsWarningThreshold: Value(s.cnsWarningThreshold),
                 ascentRateWarning: Value(s.ascentRateWarning),
@@ -376,6 +407,9 @@ class DiverSettingsRepository {
                   s.showMapBackgroundOnSiteCards,
                 ),
                 showCountryFlags: Value(s.showCountryFlags),
+                showDiveCountryFlags: Value(s.showDiveCountryFlags),
+                showBuddyCountryFlags: Value(s.showBuddyCountryFlags),
+                showTripCountryFlags: Value(s.showTripCountryFlags),
                 showMaxDepthMarker: Value(s.showMaxDepthMarker),
                 pinProfileOnScroll: Value(s.pinProfileOnScroll),
                 showPressureThresholdMarkers: Value(
@@ -414,6 +448,7 @@ class DiverSettingsRepository {
                   s.defaultShowAveloGasRemaining,
                 ),
                 defaultShowComputerRmv: Value(s.defaultShowComputerRmv),
+                defaultShowTrim: Value(s.defaultShowTrim),
                 favouriteDiveTypeIds: Value(
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
@@ -666,6 +701,9 @@ class DiverSettingsRepository {
       gasModel: Value(settings.gasModel.name),
       defaultPlannerWaterType: Value(settings.defaultPlannerWaterType.name),
       defaultCurrency: Value(settings.defaultCurrency),
+      preferredCurrencyCodes: Value(
+        encodePreferredCurrencyCodes(settings.preferredCurrencyCodes),
+      ),
       visibilityScalePreset: Value(settings.visibilityScalePreset.name),
       visibilityScaleExcellentM: Value(settings.visibilityScaleExcellentM),
       visibilityScaleGoodM: Value(settings.visibilityScaleGoodM),
@@ -704,6 +742,7 @@ class DiverSettingsRepository {
       maxO2DepthMeters: Value(settings.maxO2DepthMeters),
       ccrSetpointLow: Value(settings.ccrSetpointLow),
       ccrSetpointHigh: Value(settings.ccrSetpointHigh),
+      ccrSetpointSwitchDepth: Value(settings.ccrSetpointSwitchDepth),
       ccrDiluentModPpO2: Value(settings.ccrDiluentModPpO2),
       cnsWarningThreshold: Value(settings.cnsWarningThreshold),
       ascentRateWarning: Value(settings.ascentRateWarning),
@@ -769,6 +808,7 @@ class DiverSettingsRepository {
       profileMetricsFollowViewport: Value(
         settings.profileMetricsFollowViewport,
       ),
+      profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
       mapStyle: Value(settings.mapStyle.name),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
@@ -789,6 +829,9 @@ class DiverSettingsRepository {
         settings.showMapBackgroundOnSiteCards,
       ),
       showCountryFlags: Value(settings.showCountryFlags),
+      showDiveCountryFlags: Value(settings.showDiveCountryFlags),
+      showBuddyCountryFlags: Value(settings.showBuddyCountryFlags),
+      showTripCountryFlags: Value(settings.showTripCountryFlags),
       showMaxDepthMarker: Value(settings.showMaxDepthMarker),
       pinProfileOnScroll: Value(settings.pinProfileOnScroll),
       showPressureThresholdMarkers: Value(
@@ -823,6 +866,7 @@ class DiverSettingsRepository {
         settings.defaultShowAveloGasRemaining,
       ),
       defaultShowComputerRmv: Value(settings.defaultShowComputerRmv),
+      defaultShowTrim: Value(settings.defaultShowTrim),
       favouriteDiveTypeIds: Value(
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
@@ -962,6 +1006,9 @@ class DiverSettingsRepository {
           PlannerWaterType.values.asNameMap()[row.defaultPlannerWaterType] ??
           PlannerWaterType.salt,
       defaultCurrency: row.defaultCurrency,
+      preferredCurrencyCodes: decodePreferredCurrencyCodes(
+        row.preferredCurrencyCodes,
+      ),
       visibilityScalePreset: _parseVisibilityScalePreset(
         row.visibilityScalePreset,
       ),
@@ -1000,6 +1047,7 @@ class DiverSettingsRepository {
       maxO2DepthMeters: row.maxO2DepthMeters,
       ccrSetpointLow: row.ccrSetpointLow,
       ccrSetpointHigh: row.ccrSetpointHigh,
+      ccrSetpointSwitchDepth: row.ccrSetpointSwitchDepth,
       ccrDiluentModPpO2: row.ccrDiluentModPpO2,
       cnsWarningThreshold: row.cnsWarningThreshold,
       ascentRateWarning: row.ascentRateWarning,
@@ -1068,6 +1116,8 @@ class DiverSettingsRepository {
       profileMetricsFollowViewport:
           row.profileMetricsFollowViewport ??
           _defaults.profileMetricsFollowViewport,
+      profileZoomTimeOnly:
+          row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
       mapStyle: MapStyle.fromName(row.mapStyle),
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
@@ -1084,6 +1134,9 @@ class DiverSettingsRepository {
       cardPhotoOverlayLight: row.cardPhotoOverlayLight,
       showMapBackgroundOnSiteCards: row.showMapBackgroundOnSiteCards,
       showCountryFlags: row.showCountryFlags,
+      showDiveCountryFlags: row.showDiveCountryFlags,
+      showBuddyCountryFlags: row.showBuddyCountryFlags,
+      showTripCountryFlags: row.showTripCountryFlags,
       showMaxDepthMarker: row.showMaxDepthMarker,
       pinProfileOnScroll: row.pinProfileOnScroll,
       showPressureThresholdMarkers: row.showPressureThresholdMarkers,
@@ -1114,6 +1167,7 @@ class DiverSettingsRepository {
       defaultShowAveloBuoyancy: row.defaultShowAveloBuoyancy,
       defaultShowAveloGasRemaining: row.defaultShowAveloGasRemaining,
       defaultShowComputerRmv: row.defaultShowComputerRmv,
+      defaultShowTrim: row.defaultShowTrim,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,
@@ -1370,5 +1424,34 @@ Set<String> _decodeDisabledRules(String? raw) {
     return decoded.whereType<String>().toSet();
   } on FormatException {
     return const {};
+  }
+}
+
+/// JSON-encodes the preferred currencies in their order; null when they are
+/// the built-in defaults, so a diver who never chose keeps following them.
+@visibleForTesting
+String? encodePreferredCurrencyCodes(List<String> codes) {
+  if (listEquals(codes, kDefaultPreferredCurrencyCodes)) return null;
+  return jsonEncode(codes);
+}
+
+/// The preferred currencies stored in [raw]: the built-in defaults for null
+/// or a malformed value (a bad sync payload must not empty every picker), and
+/// the normalised codes otherwise, an empty list included.
+@visibleForTesting
+List<String> decodePreferredCurrencyCodes(String? raw) {
+  if (raw == null || raw.isEmpty) return kDefaultPreferredCurrencyCodes;
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return kDefaultPreferredCurrencyCodes;
+    final codes = normalizePreferredCurrencyCodes(decoded.whereType<String>());
+    // Only a stored `[]` means "none"; a list whose every entry is invalid
+    // is malformed.
+    if (codes.isEmpty && decoded.isNotEmpty) {
+      return kDefaultPreferredCurrencyCodes;
+    }
+    return List.unmodifiable(codes);
+  } on FormatException {
+    return kDefaultPreferredCurrencyCodes;
   }
 }

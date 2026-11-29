@@ -54,8 +54,8 @@ void main() {
       'cylinderConfigs': 'Cylinder configuration',
       'diveComputers': 'Dive computer',
       'diveDataSources': 'Data source',
-      'diveTanks': 'Tank',
-      'divePlanTanks': 'Planned tank',
+      'diveTanks': 'Cylinder',
+      'divePlanTanks': 'Planned cylinder',
       'divePlans': 'Dive plan',
       'divePlanSeries': 'Dive series',
       'trips': 'Trip',
@@ -164,6 +164,9 @@ void main() {
         ('parentEquipmentId', 'equipment', 'Installed in'),
         ('componentEquipmentId', 'equipment', 'Component'),
         ('transmitterEquipmentId', 'equipment', 'Transmitter'),
+        ('bagEquipmentId', 'equipment', 'Packed in'),
+        ('sellerBuddyId', 'buddies', 'Sold by'),
+        ('sellerDiveCenterId', 'diveCenters', 'Sold by'),
         ('linkedDiverId', 'divers', 'Same person as'),
       ]) {
         expect(

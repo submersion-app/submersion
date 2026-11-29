@@ -417,11 +417,23 @@ class Dive extends Equatable {
   /// only its own value.
   WaterType? get effectiveWaterType => waterType ?? site?.waterType;
 
+  /// Altitude of the dive in metres, falling back to the assigned site's
+  /// (issue #5040).
+  ///
+  /// A site's altitude is a property of the place, so it is read from the
+  /// site rather than copied onto the dive: an altitude the site gains or
+  /// corrects later reaches every dive made there. [altitude] holds only a
+  /// value of the dive's own (one from its GPS fixes, a computer, an import,
+  /// or typed by the diver), and it always wins.
+  ///
+  /// Requires [site] to be hydrated, as [effectiveWaterType] does.
+  double? get effectiveAltitude => altitude ?? site?.altitude;
+
   /// The water and surface pressure this dive happened in: what its deco
   /// replay runs in and what every pressure read from its depth uses
   /// (issue #3958).
   DiveEnvironment get environment => DiveEnvironment.forConditions(
-    altitudeMeters: altitude,
+    altitudeMeters: effectiveAltitude,
     waterType: effectiveWaterType,
     surfacePressureBar: surfacePressure,
   );
@@ -1356,6 +1368,9 @@ class DiveProfilePoint extends Equatable {
   final double? aveloBuoyancy; // kg, negative is heavy
   final int? aveloGasRemaining; // Hydrotank gas remaining, percent
   final double? computerRmv; // The computer's own RMV, L/min
+  // The computer's own pitch in degrees, positive head up (Halcyon Symbios,
+  // issue #5098); null when the computer logs none.
+  final double? trim;
 
   const DiveProfilePoint({
     required this.timestamp,
@@ -1390,6 +1405,7 @@ class DiveProfilePoint extends Equatable {
     this.aveloBuoyancy,
     this.aveloGasRemaining,
     this.computerRmv,
+    this.trim,
   });
 
   DiveProfilePoint copyWith({
@@ -1425,6 +1441,7 @@ class DiveProfilePoint extends Equatable {
     double? aveloBuoyancy,
     int? aveloGasRemaining,
     double? computerRmv,
+    double? trim,
   }) {
     return DiveProfilePoint(
       timestamp: timestamp ?? this.timestamp,
@@ -1459,6 +1476,7 @@ class DiveProfilePoint extends Equatable {
       aveloBuoyancy: aveloBuoyancy ?? this.aveloBuoyancy,
       aveloGasRemaining: aveloGasRemaining ?? this.aveloGasRemaining,
       computerRmv: computerRmv ?? this.computerRmv,
+      trim: trim ?? this.trim,
     );
   }
 
@@ -1496,6 +1514,7 @@ class DiveProfilePoint extends Equatable {
     aveloBuoyancy,
     aveloGasRemaining,
     computerRmv,
+    trim,
   ];
 }
 
@@ -1530,6 +1549,10 @@ class MarineSighting extends Equatable {
   final int count;
   final String notes;
 
+  /// When in the dive it was seen, in seconds from the dive start, or null
+  /// (issue #5092).
+  final int? seenAtSeconds;
+
   const MarineSighting({
     required this.id,
     required this.speciesId,
@@ -1537,6 +1560,7 @@ class MarineSighting extends Equatable {
     this.abundance = SightingAbundance.seen,
     this.count = 1,
     this.notes = '',
+    this.seenAtSeconds,
   });
 
   /// [abundance] and [count] together.
@@ -1549,6 +1573,7 @@ class MarineSighting extends Equatable {
     SightingAbundance? abundance,
     int? count,
     String? notes,
+    int? seenAtSeconds,
   }) {
     return MarineSighting(
       id: id ?? this.id,
@@ -1557,6 +1582,7 @@ class MarineSighting extends Equatable {
       abundance: abundance ?? this.abundance,
       count: count ?? this.count,
       notes: notes ?? this.notes,
+      seenAtSeconds: seenAtSeconds ?? this.seenAtSeconds,
     );
   }
 
@@ -1568,6 +1594,7 @@ class MarineSighting extends Equatable {
     abundance,
     count,
     notes,
+    seenAtSeconds,
   ];
 }
 

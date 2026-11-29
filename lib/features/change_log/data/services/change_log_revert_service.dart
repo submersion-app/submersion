@@ -17,6 +17,7 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
+import 'package:submersion/features/change_log/data/services/change_log_shared_documents.dart';
 import 'package:submersion/features/change_log/domain/change_log_entities.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
@@ -108,7 +109,7 @@ class ChangeLogRevertService {
     final operation = await _repository.getOperation(event.operationId);
     return ChangeLogRevertPlan(
       operationId: event.operationId,
-      items: items,
+      items: await blockSharedDocumentItems(_db, items),
       wholeOperation:
           operation?.eventCount == events.length &&
           events.every((other) => other.action == ChangeLogAction.update) &&
@@ -175,7 +176,11 @@ class ChangeLogRevertService {
       dependencies: dependencies,
       restoring: restoring,
     );
-    return [...held.restores, ...held.edits, ...paired.removals];
+    return blockSharedDocumentItems(_db, [
+      ...held.restores,
+      ...held.edits,
+      ...paired.removals,
+    ]);
   }
 
   /// [restores] and [edits], with what needs a record whose restore is held
