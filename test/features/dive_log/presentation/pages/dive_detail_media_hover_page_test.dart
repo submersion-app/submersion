@@ -156,4 +156,44 @@ void main() {
     expect(container.read(profileTrackingIndexProvider(_dive.id)), isNull);
     expect(find.byType(PinnedStripTooltip), findsNothing);
   });
+
+  // Issue #5217: touch has no hover, so a long press on the thumbnail stands
+  // in for it and marks the same moment on the pinned strip.
+  testWidgets('a touch long press on a thumbnail puts the pinned strip\'s '
+      'cursor and tooltip on its moment, and lifting clears them', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final thumbnail = find.descendant(
+      of: find.byType(DiveMediaSection),
+      matching: find.byType(MediaHoverRegion),
+    );
+    await tester.scrollUntilVisible(
+      thumbnail,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(PinnedProfileStrip), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveMediaSection)),
+    );
+
+    final finger = await tester.startGesture(tester.getCenter(thumbnail));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+    await tester.pump();
+
+    // 1200 s on a 10 s series.
+    expect(container.read(profileTrackingIndexProvider(_dive.id)), 120);
+    expect(find.byType(PinnedStripTooltip), findsOneWidget);
+
+    await finger.up();
+    await tester.pump();
+    await tester.pump();
+
+    expect(container.read(profileTrackingIndexProvider(_dive.id)), isNull);
+    expect(find.byType(PinnedStripTooltip), findsNothing);
+  });
 }
