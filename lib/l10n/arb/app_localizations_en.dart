@@ -19389,7 +19389,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Error loading sightings';
 
   @override
-  String get marineLife_siteSection_expectedSpecies => 'Expected Species';
+  String get marineLife_siteSection_expectedSpecies => 'Expected species';
 
   @override
   String get marineLife_siteSection_noExpected => 'No expected species added';
@@ -19406,7 +19406,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get marineLife_siteSection_spottedHere => 'Spotted Here';
+  String get marineLife_siteSection_spottedHere => 'Spotted here';
 
   @override
   String get marineLife_siteSection_title => 'Species';
@@ -21914,6 +21914,49 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get media_viewer_movedWhileEditing =>
       'Moved to another dive since you unlocked it. Cancel, then unlock it again.';
+
+  @override
+  String get media_viewer_unlinkFromDive => 'Unlink from dive';
+
+  @override
+  String get media_viewer_unlinkFromSite => 'Unlink from site';
+
+  @override
+  String get media_viewer_unlinkFromGear => 'Unlink from gear';
+
+  @override
+  String get media_viewer_unlink => 'Unlink';
+
+  @override
+  String get media_viewer_unlinkHeldDive =>
+      'Will be unlinked from this dive when you save';
+
+  @override
+  String get media_viewer_unlinkHeldSite =>
+      'Will be unlinked from this site when you save';
+
+  @override
+  String get media_viewer_unlinkHeldGear =>
+      'Will be unlinked from this gear item when you save';
+
+  @override
+  String get media_viewer_unlinkHeldLibrary =>
+      'Will be removed from your library when you save';
+
+  @override
+  String get media_viewer_unlinkUndo => 'Undo';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive site or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkConfirmSiteBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkConfirmGearBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive or dive site still uses it. Your original file is not affected.';
 
   @override
   String get media_viewer_locatedFileChanged =>
@@ -56051,6 +56094,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_editCard_color => 'Color';
+
+  @override
+  String get media_editCard_unlink => 'Unlink';
 
   @override
   String get media_editCard_details => 'Details';
