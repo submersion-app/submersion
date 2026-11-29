@@ -136,6 +136,39 @@ void main() {
     );
   });
 
+  // A profile whose first sample is a minute in, at 3 m: it has no depth
+  // before 60 s, so nothing there may read as the surface.
+  final lateStart = <DiveProfilePoint>[
+    for (var t = 60; t <= 600; t += 10)
+      DiveProfilePoint(timestamp: t, depth: t / 20),
+  ];
+
+  test('a time before the profile\'s first sample is not placed', () {
+    expect(
+      place(sightings: [sighting('shark', seenAt: 30)], onProfile: lateStart),
+      isEmpty,
+    );
+    expect(
+      place(
+        sightings: [sighting('shark', seenAt: 60)],
+        onProfile: lateStart,
+      )['shark']!.moments.single,
+      (seconds: 60, depthMeters: 3.0),
+    );
+  });
+
+  test('a span begun before the profile\'s first sample starts at it', () {
+    final positions = place(
+      sightings: [sighting('turtle')],
+      media: [item('v1', type: MediaType.video, elapsed: 0, duration: 120)],
+      tags: [tag('v1', 'turtle')],
+      onProfile: lateStart,
+    );
+    final span = positions['turtle']!.spans.single;
+    expect((span.start, span.end), (60, 120));
+    expect((span.minDepth, span.maxDepth), (3.0, 6.0));
+  });
+
   test('a sighting without a time and without media has no positions', () {
     expect(place(sightings: [sighting('shark')]), isEmpty);
   });

@@ -70,6 +70,7 @@ Map<String, SpeciesProfilePositions> speciesProfilePositions({
   required List<DiveProfilePoint> profile,
 }) {
   if (profile.isEmpty) return const {};
+  final first = profile.first.timestamp;
   final last = profile.last.timestamp;
   final placed = [
     for (final item in media) ?photoMarkerFor(item, maxProfileSeconds: last),
@@ -85,13 +86,13 @@ Map<String, SpeciesProfilePositions> speciesProfilePositions({
     for (final sighting in sightings) {
       if (sighting.speciesId != speciesId) continue;
       final typed = sighting.seenAtSeconds;
-      // Past the profile (a split, a shorter source) it has no place: a
-      // clamped time would show a depth the diver cannot trace.
-      if (typed == null || typed < 0 || typed > last) continue;
-      moments.add((
-        seconds: typed,
-        depthMeters: profileDepthAt(profile, typed) ?? 0,
-      ));
+      if (typed == null) continue;
+      // Outside the profile (a split, a shorter source, a first sample after
+      // the start) it has no place: a clamped time or a made-up surface
+      // depth would show a depth the diver cannot trace.
+      final depth = profileDepthAt(profile, typed);
+      if (depth == null) continue;
+      moments.add((seconds: typed, depthMeters: depth));
     }
 
     for (final marker in placed) {
@@ -131,8 +132,11 @@ Map<String, SpeciesProfilePositions> speciesProfilePositions({
 
     final merged = _merged([
       for (final (start, end) in spans)
-        // A stretch wholly before or after the profile has no place.
-        if (start <= last && end > 0) (math.max(start, 0), math.min(end, last)),
+        // A stretch wholly before or after the profile has no place, and
+        // one partly outside it is cut to the profile's first and last
+        // samples.
+        if (start <= last && end > first)
+          (math.max(start, first), math.min(end, last)),
     ]);
     if (moments.isEmpty && merged.isEmpty) continue;
     moments.sort((a, b) => a.seconds.compareTo(b.seconds));
@@ -162,11 +166,12 @@ List<(int, int)> _merged(List<(int, int)> spans) {
 }
 
 /// The span from [start] to [end] with the profile's shallowest and
-/// deepest depth inside it, its ends included.
+/// deepest depth inside it, its ends included. Both ends lie on the
+/// profile: the caller cuts every span to its first and last samples.
 SpeciesSpan _withDepths(List<DiveProfilePoint> profile, int start, int end) {
   final depths = [
-    profileDepthAt(profile, start) ?? 0,
-    profileDepthAt(profile, end) ?? 0,
+    profileDepthAt(profile, start)!,
+    profileDepthAt(profile, end)!,
     for (final p in profile)
       if (p.timestamp > start && p.timestamp < end) p.depth,
   ];

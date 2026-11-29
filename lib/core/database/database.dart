@@ -1904,7 +1904,8 @@ class AppDatabase extends _$AppDatabase {
     401,
     // v402: sightings.seen_at_seconds, when in the dive a species was seen
     // (issue #5092). Nullable, no backfill; the floor rises to 402.
-    // Numbered 402 because main holds 401.
+    // Numbered 402 when main held 400 and open work claimed up to 401;
+    // main has since landed 401 and 403 on either side of it.
     402,
     // v403: diver_settings.preferred_currency_codes, the currencies a diver
     // lists first in the pickers (issue #4997). Nullable, no backfill; the

@@ -151,7 +151,8 @@ chart's cursor uses).
   `currentSchemaVersion` bumped, taking the next number that neither main nor
   an open PR holds. Built as v402: main was at 386 when this was written, and
   the rung moved from 390 to 396, 398, 400 and then 402 as main passed it, with
-  main at 400 and open PRs claiming up to 401 at the last move.
+  main at 400 and open PRs claiming up to 401 at the last move. Main has since
+  landed 401 (held media) and 403 (preferred currencies) on either side of it.
 - The domain `Sighting` entity gains the field with `copyWith` and `props`.
   `MarineSighting` (dive merge) carries it.
 - **Sync:** the column travels with the sighting like `abundance`. The sync
