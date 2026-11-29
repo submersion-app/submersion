@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
+import 'package:submersion/features/species_id/domain/entities/box_limit.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -80,6 +81,16 @@ void main() {
     test('a stored limit out of range reads as the pack\'s own', () async {
       await prefs.setInt(SettingsKeys.speciesIdBoxLimit, 500);
       expect(BoxLimitNotifier(prefs).state, isNull);
+    });
+
+    test('a limit out of range is refused, and nothing changes', () async {
+      final notifier = BoxLimitNotifier(prefs);
+
+      expect(() => notifier.setLimit(0), throwsArgumentError);
+      expect(() => notifier.setLimit(-1), throwsArgumentError);
+      expect(() => notifier.setLimit(maxBoxLimit + 1), throwsArgumentError);
+      expect(notifier.state, isNull);
+      expect(prefs.containsKey(SettingsKeys.speciesIdBoxLimit), isFalse);
     });
 
     test('unstored, it holds what it was given and writes nothing', () async {

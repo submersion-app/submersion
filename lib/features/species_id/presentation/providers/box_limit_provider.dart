@@ -18,8 +18,12 @@ class BoxLimitNotifier extends StateNotifier<int?> with SerialPreferenceWrites {
 
   final SharedPreferences? _prefs;
 
-  /// Sets the limit; null goes back to the model's own.
+  /// Sets the limit; null goes back to the model's own. A limit outside 1
+  /// to [maxBoxLimit] is refused: it would not read back.
   Future<void> setLimit(int? limit) {
+    if (limit != null && boxLimitFromStored(limit) == null) {
+      throw ArgumentError.value(limit, 'limit', 'must be 1 to $maxBoxLimit');
+    }
     if (state == limit) return Future<void>.value();
     state = limit;
     final prefs = _prefs;

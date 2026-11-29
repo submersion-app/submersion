@@ -212,6 +212,12 @@ class MediaIdentificationService {
 
   LoadedPack? _pack;
   String? _loadedModels;
+
+  /// What each engine holds, by the key a service loaded it under. The
+  /// app's service and the Identify viewer's share one engine, so each
+  /// sees the other's loads and unloads: models loaded with another box
+  /// limit, or let go of, are loaded again before the next photo.
+  static final _engineHolds = Expando<String>('vision models held');
   Timer? _idleTimer;
   var _disposed = false;
 
@@ -822,7 +828,9 @@ class MediaIdentificationService {
     final key =
         '${pack.pack.directory}|${pack.pack.manifest.packVersion}|'
         '${limit ?? ''}';
-    if (_loadedModels == key) return;
+    if (_loadedModels == key && _engineHolds[_engine] == key) return;
+    // Unknown until the load ends, which may leave the engine empty.
+    _engineHolds[_engine] = null;
     await _engine.load(
       VisionModels.fromManifest(
         pack.pack.manifest,
@@ -831,6 +839,7 @@ class MediaIdentificationService {
       ).withBoxLimit(limit),
     );
     _loadedModels = key;
+    _engineHolds[_engine] = key;
     _memoryReadout?.recordLater(() => 'load');
   }
 
@@ -853,6 +862,7 @@ class MediaIdentificationService {
     _idleTimer?.cancel();
     if (_loadedModels == null) return;
     _loadedModels = null;
+    _engineHolds[_engine] = null;
     try {
       await _engine.unload();
       _memoryReadout?.recordLater(() => 'unload');

@@ -5,6 +5,8 @@
 /// #5179).
 library;
 
+import 'package:collection/collection.dart';
+
 /// The limits offered besides the pack's own, in order.
 const List<int> boxLimitChoices = [4, 8, 12, 16, 24, 32];
 
@@ -26,5 +28,5 @@ List<int> offeredBoxLimits({required int packLimit, required int? chosen}) {
       if (limit != packLimit) limit,
     ?chosen,
   };
-  return offered.toList()..sort();
+  return offered.sorted((a, b) => a.compareTo(b));
 }

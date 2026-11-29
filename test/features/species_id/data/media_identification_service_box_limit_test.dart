@@ -128,6 +128,56 @@ void main() {
     expect(engine.loads.map((m) => m.maxBoxes), [4, 8]);
   });
 
+  group(
+    'two services on one engine (the app\'s and the Identify viewer\'s)',
+    () {
+      test('a load by the other with another limit is loaded over', () async {
+        final viewer = build();
+        addTearDown(viewer.dispose);
+        await service.request(photo('m1'));
+        limit = 16;
+        await viewer.request(photo('m2'));
+        limit = null;
+
+        await service.request(photo('m3'));
+
+        expect(engine.loads.map((m) => m.maxBoxes), [8, 16, 8]);
+        expect(
+          engine.events.indexOf('analyze:/photos/m3.jpeg'),
+          greaterThan(engine.events.lastIndexOf('load')),
+        );
+      });
+
+      test('a load by the other with the same limit is not repeated', () async {
+        final viewer = build();
+        addTearDown(viewer.dispose);
+        await service.request(photo('m1'));
+        await viewer.request(photo('m2'));
+
+        await service.request(photo('m3'));
+
+        expect(engine.loads.map((m) => m.maxBoxes), [8, 8]);
+      });
+
+      test('models the other unloaded are loaded again before the next '
+          'photo is tried', () async {
+        final viewer = build();
+        await service.request(photo('m1'));
+        await viewer.request(photo('m2'));
+        await viewer.dispose();
+
+        await service.request(photo('m3'));
+
+        // Loaded first, so the photo never meets an empty engine.
+        expect(
+          engine.events.where((e) => e == 'analyze:/photos/m3.jpeg'),
+          hasLength(1),
+        );
+        expect(engine.loads, hasLength(3));
+      });
+    },
+  );
+
   test(
     'a photo already analysed is not analysed again for a new limit',
     () async {
