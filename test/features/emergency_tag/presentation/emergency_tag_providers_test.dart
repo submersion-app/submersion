@@ -53,16 +53,21 @@ void main() {
     expect(await container.read(myEmergencyTagChoicesProvider.future), call);
   });
 
-  test('saving stores the choices on the current diver', () async {
+  test('saving stores the choices on the diver they were made for', () async {
     final notifier = _RecordingDiverListNotifier();
+    final other = diver.copyWith(id: 'd2', name: 'Kim Diver');
     final container = ProviderContainer(
       overrides: [
-        currentDiverProvider.overrideWith((ref) async => diver),
+        // The active profile changed while the save was waiting.
+        currentDiverProvider.overrideWith((ref) async => other),
+        diverByIdProvider.overrideWith(
+          (ref, id) async => id == diver.id ? diver : other,
+        ),
         diverListNotifierProvider.overrideWith((ref) => notifier),
       ],
     );
     addTearDown(container.dispose);
-    await saveMyEmergencyTagChoices(container, call);
+    await saveMyEmergencyTagChoices(container, diver.id, call);
     expect(notifier.updated.single.id, 'd1');
     expect(
       EmergencyTagChoices.fromJson(notifier.updated.single.emergencyTagShare),
@@ -70,16 +75,16 @@ void main() {
     );
   });
 
-  test('saving with no current diver stores nothing', () async {
+  test('saving for a diver that is gone stores nothing', () async {
     final notifier = _RecordingDiverListNotifier();
     final container = ProviderContainer(
       overrides: [
-        currentDiverProvider.overrideWith((ref) async => null),
+        diverByIdProvider.overrideWith((ref, id) async => null),
         diverListNotifierProvider.overrideWith((ref) => notifier),
       ],
     );
     addTearDown(container.dispose);
-    await saveMyEmergencyTagChoices(container, call);
+    await saveMyEmergencyTagChoices(container, diver.id, call);
     expect(notifier.updated, isEmpty);
   });
 }

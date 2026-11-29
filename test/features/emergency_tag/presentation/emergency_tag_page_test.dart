@@ -89,7 +89,9 @@ void main() {
             export:
                 export ??
                 (content, origin, localization) async => printed.add(content),
-            save: save ?? (container, choices) async => saved.add(choices),
+            save:
+                save ??
+                (container, diverId, choices) async => saved.add(choices),
           ),
         ),
       ),
@@ -139,7 +141,7 @@ void main() {
     final inFlight = <Completer<void>>[];
     await pump(
       tester,
-      save: (container, choices) {
+      save: (container, diverId, choices) {
         saved.add(choices);
         return (inFlight..add(Completer<void>())).last.future;
       },
@@ -166,7 +168,8 @@ void main() {
   testWidgets('a save that fails says so', (tester) async {
     await pump(
       tester,
-      save: (container, choices) async => throw StateError('disk full'),
+      save: (container, diverId, choices) async =>
+          throw StateError('disk full'),
     );
     await tester.tap(find.byKey(const Key('emergencyTag_field_medicalNotes')));
     await tester.pumpAndSettle();
@@ -335,6 +338,52 @@ void main() {
         find.byKey(const Key('emergencyTag_previewText')),
       );
       expect(identical(before, after), isTrue);
+    });
+
+    testWidgets('a profile switch mid-save keeps queued changes on their '
+        'own diver, and shows the new diver\'s choices', (tester) async {
+      final inFlight = <Completer<void>>[];
+      final savedFor = <String>[];
+      await pump(
+        tester,
+        diverSource: source,
+        save: (container, diverId, choices) {
+          savedFor.add(diverId);
+          return (inFlight..add(Completer<void>())).last.future;
+        },
+      );
+      await tester.tap(
+        find.byKey(const Key('emergencyTag_field_medicalNotes')),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('emergencyTag_includeText')));
+      await tester.pump();
+      expect(savedFor, ['d1']);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(EmergencyTagPage)),
+      );
+      container.read(source.notifier).state = diver.copyWith(
+        id: 'd2',
+        name: 'Kim Diver',
+      );
+      await tester.pump();
+      inFlight.last.complete();
+      await tester.pump();
+      // The queued change was made on Sam's page, so it is Sam's.
+      expect(savedFor, ['d1', 'd1']);
+      inFlight.last.complete();
+      await tester.pumpAndSettle();
+      // Kim's page shows Kim's stored choices, not Sam's toggles.
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const Key('emergencyTag_includeText')),
+            )
+            .value,
+        isTrue,
+      );
+      expect(preview(tester), isNot(contains('Medical notes')));
     });
 
     testWidgets('choices synced from elsewhere are shown', (tester) async {

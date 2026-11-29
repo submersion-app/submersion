@@ -48,6 +48,7 @@ Future<void> _shareCardPdf(
 typedef EmergencyTagSave =
     Future<void> Function(
       ProviderContainer container,
+      String diverId,
       EmergencyTagChoices choices,
     );
 
@@ -119,9 +120,11 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   /// switch answers at once.
   late EmergencyTagChoices _choices = widget.stored;
 
-  /// Choices waiting for the save in flight to finish. Only the newest is
-  /// kept, so saves land in the order the diver made them.
-  EmergencyTagChoices? _unsaved;
+  /// Choices waiting for the save in flight to finish, with the diver they
+  /// were made for. Only the newest is kept, so saves land in the order the
+  /// diver made them, each on its own diver's row even if the active
+  /// profile changes meanwhile.
+  ({String diverId, EmergencyTagChoices choices})? _unsaved;
   bool _saving = false;
 
   /// Whether a card is being made, so a second tap does not make another.
@@ -130,6 +133,12 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   @override
   void didUpdateWidget(covariant _EmergencyTagBody oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Another profile is active: show its choices. A change still queued for
+    // the last diver keeps their id and is saved to their row.
+    if (widget.diver.id != oldWidget.diver.id) {
+      _choices = widget.stored;
+      return;
+    }
     // Choices stored from elsewhere (a sync from another device) replace the
     // ones shown, but not while this page's own saves land: each lands in
     // turn and would show an older toggle for a moment.
@@ -140,7 +149,7 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
 
   void _change(EmergencyTagChoices next) {
     setState(() => _choices = next);
-    _unsaved = next;
+    _unsaved = (diverId: widget.diver.id, choices: next);
     if (!_saving) {
       unawaited(
         _saveInOrder(
@@ -162,10 +171,10 @@ class _EmergencyTagBodyState extends ConsumerState<_EmergencyTagBody> {
   ) async {
     _saving = true;
     try {
-      for (var choices = _unsaved; choices != null; choices = _unsaved) {
+      for (var next = _unsaved; next != null; next = _unsaved) {
         _unsaved = null;
         try {
-          await widget.save(container, choices);
+          await widget.save(container, next.diverId, next.choices);
         } catch (e, stackTrace) {
           _log.error(
             'Saving the emergency tag choices failed',
