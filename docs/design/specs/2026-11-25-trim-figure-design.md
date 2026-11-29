@@ -444,3 +444,14 @@ chose:
   or floats and by how much, with where it is carried as a dropdown (plain
   text when it cannot move) and, on a spot with sides, a Left / Both /
   Right toggle, in place of "3.0 kg, Hip pockets (L)" and a menu.
+
+**Polish (decided 2026-11-29).** Every part of the page is a card with its
+icon and title, styled as the dive page's cards: Your diver (both views,
+with the safety-stop caption and the drag hint under its title), Trim (the
+verdict and gauges), What would level you (only when there is a fix), Try
+a change (the sliders and the test item) and Weights and gear. The dive
+header names the dive and its site, where the site is, and the date and
+entry time, with Change dive and Reset beside them. On a wide window Trim
+and What would level you sit beside Try a change, and Weights and gear runs
+the full width below with its rows in two columns, so a long rig cannot
+leave one column far longer than the other (Eric's note).

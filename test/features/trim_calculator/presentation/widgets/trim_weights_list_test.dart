@@ -51,7 +51,10 @@ void main() {
 
   late TrimTryoutController controller;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {double width = 400}) async {
+    tester.view.physicalSize = Size(width * 2, 2400);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
     controller = TrimTryoutController(sceneAt: sceneAt, openingTimestamp: 0);
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -120,5 +123,20 @@ void main() {
     await pump(tester);
     expect(find.byKey(TrimWeightsList.spotKey('suit')), findsNothing);
     expect(find.byKey(TrimWeightsList.rowKey('suit')), findsOneWidget);
+  });
+
+  testWidgets('a wide list sets its rows in two columns', (tester) async {
+    await pump(tester, width: 900);
+    final belt = tester.getRect(find.byKey(TrimWeightsList.rowKey('belt')));
+    final tank = tester.getRect(find.byKey(TrimWeightsList.rowKey('tank')));
+    expect(tank.top, belt.top);
+    expect(tank.left, greaterThan(belt.right));
+  });
+
+  testWidgets('a narrow list keeps one column', (tester) async {
+    await pump(tester, width: 400);
+    final belt = tester.getRect(find.byKey(TrimWeightsList.rowKey('belt')));
+    final tank = tester.getRect(find.byKey(TrimWeightsList.rowKey('tank')));
+    expect(tank.top, greaterThan(belt.bottom - 1));
   });
 }

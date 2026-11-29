@@ -29,17 +29,44 @@ class TrimWeightsList extends StatelessWidget {
   static ValueKey<String> sideKey(String id) =>
       ValueKey('trim-weight-side-$id');
 
+  /// From this width the rows run in two columns, so a long rig stays as
+  /// short as the cards beside it.
+  static const double twoColumnWidth = 640;
+
   @override
   Widget build(BuildContext context) {
     final elements = controller.scene.elements;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var i = 0; i < elements.length; i++) ...[
-          if (i > 0) const Divider(height: 1),
-          _row(context, elements[i]),
-        ],
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= twoColumnWidth ? 2 : 1;
+        final rows = [
+          for (var i = 0; i < elements.length; i += columns)
+            if (columns == 1)
+              _row(context, elements[i])
+            else
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _row(context, elements[i])),
+                  const SizedBox(width: Spacing.s24),
+                  Expanded(
+                    child: i + 1 < elements.length
+                        ? _row(context, elements[i + 1])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+        ];
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < rows.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              rows[i],
+            ],
+          ],
+        );
+      },
     );
   }
 

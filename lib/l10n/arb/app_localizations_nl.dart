@@ -24142,6 +24142,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_weights_title => 'Gewichten en uitrusting';
 
   @override
+  String get trim_section_diver => 'Je duiker';
+
+  @override
+  String get trim_section_trim => 'Trim';
+
+  @override
+  String get trim_section_tryChange => 'Probeer een wijziging';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Zinkt $weight';
   }

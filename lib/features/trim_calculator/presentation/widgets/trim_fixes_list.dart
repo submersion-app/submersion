@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/domain/trim_fixes.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -19,24 +20,25 @@ class TrimFixesList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (fixes.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 12),
-        Text(l10n.trim_fixes_title, style: theme.textTheme.titleSmall),
-        for (final fix in fixes)
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(_icon(fix.kind)),
-            title: Text(trimFixText(fix, units, l10n)),
-            subtitle: Text(
-              l10n.trim_fix_then(trimVerdictLine(fix.result, l10n)),
+    return TrimSectionCard(
+      icon: Icons.tips_and_updates_outlined,
+      title: l10n.trim_fixes_title,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final fix in fixes)
+            ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(_icon(fix.kind)),
+              title: Text(trimFixText(fix, units, l10n)),
+              subtitle: Text(
+                l10n.trim_fix_then(trimVerdictLine(fix.result, l10n)),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 

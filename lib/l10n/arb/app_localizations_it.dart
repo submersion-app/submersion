@@ -24284,6 +24284,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_weights_title => 'Pesi e attrezzatura';
 
   @override
+  String get trim_section_diver => 'Il tuo subacqueo';
+
+  @override
+  String get trim_section_trim => 'Assetto';
+
+  @override
+  String get trim_section_tryChange => 'Prova una modifica';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Affonda $weight';
   }

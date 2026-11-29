@@ -24277,6 +24277,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_weights_title => 'Pesos e equipamento';
 
   @override
+  String get trim_section_diver => 'Seu mergulhador';
+
+  @override
+  String get trim_section_trim => 'Trim';
+
+  @override
+  String get trim_section_tryChange => 'Experimente uma mudança';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Afunda $weight';
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -15,7 +16,6 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_di
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// The Trim Calculator, a Planning tool (issue #5028): a logged dive's rig on
 /// the posable figure, to move lead and gear, try test items, pose and time.
@@ -33,6 +33,7 @@ class TrimCalculatorPage extends ConsumerStatefulWidget {
   final bool embedded;
 
   static const changeDiveKey = ValueKey('trim-calculator-change-dive');
+  static const resetKey = ValueKey('trim-calculator-reset');
 
   /// Wide windows use the room for the two views side by side and the
   /// results beside the controls, up to a width that keeps lines readable.
@@ -187,23 +188,20 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
       );
     }
 
-    final header = _DiveHeader(
-      dive: dive,
-      units: units,
-      onChangeDive: widget.onChangeDive,
-    );
     // AsyncValue.value keeps the last outcome while the model reloads, so
     // the figure stays on screen behind a refresh.
     final outcome = outcomeAsync.value;
     final Widget body;
+    TrimTryoutController? controller;
     if (outcome != null) {
-      final controller = _controllerFor(dive, outcome, (
+      controller = _controllerFor(dive, outcome, (
         height: height,
         mass: mass,
         sex: sex,
       ));
       body = TrimTryoutView(
         controller: controller,
+        caption: l10n.trim_card_caption,
         moments: [
           for (final s in outcome.result.samples)
             TrimMoment(timestamp: s.timestamp, depthM: s.depthM),
@@ -241,17 +239,16 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              header,
-              if (outcome != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: Text(
-                    l10n.trim_card_caption,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+                child: _DiveHeader(
+                  dive: dive,
+                  units: units,
+                  onChangeDive: widget.onChangeDive,
+                  onReset: controller?.reset,
                 ),
+              ),
+              const SizedBox(height: Spacing.s12),
               body,
             ],
           ),
@@ -261,42 +258,109 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
   }
 }
 
-/// The dive shown: its number and site (or its date), and Change dive.
+/// The dive shown (issue #5028): its number and site, where the site is,
+/// and when the dive began, with Change dive and Reset.
 class _DiveHeader extends StatelessWidget {
   const _DiveHeader({
     required this.dive,
     required this.units,
     required this.onChangeDive,
+    required this.onReset,
   });
 
   final Dive dive;
   final UnitFormatter units;
   final VoidCallback onChangeDive;
 
+  /// Puts every try-out change back; null until the figure shows.
+  final VoidCallback? onReset;
+
+  /// From this width the actions sit at the right of the dive's name.
+  static const double _actionsBesideWidth = 560;
+
   @override
   Widget build(BuildContext context) {
-    final label = trimDiveLabel(
-      number: dive.diveNumber,
-      site: dive.site?.name,
-      when: dive.entryTime ?? dive.dateTime,
-      units: units,
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final when = dive.entryTime ?? dive.dateTime;
+    final site = dive.site;
+    final parts = [
+      if (dive.diveNumber != null) '#${dive.diveNumber}',
+      if (site != null && site.name.trim().isNotEmpty) site.name.trim(),
+    ];
+    final title = parts.isEmpty ? units.formatDate(when) : parts.join(' - ');
+    final place = site?.locationString ?? '';
+    final small = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
     );
-    return ListTile(
-      leading: const Icon(Icons.scuba_diving),
-      title: Text(label.title),
-      // Change dive goes on its own line: a text button in trailing would
-      // squeeze the title once translated.
-      subtitle: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (label.subtitle != null) Text(label.subtitle!),
-          TileSubtitleAction(
-            actionKey: TrimCalculatorPage.changeDiveKey,
-            label: context.l10n.trim_calculator_changeDive,
-            onPressed: onChangeDive,
+    final actions = Wrap(
+      spacing: Spacing.s8,
+      runSpacing: Spacing.s4,
+      children: [
+        OutlinedButton.icon(
+          key: TrimCalculatorPage.changeDiveKey,
+          onPressed: onChangeDive,
+          icon: const Icon(Icons.swap_horiz),
+          label: Text(l10n.trim_calculator_changeDive),
+        ),
+        if (onReset case final reset?)
+          OutlinedButton.icon(
+            key: TrimCalculatorPage.resetKey,
+            onPressed: reset,
+            icon: const Icon(Icons.restart_alt),
+            label: Text(l10n.trim_tryout_reset),
           ),
-        ],
+      ],
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(title, style: theme.textTheme.titleMedium),
+        if (place.isNotEmpty) Text(place, style: small),
+        Text(units.formatDateTime(when, l10n: l10n), style: small),
+      ],
+    );
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final icon = Icon(
+              Icons.scuba_diving,
+              color: theme.colorScheme.primary,
+            );
+            if (constraints.maxWidth >= _actionsBesideWidth) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  icon,
+                  const SizedBox(width: Spacing.s12),
+                  Expanded(child: details),
+                  const SizedBox(width: Spacing.s12),
+                  actions,
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    icon,
+                    const SizedBox(width: Spacing.s12),
+                    Expanded(child: details),
+                  ],
+                ),
+                const SizedBox(height: Spacing.s12),
+                actions,
+              ],
+            );
+          },
+        ),
       ),
     );
   }

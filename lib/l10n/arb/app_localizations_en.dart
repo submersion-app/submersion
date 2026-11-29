@@ -23932,6 +23932,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_weights_title => 'Weights and gear';
 
   @override
+  String get trim_section_diver => 'Your diver';
+
+  @override
+  String get trim_section_trim => 'Trim';
+
+  @override
+  String get trim_section_tryChange => 'Try a change';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Sinks $weight';
   }

@@ -38181,6 +38181,24 @@ abstract class AppLocalizations {
   /// **'Weights and gear'**
   String get trim_weights_title;
 
+  /// No description provided for @trim_section_diver.
+  ///
+  /// In en, this message translates to:
+  /// **'Your diver'**
+  String get trim_section_diver;
+
+  /// No description provided for @trim_section_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get trim_section_trim;
+
+  /// No description provided for @trim_section_tryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a change'**
+  String get trim_section_tryChange;
+
   /// No description provided for @trim_weights_sinks.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/buoyancy_twin_assembler.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twin_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -237,6 +239,52 @@ void main() {
       recent: recent,
     );
     expect(find.text('#55'), findsOneWidget);
+  });
+
+  testWidgets('the header names the site, where it is, and when', (
+    tester,
+  ) async {
+    const units = UnitFormatter(AppSettings());
+    final atSite = Dive(
+      id: 'd1',
+      dateTime: when,
+      diveNumber: 12,
+      site: const DiveSite(
+        id: 's1',
+        name: 'Salt Pier',
+        region: 'Bonaire',
+        country: 'Caribbean Netherlands',
+      ),
+    );
+    await pump(
+      tester,
+      diveId: 'd1',
+      dives: {'d1': atSite},
+      outcomes: {'d1': buoyancyOutcome()},
+    );
+    expect(find.text('#12 - Salt Pier'), findsOneWidget);
+    expect(find.text(atSite.site!.locationString), findsOneWidget);
+    expect(
+      find.text('${units.formatDate(when)} at ${units.formatTime(when)}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Reset in the header puts the try-out back', (tester) async {
+    await pump(
+      tester,
+      diveId: 'd1',
+      dives: {'d1': dive('d1', 12)},
+      outcomes: {'d1': buoyancyOutcome()},
+    );
+    final c = tester
+        .widget<TrimTryoutView>(find.byType(TrimTryoutView))
+        .controller;
+    c.setPose(c.pose.copyWith(armReach: 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(TrimCalculatorPage.resetKey));
+    await tester.pumpAndSettle();
+    expect(c.pose.armReach, TrimPose.standard.armReach);
   });
 
   group('trimDiveLabel', () {

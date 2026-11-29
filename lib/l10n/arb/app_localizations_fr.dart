@@ -24337,6 +24337,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_weights_title => 'Lest et équipement';
 
   @override
+  String get trim_section_diver => 'Votre plongeur';
+
+  @override
+  String get trim_section_trim => 'Assiette';
+
+  @override
+  String get trim_section_tryChange => 'Essayez un changement';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Coule $weight';
   }

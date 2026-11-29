@@ -23056,6 +23056,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_weights_title => '配重和装备';
 
   @override
+  String get trim_section_diver => '你的潜水员';
+
+  @override
+  String get trim_section_trim => '纵横平衡';
+
+  @override
+  String get trim_section_tryChange => '试着调整';
+
+  @override
   String trim_weights_sinks(String weight) {
     return '下沉 $weight';
   }

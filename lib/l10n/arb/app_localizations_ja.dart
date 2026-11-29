@@ -23397,6 +23397,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_weights_title => 'ウェイトと器材';
 
   @override
+  String get trim_section_diver => 'あなたのダイバー';
+
+  @override
+  String get trim_section_trim => 'トリム';
+
+  @override
+  String get trim_section_tryChange => '変更を試す';
+
+  @override
   String trim_weights_sinks(String weight) {
     return '沈む $weight';
   }

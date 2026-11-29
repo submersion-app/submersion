@@ -237,16 +237,37 @@ void main() {
     expect(arms.top, lessThan(gauges.bottom + 200));
   });
 
-  testWidgets('Reset puts everything back', (tester) async {
+  testWidgets('each part of the page is a titled card', (tester) async {
     await pump(tester);
-    controller.move('belt', TrimSpot.trimPockets);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
-    expect(
-      controller.scene.elements.singleWhere((e) => e.id == 'belt').spot,
-      TrimSpot.waist,
+    for (final title in [
+      'Your diver',
+      'Trim',
+      'Try a change',
+      'Weights and gear',
+    ]) {
+      expect(
+        find.ancestor(of: find.text(title), matching: find.byType(Card)),
+        findsOneWidget,
+        reason: title,
+      );
+    }
+    expect(find.text('Reset'), findsNothing);
+  });
+
+  testWidgets('a wide window keeps Weights and gear below both columns', (
+    tester,
+  ) async {
+    await pump(tester, width: 1100);
+    Rect card(String title) => tester.getRect(
+      find.ancestor(of: find.text(title), matching: find.byType(Card)),
     );
+    final trim = card('Trim');
+    final change = card('Try a change');
+    final weights = card('Weights and gear');
+    expect(change.left, greaterThan(trim.right));
+    expect(weights.top, greaterThan(trim.bottom));
+    expect(weights.top, greaterThan(change.bottom));
+    expect(weights.width, greaterThan(trim.width + change.width));
   });
 
   testWidgets('a chip drag inside a scrolling sheet moves the chip', (

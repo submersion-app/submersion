@@ -24279,6 +24279,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_weights_title => 'Pesos y equipo';
 
   @override
+  String get trim_section_diver => 'Tu buceador';
+
+  @override
+  String get trim_section_trim => 'Trimado';
+
+  @override
+  String get trim_section_tryChange => 'Prueba un cambio';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Hunde $weight';
   }

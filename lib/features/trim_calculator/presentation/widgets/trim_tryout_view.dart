@@ -13,6 +13,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fi
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fixes_list.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_test_item_form.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_sliders.dart';
@@ -36,9 +37,13 @@ class TrimTryoutView extends StatefulWidget {
     required this.controller,
     required this.moments,
     required this.units,
+    this.caption,
   });
 
   final TrimTryoutController controller;
+
+  /// What the verdict is for, shown under the diver card's title.
+  final String? caption;
   final List<TrimMoment> moments;
   final UnitFormatter units;
 
@@ -133,41 +138,59 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _c,
     builder: (context, _) {
-      final theme = Theme.of(context);
+      final l10n = context.l10n;
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            final results = _results(context);
-            final controls = _controls(context);
+            // Inside a card's own padding.
+            final inner = width - 2 * Spacing.s16;
+            final found = _c.fixes(trimLeadStepKg(widget.units));
+            final results = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _trimCard(context),
+                if (found.isNotEmpty) ...[
+                  const SizedBox(height: Spacing.s12),
+                  TrimFixesList(fixes: found, units: widget.units),
+                ],
+              ],
+            );
+            final change = _changeCard(context);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  context.l10n.trim_tryout_hint,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+                TrimSectionCard(
+                  icon: Icons.accessibility_new,
+                  title: l10n.trim_section_diver,
+                  help: [?widget.caption, l10n.trim_tryout_hint],
+                  child: _figures(context, inner),
                 ),
-                const SizedBox(height: Spacing.s8),
-                _figures(context, width),
                 const SizedBox(height: Spacing.s12),
                 if (width >= TrimTryoutView.twoColumnWidth)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(child: results),
-                      const SizedBox(width: Spacing.s24),
-                      Expanded(child: controls),
+                      const SizedBox(width: Spacing.s12),
+                      Expanded(child: change),
                     ],
                   )
                 else ...[
                   results,
-                  const SizedBox(height: Spacing.s8),
-                  controls,
+                  const SizedBox(height: Spacing.s12),
+                  change,
                 ],
+                const SizedBox(height: Spacing.s12),
+                TrimSectionCard(
+                  icon: Icons.scale_outlined,
+                  title: l10n.trim_weights_title,
+                  child: TrimWeightsList(controller: _c, units: widget.units),
+                ),
+                const SizedBox(height: Spacing.s16),
               ],
             );
           },
@@ -255,33 +278,33 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
     ),
   );
 
-  Widget _results(BuildContext context) {
+  Widget _trimCard(BuildContext context) {
     final result = _c.result;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TrimGauges(result: result),
-        const SizedBox(height: Spacing.s4),
-        Text(
-          context.l10n.trim_tryout_moments(
-            _formatMoment(result.pitchKgM),
-            _formatMoment(result.rollKgM),
+    return TrimSectionCard(
+      icon: Icons.balance,
+      title: context.l10n.trim_section_trim,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TrimGauges(result: result),
+          const SizedBox(height: Spacing.s4),
+          Text(
+            context.l10n.trim_tryout_moments(
+              _formatMoment(result.pitchKgM),
+              _formatMoment(result.rollKgM),
+            ),
+            style: Theme.of(context).textTheme.bodySmall,
           ),
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
-        TrimFixesList(
-          fixes: _c.fixes(trimLeadStepKg(widget.units)),
-          units: widget.units,
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _controls(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    return Column(
+  Widget _changeCard(BuildContext context) => TrimSectionCard(
+    icon: Icons.tune,
+    title: context.l10n.trim_section_tryChange,
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -292,22 +315,9 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
         ),
         const SizedBox(height: Spacing.s8),
         TrimTestItemForm(units: widget.units, onAdd: _c.addTestItem),
-        const SizedBox(height: Spacing.s16),
-        Text(l10n.trim_weights_title, style: theme.textTheme.titleSmall),
-        TrimWeightsList(controller: _c, units: widget.units),
-        const SizedBox(height: Spacing.s8),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: _c.reset,
-            icon: const Icon(Icons.restart_alt),
-            label: Text(l10n.trim_tryout_reset),
-          ),
-        ),
-        const SizedBox(height: Spacing.s16),
       ],
-    );
-  }
+    ),
+  );
 
   String _formatMoment(double kgM) =>
       widget.units.settings.weightUnit == WeightUnit.pounds

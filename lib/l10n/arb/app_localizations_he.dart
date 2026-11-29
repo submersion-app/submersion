@@ -23760,6 +23760,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_weights_title => 'משקולות וציוד';
 
   @override
+  String get trim_section_diver => 'הצולל שלך';
+
+  @override
+  String get trim_section_trim => 'איזון';
+
+  @override
+  String get trim_section_tryChange => 'נסה שינוי';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'שוקע $weight';
   }

@@ -24256,6 +24256,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_weights_title => 'Gewichte und Ausrüstung';
 
   @override
+  String get trim_section_diver => 'Dein Taucher';
+
+  @override
+  String get trim_section_trim => 'Trimm';
+
+  @override
+  String get trim_section_tryChange => 'Probiere eine Änderung';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Sinkt $weight';
   }

@@ -24187,6 +24187,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_weights_title => 'Súlyok és felszerelés';
 
   @override
+  String get trim_section_diver => 'A búvárod';
+
+  @override
+  String get trim_section_trim => 'Trimm';
+
+  @override
+  String get trim_section_tryChange => 'Próbálj ki egy változtatást';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'Süllyeszt $weight';
   }

@@ -24693,6 +24693,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_weights_title => 'الأوزان والمعدات';
 
   @override
+  String get trim_section_diver => 'غطاسك';
+
+  @override
+  String get trim_section_trim => 'التوازن';
+
+  @override
+  String get trim_section_tryChange => 'جرّب تغييرًا';
+
+  @override
   String trim_weights_sinks(String weight) {
     return 'يغوص $weight';
   }
