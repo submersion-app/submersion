@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v401: the default visibility and the palette colour of the trim
+/// Schema v402: the default visibility and the palette colour of the trim
 /// line on the dive profile (issue #5098): `default_show_trim` and
 /// `profile_color_trim`. Defaulted off or null, no backfill, so the sync
 /// floor holds.
@@ -39,14 +39,14 @@ void main() {
               .getSingle())
           .data;
 
-  test('v401 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(401));
-    expect(AppDatabase.migrationVersions, contains(401));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(401));
+  test('v402 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(402));
+    expect(AppDatabase.migrationVersions, contains(402));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(402));
   });
 
-  test('upgrading from v400 adds the columns off and uncoloured', () async {
-    final db = AppDatabase(dbAt(400));
+  test('upgrading from v401 adds the columns off and uncoloured', () async {
+    final db = AppDatabase(dbAt(401));
     addTearDown(db.close);
     expect(await stored(db), {
       'default_show_trim': 0,
@@ -55,7 +55,7 @@ void main() {
   });
 
   test('the upgraded visibility column is a boolean', () async {
-    final db = AppDatabase(dbAt(400));
+    final db = AppDatabase(dbAt(401));
     addTearDown(db.close);
     await stored(db);
     await expectLater(
@@ -65,7 +65,7 @@ void main() {
   });
 
   test('a database already carrying the columns keeps its values', () async {
-    final db = AppDatabase(dbAt(400, withColumns: true));
+    final db = AppDatabase(dbAt(401, withColumns: true));
     addTearDown(db.close);
     expect(await stored(db), {
       'default_show_trim': 1,

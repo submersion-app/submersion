@@ -430,10 +430,16 @@ extension RungsFromV340 on AppDatabase {
     if (from < 400) await _assertFirmwareRecordColumn();
     if (from < 400) await reportProgress();
 
-    // v401: the default visibility and palette colour of the trim line on
+    // v401 (issue #5122): the device-local held_media table, the media this
+    // device keeps back from older devices. Never synced; the floor does not
+    // move. Re-asserted in beforeOpen.
+    if (from < 401) await _assertHeldMediaSchema();
+    if (from < 401) await reportProgress();
+
+    // v402: the default visibility and palette colour of the trim line on
     // the dive profile (issue #5098). Columns only, defaulted off or null;
     // re-asserted in beforeOpen. The floor does not move.
-    if (from < 401) await _assertTrimLineColumns();
-    if (from < 401) await reportProgress();
+    if (from < 402) await _assertTrimLineColumns();
+    if (from < 402) await reportProgress();
   }
 }
