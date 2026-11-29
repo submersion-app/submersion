@@ -244,7 +244,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LiveaboardDetailRecords,
     TripItineraryDays,
     TripDayWeather,
-    // A trip's site wish list (v406)
+    // A trip's site wish list (v407)
     TripSiteWishes,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
@@ -351,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 406;
+  static const int currentSchemaVersion = 407;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1921,10 +1921,13 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor does not move. Numbered 405: main holds 399 to
     // 403 and open work claims 402 and 404.
     405,
-    // v406: trip_site_wishes, the dive sites a diver wants to dive on a
-    // trip. A new synced entity; the floor does not move. Numbered 406:
-    // main holds 397 to 405 and open work claims 404.
+    // v406: diver_settings visibility and colour of the trim profile line
+    // (issue #5098). Additive and defaulted; the floor does not move.
     406,
+    // v407: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced entity; the floor does not move. Numbered 407:
+    // main holds 397 to 406 and open work claims 404.
+    407,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -9,7 +9,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 
 /// A dive site the diver wants to dive on a trip, before any dive there is
-/// planned (v406). Whether it is planned or dived is read from the trip's
+/// planned (v407). Whether it is planned or dived is read from the trip's
 /// dives at that site; [checkedOffAt] is the diver's own tick, for a wish
 /// met some other way. Both parents cascade: a wish means nothing without
 /// its trip or its site.

@@ -457,10 +457,16 @@ extension RungsFromV340 on AppDatabase {
     if (from < 405) await _assertEquipmentCatalogueColumns();
     if (from < 405) await reportProgress();
 
-    // v406: trip_site_wishes, the dive sites a diver wants to dive on a
+    // v406: the default visibility and palette colour of the trim line on
+    // the dive profile (issue #5098). Columns only, defaulted off or null;
+    // re-asserted in beforeOpen. The floor does not move.
+    if (from < 406) await _assertTrimLineColumns();
+    if (from < 406) await reportProgress();
+
+    // v407: trip_site_wishes, the dive sites a diver wants to dive on a
     // trip. A new synced table, re-asserted in beforeOpen; the floor does
     // not move.
-    if (from < 406) await _assertTripSiteWishesTable();
-    if (from < 406) await reportProgress();
+    if (from < 407) await _assertTripSiteWishesTable();
+    if (from < 407) await reportProgress();
   }
 }
