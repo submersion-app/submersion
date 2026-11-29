@@ -52,8 +52,7 @@ Set<String> seaNamesMatching(String query, Iterable<SeaArea> areas) {
   final key = _fold(query);
   if (key.isEmpty) return const {};
 
-  final _SeaNameTable(:namesBySea, :generic) = _tables[areas] ??=
-      _SeaNameTable.of(areas);
+  final _SeaNameTable(:namesBySea, :generic) = _tableOf(areas);
   final namesASea = key.split(' ').any((word) => !generic.contains(word));
 
   final found = <String>{};
@@ -71,6 +70,20 @@ Set<String> seaNamesMatching(String query, Iterable<SeaArea> areas) {
     for (final sea in found) ...[sea, ...?marginalSeas[sea]],
   };
 }
+
+/// Whether a stored body-of-water [text] is the name, in any language of
+/// [areas], of one of [seas] (English names, as [seaNamesMatching] gives
+/// them). A diver's own site keeps its sea in the language it was named in
+/// ("mer Adriatique"), so a search finds it by matching the whole name.
+bool seaTextNames(String text, Set<String> seas, Iterable<SeaArea> areas) {
+  final folded = _fold(text);
+  if (folded.isEmpty) return false;
+  final namesBySea = _tableOf(areas).namesBySea;
+  return seas.any((sea) => namesBySea[sea]?.contains(folded) ?? false);
+}
+
+_SeaNameTable _tableOf(Iterable<SeaArea> areas) =>
+    _tables[areas] ??= _SeaNameTable.of(areas);
 
 /// Each sea's folded names and the words for "sea", worked out once per
 /// table: the site picker searches as the diver types.

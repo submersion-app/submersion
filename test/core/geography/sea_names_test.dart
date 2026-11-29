@@ -109,4 +109,29 @@ void main() {
       }
     });
   });
+
+  group('seaTextNames', () {
+    test('a stored sea in any language names that sea', () {
+      expect(seaTextNames('mer Adriatique', {'Adriatic Sea'}, _seas), isTrue);
+      expect(seaTextNames('ADRIATIC SEA', {'Adriatic Sea'}, _seas), isTrue);
+      expect(
+        seaTextNames('Rotes Meer', {'Red Sea', 'Gulf of Aqaba'}, _seas),
+        isTrue,
+      );
+    });
+
+    test('only the whole name counts', () {
+      expect(seaTextNames('Adriatic', {'Adriatic Sea'}, _seas), isFalse);
+      expect(
+        seaTextNames('near the Adriatic Sea', {'Adriatic Sea'}, _seas),
+        isFalse,
+      );
+    });
+
+    test('another sea, a blank text or an unknown sea is no match', () {
+      expect(seaTextNames('mer Noire', {'Adriatic Sea'}, _seas), isFalse);
+      expect(seaTextNames('  ', {'Adriatic Sea'}, _seas), isFalse);
+      expect(seaTextNames('Atlantis', {'Atlantis'}, _seas), isFalse);
+    });
+  });
 }
