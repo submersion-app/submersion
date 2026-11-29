@@ -209,6 +209,95 @@ void main() {
     expect(page.bytes, [1, 2, 3]);
   });
 
+  test('a deletion whose record holds a page entry this app cannot read '
+      'still removes the document', () async {
+    await seedTestLibrary(cloud);
+    final id = await ownerShares();
+    final b = await libraryDevice(cloud, 'b', file: fileOf('b'));
+    await b.sync('L', diverId: 'd-b');
+    expect(await DocumentRepository().getById(id), isNotNull);
+
+    // Member a's tombstone keeps the fields, one page entry unreadable.
+    final t = transport();
+    final stored = await t.readDocument((await t.listDocuments()).single.id);
+    final entry = (stored.fields['pages']! as List).single as Map;
+    final later = DateTime.now().millisecondsSinceEpoch + 60000;
+    FieldClock at(int ms) => FieldClock(hlc: Hlc(ms, 0, 'a'), memberId: 'a');
+    await t.writeDocument(
+      await signOwnFields(
+        LibraryDocumentRecord(
+          id: stored.id,
+          siteId: stored.siteId,
+          deleted: true,
+          fields: {
+            ...stored.fields,
+            'pages': [
+              {...entry, 'sizeBytes': 'three'},
+            ],
+          },
+          clocks: {
+            ...stored.clocks,
+            'pages': at(later),
+            LibraryDocumentRecord.deletedField: at(later),
+          },
+          extra: stored.extra,
+        ),
+        libraryId: 'L',
+        memberId: 'a',
+        key: await testMemberKey('a'),
+      ),
+    );
+
+    await b.sync('L', diverId: 'd-b');
+    expect(await DocumentRepository().getById(id), isNull);
+  });
+
+  test(
+    'a new record this app cannot apply is read once, not every sync',
+    () async {
+      final counting = _CountingCloud();
+      cloud = counting;
+      await seedTestLibrary(cloud);
+      final id = await ownerShares();
+      final t = transport();
+      final stored = await t.readDocument((await t.listDocuments()).single.id);
+      final entry = (stored.fields['pages']! as List).single as Map;
+      // A second document, which device b has never seen, with an entry it
+      // cannot read.
+      await t.writeDocument(
+        await signOwnFields(
+          LibraryDocumentRecord(
+            id: 'unreadable',
+            siteId: stored.siteId,
+            fields: {
+              ...stored.fields,
+              'pages': [
+                {...entry, 'id': 'pu', 'sizeBytes': 'three'},
+              ],
+            },
+            // Fresh clocks: the stored ones carry signatures bound to the
+            // other document's id.
+            clocks: {
+              for (final e in stored.clocks.entries)
+                e.key: FieldClock(hlc: e.value.hlc, memberId: e.value.memberId),
+            },
+          ),
+          libraryId: 'L',
+          memberId: 'a',
+          key: await testMemberKey('a'),
+        ),
+      );
+      final b = await libraryDevice(cloud, 'b', file: fileOf('b'));
+      await b.sync('L', diverId: 'd-b');
+      expect(await DocumentRepository().getById(id), isNotNull);
+      expect(await DocumentRepository().getById('unreadable'), isNull);
+      final afterFirst = counting.documentDownloads;
+      await b.sync('L', diverId: 'd-b');
+      await b.sync('L', diverId: 'd-b');
+      expect(counting.documentDownloads, afterFirst);
+    },
+  );
+
   test('concurrent page edits converge', () async {
     await seedTestLibrary(cloud, owners: {'a', 'b'});
     final id = await ownerShares(owners: {'a', 'b'});

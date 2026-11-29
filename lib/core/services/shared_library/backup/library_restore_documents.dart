@@ -77,8 +77,14 @@ extension _RestoreDocuments on LibraryRestoreService {
       for (final f in await t.listPageFiles())
         SharedLibraryTransport.pageFileIdOf(f): f,
     };
-    // Each page file read once, however many documents name it.
-    final intact = <(String, String), bool>{};
+    // A page the library's records name now under the same hash is as good
+    // as the library already is: only its presence is checked. The rest
+    // are read, each once however many documents name it.
+    final intact = <(String, String), bool>{
+      for (final doc in current.values)
+        if (!doc.deleted)
+          for (final r in doc.pageRefs) (r.fileId, r.sha256): true,
+    };
     Future<bool> pageIntact(LibraryPageRef ref) async {
       final f = stored[ref.fileId];
       if (f == null) return false;

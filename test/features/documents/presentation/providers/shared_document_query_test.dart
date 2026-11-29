@@ -70,4 +70,31 @@ void main() {
     container.read(documentQueryProvider.notifier).state = TextNode(['pier']);
     expect(await ids(), {'map'});
   });
+
+  test('a library joined after the list loaded adds its documents', () async {
+    await db.customStatement(
+      'INSERT INTO dive_sites (id, name, created_at, updated_at, '
+      "shared_library_id) VALUES ('s2', 'Wreck', 0, 0, 'M')",
+    );
+    await db.customStatement(
+      'INSERT INTO documents (id, diver_id, shared_library_id, site_id, '
+      "type, title, created_at, updated_at) VALUES "
+      "('wreck', NULL, 'M', 's2', 'map', 'Wreck plan', 1, 1)",
+    );
+    expect(await ids(), {'map', 'rules'});
+
+    // Another profile's library, already on this device, joined now: only a
+    // membership row changes.
+    await db.customInsert(
+      'INSERT INTO shared_library_memberships (id, diver_id, library_id, '
+      'member_id, display_name, library_name, backend_kind, created_at, '
+      "updated_at) VALUES ('ms2', 'me', 'M', 'm2', 'Me', 'Wrecks', 's3', 0, 0)",
+      updates: {db.sharedLibraryMemberships},
+    );
+    for (var i = 0; i < 20; i++) {
+      if ((await ids()).contains('wreck')) break;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+    expect(await ids(), {'map', 'rules', 'wreck'});
+  });
 }

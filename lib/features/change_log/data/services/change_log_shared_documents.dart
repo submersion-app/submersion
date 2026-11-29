@@ -51,20 +51,31 @@ Future<List<ChangeLogRevertItem>> blockSharedDocumentItems(
     return rows.firstOrNull?.read<String?>('document_id');
   }
 
+  // The documents this plan touches that are a library's: by the values
+  // their own rows logged, or as they stand now. A removed one has no row
+  // left, so its pages and tags go by this set, not by the database.
+  final libraryDocuments = <String>{};
+  for (final item in items) {
+    if (item.event.table != 'documents') continue;
+    final id = item.event.recordId;
+    if (logged(item, 'shared_library_id') != null || await isShared(id)) {
+      libraryDocuments.add(id);
+    }
+  }
+
+  Future<bool> aboutLibraryDocument(ChangeLogRevertItem item) async {
+    final documentId = await documentOf(item);
+    if (documentId == null) return false;
+    return libraryDocuments.contains(documentId) || await isShared(documentId);
+  }
+
   return [
     for (final item in items)
       if (!_documentTables.contains(item.event.table) || item.isBlocked)
         item
-      else if (item.event.table == 'documents' &&
-              logged(item, 'shared_library_id') != null ||
-          await _sharedDocument(await documentOf(item), isShared))
+      else if (await aboutLibraryDocument(item))
         item.copyWith(block: ChangeLogBlock.sharedLibrary)
       else
         item,
   ];
 }
-
-Future<bool> _sharedDocument(
-  String? documentId,
-  Future<bool> Function(String) isShared,
-) async => documentId != null && await isShared(documentId);

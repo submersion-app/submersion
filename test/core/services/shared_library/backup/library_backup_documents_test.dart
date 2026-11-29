@@ -107,7 +107,7 @@ void main() {
       ),
     );
     dir = Directory.systemTemp.createTempSync('library_backup_docs_');
-    cloud = FakeCloudStorageProvider();
+    cloud = _CountingCloud();
     memberships = SharedLibraryMembershipService(
       accountById: anyTestAccount,
       store: SharedLibraryStore(),
@@ -342,6 +342,23 @@ void main() {
     expect(now.deleted, isTrue);
   });
 
+  test('a restore reads only the page files the library does not already '
+      'name under the same hash', () async {
+    await sharedDoc('Access');
+    await syncer().sync(lib.id, diverId: 'd1');
+    final record = await backups.backUp(libraryId: lib.id, diverId: 'd1');
+    final counting = cloud as _CountingCloud;
+    final before = counting.pageDownloads;
+
+    final missing = await restorer().restore(
+      libraryId: lib.id,
+      diverId: 'd1',
+      backupId: record.backupId,
+    );
+    expect(missing, 0);
+    expect(counting.pageDownloads, before);
+  });
+
   test('GC keeps a page file only a kept backup refers to', () async {
     final id = await sharedDoc('Access');
     await syncer().sync(lib.id, diverId: 'd1');
@@ -394,4 +411,15 @@ void main() {
     expect(record.pageFileIds.toSet(), stored);
     expect(stored, contains('orphan'));
   });
+}
+
+/// Counts the downloads of page files (the fake keys files by name).
+class _CountingCloud extends FakeCloudStorageProvider {
+  int pageDownloads = 0;
+
+  @override
+  Future<Uint8List> downloadFile(String fileId) {
+    if (fileId.endsWith('.bin')) pageDownloads++;
+    return super.downloadFile(fileId);
+  }
 }

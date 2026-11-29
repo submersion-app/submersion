@@ -265,17 +265,6 @@ extension _DocumentSync on SharedLibraryService {
       await _store.putDocumentState(state.copyWith(remoteModifiedTime: stamp));
       return false;
     }
-    // A page entry this app cannot read: applying the rest would drop that
-    // page here, so the record is not merged until it can all be read.
-    if (!remote.pagesReadable) {
-      _log.warning('Library document $id has a page it cannot read; skipped');
-      if (state != null) {
-        await _store.putDocumentState(
-          state.copyWith(remoteModifiedTime: stamp),
-        );
-      }
-      return false;
-    }
     final siteId = state?.siteId ?? remote.siteId;
     final outcome = mergeClockedRecords(local: local, remote: remote);
     final merged = outcome.merged;
@@ -306,6 +295,17 @@ extension _DocumentSync on SharedLibraryService {
       // Waits for its site: read again when the site arrives.
       await record(parked: !merged.deleted && siteState == null && !siteHere);
       return hasRow;
+    }
+    // A live record naming a page this app cannot read: applying the rest
+    // would drop that page here, so it is not merged until it can all be
+    // read. Its stamp is kept (its clocks are not), so it is read again
+    // only once it changes. A deletion above goes ahead whatever it holds.
+    if (!merged.pagesReadable) {
+      _log.warning('Library document $id has a page it cannot read; skipped');
+      await _store.putDocumentState(
+        (state ?? base).copyWith(remoteModifiedTime: stamp),
+      );
+      return false;
     }
     final fields = hasRow && !(state?.deleted ?? false)
         ? outcome.remoteWon

@@ -17,6 +17,7 @@ import 'package:submersion/features/documents/domain/entities/document_page.dart
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
 
 final documentRepositoryProvider = Provider<DocumentRepository>(
   (ref) => DocumentRepository(),
@@ -51,6 +52,9 @@ final sharedLibraryDocumentsProvider = FutureProvider<List<DocumentListEntry>>((
   invalidateOnDocumentListChanges(ref);
   final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
   if (diverId == null) return const [];
+  // Which libraries the profile belongs to decides the list as much as the
+  // documents do: joining one already on this device changes only that.
+  await ref.watch(currentMembershipsProvider.future);
   return repo.getSharedForDiver(diverId);
 });
 

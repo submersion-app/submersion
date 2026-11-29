@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -8,6 +10,7 @@ import 'package:submersion/features/change_log/data/services/change_log_revert_s
 import 'package:submersion/features/change_log/domain/entities/change_log_revert_plan.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/documents/domain/entities/document_page.dart';
 
 import '../../../../core/database/change_log/change_log_support.dart';
 import '../../../../helpers/test_database.dart';
@@ -60,19 +63,32 @@ void main() {
     return row.read<String>('id');
   }
 
-  Future<Document> sharedDocument() => documents.save(
-    Document(
-      id: '',
-      diverId: null,
-      owner: const DocumentOwner(DocumentOwnerKind.site, 's1'),
-      sharedLibraryId: 'L',
-      type: DocumentType.map,
-      title: 'Access',
-      createdAt: now,
-      updatedAt: now,
-    ),
-    const [],
+  DocumentPage page() => DocumentPage(
+    id: '',
+    documentId: '',
+    pageIndex: 0,
+    fileName: 'map.pdf',
+    mimeType: 'application/pdf',
+    sizeBytes: 3,
+    bytes: Uint8List.fromList([1, 2, 3]),
+    createdAt: now,
+    updatedAt: now,
   );
+
+  Future<Document> sharedDocument({List<DocumentPage> pages = const []}) =>
+      documents.save(
+        Document(
+          id: '',
+          diverId: null,
+          owner: const DocumentOwner(DocumentOwnerKind.site, 's1'),
+          sharedLibraryId: 'L',
+          type: DocumentType.map,
+          title: 'Access',
+          createdAt: now,
+          updatedAt: now,
+        ),
+        pages,
+      );
 
   test('an edit to a shared document is blocked, not reverted', () async {
     final doc = await sharedDocument();
@@ -109,4 +125,24 @@ void main() {
     await service.execute(plan);
     expect(await documents.getById(doc.id), isNull);
   });
+
+  test(
+    "a removed shared document's pages are not brought back either",
+    () async {
+      final doc = await sharedDocument(pages: [page()]);
+      await startFresh();
+      await documents.delete(doc.id);
+
+      final plan = await service.planOperation(await newestOperation());
+      expect(plan.items.map((i) => i.event.table), contains('document_pages'));
+      expect(
+        plan.items.map((i) => i.block),
+        everyElement(ChangeLogBlock.sharedLibrary),
+      );
+
+      await service.execute(plan);
+      expect(await documents.getById(doc.id), isNull);
+      expect(await documents.getPages(doc.id), isEmpty);
+    },
+  );
 }
