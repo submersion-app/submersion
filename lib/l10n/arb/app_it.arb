@@ -16798,6 +16798,8 @@
   "settings_cloudSync_result_noReplacementMarker": "Nessun marcatore di sostituzione della libreria trovato",
   "settings_cloudSync_result_adoptedRestoredLibrary": "Libreria ripristinata adottata",
   "settings_cloudSync_result_adoptFailed": "Impossibile adottare la libreria ripristinata: {error}",
+  "settings_cloudSync_result_databaseStopped": "Il database in questa scheda ha smesso di funzionare. Ricarica la pagina, poi riprova.",
+  "settings_cloudSync_reloadPage": "Ricarica la pagina",
   "settings_cloudSync_result_previousLibraryUnreadable": "Non è stato possibile leggere la libreria precedente; questo servizio è stato ristabilito dalla libreria di questo dispositivo.",
   "settings_cloudSync_result_replacementStillUploading": "La libreria sostituita è ancora in fase di caricamento. Riprova tra poco.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "La libreria cloud è stata pubblicata da una versione più recente di Submersion. Aggiorna questo dispositivo e riprova.",

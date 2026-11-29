@@ -58018,6 +58018,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'توقفت قاعدة البيانات في علامة التبويب هذه عن العمل. أعد تحميل الصفحة ثم أعد المحاولة.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'إعادة تحميل الصفحة';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'تعذّرت قراءة المكتبة السابقة؛ وأُعيد إنشاء هذه الخدمة من مكتبة هذا الجهاز.';
 

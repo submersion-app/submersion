@@ -16942,6 +16942,8 @@
   "settings_cloudSync_result_noReplacementMarker": "ライブラリの置き換えマーカーが見つかりません",
   "settings_cloudSync_result_adoptedRestoredLibrary": "復元したライブラリを採用しました",
   "settings_cloudSync_result_adoptFailed": "復元したライブラリを採用できませんでした：{error}",
+  "settings_cloudSync_result_databaseStopped": "このタブのデータベースが動作しなくなりました。ページを再読み込みしてから、もう一度お試しください。",
+  "settings_cloudSync_reloadPage": "ページを再読み込み",
   "settings_cloudSync_result_previousLibraryUnreadable": "以前のライブラリを読み取れなかったため、このデバイスのライブラリからバックエンドを再設定しました。",
   "settings_cloudSync_result_replacementStillUploading": "置き換えたライブラリはまだアップロード中です。しばらくしてからもう一度お試しください。",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "クラウドのライブラリは新しいバージョンのSubmersionで公開されています。このデバイスをアップデートしてから、もう一度お試しください。",

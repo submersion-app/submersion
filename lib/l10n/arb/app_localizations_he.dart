@@ -55980,6 +55980,13 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'מסד הנתונים בכרטיסייה זו הפסיק לעבוד. טענו מחדש את הדף ונסו שוב.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'טעינת הדף מחדש';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'לא ניתן היה לקרוא את הספרייה הקודמת; השירות הזה הוקם מחדש מהספרייה של מכשיר זה.';
 

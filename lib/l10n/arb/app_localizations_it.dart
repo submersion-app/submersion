@@ -57181,6 +57181,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'Il database in questa scheda ha smesso di funzionare. Ricarica la pagina, poi riprova.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Ricarica la pagina';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'Non è stato possibile leggere la libreria precedente; questo servizio è stato ristabilito dalla libreria di questo dispositivo.';
 

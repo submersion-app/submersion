@@ -16798,6 +16798,8 @@
   "settings_cloudSync_result_noReplacementMarker": "Geen markering voor bibliotheekvervanging gevonden",
   "settings_cloudSync_result_adoptedRestoredLibrary": "Herstelde bibliotheek overgenomen",
   "settings_cloudSync_result_adoptFailed": "Kan de herstelde bibliotheek niet overnemen: {error}",
+  "settings_cloudSync_result_databaseStopped": "De database in dit tabblad werkt niet meer. Herlaad de pagina en probeer het opnieuw.",
+  "settings_cloudSync_reloadPage": "Pagina opnieuw laden",
   "settings_cloudSync_result_previousLibraryUnreadable": "De vorige bibliotheek kon niet worden gelezen; deze provider is opnieuw ingericht vanuit de bibliotheek van dit apparaat.",
   "settings_cloudSync_result_replacementStillUploading": "De vervangen bibliotheek wordt nog geüpload. Probeer het zo meteen opnieuw.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "De cloudbibliotheek is gepubliceerd door een nieuwere versie van Submersion. Werk dit apparaat bij en probeer het daarna opnieuw.",

@@ -16950,6 +16950,8 @@
   "settings_cloudSync_result_noReplacementMarker": "Kein Marker für einen Bibliotheksersatz gefunden",
   "settings_cloudSync_result_adoptedRestoredLibrary": "Wiederhergestellte Bibliothek übernommen",
   "settings_cloudSync_result_adoptFailed": "Wiederhergestellte Bibliothek konnte nicht übernommen werden: {error}",
+  "settings_cloudSync_result_databaseStopped": "Die Datenbank in diesem Tab funktioniert nicht mehr. Lade die Seite neu und versuche es erneut.",
+  "settings_cloudSync_reloadPage": "Seite neu laden",
   "settings_cloudSync_result_previousLibraryUnreadable": "Die vorherige Bibliothek konnte nicht gelesen werden; dieses Backend wurde aus der Bibliothek dieses Geräts neu eingerichtet.",
   "settings_cloudSync_result_replacementStillUploading": "Die ersetzte Bibliothek wird noch hochgeladen. Versuche es in Kürze erneut.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "Die Cloud-Bibliothek wurde von einer neueren Version von Submersion veröffentlicht. Aktualisiere dieses Gerät und versuche es dann erneut.",

@@ -16798,6 +16798,8 @@
   "settings_cloudSync_result_noReplacementMarker": "لم يتم العثور على علامة استبدال المكتبة",
   "settings_cloudSync_result_adoptedRestoredLibrary": "تم اعتماد المكتبة المستعادة",
   "settings_cloudSync_result_adoptFailed": "فشل اعتماد المكتبة المستعادة: {error}",
+  "settings_cloudSync_result_databaseStopped": "توقفت قاعدة البيانات في علامة التبويب هذه عن العمل. أعد تحميل الصفحة ثم أعد المحاولة.",
+  "settings_cloudSync_reloadPage": "إعادة تحميل الصفحة",
   "settings_cloudSync_result_previousLibraryUnreadable": "تعذّرت قراءة المكتبة السابقة؛ وأُعيد إنشاء هذه الخدمة من مكتبة هذا الجهاز.",
   "settings_cloudSync_result_replacementStillUploading": "لا يزال رفع المكتبة المستبدَلة جاريًا. حاول مرة أخرى بعد قليل.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "تم نشر مكتبة السحابة بواسطة إصدار أحدث من Submersion. حدِّث هذا الجهاز ثم حاول مرة أخرى.",
