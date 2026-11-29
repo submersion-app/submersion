@@ -36,7 +36,9 @@ stale rows (rows of the subscription whose key the manifest no longer
 lists, missing or not) with new entries showing the same item. Only
 one-to-one pairs are taken; where two rows or two entries share an item,
 nothing tells which belongs to which, and the entries take the normal path
-as before.
+as before. A pair whose known file names or pixel sizes disagree (a turned
+photo swaps the sides) is not taken either: that is a feed reusing a URL
+for another photo, not a corrected time.
 
 A paired row is patched like any existing row (URL, time, size, ...) and
 takes the new key. It is not marked missing, and a row an earlier poll had
@@ -57,17 +59,25 @@ item a second time; the next poll re-keys its row.
 
 Open question in the issue: re-link automatically, or only when
 unambiguous? Decision: only when unambiguous. When a row's capture time
-changes (re-keyed or not), the poller matches the new time with
-`DiveLinkMatcher`, scoped to the active diver, and moves the row with
-`reassignMediaToDive` when
+changes (re-keyed or not, compared in milliseconds, which is what the row
+stores), the poller matches the old and the new time with
+`DiveLinkMatcher` and moves the row with `reassignMediaToDive` when
 
 - the row sits on a dive,
 - the row has no pinned time (`manualElapsedSeconds`): a pin means the user
   placed it on that dive by hand,
-- the match is confident and names a different dive.
+- the old time confidently matches the dive the row sits on: otherwise the
+  user moved it there by hand, and that choice stays,
+- the new time confidently matches a different dive.
 
-Otherwise the row stays on its dive. A missing, ambiguous or failed match
-never takes a photo off its dive.
+Both matches are scoped to the diver the row's dive belongs to (falling
+back to the active diver), so a shifted time never hands a photo to a
+buddy's overlapping dive. A missing, ambiguous or failed match never takes a
+photo off its dive.
+
+The moves of one poll are filed as one automatic operation in the change
+log (`ChangeLogScope.automatic`, label "move media"), not as one manual
+"move media" per photo.
 
 The position on the profile needs no step of its own:
 `reassignMediaToDive` drops the enrichment of the dive left, and

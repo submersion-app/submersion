@@ -16,6 +16,8 @@
 // ignores nothing. This avoids a verbose field-by-field diff and lets the
 // row's `updatedAt` advance only on real changes.
 import 'package:drift/drift.dart' show Value;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
@@ -282,6 +284,7 @@ class SubscriptionPoller {
       );
     }
 
+    final moves = <String, List<String>>{};
     for (final (existingRow, entry) in [
       ...present,
       for (final r in rekeys.rekeyed) (r.row, r.entry),
@@ -290,7 +293,10 @@ class SubscriptionPoller {
       if (patched != existingRow) {
         await mediaRepo.updateMedia(patched);
       }
-      await _followCaptureTime(existingRow, patched);
+      final target = await _diveForNewTime(existingRow, patched);
+      if (target != null) {
+        moves.putIfAbsent(target, () => []).add(existingRow.id);
+      }
       // A row that was previously orphaned (because the manifest had dropped
       // it) is no longer orphaned now that it reappeared. Its own writer,
       // not a field on the patch above: updateMedia writes user fields from
@@ -314,6 +320,20 @@ class SubscriptionPoller {
           ifLastVerifiedAt: Value(existingRow.lastVerifiedAt),
         );
       }
+    }
+
+    // The poll's moves are one background operation in the change log, not
+    // a "Move media" per photo the diver never made.
+    if (moves.isNotEmpty) {
+      await ChangeLogScope.automatic(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.moveMedia,
+        body: () async {
+          for (final MapEntry(key: diveId, value: ids) in moves.entries) {
+            await mediaRepo.reassignMediaToDive(ids, diveId);
+          }
+        },
+      );
     }
 
     // Removed entries: present in DB, absent from the new manifest body.
@@ -374,37 +394,50 @@ class SubscriptionPoller {
         originalFilename: row.originalFilename ?? entry.filename,
       );
 
-  /// Moves a photo whose capture time the feed corrected to the dive the
-  /// new time falls in, when that answer is confident and names a
-  /// different dive than the one it sits on.
+  /// The dive a photo whose capture time the feed corrected belongs on
+  /// now, or null to leave it where it is.
   ///
-  /// Left where it is: a row on no dive (a site's or an item's photo), one
-  /// the user placed on its dive by hand (a pinned time means "here",
-  /// whatever the clock says), and one whose new time matches no dive or
-  /// several. Its place on the dive's profile follows the new time without
-  /// help: DiveMediaEnricher recomputes it the next time the dive's media
-  /// renders, and the move drops the enrichment of the dive it leaves.
-  Future<void> _followCaptureTime(MediaItem before, MediaItem after) async {
+  /// A photo moves only while it sits where its old time put it: on a dive,
+  /// confidently matched by that time. Anything else is the user's choice
+  /// and stays: a photo moved to another dive by hand, one with a pinned
+  /// time (that means "here", whatever the clock says), a site's or an
+  /// item's photo. It moves only to a dive its new time matches confidently,
+  /// among the dives of the diver its dive belongs to, so a time shift never
+  /// hands one diver's photo to a buddy's overlapping dive.
+  ///
+  /// Its place on the dive's profile follows without help: the move drops
+  /// the enrichment of the dive it leaves, and DiveMediaEnricher recomputes
+  /// enrichment that disagrees with the capture time when the dive's media
+  /// renders.
+  Future<String?> _diveForNewTime(MediaItem before, MediaItem after) async {
     final diveId = before.diveId;
-    if (diveId == null || before.manualElapsedSeconds != null) return;
-    if (after.takenAt == before.takenAt) return;
-    final TimestampMatch match;
+    if (diveId == null || before.manualElapsedSeconds != null) return null;
+    // Milliseconds: what the row stores. A feed time with microseconds
+    // would otherwise differ from its own stored value on every poll.
+    if (after.takenAt.millisecondsSinceEpoch ==
+        before.takenAt.millisecondsSinceEpoch) {
+      return null;
+    }
     try {
-      match = await diveLinkMatcher.match(
-        after.takenAt,
-        diverId: activeDiverId?.call(),
-      );
+      final diverId =
+          await diveLinkMatcher.diverOf(diveId) ?? activeDiverId?.call();
+      final was = await diveLinkMatcher.match(before.takenAt, diverId: diverId);
+      if (was.kind != TimestampMatchKind.confident || was.diveId != diveId) {
+        return null;
+      }
+      final now = await diveLinkMatcher.match(after.takenAt, diverId: diverId);
+      final target = now.diveId;
+      if (now.kind != TimestampMatchKind.confident || target == null) {
+        return null;
+      }
+      return target == diveId ? null : target;
     } catch (e, st) {
       _log.warning(
         'Dive lookup for ${before.id} failed; it stays on its dive',
         error: e,
         stackTrace: st,
       );
-      return;
+      return null;
     }
-    final target = match.diveId;
-    if (match.kind != TimestampMatchKind.confident || target == null) return;
-    if (target == diveId) return;
-    await mediaRepo.reassignMediaToDive([before.id], target);
   }
 }

@@ -73,14 +73,26 @@ class _FakeDiveRepo implements DiveRepository {
     DateTime start,
     DateTime end, {
     String? diverId,
-  }) async => dives;
+  }) async => [
+    for (final d in dives)
+      if (diverId == null || d.diverId == diverId) d,
+  ];
+
+  @override
+  Future<domain.Dive?> getDiveById(String id) async {
+    for (final d in dives) {
+      if (d.id == id) return d;
+    }
+    return null;
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-domain.Dive _dive(String id, DateTime start) => domain.Dive(
+domain.Dive _dive(String id, DateTime start, {String? diverId}) => domain.Dive(
   id: id,
+  diverId: diverId,
   dateTime: start,
   entryTime: start,
   exitTime: start.add(const Duration(minutes: 50)),
@@ -111,6 +123,7 @@ void main() {
   late _ScriptedFetcher fetcher;
   late SubscriptionPoller poller;
   late String subId;
+  String? activeDiver;
 
   final original = DateTime.utc(2024, 6, 1, 12);
   final now = DateTime.utc(2024, 6, 2);
@@ -133,8 +146,12 @@ void main() {
     mediaRepo = MediaRepository();
     final d1 = DateTime.utc(2024, 6, 1, 11, 50);
     final d2 = DateTime.utc(2024, 6, 1, 15);
+    // A buddy's dive, overlapping d2.
+    final d3 = DateTime.utc(2024, 6, 1, 15, 5);
     await insertDive('d1', d1);
     await insertDive('d2', d2);
+    await insertDive('d3', d3);
+    activeDiver = null;
     fetcher = _ScriptedFetcher();
     poller = SubscriptionPoller(
       subscriptions: subscriptions,
@@ -142,8 +159,13 @@ void main() {
       fetchService: fetcher,
       pipeline: NetworkFetchPipeline(db: db, extractor: _NoExtractExtractor()),
       diveLinkMatcher: DiveLinkMatcher(
-        diveRepository: _FakeDiveRepo([_dive('d1', d1), _dive('d2', d2)]),
+        diveRepository: _FakeDiveRepo([
+          _dive('d1', d1, diverId: 'me'),
+          _dive('d2', d2, diverId: 'me'),
+          _dive('d3', d3, diverId: 'buddy'),
+        ]),
       ),
+      activeDiverId: () => activeDiver,
     );
     final sub = await subscriptions.createSubscription(
       manifestUrl: _feedUrl,
@@ -239,6 +261,35 @@ void main() {
     final rows = await poll([_synology(42, DateTime.utc(2024, 6, 1, 21))]);
 
     expect(rows.single.diveId, 'd1');
+  });
+
+  test(
+    'a photo moves among its own diver\'s dives, never a buddy\'s',
+    () async {
+      final before = await importAndEdit();
+      // The buddy is active when the poll runs; their dive d3 overlaps d2.
+      activeDiver = 'buddy';
+
+      final rows = await poll([
+        _synology(42, DateTime.utc(2024, 6, 1, 15, 10)),
+      ]);
+
+      expect(rows.single.id, before.id);
+      expect(rows.single.diveId, 'd2');
+    },
+  );
+
+  test('a photo the user moved to another dive by hand stays there', () async {
+    final before = await importAndEdit();
+    await mediaRepo.reassignMediaToDive([before.id], 'd2');
+
+    // The corrected time still falls in d1, where the import had put it.
+    final rows = await poll([
+      _synology(42, original.add(const Duration(minutes: 5))),
+    ]);
+
+    expect(rows.single.id, before.id);
+    expect(rows.single.diveId, 'd2');
   });
 
   test('a photo the user pinned on its dive stays on it', () async {

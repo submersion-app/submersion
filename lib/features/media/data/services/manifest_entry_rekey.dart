@@ -30,6 +30,23 @@ String manifestItemIdentity(String url) {
   return uri.toString();
 }
 
+/// Whether [entry] cannot be the item [row] shows although both point at
+/// one item: a feed that reuses a URL for another photo (a numbered file
+/// name that wrapped around). A corrected capture time changes neither the
+/// file name nor the pixel size; a turned photo swaps the two sides.
+bool _contradicts(MediaItem row, ManifestEntry entry) {
+  final name = row.originalFilename;
+  final newName = entry.filename;
+  if (name != null &&
+      newName != null &&
+      name.toLowerCase() != newName.toLowerCase()) {
+    return true;
+  }
+  final (w, h, nw, nh) = (row.width, row.height, entry.width, entry.height);
+  if (w == null || h == null || nw == null || nh == null) return false;
+  return !((w == nw && h == nh) || (w == nh && h == nw));
+}
+
 /// Pairs [stale] rows (rows of the subscription whose key the manifest no
 /// longer lists) with [fresh] entries (keys the subscription does not hold)
 /// that show the same item.
@@ -43,7 +60,8 @@ String manifestItemIdentity(String url) {
 ///
 /// Only one-to-one pairs are taken: where two rows or two entries share an
 /// item, nothing tells which belongs to which, and those entries go through
-/// the normal import as before.
+/// the normal import as before. Neither is a pair whose file name or pixel
+/// size disagree.
 ManifestRekeyPlan planManifestRekeys({
   required Iterable<MediaItem> stale,
   required List<ManifestEntry> fresh,
@@ -71,6 +89,7 @@ ManifestRekeyPlan planManifestRekeys({
   for (final MapEntry(key: item, value: entries) in entriesByItem.entries) {
     final rows = rowsByItem[item];
     if (rows == null || rows.length != 1 || entries.length != 1) continue;
+    if (_contradicts(rows.single, entries.single)) continue;
     rekeyed.add((row: rows.single, entry: entries.single));
     taken.add(entries.single);
   }

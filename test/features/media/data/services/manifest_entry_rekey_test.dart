@@ -155,6 +155,49 @@ void main() {
       expect(plan.remaining, [entry]);
     });
 
+    test('a reused URL showing another file is not the same item', () {
+      // A numbered file name that wrapped around: same URL, other photo.
+      const url = 'https://feed.example.com/1.jpg';
+      final row = _row(
+        'r1',
+        'hash-old',
+        url,
+      ).copyWith(originalFilename: 'IMG_0001.JPG');
+      const entry = ManifestEntry(
+        entryKey: 'hash-new',
+        url: url,
+        filename: 'IMG_9001.JPG',
+      );
+      final plan = planManifestRekeys(stale: [row], fresh: [entry]);
+      expect(plan.rekeyed, isEmpty);
+      expect(plan.remaining, [entry]);
+    });
+
+    test('the file name is compared without case', () {
+      const url = 'https://feed.example.com/1.jpg';
+      final row = _row('r1', 'k1', url).copyWith(originalFilename: 'a.jpg');
+      const entry = ManifestEntry(entryKey: 'k2', url: url, filename: 'A.JPG');
+      expect(
+        planManifestRekeys(stale: [row], fresh: [entry]).rekeyed,
+        hasLength(1),
+      );
+    });
+
+    test('another pixel size is not the same item, a turned one is', () {
+      const url = 'https://feed.example.com/1.jpg';
+      final row = _row('r1', 'k1', url).copyWith(width: 4000, height: 3000);
+      ManifestEntry sized(int w, int h) =>
+          ManifestEntry(entryKey: 'k2', url: url, width: w, height: h);
+      expect(
+        planManifestRekeys(stale: [row], fresh: [sized(1920, 1080)]).rekeyed,
+        isEmpty,
+      );
+      expect(
+        planManifestRekeys(stale: [row], fresh: [sized(3000, 4000)]).rekeyed,
+        hasLength(1),
+      );
+    });
+
     test('nothing stale, nothing to do', () {
       final entry = _entry('k1', 'https://feed.example.com/a.jpg');
       final plan = planManifestRekeys(stale: const [], fresh: [entry]);
