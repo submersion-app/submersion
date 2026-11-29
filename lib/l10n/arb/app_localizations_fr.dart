@@ -68028,6 +68028,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_catalogue_review => 'Vérifier';
 
   @override
+  String get equipment_catalogue_linkedLine => 'Lié au catalogue d\'équipement';
+
+  @override
+  String get equipment_catalogue_unlink => 'Délier';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'Source : $publisher, vérifié le $date';
   }

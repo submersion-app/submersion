@@ -67491,6 +67491,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_catalogue_review => 'Bekijken';
 
   @override
+  String get equipment_catalogue_linkedLine =>
+      'Gekoppeld aan de uitrustingscatalogus';
+
+  @override
+  String get equipment_catalogue_unlink => 'Ontkoppelen';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'Van $publisher, gecontroleerd op $date';
   }

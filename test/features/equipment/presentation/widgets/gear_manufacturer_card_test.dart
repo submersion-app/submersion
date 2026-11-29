@@ -175,4 +175,15 @@ void main() {
     expect(stored.catalogueId, isNull);
     expect(stored.attributes.single.valueText, 'ble');
   });
+
+  testWidgets('an Unlink that cannot be written says so', (tester) async {
+    // The item is not stored, so the save throws.
+    await pump(tester, _linked);
+    await tester.tap(find.byKey(const ValueKey('gear-manufacturer-menu')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unlink from catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.textContaining('Error:'), findsOneWidget);
+  });
 }

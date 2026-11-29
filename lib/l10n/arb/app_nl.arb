@@ -19702,6 +19702,8 @@
   "settings_homeHeader_description": "Compact is een smalle balk met statuslampjes. Banner is de welkomstbanner met je duiktotalen. Opgeslagen op dit apparaat.",
   "equipment_catalogue_offerLine": "De ingebouwde uitrustingscatalogus heeft gegevens over dit model",
   "equipment_catalogue_review": "Bekijken",
+  "equipment_catalogue_linkedLine": "Gekoppeld aan de uitrustingscatalogus",
+  "equipment_catalogue_unlink": "Ontkoppelen",
   "equipment_catalogue_sheetSource": "Van {publisher}, gecontroleerd op {date}",
   "equipment_catalogue_publisher_manufacturer": "de fabrikant",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

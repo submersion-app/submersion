@@ -39509,6 +39509,8 @@
   "@settings_homeHeader_description": {"description": "Settings > Home: explains the two header options"},
   "equipment_catalogue_offerLine": "Built-in equipment catalogue has details for this model",
   "equipment_catalogue_review": "Review",
+  "equipment_catalogue_linkedLine": "Linked to the equipment catalogue",
+  "equipment_catalogue_unlink": "Unlink",
   "equipment_catalogue_sheetSource": "From {publisher}, checked {date}",
   "@equipment_catalogue_sheetSource": {"placeholders": {"publisher": {"type": "String"}, "date": {"type": "String"}}},
   "equipment_catalogue_publisher_manufacturer": "the manufacturer",

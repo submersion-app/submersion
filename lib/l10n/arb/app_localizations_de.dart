@@ -67756,6 +67756,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_catalogue_review => 'Prüfen';
 
   @override
+  String get equipment_catalogue_linkedLine =>
+      'Mit dem Ausrüstungskatalog verknüpft';
+
+  @override
+  String get equipment_catalogue_unlink => 'Verknüpfung lösen';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'Von $publisher, geprüft am $date';
   }

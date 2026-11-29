@@ -65139,6 +65139,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_review => '確認';
 
   @override
+  String get equipment_catalogue_linkedLine => '器材カタログにリンク済み';
+
+  @override
+  String get equipment_catalogue_unlink => 'リンクを解除';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return '$publisherより、$dateに確認';
   }

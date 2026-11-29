@@ -19702,6 +19702,8 @@
   "settings_homeHeader_description": "Compatta è una barra sottile con le spie di stato. Banner è il banner di benvenuto con i totali delle tue immersioni. Salvato su questo dispositivo.",
   "equipment_catalogue_offerLine": "Il catalogo attrezzatura integrato ha dettagli per questo modello",
   "equipment_catalogue_review": "Rivedi",
+  "equipment_catalogue_linkedLine": "Collegato al catalogo attrezzatura",
+  "equipment_catalogue_unlink": "Scollega",
   "equipment_catalogue_sheetSource": "Da {publisher}, verificato il {date}",
   "equipment_catalogue_publisher_manufacturer": "il produttore",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

@@ -19701,6 +19701,8 @@
   "settings_homeHeader_description": "コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。",
   "equipment_catalogue_offerLine": "内蔵の器材カタログにこのモデルの情報があります",
   "equipment_catalogue_review": "確認",
+  "equipment_catalogue_linkedLine": "器材カタログにリンク済み",
+  "equipment_catalogue_unlink": "リンクを解除",
   "equipment_catalogue_sheetSource": "{publisher}より、{date}に確認",
   "equipment_catalogue_publisher_manufacturer": "メーカー",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

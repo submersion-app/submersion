@@ -19702,6 +19702,8 @@
   "settings_homeHeader_description": "المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.",
   "equipment_catalogue_offerLine": "يحتوي كتالوج المعدات المدمج على تفاصيل لهذا الطراز",
   "equipment_catalogue_review": "مراجعة",
+  "equipment_catalogue_linkedLine": "مرتبط بكتالوج المعدات",
+  "equipment_catalogue_unlink": "إلغاء الربط",
   "equipment_catalogue_sheetSource": "من {publisher}، تم التحقق في {date}",
   "equipment_catalogue_publisher_manufacturer": "الشركة المصنعة",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

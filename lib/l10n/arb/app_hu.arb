@@ -19702,6 +19702,8 @@
   "settings_homeHeader_description": "A Kompakt egy keskeny sáv állapotjelzőkkel. A Szalag az üdvözlő szalag a merülési összesítőiddel. Ezen az eszközön mentve.",
   "equipment_catalogue_offerLine": "A beépített felszereléskatalógus adatokat tartalmaz erről a modellről",
   "equipment_catalogue_review": "Átnézés",
+  "equipment_catalogue_linkedLine": "Összekapcsolva a felszereléskatalógussal",
+  "equipment_catalogue_unlink": "Leválasztás",
   "equipment_catalogue_sheetSource": "Forrás: {publisher}, ellenőrizve: {date}",
   "equipment_catalogue_publisher_manufacturer": "a gyártó",
   "equipment_catalogue_publisher_libdivecomputer": "libdivecomputer",

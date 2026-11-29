@@ -67501,6 +67501,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_catalogue_review => 'Átnézés';
 
   @override
+  String get equipment_catalogue_linkedLine =>
+      'Összekapcsolva a felszereléskatalógussal';
+
+  @override
+  String get equipment_catalogue_unlink => 'Leválasztás';
+
+  @override
   String equipment_catalogue_sheetSource(String publisher, String date) {
     return 'Forrás: $publisher, ellenőrizve: $date';
   }
