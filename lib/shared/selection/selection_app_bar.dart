@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -202,9 +203,13 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (!width.isFinite || requested <= 0) return math.max(requested, 0);
 
     final chrome = switch (shell) {
-      // Leading slot plus the toolbar's spacing either side of the title.
+      // Leading slot plus the toolbar's spacing either side of the title, and
+      // the side insets: a primary AppBar wraps its toolbar in a SafeArea, so
+      // on a landscape phone with a cutout the toolbar is narrower than the
+      // bar.
       SelectionBarShell.appBar =>
-        (AppBarTheme.of(context).leadingWidth ?? kToolbarHeight) +
+        MediaQuery.paddingOf(context).horizontal +
+            (AppBarTheme.of(context).leadingWidth ?? kToolbarHeight) +
             2 *
                 (AppBarTheme.of(context).titleSpacing ??
                     NavigationToolbar.kMiddleSpacing),
@@ -225,7 +230,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   /// Gap between the close button and the title in the pane shell.
-  static const double _paneTitleGap = 8;
+  static const double _paneTitleGap = Spacing.s8;
 
   /// Width the title text needs to show `count` selected rows, in the style
   /// and text scale the shell renders it in.

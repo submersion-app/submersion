@@ -781,6 +781,28 @@ void main() {
       });
     }
 
+    testWidgets('the app bar leaves room for the side insets of a cutout', (
+      tester,
+    ) async {
+      // A landscape phone whose cutout takes 150 dp on each side: the toolbar
+      // inside the AppBar's SafeArea is 300 dp narrower than the bar.
+      setWidth(tester, 660);
+      tester.view.padding = const FakeViewPadding(left: 150, right: 150);
+      addTearDown(tester.view.resetPadding);
+      controller.selectAll(const ['a', 'b', 'c']);
+      await tester.pumpWidget(host(maxInlineActions: 5, actions: fiveExtras()));
+      await tester.pumpAndSettle();
+
+      final exit = rectOf(tester, const ValueKey('selection_exit'));
+      final selectAll = rectOf(tester, const ValueKey('selection_select_all'));
+      final overflow = rectOf(tester, const ValueKey('selection_overflow'));
+      expect(selectAll.left, greaterThanOrEqualTo(exit.right));
+      expect(overflow.right, lessThanOrEqualTo(660 - 150));
+      await tester.tap(find.byKey(const ValueKey('selection_exit')));
+      await tester.pumpAndSettle();
+      expect(controller.value.isActive, isFalse);
+    });
+
     testWidgets('a wide screen still shows every requested extra inline', (
       tester,
     ) async {
