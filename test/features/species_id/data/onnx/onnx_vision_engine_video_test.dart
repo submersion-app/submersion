@@ -229,6 +229,19 @@ void main() {
       );
     });
 
+    test('tells the caller each frame as it is read (issue #5141)', () async {
+      final told = <int>[];
+      final result = await (await engine()).detectVideo(
+        path: '/videos/a.mp4',
+        startMs: 0,
+        endMs: 1000,
+        sampleIntervalMs: 250,
+        onFrame: told.add,
+      );
+
+      expect(told, result.frames.map((f) => f.ms));
+    });
+
     test('reports the video as the player shows it', () async {
       final result = await (await engine()).detectVideo(
         path: 'content://media/external/video/12',

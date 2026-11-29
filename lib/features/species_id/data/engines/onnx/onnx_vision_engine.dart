@@ -239,6 +239,7 @@ class OnnxVisionEngine
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    void Function(int ms)? onFrame,
   }) async {
     _checkVideoRuns();
     if (sampleIntervalMs <= 0) {
@@ -296,6 +297,7 @@ class OnnxVisionEngine
               ],
             ),
           );
+          onFrame?.call(frame.ms);
         }
         return VideoDetections(
           width: video.width,
