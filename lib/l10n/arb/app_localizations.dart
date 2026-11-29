@@ -89976,6 +89976,12 @@ abstract class AppLocalizations {
   /// **'Species page'**
   String get media_species_openSpeciesPage;
 
+  /// Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested, not tagged'**
+  String get media_species_cropSuggested;
+
   /// Screen reader label of one thumbnail on a species' crop sheet (issue #5024).
   ///
   /// In en, this message translates to:

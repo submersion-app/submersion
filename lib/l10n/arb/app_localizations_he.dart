@@ -56356,6 +56356,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_species_openSpeciesPage => 'דף המין';
 
   @override
+  String get media_species_cropSuggested => 'הצעה, לא תויג';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'תמונה $index מתוך $count';
   }

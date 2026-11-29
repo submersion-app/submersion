@@ -16882,6 +16882,7 @@
   "media_species_playFrom": "Reproduzir a partir de {time}",
   "media_species_nextSighting": "Próximo avistamento",
   "media_species_openSpeciesPage": "Página da espécie",
+  "media_species_cropSuggested": "Sugestão, não marcada",
   "media_species_cropThumb": "Imagem {index} de {count}",
   "media_species_taggedOnPhoto": "Marcadas nesta foto",
   "media_species_removeTag": "Remover {name}",

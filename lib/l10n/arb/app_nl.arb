@@ -16882,6 +16882,7 @@
   "media_species_playFrom": "Afspelen vanaf {time}",
   "media_species_nextSighting": "Volgende waarneming",
   "media_species_openSpeciesPage": "Soortpagina",
+  "media_species_cropSuggested": "Suggestie, niet getagd",
   "media_species_cropThumb": "Afbeelding {index} van {count}",
   "media_species_taggedOnPhoto": "Getagd op deze foto",
   "media_species_removeTag": "{name} verwijderen",

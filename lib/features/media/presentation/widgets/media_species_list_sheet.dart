@@ -10,20 +10,33 @@ import 'package:submersion/features/species_id/presentation/providers/recorded_n
 
 /// Every species on a locked photo or video, from its "+N" chip (issue
 /// #4825): the one line under the viewer shows only what fits. A tag opens
-/// its crops on this item (issue #5024); a suggestion is shown and waits
-/// for the unlock.
+/// its crops on this item (issue #5024), and so does a suggestion, showing
+/// the animals the app named it for.
+///
+/// Built in the opener's scope, not the app's: the Identify viewer's
+/// species live in a scope of its own (issue #5122), which a route pushed
+/// above the viewer would not see.
 Future<void> showMediaSpeciesListSheet(
   BuildContext context,
   MediaItem item, {
   EditSession<PhotoRecord>? sitting,
   ValueChanged<Duration>? onMoment,
-}) => showModalBottomSheet<void>(
-  context: context,
-  useSafeArea: true,
-  isScrollControlled: true,
-  builder: (_) =>
-      _MediaSpeciesList(item: item, sitting: sitting, onMoment: onMoment),
-);
+}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  return showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    isScrollControlled: true,
+    builder: (_) => UncontrolledProviderScope(
+      container: container,
+      child: _MediaSpeciesList(
+        item: item,
+        sitting: sitting,
+        onMoment: onMoment,
+      ),
+    ),
+  );
+}
 
 class _MediaSpeciesList extends ConsumerWidget {
   const _MediaSpeciesList({required this.item, this.sitting, this.onMoment});

@@ -55197,6 +55197,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_cropSuggested => '候補、タグなし';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '画像 $index/$count';
   }

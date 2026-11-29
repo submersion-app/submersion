@@ -57207,6 +57207,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Soortpagina';
 
   @override
+  String get media_species_cropSuggested => 'Suggestie, niet getagd';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Afbeelding $index van $count';
   }

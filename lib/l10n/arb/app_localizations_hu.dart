@@ -57234,6 +57234,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Fajoldal';
 
   @override
+  String get media_species_cropSuggested => 'Javaslat, nincs címkézve';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '$index. kép ($count közül)';
   }

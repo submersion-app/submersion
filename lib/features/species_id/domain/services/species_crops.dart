@@ -19,6 +19,26 @@ List<MediaIdentification> cropsOfSpecies(
         i.decidedSpeciesId == speciesId &&
         !i.isPending,
   );
+  return _inSheetOrder(crops);
+}
+
+/// The identifications whose crops show what a suggested species looks
+/// like on one photo or video: the ones the suggestion groups, by
+/// [identificationIds], in the order [cropsOfSpecies] gives. A video track
+/// not named yet has no crop and is left out. [all] is never changed.
+List<MediaIdentification> cropsOfSuggestion(
+  Iterable<MediaIdentification> all,
+  Iterable<String> identificationIds,
+) {
+  final grouped = identificationIds.toSet();
+  return _inSheetOrder(
+    all.where((i) => grouped.contains(i.id) && !i.isPending),
+  );
+}
+
+/// A photo's crops left to right, then top to bottom; a video's by when
+/// each animal first appears.
+List<MediaIdentification> _inSheetOrder(Iterable<MediaIdentification> crops) {
   final video = crops.isNotEmpty && crops.every((i) => i.isTrack);
   return crops.sorted(
     video
