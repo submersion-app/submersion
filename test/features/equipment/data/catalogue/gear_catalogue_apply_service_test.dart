@@ -251,4 +251,23 @@ void main() {
     expect(stored.catalogueId, isNull);
     expect(stored.catalogueAnswers.isEmpty, isTrue);
   });
+
+  // Copilot review of #5204: a field filled while the sheet was open is not
+  // declined, so it is offered again if it is ever cleared.
+  test('noThanks declines only fields still empty now', () async {
+    final pair = await listed(_item('a', link: 'apeks-mtx-r'));
+    final filled = (await repo.getEquipmentById('a'))!.copyWith(
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'a',
+          key: 'cold_water_rated',
+          valueNum: 1,
+        ),
+      ],
+    );
+    await repo.updateEquipment(filled);
+    await service.noThanks(pair);
+    final stored = (await repo.getEquipmentById('a'))!;
+    expect(stored.catalogueAnswers.declined['apeks-mtx-r'], {'dry_weight_kg'});
+  });
 }

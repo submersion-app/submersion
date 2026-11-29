@@ -4,6 +4,7 @@ import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -85,14 +86,22 @@ class GearCatalogueApplyService {
 
   /// No thanks for a linked item: the fields the record offered ticked are
   /// declined, so the pairing leaves the list until the record offers more.
+  /// Only those still empty (or estimated) as stored now: one filled while
+  /// the review was open is not declined, so it is offered again if it is
+  /// ever cleared.
   Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {
     final stored = await _current(pair, diverId);
     if (stored == null) return;
+    final stillOffered = {
+      for (final row in offerFor(stored, pair.record).rows)
+        if (row.startTicked) row.fieldName,
+    };
     await _write(
       stored.copyWith(
         catalogueAnswers: stored.catalogueAnswers.withDeclined(pair.record.id, [
           for (final row in pair.offer.rows)
-            if (row.startTicked) row.fieldName,
+            if (row.startTicked && stillOffered.contains(row.fieldName))
+              row.fieldName,
         ]),
       ),
     );
