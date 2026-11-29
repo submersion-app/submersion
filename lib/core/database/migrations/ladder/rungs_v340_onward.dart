@@ -449,6 +449,12 @@ extension RungsFromV340 on AppDatabase {
     if (from < 403) await _assertPreferredCurrencyCodesColumn();
     if (from < 403) await reportProgress();
 
+    // v404: divers.emergency_tag_share, the diver's emergency tag choices
+    // as JSON (issue #5060). Nullable, no backfill, so the floor does not
+    // move. Re-asserted in beforeOpen.
+    if (from < 404) await _assertEmergencyTagColumn();
+    if (from < 404) await reportProgress();
+
     // v405: equipment.catalogue_id and equipment.catalogue_answers, an
     // item's link to its equipment catalogue record and what the diver
     // settled about catalogue records for it (issue #5118). Nullable, with
