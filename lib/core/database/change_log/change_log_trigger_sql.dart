@@ -250,7 +250,10 @@ String _columnRows(String names, List<String> rows) =>
 /// for why the depth matters.
 @visibleForTesting
 String changeLogBalancedOr(List<String> terms) {
-  assert(terms.isNotEmpty);
+  // Not an assert: an empty list would split into empty halves forever.
+  if (terms.isEmpty) {
+    throw ArgumentError.value(terms, 'terms', 'must not be empty');
+  }
   if (terms.length == 1) return terms.single;
   final middle = terms.length ~/ 2;
   return '(${changeLogBalancedOr(terms.sublist(0, middle))} OR '

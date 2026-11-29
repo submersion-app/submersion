@@ -240,6 +240,10 @@ void main() {
       expect(_deepestParenthesis(wide), 8);
       expect(' OR '.allMatches(wide), hasLength(255));
     });
+
+    test('a balanced OR refuses an empty list', () {
+      expect(() => changeLogBalancedOr([]), throwsArgumentError);
+    });
   });
 
   group('the widest table logs through the flat shape', () {
@@ -288,7 +292,12 @@ void main() {
       final fields = await logFields(db, events.single['id']! as int);
       expect(fields['id'], ('settings', null));
       expect(fields['diver_id'], ('diver', null));
-      expect(fields.length, greaterThan(100));
+      final copied = {
+        for (final MapEntry(:key, :value) in row.data.entries)
+          if (value != null && !changeLogDeleteCopySkips(key)) key,
+      };
+      expect(copied.length, greaterThan(100), reason: 'a wide row');
+      expect(fields.keys, unorderedEquals(copied));
       for (final MapEntry(:key, :value) in fields.entries) {
         expect(value.$1, row.data[key], reason: key);
       }

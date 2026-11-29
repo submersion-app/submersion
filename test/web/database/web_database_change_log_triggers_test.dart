@@ -5,6 +5,7 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/background_database_connection.dart';
+import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/change_log/change_log_trigger_sql.dart';
 import 'package:submersion/core/database/database.dart';
 
@@ -69,6 +70,62 @@ void main() {
       } catch (error) {
         fail('$table: $error');
       }
+    }
+  });
+
+  test('the trigger shape holds at half SQLite\'s column limit', () async {
+    // Headroom: the real tables stop at about 240 columns, and a UNION ALL
+    // broke near 220. A thousand columns, with rows that really fire the
+    // triggers, shows the shape does not grow with width.
+    final connection = await BackgroundDatabaseConnection.open(path);
+    final db = AppDatabase(connection.connection);
+    addTearDown(db.close);
+
+    const table = 'change_log_wide_probe';
+    final columns = ['id', for (var i = 0; i < 1000; i++) 'col_$i'];
+    await db.customStatement('DROP TABLE IF EXISTS "$table"');
+    await db.customStatement(
+      'CREATE TABLE "$table" (${['"id" TEXT PRIMARY KEY', for (final c in columns.skip(1)) '"$c" TEXT'].join(', ')})',
+    );
+    final triggers = buildChangeLogTriggers(
+      ChangeLogTableSpec(table: table, keyColumns: ['id'], columns: columns),
+      ChangeLogClass.tracked,
+      schemaVersion: AppDatabase.currentSchemaVersion,
+    );
+    expect(triggers, hasLength(3));
+
+    try {
+      for (final trigger in triggers) {
+        await db.customStatement(trigger).timeout(timeout);
+      }
+      await db
+          .customStatement(
+            'INSERT INTO "$table" ("id", "col_0", "col_999") '
+            "VALUES ('row', 'a', 'b')",
+          )
+          .timeout(timeout);
+      await db
+          .customStatement(
+            'UPDATE "$table" SET "col_500" = \'c\' WHERE "id" = \'row\'',
+          )
+          .timeout(timeout);
+      await db.customStatement('DELETE FROM "$table"').timeout(timeout);
+      final logged = await db
+          .customSelect(
+            'SELECT f.column_name AS c FROM change_log_fields f '
+            'JOIN change_log_events e ON e.id = f.event_id '
+            "WHERE e.table_name = '$table' AND e.action = 'D'",
+          )
+          .get()
+          .timeout(timeout);
+      expect(
+        {for (final r in logged) r.read<String>('c')},
+        {'id', 'col_0', 'col_500', 'col_999'},
+      );
+    } catch (error) {
+      fail('$table: $error');
+    } finally {
+      await db.customStatement('DROP TABLE IF EXISTS "$table"');
     }
   });
 }
