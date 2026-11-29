@@ -23693,6 +23693,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => '资料库已恢复';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '资料库已恢复。$count 个共享文档无法恢复：其页面已不在存储中。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey => '此备份使用之前的口令加密。请输入那个口令或当时的恢复码。';
 
   @override
@@ -61031,6 +61041,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_block_inUse => '之后的数据仍在使用此记录。';
 
   @override
+  String get changeLog_block_sharedLibrary => '此文档属于共享潜点资料库。请在文档页面上更改。';
+
+  @override
   String get changeLog_reverted => '已还原';
 
   @override
@@ -63409,6 +63422,56 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       '紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return '与$library共享';
+  }
+
+  @override
+  String get documents_libraryShare_hint => '资料库的每位成员都可以打开';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return '已与$library共享';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => '仅自己';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => '从资料库中移除';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return '停止与$library共享？';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      '其他成员将在下次同步时失去此文档。你会保留一份私人副本。';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => '停止共享';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return '从$library中移除？';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody => '所有成员将在下次同步时失去此文档。';
+
+  @override
+  String get documents_libraryShare_removed => '已从资料库中移除';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return '最后编辑：$name，$date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => '共享资料库';
 
   @override
   String get popOut_openProfileWindow => '在新窗口中打开';

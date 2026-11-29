@@ -190,5 +190,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v395 backstop: gear linked to photos and videos (issue #5046; synced,
     // idempotent).
     await _assertMediaEquipmentSchema();
+
+    // v399 backstop: shared library documents (issue #4713; idempotent,
+    // the rebuild is skipped once diver_id is nullable). After the v289
+    // backstop, which creates the library tables.
+    await _assertSharedDocumentSchema();
   }
 }

@@ -328,6 +328,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SharedLibraryMembers,
     SharedLibraryMemberships,
     SharedSiteStates,
+    // Shared library documents (v388, issue #4713)
+    SharedDocumentStates,
     SharedSiteSuggestions,
     SharedLibraryBackups,
     LibrarySiteNotes,
@@ -1875,6 +1877,13 @@ class AppDatabase extends _$AppDatabase {
     // minimumCompatibleSchemaVersion). Numbered 398 because main and open
     // work hold 388 to 397.
     398,
+    // v399: documents shared through a shared site library (issue #4713):
+    // documents.diver_id nullable (table rebuild), documents.
+    // shared_library_id, document_pages.library_file_id and the device-local
+    // shared_document_states. Library rows never travel by personal sync,
+    // so the floor does not move. Numbered 399 because main and open work
+    // hold 388 to 398.
+    399,
     // v401: the device-local held_media table, for keeping media with no
     // place away from older devices (issue #5122). Never synced, so the
     // floor does not move. A build below it deletes such media. Numbered

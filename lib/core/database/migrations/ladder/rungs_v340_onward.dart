@@ -362,6 +362,7 @@ extension RungsFromV340 on AppDatabase {
     // floor does not move.
     if (from < 388) await _assertSiteContactHoursColumns();
     if (from < 388) await reportProgress();
+
     // v389 (issue #5069): diver_settings.profile_zoom_time_only, the profile
     // chart's Time only zoom choice. Nullable, no backfill, re-asserted in
     // beforeOpen; the floor does not move. Numbered 389 because open work
@@ -413,6 +414,14 @@ extension RungsFromV340 on AppDatabase {
     if (from < 398) await clearSiteCopiedDiveValues(this);
     if (from < 398) await fillDiveEntryExitFromSites(this);
     if (from < 398) await reportProgress();
+
+    // v399 (issue #4713): documents shared through a shared site library.
+    // documents.diver_id becomes nullable by a table rebuild, plus
+    // documents.shared_library_id, document_pages.library_file_id and
+    // shared_document_states; re-asserted in beforeOpen. The floor does not
+    // move. Numbered 399 because main and open work hold 388 to 398.
+    if (from < 399) await _assertSharedDocumentSchema();
+    if (from < 399) await reportProgress();
 
     // v401 (issue #5122): the device-local held_media table, the media this
     // device keeps back from older devices. Never synced; the floor does not
