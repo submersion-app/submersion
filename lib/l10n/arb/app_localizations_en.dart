@@ -20456,9 +20456,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count of these have a caption or favorite saved in Submersion, and those details are lost.',
+          '$count of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.',
       one:
-          '1 of these has a caption or favorite saved in Submersion, and those details are lost.',
+          '1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.',
     );
     return '$_temp0';
   }

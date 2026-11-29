@@ -6041,7 +6041,7 @@
   "media_library_unlinkConfirmTitle": "{count, plural, =1{{count} item} other{{count} items}} ontkoppelen?",
   "media_siteMediaSection_unlinkError": "Ontkoppelen mislukt: {error}",
   "media_library_unlinkConfirmBody": "Ze verdwijnen uit je bibliotheek, samen met hun cloudkopieën en miniaturen. Je originele bestanden blijven ongemoeid. Dit kan niet ongedaan worden gemaakt.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{Eén daarvan heeft een bijschrift of favoriet opgeslagen in Submersion, en die details gaan verloren.} other{{count} daarvan hebben een bijschrift of favoriet opgeslagen in Submersion, en die details gaan verloren.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{Eén daarvan heeft details die alleen in Submersion zijn opgeslagen (bijschrift, favoriet, tags, soorten, personen of uitrusting), en die details gaan verloren.} other{{count} daarvan hebben details die alleen in Submersion zijn opgeslagen (bijschrift, favoriet, tags, soorten, personen of uitrusting), en die details gaan verloren.}}",
   "media_siteMediaSection_title": "Media van de duikstek",
   "media_siteMediaSection_addPhotos": "Foto's of video's toevoegen",
   "media_siteAttachment_categoryAccess": "Toegang en instap",

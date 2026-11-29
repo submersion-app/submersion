@@ -20635,9 +20635,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count daarvan hebben een bijschrift of favoriet opgeslagen in Submersion, en die details gaan verloren.',
+          '$count daarvan hebben details die alleen in Submersion zijn opgeslagen (bijschrift, favoriet, tags, soorten, personen of uitrusting), en die details gaan verloren.',
       one:
-          'Eén daarvan heeft een bijschrift of favoriet opgeslagen in Submersion, en die details gaan verloren.',
+          'Eén daarvan heeft details die alleen in Submersion zijn opgeslagen (bijschrift, favoriet, tags, soorten, personen of uitrusting), en die details gaan verloren.',
     );
     return '$_temp0';
   }

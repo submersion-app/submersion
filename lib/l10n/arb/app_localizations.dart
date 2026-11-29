@@ -32852,10 +32852,10 @@ abstract class AppLocalizations {
   /// **'They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.'**
   String get media_library_unlinkConfirmBody;
 
-  /// Extra line naming the captions and favorites an unlink discards
+  /// Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear
   ///
   /// In en, this message translates to:
-  /// **'{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}'**
+  /// **'{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}'**
   String media_library_unlinkMetadataNote(int count);
 
   /// No description provided for @media_siteMediaSection_title.

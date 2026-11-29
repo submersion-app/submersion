@@ -94,7 +94,7 @@ void main() {
     expect(answers, [true]);
   });
 
-  testWidgets('a dive names a caption or favorite that would be lost', (
+  testWidgets('a dive names the saved details that would be lost', (
     tester,
   ) async {
     await pump(tester, ViewerUnlinkScope.dive, atRisk: {'m1'});

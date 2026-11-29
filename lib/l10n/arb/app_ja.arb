@@ -6003,7 +6003,7 @@
   "media_library_unlinkConfirmTitle": "{count}件のリンクを解除しますか？",
   "media_siteMediaSection_unlinkError": "リンクを解除できませんでした：{error}",
   "media_library_unlinkConfirmBody": "これらは、クラウド上のコピーやサムネイルとともにライブラリから削除されます。元のファイルには影響しません。この操作は元に戻せません。",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{このうち1件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。} other{このうち{count}件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{このうち1件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。} other{このうち{count}件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。}}",
   "media_siteMediaSection_title": "サイトのメディア",
   "media_siteMediaSection_addPhotos": "写真または動画を追加",
   "media_siteAttachment_categoryAccess": "アクセスとエントリー",

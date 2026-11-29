@@ -20759,9 +20759,9 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count deles têm legenda ou favorito guardados no Submersion, e esses detalhes perdem-se.',
+          '$count deles têm detalhes guardados apenas no Submersion (legenda, favorito, etiquetas, espécies, pessoas ou equipamento), e esses detalhes perdem-se.',
       one:
-          'Um deles tem uma legenda ou favorito guardados no Submersion, e esses detalhes perdem-se.',
+          'Um deles tem detalhes guardados apenas no Submersion (legenda, favorito, etiquetas, espécies, pessoas ou equipamento), e esses detalhes perdem-se.',
     );
     return '$_temp0';
   }
