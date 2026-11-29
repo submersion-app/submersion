@@ -380,6 +380,38 @@ void main() {
     });
   });
 
+  group('a row on a phone and on a desktop (issue #5127)', () {
+    Future<void> at(WidgetTester tester, double width) async {
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = Size(width, 900);
+      addTearDown(tester.view.reset);
+      await pump(tester, taggedRows: [tagRow]);
+    }
+
+    final name = find.text('Rock Beauty');
+    final keep = find.byKey(const ValueKey('species_review_keep_s:sp1'));
+
+    testWidgets('on a phone its buttons go under the name', (tester) async {
+      await at(tester, 400);
+
+      expect(
+        tester.getTopLeft(keep).dy,
+        greaterThan(tester.getBottomLeft(name).dy),
+      );
+      // The name keeps one line.
+      expect(tester.getSize(name).height, lessThan(30));
+    });
+
+    testWidgets('on a desktop its buttons sit beside it', (tester) async {
+      await at(tester, 1000);
+
+      expect(
+        tester.getTopLeft(keep).dy,
+        lessThan(tester.getBottomLeft(name).dy),
+      );
+    });
+  });
+
   testWidgets('both sections, with the dive in the title', (tester) async {
     await pump(tester, taggedRows: [tagRow], suggestedRows: [suggestedRow]);
 
