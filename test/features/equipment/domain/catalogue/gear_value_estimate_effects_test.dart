@@ -114,6 +114,41 @@ void main() {
     expect(totals.dryWeightEstimated, 0);
   });
 
+  test('totals count an estimated dry weight too', () {
+    final t0 = DateTime(2026, 1, 1);
+    final items = {
+      'rig': _item('rig', type: EquipmentType.weights),
+      'wing': _item(
+        'wing',
+        dry: 1.6,
+        answers: EquipmentCatalogueAnswers.empty.withEstimate(
+          EquipmentAttrKeys.dryWeightKg,
+          'apeks-wtx-d30',
+          1.6,
+        ),
+      ),
+      'plate': _item('plate', dry: 2.9),
+    };
+    final totals = AssemblyTotals.of(
+      'rig',
+      index: ComponentsIndex.fromRows([
+        for (final (i, child) in ['wing', 'plate'].indexed)
+          EquipmentComponent(
+            id: 'rig>$child',
+            parentEquipmentId: 'rig',
+            componentEquipmentId: child,
+            sortOrder: i,
+            createdAt: t0,
+            updatedAt: t0,
+          ),
+      ]),
+      itemFor: (id) => items[id],
+      isActive: (_) => true,
+    );
+    expect(totals.dryWeight, (kg: 4.5, parts: 2));
+    expect(totals.dryWeightEstimated, 1);
+  });
+
   test('the real catalogue value is offered ticked over an estimate', () {
     const record = EquipmentCatalogueRecord(
       id: 'apeks-wtx-d40',
