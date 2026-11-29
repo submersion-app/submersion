@@ -235,6 +235,26 @@ case "$output" in
 esac
 rm -rf "$TEST_SLOT_DIR"
 
+# --- A push that runs anyway first says it waited, however soon it gives up ---
+
+# The clock counts whole seconds, so on a slow machine the first look at the
+# queue can already read the wait as over. A wait of 0 makes that certain.
+new_queue
+TEST_SLOTS=1
+TEST_SLOT_WAIT=0
+start_live 60
+add_ticket "$live" 'busy-worktree'
+output="$(claim_test_slot)"
+case "$output" in
+    *'Waiting for a test slot'*'busy-worktree'*'running anyway'*)
+        pass 'a push that runs anyway first says it was waiting'
+        ;;
+    *)
+        fail 'a push that runs anyway first says it was waiting' "$output"
+        ;;
+esac
+rm -rf "$TEST_SLOT_DIR"
+
 # --- A timed-out push splits isolates only with the pushes running tests ------
 
 # With one slot, one wedged runner and another push waiting ahead, only the
