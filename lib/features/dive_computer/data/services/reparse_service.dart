@@ -21,11 +21,11 @@ import 'package:submersion/features/dive_computer/data/services/libdc_dive_mode.
 import 'package:submersion/features/dive_computer/data/services/parsed_dive_start_time.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
+import 'package:submersion/features/dive_computer/data/services/reparse_tank_pairing.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/tank_source_links.dart';
-import 'package:submersion/features/dive_log/data/repositories/stored_tank_matching.dart';
 import 'package:submersion/features/dive_log/domain/codecs/deco_type.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart'
     as codec;
@@ -332,6 +332,7 @@ class ReparseService {
           : const <DownloadedTank>[];
       final rewritesTanks = resolvedTanks.isNotEmpty;
       final rewritesSwitches = rewritesTanks && !keepsSwitches;
+      var seriesStarts = const <String, double?>{};
 
       if (rewritesEvents) {
         // Tombstoned: a peer's import only upserts these, so a row removed
@@ -350,6 +351,13 @@ class ReparseService {
           );
         }
         if (rewritesTanks) {
+          // Read before the delete: the cylinders this source's pressure
+          // already sat on tell which one is the transmitter's (#5151).
+          seriesStarts = await _seriesStartsOf(
+            diveId,
+            sourceId: sourceRow.id,
+            computerId: computerId,
+          );
           await _tankSeries.deleteForDive(diveId);
         }
 
@@ -388,6 +396,7 @@ class ReparseService {
           parsed: parsed,
           switches: switches,
           switchedTankIds: switchedTankIds,
+          seriesStarts: seriesStarts,
         );
         // A tank this parse gained is new, with no source yet (v251, issue
         // #2716); a single-source dive's one source is it.
@@ -1122,6 +1131,27 @@ class ReparseService {
     });
   }
 
+  /// The cylinders of [diveId] carrying a pressure series of this source
+  /// (written by [sourceId], or, for a series from before sources were
+  /// recorded, by [computerId]), each with the first pressure of its
+  /// earliest series, or null when that series has no sample.
+  Future<Map<String, double?>> _seriesStartsOf(
+    String diveId, {
+    required String sourceId,
+    required String? computerId,
+  }) async {
+    final series = await _tankSeries.getSeriesForDive(diveId);
+    final starts = <String, double?>{};
+    for (final s in series) {
+      final ours =
+          s.sourceId == sourceId ||
+          (s.sourceId == null && s.computerId == computerId);
+      if (!ours || starts.containsKey(s.tankId)) continue;
+      starts[s.tankId] = s.samples.isEmpty ? null : s.samples.first.pressure;
+    }
+    return starts;
+  }
+
   /// Re-creates/updates dive_tanks from the parse's [resolvedTanks] and
   /// returns a map of tank index -> tank row id, used to attach tank pressure
   /// profiles.
@@ -1132,6 +1162,7 @@ class ReparseService {
     required pigeon.ParsedDive parsed,
     required List<GasSwitchEvent> switches,
     required Set<String> switchedTankIds,
+    required Map<String, double?> seriesStarts,
   }) async {
     final tankIdsByIndex = <int, String>{};
     // Get existing tanks
@@ -1150,11 +1181,25 @@ class ReparseService {
     );
 
     // Which existing row takes each parsed tank index (see
-    // [matchStoredTanks]): a row's source index wins, with the pre-v200
-    // fallback to its order.
-    final matches = matchStoredTanks(existingTanks, [
-      for (final tank in parsedTanks) tank.index,
-    ], computerId: computerId);
+    // [pairReparsedTanks]): a row's source index wins, with the pre-v200
+    // fallback to its order, corrected by the series this source wrote and
+    // then by start pressure where the order is ambiguous (issue #5151).
+    final matches = pairReparsedTanks(
+      stored: existingTanks,
+      parsed: [
+        for (final tank in parsedTanks)
+          (
+            index: tank.index,
+            startPressure: tank.startPressure,
+            o2Percent: tank.o2Percent,
+            hePercent: tank.hePercent,
+            transmitter:
+                tank.startPressure != null || tank.transmitterSerial != null,
+          ),
+      ],
+      computerId: computerId,
+      seriesStarts: seriesStarts,
+    );
     final matchedIds = {for (final row in matches.values) row.id};
 
     // The parse before the registry: whether a role came from the
