@@ -8532,6 +8532,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'في انتظار بيانات كمبيوتر الغوص. لا رقم للغوصة حتى يتم تسجيلها.';
 
   @override
+  String get diveLog_planned_datedAhead =>
+      'بتاريخ لاحق للغد. لتسجيله، غيّر الدخول إلى يوم الغطس.';
+
+  @override
   String get diveLog_edit_profile_draw => 'رسم ملف الغوص';
 
   @override
@@ -25314,6 +25318,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sharedLibrary_backups_restoreDone => 'تمت استعادة المكتبة';
 
   @override
+  String sharedLibrary_backups_restoreDocumentsMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'تمت استعادة المكتبة. تعذرت استعادة $count مستند مشترك: لم تعد صفحاتها في التخزين.',
+      many:
+          'تمت استعادة المكتبة. تعذرت استعادة $count مستندًا مشتركًا: لم تعد صفحاتها في التخزين.',
+      few:
+          'تمت استعادة المكتبة. تعذرت استعادة $count مستندات مشتركة: لم تعد صفحاتها في التخزين.',
+      two:
+          'تمت استعادة المكتبة. تعذرت استعادة مستندين مشتركين: لم تعد صفحاتهما في التخزين.',
+      one:
+          'تمت استعادة المكتبة. تعذرت استعادة مستند مشترك واحد: لم تعد صفحاته في التخزين.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get sharedLibrary_backups_oldKey =>
       'خُتمت هذه النسخة الاحتياطية بعبارة مرور سابقة. أدخل تلك العبارة أو رمز الاسترداد من ذلك الوقت.';
 
@@ -26031,6 +26054,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_cloudSync_peerRequiresUpdate_storeAction =>
       'سيتم تطبيقها تلقائيًا عندما يصل تحديث متجر التطبيقات لهذا الجهاز إلى ذلك الإصدار. قد يكون التحديث لا يزال قيد المراجعة، أو لم يُطرح بعد إذا كان الجهاز الآخر يشغّل إصدار بيتا (TestFlight أو اختبار Google Play): انضم إلى البيتا نفسها على هذا الجهاز، أو انتظر الإصدار التالي.';
+
+  @override
+  String settings_cloudSync_peerRequiresUpdate_stableWebAction(String address) {
+    return 'ستصل عندما يشغّل هذا الموقع إصدارًا لا يقل حداثة. إذا كان الجهاز الآخر على البيتا، فافتح تطبيق الويب التجريبي على $address، أو انتظر الإصدار المستقر التالي.';
+  }
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_betaWebAction =>
+      'أعد تحميل هذه الصفحة لاستلامها.';
+
+  @override
+  String get settings_cloudSync_peerRequiresUpdate_selfHostedWebAction =>
+      'ستصل عندما يُحدَّث هذا الموقع إلى إصدار لا يقل حداثة.';
 
   @override
   String settings_cloudSync_provider_connectedTo(Object providerName) {
@@ -32522,6 +32558,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_updates_joinBetaSubtitle =>
       'احصل على الميزات الجديدة مبكرًا من خلال برنامج البيتا';
+
+  @override
+  String get settings_updates_tryBetaWeb => 'جرّب تطبيق الويب التجريبي';
+
+  @override
+  String settings_updates_tryBetaWebSubtitle(String address) {
+    return 'ميزات جديدة مبكرًا على $address. له مكتبته الخاصة؛ قم بالمزامنة لترى غطساتك هناك.';
+  }
+
+  @override
+  String get settings_updates_useStableWeb => 'استخدم تطبيق الويب المستقر';
+
+  @override
+  String settings_updates_useStableWebSubtitle(String address) {
+    return 'على $address. له مكتبته الخاصة، منفصلة عن هذه.';
+  }
 
   @override
   String get settings_updates_lastChecked => 'آخر تحقق';
@@ -43723,7 +43775,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrHelper_sku => 'من الإيصال أو الملصق، وليس الرقم التسلسلي';
 
   @override
-  String get attrLabel_retailer => 'المتجر';
+  String get settings_conflict_ref_soldBy => 'البائع';
+
+  @override
+  String get equipment_seller_kindBuddy => 'رفيق';
+
+  @override
+  String get equipment_seller_kindDiveCenter => 'مركز غوص';
+
+  @override
+  String equipment_seller_keepTyped(String name) {
+    return 'الإبقاء على \"$name\" كما كُتب';
+  }
+
+  @override
+  String get equipment_seller_clear => 'مسح البائع';
+
+  @override
+  String equipment_boughtFrom_title(String name) {
+    return 'تم الشراء من $name';
+  }
+
+  @override
+  String get equipment_boughtHere_title => 'تم الشراء هنا';
+
+  @override
+  String equipment_boughtFrom_showAll(int count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
+  String get attrLabel_retailer => 'البائع';
 
   @override
   String get attrLabel_product_url => 'رابط الويب';
@@ -64509,6 +64591,102 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_info_noTags => 'لا توجد وسوم بعد';
 
   @override
+  String get media_info_gear => 'المعدات';
+
+  @override
+  String get media_info_noGear => 'لا توجد معدات مرتبطة';
+
+  @override
+  String get media_info_editGear => 'تعديل المعدات';
+
+  @override
+  String media_info_openGear(String name) {
+    return 'فتح $name';
+  }
+
+  @override
+  String get media_gearSheet_title => 'المعدات في هذه الصورة';
+
+  @override
+  String get media_gearSheet_onThisDive => 'في هذه الغطسة';
+
+  @override
+  String get media_gearSheet_yourGear => 'معداتك';
+
+  @override
+  String get media_gearSheet_search => 'البحث عن المعدات';
+
+  @override
+  String get media_gearSheet_empty => 'لا توجد معدات في مخزونك بعد';
+
+  @override
+  String get media_library_linkToGear => 'ربط بالمعدات';
+
+  @override
+  String media_bulkGear_title(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'المعدات في $count عنصر وسائط',
+      many: 'المعدات في $count عنصر وسائط',
+      few: 'المعدات في $count عناصر وسائط',
+      two: 'المعدات في عنصري وسائط',
+      one: 'المعدات في عنصر وسائط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmAdding(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ربط بكل العناصر الـ $count',
+      many: 'ربط بكل العناصر الـ $count',
+      few: 'ربط بكل العناصر الـ $count',
+      two: 'ربط بعنصري الوسائط',
+      one: 'ربط بعنصر وسائط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_confirmRemoving(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'إلغاء الربط من كل العناصر الـ $count',
+      many: 'إلغاء الربط من كل العناصر الـ $count',
+      few: 'إلغاء الربط من كل العناصر الـ $count',
+      two: 'إلغاء الربط من عنصري الوسائط',
+      one: 'إلغاء الربط من عنصر وسائط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث المعدات في $count عنصر',
+      many: 'تم تحديث المعدات في $count عنصرًا',
+      few: 'تم تحديث المعدات في $count عناصر',
+      two: 'تم تحديث المعدات في عنصرين',
+      one: 'تم تحديث المعدات في عنصر وسائط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String media_bulkGear_failed(String error) {
+    return 'تعذر تحديث المعدات: $error';
+  }
+
+  @override
+  String get media_bulkGear_undoFailed => 'تعذر التراجع عن تغيير المعدات.';
+
+  @override
   String media_info_showWithTag(String tagName) {
     return 'عرض الوسائط الموسومة بـ $tagName';
   }
@@ -65808,6 +65986,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_block_inUse => 'لا تزال بيانات لاحقة تستخدم هذا السجل.';
 
   @override
+  String get changeLog_block_sharedLibrary =>
+      'ينتمي هذا المستند إلى مكتبة مواقع مشتركة. غيّره من صفحة المستند.';
+
+  @override
   String get changeLog_reverted => 'تم الإرجاع';
 
   @override
@@ -66164,6 +66346,52 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_photos_title => 'الصور';
+
+  @override
+  String get equipment_divePhotos_title => 'في صور الغطس';
+
+  @override
+  String get equipment_divePhotos_empty =>
+      'اربط صورًا من غطساتك تظهر فيها هذه المعدات.';
+
+  @override
+  String get equipment_divePhotos_link => 'ربط الصور';
+
+  @override
+  String equipment_divePhotos_showAll(int count) {
+    return 'عرض الكل ($count)';
+  }
+
+  @override
+  String get equipment_divePhotos_unlink => 'إلغاء الربط';
+
+  @override
+  String equipment_divePhotos_sheetTitle(String name) {
+    return 'ربط الصور بـ $name';
+  }
+
+  @override
+  String get equipment_divePhotos_divesWithGear => 'الغطسات بهذه المعدات';
+
+  @override
+  String get equipment_divePhotos_allPhotos => 'كل الصور';
+
+  @override
+  String equipment_divePhotos_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تطبيق $count تغيير',
+      many: 'تطبيق $count تغييرًا',
+      few: 'تطبيق $count تغييرات',
+      two: 'تطبيق تغييرين',
+      one: 'تطبيق تغيير واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_divePhotos_noPhotos => 'لا توجد صور هنا بعد';
 
   @override
   String get equipment_photos_add => 'إضافة صور';
@@ -68424,6 +68652,57 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
+
+  @override
+  String documents_libraryShare_switch(String library) {
+    return 'المشاركة مع $library';
+  }
+
+  @override
+  String get documents_libraryShare_hint => 'يمكن لكل أعضاء المكتبة فتحه';
+
+  @override
+  String documents_libraryShare_sharedWith(String library) {
+    return 'تمت مشاركته مع $library';
+  }
+
+  @override
+  String get documents_libraryShare_onlyYou => 'أنت فقط';
+
+  @override
+  String get documents_libraryShare_removeFromLibrary => 'إزالة من المكتبة';
+
+  @override
+  String documents_libraryShare_unshareTitle(String library) {
+    return 'إيقاف المشاركة مع $library؟';
+  }
+
+  @override
+  String get documents_libraryShare_unshareBody =>
+      'سيفقد الأعضاء الآخرون هذا المستند في المزامنة التالية. ستحتفظ بنسخة خاصة.';
+
+  @override
+  String get documents_libraryShare_unshareConfirm => 'إيقاف المشاركة';
+
+  @override
+  String documents_libraryShare_removeTitle(String library) {
+    return 'إزالة من $library؟';
+  }
+
+  @override
+  String get documents_libraryShare_removeBody =>
+      'سيفقد كل الأعضاء هذا المستند في المزامنة التالية.';
+
+  @override
+  String get documents_libraryShare_removed => 'تمت الإزالة من المكتبة';
+
+  @override
+  String documents_libraryShare_lastEdited(String name, String date) {
+    return 'آخر تعديل بواسطة $name، $date';
+  }
+
+  @override
+  String get documents_filter_sharedLibraries => 'المكتبات المشتركة';
 
   @override
   String get popOut_openProfileWindow => 'فتح في نافذة جديدة';

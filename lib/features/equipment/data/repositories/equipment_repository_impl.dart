@@ -19,11 +19,13 @@ import 'package:submersion/features/dive_log/data/repositories/dive_computer_rep
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_share_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_tag_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_seller_rules.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_color_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/tank_regulator_sql.dart';
+import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
@@ -355,6 +357,8 @@ class EquipmentRepository {
     bool notify = true,
   }) async {
     try {
+      // One seller at most (issue #5140).
+      await applySellerRules(_db, stored: null, next: equipment);
       _log.info('Creating equipment: ${equipment.name}');
       final id = equipment.id.isEmpty ? _uuid.v4() : equipment.id;
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -389,6 +393,8 @@ class EquipmentRepository {
                     : null,
               ),
               parentEquipmentId: Value(equipment.parentEquipmentId),
+              sellerBuddyId: Value(equipment.sellerBuddyId),
+              sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
               createdAt: Value(now),
               updatedAt: Value(now),
             ),
@@ -509,18 +515,23 @@ class EquipmentRepository {
       _db.transaction(action);
 
   /// Update equipment. [notify] as for [createEquipment].
-  Future<void> updateEquipment(
-    EquipmentItem equipment, {
-    bool notify = true,
-  }) async {
+  Future<void> updateEquipment(EquipmentItem item, {bool notify = true}) async {
     try {
-      _log.info('Updating equipment: ${equipment.id}');
+      _log.info('Updating equipment: ${item.id}');
       final now = DateTime.now().millisecondsSinceEpoch;
 
       // One transaction: a clock baseline that fails to save must not leave
       // its date stored, or a retry would see the date as unchanged and
       // never anchor the clock (issue #3662).
       await _db.transaction(() async {
+        // A retailer changed by anything but the Seller field drops the
+        // seller links (issue #5140), judged against the row as this
+        // transaction reads it.
+        final equipment = await applySellerRules(
+          _db,
+          stored: await getEquipmentById(item.id),
+          next: item,
+        );
         await (_db.update(
           _db.equipment,
         )..where((t) => t.id.equals(equipment.id))).write(
@@ -547,6 +558,8 @@ class EquipmentRepository {
                   : null,
             ),
             parentEquipmentId: Value(equipment.parentEquipmentId),
+            sellerBuddyId: Value(equipment.sellerBuddyId),
+            sellerDiveCenterId: Value(equipment.sellerDiveCenterId),
             updatedAt: Value(now),
           ),
         );
@@ -578,10 +591,10 @@ class EquipmentRepository {
         await _mirrorNameToDevices(equipment, now);
       });
       if (notify) SyncEventBus.notifyLocalChange();
-      _log.info('Updated equipment: ${equipment.id}');
+      _log.info('Updated equipment: ${item.id}');
     } catch (e, stackTrace) {
       _log.error(
-        'Failed to update equipment: ${equipment.id}',
+        'Failed to update equipment: ${item.id}',
         error: e,
         stackTrace: stackTrace,
       );
@@ -817,6 +830,9 @@ class EquipmentRepository {
         await TripEquipmentRepository().deleteForEquipment(id);
         // Location history (v268), tombstoned like the shares.
         await EquipmentLocationMoveRepository().deleteForEquipment(id);
+        // Photos it is linked to (issue #5046): the links go, tombstoned;
+        // the photos stay.
+        await MediaGearRepository().deleteForEquipment(id);
         await (_db.delete(_db.equipment)..where((t) => t.id.equals(id))).go();
         for (final s in schedules) {
           await _syncRepository.logDeletion(
@@ -1210,6 +1226,8 @@ class EquipmentRepository {
                     .cast<int>()
               : null,
           parentEquipmentId: row.data['parent_equipment_id'] as String?,
+          sellerBuddyId: row.data['seller_buddy_id'] as String?,
+          sellerDiveCenterId: row.data['seller_dive_center_id'] as String?,
           createdAt: DateTime.fromMillisecondsSinceEpoch(
             row.data['created_at'] as int,
           ),
@@ -1273,6 +1291,31 @@ class EquipmentRepository {
       );
       rethrow;
     }
+  }
+
+  /// The ids of the dives [getDiveCountForEquipment] counts, newest first:
+  /// the dives a photo picker opens on for the item (issue #5046), so it
+  /// agrees with the Dives row.
+  // stats-scope-exempt: gear wear is physical, not descriptive
+  Future<List<String>> getDiveIdsForEquipment(
+    String equipmentId, {
+    String? diverId,
+  }) async {
+    final rows = await _db
+        .customSelect(
+          '''
+        SELECT d.id AS id
+        FROM dives d
+        WHERE $_diveOnItemSql
+        ORDER BY d.dive_date_time DESC, d.id
+      ''',
+          variables: [
+            Variable.withString(equipmentId),
+            Variable<String>(diverId),
+          ],
+        )
+        .get();
+    return [for (final r in rows) r.read<String>('id')];
   }
 
   /// Total seconds of the dives [getDiveCountForEquipment] counts, for the
@@ -1859,7 +1902,8 @@ class EquipmentRepository {
   /// not descriptive: an excluded dive still tells us which regulators the
   /// diver hangs on that cylinder. Only regulators still in the kit, by the
   /// same test as [getActiveEquipment]: prefilling a new tank with one since
-  /// retired or sold would put it back in use (#3210).
+  /// retired or sold would put it back in use (#3210). A logged dive's tank
+  /// comes before a plan's, which can be dated months ahead (issue #5166).
   // stats-scope-exempt: editor prefill, not a statistic
   Future<List<String>> getLastRegulatorsForPreset(String presetName) async {
     const inKit = '''
@@ -1881,7 +1925,7 @@ class EquipmentRepository {
                      WHERE e.id = t.regulator_equipment_id AND $inKit)
           OR EXISTS (SELECT 1 FROM json_each(${tankExtraRegulatorsJson('t')}) j
                      JOIN equipment e ON e.id = j.value WHERE $inKit))
-      ORDER BY d.dive_date_time DESC
+      ORDER BY d.is_planned, d.dive_date_time DESC
       LIMIT 1
     ''',
           variables: [Variable.withString(presetName), ...kitVars],
@@ -1953,6 +1997,8 @@ class EquipmentRepository {
           : null,
       parentEquipmentId: row.parentEquipmentId,
       coverMediaId: row.coverMediaId,
+      sellerBuddyId: row.sellerBuddyId,
+      sellerDiveCenterId: row.sellerDiveCenterId,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
     );
   }

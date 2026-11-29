@@ -89,11 +89,14 @@ final exempt = <String, String>{
     'cylinder_gear_links.dart:*',
     'equipment_location_buddy_links.dart:*',
     'equipment_location_center_links.dart:*',
+    'equipment_seller_links.dart:*',
     'equipment_tag_repository.dart:deleteLinksForEquipment',
     'equipment_share_repository.dart:deleteForEquipment',
     'equipment_location_move_repository.dart:deleteForEquipment',
   ])
     '$gear/$step': 'an inner step of a delete of its owner',
+  '$gear/equipment_seller_rules.dart:applySellerRules':
+      'a rule every equipment save applies, which equipment covers',
   '$gear/equipment_location_move_repository.dart:recordMoveGroups':
       'a bulk shortcut for moves, which equipment_location_moves covers '
       'one move at a time through recordMoves',
@@ -279,6 +282,8 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_people_buddy_merge.dart:undoMediaPeopleMerge',
     'lib/features/media/data/repositories/media_people_repository.dart:deleteForBuddies',
     'lib/features/media/data/repositories/media_people_repository.dart:deleteForMedia',
+    'lib/features/media/data/repositories/media_gear_repository.dart:deleteForEquipment',
+    'lib/features/media/data/repositories/media_gear_repository.dart:deleteForMedia',
     'lib/features/media/data/repositories/media_repository.dart:unlinkMediaFromDeletedDives',
     'lib/features/media/data/repositories/media_repository.dart:unlinkMediaFromDeletedEquipment',
     'lib/features/media/data/repositories/media_repository.dart:unlinkMediaFromDeletedSites',

@@ -24,6 +24,7 @@ import 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart
 import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
+import 'package:submersion/core/database/tables/media_equipment_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
 import 'package:submersion/core/database/tables/media_tables.dart';
 import 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -66,6 +67,7 @@ export 'package:submersion/core/database/tables/equipment_set_bundle_tables.dart
 export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
+export 'package:submersion/core/database/tables/media_equipment_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
 export 'package:submersion/core/database/tables/media_tables.dart';
 export 'package:submersion/core/database/tables/pre_dive_tables.dart';
@@ -138,6 +140,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     MediaTags,
     // People tagged on photos and videos (v326, issue #1745)
     MediaPeople,
+    // Gear linked to photos and videos (v395, issue #5046)
+    MediaEquipment,
     PendingPhotoSuggestions,
     MediaRepairLog,
     MediaIdentificationRuns,
@@ -321,6 +325,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SharedLibraryMembers,
     SharedLibraryMemberships,
     SharedSiteStates,
+    // Shared library documents (v388, issue #4713)
+    SharedDocumentStates,
     SharedSiteSuggestions,
     SharedLibraryBackups,
     LibrarySiteNotes,
@@ -1860,19 +1866,33 @@ class AppDatabase extends _$AppDatabase {
     // v394: tank_presets.rated_capacity_cuft, the rated capacity a copy of a
     // built-in preset keeps (issue #800). Nullable; the floor does not move.
     394,
+    // v395: media_equipment, gear items linked to photos and videos (issue
+    // #5046). A new synced table; the floor does not move.
+    395,
     // v396: diver_settings.show_dive_country_flags, show_buddy_country_flags
     // and show_trip_country_flags, seeded from show_country_flags (issue
     // #5001). The floor does not move.
     396,
+    // v397: equipment.seller_buddy_id and equipment.seller_dive_center_id,
+    // who sold a gear item (issue #5140). Nullable, no backfill; the floor
+    // does not move. Numbered 397 because open work claims 395.
+    397,
     // v398 (issue #5040): a dive reads its site's altitude and water type;
     // the copies linking a site made are cleared and an empty entry or exit
     // method is filled from a site listing one. The floor rises to 398 (see
     // minimumCompatibleSchemaVersion). Numbered 398 because main and open
     // work hold 388 to 397.
     398,
+    // v399: documents shared through a shared site library (issue #4713):
+    // documents.diver_id nullable (table rebuild), documents.
+    // shared_library_id, document_pages.library_file_id and the device-local
+    // shared_document_states. Library rows never travel by personal sync,
+    // so the floor does not move. Numbered 399 because main and open work
+    // hold 388 to 398.
+    399,
     // v400: sightings.seen_at_seconds, when in the dive a species was seen
     // (issue #5092). Nullable, no backfill; the floor rises to 400.
-    // Numbered 400: main holds 398, and open work claims 397 and 399.
+    // Numbered 400: main holds 399, and open work claims 397.
     400,
   ];
 
