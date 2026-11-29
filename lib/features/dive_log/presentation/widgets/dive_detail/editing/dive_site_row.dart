@@ -135,8 +135,9 @@ Future<void> pickSiteForSitting(
   }
 }
 
-/// Where [dive] probably was, from its trip's sites. Null when the dive is
-/// in no trip; never fails the picker.
+/// Where [dive] probably was, from its trip's sites: the trip it is filed
+/// in, else the one covering its day. Null when there is none; never fails
+/// the picker.
 Future<SiteAreaAnchor?> _areaOf(
   WidgetRef ref,
   SiteAreaAnchorRepository anchors,

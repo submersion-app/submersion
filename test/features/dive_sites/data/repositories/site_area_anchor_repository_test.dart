@@ -75,17 +75,22 @@ void main() {
   );
 
   /// A trip from 1 to 14 November unless told otherwise.
-  Future<void> trip(String id, {DateTime? start, DateTime? end}) =>
-      TripRepository().createTrip(
-        Trip(
-          id: id,
-          name: id,
-          startDate: start ?? DateTime(2026, 11, 1),
-          endDate: end ?? DateTime(2026, 11, 14),
-          createdAt: DateTime(2026, 11, 1),
-          updatedAt: DateTime(2026, 11, 1),
-        ),
-      );
+  Future<void> trip(
+    String id, {
+    DateTime? start,
+    DateTime? end,
+    String? parentTripId,
+  }) => TripRepository().createTrip(
+    Trip(
+      id: id,
+      name: id,
+      startDate: start ?? DateTime(2026, 11, 1),
+      endDate: end ?? DateTime(2026, 11, 14),
+      parentTripId: parentTripId,
+      createdAt: DateTime(2026, 11, 1),
+      updatedAt: DateTime(2026, 11, 1),
+    ),
+  );
 
   Future<void> diver(String id) {
     final now = DateTime.now();
@@ -149,6 +154,44 @@ void main() {
 
       expect(anchor!.point, const GeoPoint(12.1, -68.3));
       expect(anchor.siteIds, {'far', 'near'});
+    });
+
+    test("a side trip's sites count for a dive of its parent", () async {
+      // A day ashore during a liveaboard is part of the same journey.
+      await trip('liveaboard');
+      await trip('ashore', parentTripId: 'liveaboard');
+      await dive(
+        'd1',
+        when: at.subtract(const Duration(days: 1)),
+        at: await site('ashore-site'),
+        tripId: 'ashore',
+      );
+
+      final anchor = await anchors.forDive(at: at, tripId: 'liveaboard');
+
+      expect(anchor!.siteIds, {'ashore-site'});
+    });
+
+    test("a side trip's dive sees its parent's and siblings' sites", () async {
+      await trip('liveaboard');
+      await trip('ashore', parentTripId: 'liveaboard');
+      await trip('other-day', parentTripId: 'liveaboard');
+      await dive(
+        'd1',
+        when: at.subtract(const Duration(days: 3)),
+        at: await site('boat-site'),
+        tripId: 'liveaboard',
+      );
+      await dive(
+        'd2',
+        when: at.subtract(const Duration(days: 2)),
+        at: await site('sibling-site'),
+        tripId: 'other-day',
+      );
+
+      final anchor = await anchors.forDive(at: at, tripId: 'ashore');
+
+      expect(anchor!.siteIds, {'boat-site', 'sibling-site'});
     });
 
     test('a dive in no trip has no area, however near a dive is', () async {

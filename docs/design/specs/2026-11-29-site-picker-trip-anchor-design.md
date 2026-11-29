@@ -37,13 +37,18 @@ not. Its `point` and `placeLabel` stay those of the trip dive nearest in time
 whose site has coordinates; `point` becomes nullable for a trip none of whose
 sites has coordinates yet.
 
-The trip's dives are the dives assigned to it, plus the dives assigned to no
-trip whose calendar day falls within the trip's dates (a dive not yet filed
-into the trip it was made on). Planned dives, the dives being edited and other
-divers' dives are left out, as before.
+A side trip counts as part of its parent, as everywhere else trips are
+counted (#3658, `side_trip_sql.dart`): the trip's dives are those of the
+parent and its valid side trips, plus the dives assigned to no trip whose
+calendar day falls within the parent's dates (a dive not yet filed into the
+trip it was made on). Planned dives, the dives being edited and other
+divers' dives are left out, as before. An unfiled dive whose day lies in two
+overlapping trips counts for both.
 
 A trip with no dive at a site yet (its first dive) gives no anchor, so the
-device is asked.
+device is asked. A trip whose sites all lack coordinates gives an anchor
+with no `point`: its sites still lead "Nearby", and the device's fix stands
+in for the point, for the 50 km circle and the built-in section.
 
 ### What the picker shows
 
@@ -54,8 +59,8 @@ road trip's earlier stops however far away they are, and a site without
 coordinates that was dived on the trip. Keeping the 50 km circle still offers
 a site near the latest stop that the trip has not used yet.
 
-The built-in "More sites near ..." section stays measured from `point`; with
-no `point` it is not shown.
+The built-in "More sites near ..." section stays measured from `point`, or
+the device's fix when the trip has none.
 
 The caption under the title says "This trip's sites and those near them"
 instead of "Near the sites of your other dives".

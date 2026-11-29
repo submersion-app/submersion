@@ -202,21 +202,33 @@ void main() {
       );
     });
 
-    testWidgets('a trip with no located site lists its sites, and no '
-        'built-in ones', (tester) async {
+    testWidgets('a trip with no located site lists its sites, and asks the '
+        'device for the rest', (tester) async {
       final h = await pumpPicker(
         tester,
         areaAnchor: const SiteAreaAnchor(siteIds: {'unlocated-stop'}),
-        sites: const [
-          DiveSite(id: 'unlocated-stop', name: 'Bay Without GPS'),
-          DiveSite(id: 'other', name: 'Another Bay'),
+        deviceLocation: LocationResult(
+          latitude: saltPier.latitude,
+          longitude: saltPier.longitude,
+        ),
+        sites: [
+          const DiveSite(id: 'unlocated-stop', name: 'Bay Without GPS'),
+          DiveSite(
+            id: 'near-device',
+            name: 'Near The Boat',
+            location: GeoPoint(saltPier.latitude + 0.001, saltPier.longitude),
+          ),
+          const DiveSite(id: 'other', name: 'Another Bay'),
         ],
       );
 
+      expect(h.location.calls, 1);
       expect(find.text('Nearby'), findsOneWidget);
-      expect(pickerRowTitles(tester).first, 'Bay Without GPS');
-      expect(find.byType(CatalogueSiteTile), findsNothing);
-      expect(h.location.calls, 0);
+      expect(pickerRowTitles(tester).take(2), [
+        'Bay Without GPS',
+        'Near The Boat',
+      ]);
+      expect(find.byType(CatalogueSiteTile), findsWidgets);
     });
 
     testWidgets('an inferred area does not ask the device where it is', (

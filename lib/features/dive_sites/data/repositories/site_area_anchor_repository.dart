@@ -7,8 +7,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/domain/utils/area_place_name.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
-import 'package:submersion/features/trips/domain/entities/trip.dart'
-    as domain;
+import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 
 /// Finds the area of a dive that has no GPS, from the trip it belongs to.
@@ -30,15 +29,20 @@ class SiteAreaAnchorRepository {
   final TripRepository? _trips;
 
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
-  TripRepository get _tripRepository => _trips ?? TripRepository();
 
-  /// The area of a dive at [at]: the sites of its trip. Null when the dive
-  /// belongs to no trip, or its trip has no dive at a site yet.
+  /// Made once: the trip repository sets up repositories of its own.
+  late final TripRepository _tripRepository = _trips ?? TripRepository();
+
+  /// The area of a dive at [at]: the sites of its trip. Null when no trip
+  /// holds or covers the dive, or its trip has no dive at a site yet.
   ///
   /// The trip is [tripId], else the trip whose dates cover the calendar day
   /// of [at] (the trip a downloaded dive is filed into; when trips overlap,
-  /// the one that started last). Its dives are those filed into it, plus
-  /// those filed into no trip whose day falls within its dates.
+  /// the one that started last). A side trip counts as part of its parent,
+  /// as everywhere else trips are counted (#3658): the dives are those of
+  /// the parent and its side trips, plus those filed into no trip whose day
+  /// falls within the parent's dates. An unfiled dive in two overlapping
+  /// trips counts for both.
   ///
   /// [at] is the dive's wall-clock time stamped as UTC, as dive times are
   /// stored. [excludeDiveIds] leaves out the dive being edited. With no
@@ -49,8 +53,9 @@ class SiteAreaAnchorRepository {
     String? diverId,
     List<String> excludeDiveIds = const [],
   }) async {
-    final trip = await _tripOf(at: at, tripId: tripId, diverId: diverId);
-    if (trip == null) return null;
+    final filed = await _tripOf(at: at, tripId: tripId, diverId: diverId);
+    if (filed == null) return null;
+    final (:trip, :tripIds) = await _journeyOf(filed);
 
     final dives = _db.dives;
     final sites = _db.diveSites;
@@ -83,7 +88,7 @@ class SiteAreaAnchorRepository {
           ])
           // A plan says where the diver means to go, not where they were.
           ..where(dives.isPlanned.equals(false))
-          ..where(dives.tripId.equals(trip.id) | unfiledInTrip);
+          ..where(dives.tripId.isIn(tripIds) | unfiledInTrip);
     if (diverId != null) query.where(dives.diverId.equals(diverId));
     if (excludeDiveIds.isNotEmpty) {
       query.where(dives.id.isNotIn(excludeDiveIds));
@@ -134,6 +139,36 @@ class SiteAreaAnchorRepository {
       if (filed != null) return filed;
     }
     return _tripRepository.findTripForDate(at, diverId: diverId);
+  }
+
+  /// The whole journey [filed] is part of: its parent when it is a valid
+  /// side trip, else itself, with the ids of that trip and its valid side
+  /// trips. The side-trip rule is that of `side_trip_sql.dart`: a parent
+  /// that is missing, has a parent of its own, or is the trip itself reads
+  /// as no parent.
+  Future<({domain.Trip trip, List<String> tripIds})> _journeyOf(
+    domain.Trip filed,
+  ) async {
+    var root = filed;
+    final parentId = filed.parentTripId;
+    if (parentId != null && parentId != filed.id) {
+      final parent = await _tripRepository.getTripById(parentId);
+      if (parent != null && parent.parentTripId == null) root = parent;
+    }
+    if (root.parentTripId != null) {
+      return (trip: root, tripIds: [root.id]);
+    }
+    final trips = _db.trips;
+    final sideTrips =
+        await (_db.selectOnly(trips)
+              ..addColumns([trips.id])
+              ..where(
+                trips.parentTripId.equals(root.id) &
+                    trips.id.equals(root.id).not(),
+              ))
+            .map((row) => row.read(trips.id)!)
+            .get();
+    return (trip: root, tripIds: [root.id, ...sideTrips]);
   }
 
   /// The area of a selection of dives edited together: that of the

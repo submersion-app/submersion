@@ -239,11 +239,12 @@ class _SitePickerSheetState extends ConsumerState<SitePickerSheet>
     // Callers that already know where the dive is (or where the device is)
     // cost nothing here. The rest (editing an imported dive, bulk edit)
     // would otherwise get no Nearby section at all (#965).
-    // A dive placed by the dives around it needs no fix either: the
-    // device may be at home, far from where the dive was.
+    // A dive placed by its trip's located sites needs no fix either: the
+    // device may be at home, far from where the dive was. A trip none of
+    // whose sites has coordinates still asks.
     if (widget.useDeviceLocation &&
         widget.diveLocation == null &&
-        widget.areaAnchor == null &&
+        widget.areaAnchor?.point == null &&
         widget.currentLocation == null) {
       unawaited(_resolveDeviceLocation());
     }
@@ -287,18 +288,18 @@ class _SitePickerSheetState extends ConsumerState<SitePickerSheet>
   }
 
   /// The point distances are measured from: the dive's GPS if present, then
-  /// the area of the dive's trip, then a device location supplied by the
-  /// caller, then one this sheet resolved. A trip none of whose sites has
-  /// coordinates gives no point, and the device is not asked either.
+  /// the located site of the dive's trip, then a device location supplied by
+  /// the caller, then one this sheet resolved. A trip none of whose sites
+  /// has coordinates gives no point, and the device stands in.
   GeoPoint? get _anchor {
     if (widget.diveLocation != null) return widget.diveLocation;
-    if (widget.areaAnchor != null) return widget.areaAnchor!.point;
+    if (widget.areaAnchor?.point case final point?) return point;
     final cl = widget.currentLocation ?? _deviceLocation;
     return cl == null ? null : GeoPoint(cl.latitude, cl.longitude);
   }
 
-  /// Whether [_anchor] is the inferred area rather than a measured point.
-  /// Lists then go by name, with no distances: distance from a neighbouring
+  /// Whether the lists are built on the dive's trip rather than a measured
+  /// point. They then go by name, with no distances: distance from another
   /// dive's site says little about this dive.
   bool get _anchorIsInferred =>
       widget.diveLocation == null && widget.areaAnchor != null;
