@@ -10,6 +10,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
 import android.os.SystemClock
+import java.nio.ByteBuffer
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -62,7 +63,10 @@ class SequentialFrames private constructor(
                 index >= 0 -> {
                     stalledSince = SystemClock.elapsedRealtime()
                     val end = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
-                    if (info.size > 0 && info.presentationTimeUs >= targetUs) {
+                    // Only a bare end marker is no frame: some decoders give an
+                    // image buffer a size of 0.
+                    val frameHere = !end || info.size > 0
+                    if (frameHere && info.presentationTimeUs >= targetUs) {
                         val shownUs = info.presentationTimeUs
                         val frame = try {
                             codec.getOutputImage(index)?.let { image ->
@@ -170,6 +174,7 @@ class SequentialFrames private constructor(
                 extractor.selectTrack(track)
                 val format = extractor.getTrackFormat(track)
                 val mime = format.getString(MediaFormat.KEY_MIME)!!
+                Colours.refuseHdr(format)
                 format.setInteger(
                     MediaFormat.KEY_COLOR_FORMAT,
                     MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,
@@ -228,6 +233,7 @@ class Colours(private val kr: Double, private val kb: Double, private val full: 
          * BT.709 above; and limited range unless it says full.
          */
         fun forFormat(format: MediaFormat): Colours {
+            refuseHdr(format)
             val standard = intOrNull(format, MediaFormat.KEY_COLOR_STANDARD)
             val range = intOrNull(format, MediaFormat.KEY_COLOR_RANGE)
             val standardDefinition =
@@ -243,6 +249,18 @@ class Colours(private val kr: Double, private val kb: Double, private val full: 
             }
         }
 
+        /**
+         * HDR needs tone mapping this conversion does not do: such video is
+         * left to the retriever. Checked on the track, and again on the
+         * decoder's output, since a decoder may not pass the transfer on.
+         */
+        fun refuseHdr(format: MediaFormat) {
+            when (intOrNull(format, MediaFormat.KEY_COLOR_TRANSFER)) {
+                MediaFormat.COLOR_TRANSFER_ST2084, MediaFormat.COLOR_TRANSFER_HLG ->
+                    throw FrameException("decode_failed", "HDR video is read by the retriever")
+            }
+        }
+
         private fun intOrNull(format: MediaFormat, key: String): Int? =
             if (format.containsKey(key)) format.getInteger(key) else null
     }
@@ -250,13 +268,13 @@ class Colours(private val kr: Double, private val kb: Double, private val full: 
 
 /**
  * The visible part of an 8-bit 4:2:0 [Image]: [width] by [height] from
- * ([left], [top]). The planes are copied once, so each pixel is an array
- * read rather than a buffer call.
+ * ([left], [top]). The planes are read in place: copying them would make
+ * megabytes of garbage a frame on a phone near its memory floor.
  */
 private class Yuv420(planes: Array<Image.Plane>, val left: Int, val top: Int, val width: Int, val height: Int) {
-    private val y = bytes(planes[0])
-    private val u = bytes(planes[1])
-    private val v = bytes(planes[2])
+    private val y: ByteBuffer = planes[0].buffer
+    private val u: ByteBuffer = planes[1].buffer
+    private val v: ByteBuffer = planes[2].buffer
     private val yRow = planes[0].rowStride
     private val yStep = planes[0].pixelStride
     private val uRow = planes[1].rowStride
@@ -289,7 +307,7 @@ private class Yuv420(planes: Array<Image.Plane>, val left: Int, val top: Int, va
                     val row = (top + sy) * yRow
                     var sx = x0
                     while (sx < x1) {
-                        sum += y[row + (left + sx) * yStep].toInt() and 0xFF
+                        sum += y.get(row + (left + sx) * yStep).toInt() and 0xFF
                         count++
                         sx += xStride
                     }
@@ -298,18 +316,12 @@ private class Yuv420(planes: Array<Image.Plane>, val left: Int, val top: Int, va
                 // Chroma at the block's centre: it is stored at half the size.
                 val cx = (left + (x0 + x1) / 2) / 2
                 val cy = (top + (y0 + y1) / 2) / 2
-                val cu = u[cy * uRow + cx * uStep].toInt() and 0xFF
-                val cv = v[cy * vRow + cx * vStep].toInt() and 0xFF
+                val cu = u.get(cy * uRow + cx * uStep).toInt() and 0xFF
+                val cv = v.get(cy * vRow + cx * vStep).toInt() and 0xFF
                 colours.write(sum / count, cu, cv, out, (oy * outWidth + ox) * 4)
             }
         }
         return Frame(outWidth, outHeight, out)
-    }
-
-    private fun bytes(plane: Image.Plane): ByteArray {
-        val buffer = plane.buffer.duplicate()
-        buffer.rewind()
-        return ByteArray(buffer.remaining()).also { buffer.get(it) }
     }
 }
 
