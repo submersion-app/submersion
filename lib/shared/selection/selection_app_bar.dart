@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
@@ -32,7 +33,8 @@ enum SelectionBarShell {
 ///
 /// The action set and its ordering are computed once in [_buildControls] and
 /// are identical in both shells; only the split between inline icons and the
-/// overflow menu depends on [maxInlineActions]. That is what stops the pane
+/// overflow menu depends on [maxInlineActions] and the width available. That
+/// is what stops the pane
 /// variant from quietly offering fewer actions than the full-width one.
 ///
 /// Leaving selection mode after an action is the third property injected
@@ -90,6 +92,9 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// How many extras render as inline icons before the rest overflow.
   ///
+  /// An upper bound: on a narrow screen the bar renders fewer, as many as fit
+  /// beside the baseline controls and a readable title (issue #5188).
+  ///
   /// Counts extras only. Delete is never inline, so it never consumes a slot
   /// and lowering this can never push delete back into the bar.
   final int maxInlineActions;
@@ -109,51 +114,108 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Whether this surface offers a delete at all.
   bool get _hasDelete => onDelete != null;
 
+  /// Width of one control in the bar: an [IconButton] or the overflow
+  /// [PopupMenuButton], both padded out to the minimum tap target.
+  static const double _controlWidth = kMinInteractiveDimension;
+
+  /// Room the title keeps for "N selected" before an inline extra may take
+  /// it, so the count never disappears behind the controls on a phone.
+  static const double _minTitleWidth = 96;
+
+  /// Gap between the close button and the title in the pane shell.
+  static const double _paneTitleGap = Spacing.s8;
+
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([controller, controller.rowsSettled]),
-      builder: (context, _) {
-        final state = controller.value;
-        final count = state.count;
-        final title = Text(context.l10n.common_selection_countSelected(count));
-        final leading = IconButton(
-          key: const ValueKey('selection_exit'),
-          icon: const Icon(Icons.close),
-          tooltip: context.l10n.common_selection_exitTooltip,
-          onPressed: controller.exit,
-        );
-        final trailing = _buildControls(
-          context,
-          count,
-          state.checkedIds,
-          settled: controller.rowsSettled.value,
-        );
+    return LayoutBuilder(
+      builder: (context, constraints) => ListenableBuilder(
+        listenable: Listenable.merge([controller, controller.rowsSettled]),
+        builder: (context, _) {
+          final state = controller.value;
+          final count = state.count;
+          final title = Text(
+            context.l10n.common_selection_countSelected(count),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          );
+          final leading = IconButton(
+            key: const ValueKey('selection_exit'),
+            icon: const Icon(Icons.close),
+            tooltip: context.l10n.common_selection_exitTooltip,
+            onPressed: controller.exit,
+          );
+          final trailing = _buildControls(
+            context,
+            count,
+            state.checkedIds,
+            settled: controller.rowsSettled.value,
+            inlineCount: _inlineCountFor(constraints.maxWidth),
+          );
 
-        switch (shell) {
-          case SelectionBarShell.appBar:
-            return AppBar(leading: leading, title: title, actions: trailing);
-          case SelectionBarShell.pane:
-            return Material(
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              child: SizedBox(
-                height: kToolbarHeight,
-                child: Row(
-                  children: [
-                    leading,
-                    const SizedBox(width: 8),
-                    Expanded(child: title),
-                    ...trailing,
-                  ],
+          switch (shell) {
+            case SelectionBarShell.appBar:
+              return AppBar(leading: leading, title: title, actions: trailing);
+            case SelectionBarShell.pane:
+              return Material(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: SizedBox(
+                  height: kToolbarHeight,
+                  child: Row(
+                    children: [
+                      leading,
+                      const SizedBox(width: _paneTitleGap),
+                      Expanded(child: title),
+                      ...trailing,
+                    ],
+                  ),
                 ),
-              ),
-            );
-        }
-      },
+              );
+          }
+        },
+      ),
     );
+  }
+
+  /// How many extras render inline at [width] (issue #5188).
+  ///
+  /// [maxInlineActions] is the surface's wish; this lowers it to what fits
+  /// beside the close button, a readable title, select all, deselect all and
+  /// the overflow button. Without the cap a phone-width [AppBar] lays its
+  /// actions over the leading close button, which then cannot be tapped, and
+  /// clips the overflow button off the right edge.
+  ///
+  /// The overflow button is budgeted whenever it renders: always with a
+  /// delete, otherwise only once an extra no longer fits inline.
+  int _inlineCountFor(double width) {
+    final wanted = maxInlineActions.clamp(0, actions.length);
+    if (!width.isFinite) return wanted;
+
+    final leadingWidth = switch (shell) {
+      SelectionBarShell.appBar => kToolbarHeight,
+      SelectionBarShell.pane => _controlWidth + _paneTitleGap,
+    };
+    // AppBar keeps NavigationToolbar.kMiddleSpacing on each side of the title.
+    final titleWidth = switch (shell) {
+      SelectionBarShell.appBar =>
+        _minTitleWidth + 2 * NavigationToolbar.kMiddleSpacing,
+      SelectionBarShell.pane => _minTitleWidth,
+    };
+    final fixed = leadingWidth + titleWidth + 2 * _controlWidth;
+
+    int fitting({required bool withOverflow}) {
+      final room = width - fixed - (withOverflow ? _controlWidth : 0);
+      return room <= 0 ? 0 : (room / _controlWidth).floor();
+    }
+
+    final overflowAnyway = _hasDelete || wanted < actions.length;
+    if (!overflowAnyway && fitting(withOverflow: false) >= wanted) {
+      return wanted;
+    }
+    final fit = fitting(withOverflow: true);
+    return fit < wanted ? fit : wanted;
   }
 
   /// Run [handler] and end selection mode if it reports it finished.
@@ -215,6 +277,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     int count,
     Set<String> checkedIds, {
     required bool settled,
+    required int inlineCount,
   }) {
     // A surface that picked the sentinel as an action id would have its menu
     // entry silently invoke onDelete instead of its own handler -- the wrong
@@ -232,8 +295,8 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         selectableIds.isNotEmpty;
     bool enabledFor(BulkAction action) =>
         settled && action.isEnabledForSelection(count, checkedIds);
-    final inline = actions.take(maxInlineActions).toList();
-    final overflow = actions.skip(maxInlineActions).toList();
+    final inline = actions.take(inlineCount).toList();
+    final overflow = actions.skip(inlineCount).toList();
 
     return [
       IconButton(
