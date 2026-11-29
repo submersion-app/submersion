@@ -12832,6 +12832,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => 'Maldive';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => 'Mediterraneo';
+
+  @override
   String get diveSites_import_quickSearch_philippines => 'Filippine';
 
   @override
