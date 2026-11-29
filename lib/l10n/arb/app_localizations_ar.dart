@@ -9427,6 +9427,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (الكمبيوتر)';
 
   @override
+  String get diveLog_legend_label_trim => 'الوضعية';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -13000,6 +13003,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'المالديف';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'البحر المتوسط';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'الفلبين';
@@ -21087,15 +21093,15 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       many:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       few:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       two:
-          'يحتوي اثنان منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي اثنان منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       one:
-          'يحتوي واحد منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي واحد منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
     );
     return '$_temp0';
   }
@@ -23877,6 +23883,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => 'الملف يعرض الطفو';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'الملف يعرض الوضعية';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'الملف يعرض طفو Avelo';
 
@@ -24909,6 +24918,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (الكمبيوتر)';
+
+  @override
+  String get settings_appearance_metric_trim => 'الوضعية';
 
   @override
   String get settings_appearance_metric_events => 'الأحداث';
@@ -58595,6 +58607,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'صفحة النوع';
 
   @override
+  String get media_species_cropSuggested => 'اقتراح، لم يُوسَم';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'الصورة $index من $count';
   }
@@ -59227,6 +59242,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (الكمبيوتر)';
 
   @override
+  String get enum_profileMetric_trim => 'الوضعية';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'الخلايا';
 
   @override
@@ -59240,6 +59258,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'الوضعية';
 
   @override
   String get diveLog_o2CellSpread_label => 'تشتت خلايا O2';
@@ -67344,6 +67365,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'يسجّل وضع Avelo في Shearwater هذه القيم كما سجّلها كمبيوتر الغوص: طفو Avelo (السالب يعني ثقيلًا)، والغاز المتبقي في Hydrotank كنسبة مئوية، وRMV الخاص بالكمبيوتر. لا يحسبها التطبيق، والطفو هنا ليس الطفو المحسوب في بطاقة الطفو.';
+
+  @override
+  String get info_term_trimProfile_label => 'الوضعية';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'الزاوية التي سجّلها حاسوب الغوص لميله: الموجب يعني الرأس للأعلى، والسالب الرأس للأسفل، و0 يعني أفقيًا. على حاسوب المعصم تتبع الساعد إلى جانب الجسم.';
 
   @override
   String get info_term_hypercapnia_label => 'فرط ثاني أكسيد الكربون';

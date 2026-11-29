@@ -68,6 +68,8 @@ class ChannelVisionEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    // The native pass replies once for the chunk: no frame to tell.
+    void Function(int ms)? onFrame,
   }) => _guard(() async {
     final reply = await SubmersionVision.detectVideo({
       'path': path,

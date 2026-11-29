@@ -9152,6 +9152,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (computer)';
 
   @override
+  String get diveLog_legend_label_trim => 'Trim';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12632,6 +12635,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'Maldives';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'Mediterranean';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'Philippines';
@@ -20456,9 +20462,9 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count of these have a caption or favorite saved in Submersion, and those details are lost.',
+          '$count of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.',
       one:
-          '1 of these has a caption or favorite saved in Submersion, and those details are lost.',
+          '1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.',
     );
     return '$_temp0';
   }
@@ -23135,6 +23141,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Profile shows buoyancy';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'Profile shows trim';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'Profile shows Avelo buoyancy';
 
@@ -24143,6 +24152,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (computer)';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trim';
 
   @override
   String get settings_appearance_metric_events => 'Events';
@@ -56848,6 +56860,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Species page';
 
   @override
+  String get media_species_cropSuggested => 'Suggested, not tagged';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Image $index of $count';
   }
@@ -57455,6 +57470,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (computer)';
 
   @override
+  String get enum_profileMetric_trim => 'Trim';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Cells';
 
   @override
@@ -57468,6 +57486,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trim';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2 Cell Spread';
@@ -65291,6 +65312,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'Shearwater\'s Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer\'s own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.';
+
+  @override
+  String get info_term_trimProfile_label => 'Trim';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.';
 
   @override
   String get info_term_hypercapnia_label => 'Hypercapnia';

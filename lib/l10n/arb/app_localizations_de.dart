@@ -9286,6 +9286,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (Tauchcomputer)';
 
   @override
+  String get diveLog_legend_label_trim => 'Trimm';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12817,6 +12820,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'Malediven';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'Mittelmeer';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'Philippinen';
@@ -20734,9 +20740,9 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count davon haben eine Bildunterschrift oder Favoritenmarkierung in Submersion, diese Details gehen verloren.',
+          '$count davon haben Details, die nur in Submersion gespeichert sind (Bildunterschrift, Favorit, Tags, Arten, Personen oder Ausrüstung), diese Details gehen verloren.',
       one:
-          'Eines davon hat eine Bildunterschrift oder Favoritenmarkierung in Submersion, diese Details gehen verloren.',
+          'Eines davon hat Details, die nur in Submersion gespeichert sind (Bildunterschrift, Favorit, Tags, Arten, Personen oder Ausrüstung), diese Details gehen verloren.',
     );
     return '$_temp0';
   }
@@ -23451,6 +23457,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Profil zeigt Auftrieb';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'Profil zeigt Trimm';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'Profil zeigt Avelo-Auftrieb';
 
@@ -24466,6 +24475,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (Tauchcomputer)';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trimm';
 
   @override
   String get settings_appearance_metric_events => 'Ereignisse';
@@ -57603,6 +57615,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Artenseite';
 
   @override
+  String get media_species_cropSuggested => 'Vorschlag, nicht markiert';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Bild $index von $count';
   }
@@ -58223,6 +58238,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (Tauchcomputer)';
 
   @override
+  String get enum_profileMetric_trim => 'Trimm';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Zellen';
 
   @override
@@ -58236,6 +58254,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trimm';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2-Zellenstreuung';
@@ -66175,6 +66196,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'Der Avelo-Modus von Shearwater zeichnet diese Werte so auf, wie der Tauchcomputer sie erfasst hat: Avelo-Auftrieb (negativ heißt zu schwer), das Restgas im Hydrotank in Prozent und das computereigene RMV. Die App berechnet sie nicht, und der Auftrieb ist nicht der modellierte Auftrieb der Auftriebskarte.';
+
+  @override
+  String get info_term_trimProfile_label => 'Trimm';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'Der Winkel, den der Tauchcomputer für seine eigene Neigung aufgezeichnet hat: positiv heißt Kopf hoch, negativ Kopf runter, 0 waagerecht. An einem Handgelenkscomputer folgt er dem Unterarm wie dem Körper.';
 
   @override
   String get info_term_hypercapnia_label => 'Hyperkapnie';

@@ -89,6 +89,7 @@ class VideoIdentificationScan {
     Future<void> Function()? reload,
     bool Function()? keepGoing,
     MemoryReadout? memoryReadout,
+    void Function()? onProgress,
     this.chunkMs = 10000,
     this.firstChunkMs = 2000,
     this.sampleIntervalMs = videoSampleIntervalMs,
@@ -109,6 +110,7 @@ class VideoIdentificationScan {
        _playhead = playhead ?? _nowhere,
        _onFollowed = onFollowed,
        _memoryReadout = memoryReadout,
+       _onProgress = onProgress,
        _generation = generation ?? databaseGeneration(),
        _scanned = resumeFrom?.scanned ?? const ScannedRanges(),
        _durationMs = resumeFrom?.videoDurationMs,
@@ -173,6 +175,15 @@ class VideoIdentificationScan {
   /// The [PlayheadReport.sequence] of the last report followed.
   var _honoured = 0;
 
+  /// Told each time [progress] moves inside a chunk, as its frames are
+  /// read (issue #5141).
+  final void Function()? _onProgress;
+
+  /// What the running chunk's pass 1 has read so far, counted in
+  /// [progress] until the chunk is stored or given up; null between
+  /// chunks.
+  ScannedStretch? _reading;
+
   /// Engine calls made by pass 2, so a chunk that embedded nothing logs no
   /// pass 2 reading.
   var _embedCalls = 0;
@@ -209,12 +220,18 @@ class VideoIdentificationScan {
   int _height;
   int _detectionCount;
 
-  /// 0 to 1: how much of the video is scanned, in whatever order.
+  /// 0 to 1: how much of the video is scanned, in whatever order, with
+  /// what the running chunk has read so far: a phone that takes minutes
+  /// over a chunk still shows it moving (issue #5141).
   double get progress {
     final duration = _durationMs;
     if (duration == null) return 0;
     if (duration <= 0) return 1;
-    return math.min(1, _scanned.coveredMs(duration) / duration);
+    final reading = _reading;
+    final scanned = reading == null
+        ? _scanned
+        : _scanned.add(reading.startMs, reading.endMs);
+    return math.min(1, scanned.coveredMs(duration) / duration);
   }
 
   /// The latest report not yet followed, or null.
@@ -242,6 +259,15 @@ class VideoIdentificationScan {
   /// file cannot be opened or another logbook opened meanwhile. Engine
   /// failures are thrown to the caller.
   Future<bool> runChunk() async {
+    try {
+      return await _runChunk();
+    } finally {
+      // Stored with the chunk, or given up with it.
+      _reading = null;
+    }
+  }
+
+  Future<bool> _runChunk() async {
     if (_broken) return false;
     final report = _newReport();
     final chunk = nextVideoChunk(
@@ -267,6 +293,7 @@ class VideoIdentificationScan {
         startMs: from,
         endMs: chunk.endMs,
         sampleIntervalMs: sampleIntervalMs,
+        onFrame: (ms) => _read(from, ms, chunk.endMs),
       ),
     );
     if (detections == null || _databaseGeneration() != _generation) {
@@ -334,6 +361,19 @@ class VideoIdentificationScan {
     if (!stored) return false;
     _runEndMs = to;
     return !_scanned.isComplete(duration);
+  }
+
+  /// Pass 1 of the chunk from [fromMs] to [chunkEndMs] has read the frame
+  /// at [ms]: [progress] counts the video up to the next sample. Nothing
+  /// is counted before the video's length is known (the first chunk of a
+  /// fresh scan, which is short).
+  void _read(int fromMs, int ms, int chunkEndMs) {
+    if (_durationMs == null) return;
+    _reading = (
+      startMs: fromMs,
+      endMs: math.min(ms + sampleIntervalMs, chunkEndMs),
+    );
+    _onProgress?.call();
   }
 
   /// Feeds a chunk's [frames] to the tracker and works out what to store:

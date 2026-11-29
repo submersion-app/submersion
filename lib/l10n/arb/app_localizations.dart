@@ -14652,6 +14652,12 @@ abstract class AppLocalizations {
   /// **'RMV (computer)'**
   String get diveLog_legend_label_computerRmv;
 
+  /// No description provided for @diveLog_legend_label_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get diveLog_legend_label_trim;
+
   /// No description provided for @diveLog_legend_source_dc.
   ///
   /// In en, this message translates to:
@@ -20398,6 +20404,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Maldives'**
   String get diveSites_import_quickSearch_maldives;
+
+  /// No description provided for @diveSites_import_quickSearch_mediterranean.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean'**
+  String get diveSites_import_quickSearch_mediterranean;
 
   /// No description provided for @diveSites_import_quickSearch_philippines.
   ///
@@ -32852,10 +32864,10 @@ abstract class AppLocalizations {
   /// **'They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.'**
   String get media_library_unlinkConfirmBody;
 
-  /// Extra line naming the captions and favorites an unlink discards
+  /// Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear
   ///
   /// In en, this message translates to:
-  /// **'{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}'**
+  /// **'{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}'**
   String media_library_unlinkMetadataNote(int count);
 
   /// No description provided for @media_siteMediaSection_title.
@@ -36915,6 +36927,12 @@ abstract class AppLocalizations {
   /// **'Profile shows buoyancy'**
   String get settings_conflict_field_defaultShowBuoyancy;
 
+  /// No description provided for @settings_conflict_field_defaultShowTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile shows trim'**
+  String get settings_conflict_field_defaultShowTrim;
+
   /// No description provided for @settings_conflict_field_defaultShowAveloBuoyancy.
   ///
   /// In en, this message translates to:
@@ -38504,6 +38522,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV (computer)'**
   String get settings_appearance_metric_computerRmv;
+
+  /// No description provided for @settings_appearance_metric_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get settings_appearance_metric_trim;
 
   /// No description provided for @settings_appearance_metric_events.
   ///
@@ -90252,6 +90276,12 @@ abstract class AppLocalizations {
   /// **'Species page'**
   String get media_species_openSpeciesPage;
 
+  /// Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested, not tagged'**
+  String get media_species_cropSuggested;
+
   /// Screen reader label of one thumbnail on a species' crop sheet (issue #5024).
   ///
   /// In en, this message translates to:
@@ -91217,6 +91247,12 @@ abstract class AppLocalizations {
   /// **'RMV (computer)'**
   String get enum_profileMetric_computerRmv;
 
+  /// No description provided for @enum_profileMetric_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get enum_profileMetric_trim;
+
   /// No description provided for @enum_profileMetric_o2CellMv_short.
   ///
   /// In en, this message translates to:
@@ -91246,6 +91282,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV'**
   String get enum_profileMetric_computerRmv_short;
+
+  /// No description provided for @enum_profileMetric_trim_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get enum_profileMetric_trim_short;
 
   /// No description provided for @diveLog_o2CellSpread_label.
   ///
@@ -103542,6 +103584,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shearwater\'s Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer\'s own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.'**
   String get info_term_aveloProfile_body;
+
+  /// No description provided for @info_term_trimProfile_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get info_term_trimProfile_label;
+
+  /// No description provided for @info_term_trimProfile_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.'**
+  String get info_term_trimProfile_body;
 
   /// No description provided for @info_term_hypercapnia_label.
   ///

@@ -8946,6 +8946,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV（コンピューター）';
 
   @override
+  String get diveLog_legend_label_trim => 'トリム';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12357,6 +12360,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'モルディブ';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'フィリピン';
@@ -20005,8 +20011,10 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'このうち$count件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。',
-      one: 'このうち1件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。',
+      other:
+          'このうち$count件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。',
+      one:
+          'このうち1件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。',
     );
     return '$_temp0';
   }
@@ -22619,6 +22627,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => 'プロファイルに浮力を表示';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'プロファイルにトリムを表示';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'プロファイルにAvelo浮力を表示';
 
@@ -23581,6 +23592,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get settings_appearance_metric_trim => 'トリム';
 
   @override
   String get settings_appearance_metric_events => 'イベント';
@@ -55357,6 +55371,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_cropSuggested => '候補、タグなし';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '画像 $index/$count';
   }
@@ -55956,6 +55973,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV（コンピューター）';
 
   @override
+  String get enum_profileMetric_trim => 'トリム';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'セル';
 
   @override
@@ -55969,6 +55989,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'トリム';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2セルのばらつき';
@@ -63607,6 +63630,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'ShearwaterのAveloモードは、ダイブコンピューターが記録したままの値として、Aveloの浮力（マイナスは沈む方向）、Hydrotankの残りガスの割合、ダイブコンピューター独自のRMVを記録します。これらはアプリが計算した値ではなく、この浮力は浮力カードのモデルによる浮力とは異なります。';
+
+  @override
+  String get info_term_trimProfile_label => 'トリム';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'ダイブコンピューターが自身の傾きとして記録した角度で、プラスは頭が上、マイナスは頭が下、0は水平です。腕時計型では体だけでなく前腕の向きも反映します。';
 
   @override
   String get info_term_hypercapnia_label => '高炭酸ガス血症';

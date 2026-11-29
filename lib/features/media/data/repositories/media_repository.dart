@@ -2667,7 +2667,8 @@ class MediaRepository {
 
   /// Of [mediaIds], those carrying metadata a user typed or set that no
   /// source file holds: a caption, the favorite flag, a species tag, a
-  /// person tagged on it (issue #1745), or gear linked to it (issue #5046).
+  /// person tagged on it (issue #1745), gear linked to it (issue #5046), or
+  /// one of its own tags (issue #5139).
   ///
   /// Used to decide whether an unlink needs to warn before it removes the
   /// rows.
@@ -2705,11 +2706,17 @@ class MediaRepository {
                 ..addColumns([_db.mediaEquipment.mediaId])
                 ..where(_db.mediaEquipment.mediaId.isIn(chunk)))
               .get();
+      final withTags =
+          await (_db.selectOnly(_db.mediaTags)
+                ..addColumns([_db.mediaTags.mediaId])
+                ..where(_db.mediaTags.mediaId.isIn(chunk)))
+              .get();
       out
         ..addAll(rows.map((row) => row.id))
         ..addAll(tagged.map((row) => row.read(_db.mediaSpecies.mediaId)!))
         ..addAll(withPeople.map((row) => row.read(_db.mediaPeople.mediaId)!))
-        ..addAll(withGear.map((row) => row.read(_db.mediaEquipment.mediaId)!));
+        ..addAll(withGear.map((row) => row.read(_db.mediaEquipment.mediaId)!))
+        ..addAll(withTags.map((row) => row.read(_db.mediaTags.mediaId)!));
     }
     return out;
   }

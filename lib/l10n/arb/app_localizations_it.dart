@@ -9296,6 +9296,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (del computer)';
 
   @override
+  String get diveLog_legend_label_trim => 'Trim';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12830,6 +12833,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'Maldive';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'Mediterraneo';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'Filippine';
@@ -20765,9 +20771,9 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count di questi hanno una didascalia o un preferito salvati in Submersion, e quei dettagli vanno persi.',
+          '$count di questi hanno dettagli salvati solo in Submersion (didascalia, preferito, tag, specie, persone o attrezzatura), e quei dettagli vanno persi.',
       one:
-          'Uno di questi ha una didascalia o un preferito salvati in Submersion, e quei dettagli vanno persi.',
+          'Uno di questi ha dettagli salvati solo in Submersion (didascalia, preferito, tag, specie, persone o attrezzatura), e quei dettagli vanno persi.',
     );
     return '$_temp0';
   }
@@ -23479,6 +23485,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il profilo mostra l\'assetto';
 
   @override
+  String get settings_conflict_field_defaultShowTrim =>
+      'Il profilo mostra il trim';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'Il profilo mostra l\'assetto Avelo';
 
@@ -24498,6 +24508,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (del computer)';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trim';
 
   @override
   String get settings_appearance_metric_events => 'Eventi';
@@ -57733,6 +57746,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Pagina della specie';
 
   @override
+  String get media_species_cropSuggested => 'Suggerimento, non taggata';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Immagine $index di $count';
   }
@@ -58349,6 +58365,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (del computer)';
 
   @override
+  String get enum_profileMetric_trim => 'Trim';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Celle';
 
   @override
@@ -58362,6 +58381,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trim';
 
   @override
   String get diveLog_o2CellSpread_label => 'Dispersione delle celle O2';
@@ -66313,6 +66335,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'La modalità Avelo di Shearwater registra questi valori come li ha rilevati il computer subacqueo: l\'assetto Avelo (negativo significa pesante), il gas residuo nell\'Hydrotank in percentuale e l\'RMV del computer stesso. L\'app non li calcola, e questo assetto non è l\'assetto modellato della scheda Assetto.';
+
+  @override
+  String get info_term_trimProfile_label => 'Trim';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'L\'angolo che il computer subacqueo ha registrato per la propria inclinazione: positivo è testa in alto, negativo testa in basso e 0 è orizzontale. Su un computer da polso segue l\'avambraccio oltre al corpo.';
 
   @override
   String get info_term_hypercapnia_label => 'Ipercapnia';

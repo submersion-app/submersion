@@ -5480,6 +5480,7 @@
   "diveLog_legend_label_aveloBuoyancy": "Avelo buoyancy",
   "diveLog_legend_label_aveloGasRemaining": "Gas remaining",
   "diveLog_legend_label_computerRmv": "RMV (computer)",
+  "diveLog_legend_label_trim": "Trim",
   "diveLog_legend_source_dc": "DC",
   "diveLog_legend_source_calc": "Calc",
   "diveLog_chartSection_overlays": "Overlays",
@@ -7827,6 +7828,7 @@
   "diveSites_import_quickSearch_caribbean": "Caribbean",
   "diveSites_import_quickSearch_indonesia": "Indonesia",
   "diveSites_import_quickSearch_maldives": "Maldives",
+  "diveSites_import_quickSearch_mediterranean": "Mediterranean",
   "diveSites_import_quickSearch_philippines": "Philippines",
   "diveSites_import_quickSearch_redSea": "Red Sea",
   "diveSites_import_quickSearch_thailand": "Thailand",
@@ -12645,7 +12647,7 @@
   "media_library_unlinkConfirmTitle": "Unlink {count, plural, =1{{count} item} other{{count} items}}?",
   "media_siteMediaSection_unlinkError": "Failed to unlink: {error}",
   "media_library_unlinkConfirmBody": "They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.",
-  "media_library_unlinkMetadataNote": "{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}",
+  "media_library_unlinkMetadataNote": "{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}",
   "@media_library_unlinkConfirmTitle": {
     "description": "Title of the library unlink confirmation dialog",
     "placeholders": {
@@ -12658,7 +12660,7 @@
     "description": "Body of the library unlink confirmation dialog"
   },
   "@media_library_unlinkMetadataNote": {
-    "description": "Extra line naming the captions and favorites an unlink discards",
+    "description": "Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear",
     "placeholders": {
       "count": {
         "type": "int"
@@ -15070,6 +15072,7 @@
   "planning_disclaimer_dialog_confirm": "I Understand",
   "settings_conflict_field_defaultShowCounterdiffusion": "Profile shows isobaric counterdiffusion",
   "settings_conflict_field_defaultShowBuoyancy": "Profile shows buoyancy",
+  "settings_conflict_field_defaultShowTrim": "Profile shows trim",
   "settings_conflict_field_defaultShowAveloBuoyancy": "Profile shows Avelo buoyancy",
   "settings_conflict_field_defaultShowAveloGasRemaining": "Profile shows gas remaining",
   "settings_conflict_field_defaultShowComputerRmv": "Profile shows computer RMV",
@@ -15680,6 +15683,7 @@
   "settings_appearance_metric_aveloBuoyancy": "Avelo buoyancy",
   "settings_appearance_metric_aveloGasRemaining": "Gas remaining (Avelo)",
   "settings_appearance_metric_computerRmv": "RMV (computer)",
+  "settings_appearance_metric_trim": "Trim",
   "settings_appearance_metric_events": "Events",
   "settings_appearance_metric_estimatedTankPressure": "Estimated Cylinder Pressure",
   "@settings_appearance_metric_estimatedTankPressure": {
@@ -34655,6 +34659,8 @@
   "@media_species_nextSighting": {"description": "Button on a video's controls, in the viewer opened from a species on a dive, that jumps to the next time that species was seen in the video (issue #5084)."},
   "media_species_openSpeciesPage": "Species page",
   "@media_species_openSpeciesPage": {"description": "Button on a species' crop sheet that opens the species page (issue #5024)."},
+  "media_species_cropSuggested": "Suggested, not tagged",
+  "@media_species_cropSuggested": {"description": "Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it."},
   "media_species_cropThumb": "Image {index} of {count}",
   "@media_species_cropThumb": {"description": "Screen reader label of one thumbnail on a species' crop sheet (issue #5024).", "placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "media_species_taggedOnPhoto": "Tagged on this photo",
@@ -35001,11 +35007,13 @@
   "enum_profileMetric_aveloBuoyancy": "Avelo buoyancy",
   "enum_profileMetric_aveloGasRemaining": "Gas remaining",
   "enum_profileMetric_computerRmv": "RMV (computer)",
+  "enum_profileMetric_trim": "Trim",
   "enum_profileMetric_o2CellMv_short": "Cells",
   "enum_profileMetric_buoyancy_short": "Buoyancy",
   "enum_profileMetric_aveloBuoyancy_short": "Avelo",
   "enum_profileMetric_aveloGasRemaining_short": "Gas",
   "enum_profileMetric_computerRmv_short": "RMV",
+  "enum_profileMetric_trim_short": "Trim",
   "diveLog_o2CellSpread_label": "O2 Cell Spread",
   "media_status_broken": "Missing and not backed up",
   "media_servedFrom_localDisk": "On this device",
@@ -39067,6 +39075,8 @@
   "info_term_buoyancyProfile_body": "The line shows your net buoyancy through the dive, from the same model as the Buoyancy card, for the computer the chart is showing. It is green while you are buoyant and magenta while you are heavy, and the dashed line marks neutral.",
   "info_term_aveloProfile_label": "Avelo values",
   "info_term_aveloProfile_body": "Shearwater's Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer's own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.",
+  "info_term_trimProfile_label": "Trim",
+  "info_term_trimProfile_body": "The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.",
   "info_term_hypercapnia_label": "Hypercapnia",
   "info_term_hypercapnia_body": "A build-up of carbon dioxide in the body. Dense gas and hard work make it more likely.",
   "info_term_turnPressure_label": "Turn pressure",

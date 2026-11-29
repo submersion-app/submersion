@@ -8819,6 +8819,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV（电脑）';
 
   @override
+  String get diveLog_legend_label_trim => '纵倾';
+
+  @override
   String get diveLog_legend_source_dc => '潜水电脑';
 
   @override
@@ -12198,6 +12201,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => '马尔代夫';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
 
   @override
   String get diveSites_import_quickSearch_philippines => '菲律宾';
@@ -19728,8 +19734,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '其中 $count 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
-      one: '其中 1 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
+      other: '其中 $count 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
+      one: '其中 1 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
     );
     return '$_temp0';
   }
@@ -22294,6 +22300,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => '剖面显示浮力';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => '剖面显示纵倾';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       '剖面显示 Avelo 浮力';
 
@@ -23237,6 +23246,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（电脑）';
+
+  @override
+  String get settings_appearance_metric_trim => '纵倾';
 
   @override
   String get settings_appearance_metric_events => '事件';
@@ -54111,6 +54123,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_openSpeciesPage => '物种页面';
 
   @override
+  String get media_species_cropSuggested => '建议，未标记';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '图片 $index/$count';
   }
@@ -54709,6 +54724,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV（电脑）';
 
   @override
+  String get enum_profileMetric_trim => '纵倾';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => '电池';
 
   @override
@@ -54722,6 +54740,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => '纵倾';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2电池离散度';
@@ -62235,6 +62256,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'Shearwater 的 Avelo 模式按潜水电脑的记录保存这些数值：Avelo 浮力（负值表示偏重）、Hydrotank 中剩余气体的百分比，以及电脑自身的 RMV。它们不是由应用计算的，这里的浮力也不是浮力卡片中的模型浮力。';
+
+  @override
+  String get info_term_trimProfile_label => '纵倾';
+
+  @override
+  String get info_term_trimProfile_body =>
+      '潜水电脑为自身倾斜记录的角度：正值为头朝上，负值为头朝下，0 为水平。腕式电脑的读数同时反映前臂和身体的姿态。';
 
   @override
   String get info_term_hypercapnia_label => '高碳酸血症';

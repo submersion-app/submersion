@@ -13,8 +13,9 @@ const _log = LoggerService('ViewerUnlinkConfirm', category: LogCategory.media);
 /// of the screen [scope] names asks (a dive's or a site's Media card, the
 /// library's selection bar, or a gear item's Remove), worded for the one
 /// item on screen and naming what would keep it. Where the item
-/// would leave the library with a caption or favorite on it, says those are
-/// lost, as the library's does.
+/// would leave the library with details saved only in Submersion (a caption,
+/// favorite, tags, species, people or gear), says those are lost, as the
+/// library's does.
 Future<bool> confirmViewerUnlink(
   BuildContext context,
   WidgetRef ref,

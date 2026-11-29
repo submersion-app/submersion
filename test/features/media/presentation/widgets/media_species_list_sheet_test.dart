@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
@@ -53,24 +54,62 @@ void main() {
     unconfirmed: true,
   );
 
+  /// [scoped] puts the photo's species in a scope of the viewer's own,
+  /// over an app whose logbook has none, as the Identify viewer's is.
   Future<void> pump(
     WidgetTester tester, {
     MediaType type = MediaType.photo,
+    bool scoped = false,
   }) async {
     final overrides = await getBaseOverrides();
     final item = testMediaItem(id: 'p1', diveId: 'd1', mediaType: type);
+    final viewers = [
+      mediaTagChipsProvider(
+        'p1',
+      ).overrideWith((ref) async => const [tang, appTag, handTag]),
+      mediaIdentificationRepositoryProvider.overrideWithValue(
+        FixedIdentifications([
+          for (final (id, species) in [
+            ('a', 'sp_blue_tang'),
+            ('b', 'sp_rock_beauty'),
+          ])
+            ruleId(
+              id,
+              decision: IdentificationDecision.accepted,
+              decidedSpeciesId: species,
+            ),
+          // The animal the suggestion below names.
+          ruleId('i1'),
+        ]),
+      ),
+      mediaSuggestionsProvider('p1').overrideWith(
+        (ref) async => <SpeciesSuggestion>[suggestion(chromis, score: 0.71)],
+      ),
+    ];
+    final logbooks = [
+      mediaTagChipsProvider('p1').overrideWith((ref) async => const []),
+      mediaIdentificationRepositoryProvider.overrideWithValue(
+        FixedIdentifications(const []),
+      ),
+      mediaSuggestionsProvider(
+        'p1',
+      ).overrideWith((ref) async => const <SpeciesSuggestion>[]),
+    ];
+    final opener = Builder(
+      builder: (context) => TextButton(
+        onPressed: () => showMediaSpeciesListSheet(context, item),
+        child: const Text('open'),
+      ),
+    );
     final router = GoRouter(
       initialLocation: '/viewer',
       routes: [
         GoRoute(
           path: '/viewer',
           builder: (_, _) => Scaffold(
-            body: Builder(
-              builder: (context) => TextButton(
-                onPressed: () => showMediaSpeciesListSheet(context, item),
-                child: const Text('open'),
-              ),
-            ),
+            body: scoped
+                ? ProviderScope(overrides: viewers, child: opener)
+                : opener,
           ),
         ),
         GoRoute(
@@ -86,28 +125,8 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           ...overrides,
-          mediaTagChipsProvider(
-            'p1',
-          ).overrideWith((ref) async => const [tang, appTag, handTag]),
-          mediaIdentificationRepositoryProvider.overrideWithValue(
-            FixedIdentifications([
-              for (final (id, species) in [
-                ('a', 'sp_blue_tang'),
-                ('b', 'sp_rock_beauty'),
-              ])
-                ruleId(
-                  id,
-                  decision: IdentificationDecision.accepted,
-                  decidedSpeciesId: species,
-                ),
-            ]),
-          ),
+          ...(scoped ? logbooks : viewers),
           identificationCropProvider.overrideWith((ref, key) async => null),
-          mediaSuggestionsProvider('p1').overrideWith(
-            (ref) async => <SpeciesSuggestion>[
-              suggestion(chromis, score: 0.71),
-            ],
-          ),
           recordedNearbyListProvider.overrideWith((ref, request) async {
             nearbyAsked.add(request);
             return const NearbySpecies(speciesKeys: {2});
@@ -156,15 +175,24 @@ void main() {
     expect(find.text('DETAIL sp_hand'), findsOneWidget);
   });
 
-  testWidgets('a suggestion is shown but does nothing', (tester) async {
+  testWidgets('a suggestion opens the crops of the animal it names', (
+    tester,
+  ) async {
     await pump(tester);
-    final chip = tester.widget<ActionChip>(
-      find.ancestor(
-        of: find.text('Brown Chromis'),
-        matching: find.byType(ActionChip),
-      ),
-    );
-    expect(chip.onPressed, isNull);
+    await tester.tap(find.text('Brown Chromis'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('species_crop_sheet')), findsOneWidget);
+    expect(find.text('Suggested, not tagged'), findsOneWidget);
+  });
+
+  testWidgets('in a viewer with its own scope, lists what that scope holds '
+      '(the Identify viewer)', (tester) async {
+    await pump(tester, scoped: true);
+    expect(find.text('Blue Tang'), findsOneWidget);
+    expect(find.text('Brown Chromis'), findsOneWidget);
+    await tester.tap(find.text('Brown Chromis'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('species_crop_sheet')), findsOneWidget);
   });
 
   testWidgets('a tag the app applied opens its crops too', (tester) async {

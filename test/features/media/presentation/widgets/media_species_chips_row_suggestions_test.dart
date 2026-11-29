@@ -172,8 +172,8 @@ void main() {
     final chip = find.byKey(const ValueKey('media_suggested_chip_1'));
     expect(tester.widget(chip), isA<Chip>());
     expect(find.byType(ActionChip), findsOneWidget, reason: 'only the tag');
-    // As legible as a live one: on a locked photo, as the viewer opens,
-    // every suggestion is inert (issue #4921).
+    // As legible as a live one: a suggestion with nothing to open is
+    // inert (issue #4921).
     expect(labelColor(tester, 'Queen Parrotfish'), ViewerTagChips.foreground);
   });
 

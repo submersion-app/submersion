@@ -75,4 +75,27 @@ class BottomTimeCalculator {
     }
     return bottomSeconds > 0 ? bottomSeconds : null;
   }
+
+  /// Bottom time in seconds for a dive a computer recorded: the one the
+  /// source reported when it gives one (issue #1798), bounded by
+  /// [totalDurationSeconds] so it cannot come out longer than the dive
+  /// (issue #1642), else the one worked out from [samples].
+  ///
+  /// Null when neither gives one. Never falls back to the total duration:
+  /// that is the runtime, ascent and stops included (issue #5184).
+  static int? secondsForRecordedDive({
+    int? reportedSeconds,
+    required List<({int timestamp, double depth})> samples,
+    required int totalDurationSeconds,
+  }) {
+    if (reportedSeconds != null) {
+      return reportedSeconds < totalDurationSeconds
+          ? reportedSeconds
+          : totalDurationSeconds;
+    }
+    return secondsFromSamples(
+      samples,
+      totalDurationSeconds: totalDurationSeconds,
+    );
+  }
 }
