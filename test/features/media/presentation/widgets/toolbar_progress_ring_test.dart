@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/media/presentation/widgets/toolbar_progress_ring.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+void main() {
+  /// The ring round a 24 px icon in a default 48 px button, as the viewer's
+  /// toolbar draws it.
+  Future<void> pumpRing(
+    WidgetTester tester, {
+    double? value,
+    bool disableAnimations = false,
+    Locale locale = const Locale('en'),
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: disableAnimations),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Center(
+            child: IconButton(
+              key: const ValueKey('button'),
+              onPressed: () {},
+              icon: ToolbarProgressRing(
+                value: value,
+                child: const Icon(Icons.circle),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  Finder badge() => find.byKey(ToolbarProgressRing.badgeKey);
+
+  group('ToolbarProgressRing (issue #5209)', () {
+    testWidgets('a video\'s ring keeps moving between progress updates', (
+      tester,
+    ) async {
+      await pumpRing(tester, value: 0.42);
+      // A determinate CircularProgressIndicator stood still until the next
+      // 10 s chunk was scanned; this one is always in motion.
+      expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    testWidgets('a photo\'s ring spins', (tester) async {
+      await pumpRing(tester);
+      expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    testWidgets('stands still when the system asks for less motion', (
+      tester,
+    ) async {
+      await pumpRing(tester, value: 0.42, disableAnimations: true);
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(badge(), findsOneWidget);
+    });
+
+    testWidgets('a video shows how far its scan has got as a badge', (
+      tester,
+    ) async {
+      await pumpRing(tester, value: 0.42);
+      expect(
+        find.descendant(of: badge(), matching: find.text('42%')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the badge never says 100% before the scan is done', (
+      tester,
+    ) async {
+      await pumpRing(tester, value: 0.998);
+      expect(
+        find.descendant(of: badge(), matching: find.text('99%')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the badge is written the locale\'s way', (tester) async {
+      await pumpRing(tester, value: 0.42, locale: const Locale('fr'));
+      final text = tester.widget<Text>(
+        find.descendant(of: badge(), matching: find.byType(Text)),
+      );
+      // French puts a (narrow) no-break space before the percent sign.
+      expect(text.data, matches(RegExp(r'^42\s%$', unicode: true)));
+    });
+
+    testWidgets('a photo, with no progress to tell, shows no badge', (
+      tester,
+    ) async {
+      await pumpRing(tester);
+      expect(badge(), findsNothing);
+    });
+
+    testWidgets('the ring is thicker than the old 2 px line', (tester) async {
+      expect(ToolbarProgressRing.strokeWidth, greaterThan(2));
+    });
+
+    // The ring and its badge are painted out into the button's padding, so
+    // the button keeps its size while work runs (issue #4870).
+    for (final value in [null, 0.42]) {
+      testWidgets('leaves its button the size it was (value $value)', (
+        tester,
+      ) async {
+        await pumpRing(tester, value: value);
+        expect(
+          tester.getSize(find.byKey(const ValueKey('button'))),
+          const Size.square(48),
+        );
+        expect(
+          tester.getSize(find.byKey(ToolbarProgressRing.ringKey)),
+          const Size.square(32),
+        );
+        if (value != null) {
+          final button = tester.getRect(find.byKey(const ValueKey('button')));
+          final rect = tester.getRect(badge());
+          // Inside the button, so it never covers the next icon on the bar.
+          expect(button.contains(rect.topLeft), isTrue);
+          expect(rect.right, lessThanOrEqualTo(button.right));
+          expect(rect.bottom, lessThanOrEqualTo(button.bottom));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('large text does not push the badge out of its button', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: Center(
+              child: IconButton(
+                key: const ValueKey('button'),
+                onPressed: () {},
+                icon: const ToolbarProgressRing(
+                  value: 1,
+                  child: Icon(Icons.circle),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final button = tester.getRect(find.byKey(const ValueKey('button')));
+      final rect = tester.getRect(badge());
+      expect(rect.right, lessThanOrEqualTo(button.right));
+      expect(rect.bottom, lessThanOrEqualTo(button.bottom));
+      expect(rect.left, greaterThanOrEqualTo(button.left));
+    });
+  });
+}
