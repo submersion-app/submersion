@@ -264,7 +264,9 @@ class ChangeLogRepository {
     final row = await _db
         .customSelect(
           'SELECT EXISTS (SELECT 1 FROM change_log_events '
-          'WHERE operation_id = ? AND NOT (1 ${under.sql}) '
+          // An event whose root is not filled in yet compares as NULL:
+          // COALESCE counts it as outside, never as one of [roots].
+          'WHERE operation_id = ? AND NOT COALESCE((1 ${under.sql}), 0) '
           'AND $_notUndone) AS open',
           variables: [Variable<String>(operationId), ...under.variables],
         )
@@ -315,11 +317,16 @@ class ChangeLogRepository {
   /// given ([ChangeLogOperation.shownRoots]). Machine rows are kept only to
   /// restore a deleted record, so they are left out unless asked for, all
   /// but the columns of [changeLogShownMachineColumns] a diver changes.
+  ///
+  /// [leaveOutUndone] leaves out records an undo of part of the entry
+  /// already took back (issue #5127), so undoing the rest does not plan
+  /// them again.
   Future<List<ChangeLogEvent>> getEvents(
     String operationId, {
     bool includeMachineRows = false,
     int? limit,
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
     final listed = includeMachineRows
         ? null
@@ -329,6 +336,7 @@ class ChangeLogRepository {
         .customSelect(
           'SELECT * FROM change_log_events WHERE operation_id = ? '
           '${listed == null ? '' : 'AND ${listed.sql} '}${under.sql} '
+          '${leaveOutUndone ? 'AND $_notUndone ' : ''}'
           'ORDER BY id ${limit == null ? '' : 'LIMIT ?'}',
           variables: [
             Variable<String>(operationId),

@@ -367,6 +367,8 @@ class _RevertAction extends ConsumerWidget {
               plan: (service) => service.planOperation(
                 operation.id,
                 onlyRoots: operation.shownRoots,
+                // What an undo by dive took back is not planned again.
+                leaveOutUndone: operation.isBulk,
               ),
               bulk: bulk,
             ),

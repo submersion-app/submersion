@@ -121,14 +121,24 @@ class ChangeLogRevertService {
   /// those, or only the dives chosen (issue #5127). Only a revert of every
   /// row marks the entry reverted, counting what earlier undos of some of
   /// it took back already.
+  ///
+  /// [leaveOutUndone] leaves out the records an undo of some dives of a
+  /// bulk entry took back whole. Not for one record's entry: there an undo
+  /// of one field takes back only that field, and the record's other
+  /// fields stay to undo.
   Future<ChangeLogRevertPlan> planOperation(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
+    // Roots are filled in when events settle: an entry just written is
+    // settled first, so a choice of dives sees all of their records.
+    if (onlyRoots != null) await _repository.settleAll();
     final events = await _repository.getEvents(
       operationId,
       includeMachineRows: true,
       onlyRoots: onlyRoots,
+      leaveOutUndone: leaveOutUndone,
     );
     return ChangeLogRevertPlan(
       operationId: operationId,

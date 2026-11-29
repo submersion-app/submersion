@@ -50,7 +50,11 @@ class ChangeLogUndoByDive extends ConsumerWidget {
     await runChangeLogRevert(
       context,
       ref,
-      plan: (service) => service.planOperation(operationId, onlyRoots: chosen),
+      plan: (service) => service.planOperation(
+        operationId,
+        onlyRoots: chosen,
+        leaveOutUndone: true,
+      ),
       bulk: true,
       bulkTitle: context.l10n.changeLog_undoByDive_confirmTitle(chosen.length),
     );

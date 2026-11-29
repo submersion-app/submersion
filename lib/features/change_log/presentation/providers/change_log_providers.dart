@@ -329,6 +329,8 @@ final changeLogEntryDivesProvider = FutureProvider.autoDispose
       final detail = await ref.watch(changeLogEntryDetailProvider(id).future);
       if (detail == null || !detail.operation.isBulk) return const [];
       final repository = ref.watch(changeLogRepositoryProvider);
+      // Roots are filled in when events settle.
+      await repository.settleAll();
       final counts = await repository.countEventsByRoot(
         id,
         table: 'dives',

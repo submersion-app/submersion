@@ -209,6 +209,59 @@ void main() {
     expect(operation!.isReverted, isTrue);
   });
 
+  testWidgets('undoing the whole entry after a dive of it leaves that dive '
+      'out of the plan', (tester) async {
+    final id = await tester.runAsync(() => runOver(['one', 'two']));
+    final service = ChangeLogRevertService(afterDiveWrites: (_) {});
+
+    final plan = await tester.runAsync(() async {
+      await service.execute(
+        await service.planOperation(
+          id!,
+          onlyRoots: {(table: 'dives', id: 'one')},
+        ),
+      );
+      await repository.settleAll();
+      return service.planOperation(id, leaveOutUndone: true);
+    });
+
+    expect(plan!.items.map((i) => i.event.recordId).toSet(), {'two'});
+    expect(plan.hasChangedSince, isFalse);
+    expect(plan.wholeOperation, isTrue);
+  });
+
+  testWidgets('a choice made before the entry settled still sees every '
+      'record of its dives', (tester) async {
+    final service = ChangeLogRevertService(afterDiveWrites: (_) {});
+
+    final plan = await tester.runAsync(() async {
+      await ChangeLogScope.automatic(
+        db,
+        label: 'marine_life_id',
+        body: () async {
+          for (final d in ['one', 'two']) {
+            await db.customStatement(
+              "UPDATE dives SET notes = 'tagged' WHERE id = ?",
+              [d],
+            );
+          }
+        },
+      );
+      // Not settled: the dive roots are not filled in yet.
+      final op = await db
+          .customSelect('SELECT id FROM change_log_operations')
+          .getSingle();
+      return service.planOperation(
+        op.read<String>('id'),
+        onlyRoots: {(table: 'dives', id: 'one')},
+      );
+    });
+
+    expect(plan!.items.map((i) => i.event.recordId).toSet(), {'one'});
+    // Dive two is still open: undoing dive one is not the whole entry.
+    expect(plan.wholeOperation, isFalse);
+  });
+
   testWidgets('Cancel undoes nothing', (tester) async {
     final id = await tester.runAsync(() => runOver(['one', 'two']));
     await pump(tester, id!);
