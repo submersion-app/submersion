@@ -84,9 +84,17 @@ class EquipmentCatalogueUpdatesNotifier extends StateNotifier<bool> {
 
   final SharedPreferences _prefs;
 
-  Future<void> setEnabled(bool enabled) async {
+  /// The writes, one at a time in the order the switch was flipped, so a
+  /// slow write can never let an older choice land after a newer one.
+  Future<void> _writes = Future.value();
+
+  Future<void> setEnabled(bool enabled) {
     state = enabled;
-    await _prefs.setBool(SettingsKeys.equipmentCatalogueUpdates, enabled);
+    final write = _writes.then(
+      (_) => _prefs.setBool(SettingsKeys.equipmentCatalogueUpdates, enabled),
+    );
+    _writes = write.catchError((Object _) => false);
+    return write;
   }
 }
 
