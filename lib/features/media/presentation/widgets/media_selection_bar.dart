@@ -150,8 +150,9 @@ class MediaSelectionBar extends ConsumerWidget {
     // surface has no control named Delete: unlinking here destroys the rows,
     // but calling it Delete would claim the source files go too, and they do
     // not. The shared bar's safety property is kept by other means --
-    // [maxInlineActions] is 2, so the two benign actions hold the inline
-    // slots and the destructive one is reached by open-then-choose, the same
+    // [maxInlineActions] is 2, so at most the two benign actions are inline
+    // (a narrow pane shows fewer) and the destructive one is always reached
+    // by open-then-choose, the same
     // deliberate gesture the baseline delete entry requires.
     // A browser shares what it has and changes no link or tag (#4121).
     final canWrite = ref.watch(deviceCapabilitiesProvider).mediaAttach;

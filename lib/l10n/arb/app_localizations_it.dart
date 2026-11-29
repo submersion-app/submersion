@@ -57562,6 +57562,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Pagina della specie';
 
   @override
+  String get media_species_cropSuggested => 'Suggerimento, non taggata';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Immagine $index di $count';
   }
@@ -67959,6 +67962,83 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'Non è questo modello';
+
+  @override
+  String get equipment_catalogue_noThanks => 'No, grazie';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Confronta l\'attrezzatura con il catalogo';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Dettagli del catalogo per la tua attrezzatura';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Stesso modello ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Da controllare ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Aggiunge: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'link del produttore';
+
+  @override
+  String get equipment_catalogueReview_linkOnly =>
+      'Lo collega a questo modello';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catalogo: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Applica ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Nel catalogo non c\'è ancora nulla che corrisponda alla tua attrezzatura. I nuovi modelli arrivano con gli aggiornamenti del catalogo.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementi aggiornati',
+      one: '$count elemento aggiornato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'Impossibile applicare le modifiche';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Non è stato aggiornato nulla. L\'attrezzatura è cambiata da quando è stato creato questo elenco, oppure le mancano marca e modello.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Impossibile leggere la tua attrezzatura o il catalogo';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Sono disponibili dettagli del catalogo per la tua attrezzatura';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Controlla';
 
   @override
   String equipment_catalogue_apply(int count) {

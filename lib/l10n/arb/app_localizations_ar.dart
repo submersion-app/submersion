@@ -58425,6 +58425,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'صفحة النوع';
 
   @override
+  String get media_species_cropSuggested => 'اقتراح، لم يُوسَم';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'الصورة $index من $count';
   }
@@ -69014,6 +69017,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'ليس هذا الطراز';
+
+  @override
+  String get equipment_catalogue_noThanks => 'لا، شكرًا';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'مطابقة المعدات مع كتالوج المعدات';
+
+  @override
+  String get equipment_catalogueReview_title => 'تفاصيل الكتالوج لمعداتك';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'الطراز نفسه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'تحقّق من هذه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'يضيف: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'روابط الشركة المصنّعة';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'يربطه بهذا الطراز';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'الكتالوج: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'تطبيق ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'لا يوجد في الكتالوج بعد ما يطابق معداتك. تصل الطرازات الجديدة مع تحديثات الكتالوج.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $count عنصر',
+      many: 'تم تحديث $count عنصرًا',
+      few: 'تم تحديث $count عناصر',
+      two: 'تم تحديث عنصرين',
+      one: 'تم تحديث عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'تعذّر تطبيق التغييرات';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'لم يُحدَّث شيء. تغيّرت المعدات منذ إنشاء هذه القائمة، أو تنقصها العلامة التجارية والطراز.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'تعذّرت قراءة معداتك أو الكتالوج';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'تتوفر تفاصيل الكتالوج لمعداتك';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'مراجعة';
 
   @override
   String equipment_catalogue_apply(int count) {

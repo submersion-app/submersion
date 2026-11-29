@@ -53953,6 +53953,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_openSpeciesPage => '物种页面';
 
   @override
+  String get media_species_cropSuggested => '建议，未标记';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '图片 $index/$count';
   }
@@ -63686,6 +63689,75 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => '不是这个型号';
+
+  @override
+  String get equipment_catalogue_noThanks => '不用了';
+
+  @override
+  String get equipment_catalogueReview_menu => '将装备与装备目录核对';
+
+  @override
+  String get equipment_catalogueReview_title => '你的装备的目录信息';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return '相同型号（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return '请核对（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return '将添加：$fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => '制造商链接';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => '将其关联到此型号';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return '目录：$model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return '应用（$count）';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty => '目录中还没有与你的装备匹配的内容。新型号会随目录更新加入。';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => '无法应用更改';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '没有更新任何内容。自此列表生成后装备已更改，或缺少品牌和型号。';
+
+  @override
+  String get equipment_catalogueReview_loadError => '无法读取你的装备或目录';
+
+  @override
+  String get equipment_catalogueReview_notice => '你的装备有可用的目录信息';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => '查看';
 
   @override
   String equipment_catalogue_apply(int count) {

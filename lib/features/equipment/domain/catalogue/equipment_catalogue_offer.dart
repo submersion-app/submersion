@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
@@ -158,19 +159,17 @@ bool showOfferLine(EquipmentItem working, CatalogueOffer offer) {
 }
 
 /// The link [working] keeps at Save: dropped when its record is in
-/// [catalogue] and the item's brand and model no longer name it (the item
-/// is no longer that model). A record this copy of the catalogue lacks
-/// keeps its link: another device may know it.
+/// [catalogue] and the item's brand and model no longer name it
+/// ([catalogueNamesRecord]: exactly, or with extra words, so a link made
+/// from a near miss stays, issue #5196). A record this copy of the
+/// catalogue lacks keeps its link: another device may know it.
 String? catalogueIdAfterRename(
   EquipmentItem working,
   EquipmentCatalogue catalogue,
 ) {
   final linked = working.catalogueId;
-  if (linked == null || catalogue.byId(linked) == null) return linked;
-  final resolved = catalogue.resolve(
-    working.type,
-    working.brand,
-    working.model,
-  );
-  return resolved?.id == linked ? linked : null;
+  if (linked == null) return null;
+  final record = catalogue.byId(linked);
+  if (record == null) return linked;
+  return catalogueNamesRecord(working, record, catalogue) ? linked : null;
 }

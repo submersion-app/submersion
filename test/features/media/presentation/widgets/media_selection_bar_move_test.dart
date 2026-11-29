@@ -144,11 +144,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> pickDive(WidgetTester tester) async {
-    await tester.tap(
-      find.byKey(const ValueKey('selection_action_move_to_dive')),
-    );
+  /// Start Move to dive wherever the bar put it: the shared selection bar
+  /// moves extras that do not fit the width into its overflow menu (#5188),
+  /// and the test font's wide glyphs leave room for only one inline here.
+  Future<void> startMove(WidgetTester tester) async {
+    final inline = find.byKey(const ValueKey('selection_action_move_to_dive'));
+    if (inline.evaluate().isNotEmpty) {
+      await tester.tap(inline);
+    } else {
+      await tester.tap(find.byKey(const ValueKey('selection_overflow')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('selection_menu_move_to_dive')),
+      );
+    }
     await tester.pumpAndSettle();
+  }
+
+  Future<void> pickDive(WidgetTester tester) async {
+    await startMove(tester);
     await tester.tap(find.textContaining('#2'));
     await tester.pumpAndSettle();
   }
@@ -229,10 +243,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, locale: const Locale('ja'));
-    await tester.tap(
-      find.byKey(const ValueKey('selection_action_move_to_dive')),
-    );
-    await tester.pumpAndSettle();
+    await startMove(tester);
     await tester.tap(find.textContaining('#2'));
     await tester.pumpAndSettle();
 

@@ -22,6 +22,12 @@ class GearCatalogueNotThisModel extends GearCatalogueReviewResult {
   const GearCatalogueNotThisModel();
 }
 
+/// An item already linked to the record keeps its values and turns down
+/// the fields the record offered it (issue #5196).
+class GearCatalogueNoThanks extends GearCatalogueReviewResult {
+  const GearCatalogueNoThanks();
+}
+
 const String _revisionKey = 'gear.catalogue.revision';
 
 /// How many reviews the sitting has applied. The attribute inputs take
@@ -40,7 +46,8 @@ int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
 /// #5145); an estimate left unticked stays one.
 ///
 /// Not this model records that answer, and unlinks an item linked to the
-/// record.
+/// record. No thanks declines the fields offered ticked, so they are not
+/// offered again.
 void holdGearCatalogueReview(
   EditSession<EquipmentItem> session,
   CatalogueOffer offer,
@@ -56,6 +63,14 @@ void holdGearCatalogueReview(
       if (session.valueOf(gearCatalogueIdField) == record.id) {
         session.set(gearCatalogueIdField, null);
       }
+    case GearCatalogueNoThanks():
+      session.set(
+        gearCatalogueAnswersField,
+        answers.withDeclined(record.id, [
+          for (final row in offer.rows)
+            if (row.startTicked) row.fieldName,
+        ]),
+      );
     case GearCatalogueApply(:final ticked):
       for (final row in offer.rows) {
         if (!ticked.contains(row.fieldName)) continue;
