@@ -29,4 +29,13 @@ void main() {
     await writeEquipmentCatalogueCache('{"a":2}', supportDir: dir.path);
     expect(await readEquipmentCatalogueCache(supportDir: dir.path), '{"a":2}');
   });
+
+  test('a copy that cannot be read reads as none', () async {
+    await writeEquipmentCatalogueCache('{"a":1}', supportDir: dir.path);
+    // Not UTF-8: reading it as text fails, as a damaged copy would.
+    File(
+      p.join(dir.path, 'equipment_catalogue', 'equipment_catalogue.json'),
+    ).writeAsBytesSync([0xff, 0xfe, 0xc3, 0x28]);
+    expect(await readEquipmentCatalogueCache(supportDir: dir.path), isNull);
+  });
 }
