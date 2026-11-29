@@ -50,17 +50,35 @@ _test_slot_started() {
     ps -o lstart= -p "$1" 2>/dev/null | head -1
 }
 
-# Takes the queue's lock: a directory, since mkdir is atomic everywhere,
-# flock is missing on macOS, and the lock is held for a few commands. One left
-# by a hook killed while holding it is broken after a minute. Gives up, with a
-# failure, after about 30 seconds.
+# True when directory $1 was last changed over a minute ago.
+_test_slot_is_old() {
+    [ -n "$(find "$1" -maxdepth 0 -mmin +1 2>/dev/null)" ]
+}
+
+# Breaks the queue's lock when it is over a minute old: one left by a hook
+# killed while holding it, since it is only ever held for a few commands.
+# Two waiters can find the same old lock, and the slower one must not remove
+# the new lock the faster one has taken since. So breaking takes a second
+# lock first and checks the age again while holding it; a lock taken since is
+# never a minute old. A waiter that finds the breaker taken leaves the break
+# to its holder. A breaker left by a hook killed in its two commands is never
+# broken: pushes then skip the queue after the usual wait rather than risk it.
+_test_slot_break_stale_lock() {
+    local lock="$TEST_SLOT_DIR/.lock" breaker="$TEST_SLOT_DIR/.lock-break"
+    _test_slot_is_old "$lock" || return 0
+    mkdir "$breaker" 2>/dev/null || return 0
+    if _test_slot_is_old "$lock"; then
+        rm -rf "$lock"
+    fi
+    rmdir "$breaker" 2>/dev/null || true
+}
+
+# Takes the queue's lock: a directory, since mkdir is atomic everywhere and
+# flock is missing on macOS. Gives up, with a failure, after about 30 seconds.
 _test_slot_lock() {
     local lock="$TEST_SLOT_DIR/.lock" tries=0
     while ! mkdir "$lock" 2>/dev/null; do
-        if [ -n "$(find "$lock" -maxdepth 0 -mmin +1 2>/dev/null)" ]; then
-            rm -rf "$lock"
-            continue
-        fi
+        _test_slot_break_stale_lock
         tries=$((tries + 1))
         if [ "$tries" -ge 300 ]; then
             return 1
@@ -180,7 +198,9 @@ claim_test_slot() {
         if [ "$waited" -ge "$TEST_SLOT_WAIT" ]; then
             echo "Waited ${waited}s for a test slot; running anyway (TEST_SLOT_WAIT=${TEST_SLOT_WAIT})."
             echo "   Still running: $(_test_slot_runners "$TEST_SLOTS")"
-            TEST_SLOT_AHEAD="$rank"
+            # Only the first TEST_SLOTS tickets are running tests; the rest
+            # ahead are waiting too, and use no isolates.
+            TEST_SLOT_AHEAD="$TEST_SLOTS"
             return 0
         fi
         if [ "$announced" = "0" ]; then

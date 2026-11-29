@@ -235,6 +235,66 @@ case "$output" in
 esac
 rm -rf "$TEST_SLOT_DIR"
 
+# --- A timed-out push splits isolates only with the pushes running tests ------
+
+# With one slot, one wedged runner and another push waiting ahead, only the
+# runner is using the machine; the waiting push must not count.
+new_queue
+TEST_SLOTS=1
+TEST_SLOT_WAIT=1
+start_live 60
+add_ticket "$live" 'wedged-worktree'
+start_live 60
+add_ticket "$live" 'waiting-worktree'
+claim_test_slot > /dev/null
+if [ "$TEST_SLOT_AHEAD" -eq 1 ]; then
+    pass 'a timed-out push counts only the pushes running tests'
+else
+    fail 'a timed-out push counts only the pushes running tests' "ahead=$TEST_SLOT_AHEAD"
+fi
+release_test_slot
+rm -rf "$TEST_SLOT_DIR"
+
+# --- A lock left by a killed hook is broken after a minute -------------------
+
+new_queue
+mkdir "$TEST_SLOT_DIR/.lock"
+touch -t 202601010000 "$TEST_SLOT_DIR/.lock"
+started="$(now)"
+claim_test_slot > /dev/null
+if [ -n "$TEST_SLOT_TICKET" ] && [ -f "$TEST_SLOT_TICKET" ] \
+    && [ ! -e "$TEST_SLOT_DIR/.lock" ] && [ $(($(now) - started)) -le 2 ]; then
+    pass 'a lock left by a killed hook is broken, and the push joins the queue'
+else
+    fail 'a lock left by a killed hook is broken, and the push joins the queue' \
+        "ticket=[$TEST_SLOT_TICKET] after $(($(now) - started))s; dir: $(ls -a "$TEST_SLOT_DIR")"
+fi
+release_test_slot
+rm -rf "$TEST_SLOT_DIR"
+
+# --- A lock taken since it was found old is never broken ---------------------
+
+# Two waiters can both find the same old lock. Once the first has broken it
+# and taken a new one, the second must leave the new one alone.
+new_queue
+mkdir "$TEST_SLOT_DIR/.lock"
+_test_slot_break_stale_lock
+if [ -d "$TEST_SLOT_DIR/.lock" ] && [ ! -e "$TEST_SLOT_DIR/.lock-break" ]; then
+    pass 'a fresh lock is never broken'
+else
+    fail 'a fresh lock is never broken' "dir: $(ls -a "$TEST_SLOT_DIR")"
+fi
+# Another waiter is mid-break: this one backs off rather than break too.
+touch -t 202601010000 "$TEST_SLOT_DIR/.lock"
+mkdir "$TEST_SLOT_DIR/.lock-break"
+_test_slot_break_stale_lock
+if [ -d "$TEST_SLOT_DIR/.lock" ] && [ -d "$TEST_SLOT_DIR/.lock-break" ]; then
+    pass 'a waiter leaves an old lock to the one already breaking it'
+else
+    fail 'a waiter leaves an old lock to the one already breaking it' "dir: $(ls -a "$TEST_SLOT_DIR")"
+fi
+rm -rf "$TEST_SLOT_DIR"
+
 # --- A queue that cannot be written never blocks the push ---------------------
 
 new_queue
