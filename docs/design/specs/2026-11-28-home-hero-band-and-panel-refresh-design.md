@@ -23,6 +23,23 @@ that fold). This replaces the band described under "The hero band":
   over the + menu and the lights' short form; the avatar; the logo.
 - The switcher sits just left of the logo at every width (the maintainer's
   follow-up after the PR opened).
+
+Second revision, also after the PR opened (the maintainer chose option B of
+three mockups, then asked for the + to go):
+
+- The band's row leads with the totals on the left; the switcher and the
+  logo close it. The band holds no + menu and no lights.
+- The status lights sit in their own row under the band, on the page
+  colour, pinned with it: every light from tablet width up, the short form
+  on a phone. The row is left out while the lights load, or when every
+  light is hidden and none is a safety warning.
+- Quick Actions returns as the original card, on in every preset at the
+  top right: closing the first row of content under the key numbers on a
+  desktop (`homePlaceQuickActions`). Saved layouts get it once, placed the
+  same way, so a saved preset still matches its preset; saving any layout
+  afterwards records that (`homeQuickActionsPlaced`), so a diver who hides
+  it keeps it hidden. An old Home's hidden Quick Actions card does not hide
+  it on a fresh install.
 - No greeting and no last-dive line; the "Last dive" status light already
   says how long ago the last dive was.
 - The band is pinned at a fixed height and never collapses, so the

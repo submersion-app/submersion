@@ -39,6 +39,9 @@ class HomeAppearancePage extends ConsumerWidget {
       legacyHiddenCards: ref.watch(
         settingsProvider.select((s) => s.hiddenHomeCards),
       ),
+      quickActionsPlaced: ref.watch(
+        settingsProvider.select((s) => s.homeQuickActionsPlaced),
+      ),
     );
     final hiddenTiles = ref.watch(
       settingsProvider.select((s) => s.hiddenHomeKeyNumbers),

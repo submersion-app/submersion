@@ -1,16 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_lights_scroller.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -61,8 +59,8 @@ class _StubDiverListNotifier extends StateNotifier<AsyncValue<List<Diver>>>
   Future<void> setAsDefault(String id) async {}
 }
 
-/// The + menu and the lights as the hero band lays them out: the phone's
-/// short form in a scrolling strip, every light from tablet width up.
+/// The lights as Home's lights row lays them out: the phone's short form in
+/// a scrolling strip, every light from tablet width up.
 class _LightsRow extends ConsumerWidget {
   const _LightsRow();
 
@@ -73,13 +71,12 @@ class _LightsRow extends ConsumerWidget {
       height: 48,
       child: Row(
         children: [
-          const HomeQuickActionsMenu(onOcean: true),
           Expanded(
             child: phone
                 ? HomeLightsScroller(
-                    children: homePhoneLightChips(context, ref, onOcean: true),
+                    children: homePhoneLightChips(context, ref),
                   )
-                : homeWideLights(context, ref, onOcean: true),
+                : homeWideLights(context, ref),
           ),
         ],
       ),
@@ -87,14 +84,7 @@ class _LightsRow extends ConsumerWidget {
   }
 }
 
-/// The + button that opens the quick actions.
-final _plus = find.byKey(HomeQuickActionsMenu.menuKey);
-
 int _gaugeBuilds = 0;
-
-/// Where the last tap navigated, and what it carried.
-String? _opened;
-Object? _openedExtra;
 
 Future<void> _pump(
   WidgetTester tester, {
@@ -115,12 +105,8 @@ Future<void> _pump(
       AppSettings(hiddenHomeChips: hiddenChips),
     ),
   );
-  _opened = null;
-  _openedExtra = null;
   // Every other path records itself, so a test can see where a tap went.
   Widget recorded(GoRouterState s) {
-    _opened = s.uri.toString();
-    _openedExtra = s.extra;
     return const Scaffold(body: SizedBox());
   }
 
@@ -240,86 +226,6 @@ void main() {
     expect(find.text('Insurance OK'), findsOneWidget);
   });
 
-  for (final width in [390.0, 1280.0]) {
-    testWidgets('+ opens every quick action at $width wide', (tester) async {
-      await _pump(tester, width: width);
-      expect(find.byTooltip('Quick actions'), findsOneWidget);
-      await tester.tap(_plus);
-      await tester.pumpAndSettle();
-      expect(find.text('Log Dive'), findsOneWidget);
-      expect(find.text('Plan Dive'), findsOneWidget);
-      expect(find.text('Emergency card'), findsOneWidget);
-    });
-  }
-
-  testWidgets('Log dive in the + menu offers the ways to add a dive', (
-    tester,
-  ) async {
-    await _pump(tester, width: 1280);
-    await tester.tap(_plus);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Log Dive'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-  });
-
-  for (final (action, route) in [
-    ('Plan Dive', '/planning/dive-planner'),
-    ('Emergency card', '/settings/diver-profile/emergency-card'),
-  ]) {
-    testWidgets('$action in the + menu opens $route', (tester) async {
-      await _pump(tester, width: 1280);
-      await tester.tap(_plus);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(action));
-      await tester.pumpAndSettle();
-      expect(_opened, route);
-    });
-  }
-
-  testWidgets('Swap with a buddy in the + menu opens the swap', (tester) async {
-    await _pump(tester, width: 1280);
-    await tester.tap(_plus);
-    await tester.pumpAndSettle();
-    // The test device has the radios, so the swap is offered.
-    expect(find.text('Swap with a buddy'), findsOneWidget);
-    await tester.tap(find.text('Swap with a buddy'));
-    await tester.pumpAndSettle();
-    expect(_opened, '/buddies/swap');
-  });
-
-  for (final (choice, planned) in [
-    ('Log Dive Manually', false),
-    ('Plan a dive', true),
-  ]) {
-    testWidgets('the Log Dive sheet\'s $choice opens a new dive', (
-      tester,
-    ) async {
-      await _pump(tester, width: 1280);
-      await tester.tap(_plus);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Dive'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(choice));
-      await tester.pumpAndSettle();
-      expect(_opened, '/dives/new');
-      expect(
-        _openedExtra is DivePrefill && (_openedExtra! as DivePrefill).isPlanned,
-        planned,
-      );
-    });
-  }
-
-  testWidgets('+ reads as a button with its own name', (tester) async {
-    final handle = tester.ensureSemantics();
-    await _pump(tester, width: 1280);
-    for (final tip in ['Quick actions']) {
-      final data = tester.getSemantics(find.byTooltip(tip)).getSemanticsData();
-      expect(data.hasAction(SemanticsAction.tap), isTrue, reason: tip);
-    }
-    handle.dispose();
-  });
-
   testWidgets('gauges error shows a retry that refetches', (tester) async {
     await _pump(
       tester,
@@ -332,34 +238,6 @@ void main() {
     await tester.pump();
     expect(_gaugeBuilds, greaterThan(before));
   });
-
-  testWidgets('phone: every button is at least 44 by 44', (tester) async {
-    await _pump(tester, width: 390);
-    for (final finder in [find.byTooltip('Quick actions')]) {
-      final size = tester.getSize(finder);
-      expect(size.width, greaterThanOrEqualTo(44), reason: '$finder');
-      expect(size.height, greaterThanOrEqualTo(44), reason: '$finder');
-    }
-  });
-
-  // Desktop platforms default to compact visual density, which shrinks a
-  // button's minimum size; the header's buttons keep 44 points there too.
-  testWidgets(
-    'desktop: + is at least 44 by 44',
-    (tester) async {
-      await _pump(tester, width: 1280);
-      for (final finder in [_plus]) {
-        final size = tester.getSize(finder);
-        expect(size.width, greaterThanOrEqualTo(44), reason: '$finder');
-        expect(size.height, greaterThanOrEqualTo(44), reason: '$finder');
-      }
-    },
-    variant: const TargetPlatformVariant({
-      TargetPlatform.macOS,
-      TargetPlatform.windows,
-      TargetPlatform.linux,
-    }),
-  );
 
   testWidgets('a light can be tapped just above its pill', (tester) async {
     await _pump(

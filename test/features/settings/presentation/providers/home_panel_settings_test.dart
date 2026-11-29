@@ -160,6 +160,32 @@ void main() {
       expect(settings.hiddenHomeKeyNumbers, isNull);
     });
 
+    test(
+      'quick actions start unplaced and saving a layout places them',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        await makeContainer();
+        expect(
+          container.read(settingsProvider).homeQuickActionsPlaced,
+          isFalse,
+        );
+        await container
+            .read(settingsProvider.notifier)
+            .setHomePanelLayout(order: const ['keyNumbers'], hidden: const {});
+        expect(container.read(settingsProvider).homeQuickActionsPlaced, isTrue);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getBool(SettingsKeys.homeQuickActionsPlaced), isTrue);
+      },
+    );
+
+    test('the placed flag loads on startup', () async {
+      SharedPreferences.setMockInitialValues({
+        SettingsKeys.homeQuickActionsPlaced: true,
+      });
+      await makeContainer();
+      expect(container.read(settingsProvider).homeQuickActionsPlaced, isTrue);
+    });
+
     test('setHiddenHomeKeyNumbers persists the set', () async {
       SharedPreferences.setMockInitialValues({});
       await makeContainer();

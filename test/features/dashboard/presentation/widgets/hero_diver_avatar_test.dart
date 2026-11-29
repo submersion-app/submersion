@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
@@ -105,8 +104,8 @@ void main() {
     }
   }
 
-  /// The + menu, the first control after the avatar's slot.
-  Finder plus() => find.byKey(HomeQuickActionsMenu.menuKey);
+  /// The switcher's slot, held while the diver loads.
+  Finder slot() => find.byType(HeroDiverAvatar);
 
   group('HeroHeader diver avatar', () {
     testWidgets('shows the active diver initials as a Switch Diver button', (
@@ -146,9 +145,8 @@ void main() {
       await pumpHeader(tester, diver: () async => null, divers: const []);
 
       expect(find.byTooltip('Switch Diver'), findsNothing);
-      // No avatar and no placeholder: the + menu keeps the 10 pt inset.
-      final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
-      expect(tester.getTopLeft(plus()).dx - headerLeft, 10);
+      // No avatar and no placeholder: the slot takes no room.
+      expect(tester.getSize(slot()).width, 0);
     });
 
     testWidgets('shows the avatar with its swap badge for two profiles', (
@@ -158,10 +156,6 @@ void main() {
 
       expect(find.text('EG'), findsOneWidget);
       expect(find.byIcon(Icons.swap_horiz), findsOneWidget);
-      // The avatar sits at the other end now, so the + menu keeps the
-      // 10 pt inset whatever the diver count.
-      final headerLeft = tester.getTopLeft(find.byType(HeroHeader)).dx;
-      expect(tester.getTopLeft(plus()).dx - headerLeft, 10);
     });
 
     testWidgets('keeps the current avatar while the next diver loads', (
@@ -197,12 +191,12 @@ void main() {
       expect(find.text('EG'), findsNothing);
     });
 
-    testWidgets('the + menu does not shift when the diver finishes loading', (
+    testWidgets('the switcher does not shift when the diver finishes loading', (
       tester,
     ) async {
       final completer = Completer<Diver?>();
       await pumpHeader(tester, diver: () => completer.future);
-      final loadingLeft = tester.getTopLeft(plus()).dx;
+      final loadingLeft = tester.getTopLeft(slot()).dx;
 
       completer.complete(_eric);
       for (var i = 0; i < 10; i++) {
@@ -210,7 +204,7 @@ void main() {
       }
 
       expect(find.text('EG'), findsOneWidget);
-      expect(tester.getTopLeft(plus()).dx, loadingLeft);
+      expect(tester.getTopLeft(slot()).dx, loadingLeft);
     });
   });
 
@@ -226,7 +220,6 @@ void main() {
       final mark = tester.getRect(logo());
       expect(avatar.right, lessThanOrEqualTo(mark.left));
       expect(mark.left - avatar.right, lessThan(24));
-      expect(avatar.left, greaterThan(tester.getRect(plus()).right));
       expect(find.text(_eric.name), findsNothing);
     });
 
@@ -237,7 +230,6 @@ void main() {
       final mark = tester.getRect(logo());
       expect(pill.right, lessThanOrEqualTo(mark.left));
       expect(mark.left - pill.right, lessThan(24));
-      expect(pill.left, greaterThan(tester.getRect(plus()).right));
     });
 
     testWidgets('a long name ellipsizes rather than crowding the row', (

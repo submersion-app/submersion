@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/theme/contrast_ratio.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_status_lights.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
@@ -169,90 +167,4 @@ void main() {
     expect(split.clear, 2);
     expect(splitForPhone([light(HomeLightTone.ok)]).attention, isEmpty);
   });
-
-  testWidgets('a quiet chip on the ocean reads at 4.5:1', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: HomeLightChip(
-            HomeStatusLight(
-              icon: Icons.check,
-              label: 'All clear',
-              tone: HomeLightTone.ok,
-              onTap: () {},
-            ),
-            dense: true,
-            onOcean: true,
-          ),
-        ),
-      ),
-    );
-    final text = tester.widget<Text>(find.text('All clear'));
-    final box = tester.widget<Container>(
-      find
-          .descendant(
-            of: find.byType(HomeLightChip),
-            matching: find.byType(Container),
-          )
-          .first,
-    );
-    final fill = (box.decoration! as BoxDecoration).color!;
-    expect(contrastRatio(text.style!.color!, fill), greaterThanOrEqualTo(4.5));
-  });
-
-  // The ocean's darkest and lightest stops for each brightness, as
-  // OceanBackground paints them.
-  const oceans = {
-    Brightness.dark: [Color(0xFF0B2540), Color(0xFF041220)],
-    Brightness.light: [Color(0xFF00ACC1), Color(0xFF009688)],
-  };
-  for (final brightness in Brightness.values) {
-    for (final tone in [HomeLightTone.warn, HomeLightTone.alert]) {
-      testWidgets(
-        'a ${tone.name} chip stands off the ${brightness.name} ocean at 3:1',
-        (tester) async {
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: ThemeData(brightness: brightness),
-              home: Scaffold(
-                body: HomeLightChip(
-                  HomeStatusLight(
-                    icon: Icons.warning_amber,
-                    label: 'Insurance expired',
-                    tone: tone,
-                    onTap: () {},
-                  ),
-                  dense: true,
-                  onOcean: true,
-                ),
-              ),
-            ),
-          );
-          final box = tester.widget<Container>(
-            find
-                .descendant(
-                  of: find.byType(HomeLightChip),
-                  matching: find.byType(Container),
-                )
-                .first,
-          );
-          final decoration = box.decoration! as BoxDecoration;
-          final fill = decoration.color!;
-          final edge = (decoration.border! as Border).top.color;
-          for (final ocean in oceans[brightness]!) {
-            final best = [
-              contrastRatio(fill, ocean),
-              contrastRatio(edge, ocean),
-            ].reduce((a, b) => a > b ? a : b);
-            expect(best, greaterThanOrEqualTo(3.0), reason: '$ocean');
-          }
-          final text = tester.widget<Text>(find.text('Insurance expired'));
-          expect(
-            contrastRatio(text.style!.color!, fill),
-            greaterThanOrEqualTo(4.5),
-          );
-        },
-      );
-    }
-  }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -24,7 +25,7 @@ import 'package:submersion/features/dashboard/presentation/providers/media_ribbo
 import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_quick_actions_and_lights.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -260,21 +261,122 @@ void main() {
     }
 
     for (final width in [390.0, 1280.0]) {
-      testWidgets('page builds the one-row band with no greeting at $width', (
+      testWidgets('one-row band and a lights row under it at $width', (
         tester,
       ) async {
         await pumpHome(tester, width: width, height: 900);
         expect(find.byType(HomeHeroBand), findsOneWidget);
-        expect(find.byKey(HomeQuickActionsMenu.menuKey), findsOneWidget);
-        expect(find.byType(HomeLightChip), findsWidgets);
         expect(find.textContaining(RegExp('^Good ')), findsNothing);
-        final band = tester.getSize(find.byType(HomeHeroBand));
+        // The lights sit in their own row, under the ocean.
+        final row = find.byType(HomeLightsRow);
+        expect(row, findsOneWidget);
         expect(
-          band.height,
-          homeHeroHeight(tester.element(find.byType(HomeHeroBand))),
+          find.descendant(of: row, matching: find.byType(HomeLightChip)),
+          findsWidgets,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(OceanBackground),
+            matching: find.byType(HomeLightChip),
+          ),
+          findsNothing,
+        );
+        expect(
+          tester.getRect(row).top,
+          greaterThanOrEqualTo(
+            tester.getRect(find.byType(OceanBackground)).bottom,
+          ),
+        );
+        final header = tester.getSize(find.byType(HomeHeroBand));
+        expect(
+          header.height,
+          homeHeroHeight(
+            tester.element(find.byType(HomeHeroBand)),
+            lights: true,
+          ),
         );
       });
     }
+
+    for (final width in [390.0, 1280.0]) {
+      testWidgets('the band has no + menu at $width', (tester) async {
+        await pumpHome(tester, width: width, height: 900);
+        expect(
+          find.descendant(
+            of: find.byType(HomeHeroBand),
+            matching: find.byIcon(Icons.add),
+          ),
+          findsNothing,
+        );
+        expect(find.byTooltip('Quick actions'), findsNothing);
+      });
+    }
+
+    for (final width in [390.0, 1280.0]) {
+      testWidgets('the lights start at the left edge at $width', (
+        tester,
+      ) async {
+        // One light, so the row has room to show where it starts.
+        await pumpHome(
+          tester,
+          width: width,
+          height: 900,
+          settings: AppSettings(
+            hiddenHomeChips: {
+              for (final t in HomeChipType.values)
+                if (t != HomeChipType.lastDive) t.name,
+            },
+          ),
+        );
+        final band = tester.getRect(find.byType(OceanBackground));
+        final first = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(HomeLightsRow),
+                matching: find.byType(HomeLightChip),
+              )
+              .first,
+        );
+        // Under the band's left edge, not centred under it.
+        expect(first.left - band.left, lessThan(12));
+      });
+    }
+
+    testWidgets('the Quick Actions card sits at the top right on desktop', (
+      tester,
+    ) async {
+      await pumpHome(tester, width: 1280, height: 1600);
+      final card = find.byType(QuickActionsCard, skipOffstage: false);
+      expect(card, findsOneWidget);
+      final keys = tester.getRect(find.byType(KeyNumbersPanel));
+      final rect = tester.getRect(card);
+      // The first row under the key numbers, at its right edge.
+      expect(rect.top, greaterThan(keys.bottom));
+      expect(rect.top - keys.bottom, lessThan(24));
+      expect(keys.right - rect.right, lessThan(4));
+      expect(rect.left, greaterThan(keys.center.dx));
+    });
+
+    testWidgets('with every light hidden and nothing loud, no empty row', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        width: 1280,
+        height: 900,
+        settings: AppSettings(
+          hiddenHomeChips: {for (final t in HomeChipType.values) t.name},
+        ),
+      );
+      expect(find.byType(HomeLightsRow), findsNothing);
+      expect(
+        tester.getSize(find.byType(HomeHeroBand)).height,
+        homeHeroHeight(
+          tester.element(find.byType(HomeHeroBand)),
+          lights: false,
+        ),
+      );
+    });
 
     testWidgets('a screen reader names the band for what it holds', (
       tester,
@@ -299,10 +401,6 @@ void main() {
       final before = tester.getRect(find.byType(HomeHeroBand));
       await scrollDown(tester);
       expect(tester.getRect(find.byType(HomeHeroBand)), before);
-      expect(
-        find.byKey(HomeQuickActionsMenu.menuKey).hitTestable(),
-        findsOneWidget,
-      );
       expect(find.byType(HomeLightChip).hitTestable(), findsWidgets);
     });
 
@@ -333,13 +431,6 @@ void main() {
         expect(insurance.hitTestable(), findsOneWidget);
       });
     }
-
-    testWidgets('the + menu opens its actions on the ocean', (tester) async {
-      await pumpHome(tester, width: 1280, height: 900);
-      await tester.tap(find.byKey(HomeQuickActionsMenu.menuKey));
-      await tester.pumpAndSettle();
-      expect(find.text('Log Dive'), findsOneWidget);
-    });
 
     testWidgets('the retry light shows when the lights fail to load', (
       tester,
@@ -518,6 +609,8 @@ void main() {
       tester,
       dives: 0,
       settings: AppSettings(
+        // Saved after Quick Actions was placed, so what is hidden stays so.
+        homeQuickActionsPlaced: true,
         homePanelOrder: [for (final p in HomePanelType.values) p.name],
         hiddenHomePanels: {for (final p in HomePanelType.values) p.name},
       ),
@@ -563,6 +656,8 @@ void main() {
     await pumpHome(
       tester,
       settings: AppSettings(
+        // Saved after Quick Actions was placed, so what is hidden stays so.
+        homeQuickActionsPlaced: true,
         homePanelOrder: [for (final p in HomePanelType.values) p.name],
         hiddenHomePanels: {for (final p in HomePanelType.values) p.name},
       ),
@@ -579,6 +674,8 @@ void main() {
     await pumpHome(
       tester,
       settings: AppSettings(
+        // Saved after Quick Actions was placed, so what is hidden stays so.
+        homeQuickActionsPlaced: true,
         homePanelOrder: [for (final p in HomePanelType.values) p.name],
         hiddenHomePanels: {
           for (final p in HomePanelType.values)

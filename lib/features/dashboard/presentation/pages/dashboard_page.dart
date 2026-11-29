@@ -31,6 +31,7 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/dashboard_grid.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_hero_band.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
@@ -59,6 +60,9 @@ class DashboardPage extends ConsumerWidget {
       ),
       legacyHiddenCards: ref.watch(
         settingsProvider.select((s) => s.hiddenHomeCards),
+      ),
+      quickActionsPlaced: ref.watch(
+        settingsProvider.select((s) => s.homeQuickActionsPlaced),
       ),
     );
     final hiddenTiles = ref.watch(
@@ -136,6 +140,9 @@ class DashboardPage extends ConsumerWidget {
     final tier = homeWidthTierOf(context);
     final rows = packHomeRows(visible, tier);
     final noDives = ref.watch(diveStatisticsProvider).value?.totalDives == 0;
+    // The status lights' row under the band, left out when it would be
+    // empty.
+    final lights = homeHasLights(context, ref);
 
     double rowHeight(HomeRow row) =>
         row.panels.first == HomePanelType.keyNumbers
@@ -157,13 +164,14 @@ class DashboardPage extends ConsumerWidget {
                   slivers: [
                     // Demo mode's way out heads the page (issue #4436).
                     const SliverToBoxAdapter(child: DemoModeDashboardCard()),
-                    // The hero band: one row of avatar, + menu, lights,
-                    // totals and logo on the ocean, pinned whole while the
-                    // panels scroll under it.
+                    // The hero band: totals, switcher and logo on the ocean,
+                    // the status lights under it, pinned whole while the
+                    // panels scroll under them.
                     SliverPersistentHeader(
                       pinned: true,
                       delegate: HomeHeroBandDelegate(
-                        height: homeHeroHeight(context),
+                        height: homeHeroHeight(context, lights: lights),
+                        lights: lights,
                       ),
                     ),
                     // The species model offer, for a diver who would

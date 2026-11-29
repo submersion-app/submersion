@@ -11,22 +11,13 @@ The Dashboard is your home screen: a dense, at-a-glance view of your diving, the
 
 Home opens on a band of animated ocean, about the height of the original welcome banner, that holds:
 
-- a **+** button for the quick actions (see below),
-- the **status lights** (see below),
-- your career totals: on a phone, your dives and hours; on a wider screen, your dives, hours, sites and countries,
+- your career totals on the left: on a phone, your dives and hours; on a wider screen, your dives, hours, sites and countries,
 - your [diver profile](diver-profile.md): your avatar on a phone, your avatar and full name on a wider screen. Tap it to switch diver or add another,
 - and the Submersion logo at the end. Tap it for **About Submersion**: the version you are running and when it was built.
 
-The band stays at the top while the panels scroll under it, so a safety warning is always in view.
+The **status lights** (see below) sit in a row under the band: every light on a wider screen, the short form on a phone. The band and the lights stay at the top while the panels scroll under them, so a safety warning is always in view. When no light has anything to show, the row is left out.
 
-Tap **+** for the **quick actions**:
-
-- **Log Dive** (log manually or download from a computer),
-- **Plan Dive** (the [dive planner](planning.md)),
-- **Swap with a buddy** (not in a web browser),
-- and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
-
-On a phone the band shows the short form of the status lights (see below).
+The **Quick Actions** card at the top right of the panels holds **Log Dive** (log manually or download from a computer), **Plan Dive** (the [dive planner](planning.md)), **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card** (hotlines, chambers and your medical details; see [Safety](safety.md)).
 
 ## Status lights
 
@@ -78,7 +69,7 @@ Tap any panel to open the full screen behind it.
 | **Recent sites** | A map of the sites you dived most recently. |
 | **On this day** | A dive you made on today's date in an earlier year. |
 | **Checklists**, **Courses in progress**, **Waiting for download** | Your pre-dive and trip checklists, courses under way, and logged dives waiting for your dive computer. |
-| **Quick Actions** | Large buttons for **Log Dive**, **Plan Dive**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card**. Off in every layout; switch it on under **Panels**. |
+| **Quick Actions** | Large buttons for **Log Dive**, **Plan Dive**, **Swap with a buddy** (not in a web browser), **Insights**, **Tracks** and the **Emergency card**. On in every layout, at the top right; hide or move it under **Panels**. |
 
 **Next trip**, **Species seen lately**, **Recent media**, **Recent sites**, **On this day**, **Checklists**, **Courses in progress** and **Waiting for download** appear only when they have something to show, so a layout never has empty boxes.
 

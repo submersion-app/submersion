@@ -15,23 +15,7 @@ class HomeLightChip extends StatelessWidget {
   /// A smaller pill for the header bar; the full size for lists and sheets.
   final bool dense;
 
-  /// Drawn on Home's ocean band: quiet lights take a fixed pale teal so
-  /// they read on the ocean in every theme; amber and red keep their own.
-  final bool onOcean;
-
-  /// Pale teal and deep teal, about 9:1, for quiet lights on the ocean.
-  static const Color oceanFill = Color(0xFFE1F5EE);
-  static const Color oceanInk = Color(0xFF085041);
-
-  /// The dark ocean's deepest tone, ringing loud chips on the light ocean.
-  static const Color oceanNavy = Color(0xFF0B2540);
-
-  const HomeLightChip(
-    this.light, {
-    this.dense = false,
-    this.onOcean = false,
-    super.key,
-  });
+  const HomeLightChip(this.light, {this.dense = false, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -43,27 +27,7 @@ class HomeLightChip extends StatelessWidget {
       HomeLightTone.ok => status.ok,
       HomeLightTone.neutral => null,
     };
-    final quiet =
-        light.tone == HomeLightTone.ok || light.tone == HomeLightTone.neutral;
-    // On the ocean a warning or alert must outshine the quiet lights in
-    // both brightnesses: the light theme's bright fills, ringed in white on
-    // the dark ocean and in deep navy on the light one, so a fill or its
-    // ring always stands at 3:1 or more against the water.
-    final loud = switch (light.tone) {
-      HomeLightTone.alert => StatusColors.light.alert,
-      HomeLightTone.warn => StatusColors.light.warn,
-      _ => null,
-    };
-    final oceanRing = Theme.of(context).brightness == Brightness.dark
-        ? Colors.white
-        : oceanNavy;
     final (bg, fg, edge) = switch (swatch) {
-      _ when onOcean && quiet => (oceanFill, oceanInk, oceanFill),
-      _ when onOcean && loud != null => (
-        loud.container,
-        loud.onContainer,
-        oceanRing,
-      ),
       final s? => (s.container, s.onContainer, s.outline),
       // Neutral is a wash of the preset's own text colour rather than
       // surfaceContainerHighest: the hand-built presets leave that role
