@@ -12203,6 +12203,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => '马尔代夫';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
+
+  @override
   String get diveSites_import_quickSearch_philippines => '菲律宾';
 
   @override

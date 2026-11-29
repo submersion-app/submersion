@@ -13005,6 +13005,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => 'المالديف';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => 'البحر المتوسط';
+
+  @override
   String get diveSites_import_quickSearch_philippines => 'الفلبين';
 
   @override

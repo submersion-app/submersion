@@ -12807,6 +12807,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => 'Maldív-szigetek';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => 'Földközi-tenger';
+
+  @override
   String get diveSites_import_quickSearch_philippines => 'Fülöp-szigetek';
 
   @override

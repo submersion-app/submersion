@@ -20405,6 +20405,12 @@ abstract class AppLocalizations {
   /// **'Maldives'**
   String get diveSites_import_quickSearch_maldives;
 
+  /// No description provided for @diveSites_import_quickSearch_mediterranean.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean'**
+  String get diveSites_import_quickSearch_mediterranean;
+
   /// No description provided for @diveSites_import_quickSearch_philippines.
   ///
   /// In en, this message translates to:
