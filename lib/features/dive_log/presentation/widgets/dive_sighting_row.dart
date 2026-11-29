@@ -23,7 +23,7 @@ class DiveSightingRow extends StatelessWidget {
     required this.sighting,
     this.mediaCount = const SpeciesMediaCount(),
     required this.onOpen,
-    this.onOpenPhotos,
+    this.onOpenMedia,
     this.depthLabel,
     this.depthSelected = false,
     this.onToggleDepth,
@@ -33,14 +33,14 @@ class DiveSightingRow extends StatelessWidget {
   final Sighting sighting;
 
   /// Photos and videos on this dive tagged with the sighting's species. The
-  /// chip only appears for a positive total with an [onOpenPhotos] to call.
+  /// chip only appears for a positive total with an [onOpenMedia] to call.
   final SpeciesMediaCount mediaCount;
 
   /// Tapping the row: opens the species detail.
   final VoidCallback onOpen;
 
   /// Tapping the photo and video chip.
-  final VoidCallback? onOpenPhotos;
+  final VoidCallback? onOpenMedia;
 
   /// How deep the species was seen (`27 m`, `16 to 18 m`), or null when it
   /// has no place on the profile.
@@ -69,7 +69,7 @@ class DiveSightingRow extends StatelessWidget {
       sighting.speciesId,
       sighting.speciesName,
     );
-    final onOpenPhotos = this.onOpenPhotos;
+    final onOpenMedia = this.onOpenMedia;
     final depthLabel = this.depthLabel;
     final onToggleDepth = this.onToggleDepth;
     final muted = theme.textTheme.bodySmall?.copyWith(
@@ -104,12 +104,12 @@ class DiveSightingRow extends StatelessWidget {
           )
         else
           Text(depthLabel, style: muted),
-      if (mediaCount.total > 0 && onOpenPhotos != null)
+      if (mediaCount.total > 0 && onOpenMedia != null)
         ActionChip(
           key: const ValueKey('sighting_media'),
           avatar: Icon(_mediaIcon(mediaCount), size: 16),
           label: Text(_mediaLabel(l10n, mediaCount)),
-          onPressed: onOpenPhotos,
+          onPressed: onOpenMedia,
           materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           visualDensity: VisualDensity.compact,
         ),

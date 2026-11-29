@@ -39,7 +39,7 @@ class DiveSightingsList extends StatefulWidget {
     required this.sightings,
     required this.mediaCounts,
     required this.onOpen,
-    required this.onOpenPhotos,
+    required this.onOpenMedia,
     this.whereSeen,
   });
 
@@ -52,7 +52,7 @@ class DiveSightingsList extends StatefulWidget {
   final void Function(Sighting sighting) onOpen;
 
   /// Tapping a row's photo and video chip.
-  final void Function(Sighting sighting) onOpenPhotos;
+  final void Function(Sighting sighting) onOpenMedia;
 
   /// Where on the dive each was seen (issue #5092): a row's depth chip, its
   /// selected state and toggle, and its time on a dive with no profile.
@@ -133,7 +133,7 @@ class _DiveSightingsListState extends State<DiveSightingsList> {
       mediaCount:
           widget.mediaCounts[sighting.speciesId] ?? const SpeciesMediaCount(),
       onOpen: () => widget.onOpen(sighting),
-      onOpenPhotos: () => widget.onOpenPhotos(sighting),
+      onOpenMedia: () => widget.onOpenMedia(sighting),
       depthLabel: seen?.depthLabel,
       depthSelected: seen?.depthSelected ?? false,
       onToggleDepth: seen?.onToggleDepth,

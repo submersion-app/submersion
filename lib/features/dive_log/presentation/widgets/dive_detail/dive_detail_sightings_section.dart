@@ -138,7 +138,7 @@ class DiveSightingsSection extends ConsumerWidget {
                               )
                             : null,
                       ),
-                      onOpenPhotos: (sighting) => Navigator.of(context).push(
+                      onOpenMedia: (sighting) => Navigator.of(context).push(
                         MaterialPageRoute(
                           fullscreenDialog: true,
                           builder: (_) => DiveSpeciesPhotoViewerPage(

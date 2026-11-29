@@ -27,7 +27,7 @@ Future<void> _pump(
   Sighting sighting = _sighting,
   SpeciesMediaCount mediaCount = const SpeciesMediaCount(),
   VoidCallback? onOpen,
-  VoidCallback? onOpenPhotos,
+  VoidCallback? onOpenMedia,
   String? depthLabel,
   bool depthSelected = false,
   VoidCallback? onToggleDepth,
@@ -47,7 +47,7 @@ Future<void> _pump(
               sighting: sighting,
               mediaCount: mediaCount,
               onOpen: onOpen ?? () {},
-              onOpenPhotos: onOpenPhotos,
+              onOpenMedia: onOpenMedia,
               depthLabel: depthLabel,
               depthSelected: depthSelected,
               onToggleDepth: onToggleDepth,
@@ -161,7 +161,7 @@ void main() {
           speciesName: 'Yellowtail scad with a very long name',
         ),
         mediaCount: const SpeciesMediaCount(photos: 12, videos: 3),
-        onOpenPhotos: () {},
+        onOpenMedia: () {},
         depthLabel: '106 to 134 ft',
         onToggleDepth: () {},
         width: 328,
@@ -220,24 +220,24 @@ void main() {
   testWidgets('a positive photo count shows a chip that opens the photos', (
     tester,
   ) async {
-    var openedPhotos = false;
+    var openedMedia = false;
     await _pump(
       tester,
       mediaCount: const SpeciesMediaCount(photos: 2),
-      onOpenPhotos: () => openedPhotos = true,
+      onOpenMedia: () => openedMedia = true,
     );
 
     expect(find.text('2 photos'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('sighting_media')));
 
-    expect(openedPhotos, isTrue);
+    expect(openedMedia, isTrue);
   });
 
   testWidgets('the chip singularizes one photo', (tester) async {
     await _pump(
       tester,
       mediaCount: const SpeciesMediaCount(photos: 1),
-      onOpenPhotos: () {},
+      onOpenMedia: () {},
     );
 
     expect(find.text('1 photo'), findsOneWidget);
@@ -251,7 +251,7 @@ void main() {
       await _pump(
         tester,
         mediaCount: const SpeciesMediaCount(videos: 1),
-        onOpenPhotos: () {},
+        onOpenMedia: () {},
       );
 
       expect(find.text('1 video'), findsOneWidget);
@@ -263,7 +263,7 @@ void main() {
       await _pump(
         tester,
         mediaCount: const SpeciesMediaCount(videos: 3),
-        onOpenPhotos: () {},
+        onOpenMedia: () {},
       );
 
       expect(find.text('3 videos'), findsOneWidget);
@@ -274,7 +274,7 @@ void main() {
       await _pump(
         tester,
         mediaCount: const SpeciesMediaCount(photos: 2, videos: 1),
-        onOpenPhotos: () => opened = true,
+        onOpenMedia: () => opened = true,
       );
 
       expect(find.text('2 photos, 1 video'), findsOneWidget);

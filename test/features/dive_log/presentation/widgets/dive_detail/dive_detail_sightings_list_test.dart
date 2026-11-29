@@ -28,7 +28,7 @@ Future<void> _pump(
   double height = 2400,
   Map<String, SpeciesMediaCount> mediaCounts = const {},
   void Function(Sighting)? onOpen,
-  void Function(Sighting)? onOpenPhotos,
+  void Function(Sighting)? onOpenMedia,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -45,7 +45,7 @@ Future<void> _pump(
                 sightings: sightings,
                 mediaCounts: mediaCounts,
                 onOpen: onOpen ?? (_) {},
-                onOpenPhotos: onOpenPhotos ?? (_) {},
+                onOpenMedia: onOpenMedia ?? (_) {},
               ),
               // The cards below Marine life, so a fold cannot clamp the
               // scroll offset back onto the list.
@@ -114,7 +114,7 @@ void main() {
       tester,
       _sightings(3),
       mediaCounts: const {'sp2': SpeciesMediaCount(photos: 2)},
-      onOpenPhotos: (s) => opened = s,
+      onOpenMedia: (s) => opened = s,
     );
 
     await tester.tap(find.byKey(const ValueKey('sighting_media')));
