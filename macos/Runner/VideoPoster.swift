@@ -61,6 +61,11 @@ enum VideoPoster {
       let generator = AVAssetImageGenerator(asset: asset)
       generator.appliesPreferredTrackTransform = true
       generator.maximumSize = CGSize(width: maxDimension, height: maxDimension)
+      // The default tolerance snaps to the nearest keyframe, which in a
+      // video with sparse keyframes is the first frame: the black one this
+      // time is chosen to skip. Never earlier, and at most a second later.
+      generator.requestedTimeToleranceBefore = .zero
+      generator.requestedTimeToleranceAfter = frameTime
       let time = NSValue(time: grabTime(duration: duration))
       generator.generateCGImagesAsynchronously(forTimes: [time]) { _, image, _, _, _ in
         // The generator stops when released, so the handler holds it.

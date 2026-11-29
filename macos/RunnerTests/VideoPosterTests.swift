@@ -120,10 +120,13 @@ class VideoPosterTests: XCTestCase {
   func testGrabsAFrameFromAVP9ClipWhereTheSystemDecodesVP9() {
     SupplementalVideoDecoders.register(using: VTRegisterSupplementalVideoDecoderIfAvailable)
     let frame = grabbedFrame("poster_vp9.mp4")
-    if VTIsHardwareDecodeSupported(kCMVideoCodecType_VP9) {
+    let decodable = VTIsHardwareDecodeSupported(kCMVideoCodecType_VP9)
+    // A pass says nothing about which branch ran, so the log does.
+    print("VideoPosterTests: VP9 decoder present: \(decodable)")
+    if decodable {
       XCTAssertNotNil(frame, "VP9 is decodable here, so the clip must give a poster")
     } else {
-      XCTAssertNil(frame)
+      XCTAssertNil(frame, "No VP9 decoder on this machine: decoding was not exercised")
     }
   }
 
