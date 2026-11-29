@@ -191,6 +191,13 @@ void main() {
       request: NewDiveRequest(prefill: DivePrefill(photoPath: scan.path)),
       extra: [mediaImportServiceProvider.overrideWithValue(import)],
     );
+    // The copy follows the seed's database read, real IO that can outlast
+    // the harness's settle budget under load: wait for it.
+    await pumpUntilRealAsync(
+      tester,
+      () => import.copies.isNotEmpty,
+      reason: 'the scanned page is copied for the dive',
+    );
     expect(import.copies, hasLength(1));
     expect(File(import.copies.single).existsSync(), isTrue);
 

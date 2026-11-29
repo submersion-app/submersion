@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v402: `divers.emergency_tag_share`, the diver's emergency tag
+/// Schema v404: `divers.emergency_tag_share`, the diver's emergency tag
 /// choices as JSON (issue #5060). Nullable, no backfill, so the sync floor
 /// holds.
 void main() {
@@ -31,20 +31,20 @@ void main() {
               .getSingle())
           .data['emergency_tag_share'];
 
-  test('v402 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(402));
-    expect(AppDatabase.migrationVersions, contains(402));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(402));
+  test('v404 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(404));
+    expect(AppDatabase.migrationVersions, contains(404));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(404));
   });
 
-  test('upgrading from v401 adds the column, empty', () async {
-    final db = AppDatabase(dbAt(401));
+  test('upgrading from v403 adds the column, empty', () async {
+    final db = AppDatabase(dbAt(403));
     addTearDown(db.close);
     expect(await stored(db), isNull);
   });
 
   test('a database that already has the column keeps its value', () async {
-    final db = AppDatabase(dbAt(402, withColumn: true));
+    final db = AppDatabase(dbAt(404, withColumn: true));
     addTearDown(db.close);
     expect(await stored(db), '{"primary":"call"}');
   });
