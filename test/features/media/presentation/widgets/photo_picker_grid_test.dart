@@ -54,6 +54,8 @@ Future<void> _pumpGrid(
   Map<String, Uint8List> thumbnails = const {},
   ValueChanged<int>? onItemTap,
   Set<String> alreadyLinkedIds = const {},
+  Key? gridKey,
+  bool settle = true,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -71,6 +73,7 @@ Future<void> _pumpGrid(
             width: 400,
             height: 800,
             child: PhotoPickerGrid(
+              gridKey: gridKey,
               assets: assets,
               selectedIds: const {},
               alreadyLinkedIds: alreadyLinkedIds,
@@ -82,6 +85,19 @@ Future<void> _pumpGrid(
       ),
     ),
   );
+  if (settle) await tester.pumpAndSettle();
+}
+
+/// Gives the real image decode real time, until [assetId]'s tile turns
+/// portrait or a limit far beyond a loaded runner's decode.
+Future<void> _waitForPortrait(WidgetTester tester, String assetId) async {
+  for (var i = 0; i < 200; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+    if (_tileAspect(tester, assetId) < 1) break;
+  }
   await tester.pumpAndSettle();
 }
 
@@ -184,16 +200,7 @@ void main() {
     );
     expect(_tileAspect(tester, 'rotated'), closeTo(4 / 3, 0.01));
 
-    // The decode is real work, so it gets real time: slices until the
-    // grid re-lays, with a limit far beyond a loaded runner's decode.
-    for (var i = 0; i < 200; i++) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump();
-      if (_tileAspect(tester, 'rotated') < 1) break;
-    }
-    await tester.pumpAndSettle();
+    await _waitForPortrait(tester, 'rotated');
 
     expect(_tileAspect(tester, 'rotated'), closeTo(3 / 4, 0.01));
   });
@@ -241,5 +248,29 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('a learned shape is kept when the album changes', (tester) async {
+    final assets = [_asset('rotated', 4000, 3000)];
+    final thumbnails = {'rotated': _png(30, 40)};
+    await _pumpGrid(
+      tester,
+      assets,
+      thumbnails: thumbnails,
+      gridKey: const ValueKey('all'),
+    );
+    await _waitForPortrait(tester, 'rotated');
+    expect(_tileAspect(tester, 'rotated'), closeTo(3 / 4, 0.01));
+
+    // A fresh drag-select grid, as an album switch gives: its first frame
+    // already has the learned shape, with no relayout after the decode.
+    await _pumpGrid(
+      tester,
+      assets,
+      thumbnails: thumbnails,
+      gridKey: const ValueKey('GoPro'),
+      settle: false,
+    );
+    expect(_tileAspect(tester, 'rotated'), closeTo(3 / 4, 0.01));
   });
 }
