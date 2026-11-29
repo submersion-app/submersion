@@ -7999,6 +7999,22 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Videos',
+      one: '1 Video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos, $videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => 'Notizen';
 
   @override
@@ -21574,6 +21590,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'Keine Fotos verfügbar';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'Keine Fotos oder Videos verfügbar';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -57462,6 +57482,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'Die Datenbank in diesem Tab funktioniert nicht mehr. Lade die Seite neu und versuche es erneut.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Seite neu laden';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'Die vorherige Bibliothek konnte nicht gelesen werden; dieses Backend wurde aus der Bibliothek dieses Geräts neu eingerichtet.';
 
@@ -68097,6 +68124,124 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'Kompakt ist eine schmale Leiste mit Statusanzeigen. Banner ist das Begrüßungsbanner mit deinen Tauchsummen. Wird auf diesem Gerät gespeichert.';
+
+  @override
+  String get equipment_catalogue_offerLine =>
+      'Der integrierte Ausrüstungskatalog hat Angaben zu diesem Modell';
+
+  @override
+  String get equipment_catalogue_review => 'Prüfen';
+
+  @override
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return 'Von $publisher, geprüft am $date';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'dem Hersteller';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => 'einem Dritten';
+
+  @override
+  String get equipment_catalogue_col_yours => 'Deine';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'Katalog';
+
+  @override
+  String get equipment_catalogue_none => 'Keine';
+
+  @override
+  String get equipment_catalogue_linksNote =>
+      'Herstellerlinks erscheinen nach dem Verknüpfen auf der Ausrüstungsseite.';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'Nicht dieses Modell';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count übernehmen',
+      one: '$count übernehmen',
+      zero: 'Nur verknüpfen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      'Deine Werte passen bereits zu diesem Modell. Nach dem Verknüpfen erscheinen die Herstellerlinks auf der Ausrüstungsseite.';
+
+  @override
+  String get equipment_manufacturer_title => 'Vom Hersteller';
+
+  @override
+  String get equipment_manufacturer_product => 'Produktseite';
+
+  @override
+  String get equipment_manufacturer_manual => 'Handbuch';
+
+  @override
+  String get equipment_manufacturer_support => 'Support';
+
+  @override
+  String get equipment_manufacturer_unlink => 'Verknüpfung zum Katalog lösen';
+
+  @override
+  String get settings_equipmentCatalogue_title =>
+      'Updates des Ausrüstungskatalogs laden';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'Prüft höchstens einmal am Tag bei GitHub. Nichts über dich oder deine Ausrüstung wird gesendet.';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return 'Geprüft am $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'Umweltversiegelt';
+
+  @override
+  String get attrLabel_lp_ports => 'ND-Anschlüsse';
+
+  @override
+  String get attrLabel_hp_ports => 'HD-Anschlüsse';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'Innenvolumen (ml)';
+
+  @override
+  String get attrHelper_burn_time_h => 'Bei voller Leistung, laut Hersteller';
+
+  @override
+  String get attrHelper_pocket_capacity_kg =>
+      'Das Gewicht, das die Taschen fassen';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'Etwa $value, wie beim $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'Übernehmen';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'Geschätzt nach dem $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'etwa $value';
+  }
 
   @override
   String get currencyPicker_searchHint => 'Nach Code oder Name suchen';

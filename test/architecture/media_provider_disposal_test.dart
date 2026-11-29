@@ -39,6 +39,7 @@ void main() {
     'resolvedThumbnailProvider': resolvedThumbnailProvider,
     'resolvedFullResolutionProvider': resolvedFullResolutionProvider,
     'assetThumbnailProvider': assetThumbnailProvider,
+    'assetGridThumbnailProvider': assetGridThumbnailProvider,
     'assetFullResolutionProvider': assetFullResolutionProvider,
     'mediaQueueFactsProvider': mediaQueueFactsProvider,
     'mediaProvenanceProvider': mediaProvenanceProvider,

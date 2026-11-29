@@ -347,7 +347,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 404;
+  static const int currentSchemaVersion = 405;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1916,6 +1916,11 @@ class AppDatabase extends _$AppDatabase {
     // weight is carried on, for the trim figure's roll (issue #5028).
     // Nullable, null meaning both sides; no backfill, the floor does not move.
     404,
+    // v405: equipment.catalogue_id and equipment.catalogue_answers, an
+    // item's equipment catalogue link and answers (issue #5118). Nullable,
+    // no backfill; the floor does not move. Numbered 405: main holds 399 to
+    // 403 and open work claims 402 and 404.
+    405,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

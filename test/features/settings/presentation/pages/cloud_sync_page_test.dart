@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/platform/page_reload.dart';
+import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/features/auto_update/domain/hosted_web_site.dart';
 import 'package:submersion/features/auto_update/presentation/providers/hosted_web_site_provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
@@ -481,6 +483,10 @@ void main() {
     HostedWebSite? hostedWebSite,
     // Sync health as the marks read it (#4561); computed when null.
     FeatureHealth? syncHealth,
+    // The browser's database engine stopped working (#5174), and what its
+    // Reload page button runs.
+    bool databaseStopped = false,
+    void Function()? reloadPage,
   }) async {
     final base = await getBaseOverrides();
     final fakeRepo = _FakeSyncRepository();
@@ -504,6 +510,10 @@ void main() {
           if (hostedWebSite != null)
             hostedWebSiteProvider.overrideWithValue(hostedWebSite),
           syncStateProvider.overrideWith((ref) => fakeSync),
+          if (databaseStopped)
+            webDatabaseStoppedProvider.overrideWithValue(true),
+          if (reloadPage != null)
+            pageReloaderProvider.overrideWithValue(reloadPage),
           if (syncHealth != null)
             syncHealthProvider.overrideWithValue(syncHealth),
           syncRepositoryProvider.overrideWithValue(fakeRepo),
@@ -1734,6 +1744,40 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Repair Sync'), findsOneWidget); // Troubleshoot page
+    });
+
+    testWidgets('a stopped browser database offers to reload the page', (
+      tester,
+    ) async {
+      var reloads = 0;
+      await pumpPage(
+        tester,
+        syncState: const SyncState(
+          status: SyncStatus.error,
+          message:
+              'The database in this tab stopped working. Reload the page, '
+              'then try again.',
+        ),
+        databaseStopped: true,
+        reloadPage: () => reloads++,
+      );
+
+      await tester.tap(find.text('Reload page'));
+      await tester.pump();
+
+      expect(reloads, 1);
+      expect(find.text('Repair Sync'), findsNothing, reason: 'stays here');
+    });
+
+    testWidgets('a sync error with a working database offers no reload', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        syncState: const SyncState(status: SyncStatus.error, message: 'x'),
+      );
+
+      expect(find.text('Reload page'), findsNothing);
     });
   });
 

@@ -25,6 +25,7 @@ import 'package:submersion/features/settings/presentation/widgets/read_failed_pe
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/features/settings/presentation/widgets/skipped_peer_banner.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync_now_action.dart';
+import 'package:submersion/features/settings/presentation/widgets/sync/database_stopped_reload_button.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/nearby_devices_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_advanced_section.dart';
@@ -234,6 +235,9 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
                       ),
                     ),
                   ),
+                // The card's way out when the browser database broke: a
+                // retry or Troubleshoot runs in the same broken page (#5174).
+                const DatabaseStoppedReloadButton(),
                 if (syncState.status == SyncStatus.syncing &&
                     syncState.progress != null) ...[
                   const SizedBox(height: 16),

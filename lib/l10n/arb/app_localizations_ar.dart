@@ -8139,6 +8139,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مقطع فيديو',
+      many: '$count مقطع فيديو',
+      few: '$count مقاطع فيديو',
+      two: 'مقطعا فيديو',
+      one: 'فيديو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos، $videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => 'الملاحظات';
 
   @override
@@ -21979,6 +21998,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => 'لا توجد صور متاحة';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable =>
+      'لا توجد صور أو مقاطع فيديو';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -58426,6 +58449,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'توقفت قاعدة البيانات في علامة التبويب هذه عن العمل. أعد تحميل الصفحة ثم أعد المحاولة.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'إعادة تحميل الصفحة';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'تعذّرت قراءة المكتبة السابقة؛ وأُعيد إنشاء هذه الخدمة من مكتبة هذا الجهاز.';
 
@@ -69291,6 +69321,126 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_homeHeader_description =>
       'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
+
+  @override
+  String get equipment_catalogue_offerLine =>
+      'يحتوي كتالوج المعدات المدمج على تفاصيل لهذا الطراز';
+
+  @override
+  String get equipment_catalogue_review => 'مراجعة';
+
+  @override
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return 'من $publisher، تم التحقق في $date';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'الشركة المصنعة';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => 'طرف ثالث';
+
+  @override
+  String get equipment_catalogue_col_yours => 'قيمك';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'الكتالوج';
+
+  @override
+  String get equipment_catalogue_none => 'لا شيء';
+
+  @override
+  String get equipment_catalogue_linksNote =>
+      'تظهر روابط الشركة المصنعة في صفحة المعدات بعد الربط.';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'ليس هذا الطراز';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تطبيق $count',
+      many: 'تطبيق $count',
+      few: 'تطبيق $count',
+      two: 'تطبيق $count',
+      one: 'تطبيق $count',
+      zero: 'ربط فقط',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      'قيمك تطابق هذا الطراز بالفعل. بعد الربط تعرض صفحة المعدات روابط الشركة المصنعة.';
+
+  @override
+  String get equipment_manufacturer_title => 'من الشركة المصنعة';
+
+  @override
+  String get equipment_manufacturer_product => 'صفحة المنتج';
+
+  @override
+  String get equipment_manufacturer_manual => 'الدليل';
+
+  @override
+  String get equipment_manufacturer_support => 'الدعم';
+
+  @override
+  String get equipment_manufacturer_unlink => 'إلغاء الربط بالكتالوج';
+
+  @override
+  String get settings_equipmentCatalogue_title =>
+      'تنزيل تحديثات كتالوج المعدات';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'يتحقق من GitHub مرة واحدة يوميًا على الأكثر. لا يُرسل أي شيء عنك أو عن معداتك.';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return 'تم التحقق في $date';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => 'محكم بيئيًا';
+
+  @override
+  String get attrLabel_lp_ports => 'منافذ الضغط المنخفض';
+
+  @override
+  String get attrLabel_hp_ports => 'منافذ الضغط العالي';
+
+  @override
+  String get attrLabel_internal_volume_ml => 'الحجم الداخلي (مل)';
+
+  @override
+  String get attrHelper_burn_time_h => 'بالقدرة الكاملة، كما يذكر المصنّع';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'الوزن الذي تحمله الجيوب';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return 'حوالي $value، مثل $model';
+  }
+
+  @override
+  String get equipment_estimate_use => 'استخدام';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return 'تقدير بناءً على $model';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return 'حوالي $value';
+  }
 
   @override
   String get currencyPicker_searchHint => 'ابحث بالرمز أو الاسم';

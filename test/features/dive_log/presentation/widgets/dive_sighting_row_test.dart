@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_sighting_row.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -24,9 +25,9 @@ const _sighting = Sighting(
 Future<void> _pump(
   WidgetTester tester, {
   Sighting sighting = _sighting,
-  int photoCount = 0,
+  SpeciesMediaCount mediaCount = const SpeciesMediaCount(),
   VoidCallback? onOpen,
-  VoidCallback? onOpenPhotos,
+  VoidCallback? onOpenMedia,
   String? depthLabel,
   bool depthSelected = false,
   VoidCallback? onToggleDepth,
@@ -44,9 +45,9 @@ Future<void> _pump(
             width: width,
             child: DiveSightingRow(
               sighting: sighting,
-              photoCount: photoCount,
+              mediaCount: mediaCount,
               onOpen: onOpen ?? () {},
-              onOpenPhotos: onOpenPhotos,
+              onOpenMedia: onOpenMedia,
               depthLabel: depthLabel,
               depthSelected: depthSelected,
               onToggleDepth: onToggleDepth,
@@ -159,15 +160,15 @@ void main() {
         sighting: _sighting.copyWith(
           speciesName: 'Yellowtail scad with a very long name',
         ),
-        photoCount: 12,
-        onOpenPhotos: () {},
+        mediaCount: const SpeciesMediaCount(photos: 12, videos: 3),
+        onOpenMedia: () {},
         depthLabel: '106 to 134 ft',
         onToggleDepth: () {},
         width: 328,
       );
       expect(tester.takeException(), isNull);
       expect(find.byKey(depthChip), findsOneWidget);
-      expect(find.byKey(const ValueKey('sighting_photos')), findsOneWidget);
+      expect(find.byKey(const ValueKey('sighting_media')), findsOneWidget);
     });
   });
 
@@ -177,7 +178,7 @@ void main() {
     expect(find.text('Grouper'), findsOneWidget);
     expect(find.text('Under the ledge'), findsOneWidget);
     expect(find.text('x3'), findsOneWidget);
-    expect(find.byKey(const ValueKey('sighting_photos')), findsNothing);
+    expect(find.byKey(const ValueKey('sighting_media')), findsNothing);
   });
 
   testWidgets('shows x1 for an exact count of one', (tester) async {
@@ -219,24 +220,73 @@ void main() {
   testWidgets('a positive photo count shows a chip that opens the photos', (
     tester,
   ) async {
-    var openedPhotos = false;
-    await _pump(tester, photoCount: 2, onOpenPhotos: () => openedPhotos = true);
+    var openedMedia = false;
+    await _pump(
+      tester,
+      mediaCount: const SpeciesMediaCount(photos: 2),
+      onOpenMedia: () => openedMedia = true,
+    );
 
     expect(find.text('2 photos'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('sighting_photos')));
+    await tester.tap(find.byKey(const ValueKey('sighting_media')));
 
-    expect(openedPhotos, isTrue);
+    expect(openedMedia, isTrue);
   });
 
   testWidgets('the chip singularizes one photo', (tester) async {
-    await _pump(tester, photoCount: 1, onOpenPhotos: () {});
+    await _pump(
+      tester,
+      mediaCount: const SpeciesMediaCount(photos: 1),
+      onOpenMedia: () {},
+    );
 
     expect(find.text('1 photo'), findsOneWidget);
+    expect(find.byIcon(Icons.photo_outlined), findsOneWidget);
+  });
+
+  group('videos (issue #5177)', () {
+    testWidgets('a species only in a video says video, not photo', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        mediaCount: const SpeciesMediaCount(videos: 1),
+        onOpenMedia: () {},
+      );
+
+      expect(find.text('1 video'), findsOneWidget);
+      expect(find.textContaining('photo'), findsNothing);
+      expect(find.byIcon(Icons.videocam_outlined), findsOneWidget);
+    });
+
+    testWidgets('several videos pluralize', (tester) async {
+      await _pump(
+        tester,
+        mediaCount: const SpeciesMediaCount(videos: 3),
+        onOpenMedia: () {},
+      );
+
+      expect(find.text('3 videos'), findsOneWidget);
+    });
+
+    testWidgets('a species in both names each kind', (tester) async {
+      var opened = false;
+      await _pump(
+        tester,
+        mediaCount: const SpeciesMediaCount(photos: 2, videos: 1),
+        onOpenMedia: () => opened = true,
+      );
+
+      expect(find.text('2 photos, 1 video'), findsOneWidget);
+      expect(find.byIcon(Icons.perm_media_outlined), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('sighting_media')));
+      expect(opened, isTrue);
+    });
   });
 
   testWidgets('no chip without a photo callback', (tester) async {
-    await _pump(tester, photoCount: 2);
+    await _pump(tester, mediaCount: const SpeciesMediaCount(photos: 2));
 
-    expect(find.byKey(const ValueKey('sighting_photos')), findsNothing);
+    expect(find.byKey(const ValueKey('sighting_media')), findsNothing);
   });
 }
