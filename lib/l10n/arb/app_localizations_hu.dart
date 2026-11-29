@@ -56877,6 +56877,13 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'Az adatbázis ezen a lapon leállt. Töltse újra az oldalt, majd próbálja újra.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Oldal újratöltése';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'A korábbi könyvtár nem volt olvasható; ez a szolgáltató ennek az eszköznek a könyvtárából lett újra létrehozva.';
 

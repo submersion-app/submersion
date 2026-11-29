@@ -57185,6 +57185,13 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'A base de dados deste separador deixou de funcionar. Recarregue a página e tente novamente.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Recarregar página';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'Não foi possível ler a biblioteca anterior; este provedor foi restabelecido a partir da biblioteca deste dispositivo.';
 

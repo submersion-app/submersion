@@ -56850,6 +56850,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'De database in dit tabblad werkt niet meer. Herlaad de pagina en probeer het opnieuw.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Pagina opnieuw laden';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'De vorige bibliotheek kon niet worden gelezen; deze provider is opnieuw ingericht vanuit de bibliotheek van dit apparaat.';
 

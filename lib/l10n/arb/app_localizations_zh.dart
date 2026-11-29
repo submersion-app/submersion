@@ -53615,6 +53615,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      '此标签页中的数据库已停止工作。请重新加载页面后重试。';
+
+  @override
+  String get settings_cloudSync_reloadPage => '重新加载页面';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       '无法读取先前的资料库；已根据本设备的资料库重新建立此后端。';
 

@@ -89502,6 +89502,18 @@ abstract class AppLocalizations {
   /// **'Failed to adopt the restored library: {error}'**
   String settings_cloudSync_result_adoptFailed(String error);
 
+  /// Sync or adopt failure when the browser's SQLite engine stopped working in this tab; only a page reload recovers it
+  ///
+  /// In en, this message translates to:
+  /// **'The database in this tab stopped working. Reload the page, then try again.'**
+  String get settings_cloudSync_result_databaseStopped;
+
+  /// Button shown with a sync error when the browser database stopped working; reloads this page and the site's other tabs
+  ///
+  /// In en, this message translates to:
+  /// **'Reload page'**
+  String get settings_cloudSync_reloadPage;
+
   /// No description provided for @settings_cloudSync_result_previousLibraryUnreadable.
   ///
   /// In en, this message translates to:

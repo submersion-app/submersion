@@ -56326,6 +56326,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'The database in this tab stopped working. Reload the page, then try again.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Reload page';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'The previous library could not be read; re-established this backend from this device\'s library.';
 

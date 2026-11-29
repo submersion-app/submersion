@@ -16803,6 +16803,8 @@
   "settings_cloudSync_result_noReplacementMarker": "לא נמצא סמן להחלפת ספרייה",
   "settings_cloudSync_result_adoptedRestoredLibrary": "הספרייה המשוחזרת אומצה",
   "settings_cloudSync_result_adoptFailed": "אימוץ הספרייה המשוחזרת נכשל: {error}",
+  "settings_cloudSync_result_databaseStopped": "מסד הנתונים בכרטיסייה זו הפסיק לעבוד. טענו מחדש את הדף ונסו שוב.",
+  "settings_cloudSync_reloadPage": "טעינת הדף מחדש",
   "settings_cloudSync_result_previousLibraryUnreadable": "לא ניתן היה לקרוא את הספרייה הקודמת; השירות הזה הוקם מחדש מהספרייה של מכשיר זה.",
   "settings_cloudSync_result_replacementStillUploading": "הספרייה שהוחלפה עדיין בהעלאה. נסה שוב בעוד רגע.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "ספריית הענן פורסמה על ידי גרסה חדשה יותר של Submersion. עדכן מכשיר זה ונסה שוב.",

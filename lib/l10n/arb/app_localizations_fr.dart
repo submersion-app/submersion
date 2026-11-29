@@ -57318,6 +57318,13 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'La base de données de cet onglet a cessé de fonctionner. Rechargez la page, puis réessayez.';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'Recharger la page';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       'La bibliothèque précédente n’a pas pu être lue ; ce service a été rétabli à partir de la bibliothèque de cet appareil.';
 

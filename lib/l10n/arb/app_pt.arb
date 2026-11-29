@@ -16803,6 +16803,8 @@
   "settings_cloudSync_result_noReplacementMarker": "Nenhum marcador de substituição de biblioteca encontrado",
   "settings_cloudSync_result_adoptedRestoredLibrary": "Biblioteca restaurada adotada",
   "settings_cloudSync_result_adoptFailed": "Falha ao adotar a biblioteca restaurada: {error}",
+  "settings_cloudSync_result_databaseStopped": "A base de dados deste separador deixou de funcionar. Recarregue a página e tente novamente.",
+  "settings_cloudSync_reloadPage": "Recarregar página",
   "settings_cloudSync_result_previousLibraryUnreadable": "Não foi possível ler a biblioteca anterior; este provedor foi restabelecido a partir da biblioteca deste dispositivo.",
   "settings_cloudSync_result_replacementStillUploading": "A biblioteca substituída ainda está sendo enviada. Tente novamente em instantes.",
   "settings_cloudSync_result_cloudLibraryNewerSchema": "A biblioteca na nuvem foi publicada por uma versão mais recente do Submersion. Atualize este dispositivo e tente novamente.",
