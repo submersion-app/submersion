@@ -35,6 +35,13 @@ typedef ReparsedTank = ({
 ///    pairing is confirmed by a series, by agreeing start pressures, or, for
 ///    a parsed cylinder with no pressure and no transmitter, by the same mix.
 ///
+/// 4. A parsed cylinder still unpaired that the computer knows only by its
+///    mix (no pressure, no transmitter: a deco gas it never measured) takes
+///    the one free such row of that mix, when no other such cylinder shares
+///    the mix. The resolver numbers these gases after every measured
+///    cylinder, so on a dive whose rows all sit at order 0 the order
+///    fallback never reaches them and each would otherwise be added again.
+///
 /// Every other pairing (a source index, or an order no other order-only row
 /// shares) stays as [matchStoredTanks] made it.
 Map<int, DiveTank> pairReparsedTanks({
@@ -110,16 +117,34 @@ Map<int, DiveTank> pairReparsedTanks({
   );
 
   // 3. A pairing with an ambiguous row that nothing confirms is dropped.
+  bool mixOnly(ReparsedTank tank) =>
+      tank.startPressure == null && !tank.transmitter;
   final tankByIndex = {for (final tank in parsed) tank.index: tank};
-  return {
+  final paired = {
     ...fixed,
     ...bySeries,
     for (final MapEntry(key: index, value: row) in byPressure.entries)
       if (tankByIndex[index] case final tank?)
-        if (confirmed(row, tank) ||
-            (tank.startPressure == null &&
-                !tank.transmitter &&
-                sameMix(row, tank)))
+        if (confirmed(row, tank) || (mixOnly(tank) && sameMix(row, tank)))
           index: row,
+  };
+
+  // 4. An unpaired gas known only by its mix takes the one free row of it.
+  final taken = {for (final row in paired.values) row.id};
+  final freeRows = [
+    for (final row in ambiguousRows)
+      if (!taken.contains(row.id)) row,
+  ];
+  final unpaired = [
+    for (final tank in open)
+      if (!paired.containsKey(tank.index) && mixOnly(tank)) tank,
+  ];
+  return {
+    ...paired,
+    for (final tank in unpaired)
+      if (freeRows.where((row) => sameMix(row, tank)).toList() case [
+        final row,
+      ] when unpaired.where((t) => sameMix(row, t)).length == 1)
+        tank.index: row,
   };
 }

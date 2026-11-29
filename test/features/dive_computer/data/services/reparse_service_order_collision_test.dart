@@ -63,15 +63,22 @@ void main() {
 
   tearDown(() => db.close());
 
-  /// 40 minutes on air from the transmitter, 210 down to 90 bar.
-  pigeon.ParsedDive parse() {
+  /// 40 minutes on air from the transmitter, 210 down to 90 bar. With
+  /// [withDeco], the last minutes are on EAN50 and then O2, two gases the
+  /// computer knows only by mix, with no transmitter or pressure.
+  pigeon.ParsedDive parse({bool withDeco = false}) {
+    int gasAt(int m) => !withDeco || m < 34
+        ? 0
+        : m < 38
+        ? 1
+        : 2;
     pigeon.ProfileSample minute(int m) => pigeon.ProfileSample(
       timeSeconds: m * 60,
       depthMeters: 30.0,
       pressureBar: 210.0 - m * 3.0,
       tankIndex: 0,
       tankPressuresBar: [210.0 - m * 3.0],
-      gasMixIndex: 0,
+      gasMixIndex: gasAt(m),
     );
     return pigeon.ParsedDive(
       fingerprint: 'fp',
@@ -96,7 +103,13 @@ void main() {
           transmitterSerial: 109623,
         ),
       ],
-      gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0)],
+      gasMixes: [
+        pigeon.GasMix(index: 0, o2Percent: 21.0, hePercent: 0.0),
+        if (withDeco) ...[
+          pigeon.GasMix(index: 1, o2Percent: 50.0, hePercent: 0.0),
+          pigeon.GasMix(index: 2, o2Percent: 100.0, hePercent: 0.0),
+        ],
+      ],
       events: const [],
     );
   }
@@ -371,5 +384,25 @@ void main() {
     expect((await row('back-twin')).transmitterSerial, '109623');
     expectUntouchedDeco(await row('deco-al80'), o2: 50.0);
     expect(await db.select(db.diveTanks).get(), hasLength(3));
+  });
+
+  test('unmeasured deco gases pair with the stored cylinders of their mix '
+      'instead of growing duplicates', () async {
+    await storeOldImport();
+
+    await reparse(parse(withDeco: true));
+
+    final tanks = await db.select(db.diveTanks).get();
+    expect(tanks, hasLength(3), reason: 'no duplicate deco cylinders');
+    expect((await row('back-twin')).transmitterSerial, '109623');
+    final al80 = await row('deco-al80');
+    expect(al80.o2Percent, 50.0);
+    expect(al80.volume, 11.1);
+    expect(al80.startPressure, 200.0);
+    expect(al80.sourceTankIndex, isNotNull);
+    final o2 = await row('deco-o2');
+    expect(o2.o2Percent, 100.0);
+    expect(o2.volume, 7.0);
+    expect(o2.sourceTankIndex, isNotNull);
   });
 }
