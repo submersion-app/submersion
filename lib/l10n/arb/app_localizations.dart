@@ -103282,7 +103282,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_trimProfile_body.
   ///
   /// In en, this message translates to:
-  /// **'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body, and it is not the Trim Calculator\'s estimate.'**
+  /// **'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.'**
   String get info_term_trimProfile_body;
 
   /// No description provided for @info_term_hypercapnia_label.

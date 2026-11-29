@@ -65131,7 +65131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body, and it is not the Trim Calculator\'s estimate.';
+      'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.';
 
   @override
   String get info_term_hypercapnia_label => 'Hypercapnia';

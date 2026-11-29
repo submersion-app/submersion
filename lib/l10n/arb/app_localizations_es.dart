@@ -66192,7 +66192,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'El ángulo que registró el ordenador de buceo para su propia inclinación: positivo es cabeza arriba, negativo cabeza abajo y 0 horizontal. En un ordenador de muñeca sigue al antebrazo además del cuerpo, y no es la estimación de la calculadora de trimado.';
+      'El ángulo que registró el ordenador de buceo para su propia inclinación: positivo es cabeza arriba, negativo cabeza abajo y 0 horizontal. En un ordenador de muñeca sigue al antebrazo además del cuerpo.';
 
   @override
   String get info_term_hypercapnia_label => 'Hipercapnia';

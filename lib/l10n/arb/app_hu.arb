@@ -19172,7 +19172,7 @@
   "info_term_aveloProfile_label": "Avelo értékek",
   "info_term_aveloProfile_body": "A Shearwater Avelo módja úgy rögzíti ezeket, ahogy a búvárkomputer mérte: az Avelo felhajtóerőt (a negatív nehezet jelent), a Hydrotankban maradt gázt százalékban és a komputer saját RMV-jét. Az alkalmazás nem számítja őket, és ez a felhajtóerő nem a Felhajtóerő kártya modellezett értéke.",
   "info_term_trimProfile_label": "Trimm",
-  "info_term_trimProfile_body": "A szög, amelyet a búvárkomputer a saját dőléséről rögzített: a pozitív fej fent, a negatív fej lent, a 0 vízszintes. Csuklón viselt komputernél az alkart is követi, nem csak a testet, és nem a trimmkalkulátor becslése.",
+  "info_term_trimProfile_body": "A szög, amelyet a búvárkomputer a saját dőléséről rögzített: a pozitív fej fent, a negatív fej lent, a 0 vízszintes. Csuklón viselt komputernél az alkart is követi, nem csak a testet.",
   "info_term_hypercapnia_label": "Hiperkapnia",
   "info_term_hypercapnia_body": "Szén-dioxid felhalmozódása a szervezetben. Sűrű gáz és nehéz munka valószínűbbé teszi.",
   "info_term_turnPressure_label": "Visszafordulási nyomás",

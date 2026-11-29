@@ -66151,7 +66151,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'L\'angolo che il computer subacqueo ha registrato per la propria inclinazione: positivo è testa in alto, negativo testa in basso e 0 è orizzontale. Su un computer da polso segue l\'avambraccio oltre al corpo, e non è la stima del calcolatore di trim.';
+      'L\'angolo che il computer subacqueo ha registrato per la propria inclinazione: positivo è testa in alto, negativo testa in basso e 0 è orizzontale. Su un computer da polso segue l\'avambraccio oltre al corpo.';
 
   @override
   String get info_term_hypercapnia_label => 'Ipercapnia';

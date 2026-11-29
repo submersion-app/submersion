@@ -66281,7 +66281,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'L\'angle que l\'ordinateur de plongée a enregistré pour sa propre inclinaison : positif tête en haut, négatif tête en bas, 0 à plat. Sur un ordinateur au poignet, il suit l\'avant-bras autant que le corps, et ce n\'est pas l\'estimation du calculateur de trim.';
+      'L\'angle que l\'ordinateur de plongée a enregistré pour sa propre inclinaison : positif tête en haut, négatif tête en bas, 0 à plat. Sur un ordinateur au poignet, il suit l\'avant-bras autant que le corps.';
 
   @override
   String get info_term_hypercapnia_label => 'Hypercapnie';

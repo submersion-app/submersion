@@ -38960,7 +38960,7 @@
   "info_term_aveloProfile_label": "Avelo values",
   "info_term_aveloProfile_body": "Shearwater's Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer's own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.",
   "info_term_trimProfile_label": "Trim",
-  "info_term_trimProfile_body": "The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body, and it is not the Trim Calculator's estimate.",
+  "info_term_trimProfile_body": "The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.",
   "info_term_hypercapnia_label": "Hypercapnia",
   "info_term_hypercapnia_body": "A build-up of carbon dioxide in the body. Dense gas and hard work make it more likely.",
   "info_term_turnPressure_label": "Turn pressure",

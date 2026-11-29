@@ -65758,7 +65758,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'A szög, amelyet a búvárkomputer a saját dőléséről rögzített: a pozitív fej fent, a negatív fej lent, a 0 vízszintes. Csuklón viselt komputernél az alkart is követi, nem csak a testet, és nem a trimmkalkulátor becslése.';
+      'A szög, amelyet a búvárkomputer a saját dőléséről rögzített: a pozitív fej fent, a negatív fej lent, a 0 vízszintes. Csuklón viselt komputernél az alkart is követi, nem csak a testet.';
 
   @override
   String get info_term_hypercapnia_label => 'Hiperkapnia';

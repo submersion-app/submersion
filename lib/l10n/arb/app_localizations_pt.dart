@@ -66114,7 +66114,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'O ângulo que o computador de mergulho registou para a sua própria inclinação: positivo é cabeça para cima, negativo cabeça para baixo e 0 é horizontal. Num computador de pulso segue o antebraço além do corpo, e não é a estimativa da calculadora de trim.';
+      'O ângulo que o computador de mergulho registou para a sua própria inclinação: positivo é cabeça para cima, negativo cabeça para baixo e 0 é horizontal. Num computador de pulso segue o antebraço além do corpo.';
 
   @override
   String get info_term_hypercapnia_label => 'Hipercapnia';

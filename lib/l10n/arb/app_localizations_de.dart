@@ -66011,7 +66011,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'Der Winkel, den der Tauchcomputer für seine eigene Neigung aufgezeichnet hat: positiv heißt Kopf hoch, negativ Kopf runter, 0 waagerecht. An einem Handgelenkscomputer folgt er dem Unterarm wie dem Körper, und er ist nicht die Schätzung des Trimm-Rechners.';
+      'Der Winkel, den der Tauchcomputer für seine eigene Neigung aufgezeichnet hat: positiv heißt Kopf hoch, negativ Kopf runter, 0 waagerecht. An einem Handgelenkscomputer folgt er dem Unterarm wie dem Körper.';
 
   @override
   String get info_term_hypercapnia_label => 'Hyperkapnie';

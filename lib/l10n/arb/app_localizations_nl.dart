@@ -65748,7 +65748,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      'De hoek die de duikcomputer voor zijn eigen kanteling heeft vastgelegd: positief is hoofd omhoog, negatief hoofd omlaag en 0 is vlak. Bij een polscomputer volgt hij de onderarm en het lichaam, en het is niet de schatting van de trimcalculator.';
+      'De hoek die de duikcomputer voor zijn eigen kanteling heeft vastgelegd: positief is hoofd omhoog, negatief hoofd omlaag en 0 is vlak. Bij een polscomputer volgt hij de onderarm en het lichaam.';
 
   @override
   String get info_term_hypercapnia_label => 'Hypercapnie';

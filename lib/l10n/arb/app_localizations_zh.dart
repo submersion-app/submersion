@@ -62086,7 +62086,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_term_trimProfile_body =>
-      '潜水电脑为自身倾斜记录的角度：正值为头朝上，负值为头朝下，0 为水平。腕式电脑的读数同时反映前臂和身体的姿态，并非纵倾计算器的估算值。';
+      '潜水电脑为自身倾斜记录的角度：正值为头朝上，负值为头朝下，0 为水平。腕式电脑的读数同时反映前臂和身体的姿态。';
 
   @override
   String get info_term_hypercapnia_label => '高碳酸血症';
