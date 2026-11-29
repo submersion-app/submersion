@@ -423,10 +423,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 399) await _assertSharedDocumentSchema();
     if (from < 399) await reportProgress();
 
-    // v400: the default visibility and palette colour of the trim line on
+    // v400 (issue #5104): service_records.firmware_version, the version a
+    // firmware update installed. Column only, no backfill; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 400 because main and
+    // open work hold 388 to 399.
+    if (from < 400) await _assertFirmwareRecordColumn();
+    if (from < 400) await reportProgress();
+
+    // v401: the default visibility and palette colour of the trim line on
     // the dive profile (issue #5098). Columns only, defaulted off or null;
     // re-asserted in beforeOpen. The floor does not move.
-    if (from < 400) await _assertTrimLineColumns();
-    if (from < 400) await reportProgress();
+    if (from < 401) await _assertTrimLineColumns();
+    if (from < 401) await reportProgress();
   }
 }
