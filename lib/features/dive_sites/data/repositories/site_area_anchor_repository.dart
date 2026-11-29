@@ -7,7 +7,8 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/domain/utils/area_place_name.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
-import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart'
+    as domain;
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 
 /// Finds the area of a dive that has no GPS, from the trip it belongs to.
@@ -123,7 +124,7 @@ class SiteAreaAnchorRepository {
 
   /// The trip the dive at [at] belongs to: [tripId] while it still exists,
   /// else the one covering its day.
-  Future<Trip?> _tripOf({
+  Future<domain.Trip?> _tripOf({
     required DateTime at,
     String? tripId,
     String? diverId,
