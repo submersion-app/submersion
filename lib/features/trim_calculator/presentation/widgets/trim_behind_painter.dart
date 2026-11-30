@@ -67,6 +67,7 @@ class TrimBehindPainter extends CustomPainter {
     required this.labels,
     required this.textStyle,
     this.textScaler = TextScaler.noScaling,
+    this.textDirection = TextDirection.ltr,
     this.selectedElementId,
     this.dragAt,
   });
@@ -74,13 +75,16 @@ class TrimBehindPainter extends CustomPainter {
   final TrimBehindGeometry geometry;
   final TrimBehindColors colors;
 
-  /// Each mark's weight as shown, by element id; a both-sides half shows
-  /// its own half.
+  /// Each mark's label, by mark: the piece's name over its weight there; a
+  /// both-sides half shows its own half.
   final Map<TrimBehindMark, String> labels;
   final TextStyle textStyle;
 
   /// The system text size the labels are set at.
   final TextScaler textScaler;
+
+  /// The direction the labels are read in.
+  final TextDirection textDirection;
   final String? selectedElementId;
   final Offset? dragAt;
 
@@ -115,7 +119,7 @@ class TrimBehindPainter extends CustomPainter {
     // Names and weights read upright, in the column at the edge of their
     // side, each leader out from its mark as leaned.
     final column = g.labelColumn;
-    final painters = <TrimBehindMark, TextPainter>{
+    final painters = <TrimBehindMark, TrimBehindLabelText>{
       for (final MapEntry(key: m, value: text) in labels.entries)
         if (m.side != TrimLateral.centre)
           m: trimBehindLabelPainter(
@@ -124,6 +128,7 @@ class TrimBehindPainter extends CustomPainter {
             side: m.side,
             column: column,
             textScaler: textScaler,
+            textDirection: textDirection,
           ),
     };
     final leader = Paint()
@@ -241,5 +246,6 @@ class TrimBehindPainter extends CustomPainter {
       old.selectedElementId != selectedElementId ||
       old.dragAt != dragAt ||
       old.textStyle != textStyle ||
-      old.textScaler != textScaler;
+      old.textScaler != textScaler ||
+      old.textDirection != textDirection;
 }

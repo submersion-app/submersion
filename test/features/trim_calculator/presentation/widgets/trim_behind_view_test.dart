@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
@@ -253,6 +254,7 @@ void main() {
             side: m.side,
             column: g.labelColumn,
             textScaler: p.textScaler,
+            textDirection: p.textDirection,
           ),
       };
       addTearDown(() {
@@ -296,6 +298,28 @@ void main() {
     controller.cycleSide('light');
     await tester.pumpAndSettle();
     expect(tester.getSize(find.byKey(TrimBehindView.canvasKey)), before);
+  });
+
+  testWidgets('a font that finishes loading sets the labels again', (
+    tester,
+  ) async {
+    await pump(tester, rig: crowded);
+    final before = painter(tester);
+    // What the engine sends once a font (a Google font, say) has loaded.
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.system.name,
+      SystemChannels.system.codec.encodeMessage(<String, Object?>{
+        'type': 'fontsChange',
+      }),
+      (_) {},
+    );
+    await tester.pump();
+    expect(identical(painter(tester), before), isFalse);
+  });
+
+  testWidgets('labels are laid out in the reading direction', (tester) async {
+    await pump(tester);
+    expect(painter(tester).textDirection, TextDirection.ltr);
   });
 
   testWidgets('the diver from behind follows the arms and knees sliders', (

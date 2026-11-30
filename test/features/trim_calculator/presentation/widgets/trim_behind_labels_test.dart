@@ -152,16 +152,75 @@ void main() {
     }
   });
 
-  test('a label is laid out within its column, at most three lines', () {
+  test('a label is laid out within its column, its name over two lines', () {
+    const style = TextStyle(fontSize: 11);
     final p = trimBehindLabelPainter(
       text: 'A very long piece name that wraps\n1.0 kg',
-      style: const TextStyle(fontSize: 11),
+      style: style,
       side: TrimLateral.left,
       column: 60,
     );
+    final weight = TextPainter(
+      text: const TextSpan(text: '1.0 kg', style: style),
+      textDirection: TextDirection.ltr,
+    )..layout(maxWidth: 60);
     addTearDown(p.dispose);
+    addTearDown(weight.dispose);
     expect(p.width, lessThanOrEqualTo(60));
-    expect(p.computeLineMetrics().length, lessThanOrEqualTo(3));
+    expect(
+      p.lineCount,
+      trimBehindLabelNameLines + weight.computeLineMetrics().length,
+    );
+    expect(p.textAlign, TextAlign.right);
+  });
+
+  test('a long name at a large text size never hides the weight', () {
+    const style = TextStyle(fontSize: 11);
+    const scaler = TextScaler.linear(2);
+    const column = 52.0;
+    const name = 'Integrated weight pocket';
+    const weight = '1.5 kg';
+    TextPainter plain(String s) => TextPainter(
+      text: TextSpan(text: s, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: column);
+    final whole = plain(name);
+    final alone = plain(weight);
+    addTearDown(whole.dispose);
+    addTearDown(alone.dispose);
+    // The name alone runs past the lines a label gives it at this size.
+    expect(
+      whole.computeLineMetrics().length,
+      greaterThan(trimBehindLabelNameLines),
+    );
+    final p = trimBehindLabelPainter(
+      text: '$name\n$weight',
+      style: style,
+      side: TrimLateral.right,
+      column: column,
+      textScaler: scaler,
+    );
+    addTearDown(p.dispose);
+    // The name is cut short at its lines; every line of the weight shows.
+    expect(
+      p.lineCount,
+      trimBehindLabelNameLines + alone.computeLineMetrics().length,
+    );
+    expect(p.width, lessThanOrEqualTo(column));
+  });
+
+  test('a label is laid out in the direction it is read in', () {
+    final p = trimBehindLabelPainter(
+      text: 'Hip pocket\n1.0 kg',
+      style: const TextStyle(fontSize: 11),
+      side: TrimLateral.left,
+      column: 60,
+      textDirection: TextDirection.rtl,
+    );
+    addTearDown(p.dispose);
+    expect(p.textDirection, TextDirection.rtl);
+    // Still set toward the drawing, whichever way it reads.
     expect(p.textAlign, TextAlign.right);
   });
 }

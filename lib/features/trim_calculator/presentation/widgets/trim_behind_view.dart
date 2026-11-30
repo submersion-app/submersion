@@ -49,6 +49,23 @@ class _TrimBehindViewState extends State<TrimBehindView> {
 
   TrimTryoutController get _c => widget.controller;
 
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    super.dispose();
+  }
+
+  /// A font that has finished loading (a theme's Google font, say) or a
+  /// change to the system's fonts sets the labels differently: measure
+  /// them again and repaint.
+  void _fontsChanged() => setState(() => _roomKey = null);
+
   bool get _moving =>
       _dragAt != null &&
       _downAt != null &&
@@ -157,18 +174,20 @@ class _TrimBehindViewState extends State<TrimBehindView> {
   }
 
   /// What [_labelRoom] last measured, and for what.
-  (String, double, TextStyle, TextScaler)? _roomKey;
+  (String, double, TextStyle, TextScaler, TextDirection)? _roomKey;
   double _room = 0;
 
   /// The height the labels need whichever side each piece is on (issue
   /// #5249): every piece that can take a side, stacked on one side, at its
   /// taller label (whole or half), laid out as the painter lays them out.
   /// Moving a piece across therefore never resizes the canvas under the
-  /// finger. Measured again only when a label, the style, the text size or
-  /// the column changes, not as the diver is posed.
+  /// finger. Measured again only when a label, the style, the text size,
+  /// the reading direction, the column or the fonts change, not as the
+  /// diver is posed.
   double _labelRoom(BuildContext context, double column) {
     final style = _labelStyle(Theme.of(context));
     final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
     final texts = [
       for (final e in _c.scene.elements)
         if (e.spot.sided)
@@ -182,28 +201,29 @@ class _TrimBehindViewState extends State<TrimBehindView> {
       column,
       style,
       scaler,
+      direction,
     );
     if (key == _roomKey) return _room;
     double tallest(List<String> forms) {
       var h = 0.0;
       for (final text in forms) {
-        final painter = trimBehindLabelPainter(
+        final label = trimBehindLabelPainter(
           text: text,
           style: style,
           side: TrimLateral.left,
           column: column,
           textScaler: scaler,
+          textDirection: direction,
         );
-        h = math.max(h, painter.height);
-        painter.dispose();
+        h = math.max(h, label.height);
+        label.dispose();
       }
       return h;
     }
 
+    _room = trimBehindStackHeight([for (final forms in texts) tallest(forms)]);
     _roomKey = key;
-    return _room = trimBehindStackHeight([
-      for (final forms in texts) tallest(forms),
-    ]);
+    return _room;
   }
 
   Widget _canvas(
@@ -245,6 +265,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
           labels: _labels(context, geometry),
           textStyle: _labelStyle(theme),
           textScaler: MediaQuery.textScalerOf(context),
+          textDirection: Directionality.of(context),
           selectedElementId: _dragId,
           dragAt: _moving ? _dragAt : null,
         ),
