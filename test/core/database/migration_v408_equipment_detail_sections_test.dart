@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v407: `diver_settings.equipment_detail_sections` (TEXT, nullable),
+/// Schema v408: `diver_settings.equipment_detail_sections` (TEXT, nullable),
 /// the gear item page's card order and visibility, issue #4975. No backfill,
 /// so the sync floor holds.
 void main() {
@@ -41,16 +41,16 @@ void main() {
               .getSingle())
           .data;
 
-  test('v407 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(407));
-    expect(AppDatabase.migrationVersions, contains(407));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(407));
+  test('v408 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(408));
+    expect(AppDatabase.migrationVersions, contains(408));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(408));
     // One step of its own, so a rung left out of the ladder fails here.
     const versions = AppDatabase.migrationVersions;
-    final below = versions[versions.indexOf(407) - 1];
+    final below = versions[versions.indexOf(408) - 1];
     expect(
       AppDatabase.migrationStepCount(below),
-      AppDatabase.migrationStepCount(407) + 1,
+      AppDatabase.migrationStepCount(408) + 1,
     );
   });
 

@@ -469,10 +469,10 @@ extension RungsFromV340 on AppDatabase {
     if (from < 406) await _assertTrimLineColumns();
     if (from < 406) await reportProgress();
 
-    // v407 (issue #4975): diver_settings.equipment_detail_sections, the gear
+    // v408 (issue #4975): diver_settings.equipment_detail_sections, the gear
     // item page's card order and visibility. Nullable column, no backfill;
     // re-asserted in beforeOpen. The floor does not move.
-    if (from < 407) await _assertEquipmentDetailSectionsColumn();
-    if (from < 407) await reportProgress();
+    if (from < 408) await _assertEquipmentDetailSectionsColumn();
+    if (from < 408) await reportProgress();
   }
 }
