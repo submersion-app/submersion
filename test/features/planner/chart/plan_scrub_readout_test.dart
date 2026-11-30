@@ -40,7 +40,7 @@ final _plan = domain.DivePlan(
     PlanSegment.travel(
       id: 'down',
       fromDepth: 0,
-      targetDepth: 40,
+      targetDepth: 20,
       ratePerMinute: 18,
       tankId: 'back',
       gasMix: _air,
@@ -48,8 +48,8 @@ final _plan = domain.DivePlan(
     ),
     PlanSegment.hold(
       id: 'bottom',
-      depth: 40,
-      durationMinutes: 25,
+      depth: 20,
+      durationMinutes: 28,
       tankId: 'back',
       gasMix: _air,
       order: 1,
@@ -87,7 +87,8 @@ void main() {
 
     final outcome = container.read(planOutcomeProvider);
     // Surfacing a few seconds past a minute, where rounding up reads a
-    // minute more than the table.
+    // minute more than the table. A no-stop plan: planned stops end on whole
+    // minutes of the dive (#5185), so a deco plan surfaces on the minute.
     expect(outcome.runtimeSeconds % 60, inExclusiveRange(0, 30));
     final table = planScheduleMinutes(outcome).runtime;
 

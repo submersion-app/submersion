@@ -66,15 +66,20 @@ void main() {
         role: TankRole.deco,
       ),
     ]);
+    final outcome = const PlanEngine().compute(plan);
     final series = buildCanvasSeries(
       plan: plan,
-      outcome: const PlanEngine().compute(plan),
+      outcome: outcome,
       config: const PlanEngineConfig(),
     );
 
     final tags = planStopTags(series: series, formatDepth: _metres);
 
-    expect(tags.map((t) => t.label), ['12m 3′', '6m 5′', '3m 9′']);
+    expect(tags.map((t) => t.label), ['12m 3′', '9m 2′', '6m 4′', '3m 9′']);
+    expect(
+      tags.fold(0, (sum, tag) => sum + tag.marker.minutes),
+      planScheduleMinutes(outcome).deco,
+    );
   });
 
   test("the bailout's tags add up to its Deco", () {
