@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -10,6 +9,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
+import 'package:submersion/features/media/presentation/widgets/toolbar_progress_ring.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
@@ -343,10 +343,9 @@ String _statusText(
   LabelsStatusLine.noModel => l10n.media_labels_statusNoModel,
   LabelsStatusLine.notAnalysed => l10n.media_labels_statusNotAnalysed,
   LabelsStatusLine.analysing => l10n.media_labels_statusAnalysing,
+  // Worded as the icon's badge words it, so the two never disagree.
   LabelsStatusLine.analysingPercent => l10n.media_labels_statusAnalysingPercent(
-    NumberFormat.percentPattern(
-      Localizations.localeOf(context).toString(),
-    ).format(model.progress ?? 0),
+    scanPercentText(context, model.progress ?? 0),
   ),
   LabelsStatusLine.found => l10n.media_labels_statusFound(model.found),
   LabelsStatusLine.partlyFound => l10n.media_labels_statusPartlyFound(

@@ -256,7 +256,7 @@ class MediaUnlinkService {
   }
 
   /// [idsWithUserMetadataAtRisk] for the site path: only rows the site
-  /// unlink would delete can lose a caption or favorite.
+  /// unlink would delete can lose the details saved only in Submersion.
   Future<Set<String>> idsWithUserMetadataAtRiskForSite(
     List<String> mediaIds,
   ) async {

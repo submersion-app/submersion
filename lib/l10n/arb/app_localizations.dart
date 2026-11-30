@@ -20405,6 +20405,12 @@ abstract class AppLocalizations {
   /// **'Maldives'**
   String get diveSites_import_quickSearch_maldives;
 
+  /// No description provided for @diveSites_import_quickSearch_mediterranean.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean'**
+  String get diveSites_import_quickSearch_mediterranean;
+
   /// No description provided for @diveSites_import_quickSearch_philippines.
   ///
   /// In en, this message translates to:
@@ -32858,10 +32864,10 @@ abstract class AppLocalizations {
   /// **'They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.'**
   String get media_library_unlinkConfirmBody;
 
-  /// Extra line naming the captions and favorites an unlink discards
+  /// Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear
   ///
   /// In en, this message translates to:
-  /// **'{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}'**
+  /// **'{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}'**
   String media_library_unlinkMetadataNote(int count);
 
   /// No description provided for @media_siteMediaSection_title.
@@ -33702,8 +33708,38 @@ abstract class AppLocalizations {
   /// No description provided for @media_perdixOverlay_labelTank.
   ///
   /// In en, this message translates to:
-  /// **'TANK'**
+  /// **'CYL'**
   String get media_perdixOverlay_labelTank;
+
+  /// No description provided for @media_perdixOverlay_labelCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'CYLINDERS'**
+  String get media_perdixOverlay_labelCylinders;
+
+  /// No description provided for @media_perdixOverlay_cylinderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'LEFT'**
+  String get media_perdixOverlay_cylinderLeft;
+
+  /// No description provided for @media_perdixOverlay_cylinderRight.
+  ///
+  /// In en, this message translates to:
+  /// **'RIGHT'**
+  String get media_perdixOverlay_cylinderRight;
+
+  /// No description provided for @media_perdixOverlay_cylinderOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'O2'**
+  String get media_perdixOverlay_cylinderOxygen;
+
+  /// No description provided for @media_perdixOverlay_cylinderDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'DIL'**
+  String get media_perdixOverlay_cylinderDiluent;
 
   /// No description provided for @media_perdixOverlay_labelTemp.
   ///
@@ -38342,6 +38378,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your notes about the site'**
   String get siteDetailSection_notes_description;
+
+  /// No description provided for @equipmentDetailSection_manufacturer_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Product, manual and support pages from the catalogue'**
+  String get equipmentDetailSection_manufacturer_description;
+
+  /// No description provided for @equipmentDetailSection_firmware_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The firmware the item runs, and newer releases'**
+  String get equipmentDetailSection_firmware_description;
+
+  /// No description provided for @equipmentDetailSection_divePhotos_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive photos and videos that show the item'**
+  String get equipmentDetailSection_divePhotos_description;
+
+  /// No description provided for @equipmentDetailSection_sharingHistory_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage and sharing'**
+  String get equipmentDetailSection_sharingHistory_name;
+
+  /// No description provided for @settings_equipmentDetailSections_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment Detail Sections'**
+  String get settings_equipmentDetailSections_title;
+
+  /// No description provided for @settings_appearance_header_equipmentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment Details'**
+  String get settings_appearance_header_equipmentDetails;
+
+  /// No description provided for @settings_conflict_field_equipmentDetailSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment detail sections'**
+  String get settings_conflict_field_equipmentDetailSections;
+
+  /// No description provided for @equipmentDetailSection_transmitter_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter'**
+  String get equipmentDetailSection_transmitter_name;
+
+  /// No description provided for @equipmentDetailSection_passport_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get equipmentDetailSection_passport_name;
+
+  /// No description provided for @equipmentDetailSection_condition_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get equipmentDetailSection_condition_name;
+
+  /// No description provided for @equipmentDetailSection_diveComputer_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Download dives and manage the computer\'s connection'**
+  String get equipmentDetailSection_diveComputer_description;
+
+  /// No description provided for @equipmentDetailSection_details_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model, serial number, purchase and size'**
+  String get equipmentDetailSection_details_description;
+
+  /// No description provided for @equipmentDetailSection_transmitter_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial, channel and the cylinder it reports for'**
+  String get equipmentDetailSection_transmitter_description;
+
+  /// No description provided for @equipmentDetailSection_location_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the item is kept, and its recent moves'**
+  String get equipmentDetailSection_location_description;
+
+  /// No description provided for @equipmentDetailSection_passport_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder fills and inspections, or the gear tag'**
+  String get equipmentDetailSection_passport_description;
+
+  /// No description provided for @equipmentDetailSection_twinSet_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The cylinder this one is paired with'**
+  String get equipmentDetailSection_twinSet_description;
+
+  /// No description provided for @equipmentDetailSection_serviceClocks_description.
+  ///
+  /// In en, this message translates to:
+  /// **'When the next service is due'**
+  String get equipmentDetailSection_serviceClocks_description;
+
+  /// No description provided for @equipmentDetailSection_exposure_description.
+  ///
+  /// In en, this message translates to:
+  /// **'What the item has been through on your dives'**
+  String get equipmentDetailSection_exposure_description;
+
+  /// No description provided for @equipmentDetailSection_condition_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition findings and trends'**
+  String get equipmentDetailSection_condition_description;
+
+  /// No description provided for @equipmentDetailSection_childItems_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells and batteries installed in the item'**
+  String get equipmentDetailSection_childItems_description;
+
+  /// No description provided for @equipmentDetailSection_photos_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference photos of the item'**
+  String get equipmentDetailSection_photos_description;
+
+  /// No description provided for @equipmentDetailSection_observations_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins with condition notes and photos'**
+  String get equipmentDetailSection_observations_description;
+
+  /// No description provided for @equipmentDetailSection_components_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The parts the item is assembled from'**
+  String get equipmentDetailSection_components_description;
+
+  /// No description provided for @equipmentDetailSection_unitConfigurations_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The rebreather\'s saved configurations'**
+  String get equipmentDetailSection_unitConfigurations_description;
+
+  /// No description provided for @equipmentDetailSection_linkedFiles_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Files linked before Documents existed'**
+  String get equipmentDetailSection_linkedFiles_description;
+
+  /// No description provided for @equipmentDetailSection_sharingHistory_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Who used the item, and every share'**
+  String get equipmentDetailSection_sharingHistory_description;
+
+  /// No description provided for @equipmentDetailSection_serviceHistory_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Past services and repairs'**
+  String get equipmentDetailSection_serviceHistory_description;
+
+  /// No description provided for @equipmentDetailSection_notes_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes about the item'**
+  String get equipmentDetailSection_notes_description;
+
+  /// No description provided for @equipmentDetailSection_documents_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Manuals, invoices and certificates'**
+  String get equipmentDetailSection_documents_description;
 
   /// No description provided for @settings_siteDetailSections_title.
   ///
@@ -69961,6 +70171,306 @@ abstract class AppLocalizations {
   /// **'No diver profile data. Add emergency contacts, medical and insurance details in Diver Profile settings.'**
   String get emergencyCard_noDiverData;
 
+  /// No description provided for @emergencyTag_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency tag'**
+  String get emergencyTag_title;
+
+  /// No description provided for @emergencyTag_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your emergency details on an NFC tag or a printed card for your gear. Whoever helps you can read them with their own phone, without Submersion.'**
+  String get emergencyTag_intro;
+
+  /// No description provided for @emergencyTag_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who taps the tag can read everything on it, at any time, until you rewrite or remove it.'**
+  String get emergencyTag_warning;
+
+  /// No description provided for @emergencyTag_tap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone taps the tag'**
+  String get emergencyTag_tap_title;
+
+  /// No description provided for @emergencyTag_tap_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a web page'**
+  String get emergencyTag_tap_link;
+
+  /// No description provided for @emergencyTag_tap_linkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows your details on any phone with a signal.'**
+  String get emergencyTag_tap_linkHint;
+
+  /// No description provided for @emergencyTag_tap_call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call a number'**
+  String get emergencyTag_tap_call;
+
+  /// No description provided for @emergencyTag_tap_callHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any phone offers to call it, even with no signal.'**
+  String get emergencyTag_tap_callHint;
+
+  /// No description provided for @emergencyTag_tap_textNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The tag also carries your details as plain text, which NFC reader apps show without a signal.'**
+  String get emergencyTag_tap_textNote;
+
+  /// No description provided for @emergencyTag_includeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Also write the details as plain text'**
+  String get emergencyTag_includeText;
+
+  /// No description provided for @emergencyTag_includeText_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC reader apps show it with no signal. Turn it off to fit more details in the link.'**
+  String get emergencyTag_includeText_hint;
+
+  /// No description provided for @emergencyTag_callTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Number to call'**
+  String get emergencyTag_callTarget;
+
+  /// No description provided for @emergencyTag_callTarget_contact1.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 1'**
+  String get emergencyTag_callTarget_contact1;
+
+  /// No description provided for @emergencyTag_callTarget_contact2.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 2'**
+  String get emergencyTag_callTarget_contact2;
+
+  /// No description provided for @emergencyTag_callTarget_insurer.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurer\'s 24-hour line'**
+  String get emergencyTag_callTarget_insurer;
+
+  /// No description provided for @emergencyTag_noCallNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone number to an emergency contact, or your insurer\'s 24-hour line, to use this.'**
+  String get emergencyTag_noCallNumber;
+
+  /// No description provided for @emergencyTag_include_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to include'**
+  String get emergencyTag_include_title;
+
+  /// No description provided for @emergencyTag_include_nameAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name is always included.'**
+  String get emergencyTag_include_nameAlways;
+
+  /// No description provided for @emergencyTag_field_birthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of birth'**
+  String get emergencyTag_field_birthYear;
+
+  /// No description provided for @emergencyTag_field_allergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get emergencyTag_field_allergies;
+
+  /// No description provided for @emergencyTag_field_medications.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get emergencyTag_field_medications;
+
+  /// No description provided for @emergencyTag_field_bloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood type'**
+  String get emergencyTag_field_bloodType;
+
+  /// No description provided for @emergencyTag_field_medicalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical notes'**
+  String get emergencyTag_field_medicalNotes;
+
+  /// No description provided for @emergencyTag_field_contact1.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 1'**
+  String get emergencyTag_field_contact1;
+
+  /// No description provided for @emergencyTag_field_contact2.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 2'**
+  String get emergencyTag_field_contact2;
+
+  /// No description provided for @emergencyTag_field_insurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get emergencyTag_field_insurance;
+
+  /// No description provided for @emergencyTag_field_policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy number'**
+  String get emergencyTag_field_policy;
+
+  /// No description provided for @emergencyTag_notRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get emergencyTag_notRecorded;
+
+  /// No description provided for @emergencyTag_preview_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get emergencyTag_preview_title;
+
+  /// How many bytes the emergency tag takes
+  ///
+  /// In en, this message translates to:
+  /// **'About {bytes} bytes on the tag.'**
+  String emergencyTag_size(int bytes);
+
+  /// The smallest common NFC tag model that holds it, e.g. NTAG215
+  ///
+  /// In en, this message translates to:
+  /// **'Fits an {tag} tag or larger.'**
+  String emergencyTag_size_fits(String tag);
+
+  /// No description provided for @emergencyTag_size_tooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big for common tags. Some details will be left off to fit.'**
+  String get emergencyTag_size_tooBig;
+
+  /// No description provided for @emergencyTag_write.
+  ///
+  /// In en, this message translates to:
+  /// **'Write NFC tag'**
+  String get emergencyTag_write;
+
+  /// No description provided for @emergencyTag_print.
+  ///
+  /// In en, this message translates to:
+  /// **'Print card'**
+  String get emergencyTag_print;
+
+  /// Shown when a change to the emergency tag choices could not be stored
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your emergency tag choices. Please try again.'**
+  String get emergencyTag_saveFailed;
+
+  /// No description provided for @emergencyTag_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency tag'**
+  String get emergencyTag_open;
+
+  /// First line of the emergency tag text, in capitals so a responder sees it at once
+  ///
+  /// In en, this message translates to:
+  /// **'EMERGENCY INFO'**
+  String get emergencyTag_text_header;
+
+  /// No description provided for @emergencyTag_text_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get emergencyTag_text_name;
+
+  /// Written on the tag after the name; lower case as it sits in parentheses
+  ///
+  /// In en, this message translates to:
+  /// **'born {year}'**
+  String emergencyTag_text_born(String year);
+
+  /// No description provided for @emergencyTag_text_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get emergencyTag_text_contact;
+
+  /// Insurance policy number on the tag
+  ///
+  /// In en, this message translates to:
+  /// **'policy {number}'**
+  String emergencyTag_text_policy(String number);
+
+  /// Insurer's 24-hour assistance phone line on the tag
+  ///
+  /// In en, this message translates to:
+  /// **'24h line {number}'**
+  String emergencyTag_text_assistanceLine(String number);
+
+  /// Last line of the tag text
+  ///
+  /// In en, this message translates to:
+  /// **'Written {date} with Submersion'**
+  String emergencyTag_text_written(String date);
+
+  /// No description provided for @emergencyTag_text_someLeftOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details were left off to fit the tag.'**
+  String get emergencyTag_text_someLeftOff;
+
+  /// No description provided for @emergencyTag_card_qrLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for these details on a phone.'**
+  String get emergencyTag_card_qrLink;
+
+  /// No description provided for @emergencyTag_card_qrCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to call.'**
+  String get emergencyTag_card_qrCall;
+
+  /// No description provided for @emergencyTag_preview_linkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This tag holds only the link. Its web page shows these details:'**
+  String get emergencyTag_preview_linkOnly;
+
+  /// No description provided for @emergencyTag_printFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The card could not be made. Please try again.'**
+  String get emergencyTag_printFailed;
+
+  /// The NFC write sheet, when even the name and the first record (the link or the number to call) do not fit the tag
+  ///
+  /// In en, this message translates to:
+  /// **'This tag is too small ({capacity} bytes) to hold even your name and the link or number.'**
+  String emergencyTag_tooSmall(int capacity);
+
+  /// No description provided for @settings_conflict_field_emergencyTagShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency tag choices'**
+  String get settings_conflict_field_emergencyTagShare;
+
   /// No description provided for @addChamber_title.
   ///
   /// In en, this message translates to:
@@ -89970,6 +90480,12 @@ abstract class AppLocalizations {
   /// **'Species page'**
   String get media_species_openSpeciesPage;
 
+  /// Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested, not tagged'**
+  String get media_species_cropSuggested;
+
   /// Screen reader label of one thumbnail on a species' crop sheet (issue #5024).
   ///
   /// In en, this message translates to:
@@ -106080,6 +106596,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not this model'**
   String get equipment_catalogue_notThisModel;
+
+  /// No description provided for @equipment_catalogue_noThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get equipment_catalogue_noThanks;
+
+  /// No description provided for @equipment_catalogueReview_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Check gear against equipment catalogue'**
+  String get equipment_catalogueReview_menu;
+
+  /// No description provided for @equipment_catalogueReview_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue details for your gear'**
+  String get equipment_catalogueReview_title;
+
+  /// No description provided for @equipment_catalogueReview_sectionSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same model ({count})'**
+  String equipment_catalogueReview_sectionSame(int count);
+
+  /// No description provided for @equipment_catalogueReview_sectionCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these ({count})'**
+  String equipment_catalogueReview_sectionCheck(int count);
+
+  /// No description provided for @equipment_catalogueReview_adds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds: {fields}'**
+  String equipment_catalogueReview_adds(String fields);
+
+  /// No description provided for @equipment_catalogueReview_addsLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'manufacturer links'**
+  String get equipment_catalogueReview_addsLinks;
+
+  /// No description provided for @equipment_catalogueReview_linkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Links it to this model'**
+  String get equipment_catalogueReview_linkOnly;
+
+  /// No description provided for @equipment_catalogueReview_record.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue: {model}'**
+  String equipment_catalogueReview_record(String model);
+
+  /// No description provided for @equipment_catalogueReview_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply ({count})'**
+  String equipment_catalogueReview_apply(int count);
+
+  /// No description provided for @equipment_catalogueReview_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the catalogue matches your gear yet. New models arrive with catalogue updates.'**
+  String get equipment_catalogueReview_empty;
+
+  /// No description provided for @equipment_catalogueReview_applied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Updated {count} item} other{Updated {count} items}}'**
+  String equipment_catalogueReview_applied(int count);
+
+  /// No description provided for @equipment_catalogueReview_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply the changes'**
+  String get equipment_catalogueReview_error;
+
+  /// No description provided for @equipment_catalogueReview_nothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was updated. The gear changed since this list was made, or needs its brand and model.'**
+  String get equipment_catalogueReview_nothingApplied;
+
+  /// No description provided for @equipment_catalogueReview_loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your gear or the catalogue'**
+  String get equipment_catalogueReview_loadError;
+
+  /// No description provided for @equipment_catalogueReview_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue details are available for your gear'**
+  String get equipment_catalogueReview_notice;
+
+  /// No description provided for @equipment_catalogueReview_noticeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get equipment_catalogueReview_noticeReview;
 
   /// No description provided for @equipment_catalogue_apply.
   ///

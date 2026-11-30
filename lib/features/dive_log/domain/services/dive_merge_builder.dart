@@ -185,14 +185,14 @@ class DiveMergeBuilder {
     return mean.span > 0 ? (mean.area, mean.span.toInt()) : null;
   }
 
+  /// The parts' bottom times summed. A part with neither a stored nor a
+  /// profile bottom time adds nothing: its runtime counts the ascent and
+  /// stops, so it is never a bottom time (issue #5184).
   Duration? _mergedBottomTime(List<Dive> sorted) {
     var total = Duration.zero;
     var any = false;
     for (final d in sorted) {
-      final bt =
-          d.bottomTime ??
-          d.calculateBottomTimeFromProfile() ??
-          d.effectiveRuntime;
+      final bt = d.bottomTime ?? d.calculateBottomTimeFromProfile();
       if (bt != null && bt > Duration.zero) {
         total += bt;
         any = true;

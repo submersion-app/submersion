@@ -136,6 +136,14 @@ void main() {
     expect(launched, [Uri.parse('https://example.com/m.pdf')]);
   });
 
+  // A link made from a near miss (#5196): the diver's model has extra
+  // words, and the record's pages still show.
+  testWidgets("a near-miss link shows the record's pages", (tester) async {
+    await pump(tester, _linked.copyWith(model: 'Perdix 2 AI'));
+    expect(find.text('From the manufacturer'), findsOneWidget);
+    expect(find.text('Product page'), findsOneWidget);
+  });
+
   testWidgets('nothing for an unlinked item', (tester) async {
     await pump(tester, _linked.copyWith(clearCatalogueId: true));
     expect(find.text('From the manufacturer'), findsNothing);

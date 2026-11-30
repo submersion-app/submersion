@@ -12203,6 +12203,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => '马尔代夫';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
+
+  @override
   String get diveSites_import_quickSearch_philippines => '菲律宾';
 
   @override
@@ -19731,8 +19734,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '其中 $count 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
-      one: '其中 1 个在 Submersion 中保存了说明文字或收藏标记，这些信息将会丢失。',
+      other: '其中 $count 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
+      one: '其中 1 个有仅保存在 Submersion 中的信息（说明文字、收藏、标签、物种、人物或装备），这些信息将会丢失。',
     );
     return '$_temp0';
   }
@@ -20361,6 +20364,21 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_perdixOverlay_labelTank => 'TANK';
+
+  @override
+  String get media_perdixOverlay_labelCylinders => '气瓶';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => '左';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => '右';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
 
   @override
   String get media_perdixOverlay_labelTemp => '温度';
@@ -23151,6 +23169,97 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get siteDetailSection_notes_description => '你对潜水点的备注';
+
+  @override
+  String get equipmentDetailSection_manufacturer_description =>
+      '目录中的产品、说明书和支持页面';
+
+  @override
+  String get equipmentDetailSection_firmware_description => '装备运行的固件及更新版本';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description => '拍到该装备的潜水照片和视频';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name => '使用与共享';
+
+  @override
+  String get settings_equipmentDetailSections_title => '装备详情分区';
+
+  @override
+  String get settings_appearance_header_equipmentDetails => '装备详情';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections => '装备详情分区';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => '发射器';
+
+  @override
+  String get equipmentDetailSection_passport_name => '护照';
+
+  @override
+  String get equipmentDetailSection_condition_name => '状况';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description => '下载潜水并管理电脑的连接';
+
+  @override
+  String get equipmentDetailSection_details_description => '品牌、型号、序列号、购买信息和尺寸';
+
+  @override
+  String get equipmentDetailSection_transmitter_description => '序列号、频道及其对应的气瓶';
+
+  @override
+  String get equipmentDetailSection_location_description => '装备的存放位置及最近的移动';
+
+  @override
+  String get equipmentDetailSection_passport_description => '气瓶的充气和检验，或装备标签';
+
+  @override
+  String get equipmentDetailSection_twinSet_description => '与此气瓶配对的气瓶';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description => '下次保养的到期时间';
+
+  @override
+  String get equipmentDetailSection_exposure_description => '装备在你的潜水中经历了什么';
+
+  @override
+  String get equipmentDetailSection_condition_description => '状况发现与趋势';
+
+  @override
+  String get equipmentDetailSection_childItems_description => '装在装备中的电池芯和电池';
+
+  @override
+  String get equipmentDetailSection_photos_description => '装备的参考照片';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      '附带状况备注和照片的检查记录';
+
+  @override
+  String get equipmentDetailSection_components_description => '组成该装备的部件';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      '循环呼吸器的已保存配置';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description => '在文档功能之前链接的文件';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      '谁使用过该装备，以及每次共享';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description => '以往的保养和维修';
+
+  @override
+  String get equipmentDetailSection_notes_description => '你对该装备的备注';
+
+  @override
+  String get equipmentDetailSection_documents_description => '说明书、发票和证书';
 
   @override
   String get settings_siteDetailSections_title => '潜水点详情区块';
@@ -41988,6 +42097,176 @@ class AppLocalizationsZh extends AppLocalizations {
   String get emergencyCard_noDiverData => '无潜水员资料。请在潜水员资料设置中添加紧急联系人、医疗和保险信息。';
 
   @override
+  String get emergencyTag_title => '紧急标签';
+
+  @override
+  String get emergencyTag_intro =>
+      '将你的紧急信息写入 NFC 标签或打印成卡片，放在你的装备上。救助你的人可以用自己的手机读取，无需 Submersion。';
+
+  @override
+  String get emergencyTag_warning => '任何人轻触该标签，都能随时读取其中的全部内容，直到你重写或移除它。';
+
+  @override
+  String get emergencyTag_tap_title => '有人轻触标签时';
+
+  @override
+  String get emergencyTag_tap_link => '打开网页';
+
+  @override
+  String get emergencyTag_tap_linkHint => '在任何有信号的手机上显示你的信息。';
+
+  @override
+  String get emergencyTag_tap_call => '拨打号码';
+
+  @override
+  String get emergencyTag_tap_callHint => '任何手机都会提示拨打，即使没有信号。';
+
+  @override
+  String get emergencyTag_tap_textNote => '标签还以纯文本形式保存你的信息，NFC 读取应用无需信号即可显示。';
+
+  @override
+  String get emergencyTag_includeText => '同时以纯文本写入信息';
+
+  @override
+  String get emergencyTag_includeText_hint => 'NFC 读取应用无需信号即可显示。关闭后链接可容纳更多信息。';
+
+  @override
+  String get emergencyTag_callTarget => '要拨打的号码';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => '紧急联系人 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => '紧急联系人 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => '保险公司 24 小时专线';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      '要使用此功能，请为紧急联系人添加电话号码，或添加保险公司的 24 小时专线。';
+
+  @override
+  String get emergencyTag_include_title => '包含内容';
+
+  @override
+  String get emergencyTag_include_nameAlways => '始终包含你的姓名。';
+
+  @override
+  String get emergencyTag_field_birthYear => '出生年份';
+
+  @override
+  String get emergencyTag_field_allergies => '过敏';
+
+  @override
+  String get emergencyTag_field_medications => '药物';
+
+  @override
+  String get emergencyTag_field_bloodType => '血型';
+
+  @override
+  String get emergencyTag_field_medicalNotes => '医疗备注';
+
+  @override
+  String get emergencyTag_field_contact1 => '紧急联系人 1';
+
+  @override
+  String get emergencyTag_field_contact2 => '紧急联系人 2';
+
+  @override
+  String get emergencyTag_field_insurance => '保险';
+
+  @override
+  String get emergencyTag_field_policy => '保单号';
+
+  @override
+  String get emergencyTag_notRecorded => '未记录';
+
+  @override
+  String get emergencyTag_preview_title => '预览';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return '标签上约 $bytesString 字节。';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return '适用于 $tag 或更大的标签。';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig => '超出常见标签的容量。部分信息将被省略以适应容量。';
+
+  @override
+  String get emergencyTag_write => '写入 NFC 标签';
+
+  @override
+  String get emergencyTag_print => '打印卡片';
+
+  @override
+  String get emergencyTag_saveFailed => '无法保存紧急标签设置，请重试。';
+
+  @override
+  String get emergencyTag_open => '紧急标签';
+
+  @override
+  String get emergencyTag_text_header => '紧急信息';
+
+  @override
+  String get emergencyTag_text_name => '姓名';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return '$year 年生';
+  }
+
+  @override
+  String get emergencyTag_text_contact => '紧急联系人';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return '保单 $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24 小时专线 $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return '$date 由 Submersion 写入';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff => '为适应标签容量，部分信息已省略。';
+
+  @override
+  String get emergencyTag_card_qrLink => '扫码在手机上查看这些信息。';
+
+  @override
+  String get emergencyTag_card_qrCall => '扫码拨打。';
+
+  @override
+  String get emergencyTag_preview_linkOnly => '此标签只写入链接。链接打开的网页显示以下信息：';
+
+  @override
+  String get emergencyTag_printFailed => '无法生成卡片，请重试。';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return '此标签太小（$capacity 字节），连你的姓名和链接或号码都放不下。';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare => '紧急标签选项';
+
+  @override
   String get addChamber_title => '添加减压舱';
 
   @override
@@ -53950,6 +54229,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_species_openSpeciesPage => '物种页面';
 
   @override
+  String get media_species_cropSuggested => '建议，未标记';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '图片 $index/$count';
   }
@@ -63683,6 +63965,75 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => '不是这个型号';
+
+  @override
+  String get equipment_catalogue_noThanks => '不用了';
+
+  @override
+  String get equipment_catalogueReview_menu => '将装备与装备目录核对';
+
+  @override
+  String get equipment_catalogueReview_title => '你的装备的目录信息';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return '相同型号（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return '请核对（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return '将添加：$fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => '制造商链接';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => '将其关联到此型号';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return '目录：$model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return '应用（$count）';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty => '目录中还没有与你的装备匹配的内容。新型号会随目录更新加入。';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已更新 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => '无法应用更改';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '没有更新任何内容。自此列表生成后装备已更改，或缺少品牌和型号。';
+
+  @override
+  String get equipment_catalogueReview_loadError => '无法读取你的装备或目录';
+
+  @override
+  String get equipment_catalogueReview_notice => '你的装备有可用的目录信息';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => '查看';
 
   @override
   String equipment_catalogue_apply(int count) {

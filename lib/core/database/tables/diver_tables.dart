@@ -79,6 +79,10 @@ class Divers extends Table {
   TextColumn get socialHandle => text().nullable()();
   TextColumn get buddyCardShare => text().nullable()();
 
+  /// v404 emergency tag (issue #5060): what the diver puts on their
+  /// emergency tag, as JSON (null = defaults).
+  TextColumn get emergencyTagShare => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -650,6 +654,9 @@ class DiverSettings extends Table {
   TextColumn get siteDetailSections => text().nullable()();
   // Site detail page layout: detailed | list (v218). Null reads as detailed.
   TextColumn get siteDetailLayout => text().nullable()();
+  // Gear item page card order and visibility (v408, issue #4975): JSON array
+  // of {id, visible}. Null reads as the defaults.
+  TextColumn get equipmentDetailSections => text().nullable()();
   // Table view profile panel default visibility (v61)
   BoolColumn get showProfilePanelInTableView =>
       boolean().withDefault(const Constant(true))();
