@@ -157,8 +157,9 @@ void main() {
   // on the header string rather than on the saved PDF because the slate embeds
   // a subset font, whose glyph-indexed text pdfVisibleText cannot read back.
   test('the header runtime matches the table below it', () {
-    // 40 m: the 2'13" descent leaves the dive surfacing 13 s past a minute,
-    // which a runtime rounded up would print a minute late.
+    // 20 m for 28 min, no stops: the dive surfaces 20 s past a minute, which
+    // a runtime rounded up would print a minute late. A deco plan would not
+    // do: planned stops end on whole minutes of the dive (#5185).
     final plan = _plan().copyWith(
       mode: domain.PlanMode.oc,
       gfLow: 50,
@@ -167,7 +168,7 @@ void main() {
         PlanSegment.travel(
           id: 'down',
           fromDepth: 0,
-          targetDepth: 40,
+          targetDepth: 20,
           tankId: 'tank-1',
           gasMix: _air,
           order: 0,
@@ -175,8 +176,8 @@ void main() {
         ),
         PlanSegment.hold(
           id: 'bottom',
-          depth: 40,
-          durationMinutes: 25,
+          depth: 20,
+          durationMinutes: 28,
           tankId: 'tank-1',
           gasMix: _air,
           order: 1,
