@@ -301,6 +301,7 @@ class PlanResultsSheet extends ConsumerWidget {
             const Spacer(),
             HeaderInfoButton(
               title: context.l10n.plannerCanvas_contingency_title,
+              endGap: Spacing.s16,
               content: (context) => termsInfo(
                 context.l10n,
                 infoUnits(context),
@@ -309,7 +310,6 @@ class PlanResultsSheet extends ConsumerWidget {
                 terms: const [DiveTerm.turnPressure, DiveTerm.thirds],
               ),
             ),
-            const SizedBox(width: Spacing.s8),
             Icon(
               expanded ? Icons.expand_less : Icons.expand_more,
               size: 20,

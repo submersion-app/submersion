@@ -49,7 +49,16 @@ class SafetyReviewSection extends ConsumerStatefulWidget {
   /// and with no sitting given, the findings read only.
   final EditSession<Dive>? editing;
 
-  const SafetyReviewSection({required this.diveId, this.editing, super.key});
+  /// The card's margin; null takes the theme's, as on the dive page. A host
+  /// that lines the card up with its own content passes [EdgeInsets.zero].
+  final EdgeInsetsGeometry? margin;
+
+  const SafetyReviewSection({
+    required this.diveId,
+    this.editing,
+    this.margin,
+    super.key,
+  });
 
   @override
   ConsumerState<SafetyReviewSection> createState() =>
@@ -97,6 +106,7 @@ class _SafetyReviewSectionState extends ConsumerState<SafetyReviewSection> {
     );
 
     return CollapsibleSection(
+      margin: widget.margin,
       title: l10n.safetyReview_sectionTitle,
       icon: Icons.health_and_safety_outlined,
       trailing: Text(

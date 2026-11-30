@@ -99,7 +99,7 @@ class CompareSection extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -112,35 +112,34 @@ class CompareSection extends ConsumerWidget {
                     size: 20,
                     color: theme.colorScheme.primary,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Spacing.s8),
                   Expanded(
                     child: Text(
                       l10n.diveDetailSection_diveLab_name,
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                  HeaderInfoButton(
-                    title: l10n.diveDetailSection_diveLab_name,
-                    content: (context) =>
-                        diveLabCompareInfo(context.l10n, infoUnits(context)),
-                  ),
-                  // Its pencil, while the dive is unlocked, kept clear of the
-                  // info icon, which ends at the slot's edge (issue #5242).
-                  // The gap goes with the pencil: locked, the icon keeps the
-                  // corner.
+                  // The info icon keeps clear of the pencil after it while
+                  // the dive is unlocked; locked, the pencil draws nothing
+                  // and the icon keeps the corner (issue #5242).
                   Builder(
-                    builder: (context) =>
-                        RecordCardPencil.sizeOf(context) == Size.zero
-                        ? const SizedBox.shrink()
-                        : const SizedBox(width: Spacing.s8),
+                    builder: (context) => HeaderInfoButton(
+                      title: l10n.diveDetailSection_diveLab_name,
+                      endGap: RecordCardPencil.sizeOf(context) == Size.zero
+                          ? 0
+                          : Spacing.s16,
+                      content: (context) =>
+                          diveLabCompareInfo(context.l10n, infoUnits(context)),
+                    ),
                   ),
+                  // Its pencil, while the dive is unlocked.
                   RecordCardPencil(
                     cardTitle: l10n.diveDetailSection_diveLab_name,
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             body,
           ],
         ),

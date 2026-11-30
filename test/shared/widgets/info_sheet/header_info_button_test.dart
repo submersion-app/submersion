@@ -134,6 +134,38 @@ void main() {
     expect(rowTaps, 0);
   });
 
+  // A control after the icon: the slot keeps the gap, and a tap in it opens
+  // the sheet rather than reaching the row behind (the header's toggle).
+  testWidgets('HeaderInfoButton keeps an end gap that answers taps', (
+    tester,
+  ) async {
+    var rowTaps = 0;
+    await tester.pumpWidget(
+      testApp(
+        child: Center(
+          child: GestureDetector(
+            onTap: () => rowTaps++,
+            child: const HeaderInfoButton(
+              title: 'Results',
+              content: _content,
+              endGap: 16,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final slot = tester.getRect(find.byType(HeaderInfoButton));
+    final icon = tester.getRect(find.byIcon(Icons.info_outline));
+    expect(slot.width, 64);
+    expect(icon.right, moreOrLessEquals(slot.right - 16));
+
+    await tester.tapAt(Offset(icon.right + 8, icon.center.dy));
+    await tester.pumpAndSettle();
+    expect(find.text('What the tiles show.'), findsOneWidget);
+    expect(rowTaps, 0);
+  });
+
   testWidgets('a centred HeaderInfoButton keeps its icon mid-slot', (
     tester,
   ) async {

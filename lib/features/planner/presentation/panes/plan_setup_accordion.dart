@@ -154,6 +154,7 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                   if (planSetupSectionKeys.contains(key))
                     HeaderInfoButton(
                       title: title,
+                      endGap: Spacing.s16,
                       content: (context) => planSetupSectionInfo(
                         context.l10n,
                         infoUnits(context),
@@ -161,8 +162,6 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                         title: title,
                       ),
                     ),
-                  if (planSetupSectionKeys.contains(key))
-                    const SizedBox(width: Spacing.s8),
                   ListenableBuilder(
                     listenable: _controllerFor(key),
                     builder: (context, _) => AnimatedRotation(

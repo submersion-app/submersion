@@ -132,6 +132,8 @@ class RangeStatsPanel extends ConsumerWidget {
                 HeaderInfoButton(
                   title: context.l10n.diveLog_rangeStats_title,
                   height: 40,
+                  // Clear of the close button after it (issue #5242).
+                  endGap: Spacing.s16,
                   content: (context) {
                     final display = ref.read(gasConsumptionDisplayProvider);
                     return rangeStatsInfo(
@@ -142,9 +144,6 @@ class RangeStatsPanel extends ConsumerWidget {
                     );
                   },
                 ),
-                // Clear of the close button: the icon ends at its slot's
-                // edge (issue #5242).
-                const SizedBox(width: Spacing.s8),
                 IconButton(
                   onPressed: () {
                     ref
