@@ -38,6 +38,78 @@ void main() {
     expect(find.text('What the tiles show.'), findsOneWidget);
   });
 
+  // The icon sits flush with the slot's end, so a header's icon lines up with
+  // the card's content edge instead of floating 15 px inside it (#5242).
+  testWidgets('HeaderInfoButton draws its icon flush with the slot end', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        child: const Center(
+          child: HeaderInfoButton(title: 'Results', content: _content),
+        ),
+      ),
+    );
+
+    final slot = tester.getRect(find.byType(HeaderInfoButton));
+    final icon = tester.getRect(find.byIcon(Icons.info_outline));
+    expect(icon.right, moreOrLessEquals(slot.right));
+    expect(icon.center.dy, moreOrLessEquals(slot.center.dy));
+  });
+
+  testWidgets('HeaderInfoButton keeps the icon at the end of a narrow slot', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        child: const Center(
+          child: HeaderInfoButton(
+            title: 'Results',
+            content: _content,
+            width: 29,
+            height: 40,
+          ),
+        ),
+      ),
+    );
+
+    final slot = tester.getRect(find.byType(HeaderInfoButton));
+    final icon = tester.getRect(find.byIcon(Icons.info_outline));
+    expect(slot.size, const Size(29, 40));
+    expect(icon.right, moreOrLessEquals(slot.right));
+  });
+
+  testWidgets('HeaderInfoButton mirrors its icon to the slot start in Arabic', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('ar'),
+        child: const Center(
+          child: HeaderInfoButton(title: 'Results', content: _content),
+        ),
+      ),
+    );
+
+    final slot = tester.getRect(find.byType(HeaderInfoButton));
+    final icon = tester.getRect(find.byIcon(Icons.info_outline));
+    expect(icon.left, moreOrLessEquals(slot.left));
+  });
+
+  testWidgets('HeaderInfoButton opens the sheet from its icon', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        child: const Center(
+          child: HeaderInfoButton(title: 'Results', content: _content),
+        ),
+      ),
+    );
+
+    await tester.tapAt(tester.getCenter(find.byIcon(Icons.info_outline)));
+    await tester.pumpAndSettle();
+    expect(find.text('What the tiles show.'), findsOneWidget);
+  });
+
   testWidgets('InfoCorner without info adds nothing', (tester) async {
     const tiles = SizedBox(key: Key('tiles'), width: 300, height: 120);
     await tester.pumpWidget(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_gear_weights_section.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_deco_section.dart';
@@ -160,6 +161,8 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                         title: title,
                       ),
                     ),
+                  if (planSetupSectionKeys.contains(key))
+                    const SizedBox(width: Spacing.s8),
                   ListenableBuilder(
                     listenable: _controllerFor(key),
                     builder: (context, _) => AnimatedRotation(

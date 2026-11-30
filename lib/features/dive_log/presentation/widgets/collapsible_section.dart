@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
@@ -78,8 +79,9 @@ class CollapsibleSection extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    // The theme's margin, as every other card on the page takes, so the
+    // edges line up down the page (issue #5242).
     return Card(
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,8 +136,12 @@ class CollapsibleSection extends StatelessWidget {
                       headerActions!,
                       const SizedBox(width: 4),
                     ],
-                    if (info case final builder?)
+                    // The arrow takes the corner; the icon sits just
+                    // before it, clear of it.
+                    if (info case final builder?) ...[
                       HeaderInfoButton(title: title, content: builder),
+                      const SizedBox(width: Spacing.s8),
+                    ],
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
@@ -273,8 +279,12 @@ class CollapsibleCardSection extends StatelessWidget {
                       _flexibleTrailing(trailing!),
                       const SizedBox(width: 8),
                     ],
-                    if (info case final builder?)
+                    // The arrow takes the corner; the icon sits just
+                    // before it, clear of it.
+                    if (info case final builder?) ...[
                       HeaderInfoButton(title: title, content: builder),
+                      const SizedBox(width: Spacing.s8),
+                    ],
                     AnimatedRotation(
                       turns: isExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),

@@ -29,11 +29,14 @@ class InfoButton extends StatelessWidget {
       child: IconButton(
         icon: Icon(
           Icons.info_outline,
-          size: 18,
+          size: _infoIconSize,
           color: Theme.of(context).colorScheme.outline,
           semanticLabel: label,
         ),
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        constraints: const BoxConstraints(
+          minWidth: _infoButtonBox,
+          minHeight: _infoButtonBox,
+        ),
         padding: EdgeInsets.zero,
         onPressed: () => showInfoSheet(context, content(context)),
       ),
@@ -41,12 +44,20 @@ class InfoButton extends StatelessWidget {
   }
 }
 
+/// The [InfoButton]'s box and icon sizes, which set how far the icon sits
+/// inside the box on each side.
+const double _infoButtonBox = 48;
+const double _infoIconSize = 18;
+const double _infoIconInset = (_infoButtonBox - _infoIconSize) / 2;
+
 /// An [InfoButton] for a header row, laid out [height] tall so the row keeps
 /// its height.
 ///
-/// The 48 px button overflows the slot, so its splash and focus ring look as
-/// usual; taps land within the slot's [width] and [height], the title line the
-/// icon sits on.
+/// The icon sits flush with the slot's end, so it lines up with the content
+/// edge of the card it heads, in the card's top end corner (issue #5242). The
+/// 48 px button overflows the slot around it, so its splash and focus ring look
+/// as usual; taps land within the slot's [width] and [height], the title line
+/// the icon sits on.
 class HeaderInfoButton extends StatelessWidget {
   const HeaderInfoButton({
     super.key,
@@ -62,8 +73,8 @@ class HeaderInfoButton extends StatelessWidget {
   /// The height of the header's title line.
   final double height;
 
-  /// The slot's width: 48 by default, or a row's shared control width where
-  /// the header lines up a set of equal icon buttons.
+  /// The slot's width: 48 by default, which also keeps the icon clear of the
+  /// title before it. The icon always ends at the slot's end edge.
   final double width;
 
   @override
@@ -71,10 +82,17 @@ class HeaderInfoButton extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: OverflowBox(
-        maxWidth: 48,
-        maxHeight: 48,
-        child: InfoButton(title: title, content: content),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PositionedDirectional(
+            end: -_infoIconInset,
+            top: (height - _infoButtonBox) / 2,
+            width: _infoButtonBox,
+            height: _infoButtonBox,
+            child: InfoButton(title: title, content: content),
+          ),
+        ],
       ),
     );
   }

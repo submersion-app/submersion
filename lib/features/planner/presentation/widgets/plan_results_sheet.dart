@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -308,6 +309,7 @@ class PlanResultsSheet extends ConsumerWidget {
                 terms: const [DiveTerm.turnPressure, DiveTerm.thirds],
               ),
             ),
+            const SizedBox(width: Spacing.s8),
             Icon(
               expanded ? Icons.expand_less : Icons.expand_more,
               size: 20,
