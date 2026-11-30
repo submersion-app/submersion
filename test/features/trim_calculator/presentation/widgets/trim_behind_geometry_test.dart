@@ -231,6 +231,22 @@ void main() {
     expect(marks.single.draggable, isTrue);
   });
 
+  test('gear with no side in the hand is drawn half in each hand', () {
+    final g = layout([
+      el('light', 1, TrimSpot.hand, kind: TrimElementKind.gear),
+    ]);
+    final halves = g.marks.where((m) => m.elementId == 'light').toList();
+    expect(halves, hasLength(2));
+    expect(halves.every((m) => m.half), isTrue);
+    expect(halves.map((m) => m.kg), [0.5, 0.5]);
+    final s = g.silhouette;
+    final left = halves.singleWhere((m) => m.side == TrimLateral.left);
+    final right = halves.singleWhere((m) => m.side == TrimLateral.right);
+    expect(left.centre.dx, closeTo(s.leftArm.last.dx, 1e-6));
+    expect(left.centre.dy, closeTo(s.leftArm.last.dy, 1e-6));
+    expect(right.centre.dx, closeTo(s.rightArm.last.dx, 1e-6));
+  });
+
   test('the rear silhouette: the head beyond, the fins at the ankles', () {
     final g = layout(const []);
     final s = g.silhouette;

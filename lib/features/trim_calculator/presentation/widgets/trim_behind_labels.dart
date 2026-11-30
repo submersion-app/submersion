@@ -119,38 +119,30 @@ const double trimBehindLabelGap = 3;
 const int trimBehindLabelLines = 3;
 
 /// [text] laid out as a label on [side] draws it, within a [column] wide:
-/// set toward the drawing, wrapped over at most [trimBehindLabelLines].
-/// The caller disposes of it.
+/// set toward the drawing, wrapped over at most [trimBehindLabelLines],
+/// at the system text size [textScaler] gives. The caller disposes of it.
 TextPainter trimBehindLabelPainter({
   required String text,
   required TextStyle style,
   required TrimLateral side,
   required double column,
+  TextScaler textScaler = TextScaler.noScaling,
 }) => TextPainter(
   text: TextSpan(text: text, style: style),
   textDirection: TextDirection.ltr,
+  textScaler: textScaler,
   textAlign: side == TrimLateral.left ? TextAlign.right : TextAlign.left,
   maxLines: trimBehindLabelLines,
   ellipsis: '…',
 )..layout(maxWidth: column);
 
-/// The height the labels of [sizes] need to stack apart on each side, with
-/// [gap] between: the taller side's stack (issue #5249). A view given less
-/// would have to push its labels onto each other.
-double trimBehindLabelsHeight(
-  Map<TrimBehindMark, Size> sizes, {
+/// The height labels of [heights] need stacked on one side, [gap] between
+/// each (issue #5249). A view given less would have to push its labels onto
+/// each other.
+double trimBehindStackHeight(
+  Iterable<double> heights, {
   double gap = trimBehindLabelGap,
 }) {
-  var tallest = 0.0;
-  for (final side in const [TrimLateral.left, TrimLateral.right]) {
-    final heights = [
-      for (final MapEntry(key: m, value: size) in sizes.entries)
-        if (m.side == side) size.height,
-    ];
-    if (heights.isEmpty) continue;
-    final stack =
-        heights.fold(0.0, (sum, h) => sum + h) + gap * (heights.length - 1);
-    tallest = math.max(tallest, stack);
-  }
-  return tallest;
+  if (heights.isEmpty) return 0;
+  return heights.fold(0.0, (sum, h) => sum + h) + gap * (heights.length - 1);
 }

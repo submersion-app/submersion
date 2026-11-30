@@ -173,9 +173,13 @@ class TrimBehindGeometry {
       final offset = e.spot.sided ? e.spot.lateralM(scene.body) : 0.0;
       final kg = e.totalSinkKg;
       // Lead and test items carried on both sides are split evenly; a piece
-      // of gear logged with no side sits on the spine, as one.
+      // of gear logged with no side sits on the spine, as one, unless it is
+      // carried on a limb, where it is counted half on each (the arms and
+      // legs are drawn off the spine, so there is nothing there to hold it).
       final splits =
-          e.kind == TrimElementKind.lead || e.kind == TrimElementKind.test;
+          e.kind == TrimElementKind.lead ||
+          e.kind == TrimElementKind.test ||
+          e.spot.segment != TrimSegment.torso;
       if (splits && e.spot.sided && e.lateral == TrimLateral.centre) {
         placed
           ..add(_Placed(e, TrimLateral.left, -offset, z, kg / 2, half: true))

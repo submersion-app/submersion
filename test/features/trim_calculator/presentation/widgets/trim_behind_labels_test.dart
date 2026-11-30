@@ -107,17 +107,16 @@ void main() {
     }
   });
 
-  test('the height labels need is the taller side stacked, gaps between', () {
-    final sizes = {for (final m in rig.marks) m: const Size(60, 28)};
-    // Four on the left, two on the right.
-    expect(trimBehindLabelsHeight(sizes), 4 * 28 + 3 * trimBehindLabelGap);
-    expect(trimBehindLabelsHeight(const {}), 0);
+  test('a stack is the labels heights with a gap between each', () {
+    expect(trimBehindStackHeight([28, 28, 40]), 96 + 2 * trimBehindLabelGap);
+    expect(trimBehindStackHeight([28]), 28);
+    expect(trimBehindStackHeight(const []), 0);
   });
 
   test('labels given the height they need never overlap (issue #5249)', () {
     const tall = Size(60, 46);
-    final sizes = {for (final m in rig.marks) m: tall};
-    final needed = trimBehindLabelsHeight(sizes);
+    // Four on the left, the taller side.
+    final needed = trimBehindStackHeight([for (var i = 0; i < 4; i++) 46]);
     expect(needed, greaterThan(box.height / 2));
     final g = TrimBehindGeometry(
       box: Rect.fromLTWH(0, 0, box.width, needed),

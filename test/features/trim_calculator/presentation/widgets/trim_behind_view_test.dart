@@ -252,6 +252,7 @@ void main() {
             style: p.textStyle,
             side: m.side,
             column: g.labelColumn,
+            textScaler: p.textScaler,
           ),
       };
       addTearDown(() {
@@ -278,6 +279,24 @@ void main() {
       }
     },
   );
+
+  testWidgets('moving a piece across never resizes the canvas', (tester) async {
+    await pump(tester, width: 220, rig: crowded);
+    final before = tester.getSize(find.byKey(TrimBehindView.canvasKey));
+    // Every left piece over to the right, one at a time.
+    for (final id in ['trim-l', 'hip-l', 'belt-l', 'thigh-l', 'ankle-l']) {
+      controller.setSide(id, TrimLateral.right);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byKey(TrimBehindView.canvasKey)),
+        before,
+        reason: id,
+      );
+    }
+    controller.cycleSide('light');
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byKey(TrimBehindView.canvasKey)), before);
+  });
 
   testWidgets('the diver from behind follows the arms and knees sliders', (
     tester,

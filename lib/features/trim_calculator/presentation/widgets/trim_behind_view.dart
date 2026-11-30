@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -96,12 +97,14 @@ class _TrimBehindViewState extends State<TrimBehindView> {
               drawingHeight: drawingHeight,
             );
         // Laid out once to learn the height its drawing needs, then in a
-        // canvas that height or, when a side carries more labels than
-        // that holds, as tall as they need to stack apart (issue #5249),
-        // the drawing kept its size and centred.
-        final first = layout(height);
-        final fitted = first.fittedHeight;
-        final canvasHeight = math.max(fitted, _labelsHeight(context, first));
+        // canvas that height or, when the labels need more room, as tall
+        // as they need to stack apart (issue #5249), the drawing kept its
+        // size and centred.
+        final fitted = layout(height).fittedHeight;
+        final canvasHeight = math.max(
+          fitted,
+          _labelRoom(context, TrimBehindGeometry.labelColumnOf(width)),
+        );
         final geometry = _geometry = layout(
           canvasHeight,
           drawingHeight: fitted,
@@ -135,42 +138,72 @@ class _TrimBehindViewState extends State<TrimBehindView> {
   TextStyle _labelStyle(ThemeData theme) =>
       theme.textTheme.labelSmall ?? const TextStyle(fontSize: 11);
 
+  /// A piece's label: its name, [kg] under it.
+  String _labelText(BuildContext context, TrimElement e, double kg) =>
+      '${trimElementName(e, context.l10n)}\n'
+      '${widget.units.formatWeight(trimShownKg(kg))}';
+
   /// Each piece on a side by name, its weight under it.
   Map<TrimBehindMark, String> _labels(
     BuildContext context,
     TrimBehindGeometry geometry,
   ) {
-    final units = widget.units;
     final byId = {for (final e in _c.scene.elements) e.id: e};
     return {
       for (final m in geometry.marks)
         if (m.side != TrimLateral.centre)
-          if (byId[m.elementId] case final e?)
-            m:
-                '${trimElementName(e, context.l10n)}\n'
-                '${units.formatWeight(trimShownKg(m.kg))}',
+          if (byId[m.elementId] case final e?) m: _labelText(context, e, m.kg),
     };
   }
 
-  /// The height [geometry]'s labels need to stack apart, laid out as the
-  /// painter lays them out.
-  double _labelsHeight(BuildContext context, TrimBehindGeometry geometry) {
+  /// What [_labelRoom] last measured, and for what.
+  (String, double, TextStyle, TextScaler)? _roomKey;
+  double _room = 0;
+
+  /// The height the labels need whichever side each piece is on (issue
+  /// #5249): every piece that can take a side, stacked on one side, at its
+  /// taller label (whole or half), laid out as the painter lays them out.
+  /// Moving a piece across therefore never resizes the canvas under the
+  /// finger. Measured again only when a label, the style, the text size or
+  /// the column changes, not as the diver is posed.
+  double _labelRoom(BuildContext context, double column) {
     final style = _labelStyle(Theme.of(context));
-    final sizes = <TrimBehindMark, Size>{};
-    for (final MapEntry(key: m, value: text) in _labels(
-      context,
-      geometry,
-    ).entries) {
-      final painter = trimBehindLabelPainter(
-        text: text,
-        style: style,
-        side: m.side,
-        column: geometry.labelColumn,
-      );
-      sizes[m] = painter.size;
-      painter.dispose();
+    final scaler = MediaQuery.textScalerOf(context);
+    final texts = [
+      for (final e in _c.scene.elements)
+        if (e.spot.sided)
+          [
+            for (final kg in {e.totalSinkKg, e.totalSinkKg / 2})
+              _labelText(context, e, kg),
+          ],
+    ];
+    final key = (
+      texts.map((t) => t.join('\u0002')).join('\u0001'),
+      column,
+      style,
+      scaler,
+    );
+    if (key == _roomKey) return _room;
+    double tallest(List<String> forms) {
+      var h = 0.0;
+      for (final text in forms) {
+        final painter = trimBehindLabelPainter(
+          text: text,
+          style: style,
+          side: TrimLateral.left,
+          column: column,
+          textScaler: scaler,
+        );
+        h = math.max(h, painter.height);
+        painter.dispose();
+      }
+      return h;
     }
-    return trimBehindLabelsHeight(sizes);
+
+    _roomKey = key;
+    return _room = trimBehindStackHeight([
+      for (final forms in texts) tallest(forms),
+    ]);
   }
 
   Widget _canvas(
@@ -211,6 +244,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
           colors: TrimBehindColors.of(theme.colorScheme),
           labels: _labels(context, geometry),
           textStyle: _labelStyle(theme),
+          textScaler: MediaQuery.textScalerOf(context),
           selectedElementId: _dragId,
           dragAt: _moving ? _dragAt : null,
         ),

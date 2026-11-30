@@ -66,6 +66,7 @@ class TrimBehindPainter extends CustomPainter {
     required this.colors,
     required this.labels,
     required this.textStyle,
+    this.textScaler = TextScaler.noScaling,
     this.selectedElementId,
     this.dragAt,
   });
@@ -77,6 +78,9 @@ class TrimBehindPainter extends CustomPainter {
   /// its own half.
   final Map<TrimBehindMark, String> labels;
   final TextStyle textStyle;
+
+  /// The system text size the labels are set at.
+  final TextScaler textScaler;
   final String? selectedElementId;
   final Offset? dragAt;
 
@@ -119,6 +123,7 @@ class TrimBehindPainter extends CustomPainter {
             style: textStyle.copyWith(color: colors.label),
             side: m.side,
             column: column,
+            textScaler: textScaler,
           ),
     };
     final leader = Paint()
@@ -235,5 +240,6 @@ class TrimBehindPainter extends CustomPainter {
       old.colors != colors ||
       old.selectedElementId != selectedElementId ||
       old.dragAt != dragAt ||
-      old.textStyle != textStyle;
+      old.textStyle != textStyle ||
+      old.textScaler != textScaler;
 }
