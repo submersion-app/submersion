@@ -24,6 +24,15 @@ final siteCatalogueProvider = Provider<SiteCatalogue>(
 /// reads again when the first import of a session lands.
 final siteCatalogueRevisionProvider = StateProvider<int>((ref) => 0);
 
+/// When the site catalogue this device holds was generated (issue #5218),
+/// read again when an import lands. Null before an import or when the file
+/// did not say: an undated catalogue offers no update and writes nothing
+/// to what the diver saw.
+final siteCatalogueDateProvider = FutureProvider<DateTime?>((ref) {
+  ref.watch(siteCatalogueRevisionProvider);
+  return ref.watch(siteCatalogueProvider).generatedAt();
+});
+
 /// The importer, one per app run so overlapping calls share a run.
 final siteCatalogueImporterProvider = Provider<SiteCatalogueImporter>(
   (ref) => SiteCatalogueImporter(),
@@ -100,6 +109,7 @@ final catalogueAdoptionServiceProvider = Provider<CatalogueAdoptionService>((
     // geocoder names it for their other sites.
     loadSeas: SeaAreaService.load,
     placeNameLanguage: () => ref.read(placeNameLanguageProvider),
+    catalogueDate: () => ref.read(siteCatalogueProvider).generatedAt(),
   );
 });
 

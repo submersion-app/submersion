@@ -20937,6 +20937,28 @@ abstract class AppLocalizations {
   /// **'Check these ({count})'**
   String diveSites_gapReview_sectionCheck(Object count);
 
+  /// No description provided for @diveSites_gapReview_sectionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated in the catalogue ({count})'**
+  String diveSites_gapReview_sectionUpdated(int count);
+
+  /// No description provided for @diveSites_gapReview_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {fields}'**
+  String diveSites_gapReview_changed(String fields);
+
+  /// No description provided for @diveSites_gapReview_changedField.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} {value} (yours {yours})'**
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  );
+
   /// No description provided for @diveSites_gapReview_empty.
   ///
   /// In en, this message translates to:
@@ -21013,6 +21035,12 @@ abstract class AppLocalizations {
   /// **'Your site'**
   String get diveSites_gapCompare_yours;
 
+  /// No description provided for @diveSites_gapCompare_was.
+  ///
+  /// In en, this message translates to:
+  /// **'was {value}'**
+  String diveSites_gapCompare_was(String value);
+
   /// No description provided for @diveSites_gapCompare_record.
   ///
   /// In en, this message translates to:
@@ -21084,6 +21112,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The built-in catalogue has more details for this site.'**
   String get diveSites_gapLine_linked;
+
+  /// No description provided for @diveSites_gapLine_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in catalogue has updated details for this site.'**
+  String get diveSites_gapLine_updated;
 
   /// No description provided for @diveSites_gapLine_unlinked.
   ///
@@ -106717,6 +106751,12 @@ abstract class AppLocalizations {
   /// **'Built-in equipment catalogue has details for this model'**
   String get equipment_catalogue_offerLine;
 
+  /// No description provided for @equipment_catalogue_updatedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue has updated details for this model'**
+  String get equipment_catalogue_updatedLine;
+
   /// No description provided for @equipment_catalogue_review.
   ///
   /// In en, this message translates to:
@@ -106771,6 +106811,12 @@ abstract class AppLocalizations {
   /// **'Catalogue'**
   String get equipment_catalogue_col_catalogue;
 
+  /// No description provided for @equipment_catalogue_was.
+  ///
+  /// In en, this message translates to:
+  /// **'was {value}'**
+  String equipment_catalogue_was(String value);
+
   /// No description provided for @equipment_catalogue_none.
   ///
   /// In en, this message translates to:
@@ -106818,6 +106864,28 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check these ({count})'**
   String equipment_catalogueReview_sectionCheck(int count);
+
+  /// No description provided for @equipment_catalogueReview_sectionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated in the catalogue ({count})'**
+  String equipment_catalogueReview_sectionUpdated(int count);
+
+  /// No description provided for @equipment_catalogueReview_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {fields}'**
+  String equipment_catalogueReview_changed(String fields);
+
+  /// No description provided for @equipment_catalogueReview_changedField.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} {value} (yours {yours})'**
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  );
 
   /// No description provided for @equipment_catalogueReview_adds.
   ///

@@ -201,12 +201,17 @@ abstract final class ChangeLogScope {
   /// Runs [body] with the triggers silenced, then records one summary
   /// operation. For a full library write on a device with none of its own,
   /// which would otherwise log the whole library.
+  ///
+  /// With [recordSummary] false nothing is recorded at all: for a write the
+  /// diver did not make and would not recognise, such as remembering what
+  /// the catalogue said for links they already have (issue #5218).
   static Future<T> suppressed<T>(
     AppDatabase? db, {
     required String label,
     required ChangeLogSource source,
     int? Function(T result)? summaryCount,
     Duration lease = kChangeLogLease,
+    bool recordSummary = true,
     required Future<T> Function() body,
   }) async {
     if (db == null) return body();
@@ -224,6 +229,7 @@ abstract final class ChangeLogScope {
     }
     renewal?.cancel();
     if (held) await _endSuppression(db);
+    if (!recordSummary) return result;
     await summary(
       db,
       label: label,

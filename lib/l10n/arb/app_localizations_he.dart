@@ -12993,6 +12993,25 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'עודכנו בקטלוג ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'השתנה: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (שלך $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'האתרים שלך כבר כוללים את כל מה שיש לקטלוג המובנה עבורם.';
 
@@ -13048,6 +13067,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'האתר שלך';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'היה $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'הרשומה המובנית';
 
   @override
@@ -13089,6 +13113,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'לקטלוג המובנה יש פרטים נוספים על האתר הזה.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'לקטלוג המובנה יש פרטים מעודכנים על האתר הזה.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -67022,6 +67050,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'בקטלוג הציוד המובנה יש פרטים על הדגם הזה';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'בקטלוג יש פרטים מעודכנים על הדגם הזה';
+
+  @override
   String get equipment_catalogue_review => 'עיון';
 
   @override
@@ -67051,6 +67083,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'קטלוג';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'היה $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'אין';
 
   @override
@@ -67077,6 +67114,25 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'כדאי לבדוק ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'עודכנו בקטלוג ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'השתנה: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (שלך $yours)';
   }
 
   @override

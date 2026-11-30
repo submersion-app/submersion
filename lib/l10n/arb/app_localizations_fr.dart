@@ -13319,6 +13319,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Mis à jour dans le catalogue ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Modifié : $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (le tien $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Tes sites contiennent déjà tout ce que le catalogue intégré propose pour eux.';
 
@@ -13375,6 +13394,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Ton site';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'avant $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Fiche intégrée';
 
   @override
@@ -13416,6 +13440,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'Le catalogue intégré a d\'autres détails pour ce site.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'Le catalogue intégré a des détails mis à jour pour ce site.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -68555,6 +68583,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le catalogue d\'équipement intégré contient des détails pour ce modèle';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'Le catalogue a des détails mis à jour pour ce modèle';
+
+  @override
   String get equipment_catalogue_review => 'Vérifier';
 
   @override
@@ -68582,6 +68614,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_catalogue_col_catalogue => 'Catalogue';
+
+  @override
+  String equipment_catalogue_was(String value) {
+    return 'avant $value';
+  }
 
   @override
   String get equipment_catalogue_none => 'Aucun';
@@ -68612,6 +68649,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'À vérifier ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Mis à jour dans le catalogue ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Modifié : $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (le vôtre $yours)';
   }
 
   @override

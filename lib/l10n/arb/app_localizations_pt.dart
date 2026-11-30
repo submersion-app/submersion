@@ -13283,6 +13283,25 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Atualizados no catálogo ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Alterado: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (o seu $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Os seus pontos já têm tudo o que o catálogo integrado tem para eles.';
 
@@ -13339,6 +13358,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'O seu ponto';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'antes $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Registo integrado';
 
   @override
@@ -13380,6 +13404,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'O catálogo integrado tem mais detalhes para este ponto.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'O catálogo integrado tem detalhes atualizados para este ponto.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -68390,6 +68418,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O catálogo de equipamento integrado tem dados deste modelo';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'O catálogo tem dados atualizados deste modelo';
+
+  @override
   String get equipment_catalogue_review => 'Rever';
 
   @override
@@ -68420,6 +68452,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catálogo';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'antes $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Nenhum';
 
   @override
@@ -68448,6 +68485,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'A verificar ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Atualizados no catálogo ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Alterado: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (o teu $yours)';
   }
 
   @override

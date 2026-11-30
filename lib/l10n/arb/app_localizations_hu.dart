@@ -13250,6 +13250,25 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Frissült a katalógusban ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Változott: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (az Öné $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'A merülőhelyei már mindent tartalmaznak, amit a beépített katalógus tud róluk.';
 
@@ -13307,6 +13326,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Az Ön merülőhelye';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'korábban $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Beépített bejegyzés';
 
   @override
@@ -13348,6 +13372,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'A beépített katalógusban további adatok vannak erről a merülőhelyről.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'A beépített katalógusban frissült adatok vannak erről a merülőhelyről.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -68018,6 +68046,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A beépített felszereléskatalógus adatokat tartalmaz erről a modellről';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'A katalógusban frissült adatok vannak erről a modellről';
+
+  @override
   String get equipment_catalogue_review => 'Átnézés';
 
   @override
@@ -68048,6 +68080,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Katalógus';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'korábban $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Nincs';
 
   @override
@@ -68076,6 +68113,25 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Ellenőrizendők ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Frissült a katalógusban ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Változott: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (saját $yours)';
   }
 
   @override

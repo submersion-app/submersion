@@ -13082,6 +13082,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Updated in the catalogue ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Changed: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (yours $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Your sites already carry everything the built-in catalogue has for them.';
 
@@ -13137,6 +13156,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Your site';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Built-in record';
 
   @override
@@ -13178,6 +13202,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'The built-in catalogue has more details for this site.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'The built-in catalogue has updated details for this site.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -67388,6 +67416,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Built-in equipment catalogue has details for this model';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'The catalogue has updated details for this model';
+
+  @override
   String get equipment_catalogue_review => 'Review';
 
   @override
@@ -67418,6 +67450,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catalogue';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'None';
 
   @override
@@ -67446,6 +67483,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Check these ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Updated in the catalogue ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Changed: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (yours $yours)';
   }
 
   @override

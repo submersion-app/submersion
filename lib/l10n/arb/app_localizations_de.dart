@@ -13276,6 +13276,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Im Katalog aktualisiert ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Geändert: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (deine $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Deine Tauchplätze enthalten bereits alles, was der integrierte Katalog zu ihnen hat.';
 
@@ -13333,6 +13352,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Dein Tauchplatz';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'vorher $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Integrierter Eintrag';
 
   @override
@@ -13374,6 +13398,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'Der integrierte Katalog hat weitere Angaben zu diesem Tauchplatz.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'Der integrierte Katalog hat aktualisierte Angaben zu diesem Tauchplatz.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -68283,6 +68311,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der integrierte Ausrüstungskatalog hat Angaben zu diesem Modell';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'Der Katalog hat aktualisierte Angaben zu diesem Modell';
+
+  @override
   String get equipment_catalogue_review => 'Prüfen';
 
   @override
@@ -68313,6 +68345,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Katalog';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'vorher $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Keine';
 
   @override
@@ -68341,6 +68378,25 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Bitte prüfen ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Im Katalog aktualisiert ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Geändert: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (deine $yours)';
   }
 
   @override
