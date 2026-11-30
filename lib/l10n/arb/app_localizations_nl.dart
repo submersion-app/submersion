@@ -9238,6 +9238,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (duikcomputer)';
 
   @override
+  String get diveLog_legend_label_trim => 'Trim';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -12747,6 +12750,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'Malediven';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'Middellandse Zee';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'Filipijnen';
@@ -20635,9 +20641,9 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          '$count daarvan hebben een bijschrift of favoriet opgeslagen in Submersion, en die details gaan verloren.',
+          '$count daarvan hebben details die alleen in Submersion zijn opgeslagen (bijschrift, favoriet, tags, soorten, personen of uitrusting), en die details gaan verloren.',
       one:
-          'Eén daarvan heeft een bijschrift of favoriet opgeslagen in Submersion, en die details gaan verloren.',
+          'Eén daarvan heeft details die alleen in Submersion zijn opgeslagen (bijschrift, favoriet, tags, soorten, personen of uitrusting), en die details gaan verloren.',
     );
     return '$_temp0';
   }
@@ -21298,6 +21304,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_perdixOverlay_labelTank => 'TANK';
+
+  @override
+  String get media_perdixOverlay_labelCylinders => 'FLESSEN';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'LINKS';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'RECHTS';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
 
   @override
   String get media_perdixOverlay_labelTemp => 'TEMP';
@@ -23338,6 +23359,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Profiel toont drijfvermogen';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'Profiel toont trim';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'Profiel toont Avelo-drijfvermogen';
 
@@ -24465,6 +24489,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (duikcomputer)';
+
+  @override
+  String get settings_appearance_metric_trim => 'Trim';
 
   @override
   String get settings_appearance_metric_events => 'Gebeurtenissen';
@@ -44467,6 +44494,190 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen duikersprofielgegevens. Voeg noodcontacten, medische gegevens en verzekering toe in het duikersprofiel.';
 
   @override
+  String get emergencyTag_title => 'Noodtag';
+
+  @override
+  String get emergencyTag_intro =>
+      'Zet je noodgegevens op een NFC-tag of een geprinte kaart voor je uitrusting. Wie je helpt, kan ze met de eigen telefoon lezen, zonder Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'Iedereen die de tag aantikt, kan op elk moment alles erop lezen, totdat je de tag opnieuw schrijft of verwijdert.';
+
+  @override
+  String get emergencyTag_tap_title => 'Als iemand de tag aantikt';
+
+  @override
+  String get emergencyTag_tap_link => 'Een webpagina openen';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'Toont je gegevens op elke telefoon met bereik.';
+
+  @override
+  String get emergencyTag_tap_call => 'Een nummer bellen';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'Elke telefoon biedt aan het te bellen, ook zonder bereik.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'De tag bevat je gegevens ook als platte tekst, die NFC-lees-apps zonder bereik tonen.';
+
+  @override
+  String get emergencyTag_includeText =>
+      'Gegevens ook als platte tekst schrijven';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'NFC-lees-apps tonen die zonder bereik. Zet het uit om meer gegevens in de link kwijt te kunnen.';
+
+  @override
+  String get emergencyTag_callTarget => 'Te bellen nummer';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'Noodcontact 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'Noodcontact 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer =>
+      '24-uurs noodlijn van de verzekeraar';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'Voeg een telefoonnummer toe aan een noodcontact, of de 24-uurs noodlijn van je verzekeraar, om dit te gebruiken.';
+
+  @override
+  String get emergencyTag_include_title => 'Wat erop komt';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'Je naam staat er altijd op.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'Geboortejaar';
+
+  @override
+  String get emergencyTag_field_allergies => 'Allergieën';
+
+  @override
+  String get emergencyTag_field_medications => 'Medicijnen';
+
+  @override
+  String get emergencyTag_field_bloodType => 'Bloedgroep';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'Medische notities';
+
+  @override
+  String get emergencyTag_field_contact1 => 'Noodcontact 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'Noodcontact 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'Verzekering';
+
+  @override
+  String get emergencyTag_field_policy => 'Polisnummer';
+
+  @override
+  String get emergencyTag_notRecorded => 'Niet vastgelegd';
+
+  @override
+  String get emergencyTag_preview_title => 'Voorbeeld';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'Ongeveer $bytesString bytes op de tag.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'Past op een $tag-tag of groter.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'Te groot voor gangbare tags. Sommige gegevens worden weggelaten om te passen.';
+
+  @override
+  String get emergencyTag_write => 'NFC-tag schrijven';
+
+  @override
+  String get emergencyTag_print => 'Kaart afdrukken';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'Je keuzes voor de noodtag konden niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String get emergencyTag_open => 'Noodtag';
+
+  @override
+  String get emergencyTag_text_header => 'NOODINFORMATIE';
+
+  @override
+  String get emergencyTag_text_name => 'Naam';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'geboren $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'Noodcontact';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'polis $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24-uurs noodlijn $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'Geschreven op $date met Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'Sommige gegevens zijn weggelaten om op de tag te passen.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'Scan om deze gegevens op een telefoon te zien.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'Scan om te bellen.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'Deze tag bevat alleen de link. De webpagina ervan toont deze gegevens:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'De kaart kon niet worden gemaakt. Probeer het opnieuw.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'Deze tag is te klein ($capacity bytes), zelfs voor je naam en de link of het nummer.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'Keuzes voor de noodtag';
+
+  @override
   String get addChamber_title => 'Kamer toevoegen';
 
   @override
@@ -57307,6 +57518,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_species_openSpeciesPage => 'Soortpagina';
 
   @override
+  String get media_species_cropSuggested => 'Suggestie, niet getagd';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'Afbeelding $index van $count';
   }
@@ -57920,6 +58134,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (duikcomputer)';
 
   @override
+  String get enum_profileMetric_trim => 'Trim';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'Cellen';
 
   @override
@@ -57933,6 +58150,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'Trim';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2-celspreiding';
@@ -65841,6 +66061,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'De Avelo-modus van Shearwater legt deze waarden vast zoals de duikcomputer ze registreerde: Avelo-drijfvermogen (negatief is zwaar), het resterende gas in de Hydrotank als percentage en de eigen RMV van de computer. De app berekent ze niet, en dit drijfvermogen is niet het gemodelleerde drijfvermogen van de drijfvermogenkaart.';
 
   @override
+  String get info_term_trimProfile_label => 'Trim';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'De hoek die de duikcomputer voor zijn eigen kanteling heeft vastgelegd: positief is hoofd omhoog, negatief hoofd omlaag en 0 is vlak. Bij een polscomputer volgt hij de onderarm en het lichaam.';
+
+  @override
   String get info_term_hypercapnia_label => 'Hypercapnie';
 
   @override
@@ -67638,6 +67865,82 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'Niet dit model';
+
+  @override
+  String get equipment_catalogue_noThanks => 'Nee, bedankt';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'Uitrusting vergelijken met de uitrustingscatalogus';
+
+  @override
+  String get equipment_catalogueReview_title =>
+      'Catalogusgegevens voor je uitrusting';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'Zelfde model ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'Controleer deze ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'Voegt toe: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'links van de fabrikant';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'Koppelt het aan dit model';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'Catalogus: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'Toepassen ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'Nog niets in de catalogus komt overeen met je uitrusting. Nieuwe modellen komen met catalogusupdates.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items bijgewerkt',
+      one: '$count item bijgewerkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error =>
+      'De wijzigingen konden niet worden toegepast';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'Er is niets bijgewerkt. De uitrusting is gewijzigd sinds deze lijst is gemaakt, of mist merk en model.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'Je uitrusting of de catalogus kon niet worden gelezen';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'Er zijn catalogusgegevens voor je uitrusting';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'Bekijken';
 
   @override
   String equipment_catalogue_apply(int count) {

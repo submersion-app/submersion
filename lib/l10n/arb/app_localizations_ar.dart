@@ -9427,6 +9427,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (الكمبيوتر)';
 
   @override
+  String get diveLog_legend_label_trim => 'الوضعية';
+
+  @override
   String get diveLog_legend_source_dc => 'DC';
 
   @override
@@ -13000,6 +13003,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveSites_import_quickSearch_maldives => 'المالديف';
+
+  @override
+  String get diveSites_import_quickSearch_mediterranean => 'البحر المتوسط';
 
   @override
   String get diveSites_import_quickSearch_philippines => 'الفلبين';
@@ -21087,15 +21093,15 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       many:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       few:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       two:
-          'يحتوي اثنان منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي اثنان منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       one:
-          'يحتوي واحد منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي واحد منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
     );
     return '$_temp0';
   }
@@ -21808,6 +21814,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_perdixOverlay_labelTank => 'TANK';
+
+  @override
+  String get media_perdixOverlay_labelCylinders => 'الأسطوانات';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'يسار';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'يمين';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
 
   @override
   String get media_perdixOverlay_labelTemp => 'الحرارة';
@@ -23877,6 +23898,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_defaultShowBuoyancy => 'الملف يعرض الطفو';
 
   @override
+  String get settings_conflict_field_defaultShowTrim => 'الملف يعرض الوضعية';
+
+  @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
       'الملف يعرض طفو Avelo';
 
@@ -25018,6 +25042,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (الكمبيوتر)';
+
+  @override
+  String get settings_appearance_metric_trim => 'الوضعية';
 
   @override
   String get settings_appearance_metric_events => 'الأحداث';
@@ -45343,6 +45370,188 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد بيانات ملف الغواص. أضف جهات اتصال الطوارئ والبيانات الطبية والتأمين في ملف الغواص.';
 
   @override
+  String get emergencyTag_title => 'بطاقة NFC للطوارئ';
+
+  @override
+  String get emergencyTag_intro =>
+      'ضع بيانات الطوارئ الخاصة بك على بطاقة NFC أو بطاقة مطبوعة لمعداتك. يستطيع من يساعدك قراءتها بهاتفه، دون Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'يستطيع أي شخص يلمس البطاقة بهاتفه قراءة كل ما عليها في أي وقت، حتى تعيد كتابتها أو تزيلها.';
+
+  @override
+  String get emergencyTag_tap_title => 'عندما يلمس أحدهم البطاقة بهاتفه';
+
+  @override
+  String get emergencyTag_tap_link => 'فتح صفحة ويب';
+
+  @override
+  String get emergencyTag_tap_linkHint => 'تعرض بياناتك على أي هاتف فيه تغطية.';
+
+  @override
+  String get emergencyTag_tap_call => 'الاتصال برقم';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'يعرض أي هاتف الاتصال به، حتى دون تغطية.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'تحمل البطاقة بياناتك أيضًا كنص عادي، تعرضه تطبيقات قراءة NFC دون تغطية.';
+
+  @override
+  String get emergencyTag_includeText => 'كتابة البيانات أيضًا كنص عادي';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'تعرضه تطبيقات قراءة NFC دون إشارة. أوقفه لتتسع بيانات أكثر في الرابط.';
+
+  @override
+  String get emergencyTag_callTarget => 'الرقم المطلوب الاتصال به';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'جهة اتصال الطوارئ 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'جهة اتصال الطوارئ 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer =>
+      'خط شركة التأمين على مدار 24 ساعة';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'لاستخدام هذا، أضف رقم هاتف إلى جهة اتصال طوارئ، أو خط شركة التأمين على مدار 24 ساعة.';
+
+  @override
+  String get emergencyTag_include_title => 'ما يُكتب على البطاقة';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'يُكتب اسمك دائمًا.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'سنة الميلاد';
+
+  @override
+  String get emergencyTag_field_allergies => 'الحساسية';
+
+  @override
+  String get emergencyTag_field_medications => 'الأدوية';
+
+  @override
+  String get emergencyTag_field_bloodType => 'فصيلة الدم';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'ملاحظات طبية';
+
+  @override
+  String get emergencyTag_field_contact1 => 'جهة اتصال الطوارئ 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'جهة اتصال الطوارئ 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'التأمين';
+
+  @override
+  String get emergencyTag_field_policy => 'رقم الوثيقة';
+
+  @override
+  String get emergencyTag_notRecorded => 'غير مسجَّل';
+
+  @override
+  String get emergencyTag_preview_title => 'معاينة';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'نحو $bytesString بايت على البطاقة.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'تتسع لها بطاقة $tag أو أكبر.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'أكبر مما تتسع له البطاقات الشائعة. ستُحذف بعض التفاصيل لتتسع.';
+
+  @override
+  String get emergencyTag_write => 'كتابة بطاقة NFC';
+
+  @override
+  String get emergencyTag_print => 'طباعة بطاقة';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'تعذّر حفظ اختياراتك لبطاقة NFC للطوارئ. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get emergencyTag_open => 'بطاقة NFC للطوارئ';
+
+  @override
+  String get emergencyTag_text_header => 'معلومات الطوارئ';
+
+  @override
+  String get emergencyTag_text_name => 'الاسم';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'مواليد $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'جهة اتصال الطوارئ';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'وثيقة $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return 'خط 24 ساعة $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'كُتبت في $date باستخدام Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'حُذفت بعض التفاصيل لتتسع البطاقة.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'امسح الرمز لعرض هذه التفاصيل على الهاتف.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'امسح الرمز للاتصال.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'تحمل هذه البطاقة الرابط فقط. تعرض صفحته على الويب هذه البيانات:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'تعذّر إنشاء البطاقة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'هذه البطاقة صغيرة جدًا ($capacity بايت)، حتى لاسمك والرابط أو الرقم.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'خيارات بطاقة NFC للطوارئ';
+
+  @override
   String get addChamber_title => 'إضافة غرفة';
 
   @override
@@ -58522,6 +58731,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'صفحة النوع';
 
   @override
+  String get media_species_cropSuggested => 'اقتراح، لم يُوسَم';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'الصورة $index من $count';
   }
@@ -59154,6 +59366,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV (الكمبيوتر)';
 
   @override
+  String get enum_profileMetric_trim => 'الوضعية';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'الخلايا';
 
   @override
@@ -59167,6 +59382,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'الوضعية';
 
   @override
   String get diveLog_o2CellSpread_label => 'تشتت خلايا O2';
@@ -67273,6 +67491,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'يسجّل وضع Avelo في Shearwater هذه القيم كما سجّلها كمبيوتر الغوص: طفو Avelo (السالب يعني ثقيلًا)، والغاز المتبقي في Hydrotank كنسبة مئوية، وRMV الخاص بالكمبيوتر. لا يحسبها التطبيق، والطفو هنا ليس الطفو المحسوب في بطاقة الطفو.';
 
   @override
+  String get info_term_trimProfile_label => 'الوضعية';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'الزاوية التي سجّلها حاسوب الغوص لميله: الموجب يعني الرأس للأعلى، والسالب الرأس للأسفل، و0 يعني أفقيًا. على حاسوب المعصم تتبع الساعد إلى جانب الجسم.';
+
+  @override
   String get info_term_hypercapnia_label => 'فرط ثاني أكسيد الكربون';
 
   @override
@@ -69098,6 +69323,83 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'ليس هذا الطراز';
+
+  @override
+  String get equipment_catalogue_noThanks => 'لا، شكرًا';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'مطابقة المعدات مع كتالوج المعدات';
+
+  @override
+  String get equipment_catalogueReview_title => 'تفاصيل الكتالوج لمعداتك';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'الطراز نفسه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'تحقّق من هذه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'يضيف: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'روابط الشركة المصنّعة';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'يربطه بهذا الطراز';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'الكتالوج: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'تطبيق ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'لا يوجد في الكتالوج بعد ما يطابق معداتك. تصل الطرازات الجديدة مع تحديثات الكتالوج.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $count عنصر',
+      many: 'تم تحديث $count عنصرًا',
+      few: 'تم تحديث $count عناصر',
+      two: 'تم تحديث عنصرين',
+      one: 'تم تحديث عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'تعذّر تطبيق التغييرات';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'لم يُحدَّث شيء. تغيّرت المعدات منذ إنشاء هذه القائمة، أو تنقصها العلامة التجارية والطراز.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'تعذّرت قراءة معداتك أو الكتالوج';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'تتوفر تفاصيل الكتالوج لمعداتك';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'مراجعة';
 
   @override
   String equipment_catalogue_apply(int count) {

@@ -185,4 +185,48 @@ void main() {
       });
     });
   });
+
+  group('secondsForRecordedDive (issue #5184)', () {
+    test('takes the reported bottom time over the profile', () {
+      expect(
+        BottomTimeCalculator.secondsForRecordedDive(
+          reportedSeconds: 1200,
+          samples: multilevel,
+          totalDurationSeconds: 3600,
+        ),
+        1200,
+      );
+    });
+
+    test('bounds a reported bottom time by the runtime', () {
+      expect(
+        BottomTimeCalculator.secondsForRecordedDive(
+          reportedSeconds: 4000,
+          samples: multilevel,
+          totalDurationSeconds: 3600,
+        ),
+        3600,
+      );
+    });
+
+    test('works it out from the profile when none is reported', () {
+      expect(
+        BottomTimeCalculator.secondsForRecordedDive(
+          samples: multilevel,
+          totalDurationSeconds: 3600,
+        ),
+        3060,
+      );
+    });
+
+    test('is null, never the runtime, when the profile gives none', () {
+      expect(
+        BottomTimeCalculator.secondsForRecordedDive(
+          samples: const [],
+          totalDurationSeconds: 3600,
+        ),
+        isNull,
+      );
+    });
+  });
 }

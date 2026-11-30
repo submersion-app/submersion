@@ -79,6 +79,10 @@ class Divers extends Table {
   TextColumn get socialHandle => text().nullable()();
   TextColumn get buddyCardShare => text().nullable()();
 
+  /// v404 emergency tag (issue #5060): what the diver puts on their
+  /// emergency tag, as JSON (null = defaults).
+  TextColumn get emergencyTagShare => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -557,6 +561,10 @@ class DiverSettings extends Table {
       boolean().withDefault(const Constant(false))();
   BoolColumn get defaultShowComputerRmv =>
       boolean().withDefault(const Constant(false))();
+  // v406: default visibility for the trim line on the dive profile, the
+  // angle a computer such as the Halcyon Symbios logs (issue #5098).
+  BoolColumn get defaultShowTrim =>
+      boolean().withDefault(const Constant(false))();
   // v371: the dive types this diver starred to list first in the pickers, a
   // sorted JSON list of ids (issue #4413). Null means none.
   TextColumn get favouriteDiveTypeIds => text().nullable()();
@@ -625,6 +633,8 @@ class DiverSettings extends Table {
   IntColumn get profileColorAveloBuoyancy => integer().nullable()();
   IntColumn get profileColorAveloGasRemaining => integer().nullable()();
   IntColumn get profileColorComputerRmv => integer().nullable()();
+  // v406: the trim line (issue #5098).
+  IntColumn get profileColorTrim => integer().nullable()();
   // coverage:ignore-end
   // Data source badge visibility (v55)
   BoolColumn get showDataSourceBadges =>

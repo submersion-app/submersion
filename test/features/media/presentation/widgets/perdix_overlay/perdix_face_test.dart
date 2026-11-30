@@ -46,7 +46,7 @@ void main() {
     expect(find.text('TEMP'), findsOneWidget);
     expect(find.text('GAS'), findsOneWidget);
     expect(find.text('Air'), findsOneWidget);
-    expect(find.text('TANK'), findsOneWidget);
+    expect(find.text('CYL'), findsOneWidget);
     expect(find.text('142 bar'), findsOneWidget);
     expect(find.text('CNS'), findsOneWidget);
     expect(find.text('8%'), findsOneWidget);
@@ -67,7 +67,7 @@ void main() {
     await tester.pumpWidget(
       host(const PerdixFace(data: data, settings: settings)),
     );
-    expect(find.text('TANK'), findsNothing);
+    expect(find.text('CYL'), findsNothing);
     expect(find.text('CNS'), findsNothing);
     expect(find.text('PPO2'), findsNothing);
     expect(find.text('GAS'), findsNothing);
@@ -98,7 +98,7 @@ void main() {
         ),
       );
 
-      expect(find.text('TANK'), findsOneWidget);
+      expect(find.text('CYL'), findsOneWidget);
       expect(find.text('--'), findsOneWidget);
     });
 
@@ -221,5 +221,300 @@ void main() {
       host(const PerdixFace(data: deco, settings: imperial)),
     );
     expect(find.text('20ft'), findsOneWidget);
+  });
+
+  group('compact face (#5142)', () {
+    const reef = PerdixFaceData(
+      diveTimeSeconds: 2050, // 34:10
+      depthMeters: 18.4,
+      runningMaxDepthMeters: 24.1,
+      ndlSeconds: 22 * 60,
+      temperatureCelsius: 14,
+      gasLabel: 'EAN32',
+      tankPressureBar: 142,
+      cnsPercent: 12,
+      ppO2Bar: 0.89,
+    );
+    const deepDeco = PerdixFaceData(
+      diveTimeSeconds: 6330, // 105:30
+      depthMeters: 61.3, // 201.1 ft
+      runningMaxDepthMeters: 72.4,
+      ceilingMeters: 20.5,
+      ttsSeconds: 98 * 60,
+      temperatureCelsius: 9,
+      gasLabel: 'Tx 15/55',
+      tankPressureBar: 182,
+      cnsPercent: 64,
+      ppO2Bar: 1.23,
+      inDeco: true,
+    );
+    final imperial = settings.copyWith(
+      depthUnit: DepthUnit.feet,
+      pressureUnit: PressureUnit.psi,
+      temperatureUnit: TemperatureUnit.fahrenheit,
+    );
+
+    Text textOf(WidgetTester tester, String text) =>
+        tester.widget<Text>(find.text(text));
+
+    testWidgets('face is 248 wide', (tester) async {
+      await tester.pumpWidget(
+        host(const PerdixFace(data: reef, settings: settings)),
+      );
+      expect(tester.getSize(find.byType(PerdixFace)).width, 248);
+    });
+
+    testWidgets('deep imperial deco values stay on one line', (tester) async {
+      await tester.pumpWidget(
+        host(PerdixFace(data: deepDeco, settings: imperial)),
+      );
+      expect(tester.takeException(), isNull);
+      for (final value in ['201.1ft', '105:30', '70ft']) {
+        expect(textOf(tester, value).maxLines, 1, reason: value);
+        expect(
+          find.ancestor(of: find.text(value), matching: find.byType(FittedBox)),
+          findsOneWidget,
+          reason: value,
+        );
+      }
+    });
+
+    testWidgets('unit is drawn smaller than the number', (tester) async {
+      await tester.pumpWidget(
+        host(const PerdixFace(data: reef, settings: settings)),
+      );
+      final text = textOf(tester, '18.4m');
+      final unit = (text.textSpan! as TextSpan).children!
+          .cast<TextSpan>()
+          .singleWhere((span) => span.text == 'm');
+      expect(unit.style!.fontSize, lessThan(text.style!.fontSize!));
+    });
+
+    testWidgets('values use tabular figures and no monospace family', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(const PerdixFace(data: reef, settings: settings)),
+      );
+      final style = textOf(tester, '34:10').style!;
+      expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(style.fontFamily, isNot('monospace'));
+    });
+
+    testWidgets('columns are separated by a gap', (tester) async {
+      await tester.pumpWidget(
+        host(const PerdixFace(data: reef, settings: settings)),
+      );
+      final gap =
+          tester.getRect(find.text('NDL')).left -
+          tester.getRect(find.text('18.4m')).right;
+      expect(gap, greaterThanOrEqualTo(8));
+    });
+
+    testWidgets('panel has a hairline border', (tester) async {
+      await tester.pumpWidget(
+        host(const PerdixFace(data: reef, settings: settings)),
+      );
+      final panel = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(PerdixFace),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect((panel.decoration! as BoxDecoration).border, isNotNull);
+    });
+  });
+
+  group('cylinder row (#5142)', () {
+    PerdixFaceData withCylinders(List<PerdixCylinderReading> cylinders) =>
+        PerdixFaceData(
+          diveTimeSeconds: 2050,
+          depthMeters: 18.4,
+          ndlSeconds: 22 * 60,
+          gasLabel: 'EAN32',
+          tankPressureBar: 142,
+          cnsPercent: 12,
+          ppO2Bar: 0.89,
+          cylinders: cylinders,
+        );
+    const left = PerdixCylinderReading(
+      tankId: 'l',
+      kind: PerdixCylinderKind.left,
+      pressureBar: 142,
+      isActive: true,
+    );
+    const right = PerdixCylinderReading(
+      tankId: 'r',
+      kind: PerdixCylinderKind.right,
+      pressureBar: 156,
+    );
+
+    testWidgets('two cylinders: heading and labelled cells, no CYL cell', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(data: withCylinders([left, right]), settings: settings),
+        ),
+      );
+      expect(find.byKey(PerdixFace.cylinderHeadingKey), findsOneWidget);
+      expect(find.text('CYLINDERS'), findsOneWidget);
+      expect(find.text('LEFT'), findsOneWidget);
+      expect(find.text('RIGHT'), findsOneWidget);
+      expect(find.text('142 bar'), findsOneWidget);
+      expect(find.text('156 bar'), findsOneWidget);
+      expect(find.text('CYL'), findsNothing);
+    });
+
+    testWidgets('active label is inverted, others dimmed', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(data: withCylinders([left, right]), settings: settings),
+        ),
+      );
+      expect(textColor(tester, 'LEFT'), Colors.black);
+      expect(
+        find.ancestor(
+          of: find.text('LEFT'),
+          matching: find.byWidgetPredicate(
+            (w) =>
+                w is Container &&
+                (w.decoration as BoxDecoration?)?.color ==
+                    PerdixFace.perdixCyan,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(textColor(tester, 'RIGHT'), PerdixFace.perdixCyan);
+      expect(textColor(tester, '142 bar'), Colors.white);
+      expect(textColor(tester, '156 bar')!.a, lessThan(1));
+    });
+
+    testWidgets('breathed cylinder is announced as selected', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(data: withCylinders([left, right]), settings: settings),
+        ),
+      );
+      Finder selectedAbove(String text) => find.ancestor(
+        of: find.text(text),
+        matching: find.byWidgetPredicate(
+          (w) => w is Semantics && w.properties.selected == true,
+        ),
+      );
+      expect(selectedAbove('LEFT'), findsOneWidget);
+      expect(selectedAbove('RIGHT'), findsNothing);
+    });
+
+    testWidgets('no active cylinder: all values full white', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders([
+              const PerdixCylinderReading(
+                tankId: 'l',
+                kind: PerdixCylinderKind.left,
+                pressureBar: 142,
+              ),
+              right,
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(textColor(tester, '142 bar'), Colors.white);
+      expect(textColor(tester, '156 bar'), Colors.white);
+    });
+
+    testWidgets('labels: duplicate number, CCR roles, unknown', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders(const [
+              PerdixCylinderReading(
+                tankId: 'a',
+                kind: PerdixCylinderKind.gas,
+                gasLabel: 'EAN50',
+                duplicateNumber: 2,
+                pressureBar: 200,
+              ),
+              PerdixCylinderReading(
+                tankId: 'o',
+                kind: PerdixCylinderKind.oxygen,
+                pressureBar: 190,
+              ),
+              PerdixCylinderReading(
+                tankId: 'd',
+                kind: PerdixCylinderKind.diluent,
+                pressureBar: 180,
+              ),
+              PerdixCylinderReading(
+                tankId: 'x',
+                kind: PerdixCylinderKind.unknown,
+                pressureBar: 170,
+              ),
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(find.text('EAN50 2'), findsOneWidget);
+      expect(find.text('O2'), findsOneWidget);
+      expect(find.text('DIL'), findsOneWidget);
+      expect(find.text('CYL'), findsOneWidget);
+    });
+
+    testWidgets('missing reading shows --', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders([
+              left,
+              const PerdixCylinderReading(
+                tankId: 'r',
+                kind: PerdixCylinderKind.right,
+              ),
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(find.text('--'), findsOneWidget);
+    });
+
+    testWidgets('four cylinders wrap to a second row', (tester) async {
+      await tester.pumpWidget(
+        host(
+          PerdixFace(
+            data: withCylinders([
+              left,
+              right,
+              const PerdixCylinderReading(
+                tankId: 'o',
+                kind: PerdixCylinderKind.oxygen,
+                pressureBar: 190,
+              ),
+              const PerdixCylinderReading(
+                tankId: 'd',
+                kind: PerdixCylinderKind.diluent,
+                pressureBar: 180,
+              ),
+            ]),
+            settings: settings,
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.text('DIL')).top,
+        greaterThan(tester.getRect(find.text('LEFT')).top),
+      );
+      expect(
+        tester.getRect(find.text('O2')).top,
+        tester.getRect(find.text('LEFT')).top,
+      );
+    });
   });
 }

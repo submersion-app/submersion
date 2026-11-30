@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_logo_field.dart';
@@ -208,6 +209,10 @@ class _DiveCenterHeaderCardEditorState
                 context,
               ).textTheme.bodySmall?.copyWith(color: outline),
             ),
+            // Outlined fields float their label on the top border, so each
+            // field needs a gap above it or the label lands on the line of
+            // the one before (issue #5156).
+            const SizedBox(height: Spacing.s8),
             TextField(
               key: const ValueKey('dive-center-edit-street'),
               controller: _street.controller,
@@ -217,6 +222,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_street,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               key: const ValueKey('dive-center-edit-city'),
               controller: _city.controller,
@@ -226,6 +232,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_city,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               controller: _state.controller,
               focusNode: _addressFocus[2],
@@ -234,6 +241,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_stateProvince,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               controller: _postal.controller,
               focusNode: _addressFocus[3],
@@ -242,6 +250,7 @@ class _DiveCenterHeaderCardEditorState
                 l10n.diveCenters_hint_postalCode,
               ),
             ),
+            const SizedBox(height: Spacing.s16),
             TextField(
               key: const ValueKey('dive-center-edit-country'),
               controller: _country.controller,
