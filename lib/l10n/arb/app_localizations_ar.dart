@@ -22034,6 +22034,96 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.';
 
   @override
+  String get media_overlayExport_action => 'تصدير مع الطبقات';
+
+  @override
+  String get media_overlayExport_layers => 'الطبقات';
+
+  @override
+  String get media_overlayExport_layerFace => 'كمبيوتر الغوص';
+
+  @override
+  String get media_overlayExport_layerProfile => 'ملف الغوص';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'أسماء الأنواع';
+
+  @override
+  String get media_overlayExport_size => 'حجم الطبقات';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'صغير';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'متوسط';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'كبير';
+
+  @override
+  String get media_overlayExport_resolution => 'الدقة';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'الأصلية';
+
+  @override
+  String get media_overlayExport_save => 'حفظ';
+
+  @override
+  String get media_overlayExport_share => 'مشاركة';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'لا توجد غطسة مرتبطة';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned => 'غير مطابق لملف الغوص';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'لا يوجد ملف غوص';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => 'لم يُحلَّل للأنواع';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'لم يُسمَّ أي نوع';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'تم فحص $done من $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'تصدير الفيديو غير متاح على Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'تم التصدير: $exported. تم التخطي: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'تم الحفظ';
+
+  @override
+  String get media_overlayExport_saveFailed =>
+      'تعذّر حفظ التصدير. حاول مرة أخرى.';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'تعذّر التصدير: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'اسحب كمبيوتر الغوص أو الملف لتحريكه';
+
+  @override
+  String get media_overlayExport_previewPosition => 'موضع المعاينة';
+
+  @override
+  String get media_overlayExport_nothing => 'لا يوجد هنا ما يمكن تصديره';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'فشل في كتابة البيانات الوصفية';
 

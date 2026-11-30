@@ -20,7 +20,6 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     show GeoPoint;
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart'
     show siteProvider;
-import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -43,7 +42,12 @@ import 'package:submersion/features/media/presentation/helpers/media_share_helpe
 import 'package:submersion/features/media/presentation/helpers/set_time_seed.dart';
 import 'package:submersion/features/media/presentation/helpers/viewer_audio.dart';
 import 'package:submersion/features/media/presentation/providers/lightroom_providers.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_prepare.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_sheet.dart';
+import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/perdix_resolver_provider.dart';
 import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_fullscreen_controls.dart';
@@ -662,6 +666,16 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                               photoDepthMeters: enrichment.depthMeters,
                               settings: units.settings,
                               visible: _showOverlay || photoUnlocked,
+                              // A video's marker follows the clip, as an
+                              // exported one draws it (issue #5143).
+                              playback: currentItem.isVideo
+                                  ? _videoControllers[currentItem.id]
+                                  : null,
+                              positionGetter: () =>
+                                  _videoControllers[currentItem.id]
+                                      ?.value
+                                      .position ??
+                                  Duration.zero,
                             ),
 
                           // Bottom metadata

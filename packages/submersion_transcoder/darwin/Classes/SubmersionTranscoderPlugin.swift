@@ -139,6 +139,8 @@ public class SubmersionTranscoderPlugin: NSObject, FlutterPlugin, FlutterStreamH
           try ColorEncoder.encode(
             source: source, output: output, keys: keys,
             location: a["location"] as? String,
+            overlay: a["overlay"] as? [String: Any],
+            shortSide: (a["shortSide"] as? NSNumber)?.intValue,
             onProgress: { fraction in
               DispatchQueue.main.async {
                 self?.progressSink?(["progressId": progressId, "fraction": fraction])

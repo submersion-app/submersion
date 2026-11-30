@@ -21518,6 +21518,98 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het voorbereiden van de video stopte toen Submersion naar de achtergrond ging. Deel opnieuw om opnieuw te beginnen.';
 
   @override
+  String get media_overlayExport_action => 'Exporteren met overlays';
+
+  @override
+  String get media_overlayExport_layers => 'Lagen';
+
+  @override
+  String get media_overlayExport_layerFace => 'Duikcomputer';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Duikprofiel';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Soortnamen';
+
+  @override
+  String get media_overlayExport_size => 'Grootte van de overlay';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Klein';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Middel';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Groot';
+
+  @override
+  String get media_overlayExport_resolution => 'Resolutie';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Origineel';
+
+  @override
+  String get media_overlayExport_save => 'Opslaan';
+
+  @override
+  String get media_overlayExport_share => 'Delen';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'Geen duik gekoppeld';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Niet gekoppeld aan het duikprofiel';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'Geen duikprofiel';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed =>
+      'Niet op soorten geanalyseerd';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'Geen soort benoemd';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return '$done van $total gescand';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'Video-export is niet beschikbaar op Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Geëxporteerd: $exported. Overgeslagen: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Opgeslagen';
+
+  @override
+  String get media_overlayExport_saveFailed =>
+      'De export kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'Exporteren mislukt: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Sleep de duikcomputer of het profiel om het te verplaatsen';
+
+  @override
+  String get media_overlayExport_previewPosition => 'Voorbeeldpositie';
+
+  @override
+  String get media_overlayExport_nothing => 'Hier valt niets te exporteren';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Kan metadata niet schrijven';
 

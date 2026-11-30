@@ -311,3 +311,89 @@ Future<List<List<double>>> bandColors(
       ],
   ];
 }
+
+/// Writes a [spriteSize]-square PNG of one [colour] (an overlay sprite,
+/// issue #5143), its right half [rightHalf] when given.
+Future<void> solidPng(
+  String ffmpeg,
+  File target,
+  String colour, {
+  String? rightHalf,
+}) async {
+  const half = spriteSize ~/ 2;
+  final gen = await Process.run(ffmpeg, [
+    '-y',
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'color=c=$colour:s=${spriteSize}x$spriteSize',
+    if (rightHalf != null) ...[
+      '-vf',
+      'drawbox=x=$half:y=0:w=$half:h=$spriteSize:color=$rightHalf:t=fill',
+    ],
+    '-frames:v',
+    '1',
+    target.path,
+  ]);
+  expect(gen.exitCode, 0, reason: 'sprite $colour: ${gen.stderr}');
+}
+
+/// The frame of [file] at [seconds] as it is DISPLAYED (rotation applied),
+/// in its native planar format, raw: a range conversion would move the
+/// codes the checks compare. Returns the luma plane's code at ([x], [y])
+/// and the frame's display width.
+Future<({int luma, int width})> lumaAt(
+  String ffmpeg,
+  String ffprobe,
+  File file,
+  double seconds,
+  int x,
+  int y, {
+  required bool tenBit,
+}) async {
+  final result = await Process.run(ffmpeg, [
+    '-v',
+    'error',
+    '-ss',
+    '$seconds',
+    '-i',
+    file.path,
+    '-frames:v',
+    '1',
+    '-f',
+    'rawvideo',
+    // The native planar format, whose luma plane comes first: a gray
+    // format would be full range and rescale every code.
+    '-pix_fmt',
+    tenBit ? 'yuv420p10le' : 'yuv420p',
+    '-',
+  ], stdoutEncoding: null);
+  expect(result.exitCode, 0, reason: 'frame read: ${result.stderr}');
+  final bytes = Uint8List.fromList(result.stdout as List<int>);
+  final probe = await Process.run(ffprobe, [
+    '-v',
+    'error',
+    '-select_streams',
+    'v',
+    '-show_entries',
+    'stream=width,height:stream_side_data=rotation',
+    '-of',
+    'json',
+    file.path,
+  ]);
+  final stream =
+      ((jsonDecode(probe.stdout as String) as Map)['streams'] as List).first
+          as Map;
+  final rotation = '${stream['side_data_list'] ?? ''}'.contains('90');
+  final width = (rotation ? stream['height'] : stream['width']) as int;
+  if (tenBit) {
+    final data = ByteData.sublistView(bytes);
+    return (
+      luma: data.getUint16((y * width + x) * 2, Endian.little),
+      width: width,
+    );
+  }
+  return (luma: bytes[y * width + x], width: width);
+}

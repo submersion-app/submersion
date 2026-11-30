@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:submersion_transcoder/src/color_timeline.dart';
+import 'package:submersion_transcoder/src/overlay_timeline.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
 
 /// A request to stop a colour encode, made by whoever started it.
@@ -44,6 +45,11 @@ class TranscodeUnsupportedException extends TranscodeException {
 /// a '.tmp'. Throws [TranscodeCancelledException] when stopped,
 /// [TranscodeUnsupportedException] when the device cannot do it, and
 /// [TranscodeException] on any other failure.
+///
+/// With an [overlay] (issue #5143), its sprites are drawn over every frame
+/// after the colour correction, upright as the clip is displayed. With an
+/// [outputShortSide], the copy is brought down to it ([scaledOutputSize]);
+/// the overlay's rects are in pixels of that output size.
 abstract interface class ColorEncoder {
   Future<void> encodeWithColor({
     required File source,
@@ -51,5 +57,7 @@ abstract interface class ColorEncoder {
     required ColorTimeline timeline,
     ColorEncodeCancel? cancel,
     void Function(double fraction)? onProgress,
+    OverlayTimeline? overlay,
+    int? outputShortSide,
   });
 }
