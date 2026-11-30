@@ -31,12 +31,12 @@ source for a field.
 |---|---|
 | Product URLs in the sitemap | 7598 |
 | Brand not recognised | 150 |
-| Accessory or not gear | 3270 |
-| No gear type in the name | 1408 |
+| Accessory or not gear | 3317 |
+| No gear type in the name | 1372 |
 | Bundle of several types | 254 |
 | Already in the catalogue | 952 |
-| Missing, maker in the catalogue | 786 (708 after merging identical names) |
-| Missing, maker not in the catalogue | 778 (707 after merging identical names) |
+| Missing, maker in the catalogue | 784 (706 after merging identical names) |
+| Missing, maker not in the catalogue | 769 (698 after merging identical names) |
 
 ## How far to trust it
 
@@ -66,7 +66,7 @@ lead to check on the maker's site, not as a confirmed gap.
 ## Makers not in the catalogue
 
 Brands marked *not dive gear* sell surf, swim, paddle or boating products
-here. 58 of 84 brands are left after them.
+here. 57 of 81 brands are left after them.
 
 | Brand | Products | Types | Note |
 |---|---|---|---|
@@ -93,28 +93,27 @@ here. 58 of 84 brands are left after them.
 | Connelly | 9 | vest 5, boots 2, gloves 1, socks 1 | not dive gear |
 | IST | 9 | mask 4, snorkel 3, light 1, vest 1 |  |
 | LavaCore | 9 | vest 3, wetsuit 3, gloves 1, hood 1, socks 1 |  |
-| Mustang Survival | 9 | vest 5, drysuit 2, hood 1, light 1 | not dive gear |
 | ProShot | 9 | mask 4, snorkel 4, housing 1 |  |
 | Underwater Kinetics | 9 | light 9 |  |
+| Mustang Survival | 8 | vest 5, drysuit 2, light 1 | not dive gear |
 | ACR | 7 | strobe 4, light 3 | not dive gear |
 | Hyperlite | 6 | vest 4, socks 2 | not dive gear |
-| Seasoft | 6 | boots 2, harness 1, tank 1, weightPocket 1, wetsuit 1 |  |
 | Stormr | 6 | gloves 4, socks 2 |  |
 | GoPro | 5 | housing 2, lens 2, wetsuit 1 |  |
 | Omer | 5 | socks 4, fins 1 |  |
+| Seasoft | 5 | boots 2, harness 1, tank 1, weightPocket 1 |  |
 | Trudive | 5 | wetsuit 5 |  |
 | TYR | 5 | fins 3, snorkel 2 | not dive gear |
 | Faber | 4 | tank 4 |  |
 | O'Brien | 4 | gloves 3, socks 1 | not dive gear |
 | Princeton Tec | 4 | light 4 |  |
-| Sea Vision | 4 | mask 4 |  |
 | Zoggs | 4 | fins 2, mask 2 | not dive gear |
-| 500 PSI | 3 | mask 2, drysuit 1 |  |
 | Aqua | 3 | light 1, reel 1, snorkel 1 |  |
 | Asiwo | 3 | dpv 3 |  |
 | Dive Alert | 3 | smb 3 |  |
 | Liquid Force | 3 | vest 2, socks 1 | not dive gear |
 | OTS | 3 | mask 3 |  |
+| Sea Vision | 3 | mask 3 |  |
 | Speedo | 3 | gloves 1, snorkel 1, tank 1 | not dive gear |
 | Argos | 2 | socks 2 |  |
 | Fantasea | 2 | housing 1, lens 1 |  |
@@ -123,7 +122,6 @@ here. 58 of 84 brands are left after them.
 | Geneinno | 2 | dpv 2 |  |
 | Leaderfins | 2 | fins 2 |  |
 | Lefeet | 2 | dpv 2 |  |
-| Lobster League | 2 | gloves 1, instrument 1 |  |
 | OM System | 2 | housing 2 |  |
 | Omega Aquatics | 2 | fins 2 |  |
 | Onyx | 2 | vest 2 |  |
@@ -140,17 +138,16 @@ here. 58 of 84 brands are left after them.
 | Dive Patches International | 1 | fins 1 | not dive gear |
 | Firstwatch | 1 | vest 1 |  |
 | Flip | 1 | lens 1 |  |
-| Gear Aid | 1 | boots 1 | not dive gear |
 | H 2Odyssey | 1 | mask 1 |  |
 | HO Sports | 1 | gloves 1 | not dive gear |
 | Innovative Scuba | 1 | reel 1 |  |
 | Kemp USA | 1 | mask 1 | not dive gear |
+| Lobster League | 1 | gloves 1 |  |
 | Max Air | 1 | tank 1 |  |
 | Padi | 1 | drysuit 1 | not dive gear |
 | Rapido | 1 | snorkel 1 |  |
 | Snorkel Pro | 1 | vest 1 |  |
 | Spare Air | 1 | instrument 1 |  |
-| Stream2Sea | 1 | mask 1 | not dive gear |
 | SunnyLife | 1 | light 1 | not dive gear |
 | Tigershark | 1 | lens 1 |  |
 | ZUP | 1 | harness 1 |  |
@@ -165,7 +162,7 @@ not a model name to copy.
 |---|---|---|
 | Seac | 148 | 5 |
 | Cressi | 78 | 216 |
-| XS Scuba | 68 | 42 |
+| XS Scuba | 67 | 42 |
 | Scubapro | 62 | 160 |
 | Mares | 49 | 274 |
 | Tusa | 46 | 47 |
@@ -179,9 +176,9 @@ not a model name to copy.
 | Atomic Aquatics | 9 | 32 |
 | Fourth Element | 9 | 61 |
 | Oceanic | 9 | 71 |
-| Hollis | 8 | 41 |
 | BARE | 7 | 97 |
 | DUI | 7 | 38 |
+| Hollis | 7 | 41 |
 | Kraken Sports | 7 | 49 |
 | Waterproof | 7 | 52 |
 | Divevolk | 5 | 10 |
@@ -451,7 +448,6 @@ not a model name to copy.
 | gloves | spandex glove liners | [link](https://www.scuba.com/xs-scuba-spandex-glove-liners/p/xssgl) |
 | harness | ponypac harness | [link](https://www.scuba.com/xs-scuba-ponypac-harness/p/xsspph) |
 | hood | 6 mm standard bibbed hood | [link](https://www.scuba.com/xs-scuba-6-mm-standard-bibbed-hood/p/xsssh) |
-| instrument | 1st stage low pressure gauge release valve | [link](https://www.scuba.com/xs-scuba-1st-stage-low-pressure-gauge-release-valve/p/xsslpgrv) |
 | instrument | quikvu 3 gauge console | [link](https://www.scuba.com/xs-scuba-quikvu-3-gauge-console/p/xssqvcpdc) |
 | light | lt100 300 lumens 3x aaa dive light | [link](https://www.scuba.com/xs-scuba-lt100-300-lumens-3x-aaa-dive-light/p/xsslt100dl) |
 | light | lt300 1000 lumens dive light | [link](https://www.scuba.com/xs-scuba-lt300-1000-lumens-dive-light/p/xsslt300dl) |
@@ -916,19 +912,6 @@ not a model name to copy.
 | transmitter | transmitter | [link](https://www.scuba.com/oceanic-transmitter/p/ocnat1t) |
 | weightPocket | pinch release weight pockets atmos ex100 | [link](https://www.scuba.com/oceanic-pinch-release-weight-pockets-atmos-ex100/p/ocnwpr) |
 
-### Hollis
-
-| Type | Retailer's name | Product page |
-|---|---|---|
-| firstStage | over pressure relief valve first stage | [link](https://www.scuba.com/hollis-over-pressure-relief-valve-first-stage/p/hlsopfs) |
-| instrument | pressure gauge brass module | [link](https://www.scuba.com/hollis-pressure-gauge-brass-module/p/hlspgm) |
-| mask | mask pocket | [link](https://www.scuba.com/hollis-mask-pocket/p/hlsmp) |
-| reel | seeker reel | [link](https://www.scuba.com/hollis-seeker-reel/p/hlssr) |
-| smb | signal marker buoy smb | [link](https://www.scuba.com/hollis-signal-marker-buoy-smb/p/hlsmb) |
-| tank | single cylinder mounting plate bolts | [link](https://www.scuba.com/hollis-single-cylinder-mounting-plate-bolts/p/hlssta) |
-| wing | dt wings | [link](https://www.scuba.com/hollis-dt-wings/p/hlsdtw) |
-| wing | st wings | [link](https://www.scuba.com/hollis-st-wings/p/hlsstw) |
-
 ### BARE
 
 | Type | Retailer's name | Product page |
@@ -952,6 +935,18 @@ not a model name to copy.
 | socks | duotherm ii 300 mid layer socks | [link](https://www.scuba.com/dui-duotherm-ii-300-mid-layer-socks/p/dui720) |
 | wetsuit | duotherm ii 150 mid layer jumpsuit | [link](https://www.scuba.com/dui-duotherm-ii-150-mid-layer-jumpsuit/p/duid150j) |
 | wetsuit | xm450 jumpsuit | [link](https://www.scuba.com/dui-xm450-jumpsuit/p/duixm450) |
+
+### Hollis
+
+| Type | Retailer's name | Product page |
+|---|---|---|
+| instrument | pressure gauge brass module | [link](https://www.scuba.com/hollis-pressure-gauge-brass-module/p/hlspgm) |
+| mask | mask pocket | [link](https://www.scuba.com/hollis-mask-pocket/p/hlsmp) |
+| reel | seeker reel | [link](https://www.scuba.com/hollis-seeker-reel/p/hlssr) |
+| smb | signal marker buoy smb | [link](https://www.scuba.com/hollis-signal-marker-buoy-smb/p/hlsmb) |
+| tank | single cylinder mounting plate bolts | [link](https://www.scuba.com/hollis-single-cylinder-mounting-plate-bolts/p/hlssta) |
+| wing | dt wings | [link](https://www.scuba.com/hollis-dt-wings/p/hlsdtw) |
+| wing | st wings | [link](https://www.scuba.com/hollis-st-wings/p/hlsstw) |
 
 ### Kraken Sports
 
