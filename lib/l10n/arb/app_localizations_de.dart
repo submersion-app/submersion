@@ -21412,6 +21412,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'FLASCHEN';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'LINKS';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'RECHTS';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'TEMP';
 
   @override

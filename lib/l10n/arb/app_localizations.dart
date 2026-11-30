@@ -33708,8 +33708,38 @@ abstract class AppLocalizations {
   /// No description provided for @media_perdixOverlay_labelTank.
   ///
   /// In en, this message translates to:
-  /// **'TANK'**
+  /// **'CYL'**
   String get media_perdixOverlay_labelTank;
+
+  /// No description provided for @media_perdixOverlay_labelCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'CYLINDERS'**
+  String get media_perdixOverlay_labelCylinders;
+
+  /// No description provided for @media_perdixOverlay_cylinderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'LEFT'**
+  String get media_perdixOverlay_cylinderLeft;
+
+  /// No description provided for @media_perdixOverlay_cylinderRight.
+  ///
+  /// In en, this message translates to:
+  /// **'RIGHT'**
+  String get media_perdixOverlay_cylinderRight;
+
+  /// No description provided for @media_perdixOverlay_cylinderOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'O2'**
+  String get media_perdixOverlay_cylinderOxygen;
+
+  /// No description provided for @media_perdixOverlay_cylinderDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'DIL'**
+  String get media_perdixOverlay_cylinderDiluent;
 
   /// No description provided for @media_perdixOverlay_labelTemp.
   ///

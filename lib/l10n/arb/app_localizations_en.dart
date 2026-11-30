@@ -21123,7 +21123,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_perdixOverlay_labelStop => 'STOP';
 
   @override
-  String get media_perdixOverlay_labelTank => 'TANK';
+  String get media_perdixOverlay_labelTank => 'CYL';
+
+  @override
+  String get media_perdixOverlay_labelCylinders => 'CYLINDERS';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'LEFT';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'RIGHT';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
 
   @override
   String get media_perdixOverlay_labelTemp => 'TEMP';
