@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/stale_open_dra
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_gap_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_catalogue_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_notification_providers.dart';
@@ -421,7 +422,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// for its catalogue and, with sync set up, for a completed pull, then
   /// runs again after each later pull. Contains its own failures.
   void _startCatalogueSeenCatchUps() {
-    ref.read(gearCatalogueSeenCatchUpProvider);
+    ref
+      ..read(gearCatalogueSeenCatchUpProvider)
+      ..read(siteCatalogueSeenCatchUpProvider);
   }
 
   /// Reads the public firmware catalogue at most once a day (issue #5104).

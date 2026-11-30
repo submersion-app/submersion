@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_gap_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
+
+import '../../../../helpers/fake_site_catalogue.dart';
+import '../../../../helpers/shared_items_fixture.dart';
+import '../../../../helpers/test_database.dart';
+
+/// The site catch-up's start (issue #5218): once the site catalogue is
+/// read, and with sync set up only after a pull completed.
+const _record = CatalogueSite(
+  id: 'r1',
+  name: 'SS Thistlegorm',
+  maxDepth: 32,
+  source: 'ukho',
+);
+
+void main() {
+  late SiteRepository sites;
+
+  setUp(() async {
+    final db = await setUpTestDatabase();
+    await seedDivers(db, ['d1']);
+    sites = SiteRepository();
+    await sites.createSite(
+      const DiveSite(
+        id: 's1',
+        diverId: 'd1',
+        name: 'Thistlegorm',
+        catalogueId: 'r1',
+      ),
+    );
+  });
+  tearDown(tearDownTestDatabase);
+
+  ProviderContainer container({required bool syncOn, required bool pulled}) {
+    final c = ProviderContainer(
+      overrides: [
+        siteCatalogueProvider.overrideWithValue(
+          FakeSiteCatalogue(const [_record])
+            ..generated = DateTime.utc(2026, 11, 17),
+        ),
+        isSyncEnabledProvider.overrideWith((ref) => syncOn),
+        syncSucceededProvider.overrideWith((ref) => pulled),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+      ],
+    );
+    addTearDown(c.dispose);
+    return c;
+  }
+
+  Future<bool> seeded() async =>
+      (await sites.getSiteById('s1'))!.catalogueAnswers.seen.isNotEmpty;
+
+  test('runs at once with sync off', () async {
+    final c = container(syncOn: false, pulled: false);
+    await c.read(siteCatalogueDateProvider.future);
+    await c.read(siteCatalogueSeenCatchUpProvider).idle;
+    expect(await seeded(), isTrue);
+  });
+
+  test('waits for a completed pull', () async {
+    final c = container(syncOn: true, pulled: false);
+    await c.read(siteCatalogueDateProvider.future);
+    await c.read(siteCatalogueSeenCatchUpProvider).idle;
+    expect(await seeded(), isFalse);
+  });
+}

@@ -4,15 +4,19 @@ import 'package:collection/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_catalogue_fill_repository.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_gap_service.dart';
+import 'package:submersion/features/dive_sites/data/services/site_catalogue_seen_catch_up.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pair.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
 /// The write behind applying a catalogue pair to an existing site.
@@ -23,6 +27,43 @@ final siteCatalogueFillRepositoryProvider =
         classification: ref.watch(siteClassificationRepositoryProvider),
         sites: ref.watch(siteRepositoryProvider),
       );
+    });
+
+/// The one-time catch-up of what the diver saw of their sites' records
+/// (issue #5218), started once after launch: it seeds each link once the
+/// site catalogue is read (and again when an import lands), with sync set
+/// up only once a pull has completed in this session, and again after each
+/// later pull. The gate is returned for tests.
+// no-tick: starts work; it holds no data.
+final siteCatalogueSeenCatchUpProvider =
+    Provider<CatalogueSeenCatchUpGate<DateTime>>((ref) {
+      final catchUp = SiteCatalogueSeenCatchUp(
+        catalogue: ref.watch(siteCatalogueProvider),
+        sites: ref.watch(siteRepositoryProvider),
+        fills: ref.watch(siteCatalogueFillRepositoryProvider),
+      );
+      final container = ref.container;
+      final gate = CatalogueSeenCatchUpGate<DateTime>((_) async {
+        final diverId = await container.read(
+          validatedCurrentDiverIdProvider.future,
+        );
+        final written = await catchUp.run(diverId: diverId);
+        if (written > 0) catalogueGapWritten(container);
+        return written;
+      });
+      ref
+        ..listen<bool>(
+          isSyncEnabledProvider,
+          (_, enabled) => gate.syncEnabled(enabled),
+          fireImmediately: true,
+        )
+        ..listen<bool>(syncSucceededProvider, (before, now) {
+          if (now && before != true) gate.pullCompleted();
+        }, fireImmediately: true)
+        ..listen<AsyncValue<DateTime?>>(siteCatalogueDateProvider, (_, next) {
+          if (next.value case final date?) gate.catalogueRead(date);
+        }, fireImmediately: true);
+      return gate;
     });
 
 /// Finds and applies catalogue pairs for the diver's existing sites.
