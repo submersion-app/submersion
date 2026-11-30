@@ -41,6 +41,8 @@ import '../../../../helpers/pump_until.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
 import '../../domain/support/synthetic_dives.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 const _diveId = 'd';
@@ -144,6 +146,7 @@ void main() {
     Future<LinkedPlanComparison?>? linkedLater,
     void Function()? onLabInputs,
     RecordEditController<Dive>? lockable,
+    RecordCardFrameData? frame,
   }) async {
     tester.view.physicalSize = Size(width, 900);
     tester.view.devicePixelRatio = 1.0;
@@ -197,12 +200,15 @@ void main() {
         ],
         locale: const Locale('en'),
         child: SingleChildScrollView(
-          child: lockable == null
-              ? const CompareSection(diveId: _diveId)
-              : RecordEditScope<Dive>(
-                  controller: lockable,
-                  child: const CompareSection(diveId: _diveId),
-                ),
+          child: RecordCardFrameScope(
+            data: frame,
+            child: lockable == null
+                ? const CompareSection(diveId: _diveId)
+                : RecordEditScope<Dive>(
+                    controller: lockable,
+                    child: const CompareSection(diveId: _diveId),
+                  ),
+          ),
         ),
       ),
     );
@@ -574,6 +580,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Surface GF'), findsWidgets);
     expect(find.textContaining('NDL (no-decompression limit)'), findsOneWidget);
+  });
+
+  // Issue #5242: the info icon sits in the card's corner while it ends the
+  // header; with the pencil after it, it keeps its full slot, so the two
+  // stay apart.
+  group('the header info icon', () {
+    double infoSlotWidth(WidgetTester tester) =>
+        tester.getSize(find.byType(HeaderInfoButton)).width;
+
+    testWidgets('ends the row while the dive is locked', (tester) async {
+      await pump(tester, comparison: _comparison());
+
+      expect(
+        tester.widget<HeaderInfoButton>(find.byType(HeaderInfoButton)).flushEnd,
+        isTrue,
+      );
+      final card = tester.getRect(find.byType(Card));
+      final icon = tester.getRect(find.byIcon(Icons.info_outline));
+      expect(card.right - icon.right, closeTo(16 + 4, 0.5));
+    });
+
+    testWidgets('keeps its full slot before the pencil', (tester) async {
+      await pump(
+        tester,
+        comparison: _comparison(),
+        frame: RecordCardFrameData(
+          isOpen: false,
+          isChanged: false,
+          onOpen: () {},
+          onDone: () {},
+        ),
+      );
+
+      expect(find.byType(RecordPencilIcon), findsOneWidget);
+      expect(infoSlotWidth(tester), InfoButton.buttonSize);
+    });
   });
 
   testWidgets('locked under the dive page, no Link; Ask a what-if stays', (

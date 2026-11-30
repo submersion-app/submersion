@@ -120,7 +120,9 @@ class CompareSection extends ConsumerWidget {
                   ),
                   HeaderInfoButton(
                     title: l10n.diveDetailSection_diveLab_name,
-                    flushEnd: true,
+                    // In the card's corner while it ends the row; with the
+                    // pencil after it, its full slot keeps the two apart.
+                    flushEnd: RecordCardPencil.sizeOf(context) == Size.zero,
                     content: (context) =>
                         diveLabCompareInfo(context.l10n, infoUnits(context)),
                   ),
