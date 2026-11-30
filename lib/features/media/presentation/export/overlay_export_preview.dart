@@ -54,6 +54,40 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
   Uint8List? _frame;
   int? _frameAt;
 
+  /// The picture as shown (upright), once decoded: the export lays out on
+  /// that, not on the stored size, which a turned clip or an EXIF-rotated
+  /// photo has the other way round.
+  double? _shownAspect;
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+
+  void _measure(ImageProvider image) {
+    _stopMeasuring();
+    final stream = image.resolve(ImageConfiguration.empty);
+    final listener = ImageStreamListener((info, _) {
+      final w = info.image.width, h = info.image.height;
+      info.dispose();
+      if (!mounted || w == 0 || h == 0) return;
+      setState(() => _shownAspect = w / h);
+    });
+    stream.addListener(listener);
+    _stream = stream;
+    _listener = listener;
+  }
+
+  void _stopMeasuring() {
+    final stream = _stream, listener = _listener;
+    if (stream != null && listener != null) stream.removeListener(listener);
+    _stream = null;
+    _listener = null;
+  }
+
+  @override
+  void dispose() {
+    _stopMeasuring();
+    super.dispose();
+  }
+
   @override
   void didUpdateWidget(OverlayExportPreview old) {
     super.didUpdateWidget(old);
@@ -82,18 +116,28 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
         maxDimension: 720,
         exact: true,
         timeout: ref.read(videoFrameTimeoutProvider),
+        // A position the diver has scrubbed past is skipped: the gate is
+        // the whole app's, one extraction at a time.
+        stillWanted: () => mounted && _frameAt == at,
       );
       if (!mounted || _frameAt != at) return;
-      setState(() => _frame = frames.isEmpty ? null : frames.first);
+      final frame = frames.isEmpty ? null : frames.first;
+      setState(() => _frame = frame);
+      if (frame != null && _shownAspect == null) _measure(MemoryImage(frame));
     } on Object {
       // The preview keeps its last frame; the export reads the file itself.
     }
   }
 
   double get _aspect {
+    final shown = _shownAspect;
+    if (shown != null) return shown;
     final w = widget.item.width, h = widget.item.height;
     return w != null && h != null && w > 0 && h > 0 ? w / h : 16 / 9;
   }
+
+  ImageProvider? _photo;
+  Uint8List? _photoBytes;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +182,16 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
     final resolved = ref.watch(resolvedFullResolutionProvider(widget.item));
     final bytes = resolved.value?.bytes;
     if (bytes == null) return const SizedBox.expand();
-    final image = ResizeImage(MemoryImage(bytes), width: 1200);
+    if (!identical(bytes, _photoBytes)) {
+      _photoBytes = bytes;
+      final photo = ResizeImage(MemoryImage(bytes), width: 1200);
+      _photo = photo;
+      // After this frame: a cached image reports at once, inside build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && identical(_photo, photo)) _measure(photo);
+      });
+    }
+    final image = _photo!;
     return ColorCorrected(
       item: widget.item,
       analysisSource: MemoryImage(bytes),

@@ -9,6 +9,7 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_flow.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_preview.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_sheet.dart';
 import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
@@ -200,5 +201,45 @@ void main() {
     final after = container.read(overlayExportChoicesProvider).faceFraction;
     expect(after.dx, lessThan(before.dx));
     expect(after.dy, greaterThan(before.dy));
+  });
+
+  testWidgets('scrubbing moves the preview when the thumb is let go', (
+    tester,
+  ) async {
+    await pump(tester, [_item('v1', type: MediaType.video)]);
+    int shownAt() => tester
+        .widget<OverlayExportPreview>(find.byType(OverlayExportPreview))
+        .positionMs;
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    slider.onChanged!(5000);
+    await tester.pump();
+    // Each position on the way would be a frame decoded for nothing.
+    expect(shownAt(), 0);
+    tester.widget<Slider>(find.byType(Slider)).onChangeEnd!(5000);
+    await tester.pump();
+    expect(shownAt(), 5000);
+  });
+
+  testWidgets('the scrubber has a name for screen readers', (tester) async {
+    await pump(tester, [_item('v1', type: MediaType.video)]);
+    expect(find.bySemanticsLabel(RegExp('Preview position')), findsOneWidget);
+  });
+
+  testWidgets('a Lightroom-only video selection does not blame Linux', (
+    tester,
+  ) async {
+    await pump(tester, [
+      MediaItem(
+        id: 'c1',
+        diveId: 'd1',
+        mediaType: MediaType.video,
+        sourceType: MediaSourceType.serviceConnector,
+        takenAt: DateTime.utc(2026),
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+    ]);
+    expect(find.text("Video export isn't available on Linux"), findsNothing);
+    expect(find.text('Nothing here can be exported'), findsOneWidget);
   });
 }

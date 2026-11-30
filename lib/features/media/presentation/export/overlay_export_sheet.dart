@@ -117,7 +117,13 @@ class OverlayExportSheet extends ConsumerStatefulWidget {
 class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
   /// Each item's sources, by id, as they load.
   final _sources = <String, OverlaySources>{};
+
+  /// Where the preview is drawn: set when the scrubber is let go, so a
+  /// drag decodes one frame, not every position on the way.
   var _positionMs = 0;
+
+  /// Where the scrubber's thumb is.
+  var _scrubMs = 0;
   var _exporting = false;
 
   @override
@@ -135,6 +141,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     if (before.join('|') != now.join('|')) {
       _sources.clear();
       _positionMs = 0;
+      _scrubMs = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) => _load());
     }
   }
@@ -223,7 +230,11 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Spacing.s16),
                 child: Text(
-                  widget.items.any((i) => i.isVideo)
+                  // Linux is named only where its missing encoder is why.
+                  !_hasEncoder &&
+                          widget.items.any(
+                            (i) => canExportWithOverlays(i, hasEncoder: true),
+                          )
                       ? l10n.media_overlayExport_noVideoHere
                       : l10n.media_overlayExport_nothing,
                   style: theme.textTheme.bodyMedium,
@@ -242,12 +253,16 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                     _set(choices.copyWith(profileFraction: f)),
               ),
               if (preview.isVideo && (preview.durationSeconds ?? 0) > 0)
-                Slider(
-                  value: _positionMs.toDouble(),
-                  max: preview.durationSeconds! * 1000.0,
-                  label: _clock(_positionMs),
-                  semanticFormatterCallback: (v) => _clock(v.round()),
-                  onChanged: (v) => setState(() => _positionMs = v.round()),
+                Semantics(
+                  label: l10n.media_overlayExport_previewPosition,
+                  child: Slider(
+                    value: _scrubMs.toDouble(),
+                    max: preview.durationSeconds! * 1000.0,
+                    label: _clock(_scrubMs),
+                    semanticFormatterCallback: (v) => _clock(v.round()),
+                    onChanged: (v) => setState(() => _scrubMs = v.round()),
+                    onChangeEnd: (v) => setState(() => _positionMs = v.round()),
+                  ),
                 ),
               Text(
                 l10n.media_overlayExport_dragHint,
