@@ -761,6 +761,7 @@ void main() {
       required double width,
       String name = 'Alex Morgan',
       double textScale = 1,
+      int dives = 15000,
     }) async {
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -773,11 +774,11 @@ void main() {
             divesProvider.overrideWith((ref) async => <Dive>[]),
             diveStatisticsProvider.overrideWith(
               (ref) async => DiveStatistics(
-                totalDives: 15000,
-                totalTimeSeconds: 15000 * 3000,
+                totalDives: dives,
+                totalTimeSeconds: dives * 3000,
                 maxDepth: 120,
                 avgMaxDepth: 30,
-                totalSites: 900,
+                totalSites: dives ~/ 16,
               ),
             ),
             currentDiverProvider.overrideWith(
@@ -821,6 +822,20 @@ void main() {
       expect(search.right, lessThan(stats.left));
       // Wide enough at 1300 for the pill, not just the icon.
       expect(find.text('Search dives, sites, buddies, gear'), findsOneWidget);
+    });
+
+    // Desktop windows open 1280 wide, and the extended sidebar takes 191 of
+    // that, so Home starts 1089 wide: the pill must show there.
+    testWidgets('the pill shows at the desktop startup width, sidebar open', (
+      tester,
+    ) async {
+      // A typical log: the test font draws every glyph a full em wide, so
+      // 15,000-dive totals would take far more room than they do on screen.
+      await pumpBanner(tester, width: 1089, dives: 412);
+      expect(find.text('Search dives, sites, buddies, gear'), findsOneWidget);
+      final search = tester.getRect(find.byType(HeroSearchButton));
+      expect(search.width, greaterThanOrEqualTo(HeroSearchButton.pillMinWidth));
+      expect(search.right, lessThan(tester.getRect(find.text('DIVES')).left));
     });
 
     testWidgets('a phone banner has no search', (tester) async {

@@ -66,9 +66,10 @@ let it scroll away as main's Banner style did:
   is still one header (no compact choice in Settings).
 - The desktop banner's empty stretch holds global search (the maintainer
   chose it over a last dive and next trip line or more career stats): from
-  an 1100 point banner row, a pill between the greeting (its own width, up
-  to 320 points) and the stats, taking three fifths of the room left so
-  little ocean is left empty, labelled "Search dives, sites, buddies,
+  a 960 point banner row, so it shows at the 1280 point startup window with
+  the sidebar extended (a row of about 1035), a pill between the greeting
+  (its own width, up to 320 points) and the stats (their own width, up to
+  420), taking all the room they leave, labelled "Search dives, sites, buddies,
   gear" with the Cmd/Ctrl+K hint on desktop platforms; narrower, a
   44 point search icon beside the logo. It opens the search page as the
   shortcut does, caret in the field. Its 30% black fill keeps the white

@@ -162,19 +162,16 @@ class HeroHeader extends ConsumerWidget {
                   ),
                   if (pill) ...[
                     const SizedBox(width: 24),
-                    // The larger share: the stats need less than the pill, and
-                    // what they leave would otherwise show as empty ocean.
-                    const Expanded(
-                      flex: 3,
-                      child: Center(child: HeroSearchButton()),
-                    ),
+                    // What the greeting and the stats leave, so no ocean is
+                    // left empty beside them.
+                    const Expanded(child: Center(child: HeroSearchButton())),
                     const SizedBox(width: 24),
-                    const Expanded(
-                      flex: 2,
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: _QuietStats(),
+                    // Their own width, up to the cap; past it they scale down.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _statsMaxWidth,
                       ),
+                      child: const _QuietStats(),
                     ),
                   ] else if (isDesktop) ...[
                     const SizedBox(width: 24),
@@ -193,9 +190,17 @@ class HeroHeader extends ConsumerWidget {
     );
   }
 
-  /// The banner row's width from which the search pill shows: below it,
-  /// the pill would squeeze the stats.
-  static const double _searchPillRowWidth = 1100;
+  /// The banner row's width from which the search pill shows. Desktop
+  /// windows open 1280 wide, and with the sidebar extended Home's banner row
+  /// is about 1035 of that, so the pill shows at startup. Below this the
+  /// stats keep the room and a search icon sits by the logo.
+  static const double _searchPillRowWidth = 960;
+
+  /// The widest the stats take beside the pill: four of them at text scale
+  /// 1, in Roboto. With the greeting's 320 cap, the avatar, the logo and the
+  /// gaps, the row's fixed parts stay under [_searchPillRowWidth], so the
+  /// pill's slot can shrink but the row cannot overflow.
+  static const double _statsMaxWidth = 420;
 
   /// The greeting's place in the row: its own width, up to 320 points, when
   /// the search pill shares the row, so the pill takes the room the
