@@ -258,6 +258,8 @@ void main() {
       ).single;
       expect(pair.updates[CatalogueGapField.depth]!.startTicked, isTrue);
       expect(pair.preTicked, isFalse);
+      // Nor is it ticked in the comparison: the diver ticks it themselves.
+      expect(pair.tickedUpdates, isEmpty);
     });
 
     test('a pair whose only update starts unticked is not pre-ticked', () {

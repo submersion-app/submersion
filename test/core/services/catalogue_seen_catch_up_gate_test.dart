@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
 
 /// When the one-time catch-up of what the diver saw may run (issue #5218):
-/// once the catalogue is read, and with sync set up only after a pull has
-/// completed in this session, so it never writes over an answer given on
-/// another device.
+/// once the catalogue is read and the sync the device is on is known, and
+/// with sync set up only after a pull of that sync has completed in this
+/// session, so it never writes over an answer given on another device.
 void main() {
   late List<String> runs;
   late CatalogueSeenCatchUpGate<String> gate;
@@ -18,14 +18,28 @@ void main() {
   });
 
   test('runs at once with sync off', () async {
-    gate.syncEnabled(false);
+    gate.syncIdentity('');
     gate.catalogueRead('v1');
     await gate.idle;
     expect(runs, ['v1']);
   });
 
+  test('waits until the sync is known', () async {
+    // At launch the last provider is still being restored.
+    gate.syncIdentity(null);
+    gate.catalogueRead('v1');
+    await gate.idle;
+    expect(runs, isEmpty);
+    gate.syncIdentity('dropbox|a');
+    await gate.idle;
+    expect(runs, isEmpty);
+    gate.pullCompleted();
+    await gate.idle;
+    expect(runs, ['v1']);
+  });
+
   test('waits for a completed pull', () async {
-    gate.syncEnabled(true);
+    gate.syncIdentity('dropbox|a');
     gate.catalogueRead('v1');
     await gate.idle;
     expect(runs, isEmpty);
@@ -35,10 +49,10 @@ void main() {
   });
 
   test('a sync turned off and on again waits for a new pull', () async {
-    gate.syncEnabled(true);
+    gate.syncIdentity('dropbox|a');
     gate.pullCompleted();
-    gate.syncEnabled(false);
-    gate.syncEnabled(true);
+    gate.syncIdentity('');
+    gate.syncIdentity('dropbox|a');
     gate.catalogueRead('v1');
     await gate.idle;
     // The pull before belonged to the sync that was turned off.
@@ -48,8 +62,30 @@ void main() {
     expect(runs, ['v1']);
   });
 
+  test('another account on the same provider waits for its own pull', () async {
+    gate.syncIdentity('s3|a');
+    gate.pullCompleted();
+    gate.syncIdentity('s3|b');
+    gate.catalogueRead('v1');
+    await gate.idle;
+    expect(runs, isEmpty);
+    gate.pullCompleted();
+    await gate.idle;
+    expect(runs, ['v1']);
+  });
+
+  test('a run queued before the sync changed does not start', () async {
+    gate.syncIdentity('');
+    gate.catalogueRead('v1');
+    // Before the queued run starts, the device turns out to be on a sync
+    // (the last provider finished restoring at launch).
+    gate.syncIdentity('dropbox|a');
+    await gate.idle;
+    expect(runs, isEmpty);
+  });
+
   test('waits for the catalogue', () async {
-    gate.syncEnabled(true);
+    gate.syncIdentity('dropbox|a');
     gate.pullCompleted();
     await gate.idle;
     expect(runs, isEmpty);
@@ -58,14 +94,28 @@ void main() {
     expect(runs, ['v1']);
   });
 
-  test('runs again after each later pull and for a new catalogue', () async {
-    gate.syncEnabled(false);
+  test('runs again after a later pull and for a new catalogue', () async {
+    gate.syncIdentity('');
     gate.catalogueRead('v1');
+    await gate.idle;
     gate.pullCompleted();
+    await gate.idle;
     gate.catalogueRead('v2');
     await gate.idle;
     expect(runs, ['v1', 'v1', 'v2']);
   });
+
+  test(
+    'requests made while a run waits join it, with the newest catalogue',
+    () async {
+      gate.syncIdentity('');
+      gate.catalogueRead('v1');
+      gate.pullCompleted();
+      gate.catalogueRead('v2');
+      await gate.idle;
+      expect(runs, ['v2']);
+    },
+  );
 
   test('a failing run does not stop the next', () async {
     var first = true;
@@ -77,8 +127,9 @@ void main() {
       runs.add(catalogue);
       return 1;
     });
-    failing.syncEnabled(false);
+    failing.syncIdentity('');
     failing.catalogueRead('v1');
+    await failing.idle;
     failing.catalogueRead('v2');
     await failing.idle;
     expect(runs, ['v2']);

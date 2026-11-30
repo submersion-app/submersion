@@ -63,12 +63,15 @@ class CataloguePair extends Equatable {
       record.trust == CatalogueTrust.verified &&
       (fields.isNotEmpty || updates.values.any((u) => u.startTicked));
 
-  /// The updates a tick on the list applies: those that start ticked. An
-  /// update that starts unticked stays offered until answered in the
-  /// comparison (issue #5218).
+  /// The updates ticked to start, on the list and in the comparison: those
+  /// that start ticked, from a record checked against a traceable source.
+  /// A researched record's updates the diver ticks themselves. An update
+  /// that starts unticked stays offered until answered in the comparison
+  /// (issue #5218).
   Map<CatalogueGapField, SiteFieldUpdate> get tickedUpdates => {
-    for (final MapEntry(:key, :value) in updates.entries)
-      if (value.startTicked) key: value,
+    if (record.trust == CatalogueTrust.verified)
+      for (final MapEntry(:key, :value) in updates.entries)
+        if (value.startTicked) key: value,
   };
 
   /// The site, the record, the fields on offer and each update with its

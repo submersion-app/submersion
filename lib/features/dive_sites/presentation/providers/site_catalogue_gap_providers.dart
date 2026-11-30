@@ -15,7 +15,7 @@ import 'package:submersion/features/dive_sites/presentation/providers/site_catal
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 
@@ -52,9 +52,9 @@ final siteCatalogueSeenCatchUpProvider =
         return written;
       });
       ref
-        ..listen<bool>(
-          isSyncEnabledProvider,
-          (_, enabled) => gate.syncEnabled(enabled),
+        ..listen<String?>(
+          syncIdentityProvider,
+          (_, identity) => gate.syncIdentity(identity),
           fireImmediately: true,
         )
         ..listen<int>(syncPullsCompletedProvider, (before, now) {

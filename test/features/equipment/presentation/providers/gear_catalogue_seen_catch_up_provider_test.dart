@@ -10,7 +10,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -61,7 +61,7 @@ void main() {
       overrides: [
         equipmentRepositoryProvider.overrideWithValue(repo),
         equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
-        isSyncEnabledProvider.overrideWith((ref) => syncOn),
+        syncIdentityProvider.overrideWith((ref) => syncOn ? 's3|a' : ''),
         syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
       ],
     );

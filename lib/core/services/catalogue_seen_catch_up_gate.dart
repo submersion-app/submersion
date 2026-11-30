@@ -3,40 +3,55 @@ import 'package:submersion/core/services/logger_service.dart';
 /// Decides when the one-time catch-up of what the diver saw of catalogue
 /// records may run (issue #5218), for the gear and the site catalogues.
 ///
-/// It runs once a catalogue [C] is read. When sync is set up it also waits
-/// for a sync pull to complete in this session: the answers column syncs as
-/// one value, so a write made from answers read before the pull could
-/// overwrite an answer the diver gave on another device. It runs again for
-/// each catalogue read after that and after each later completed pull, so
-/// links that arrive by sync are seeded too. Runs go one after another, and
-/// a run that fails is logged and does not stop the next.
+/// It runs once a catalogue [C] is read and the sync the device is on is
+/// known ([syncIdentity]). When sync is set up it also waits for a pull of
+/// that sync to complete in this session: the answers column syncs as one
+/// value, so a write made from answers read before the pull could overwrite
+/// an answer the diver gave on another device. A pull counts only for the
+/// sync it was made on: another account, or sync turned off and on again,
+/// waits for a pull of its own. It runs again for each catalogue read after
+/// that and after each later completed pull, so links that arrive by sync
+/// are seeded too.
+///
+/// Runs go one after another, and requests made while one waits to start
+/// join it. Each checks again when it starts, with the newest catalogue,
+/// so one queued before the sync changed does not run. A run that fails is
+/// logged and does not stop the next.
 class CatalogueSeenCatchUpGate<C> {
   CatalogueSeenCatchUpGate(this._run);
 
   final Future<int> Function(C catalogue) _run;
   static final _log = LoggerService.forClass(CatalogueSeenCatchUpGate);
 
-  bool _syncEnabled = false;
-  bool _pulled = false;
+  /// Null while not known, empty with sync off, else the sync's identity.
+  String? _identity;
+
+  /// The sync a pull last completed on in this session.
+  String? _pulledFor;
   C? _catalogue;
   Future<void> _queue = Future.value();
+
+  /// A run is queued and has not started: a new request joins it.
+  bool _waiting = false;
 
   /// Settles once every run started so far has finished.
   Future<void> get idle => _queue;
 
-  /// Whether sync is set up on this device. Turning it off forgets the
-  /// pulls seen so far: once it is on again, possibly with another account,
-  /// only a pull of that sync lets the catch-up run.
-  void syncEnabled(bool enabled) {
-    if (enabled == _syncEnabled) return;
-    _syncEnabled = enabled;
-    if (!enabled) _pulled = false;
+  /// The sync the device is on: null while it is not known yet (the last
+  /// provider is still being restored at launch, or the account is being
+  /// read), empty with sync off, else an identity of the provider and the
+  /// account. Turning sync off forgets the pulls seen so far.
+  void syncIdentity(String? identity) {
+    if (identity == _identity) return;
+    _identity = identity;
+    if (identity == '') _pulledFor = null;
     _maybeRun();
   }
 
-  /// A sync pull has completed.
+  /// A sync pull has completed, on the sync the device is on now.
   void pullCompleted() {
-    _pulled = true;
+    final identity = _identity;
+    if (identity != null && identity.isNotEmpty) _pulledFor = identity;
     _maybeRun();
   }
 
@@ -46,10 +61,20 @@ class CatalogueSeenCatchUpGate<C> {
     _maybeRun();
   }
 
+  bool get _mayRun {
+    final identity = _identity;
+    if (_catalogue == null || identity == null) return false;
+    return identity.isEmpty || _pulledFor == identity;
+  }
+
   void _maybeRun() {
-    final catalogue = _catalogue;
-    if (catalogue == null || (_syncEnabled && !_pulled)) return;
+    if (!_mayRun || _waiting) return;
+    _waiting = true;
     _queue = _queue.then((_) async {
+      _waiting = false;
+      // Checked again when it starts: the sync may have changed since.
+      final catalogue = _catalogue;
+      if (!_mayRun || catalogue == null) return;
       try {
         await _run(catalogue);
       } catch (error, stackTrace) {

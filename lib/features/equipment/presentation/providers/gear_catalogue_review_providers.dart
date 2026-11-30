@@ -11,7 +11,7 @@ import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pa
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 /// Writes the review list's answers to the diver's gear (issue #5196).
@@ -54,9 +54,9 @@ final gearCatalogueSeenCatchUpProvider =
         return written;
       });
       ref
-        ..listen<bool>(
-          isSyncEnabledProvider,
-          (_, enabled) => gate.syncEnabled(enabled),
+        ..listen<String?>(
+          syncIdentityProvider,
+          (_, identity) => gate.syncIdentity(identity),
           fireImmediately: true,
         )
         ..listen<int>(syncPullsCompletedProvider, (before, now) {

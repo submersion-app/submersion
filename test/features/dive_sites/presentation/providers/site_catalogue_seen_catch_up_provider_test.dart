@@ -6,7 +6,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_gap_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 import '../../../../helpers/fake_site_catalogue.dart';
@@ -47,7 +47,7 @@ void main() {
           FakeSiteCatalogue(const [_record])
             ..generated = DateTime.utc(2026, 11, 17),
         ),
-        isSyncEnabledProvider.overrideWith((ref) => syncOn),
+        syncIdentityProvider.overrideWith((ref) => syncOn ? 's3|a' : ''),
         syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
         validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
       ],
