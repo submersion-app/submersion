@@ -88,7 +88,8 @@ class GearCatalogueReviewState {
 /// Holds the review list's ticks while the pairs are found again after
 /// each change, as the site catalogue's review list does.
 ///
-/// A Same model row is ticked when it first appears; a Check these row is
+/// A Same model row is ticked when it first appears, and an Updated row
+/// when one of its fields starts ticked (issue #5218); a Check these row is
 /// not. After that the tick is the diver's: finding the pairs again never
 /// re-ticks a row they un-ticked, and drops what belonged to pairs that
 /// have gone.
@@ -130,12 +131,17 @@ class GearCatalogueReviewNotifier
       ticked: {
         ...state.ticked.intersection(present),
         for (final pair in pairs)
-          if (pair.kind == GearPairKind.sameModel &&
-              !seededBefore.contains(_seedKey(pair)))
+          if (_startsTicked(pair) && !seededBefore.contains(_seedKey(pair)))
             pair.item.id,
       },
     );
   }
+
+  static bool _startsTicked(GearCataloguePair pair) => switch (pair.kind) {
+    GearPairKind.sameModel => true,
+    GearPairKind.updated => pair.offer.tickedByDefault > 0,
+    GearPairKind.checkThese => false,
+  };
 
   void toggle(String itemId) {
     state = state.copyWith(
@@ -156,24 +162,35 @@ class GearCatalogueReviewNotifier
 
   /// Applies every ticked row; returns how many items were written. Null
   /// when there is nothing to do: nothing ticked, or a write is running.
-  Future<int?> applyTicked() => _apply([
+  ///
+  /// A row applies only the fields that start ticked; an update that starts
+  /// unticked is neither taken nor kept, and stays offered until the diver
+  /// answers it in the row's sheet (issue #5218). A linked item's row with
+  /// no such field has nothing to apply and is left as it is.
+  Future<int?> applyTicked() => _apply(settleUnticked: false, [
     for (final pair in state.pairs)
       if (state.ticked.contains(pair.item.id))
-        (pair: pair, ticked: state.fieldsFor(pair)),
+        if (state.fieldsFor(pair) case final fields
+            when fields.isNotEmpty || pair.offer.addsLink)
+          (pair: pair, ticked: fields),
   ]);
 
-  /// Applies one pair now, with [fields].
+  /// Applies one pair now, with [fields], as chosen in its sheet: a field
+  /// left unticked there is the diver's to keep.
   Future<int?> applyOne(GearCataloguePair pair, Set<String> fields) =>
       _apply([(pair: pair, ticked: fields)]);
 
-  Future<int?> _apply(List<GearCatalogueApplyRequest> requests) =>
-      requests.isEmpty
+  Future<int?> _apply(
+    List<GearCatalogueApplyRequest> requests, {
+    bool settleUnticked = true,
+  }) => requests.isEmpty
       ? Future.value()
       : _write(
           (service, diverId) async => service.apply(
             requests,
             catalogue: await _container.read(equipmentCatalogueProvider.future),
             diverId: diverId,
+            settleUnticked: settleUnticked,
           ),
         );
 

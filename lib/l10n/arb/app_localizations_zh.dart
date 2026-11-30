@@ -63823,6 +63823,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogue_offerLine => '内置装备目录中有此型号的资料';
 
   @override
+  String get equipment_catalogue_updatedLine => '目录中有此型号的更新资料';
+
+  @override
   String get equipment_catalogue_review => '查看';
 
   @override
@@ -63852,6 +63855,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => '目录';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return '原为 $value';
+  }
+
+  @override
   String get equipment_catalogue_none => '无';
 
   @override
@@ -63877,6 +63885,25 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return '请核对（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return '目录中已更新（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return '已更改：$fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（你的值 $yours）';
   }
 
   @override

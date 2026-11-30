@@ -69162,6 +69162,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يحتوي كتالوج المعدات المدمج على تفاصيل لهذا الطراز';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'في الكتالوج تفاصيل محدَّثة لهذا الطراز';
+
+  @override
   String get equipment_catalogue_review => 'مراجعة';
 
   @override
@@ -69191,6 +69195,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'الكتالوج';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'كانت $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'لا شيء';
 
   @override
@@ -69218,6 +69227,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'تحقّق من هذه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'حُدّثت في الكتالوج ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'تغيّر: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (قيمتك $yours)';
   }
 
   @override

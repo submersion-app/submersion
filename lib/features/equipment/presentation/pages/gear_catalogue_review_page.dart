@@ -17,8 +17,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// what each record would add, to review and apply (issue #5196).
 ///
 /// Same model rows arrive ticked; Check these rows are for the diver to
-/// check. Nothing is written until Apply, and a row left unticked stays for
-/// next time.
+/// check. Between them, Updated in the catalogue lists linked items whose
+/// record changed a value they hold (issue #5218). Nothing is written until
+/// Apply, and a row left unticked stays for next time.
 class GearCatalogueReviewPage extends ConsumerWidget {
   const GearCatalogueReviewPage({super.key});
 
@@ -73,13 +74,17 @@ class GearCatalogueReviewPage extends ConsumerWidget {
       }
     }
 
-    final same = state.of(GearPairKind.sameModel);
-    final check = state.of(GearPairKind.checkThese);
+    const order = [
+      GearPairKind.sameModel,
+      GearPairKind.updated,
+      GearPairKind.checkThese,
+    ];
+    final sections = {for (final kind in order) kind: state.of(kind)};
     // The list top to bottom: a section's header, then its pairs. Only the
     // rows on screen are built from it.
     final entries = <Object>[
-      if (same.isNotEmpty) ...[GearPairKind.sameModel, ...same],
-      if (check.isNotEmpty) ...[GearPairKind.checkThese, ...check],
+      for (final kind in order)
+        if (sections[kind]!.isNotEmpty) ...[kind, ...sections[kind]!],
     ];
 
     Widget entry(BuildContext context, int index) => switch (entries[index]) {
@@ -94,7 +99,7 @@ class GearCatalogueReviewPage extends ConsumerWidget {
       ),
       final GearPairKind kind => _SectionHeader(
         kind: kind,
-        pairs: kind == GearPairKind.sameModel ? same : check,
+        pairs: sections[kind]!,
         ticked: state.ticked,
         enabled: !state.isWriting,
         onToggle: () => notifier.toggleSection(kind),
@@ -180,6 +185,9 @@ class _SectionHeader extends StatelessWidget {
         pairs.length,
       ),
       GearPairKind.checkThese => l10n.equipment_catalogueReview_sectionCheck(
+        pairs.length,
+      ),
+      GearPairKind.updated => l10n.equipment_catalogueReview_sectionUpdated(
         pairs.length,
       ),
     };
@@ -270,7 +278,8 @@ class _PairRow extends StatelessWidget {
           Text(described),
           if (names != recordName)
             Text(l10n.equipment_catalogueReview_record(recordName)),
-          Text(_addsLine(l10n)),
+          if (_addsLine(l10n) case final adds?) Text(adds),
+          if (pair.offer.hasUpdates) Text(_changedLine(l10n)),
         ],
       ),
       isThreeLine: true,
@@ -284,18 +293,35 @@ class _PairRow extends StatelessWidget {
   }
 
   /// "Adds: manufacturer links, Cold water rated, Dry weight 0.4 lb", in
-  /// the order the record offers them.
-  String _addsLine(AppLocalizations l10n) {
+  /// the order the record offers them; null for a row that only updates.
+  String? _addsLine(AppLocalizations l10n) {
     final offer = pair.offer;
     final items = <String>[
       if (offer.addsLink && !pair.record.links.isEmpty)
         l10n.equipment_catalogueReview_addsLinks,
       for (final row in offer.rows)
-        if (fields.contains(row.fieldName)) _rowText(l10n, row),
+        if (fields.contains(row.fieldName) && !row.isUpdate)
+          _rowText(l10n, row),
     ];
-    if (items.isEmpty) return l10n.equipment_catalogueReview_linkOnly;
+    if (items.isEmpty) {
+      return offer.hasUpdates ? null : l10n.equipment_catalogueReview_linkOnly;
+    }
     return l10n.equipment_catalogueReview_adds(items.join(', '));
   }
+
+  /// "Changed: Dry weight 0.25 kg (yours 0.20 kg)", every update the
+  /// record makes, in the diver's units (issue #5218).
+  String _changedLine(AppLocalizations l10n) =>
+      l10n.equipment_catalogueReview_changed(
+        [
+          for (final row in pair.offer.updates)
+            l10n.equipment_catalogueReview_changedField(
+              catalogueOfferRowLabel(l10n, row),
+              catalogueOfferValueText(l10n, units, row, row.recordValue),
+              catalogueOfferValueText(l10n, units, row, row.itemValue),
+            ),
+        ].join(', '),
+      );
 
   String _rowText(AppLocalizations l10n, CatalogueOfferRow row) {
     final label = catalogueOfferRowLabel(l10n, row);

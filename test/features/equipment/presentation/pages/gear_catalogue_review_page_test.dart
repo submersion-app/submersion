@@ -10,6 +10,8 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/pages/gear_catalogue_review_page.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
@@ -134,6 +136,7 @@ void main() {
     List<EquipmentItem> items, {
     WeightUnit weight = WeightUnit.kilograms,
     bool failing = false,
+    EquipmentCatalogue? catalogue,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(800, 1200);
@@ -150,7 +153,9 @@ void main() {
             (ref) async =>
                 failing ? throw StateError('unreadable') : service.items,
           ),
-          equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
+          equipmentCatalogueProvider.overrideWith(
+            (ref) async => catalogue ?? _catalogue,
+          ),
           gearCatalogueApplyServiceProvider.overrideWithValue(service),
           validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
         ].cast(),
@@ -311,5 +316,84 @@ void main() {
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
     );
+  });
+
+  group('updates (issue #5218)', () {
+    const weighed = EquipmentCatalogueRecord(
+      id: 'apeks-mtx-r',
+      manufacturer: 'Apeks',
+      model: 'MTX-R',
+      type: EquipmentType.secondStage,
+      attributes: {'dry_weight_kg': 0.25, 'cold_water_rated': true},
+    );
+    final corrected = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 11, 29),
+        records: const [weighed],
+      ),
+    );
+
+    /// Linked, dry weight typed as 0.22 kg while the record said 0.2 kg
+    /// (it now says 0.25 kg), cold water rating empty.
+    final updated = _item('u', 'Spare', 'MTX-R').copyWith(
+      catalogueId: weighed.id,
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'u',
+          key: 'dry_weight_kg',
+          valueNum: 0.22,
+        ),
+      ],
+      catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+        weighed.id,
+        DateTime.utc(2026, 5, 1),
+        {'brand': 'Apeks', 'model': 'MTX-R', 'dry_weight_kg': 0.2},
+      ),
+    );
+
+    testWidgets('the Updated section sits between the others', (tester) async {
+      await pumpPage(tester, [exact, near, updated], catalogue: corrected);
+      final same = tester.getTopLeft(find.text('Same model (1)')).dy;
+      final upd = tester
+          .getTopLeft(find.text('Updated in the catalogue (1)'))
+          .dy;
+      final check = tester.getTopLeft(find.text('Check these (1)')).dy;
+      expect(same < upd && upd < check, isTrue);
+    });
+
+    testWidgets("changes read in the diver's units", (tester) async {
+      await pumpPage(
+        tester,
+        [updated],
+        weight: WeightUnit.pounds,
+        catalogue: corrected,
+      );
+      final changed = find.textContaining('Changed: Dry weight');
+      expect(changed, findsOneWidget);
+      final text = (tester.widget(changed) as Text).data!;
+      expect(text, contains('lb'));
+      expect(text, contains('yours'));
+      expect(text, isNot(contains('kg')));
+    });
+
+    testWidgets('the list leaves an unticked update offered', (tester) async {
+      final service = await pumpPage(tester, [updated], catalogue: corrected);
+      // The empty cold water rating ticks the row; the update stays unticked.
+      await tester.tap(find.text('Apply (1)'));
+      await tester.pumpAndSettle();
+      final stored = service.items.single;
+      expect(
+        stored.attributes
+            .firstWhere((a) => a.key == 'cold_water_rated')
+            .valueNum,
+        1,
+      );
+      expect(
+        stored.attributes.firstWhere((a) => a.key == 'dry_weight_kg').valueNum,
+        0.22,
+      );
+      expect(find.text('Updated in the catalogue (1)'), findsOneWidget);
+    });
   });
 }

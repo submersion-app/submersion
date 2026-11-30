@@ -211,6 +211,18 @@ class _ReviewState extends ConsumerState<_Review> {
                                     row.recordValue,
                                   ),
                                   muted: muted,
+                                  // An update shows what the catalogue said
+                                  // before (issue #5218).
+                                  note: row.isUpdate
+                                      ? l10n.equipment_catalogue_was(
+                                          catalogueOfferValueText(
+                                            l10n,
+                                            units,
+                                            row,
+                                            row.previousValue,
+                                          ),
+                                        )
+                                      : null,
                                 ),
                               ),
                             ],
@@ -264,17 +276,20 @@ class _ReviewState extends ConsumerState<_Review> {
   }
 }
 
-/// A caption over a value, as the site catalogue's comparison shows them.
+/// A caption over a value, as the site catalogue's comparison shows them,
+/// with an optional muted note under it.
 class _Captioned extends StatelessWidget {
   const _Captioned({
     required this.caption,
     required this.value,
     required this.muted,
+    this.note,
   });
 
   final String caption;
   final String value;
   final TextStyle? muted;
+  final String? note;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -282,6 +297,7 @@ class _Captioned extends StatelessWidget {
     children: [
       Text(caption, style: muted),
       Text(value),
+      if (note != null) Text(note!, style: muted),
     ],
   );
 }

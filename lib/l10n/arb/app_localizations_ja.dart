@@ -65340,6 +65340,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_offerLine => '内蔵の器材カタログにこのモデルの情報があります';
 
   @override
+  String get equipment_catalogue_updatedLine => 'カタログにこのモデルの更新された情報があります';
+
+  @override
   String get equipment_catalogue_review => '確認';
 
   @override
@@ -65369,6 +65372,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'カタログ';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'なし';
 
   @override
@@ -65394,6 +65402,25 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return '要確認（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
   }
 
   @override

@@ -14,6 +14,11 @@ enum GearPairKind {
 
   /// A near miss (extra words, or no brand); unticked by default.
   checkThese,
+
+  /// A linked item whose record changed a value the diver holds since they
+  /// last saw it (issue #5218), whatever gaps it also has. Ticked by
+  /// default when one of its fields starts ticked.
+  updated,
 }
 
 /// One existing gear item and the catalogue record it pairs with.
@@ -30,14 +35,19 @@ class GearCataloguePair {
   final GearPairKind kind;
   final CatalogueOffer offer;
 
-  /// The item, the record and the fields offered ticked. A record that
-  /// later offers more makes a new key, so a dismissed notice comes back.
+  /// The item, the record, the fields offered ticked and each update with
+  /// its new value. A record that later offers more, or changes a value
+  /// again, makes a new key, so a dismissed notice comes back.
   String get key {
     final fields = [
       for (final row in offer.rows)
-        if (row.startTicked) row.fieldName,
+        if (row.startTicked && !row.isUpdate) row.fieldName,
     ]..sort();
-    return '${item.id}|${record.id}|${fields.join(',')}';
+    final updates = [
+      for (final row in offer.updates) '${row.fieldName}=${row.recordValue}',
+    ]..sort();
+    final base = '${item.id}|${record.id}|${fields.join(',')}';
+    return updates.isEmpty ? base : '$base|${updates.join(',')}';
   }
 }
 
@@ -49,8 +59,9 @@ class GearCataloguePair {
 /// a tie offers nothing), or, with no brand, the one record of the type
 /// whose model or alias is its model (or its name). A linked item pairs
 /// only with its own record, while its names still name it and the record
-/// has a value for a field the item has empty. Records the diver said are
-/// not the item are never offered.
+/// has a value for a field the item has empty (Same model), or has changed
+/// a value the item holds since the diver last saw it (Updated, issue
+/// #5218). Records the diver said are not the item are never offered.
 List<GearCataloguePair> findGearCataloguePairs(
   List<EquipmentItem> items,
   EquipmentCatalogue catalogue,
@@ -72,11 +83,11 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
       return null;
     }
     final offer = offerFor(item, record, catalogueDate: catalogue.generatedAt);
-    if (offer.tickedByDefault == 0) return null;
+    if (offer.tickedByDefault == 0 && !offer.hasUpdates) return null;
     return GearCataloguePair(
       item: item,
       record: record,
-      kind: GearPairKind.sameModel,
+      kind: offer.hasUpdates ? GearPairKind.updated : GearPairKind.sameModel,
       offer: offer,
     );
   }

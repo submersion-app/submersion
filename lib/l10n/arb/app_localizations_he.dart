@@ -66717,6 +66717,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'בקטלוג הציוד המובנה יש פרטים על הדגם הזה';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'בקטלוג יש פרטים מעודכנים על הדגם הזה';
+
+  @override
   String get equipment_catalogue_review => 'עיון';
 
   @override
@@ -66746,6 +66750,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'קטלוג';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'היה $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'אין';
 
   @override
@@ -66772,6 +66781,25 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'כדאי לבדוק ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'עודכנו בקטלוג ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'השתנה: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (שלך $yours)';
   }
 
   @override

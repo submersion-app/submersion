@@ -67700,6 +67700,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De ingebouwde uitrustingscatalogus heeft gegevens over dit model';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'De catalogus heeft bijgewerkte gegevens over dit model';
+
+  @override
   String get equipment_catalogue_review => 'Bekijken';
 
   @override
@@ -67730,6 +67734,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catalogus';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Geen';
 
   @override
@@ -67758,6 +67767,25 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Controleer deze ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Bijgewerkt in de catalogus ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Gewijzigd: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (jouw waarde $yours)';
   }
 
   @override

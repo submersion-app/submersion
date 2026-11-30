@@ -68146,6 +68146,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El catálogo de equipo integrado tiene datos de este modelo';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'El catálogo tiene datos actualizados de este modelo';
+
+  @override
   String get equipment_catalogue_review => 'Revisar';
 
   @override
@@ -68176,6 +68180,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catálogo';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'antes $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Ninguno';
 
   @override
@@ -68204,6 +68213,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Revisa estos ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Actualizados en el catálogo ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Cambió: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (el tuyo $yours)';
   }
 
   @override

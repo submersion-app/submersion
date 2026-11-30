@@ -40,8 +40,12 @@ class GearCatalogueOfferLine extends ConsumerWidget {
         : offerFor(working, record, catalogueDate: catalogue.generatedAt);
     final l10n = context.l10n;
     if (offer != null && showOfferLine(working, offer)) {
+      // A linked item hears that its record changed (issue #5218).
+      final updated = working.catalogueId == record!.id && offer.hasUpdates;
       return _Line(
-        text: l10n.equipment_catalogue_offerLine,
+        text: updated
+            ? l10n.equipment_catalogue_updatedLine
+            : l10n.equipment_catalogue_offerLine,
         action: TextButton(
           key: const ValueKey('gear-catalogue-review'),
           style: _Line.buttonStyle,
