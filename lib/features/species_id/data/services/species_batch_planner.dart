@@ -147,15 +147,14 @@ class SpeciesBatchPlanner {
     final dives = <PlannedDive>[];
     for (final id in withMedia) {
       final items = looked[id]!;
+      bool isNew(MediaItem m) =>
+          addedAfter == null || m.createdAt.millisecondsSinceEpoch > addedAfter;
       final toLookAt = items
-          .where(
-            (m) =>
-                !current.contains(m.id) &&
-                (addedAfter == null ||
-                    m.createdAt.millisecondsSinceEpoch > addedAfter),
-          )
+          .where((m) => !current.contains(m.id) && isNew(m))
           .length;
-      final canTag = items.any((m) => open.contains(m.id));
+      // Counted from a moment, only new media keep a dive in: Home's hint
+      // names only dives that brought something new to offer.
+      final canTag = items.any((m) => open.contains(m.id) && isNew(m));
       if (toLookAt == 0 && !canTag) continue;
       dives.add(
         PlannedDive(diveId: id, items: items.length, toLookAt: toLookAt),

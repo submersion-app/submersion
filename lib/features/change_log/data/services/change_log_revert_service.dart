@@ -708,26 +708,48 @@ class ChangeLogRevertService {
     });
     SyncEventBus.notifyLocalChange();
     if (!plan.wholeOperation || kept.isNotEmpty || operationId == null) return;
-    // Filed under since it was planned (a run over many dives adds to its
-    // entry dive by dive, issue #5127): that is still there to undo.
-    final planned = plan.newestEventId;
-    if (planned != null &&
-        (await _repository.newestEventId(plan.operationId) ?? 0) > planned) {
-      return;
-    }
-    await _db.customUpdate(
-      'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
-      variables: [
-        Variable<String>(operationId),
-        Variable<String>(plan.operationId),
-      ],
-      updates: {_db.changeLogOperations},
-    );
-    await _db.customUpdate(
-      'UPDATE change_log_operations SET reverted_by_id = NULL WHERE id = '
-      '(SELECT revert_of_id FROM change_log_operations WHERE id = ?)',
-      variables: [Variable<String>(plan.operationId)],
-      updates: {_db.changeLogOperations},
-    );
+    // One transaction, as ChangeLogScope checks and reopens an entry in
+    // one: a reopen lands wholly before this or wholly after it.
+    await _db.transaction(() async {
+      // Filed under since it was planned, or being filed under now (a run
+      // over many dives reopens its entry dive by dive, issue #5127): that
+      // is still there to undo.
+      final planned = plan.newestEventId;
+      if (planned != null &&
+          (await _repository.newestEventId(plan.operationId) ?? 0) > planned) {
+        return;
+      }
+      if (await _isLiveScope(plan.operationId)) return;
+      await _db.customUpdate(
+        'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
+        variables: [
+          Variable<String>(operationId),
+          Variable<String>(plan.operationId),
+        ],
+        updates: {_db.changeLogOperations},
+      );
+      await _db.customUpdate(
+        'UPDATE change_log_operations SET reverted_by_id = NULL WHERE id = '
+        '(SELECT revert_of_id FROM change_log_operations WHERE id = ?)',
+        variables: [Variable<String>(plan.operationId)],
+        updates: {_db.changeLogOperations},
+      );
+    });
+  }
+
+  /// Whether a scope that has not lapsed is filing under [operationId]
+  /// now: what it writes next would land in an entry shown as undone.
+  Future<bool> _isLiveScope(String operationId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT 1 AS live FROM change_log_context WHERE id = 1 '
+          'AND operation_id = ? AND scope_expires_at > ?',
+          variables: [
+            Variable<String>(operationId),
+            Variable<int>(DateTime.now().millisecondsSinceEpoch),
+          ],
+        )
+        .getSingleOrNull();
+    return row != null;
   }
 }

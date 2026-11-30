@@ -90,6 +90,30 @@ void main() {
     expect(plan.notOnDevice, 2);
   });
 
+  test('counted from a moment, an old open suggestion does not keep a dive '
+      'with nothing new in', () async {
+    canApply = true;
+    MediaItem added(String id, int millis) => MediaItem(
+      id: id,
+      diveId: 'd6',
+      mediaType: MediaType.photo,
+      localPath: '/here.jpg',
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(millis),
+      updatedAt: DateTime.utc(2026),
+    );
+    media['d6'] = [added('old', 1000), added('new', 3000)];
+    upToDate = {'old', 'new'};
+    openSuggestions = {'old'};
+
+    expect(
+      (await planner().plan(['d6'], addedAfter: 2000).last).dives,
+      isEmpty,
+    );
+    // Without a moment, the open suggestion still brings the dive in.
+    expect((await planner().plan(['d6']).last).dives, hasLength(1));
+  });
+
   test('counted from a moment, only media added since is to look at: '
       'Home\'s hint offers what is new', () async {
     MediaItem added(String id, int millis) => MediaItem(

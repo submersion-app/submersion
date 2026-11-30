@@ -104,18 +104,53 @@ abstract final class ChangeLogScope {
     // changes under an entry shown as undone, out of reach of its undo. Nor
     // is one whose state cannot be read: a batch may then split into more
     // than one entry, each still undoable, rather than add to an undone one.
-    final reopen = reopenId != null && !await _isReverted(db, reopenId);
-    final operationId = reopen ? reopenId : const Uuid().v4();
-    final previous = await _open(
-      db,
-      operationId: operationId,
-      reopen: reopen,
-      source: source,
-      label: label,
-      deviceId: deviceId,
-      revertOfId: revertOfId,
-      lease: lease,
-    );
+    Future<({String id, ({String? id})? previous})> openAs(
+      String? reuse,
+    ) async {
+      final reopen = reuse != null && !await _isReverted(db, reuse);
+      final operationId = reopen ? reuse : const Uuid().v4();
+      final previous = await _open(
+        db,
+        operationId: operationId,
+        reopen: reopen,
+        source: source,
+        label: label,
+        deviceId: deviceId,
+        revertOfId: revertOfId,
+        lease: lease,
+      );
+      return (id: operationId, previous: previous);
+    }
+
+    final ({String id, ({String? id})? previous}) opened;
+    if (reopenId == null) {
+      opened = await openAs(null);
+    } else {
+      // Checked and reopened in one transaction: an undo marks the entry
+      // in one of its own (the revert service's _finish), so it lands
+      // wholly before (and this files under a new operation) or wholly
+      // after, when it sees the scope live and leaves the entry open.
+      try {
+        opened = await db.transaction(() => openAs(reopenId));
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Could not reopen a change log operation',
+          error: error,
+          stackTrace: stackTrace,
+        );
+        return run(
+          db,
+          source: source,
+          label: label,
+          deviceId: deviceId,
+          revertOfId: revertOfId,
+          lease: lease,
+          body: body,
+        );
+      }
+    }
+    final operationId = opened.id;
+    final previous = opened.previous;
     final renewal = previous == null
         ? null
         : Timer.periodic(

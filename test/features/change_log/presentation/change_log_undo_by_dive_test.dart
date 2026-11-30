@@ -306,6 +306,29 @@ void main() {
     expect(after!.isReverted, isTrue);
   });
 
+  testWidgets('an undo that finishes while the entry is being written to '
+      'leaves it open', (tester) async {
+    final id = await tester.runAsync(() => runOver(['one', 'two']));
+    final service = ChangeLogRevertService(afterDiveWrites: (_) {});
+
+    final operation = await tester.runAsync(() async {
+      final plan = await service.planOperation(id!, leaveOutUndone: true);
+      // The run's next dive has reopened the entry and is applying when
+      // the undo lands.
+      await ChangeLogScope.automatic(
+        db,
+        label: 'marine_life_id',
+        operationId: id,
+        body: () => service.execute(plan),
+      );
+      await repository.settleAll();
+      return repository.getOperation(id);
+    });
+
+    expect((await tester.runAsync(notes))!['one'], 'One before');
+    expect(operation!.isReverted, isFalse);
+  });
+
   testWidgets('Cancel undoes nothing', (tester) async {
     final id = await tester.runAsync(() => runOver(['one', 'two']));
     await pump(tester, id!);
