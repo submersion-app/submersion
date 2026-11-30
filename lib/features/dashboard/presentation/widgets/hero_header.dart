@@ -41,8 +41,9 @@ class HeroHeader extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
         child: Padding(
           // Compact insets; tightest on the right so the logo sits close
-          // to the banner edge.
-          padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+          // to the banner edge. The banner stays pinned above the panels,
+          // so the vertical insets are kept small (issue #5243).
+          padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
           child: LayoutBuilder(
             builder: (context, constraints) {
               // A wide desktop banner holds the search pill between the
@@ -356,9 +357,13 @@ class _QuietStats extends ConsumerWidget {
 
 /// The app icon closing the banner: opens About Submersion, as the compact
 /// bar's logo does. One button node, named by its tooltip, with a tap target
-/// no smaller than the 64 point icon.
+/// no smaller than the icon.
 class _AboutLogo extends StatelessWidget {
   const _AboutLogo();
+
+  /// Sets the desktop banner's height (with the vertical insets), since the
+  /// greeting there is a single line (issue #5243).
+  static const double _size = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +374,7 @@ class _AboutLogo extends StatelessWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Image.asset('assets/icon/icon.png', width: 64, height: 64),
+      icon: Image.asset('assets/icon/icon.png', width: _size, height: _size),
     );
   }
 }
