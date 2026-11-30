@@ -89,6 +89,21 @@ void main() {
     expect(n.lastDiveId, 'd');
   });
 
+  test('the last dive carries its depth and runtime', () async {
+    final n = await _container(
+      recent: [
+        Dive(
+          id: 'd',
+          dateTime: DateTime(2026, 11, 16),
+          maxDepth: 18.4,
+          runtime: const Duration(minutes: 52),
+        ),
+      ],
+    ).read(homeKeyNumbersProvider.future);
+    expect(n.lastDiveMaxDepth, 18.4);
+    expect(n.lastDiveRuntime, const Duration(minutes: 52));
+  });
+
   test('one SAC value gives an average and no comparison', () async {
     final n = await _container(
       sac: const [15],

@@ -76,6 +76,20 @@ extension _ViewerChrome on _MediaViewerPageState {
                 ),
           peopleTaggingActive: taggingPeople,
           onAdjustColor: scratch ? null : () => openColorPanel(),
+          // Not in a browser, which has no files to write the copies to.
+          onExportOverlays:
+              !ref.watch(deviceCapabilitiesProvider).isBrowser &&
+                  !scratch &&
+                  canExportWithOverlays(
+                    currentItem,
+                    hasEncoder: ref.watch(colorEncoderProvider) != null,
+                  )
+              ? (anchor) => unawaited(
+                  showOverlayExportSheet(context, ref, [
+                    currentItem,
+                  ], anchor: anchor),
+                )
+              : null,
           onUnlock:
               !scratch && !photoUnlocked && canUnlock(currentItem, storedPhoto)
               ? () => unlockPhoto(storedPhoto!)

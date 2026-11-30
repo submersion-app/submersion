@@ -14,6 +14,7 @@ import 'package:submersion/features/media/data/streaming/video_playback_plan.dar
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/url_tab_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
@@ -31,7 +32,9 @@ import 'package:submersion/features/species_id/domain/services/auto_apply_rules.
 import 'package:submersion/features/species_id/data/services/identification_cleanup.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/data/services/named_crop_backfill.dart';
+import 'package:submersion/features/species_id/data/services/network_identification_image.dart';
 import 'package:submersion/features/species_id/data/services/naming_bars_fill.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
 import 'package:submersion/features/species_id/data/services/suggestion_acceptor.dart';
@@ -392,6 +395,7 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         // stored flags, not the level the diver chose.
         namingLevel: () => awaitLevelInForce(ref.container),
         chosenLevel: () => ref.read(namingLevelNotifierProvider),
+        boxLimit: () => ref.read(boxLimitNotifierProvider),
       );
       ref.onDispose(service.dispose);
       return service;
@@ -439,7 +443,8 @@ final videoFileReaderProvider =
     );
 
 /// A readable file when the photo has one here; otherwise the bytes the
-/// viewer itself would show. Starts no download of its own beyond that.
+/// viewer itself would show; for a photo on the network, the photo fetched
+/// from the URL it is shown from.
 Future<IdentificationImage?> identificationImageOf(
   Ref ref,
   MediaItem item,
@@ -455,9 +460,20 @@ Future<IdentificationImage?> identificationImageOf(
     }
   }
   final resolved = await ref.read(mediaBytesProvider(item).future);
-  return resolved.isAvailable
-      ? IdentificationImage.bytes(resolved.bytes!)
-      : null;
+  if (resolved.isAvailable) return IdentificationImage.bytes(resolved.bytes!);
+  // A photo on the network (URL, manifest, Synology share) is fetched here
+  // with the viewer's credentials, kept in memory only (issue #5147).
+  final fetched = await fetchIdentificationBytes(
+    item,
+    fetch: (uri) => ref
+        .read(networkUrlResolverProvider)
+        .fetch(
+          uri,
+          maxBytes: kIdentificationFetchMaxBytes,
+          timeout: kIdentificationFetchTimeout,
+        ),
+  );
+  return fetched == null ? null : IdentificationImage.bytes(fetched);
 }
 
 /// What to offer for a photo, empty when the feature is off. Stored

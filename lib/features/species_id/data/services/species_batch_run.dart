@@ -1,0 +1,285 @@
+import 'dart:async';
+import 'dart:collection';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+
+/// What a batch needs to carry on after a restart: every dive it planned,
+/// how many of them are finished, and the choices it runs with. [dives] is
+/// the same list for the whole batch, so a store can write it once and then
+/// only [done] (issue #5127): a logbook of 15,000 dives is not written out
+/// again before every dive.
+typedef SpeciesBatchRemaining = ({
+  List<PlannedDive> dives,
+  int done,
+  bool onDeviceOnly,
+  bool fresh,
+  bool discardDownloads,
+});
+
+/// Find species over many dives (issue #5127): a selection, a trip or the
+/// whole logbook.
+///
+/// It hands one dive at a time to the dives' own run ([DiveSpeciesRun]),
+/// so that run's state never holds more than the dive in progress and a
+/// dive the diver starts from its card meanwhile runs in its turn, ahead
+/// of the batch's next. Every dive applies right after its run, as a card's
+/// run does, but all under one History operation: one entry for the whole
+/// batch, while each apply holds the change log only as long as one dive's.
+///
+/// Lives for the app session, like the dives' run.
+class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
+  SpeciesBatchRun({
+    required DiveSpeciesRun Function() runs,
+    required int Function() databaseGeneration,
+    required Future<bool> Function(String operationId) isReverted,
+    required String Function() newOperationId,
+    Future<void> Function(SpeciesBatchRemaining? remaining)? remember,
+  }) : _runs = runs,
+       _remember = remember,
+       _generation = databaseGeneration,
+       _isReverted = isReverted,
+       _newOperationId = newOperationId,
+       super(null);
+
+  final DiveSpeciesRun Function() _runs;
+  final int Function() _generation;
+  final Future<bool> Function(String operationId) _isReverted;
+  final String Function() _newOperationId;
+
+  /// Keeps the dives not finished before each dive, so a batch the app was
+  /// closed in can carry on at the next start; null once it ended.
+  final Future<void> Function(SpeciesBatchRemaining? remaining)? _remember;
+
+  final _log = LoggerService.forClass(SpeciesBatchRun);
+  final _pending = Queue<PlannedDive>();
+
+  /// Every dive the batch planned, kept as one list for [_remember].
+  List<PlannedDive> _planned = const [];
+  final _pendingIds = <String>{};
+  var _onDeviceOnly = false;
+  var _discardDownloads = false;
+  var _fresh = false;
+  var _cancelled = false;
+  var _disposed = false;
+  Future<void> _done = Future.value();
+
+  /// The History operation the batch files under, chosen at its start.
+  String _operationId = '';
+
+  /// Whether the batch started the dive in progress itself, rather than
+  /// waiting for a run the diver started from that dive's card.
+  var _startedCurrent = false;
+
+  /// Completes when the batch running now ends; at once with none.
+  Future<void> get done => _done;
+
+  /// Whether [diveId] waits its turn in the batch.
+  bool isPending(String diveId) => _pendingIds.contains(diveId);
+
+  /// Starts a batch over [plan]'s dives, in order. [onDeviceOnly] leaves
+  /// out media whose original is not on this device. Refused (false) while
+  /// another batch runs: its dives and its download choice stay as they
+  /// were.
+  ///
+  /// [fresh] looks at every photo and video again from the start, as Check
+  /// again does on one dive: dismissed suggestions come back and nothing is
+  /// tagged on its own.
+  ///
+  /// [discardDownloads] deletes again what it downloaded only to look, once
+  /// each photo or video was looked at.
+  bool start(
+    SpeciesBatchPlan plan, {
+    bool onDeviceOnly = false,
+    bool fresh = false,
+    bool discardDownloads = false,
+  }) {
+    if (_disposed || (state?.isActive ?? false)) return false;
+    _fresh = fresh;
+    _planned = List.unmodifiable(plan.dives);
+    _pending
+      ..clear()
+      ..addAll(_planned);
+    _pendingIds
+      ..clear()
+      ..addAll([for (final d in plan.dives) d.diveId]);
+    _onDeviceOnly = onDeviceOnly;
+    _discardDownloads = discardDownloads;
+    _cancelled = false;
+    state = SpeciesBatchRunState(
+      diveCount: plan.dives.length,
+      itemsPlanned: plan.items,
+    );
+    _done = _drain(_generation());
+    return true;
+  }
+
+  /// Stops after the item in progress; the dives not reached are dropped.
+  /// What was tagged so far stays, in the batch's entry. A run the diver
+  /// started from a dive's card is theirs: it is not stopped.
+  void cancel() {
+    if (!(state?.isActive ?? false)) return;
+    _cancelled = true;
+    _pending.clear();
+    _pendingIds.clear();
+    // Shown at once: the dives that waited their turn no longer do, and
+    // the progress says it is stopping.
+    _set(state!.copyWith(stopping: true));
+    final current = state?.currentDiveId;
+    if (current != null && _startedCurrent) _runs().cancel(current);
+  }
+
+  /// Carries on after the device cooled down or a background pause.
+  void resume() {
+    final current = state?.currentDiveId;
+    if (current != null) _runs().resume(current);
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _pending.clear();
+    _pendingIds.clear();
+    super.dispose();
+  }
+
+  /// The operation to file a dive's tags under, asked right before they are
+  /// applied: never one the diver has undone meanwhile, nor one whose state
+  /// cannot be read.
+  Future<String> _operationForApply() async {
+    try {
+      if (await _isReverted(_operationId)) _operationId = _newOperationId();
+    } on Object catch (e) {
+      // Unknown counts as undone, as the scope reads it: the rest of the
+      // batch goes to a new entry rather than one that may be undone.
+      _log.debug('Could not read whether the run was undone', error: e);
+      _operationId = _newOperationId();
+    }
+    return _operationId;
+  }
+
+  /// [_drainDives], ended whatever it throws: a batch left running would
+  /// keep its strip on every page and refuse every new run until the app
+  /// restarts. What failed is not kept for a restart, where it would fail
+  /// again.
+  Future<void> _drain(int generation) async {
+    try {
+      await _drainDives(generation);
+    } on Object catch (e, stack) {
+      _log.error(
+        'Find species over many dives stopped',
+        error: e,
+        stackTrace: stack,
+      );
+      _pending.clear();
+      _pendingIds.clear();
+      _startedCurrent = false;
+      await _keep();
+      if (_disposed) return;
+      final s = state;
+      if (s != null && s.isActive) {
+        _set(
+          s.copyWith(
+            phase: SpeciesBatchPhase.cancelled,
+            currentDiveId: () => null,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _drainDives(int generation) async {
+    _operationId = _newOperationId();
+    var stopped = false;
+    while (_pending.isNotEmpty && !_cancelled && !_disposed) {
+      if (_generation() != generation) {
+        stopped = true;
+        break;
+      }
+      await _keep(done: _planned.length - _pending.length);
+      if (_disposed) return;
+      if (_cancelled || _pending.isEmpty) break;
+      final dive = _pending.removeFirst();
+      _pendingIds.remove(dive.diveId);
+      _set(
+        state!.copyWith(
+          currentDiveId: () => dive.diveId,
+          currentPlanned: dive.items,
+        ),
+      );
+      final runs = _runs();
+      // A dive whose card run is queued or going keeps that run, which
+      // applies by itself; it is waited for, never run twice, and its
+      // result stays on the card.
+      _startedCurrent = !runs.isQueuedOrRunning(dive.diveId);
+      await runs.start(
+        dive.diveId,
+        fresh: _fresh,
+        onDeviceOnly: _onDeviceOnly,
+        discardDownloads: _discardDownloads,
+        operationId: _operationForApply,
+      );
+      if (_disposed) return;
+      final ended = runs.stateOf(dive.diveId);
+      if (_startedCurrent) runs.forget(dive.diveId);
+      _startedCurrent = false;
+      final s = state!;
+      final total = ended?.total ?? 0;
+      _set(
+        s.copyWith(
+          divesDone: s.divesDone + 1,
+          // What the dive left out no longer counts towards the end.
+          itemsPlanned: s.itemsPlanned - dive.items + total,
+          itemsDone: s.itemsDone + (ended?.done ?? 0),
+          currentDiveId: () => null,
+          currentPlanned: 0,
+          summary: ended == null
+              ? s.summary
+              : addSummaries(s.summary, ended.summary),
+        ),
+      );
+    }
+    if (_generation() != generation) stopped = true;
+    if (_disposed) return;
+    await _keep();
+    if (_disposed) return;
+    _pending.clear();
+    _pendingIds.clear();
+    _set(
+      state!.copyWith(
+        phase: _cancelled || stopped
+            ? SpeciesBatchPhase.cancelled
+            : SpeciesBatchPhase.finished,
+        currentDiveId: () => null,
+      ),
+    );
+  }
+
+  /// Hands [dives] to [_remember]; a write that fails costs only the
+  /// resume, never the batch.
+  Future<void> _keep({int? done}) async {
+    final remember = _remember;
+    if (remember == null) return;
+    try {
+      await remember(
+        done == null
+            ? null
+            : (
+                dives: _planned,
+                done: done,
+                onDeviceOnly: _onDeviceOnly,
+                fresh: _fresh,
+                discardDownloads: _discardDownloads,
+              ),
+      );
+    } on Object catch (e) {
+      _log.debug('Could not keep the batch for a restart', error: e);
+    }
+  }
+
+  void _set(SpeciesBatchRunState s) {
+    if (!_disposed) state = s;
+  }
+}

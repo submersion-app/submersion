@@ -13,11 +13,13 @@ import 'package:submersion/features/species_id/domain/entities/dive_species_run_
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/services/auto_apply_rules.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Whether the dive's Marine life card has the panel to show (issue
 /// #4727): something to review (every device), or a model to look at the
@@ -115,6 +117,30 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
     DiveSpeciesRunState? run,
   ) {
     final runs = ref.read(diveSpeciesRunProvider.notifier);
+    // Waiting its turn in a run over many dives (issue #5127), which hands
+    // the dives' run one dive at a time.
+    ref.watch(speciesBatchRunProvider);
+    final pending = ref
+        .read(speciesBatchRunProvider.notifier)
+        .isPending(dive.id);
+    if ((run == null || !run.isActive) && pending) {
+      return Padding(
+        key: const ValueKey('dive_species_batch_waiting'),
+        padding: const EdgeInsets.only(top: Spacing.s8),
+        child: Row(
+          children: [
+            const Padding(
+              padding: EdgeInsetsDirectional.only(end: Spacing.s12),
+              child: SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ),
+            Expanded(child: Text(l10n.speciesReview_waiting)),
+          ],
+        ),
+      );
+    }
     if (run != null && run.isActive) {
       final paused = run.phase == DiveRunPhase.paused;
       final hot = paused && run.pauseReason == DiveRunPause.tooHot;
@@ -246,32 +272,44 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
           ? const {}
           : await ref.read(diveMediaUpToDateProvider(dive.id).future),
       libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+      cachedHere: ref.read(mediaCachedHereProvider),
     );
+    var discard = false;
     if (missing > 0) {
       if (!context.mounted) return;
       final l10n = context.l10n;
-      final go = await showDialog<bool>(
+      // Null for Cancel; true to delete again what is downloaded only to
+      // look (issue #5127).
+      final choice = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           content: Text(l10n.speciesReview_downloadBody(missing)),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.common_action_cancel),
+            ),
+            TextButton(
+              key: const ValueKey('dive_species_download_discard'),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(l10n.speciesBatch_downloadAndDiscard),
             ),
             FilledButton(
               key: const ValueKey('dive_species_download'),
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: () => Navigator.of(context).pop(false),
               child: Text(l10n.speciesReview_downloadAndFind),
             ),
           ],
         ),
       );
-      if (go != true) return;
+      if (choice == null) return;
+      discard = choice;
     }
     // Not awaited: the run outlives the tap; its own start dedups.
     unawaited(
-      ref.read(diveSpeciesRunProvider.notifier).start(dive.id, fresh: fresh),
+      ref
+          .read(diveSpeciesRunProvider.notifier)
+          .start(dive.id, fresh: fresh, discardDownloads: discard),
     );
   }
 

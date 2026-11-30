@@ -4,6 +4,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
+import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_summary_providers.dart';
@@ -21,6 +22,25 @@ class _NoDiverNotifier extends StateNotifier<String?>
 
 class _FakeInsightsRepository extends InsightsRepository {
   final yearsAsked = <int>[];
+  var distributionCalls = 0;
+
+  @override
+  Future<List<DistributionSegment>> getGasMixDistribution({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    distributionCalls++;
+    return const [];
+  }
+
+  @override
+  Future<List<DistributionSegment>> getDiveTypeDistribution({
+    String? diverId,
+    DiveFilterState filter = const DiveFilterState(),
+  }) async {
+    distributionCalls++;
+    return const [];
+  }
 
   @override
   Stream<void> watchInsightsChanges({DiveFilterState? filter}) =>
@@ -140,6 +160,26 @@ void main() {
       async.elapse(const Duration(hours: 1));
       async.flushMicrotasks();
       expect(dives.statisticsCalls, 6);
+      c.dispose();
+    }, initialTime: DateTime(2026, 12, 31, 23));
+  });
+
+  test('the share shifts ask for the new rolling year after midnight', () {
+    fakeAsync((async) {
+      final c = container();
+      c.listen(homeGasMixShiftProvider, (_, _) {});
+      c.listen(homeDiveTypesShiftProvider, (_, _) {});
+      async.flushMicrotasks();
+      // Each reads two periods.
+      expect(insights.distributionCalls, 4);
+
+      async.elapse(const Duration(minutes: 30));
+      async.flushMicrotasks();
+      expect(insights.distributionCalls, 4, reason: 'still Dec 31');
+
+      async.elapse(const Duration(hours: 1));
+      async.flushMicrotasks();
+      expect(insights.distributionCalls, 8);
       c.dispose();
     }, initialTime: DateTime(2026, 12, 31, 23));
   });

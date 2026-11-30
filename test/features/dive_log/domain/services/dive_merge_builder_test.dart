@@ -245,6 +245,29 @@ void main() {
       expect(merged.maxDepth, 30.5);
     });
 
+    test('a part with no bottom time adds nothing, not its runtime '
+        '(issue #5184)', () {
+      final a = dive(
+        'a',
+        entry: DateTime.utc(2026, 7, 1, 9),
+      ).copyWith(bottomTime: const Duration(minutes: 25));
+      // 30 min of runtime, no profile and no bottom time: unknown, so it
+      // must not count its ascent and stops as bottom time.
+      final b = dive('b', entry: DateTime.utc(2026, 7, 1, 10));
+      final merged = builder.build([a, b]).mergedDive;
+      expect(merged.bottomTime, const Duration(minutes: 25));
+    });
+
+    test('bottom time is unset when no part has one, whatever the '
+        'runtimes', () {
+      final merged = builder.build([
+        dive('a', entry: DateTime.utc(2026, 7, 1, 9)),
+        dive('b', entry: DateTime.utc(2026, 7, 1, 10)),
+      ]).mergedDive;
+      expect(merged.runtime, isNotNull);
+      expect(merged.bottomTime, isNull);
+    });
+
     test('diverRoleId is adopted from the first dive that has one', () {
       final a = dive('a', entry: DateTime.utc(2026, 7, 1, 9));
       final b = dive(

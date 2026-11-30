@@ -27,7 +27,7 @@ moving it included, waits for that **Save** and adds one entry to its
 | **Status** | Where the item stands (see the statuses below) |
 | **Installed in** | For an O2 cell or a battery, the item it is fitted to |
 | **Name** | Your label, for example "My Primary Regulator" |
-| **Brand** / **Model** | Manufacturer and product |
+| **Brand** / **Model** | Manufacturer and product. Both suggest names as you type, from your own gear and the built-in equipment catalogue (see below). |
 | Type-specific fields | For example a cylinder's volume, working pressure and material, or a suit's thickness. Some types also have a colour, used when the gear is drawn on the diver figure. A cylinder's **Worn as** (back mount, sidemount left or right, or stage) puts it there on the figure. |
 | **Position on figure** | For gear the figure can draw in more than one place, where to draw it: for example a light in the left hand or clipped to the chest. **Automatic** lets the figure choose. |
 | **Serial Number** | For warranty and service records |
@@ -37,6 +37,117 @@ moving it included, waits for that **Save** and adds one entry to its
 | **Location** | Where the item is kept (new items only; an existing item changes place with **Move**) |
 | **Advanced** | **Custom fields**: any key and value you want to keep with the item |
 | **Notifications (Optional)** | Per-item reminder settings (see [Service reminders](#service-reminders)) |
+
+### The built-in equipment catalogue
+
+Submersion ships a catalogue of gear models: every dive computer
+libdivecomputer can download, plus regulators, gauges and compasses, BCDs,
+wings, plates and harnesses, suits and exposure gear, fins, masks and
+snorkels, lights and underwater camera gear, rebreathers, scooters,
+transmitters, SMBs, reels and tanks from the main makers of each. For each
+model it knows the type, the facts the maker publishes for the whole model
+(such as a light's output or a first stage's ports), and links to the
+maker's product, manual and support pages, with the page each fact was read
+from. A fact that differs by size or version, such as a wetsuit's weight in
+one size, is left out rather than guessed.
+
+- As you type a **Brand**, the field suggests your own brands first, then
+  the catalogue's makers. With a brand typed, **Model** suggests that
+  maker's models of the item's type. Picking a name only fills in the
+  spelling; you can always type your own.
+- When the brand and model are a catalogue model, a line under them says
+  the catalogue has details for it. Tap **Review** to see them beside your
+  own values. A field you have left empty is ticked; a field where your
+  value differs is shown unticked, so it changes only if you tick it.
+  **Apply** fills in what you ticked and links the item to the model.
+  **Not this model** hides the suggestion for this item.
+- Nothing is saved until you tap **Save**; **Cancel** drops it all. Fields
+  you left unticked while they were empty are not offered again.
+- A linked item shows a **From the manufacturer** card on its page with the
+  maker's links. They come from the catalogue, not your item, so a
+  corrected link reaches you with the next catalogue update. **Unlink from
+  catalogue**, in the card's menu, removes the link and keeps your values.
+  Changing a linked item's brand or model to another model also unlinks it
+  at **Save**. Extra words keep the link: an item linked to the MTX-R stays
+  linked as "MTX-R 2nd stage". A name that is exactly another catalogue
+  model is that model, so an item linked to the XTX50 Nitrox and renamed
+  "XTX50" is unlinked.
+- Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
+  estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
+  model of the same type (same maker first, then the most matching specs).
+  Tap **Use** to take it. It shows as "about 2 kg" with the model it came
+  from until you type your own value. An estimate counts in assembly totals
+  (which then read "about") and, more weakly than a figure you typed, in
+  the weight planner's buoyancy model. No estimate is offered when nothing
+  in the catalogue shares the maker or a spec with your item.
+- The app downloads newer catalogue releases at most once a day, sending
+  nothing about you or your gear. Turn this off in **Settings > Manage >
+  Download equipment catalogue updates**; the copy that came with the app
+  still works. The web app uses the copy it was deployed with.
+
+### Linking gear you already have
+
+Gear you logged before the catalogue, or brought in from another app, can
+be checked against it all at once.
+
+- Open **Check gear against equipment catalogue** from the Gear list's
+  menu. While the catalogue has details for gear you have not looked at
+  yet, a line above the Gear list says so; **Review** opens the same page,
+  and the close button hides the line until something new turns up (after
+  a catalogue update, for example). The line is hidden while a filter is
+  on.
+- **Same model** lists items whose brand and model are a catalogue model
+  (by name or a known alternative spelling). They arrive ticked.
+- **Check these** lists near misses, unticked: a model with extra words
+  ("MTX-R 2nd stage" for the MTX-R), or an item with no brand whose model,
+  or name when it has no model, is exactly one catalogue model of its type.
+  When two models fit equally well, nothing is offered: to link it, type
+  the model in the item's editor as the catalogue spells it (the **Model**
+  field suggests the names). A typo ("MXT-R") is never matched.
+- Each row shows your item, the catalogue model when its name differs from
+  yours, and what applying adds. Tick a section's title to tick or untick
+  every row in it.
+- **Apply** links each ticked item and fills its empty fields (and any
+  weight or buoyancy that is only an estimate). It never replaces a value
+  you entered and never touches the name or notes. The whole batch is one
+  change in the change log. A row you leave unticked stays for next time.
+- Tap a row to see its details side by side, as in the editor. There you
+  can tick a field where your value differs. **Apply** applies that row
+  alone; **Not this model** removes it and is remembered for that item.
+  Apply skips an item that was linked, unlinked or answered on another
+  device since the list was built (the newer choice wins), and one whose
+  link its names would not show (an item with no brand whose brand you
+  left unticked).
+- An item already linked to a model comes back only when the catalogue
+  learns something it has empty. Its review offers **No thanks**, which
+  turns those fields down so they are not offered again.
+- Several items may link to the same model, such as two identical first
+  stages. Your answers and links sync like the rest of the item.
+
+#### Corrections from the catalogue
+
+When a catalogue update corrects a model's value that one of your linked
+items holds (a dry weight, say, or a renamed model), the item is listed
+under **Updated in the catalogue**, between Same model and Check these. Its
+row reads, for example, "Changed: Dry weight 0.25 kg (yours 0.20 kg)", in
+your units, and the item's editor says the catalogue has updated details
+for the model.
+
+- A correction arrives ticked when your value is the one the catalogue said
+  before, so you most likely took it from the catalogue. It arrives
+  unticked when you typed your own.
+- In the review, an update shows your value beside the catalogue's, with
+  what the catalogue said before ("was 0.20 kg"). Tick it to take the new
+  value; leave it unticked to keep yours. Either way the same change is not
+  offered again until the catalogue changes that value once more.
+  **No thanks** keeps your values for every update.
+- The list's **Apply** takes only the corrections that arrive ticked. One
+  that arrives unticked stays on the list until you answer it in the
+  item's review.
+- Nothing changes without a tick and **Apply**. Only a change the catalogue
+  makes after you linked the item, or after this version of Submersion was
+  installed, is offered: a difference you already had is left alone. A
+  value the catalogue stops giving never clears yours.
 
 ### Equipment types
 

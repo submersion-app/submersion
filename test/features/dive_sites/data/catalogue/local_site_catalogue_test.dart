@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/core/services/geocoding/sea_area.dart';
+import 'package:submersion/core/services/geocoding/sea_area_index.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
@@ -51,6 +53,7 @@ Map<String, Object?> _site(
 /// Salt Pier (12.0800, -68.2800), plus sites elsewhere for search.
 final _fixture = jsonEncode({
   'metadata': {
+    'generated_at': '2026-11-17T01:54:24Z',
     'format': 2,
     'sources': {
       'osm': {
@@ -107,6 +110,8 @@ final _fixture = jsonEncode({
 
 const _saltPier = GeoPoint(12.08, -68.28);
 
+Future<SeaAreaIndex?> _noSeaTable() async => null;
+
 void main() {
   late LocalCacheDatabase db;
   late LocalSiteCatalogue catalogue;
@@ -119,7 +124,9 @@ void main() {
       database: db,
       bundle: _Bundle(_fixture),
     ).importIfChanged();
-    catalogue = LocalSiteCatalogue(database: db);
+    // No sea table: the fixture names its seas itself, and the shipped
+    // table's loader caches for the whole isolate (#2500).
+    catalogue = LocalSiteCatalogue(database: db, seaAreas: _noSeaTable);
   });
 
   tearDown(() async {
@@ -130,7 +137,10 @@ void main() {
       sites.map((s) => s.id).toList();
 
   /// A catalogue of just [sites], for a test that needs its own.
-  Future<LocalSiteCatalogue> catalogueOf(List<Object?> sites) async {
+  Future<LocalSiteCatalogue> catalogueOf(
+    List<Object?> sites, {
+    Future<SeaAreaIndex?> Function()? seaAreas,
+  }) async {
     final db = LocalCacheDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
@@ -144,8 +154,31 @@ void main() {
         }),
       ),
     ).importIfChanged();
-    return LocalSiteCatalogue(database: db);
+    return LocalSiteCatalogue(database: db, seaAreas: seaAreas ?? _noSeaTable);
   }
+
+  group('generatedAt (issue #5218)', () {
+    test('generatedAt is null before an import', () async {
+      final empty = LocalCacheDatabase(
+        NativeDatabase.memory(setup: registerAppSqlFunctions),
+      );
+      addTearDown(empty.close);
+      expect(
+        await LocalSiteCatalogue(
+          database: empty,
+          seaAreas: _noSeaTable,
+        ).generatedAt(),
+        isNull,
+      );
+    });
+
+    test("generatedAt reads the imported catalogue's date", () async {
+      expect(
+        await catalogue.generatedAt(),
+        DateTime.utc(2026, 11, 17, 1, 54, 24),
+      );
+    });
+  });
 
   group('near', () {
     test('returns sites inside the radius, nearest first', () async {
@@ -442,6 +475,77 @@ void main() {
 
       test('a query that names no country finds no country\'s sites', () async {
         expect(await countries.search('Atlantis'), isEmpty);
+      });
+    });
+
+    group('a sea named in another language or holding smaller seas', () {
+      // The catalogue names each site's sea in English, by the smallest IHO
+      // area holding it: a site off Dubrovnik is in the "Adriatic Sea". A
+      // search for the Mediterranean, in any language, finds it (#4990).
+      SeaArea sea(String name, Map<String, String> names) => SeaArea(
+        name: name,
+        minLon: 0,
+        minLat: 0,
+        maxLon: 0,
+        maxLat: 0,
+        areaSquareDegrees: 1,
+        polygons: const [],
+        localizedNames: names,
+      );
+      final table = SeaAreaIndex([
+        sea('Mediterranean Sea', {'fr': 'mer Méditerranée'}),
+        sea('Adriatic Sea', {'fr': 'mer Adriatique'}),
+        sea('Red Sea', {'fr': 'mer Rouge'}),
+        sea('Gulf of Aqaba', {'fr': "golfe d'Aqaba"}),
+        sea('Caribbean Sea', {'fr': 'mer des Caraïbes'}),
+        sea('North Sea', {'fr': 'mer du Nord'}),
+      ]);
+
+      Map<String, Object?> inSea(String id, String name, String sea) => {
+        ..._site(id, name, lat: 1, lon: 1),
+        'body_of_water': sea,
+      };
+
+      late LocalSiteCatalogue seas;
+      setUp(() async {
+        seas = await catalogueOf([
+          inSea('malta', 'Blue Hole Gozo', 'Mediterranean Sea'),
+          inSea('croatia', 'Taranto Wreck', 'Adriatic Sea'),
+          inSea('ras', 'Ras Mohammed', 'Red Sea'),
+          inSea('dahab', 'The Canyon', 'Gulf of Aqaba'),
+          inSea('bonaire', 'Salt Pier', 'Caribbean Sea'),
+        ], seaAreas: () async => table);
+      });
+
+      test('a search for a sea finds the sites in the seas inside '
+          'it', () async {
+        expect(idsOf(await seas.search('Mediterranean')), ['malta', 'croatia']);
+        expect(idsOf(await seas.search('Red Sea')), ['ras', 'dahab']);
+      });
+
+      test('finds a sea by its name in the diver\'s language', () async {
+        expect(idsOf(await seas.search('Méditerranée')), ['malta', 'croatia']);
+        expect(idsOf(await seas.search('mer Rouge')), ['ras', 'dahab']);
+        expect(idsOf(await seas.search('Adriatique')), ['croatia']);
+      });
+
+      test('a sea inside another does not bring in the larger one', () async {
+        expect(idsOf(await seas.search('Adriatic')), ['croatia']);
+      });
+
+      test('the word for sea alone does not list every sea', () async {
+        expect(await seas.search('mer'), isEmpty);
+      });
+
+      test('without the sea table a sea is found by its English name '
+          'only', () async {
+        final noTable = await catalogueOf([
+          inSea('malta', 'Blue Hole Gozo', 'Mediterranean Sea'),
+          inSea('croatia', 'Taranto Wreck', 'Adriatic Sea'),
+        ], seaAreas: () async => null);
+
+        expect(idsOf(await noTable.search('Mediterranean')), ['malta']);
+        expect(await noTable.search('Méditerranée'), isEmpty);
       });
     });
 

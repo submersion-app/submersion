@@ -319,6 +319,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   'dive_weights': {
     'amount_kg': 'kg',
     'label': 'The diver\'s own name for this weight, e.g. "Top pocket"',
+    'side': 'the side this weight is carried on, \'left\' or \'right\'',
     'weight_type': 'Integrated, Belt, Trim, Ankle, Backplate, Other',
   },
   'diver_settings': {
@@ -345,6 +346,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'default_show_estimated_tank_pressure': 'whether synthesized ("(est.)") tank pressure lines are drawn on the profile chart at all',
     'default_show_late_gas_switches': 'shade late and missed deco gas switches on the profile',
     'default_show_o2_cell_mv': 'default visibility for the per-cell O2 mV traces',
+    'default_show_trim': 'default visibility for the trim line on the dive profile, the angle a computer such as the Halcyon Symbios logs',
     'default_start_pressure': 'Bar',
     'depth_unit': 'Unit settings',
     'distance_unit': 'geographic distance unit, a DistanceUnit name',
@@ -356,6 +358,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'equipment_arrangement': 'the gear arrangement as JSON, moved here from the app-wide `equipment_arrangement` settings key',
     'equipment_collapsed_groups': 'the Equipment page\'s folded group keys, a JSON list',
     'equipment_default_statuses': 'the statuses the Equipment list\'s default view shows, a JSON array of EquipmentStatus names',
+    'equipment_detail_sections': 'Gear item page card order and visibility: JSON array of {id, visible}',
     'equipment_group_by_location': 'the Equipment page\'s group-by-location switch, moved here from the app-wide `equipment_group_by_location` key',
     'favourite_dive_type_ids': 'the dive types this diver starred to list first in the pickers, a sorted JSON list of ids',
     'first_day_of_week': 'the day a week starts on, a FirstDayOfWeek name',
@@ -383,6 +386,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'pp_o2_deco_bands_enabled': 'Per-O2-band deco ppO2 limits: an optional, finer-grained alternative to the single ppO2MaxDeco above, scoped to the Dive Planner only',
     'preferred_currency_codes': 'the currencies this diver lists first in every currency picker, a JSON list of ISO 4217 codes in the diver\'s order',
     'profile_color_avelo_buoyancy': 'the three Avelo lines',
+    'profile_color_trim': 'the trim line',
     'profile_metrics_follow_viewport': 'profile metric overlays follow the zoomed depth window, and the passive-SCR ratio',
     'profile_zoom_time_only': 'the profile chart zooms time alone',
     'recent_equipment_colors': 'the custom colours the diver picked for their gear, a JSON list, most recent first',
@@ -425,6 +429,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'diving_since': 'year, e.g. 1990',
     'emergency_contact2_name': 'Secondary emergency contact',
     'emergency_contact_name': 'Emergency contact',
+    'emergency_tag_share': 'emergency tag: what the diver puts on their emergency tag, as JSON (null = defaults)',
     'insurance_emergency_phone': 'The insurer\'s 24-hour dive emergency assistance line, and its general or office line',
     'insurance_expiry_date': 'Unix timestamp',
     'insurance_provider': 'Insurance',
@@ -516,6 +521,8 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'equipment': {
     'buoyancy_kg': 'Buoyancy metadata: net in-water buoyancy in kg (positive floats), and dry weight in kg (feeds displacement scaling)',
+    'catalogue_answers': 'What the diver has settled about equipment catalogue records for this item, as JSON: records that are not this item and fields left empty when offered',
+    'catalogue_id': 'The equipment catalogue record this item is',
     'cover_media_id': 'The media row chosen to represent this item in the equipment list and page header',
     'custom_reminder_days': 'JSON array override, e.g. "[7, 30]"',
     'custom_reminder_enabled': 'Notification overrides',
@@ -855,5 +862,6 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'weight_preset_entries': {
     'label': 'The diver\'s own name for this entry, copied to and from a dive\'s weights',
+    'side': 'the side this entry is carried on, \'left\' or \'right\', copied to and from a dive\'s weights',
   },
 };

@@ -198,6 +198,9 @@ Builders for in-app artwork, with the sources they read.
   equipment glyphs.
 - `scripts/artwork/build_figure_artwork.py`: compiles the diver figure SVGs
   in `scripts/artwork/figure/` into Dart (`--verify` checks it).
+- `scripts/artwork/build_trim_artwork.py`: compiles the trim figure's
+  side-view SVGs in `scripts/artwork/figure_side/` into Dart, reusing the
+  diver figure builder (`--verify` checks it).
 
 ## datasets/
 
@@ -216,6 +219,8 @@ with its inputs and fixtures.
   area index.
 - `scripts/datasets/site_catalogue/site_catalogue_intake.py`: takes a site
   catalogue release into the app.
+- `scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py`: takes
+  an equipment catalogue release into the app.
 - `scripts/datasets/geography/generate_country_names.py`: generates the
   country name table for site countries.
 - `scripts/datasets/tide/extract_fes_grid.py`: extracts the bundled FES2022

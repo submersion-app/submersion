@@ -16,9 +16,11 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
+import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
 
 /// The provider overrides the app's root [ProviderScope] installs.
 ///
@@ -73,7 +75,11 @@ List<dynamic> rootProviderOverrides({
     namingLevelNotifierProvider.overrideWith(
       (ref) => NamingLevelNotifier(prefs),
     ),
+    boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
     labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
+    overlayExportChoicesProvider.overrideWith(
+      (ref) => OverlayExportChoicesNotifier(prefs),
+    ),
     // Unstored by default for the same reason; here the media cache sizes
     // gain persistence, and a smaller disk size trims the thumbnail pool at
     // once instead of at the next download (issue #3337).

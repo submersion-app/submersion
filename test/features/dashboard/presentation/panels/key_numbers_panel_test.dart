@@ -77,8 +77,11 @@ Future<void> _pump(
             textScaler: TextScaler.linear(textScale),
           ),
           child: Scaffold(
-            body: Builder(
-              builder: (context) {
+            // Sized as DashboardPage sizes the row: from the numbers as they
+            // stand this frame, so while they load the row fits every
+            // enabled tile's placeholder, as the panel draws them.
+            body: Consumer(
+              builder: (context, ref, _) {
                 final tier = homeWidthTierOf(context);
                 return Align(
                   alignment: Alignment.topLeft,
@@ -88,7 +91,7 @@ Future<void> _pump(
                       context,
                       tier,
                       KeyNumbersPanel.visibleTileCount(
-                        numbers ?? _full,
+                        ref.watch(homeKeyNumbersProvider).value,
                         settings.hiddenHomeKeyNumbers,
                       ),
                     ),
@@ -117,20 +120,20 @@ void main() {
   testWidgets('desktop shows the six default tiles', (tester) async {
     await _pump(tester, width: 1280);
     for (final title in [
-      'DIVES',
-      'TIME UNDER',
-      'LAST DIVE',
-      'AVG RMV',
-      'SPECIES',
-      'NEXT TRIP',
+      'Dives',
+      'Time under',
+      'Last dive',
+      'Avg RMV',
+      'Species',
+      'Next trip',
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
-    expect(find.text('DEEPEST THIS YEAR'), findsNothing);
+    expect(find.text('Deepest this year'), findsNothing);
     // In the deepest tile's old place: after the gas tile, before the trip.
-    final species = tester.getTopLeft(find.text('SPECIES')).dx;
-    expect(species, greaterThan(tester.getTopLeft(find.text('AVG RMV')).dx));
-    expect(species, lessThan(tester.getTopLeft(find.text('NEXT TRIP')).dx));
+    final species = tester.getTopLeft(find.text('Species')).dx;
+    expect(species, greaterThan(tester.getTopLeft(find.text('Avg RMV')).dx));
+    expect(species, lessThan(tester.getTopLeft(find.text('Next trip')).dx));
     expect(find.text('412'), findsOneWidget);
     expect(find.text('+47 this year'), findsOneWidget);
   });
@@ -202,11 +205,11 @@ void main() {
       width: 1280,
       numbers: const HomeKeyNumbers(careerDives: 0, careerTimeSeconds: 0),
     );
-    expect(find.text('DIVES'), findsOneWidget);
-    expect(find.text('TIME UNDER'), findsOneWidget);
-    expect(find.text('LAST DIVE'), findsNothing);
-    expect(find.text('AVG RMV'), findsNothing);
-    expect(find.text('NEXT TRIP'), findsNothing);
+    expect(find.text('Dives'), findsOneWidget);
+    expect(find.text('Time under'), findsOneWidget);
+    expect(find.text('Last dive'), findsNothing);
+    expect(find.text('Avg RMV'), findsNothing);
+    expect(find.text('Next trip'), findsNothing);
   });
 
   testWidgets('switching tiles on shows them', (tester) async {
@@ -215,8 +218,8 @@ void main() {
       width: 1280,
       settings: const AppSettings(hiddenHomeKeyNumbers: {}),
     );
-    expect(find.text('DEEPEST THIS YEAR'), findsOneWidget);
-    expect(find.text('AVG DEPTH'), findsOneWidget);
+    expect(find.text('Deepest this year'), findsOneWidget);
+    expect(find.text('Avg depth'), findsOneWidget);
   });
 
   testWidgets('imperial units show feet', (tester) async {
@@ -243,7 +246,7 @@ void main() {
         sacLane: GasConsumptionLane.sac,
       ),
     );
-    expect(find.text('AVG SAC'), findsOneWidget);
+    expect(find.text('Avg SAC'), findsOneWidget);
     expect(find.textContaining('bar/min'), findsOneWidget);
   });
 
@@ -405,7 +408,7 @@ void main() {
       ],
     );
     expect(find.text('Blue Hole'), findsOneWidget);
-    await tester.tap(find.text('DEEPEST THIS YEAR'));
+    await tester.tap(find.text('Deepest this year'));
     await tester.pumpAndSettle();
     expect(nav.location, '/dives/d400');
   });
@@ -422,7 +425,7 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('TIME UNDER'));
+    await tester.tap(find.text('Time under'));
     await tester.pumpAndSettle();
     expect(nav.location, '/dives');
   });
@@ -495,12 +498,12 @@ void main() {
       await _pump(tester, width: 390, settings: five);
       final panel = tester.getRect(find.byType(KeyNumbersPanel));
       final dives = tester.getRect(
-        find.ancestor(of: find.text('DIVES'), matching: find.byType(HomePanel)),
+        find.ancestor(of: find.text('Dives'), matching: find.byType(HomePanel)),
       );
       expect(dives.width, closeTo(panel.width, 1));
       for (final pair in [
-        ['TIME UNDER', 'LAST DIVE'],
-        ['AVG RMV', 'SPECIES'],
+        ['Time under', 'Last dive'],
+        ['Avg RMV', 'Species'],
       ]) {
         final a = tester.getRect(
           find.ancestor(
@@ -564,11 +567,11 @@ void main() {
       ),
     );
     final dives = tester.getRect(
-      find.ancestor(of: find.text('DIVES'), matching: find.byType(HomePanel)),
+      find.ancestor(of: find.text('Dives'), matching: find.byType(HomePanel)),
     );
     final time = tester.getRect(
       find.ancestor(
-        of: find.text('TIME UNDER'),
+        of: find.text('Time under'),
         matching: find.byType(HomePanel),
       ),
     );
@@ -600,5 +603,109 @@ void main() {
     // so its start label sits at the left and "now" at the right.
     expect(start.left, lessThan(tester.getRect(now).left));
     expect(tester.takeException(), isNull);
+  });
+
+  group('last dive', () {
+    final withNumbers = HomeKeyNumbers(
+      careerDives: _full.careerDives,
+      careerTimeSeconds: _full.careerTimeSeconds,
+      divesThisYear: _full.divesThisYear,
+      timeThisYearSeconds: _full.timeThisYearSeconds,
+      monthlySeries: _full.monthlySeries,
+      daysSinceLastDive: 12,
+      lastDiveId: 'd412',
+      lastDiveSite: 'Salt Pier',
+      lastDiveMaxDepth: 18.4,
+      lastDiveRuntime: const Duration(minutes: 52),
+      avgSac: _full.avgSac,
+      avgSacChange: _full.avgSacChange,
+      sacSeries: _full.sacSeries,
+      nextTrip: _full.nextTrip,
+      species: _full.species,
+    );
+
+    testWidgets('adds its depth and runtime where the tile has room', (
+      tester,
+    ) async {
+      // Three tiles share a desktop row, so each has room for the line.
+      await _pump(
+        tester,
+        width: 1280,
+        numbers: const HomeKeyNumbers(
+          careerDives: 412,
+          careerTimeSeconds: 386 * 3600,
+          daysSinceLastDive: 12,
+          lastDiveId: 'd412',
+          lastDiveSite: 'Salt Pier',
+          lastDiveMaxDepth: 18.4,
+          lastDiveRuntime: Duration(minutes: 52),
+        ),
+      );
+      expect(find.text("Salt Pier · 18.4m · 52'"), findsOneWidget);
+    });
+
+    testWidgets('a narrow tile keeps the site and drops them', (tester) async {
+      await _pump(tester, width: 390, numbers: withNumbers, textScale: 2);
+      expect(find.textContaining('52'), findsNothing);
+      expect(find.textContaining('Salt Pier'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('two months of dives draw no Dives line', (tester) async {
+    await _pump(
+      tester,
+      width: 1280,
+      numbers: const HomeKeyNumbers(
+        careerDives: 6,
+        careerTimeSeconds: 6 * 3000,
+        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 2, 0],
+      ),
+    );
+    expect(find.byType(HomeSparkline), findsNothing);
+  });
+
+  testWidgets('three months of dives draw the Dives line', (tester) async {
+    await _pump(
+      tester,
+      width: 1280,
+      numbers: const HomeKeyNumbers(
+        careerDives: 7,
+        careerTimeSeconds: 7 * 3000,
+        monthlySeries: [0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 2, 0],
+      ),
+    );
+    expect(find.byType(HomeSparkline), findsOneWidget);
+  });
+
+  // Every phone tile count, small and large text: the row the panel is
+  // given always holds its tiles, in the loading frame and once loaded.
+  group('phone rows hold every tile count', () {
+    HomeKeyNumbers withTiles(int tiles) => HomeKeyNumbers(
+      careerDives: 412,
+      careerTimeSeconds: 386 * 3600,
+      daysSinceLastDive: tiles >= 3 ? 12 : null,
+      lastDiveId: 'd',
+      lastDiveSite: 'Salt Pier',
+      avgSac: tiles >= 4 ? 15.2 : null,
+    );
+
+    for (final width in [320.0, 390.0]) {
+      for (final scale in [1.0, 2.0]) {
+        for (final tiles in [2, 3, 4]) {
+          testWidgets('$tiles tiles at $width wide, text scale $scale', (
+            tester,
+          ) async {
+            await _pump(
+              tester,
+              width: width,
+              numbers: withTiles(tiles),
+              textScale: scale,
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
   });
 }

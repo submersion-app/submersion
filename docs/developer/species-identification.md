@@ -104,7 +104,13 @@ mirror species-pack's `merge_check.swift` case for case. The models run in a
 worker isolate; photos are decoded by Flutter's own decoder; video frames
 come from a small native reader on the `submersion_vision/frames` channel
 (Kotlin on Android, Media Foundation on Windows). Linux scans no video, since
-the app has no video player there.
+the app has no video player there. Pass 1 on Android decodes each chunk in
+order with one `MediaCodec` (`SequentialFrames.kt`), turning the decoder's
+YUV into RGBA itself; a video the decoder cannot read that way (a 10-bit
+stream on some phones) falls back to `MediaMetadataRetriever` a frame at a
+time, which also reads pass 2's exact frames. The retriever sets up a
+decoder for every frame, which left a 4K chunk running for minutes on a
+mid-range phone (issue #5141).
 
 ONNX Runtime ships through `packages/submersion_vision/hook/build.dart`,
 which downloads the pinned official package for the target (Maven for
@@ -244,6 +250,15 @@ joined with `+`, so a photo is detected again when the set changes. Only
 the ids are compared, so a detector's id must change with any of its
 settings (or the shared `boxes`); `manifest_test.py` pins each detector's
 settings to its id and fails when one changes alone.
+
+One setting is the diver's, not the pack's: **Animals per photo or frame**
+(issue #5179) can replace `maxBoxes`, for the merge and for every detector,
+on this device only (`VisionModels.withBoxLimit`). It changes no id, so a
+run keeps what it found under the limit it ran with until the diver asks
+for it again (Analyse again, or Check again on a dive's Find species,
+both a fresh request), and two devices with different limits can store
+different detections under the same detector set. A new limit loads the
+models again before the next photo or frame.
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin
@@ -687,7 +702,10 @@ Issue #4825, spec
   the fresh start is stored, so a job put back in the queue resumes.
 - **Progress** is the tint of `ScannedRanges` on the scrub bar
   (`VideoAnalysedStretches`, while the scan is incomplete) and a ring on the
-  labels icon (`ToolbarRing`) while the item is busy.
+  labels icon (`ToolbarRing`) while the item is busy. The ring and the
+  menu's percentage also count what the running chunk's pass 1 has read
+  (`detectVideo`'s `onFrame`, on the ONNX engine), so a slow phone shows a
+  chunk moving; watchers are told once a whole percent is passed.
 - **The species list** under the viewer is one line (`OneLineOverflowRow`),
   with a "+N" chip that opens the species sheet, or a read-only list
   (`showMediaSpeciesListSheet`) on a locked item.

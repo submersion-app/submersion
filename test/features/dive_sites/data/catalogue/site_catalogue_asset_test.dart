@@ -12,6 +12,8 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/database/site_type_seed.dart';
 import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/core/geography/country_names.generated.dart';
+import 'package:submersion/core/geography/sea_names.dart';
+import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
@@ -47,6 +49,11 @@ void main() {
 
   late Map<String, dynamic> doc;
   late List<Map<String, dynamic>> sites;
+
+  // The country searches read the shipped sea table, which the loader
+  // keeps for the whole isolate: start from it and leave it empty (#2500).
+  setUpAll(SeaAreaService.resetCacheForTesting);
+  tearDownAll(SeaAreaService.resetCacheForTesting);
 
   setUpAll(() {
     doc = jsonDecode(catalogueFile.readAsStringSync()) as Map<String, dynamic>;
@@ -414,7 +421,7 @@ void main() {
     // If this fails because sea_areas.json changed: raise
     // kSiteCatalogueImportRevision, then put the new revision and hash here.
     const pinned = (
-      revision: 6,
+      revision: 7,
       seaTable:
           '5e5735c5913719a81adfe98ce2bd7e0bfb4a8410f7af181cc00f85ced2289344',
     );
@@ -505,14 +512,23 @@ void main() {
         final catalogue = await shippedCatalogue();
 
         final found = await catalogue.search(query, limit: 5000);
+        // A sea can carry the country's name too ("golfe de Thaïlande"),
+        // and a search finds the sites in it (#4990), as the English
+        // "Thailand" always found the Gulf of Thailand's.
+        final seas = seaNamesMatching(
+          query,
+          (await SeaAreaService.load())?.areas ?? const [],
+        );
 
         final inCountry = sites.where((s) => s['country_code'] == code).length;
         expect(inCountry, greaterThan(0));
         expect(found.where((s) => s.countryCode == code), hasLength(inCountry));
-        // Anything else is a site named with the word itself.
+        // Anything else is a site named with the word itself, or one in a
+        // sea the word names.
         expect(
           found
               .where((s) => s.countryCode != code)
+              .where((s) => !seas.contains(s.bodyOfWater))
               .map((s) => normalize(s.name)),
           everyElement(contains(normalize(query))),
         );

@@ -7710,6 +7710,22 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_detail_sightingVideos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '動画$count本',
+      one: '動画1本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String diveLog_detail_sightingPhotosAndVideos(String photos, String videos) {
+    return '$photos、$videos';
+  }
+
+  @override
   String get diveLog_detail_section_notes => 'メモ';
 
   @override
@@ -8337,6 +8353,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_tooltip_removeWeight => '削除';
 
   @override
+  String get diveLog_weight_side_label => '左右';
+
+  @override
+  String get diveLog_weight_side_both => '両側';
+
+  @override
+  String get diveLog_weight_side_left => '左';
+
+  @override
+  String get diveLog_weight_side_right => '右';
+
+  @override
   String diveLog_edit_tripSuggested(Object name) {
     return 'おすすめ：$name';
   }
@@ -8928,6 +8956,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get diveLog_legend_label_trim => 'トリム';
 
   @override
   String get diveLog_legend_source_dc => 'DC';
@@ -12343,6 +12374,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => 'モルディブ';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => '地中海';
+
+  @override
   String get diveSites_import_quickSearch_philippines => 'フィリピン';
 
   @override
@@ -12769,6 +12803,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
+  }
+
+  @override
   String get diveSites_gapReview_empty => 'あなたのサイトには、組み込みカタログにある情報がすべて含まれています。';
 
   @override
@@ -12823,6 +12876,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'あなたのサイト';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => '組み込みの記録';
 
   @override
@@ -12863,6 +12921,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_gapLine_linked => '組み込みカタログにこのサイトの詳細情報がさらにあります。';
+
+  @override
+  String get diveSites_gapLine_updated => '組み込みカタログにこのサイトの更新された情報があります。';
 
   @override
   String get diveSites_gapLine_unlinked => '組み込みカタログにこのサイトが含まれている可能性があります。';
@@ -19989,8 +20050,10 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'このうち$count件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。',
-      one: 'このうち1件にはSubmersionで保存したキャプションまたはお気に入りがあり、その情報は失われます。',
+      other:
+          'このうち$count件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。',
+      one:
+          'このうち1件にはSubmersionにのみ保存された情報（キャプション、お気に入り、タグ、種、人物、器材）があり、その情報は失われます。',
     );
     return '$_temp0';
   }
@@ -20639,6 +20702,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'タンク';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'シリンダー';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => '左';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => '右';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => '水温';
 
   @override
@@ -20791,6 +20869,93 @@ class AppLocalizationsJa extends AppLocalizations {
       'Submersionがバックグラウンドに移ったため、動画の準備が中断されました。もう一度共有してやり直してください。';
 
   @override
+  String get media_overlayExport_action => 'オーバーレイ付きで書き出す';
+
+  @override
+  String get media_overlayExport_layers => 'レイヤー';
+
+  @override
+  String get media_overlayExport_layerFace => 'ダイブコンピューター';
+
+  @override
+  String get media_overlayExport_layerProfile => 'ダイブプロファイル';
+
+  @override
+  String get media_overlayExport_layerSpecies => '種名';
+
+  @override
+  String get media_overlayExport_size => 'オーバーレイのサイズ';
+
+  @override
+  String get media_overlayExport_sizeSmall => '小';
+
+  @override
+  String get media_overlayExport_sizeMedium => '中';
+
+  @override
+  String get media_overlayExport_sizeLarge => '大';
+
+  @override
+  String get media_overlayExport_resolution => '解像度';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'オリジナル';
+
+  @override
+  String get media_overlayExport_save => '保存';
+
+  @override
+  String get media_overlayExport_share => '共有';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'ダイブがリンクされていません';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned => 'ダイブプロファイルと一致していません';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'ダイブプロファイルがありません';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => '種の分析がされていません';
+
+  @override
+  String get media_overlayExport_reasonNoNames => '名前の付いた種がありません';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return '$total 中 $done をスキャン済み';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere => 'Linux では動画を書き出せません';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return '書き出し: $exported。スキップ: $skipped。';
+  }
+
+  @override
+  String get media_overlayExport_saved => '保存しました';
+
+  @override
+  String get media_overlayExport_saveFailed => '書き出しを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return '書き出せませんでした: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint => 'ダイブコンピューターまたはプロファイルをドラッグして移動';
+
+  @override
+  String get media_overlayExport_previewPosition => 'プレビュー位置';
+
+  @override
+  String get media_overlayExport_nothing => '書き出せるものがありません';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata => 'メタデータの書き込みに失敗しました';
 
   @override
@@ -20803,6 +20968,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_photoViewer_noPhotosAvailable => '写真がありません';
+
+  @override
+  String get media_photoViewer_noPhotosOrVideosAvailable => '写真や動画はありません';
 
   @override
   String media_photoViewer_pageIndicator(Object current, Object total) {
@@ -22579,6 +22747,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_card_weightCalculator_title => 'ウェイト計算';
 
   @override
+  String get planning_card_trimCalculator_title => 'トリム計算';
+
+  @override
+  String get planning_card_trimCalculator_subtitle => 'ウェイトと器材のバランス';
+
+  @override
   String get planning_info_disclaimer =>
       'これらのツールはプランニング専用です。計算結果は必ず確認し、ダイビングのトレーニングで学んだことに従ってください。';
 
@@ -22598,6 +22772,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'プロファイルに浮力を表示';
+
+  @override
+  String get settings_conflict_field_defaultShowTrim => 'プロファイルにトリムを表示';
 
   @override
   String get settings_conflict_field_defaultShowAveloBuoyancy =>
@@ -23160,6 +23337,416 @@ class AppLocalizationsJa extends AppLocalizations {
   String get buoyancy_minDitchable => '最小投棄可能ウェイト';
 
   @override
+  String get trim_card_caption =>
+      '安全停止でのチェック用で、その時点の残りガスでの状態です。傾きは引く力を表すもので、角度ではありません。';
+
+  @override
+  String get trim_card_openCalculator => 'トリムを確認';
+
+  @override
+  String get trim_calculator_changeDive => 'ダイブを変更';
+
+  @override
+  String get trim_calculator_pickDive => 'ダイブを選択';
+
+  @override
+  String get trim_calculator_searchDives => 'ダイブを検索';
+
+  @override
+  String trim_calculator_noMatches(String query) {
+    return '「$query」に一致するダイブはありません';
+  }
+
+  @override
+  String get trim_calculator_noDives => 'ダイブを記録するとトリムを確認できます。計算は最新のダイブで開きます。';
+
+  @override
+  String get trim_calculator_cannotModel =>
+      'このダイブにはタンクもスーツもないため、トリムを計算できません。別のダイブを選択してください。';
+
+  @override
+  String get trim_calculator_diveMissing => 'そのダイブはログにありません。別のダイブを選択してください。';
+
+  @override
+  String get trim_tryout_hint =>
+      'ラベルをドラッグして移動します。タップすると左右が切り替わります。ここでの変更は保存されません。';
+
+  @override
+  String get trim_tryout_arms => '腕';
+
+  @override
+  String get trim_tryout_armsSides => '体の横';
+
+  @override
+  String get trim_tryout_armsAhead => '前に伸ばす';
+
+  @override
+  String get trim_tryout_knees => '膝';
+
+  @override
+  String get trim_tryout_kneesStraight => 'まっすぐ';
+
+  @override
+  String get trim_tryout_tankHeight => 'タンクの高さ';
+
+  @override
+  String get trim_tryout_tankAsLogged => '記録どおり';
+
+  @override
+  String trim_tryout_tankShiftUp(String distance) {
+    return '$distance 上';
+  }
+
+  @override
+  String trim_tryout_tankShiftDown(String distance) {
+    return '$distance 下';
+  }
+
+  @override
+  String get trim_tryout_time => '時間';
+
+  @override
+  String get trim_tryout_addTestItem => 'テスト用アイテムを追加';
+
+  @override
+  String get trim_tryout_testName => '名前';
+
+  @override
+  String get trim_tryout_nameRequired => '名前を入力してください';
+
+  @override
+  String get trim_tryout_reset => 'リセット';
+
+  @override
+  String trim_tryout_testWeight(String unit) {
+    return '重さ（$unit）';
+  }
+
+  @override
+  String trim_tryout_weightRange(String min, String max) {
+    return '$minから$maxの重さを入力してください';
+  }
+
+  @override
+  String trim_tryout_timeLabel(String time, String depth) {
+    return '$time、$depth';
+  }
+
+  @override
+  String trim_tryout_moments(String pitch, String roll) {
+    return 'ピッチ $pitch、ロール $roll';
+  }
+
+  @override
+  String get trim_fixes_title => '水平にするには';
+
+  @override
+  String trim_fix_lessLead(String weight) {
+    return 'ウェイトを $weight 減らす';
+  }
+
+  @override
+  String trim_fix_tankUp(String distance) {
+    return 'タンクをバンドで $distance 上げる';
+  }
+
+  @override
+  String trim_fix_tankDown(String distance) {
+    return 'タンクをバンドで $distance 下げる';
+  }
+
+  @override
+  String get trim_fix_lighterFins => '水中でほぼ中性の軽いフィン';
+
+  @override
+  String trim_fix_heavierFins(String weight) {
+    return '重いフィン（1組約 $weight）';
+  }
+
+  @override
+  String trim_fix_moveLead(String weight, String from, String to) {
+    return 'ウェイト $weight を $from から $to へ移す';
+  }
+
+  @override
+  String trim_fix_moveLeftToRight(String weight) {
+    return 'ウェイト $weight を左から右へ移す';
+  }
+
+  @override
+  String trim_fix_moveRightToLeft(String weight) {
+    return 'ウェイト $weight を右から左へ移す';
+  }
+
+  @override
+  String trim_fix_then(String verdict) {
+    return '結果：$verdict';
+  }
+
+  @override
+  String get trim_verdict_level => '水平';
+
+  @override
+  String get trim_verdict_slightlyFeetHeavy => 'やや足が重い';
+
+  @override
+  String get trim_verdict_feetHeavy => '足が重い';
+
+  @override
+  String get trim_verdict_slightlyHeadHeavy => 'やや頭が重い';
+
+  @override
+  String get trim_verdict_headHeavy => '頭が重い';
+
+  @override
+  String get trim_roll_slightlyLeft => 'やや左に傾く';
+
+  @override
+  String get trim_roll_left => '左に傾く';
+
+  @override
+  String get trim_roll_slightlyRight => 'やや右に傾く';
+
+  @override
+  String get trim_roll_right => '右に傾く';
+
+  @override
+  String get trim_rollReading_level => '横傾きなし';
+
+  @override
+  String get trim_rollReading_slightlyLeft => 'わずかに左へ傾く';
+
+  @override
+  String get trim_rollReading_left => '左へ傾く';
+
+  @override
+  String get trim_rollReading_slightlyRight => 'わずかに右へ傾く';
+
+  @override
+  String get trim_rollReading_right => '右へ傾く';
+
+  @override
+  String trim_behind_semantics(String reading) {
+    return '後ろから：$reading';
+  }
+
+  @override
+  String get trim_gauge_pitch => 'ピッチ';
+
+  @override
+  String get trim_gauge_roll => 'ロール';
+
+  @override
+  String get trim_gauge_headHeavy => '頭が重い';
+
+  @override
+  String get trim_gauge_feetHeavy => '足が重い';
+
+  @override
+  String get trim_gauge_left => '左';
+
+  @override
+  String get trim_gauge_right => '右';
+
+  @override
+  String get trim_behind_title => '後ろから';
+
+  @override
+  String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
+
+  @override
+  String get trim_gear_title => 'この器材構成のギア';
+
+  @override
+  String get trim_gear_removeTest => 'この品目を削除';
+
+  @override
+  String get trim_lead_title => 'あなたのウェイト';
+
+  @override
+  String trim_lead_total(String weight) {
+    return '合計 $weight';
+  }
+
+  @override
+  String trim_lead_need(String weight) {
+    return '約 $weight が必要です。';
+  }
+
+  @override
+  String get trim_lead_weight => '重さ';
+
+  @override
+  String get trim_lead_carriedIn => '携行場所';
+
+  @override
+  String get trim_lead_side => '左右';
+
+  @override
+  String get trim_lead_splitEvenly => '均等に分ける';
+
+  @override
+  String get trim_lead_add => 'ウェイトを追加';
+
+  @override
+  String get trim_lead_remove => 'このウェイトを削除';
+
+  @override
+  String get trim_start_gear => '器材から';
+
+  @override
+  String get trim_start_dive => 'ダイブから';
+
+  @override
+  String get trim_rig_title => 'あなたの器材構成';
+
+  @override
+  String trim_rig_checkedAt(String pressure) {
+    return '安全停止で確認、シリンダーは $pressure。';
+  }
+
+  @override
+  String get trim_rig_needCylinder => 'シリンダーを追加するとトリムが表示されます。';
+
+  @override
+  String get trim_section_diver => 'あなたのダイバー';
+
+  @override
+  String get trim_section_trim => 'トリム';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return '沈む $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return '浮く $weight';
+  }
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% 前方';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees° 曲げ';
+  }
+
+  @override
+  String get trim_chip_left => '左';
+
+  @override
+  String get trim_chip_right => '右';
+
+  @override
+  String get trim_testItem => 'テスト用アイテム';
+
+  @override
+  String get trim_spot_head => '頭';
+
+  @override
+  String get trim_spot_mouth => '口';
+
+  @override
+  String get trim_spot_chest => '胸';
+
+  @override
+  String get trim_spot_chestClip => '胸のDリング';
+
+  @override
+  String get trim_spot_upperBack => '背中上部';
+
+  @override
+  String get trim_spot_backTank => '背中';
+
+  @override
+  String get trim_spot_wing => 'ウイング';
+
+  @override
+  String get trim_spot_trimPockets => 'トリムポケット';
+
+  @override
+  String get trim_spot_backplate => 'バックプレート';
+
+  @override
+  String get trim_spot_buttDRing => '腰のDリング';
+
+  @override
+  String get trim_spot_waist => '腰';
+
+  @override
+  String get trim_spot_hipPockets => '腰ポケット';
+
+  @override
+  String get trim_spot_sidemount => '側面';
+
+  @override
+  String get trim_spot_stageClip => 'ステージクリップ';
+
+  @override
+  String get trim_spot_console => 'コンソール';
+
+  @override
+  String get trim_spot_thigh => '太もも';
+
+  @override
+  String get trim_spot_calf => 'ふくらはぎ';
+
+  @override
+  String get trim_spot_ankles => '足首';
+
+  @override
+  String get trim_spot_feet => '足';
+
+  @override
+  String get trim_spot_fins => 'フィン';
+
+  @override
+  String get trim_spot_hand => '手';
+
+  @override
+  String get trim_spot_wrist => '手首';
+
+  @override
+  String get trim_spot_cameraArm => 'カメラアーム';
+
+  @override
+  String get trim_spot_floatPoint => '体全体に分散';
+
+  @override
+  String get trim_spot_noSpot => '決まった位置なし';
+
+  @override
+  String trim_figure_summaryNoLead(String verdict) {
+    return 'トリム図：$verdict。';
+  }
+
+  @override
+  String diveLog_detail_weight_withSide(String name, String side) {
+    return '$name（$side）';
+  }
+
+  @override
+  String trim_verdictLine(String pitch, String roll) {
+    return '$pitch、$roll';
+  }
+
+  @override
+  String trim_figure_summary(String verdict, String lead) {
+    return 'トリム図：$verdict。ウエイト：$lead。';
+  }
+
+  @override
+  String trim_chip_weight(String name, String weight) {
+    return '$name $weight';
+  }
+
+  @override
+  String get trim_chip_note => '位置不明';
+
+  @override
   String get buoyancy_ditchWarning => '投棄できる量を超えています';
 
   @override
@@ -23471,6 +24058,106 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_notes_description => 'サイトについてのあなたのメモ';
 
   @override
+  String get equipmentDetailSection_manufacturer_description =>
+      'カタログの製品、マニュアル、サポートのページ';
+
+  @override
+  String get equipmentDetailSection_firmware_description =>
+      '器材のファームウェアと新しいリリース';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description =>
+      '器材が写っているダイブの写真と動画';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name => '使用と共有';
+
+  @override
+  String get settings_equipmentDetailSections_title => '器材詳細のセクション';
+
+  @override
+  String get settings_appearance_header_equipmentDetails => '器材の詳細';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections => '器材詳細のセクション';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => 'トランスミッター';
+
+  @override
+  String get equipmentDetailSection_passport_name => 'パスポート';
+
+  @override
+  String get equipmentDetailSection_condition_name => '状態';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description =>
+      'ダイブのダウンロードとコンピューターの接続管理';
+
+  @override
+  String get equipmentDetailSection_details_description =>
+      'ブランド、モデル、シリアル番号、購入情報、サイズ';
+
+  @override
+  String get equipmentDetailSection_transmitter_description =>
+      'シリアル、チャンネル、対応するシリンダー';
+
+  @override
+  String get equipmentDetailSection_location_description => '器材の保管場所と最近の移動';
+
+  @override
+  String get equipmentDetailSection_passport_description =>
+      'シリンダーの充填と検査、または器材のタグ';
+
+  @override
+  String get equipmentDetailSection_twinSet_description => 'このシリンダーとペアのシリンダー';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description => '次回のメンテナンス時期';
+
+  @override
+  String get equipmentDetailSection_exposure_description => 'ダイブで器材が受けた負荷';
+
+  @override
+  String get equipmentDetailSection_condition_description => '状態の所見と推移';
+
+  @override
+  String get equipmentDetailSection_childItems_description =>
+      '器材に取り付けたセルとバッテリー';
+
+  @override
+  String get equipmentDetailSection_photos_description => '器材の参考写真';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      '状態メモと写真付きのチェックイン';
+
+  @override
+  String get equipmentDetailSection_components_description => '器材を構成する部品';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      'リブリーザーの保存済み構成';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description =>
+      'ドキュメント機能以前にリンクしたファイル';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      '器材の使用者とすべての共有';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description =>
+      '過去のメンテナンスと修理';
+
+  @override
+  String get equipmentDetailSection_notes_description => '器材についてのあなたのメモ';
+
+  @override
+  String get equipmentDetailSection_documents_description => 'マニュアル、請求書、証明書';
+
+  @override
   String get settings_siteDetailSections_title => 'サイト詳細のセクション';
 
   @override
@@ -23562,6 +24249,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get settings_appearance_metric_trim => 'トリム';
 
   @override
   String get settings_appearance_metric_events => 'イベント';
@@ -23841,6 +24531,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navShortcut_short_weighting => 'ウェイト';
+
+  @override
+  String get navShortcut_short_trim => 'トリム';
 
   @override
   String get navShortcut_short_surfaceInterval => '水面休息';
@@ -28866,6 +29559,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String settings_speciesId_levelFallback(String chosen, String inForce) {
     return 'このバージョンのモデルには「$chosen」がないため、アップデートで「$chosen」が追加されるまで「$inForce」を使用します。そのまま使い続ける場合は「$inForce」を選択してください。';
+  }
+
+  @override
+  String get settings_speciesId_boxLimit => '写真またはフレームあたりの生物数';
+
+  @override
+  String get settings_speciesId_boxLimitDescription =>
+      '1枚の写真または動画の1フレームで見つける生物の最大数。上限を上げると混み合った場面でより多く見つかりますが、時間がかかります。すでに解析済みの写真と動画は、「再解析」を選ぶまで見つかった結果を保持します。';
+
+  @override
+  String settings_speciesId_boxLimitDefault(int count) {
+    return 'モデルの既定値（$count）';
   }
 
   @override
@@ -42712,6 +43417,180 @@ class AppLocalizationsJa extends AppLocalizations {
       'ダイバープロフィールのデータがありません。ダイバープロフィール設定で緊急連絡先、医療情報、保険情報を追加してください。';
 
   @override
+  String get emergencyTag_title => '緊急タグ';
+
+  @override
+  String get emergencyTag_intro =>
+      '緊急時の情報を、器材に付けるNFCタグや印刷したカードに入れておきましょう。助けてくれる人は、Submersionがなくても自分のスマートフォンで読み取れます。';
+
+  @override
+  String get emergencyTag_warning =>
+      'タグを書き換えるか外すまで、タグにタッチした人は誰でもいつでも、その内容をすべて読み取れます。';
+
+  @override
+  String get emergencyTag_tap_title => '誰かがタグにタッチしたとき';
+
+  @override
+  String get emergencyTag_tap_link => 'ウェブページを開く';
+
+  @override
+  String get emergencyTag_tap_linkHint => '電波があればどのスマートフォンでも情報を表示します。';
+
+  @override
+  String get emergencyTag_tap_call => '電話をかける';
+
+  @override
+  String get emergencyTag_tap_callHint => '電波がなくても、どのスマートフォンでも発信を提案します。';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'タグには情報がプレーンテキストでも入っており、NFCリーダーアプリなら電波がなくても表示できます。';
+
+  @override
+  String get emergencyTag_includeText => '情報をプレーンテキストでも書き込む';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'NFCリーダーアプリなら電波がなくても表示できます。オフにすると、リンクにより多くの情報を入れられます。';
+
+  @override
+  String get emergencyTag_callTarget => '発信先';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => '緊急連絡先1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => '緊急連絡先2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => '保険会社の24時間窓口';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'これを使うには、緊急連絡先か保険会社の24時間窓口に電話番号を追加してください。';
+
+  @override
+  String get emergencyTag_include_title => '含める情報';
+
+  @override
+  String get emergencyTag_include_nameAlways => '名前は常に含まれます。';
+
+  @override
+  String get emergencyTag_field_birthYear => '生まれ年';
+
+  @override
+  String get emergencyTag_field_allergies => 'アレルギー';
+
+  @override
+  String get emergencyTag_field_medications => '服用中の薬';
+
+  @override
+  String get emergencyTag_field_bloodType => '血液型';
+
+  @override
+  String get emergencyTag_field_medicalNotes => '医療メモ';
+
+  @override
+  String get emergencyTag_field_contact1 => '緊急連絡先1';
+
+  @override
+  String get emergencyTag_field_contact2 => '緊急連絡先2';
+
+  @override
+  String get emergencyTag_field_insurance => '保険';
+
+  @override
+  String get emergencyTag_field_policy => '証券番号';
+
+  @override
+  String get emergencyTag_notRecorded => '未登録';
+
+  @override
+  String get emergencyTag_preview_title => 'プレビュー';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'タグ上で約$bytesStringバイト。';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return '$tag以上のタグに収まります。';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig => '一般的なタグには大きすぎます。収まるように一部の情報が省かれます。';
+
+  @override
+  String get emergencyTag_write => 'NFCタグに書き込む';
+
+  @override
+  String get emergencyTag_print => 'カードを印刷';
+
+  @override
+  String get emergencyTag_saveFailed => '緊急タグの設定を保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get emergencyTag_open => '緊急タグ';
+
+  @override
+  String get emergencyTag_text_header => '緊急情報';
+
+  @override
+  String get emergencyTag_text_name => '名前';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return '$year年生まれ';
+  }
+
+  @override
+  String get emergencyTag_text_contact => '緊急連絡先';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return '証券番号 $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24時間窓口 $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return '$dateにSubmersionで作成';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff => 'タグに収めるため、一部の情報を省きました。';
+
+  @override
+  String get emergencyTag_card_qrLink => 'スキャンするとスマートフォンでこの情報を表示します。';
+
+  @override
+  String get emergencyTag_card_qrCall => 'スキャンして発信。';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'このタグにはリンクだけが書き込まれます。リンク先のウェブページには次の情報が表示されます:';
+
+  @override
+  String get emergencyTag_printFailed => 'カードを作成できませんでした。もう一度お試しください。';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'このタグは容量が小さすぎます（$capacityバイト）。名前とリンクまたは番号も収まりません。';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare => '緊急タグの設定';
+
+  @override
   String get addChamber_title => 'チャンバーを追加';
 
   @override
@@ -54846,6 +55725,13 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_cloudSync_result_databaseStopped =>
+      'このタブのデータベースが動作しなくなりました。ページを再読み込みしてから、もう一度お試しください。';
+
+  @override
+  String get settings_cloudSync_reloadPage => 'ページを再読み込み';
+
+  @override
   String get settings_cloudSync_result_previousLibraryUnreadable =>
       '以前のライブラリを読み取れなかったため、このデバイスのライブラリからバックエンドを再設定しました。';
 
@@ -55145,6 +56031,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_species_openSpeciesPage => '種のページ';
 
   @override
+  String get media_species_cropSuggested => '候補、タグなし';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return '画像 $index/$count';
   }
@@ -55182,6 +56071,24 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get speciesReview_confirmAll => 'すべて確定';
+
+  @override
+  String get speciesReview_confirmAllDives => 'すべてのダイブを確定';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives件のダイブ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species種がタグ付け済み',
+    );
+    return '$_temp0で$_temp1';
+  }
 
   @override
   String get speciesReview_add => '追加';
@@ -55369,6 +56276,173 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => '種を検出';
+
+  @override
+  String get speciesBatch_findInLogbook => 'すべてのダイブから種を検出';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle => 'すべてのダイブの写真と動画を調べます';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return '写真と動画を集計中：$done/$total本のダイブ';
+  }
+
+  @override
+  String get speciesBatch_countFailed => '写真と動画を集計できませんでした。';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブ',
+      one: '1本のダイブ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブ',
+      one: '1本のダイブ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真と動画$count件',
+      one: '写真または動画1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives、$itemsが対象です。';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return '新たに調べるものはありません。$divesで見つかっている確度の高い一致にタグを付けます。';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo => 'これらのダイブの写真と動画はすべて確認済みです。';
+
+  @override
+  String get speciesBatch_noMedia => 'これらのダイビングには写真も動画もありません。';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'そのうち$count件はこのデバイスにありません。',
+      one: 'そのうち1件はこのデバイスにありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'ダウンロードして調べる';
+
+  @override
+  String get speciesBatch_downloadAndDiscard => 'ダウンロードしてチェックし、その後削除';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'ダウンロードしたコピーは、その写真や動画のチェックが終わるとすぐに削除されます。もともとあったコピーは残ります。写真ライブラリのオリジナルはシステムが管理します。';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'このデバイスにあるものだけ';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      '時間がかかることがあります。アプリは開いたままにしてください。バックグラウンドでは検出が一時停止します。';
+
+  @override
+  String get speciesBatch_start => '開始';
+
+  @override
+  String get speciesBatch_alreadyRunning => '種の検出はすでに実行中です。進行状況はどのページでも表示されます。';
+
+  @override
+  String get speciesBatch_progressTitle => '種を検出中';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'ダイブ $dive/$dives ・ 写真と動画 $done/$total';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground => 'アプリがバックグラウンドの間は一時停止中';
+
+  @override
+  String get speciesBatch_stopped => '種の検出を停止しました。';
+
+  @override
+  String get speciesBatch_stopping => '処理中の写真または動画のあとで停止します…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このデバイスにない$count件を除外しました。',
+      one: 'このデバイスにない1件を除外しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => '確認';
+
+  @override
+  String get speciesBatch_recheck => 'チェック済みの写真と動画も再チェックする';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'すべての写真と動画を再度分析します。種のタグはそのまま残ります。却下した候補は再び表示され、自動ではタグ付けされません。';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return '$divesで種を検出中です。進行状況はどのページでも表示されます。';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return '中断したところから$divesで種の検出を再開します。進行状況はどのページでも表示されます。';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => '新しい写真と動画';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '新しい写真と動画がある$dives：$itemsはまだ種のチェックをしていません。';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => '種を検出';
+
+  @override
+  String get speciesBatch_newMediaDismiss => '後で';
 
   @override
   String media_species_confirmTag(String name) {
@@ -55744,6 +56818,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_profileMetric_computerRmv => 'RMV（コンピューター）';
 
   @override
+  String get enum_profileMetric_trim => 'トリム';
+
+  @override
   String get enum_profileMetric_o2CellMv_short => 'セル';
 
   @override
@@ -55757,6 +56834,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_profileMetric_computerRmv_short => 'RMV';
+
+  @override
+  String get enum_profileMetric_trim_short => 'トリム';
 
   @override
   String get diveLog_o2CellSpread_label => 'O2セルのばらつき';
@@ -62480,6 +63560,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_undoEntry => 'この変更を元に戻す';
 
   @override
+  String get changeLog_undoByDive => '一部のダイブだけ元に戻す…';
+
+  @override
+  String get changeLog_undoByDive_title => 'どのダイブを元に戻しますか？';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この項目の$count本のダイブを元に戻しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => '元に戻す';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の変更',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'この操作で追加されたものを削除し、その他の変更を元に戻します。実行前に確認し、その後に編集した内容があれば一覧表示します。';
 
@@ -63395,6 +64504,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_term_aveloProfile_body =>
       'ShearwaterのAveloモードは、ダイブコンピューターが記録したままの値として、Aveloの浮力（マイナスは沈む方向）、Hydrotankの残りガスの割合、ダイブコンピューター独自のRMVを記録します。これらはアプリが計算した値ではなく、この浮力は浮力カードのモデルによる浮力とは異なります。';
+
+  @override
+  String get info_term_trimProfile_label => 'トリム';
+
+  @override
+  String get info_term_trimProfile_body =>
+      'ダイブコンピューターが自身の傾きとして記録した角度で、プラスは頭が上、マイナスは頭が下、0は水平です。腕時計型では体だけでなく前腕の向きも反映します。';
 
   @override
   String get info_term_hypercapnia_label => '高炭酸ガス血症';
@@ -64795,17 +65911,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMVの推移';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '直近$count本',
-      one: '最後のダイブ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'ガスデータのあるダイブはまだありません';
 
   @override
@@ -64821,6 +65926,41 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'ダイブの種類';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$monthsか月中$activeか月';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '過去12か月で$labelが$pointsポイント増加';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '過去12か月で$labelが$pointsポイント減少';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return '最多: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '過去12か月で$count';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return '最多は$month（$count）';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'よく潜るサイト';
 
   @override
@@ -64834,6 +65974,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => '器材を追加するとメンテナンスを管理できます';
+
+  @override
+  String get dashboard_panel_addGear => '器材を追加';
+
+  @override
+  String get dashboard_panel_addBuddy => 'バディを追加';
 
   @override
   String get dashboard_panel_overdue => '期限切れ';
@@ -64998,61 +66144,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'ホームの上部に表示する数値を選択します。表示するデータがまだない数値は省略されます。';
 
   @override
-  String get dashboard_greeting_morning => 'おはようございます';
-
-  @override
-  String get dashboard_greeting_afternoon => 'こんにちは';
-
-  @override
-  String get dashboard_greeting_evening => 'こんばんは';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting、$nameさん！';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting！';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1本のダイブを記録';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count本のダイブを記録';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1本のダイブ';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count本のダイブ';
-  }
-
-  @override
   String get dashboard_hero_error => '海の深みを探検する準備はできましたか？';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '水中で$hours時間';
-  }
 
   @override
   String get dashboard_hero_loading => 'ダイブ統計を読み込み中...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '水中で$minutes分';
-  }
-
-  @override
   String get dashboard_hero_noDives => '最初のダイブを記録しましょう';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'ダイバー';
 
   @override
   String get dashboard_hero_statDives => 'ダイブ';
@@ -65067,32 +66165,227 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_statCountries => 'か国';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'ダッシュボードのあいさつバナー';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'クイックアクション';
 
   @override
   String get dashboard_quickActions_insights => 'インサイト';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'ヘッダー';
+  String get equipment_catalogue_offerLine => '内蔵の器材カタログにこのモデルの情報があります';
 
   @override
-  String get settings_homeHeader_phone => 'スマートフォン幅';
+  String get equipment_catalogue_updatedLine => 'カタログにこのモデルの更新された情報があります';
 
   @override
-  String get settings_homeHeader_wide => 'より広い画面';
+  String get equipment_catalogue_review => '確認';
 
   @override
-  String get settings_homeHeader_compact => 'コンパクト';
+  String get equipment_catalogue_linkedLine => '器材カタログにリンク済み';
 
   @override
-  String get settings_homeHeader_banner => 'バナー';
+  String get equipment_catalogue_unlink => 'リンクを解除';
 
   @override
-  String get settings_homeHeader_description =>
-      'コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。';
+  String equipment_catalogue_sheetSource(String publisher, String date) {
+    return '$publisherより、$dateに確認';
+  }
+
+  @override
+  String get equipment_catalogue_publisher_manufacturer => 'メーカー';
+
+  @override
+  String get equipment_catalogue_publisher_libdivecomputer => 'libdivecomputer';
+
+  @override
+  String get equipment_catalogue_publisher_thirdParty => '第三者';
+
+  @override
+  String get equipment_catalogue_col_yours => '現在の値';
+
+  @override
+  String get equipment_catalogue_col_catalogue => 'カタログ';
+
+  @override
+  String equipment_catalogue_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
+  String get equipment_catalogue_none => 'なし';
+
+  @override
+  String get equipment_catalogue_linksNote => 'リンクすると、器材ページにメーカーのリンクが表示されます。';
+
+  @override
+  String get equipment_catalogue_notThisModel => 'このモデルではない';
+
+  @override
+  String get equipment_catalogue_noThanks => '追加しない';
+
+  @override
+  String get equipment_catalogueReview_menu => '器材を器材カタログと照合';
+
+  @override
+  String get equipment_catalogueReview_title => '器材のカタログ情報';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return '同じモデル（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return '要確認（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return '追加：$fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'メーカーのリンク';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'このモデルにリンクします';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'カタログ: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return '適用（$count）';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'カタログにはまだお使いの器材に一致するものがありません。新しいモデルはカタログの更新で追加されます。';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件を更新しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => '変更を適用できませんでした';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      '何も更新されませんでした。このリストの作成後に器材が変更されたか、ブランドとモデルが必要です。';
+
+  @override
+  String get equipment_catalogueReview_loadError => '器材またはカタログを読み込めませんでした';
+
+  @override
+  String get equipment_catalogueReview_notice => '器材のカタログ情報があります';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => '確認';
+
+  @override
+  String equipment_catalogue_apply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件を適用',
+      one: '$count件を適用',
+      zero: 'リンクのみ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogue_nothingToFill =>
+      '値はすでにこのモデルと一致しています。リンクすると、器材ページにメーカーのリンクが表示されます。';
+
+  @override
+  String get equipment_manufacturer_title => 'メーカー情報';
+
+  @override
+  String get equipment_manufacturer_product => '製品ページ';
+
+  @override
+  String get equipment_manufacturer_manual => 'マニュアル';
+
+  @override
+  String get equipment_manufacturer_support => 'サポート';
+
+  @override
+  String get equipment_manufacturer_unlink => 'カタログとのリンクを解除';
+
+  @override
+  String get settings_equipmentCatalogue_title => '器材カタログの更新をダウンロード';
+
+  @override
+  String get settings_equipmentCatalogue_subtitle =>
+      'GitHubの確認は1日1回まで。あなたや器材に関する情報は送信されません。';
+
+  @override
+  String equipment_manufacturer_checked(String date) {
+    return '$dateに確認';
+  }
+
+  @override
+  String get attrLabel_environmentally_sealed => '環境シール';
+
+  @override
+  String get attrLabel_lp_ports => '中圧ポート';
+
+  @override
+  String get attrLabel_hp_ports => '高圧ポート';
+
+  @override
+  String get attrLabel_internal_volume_ml => '内容積 (mL)';
+
+  @override
+  String get attrHelper_burn_time_h => '最大出力時、メーカー公表値';
+
+  @override
+  String get attrHelper_pocket_capacity_kg => 'ポケットに入る重量';
+
+  @override
+  String equipment_estimate_offer(String value, String model) {
+    return '約$value（$modelと同程度）';
+  }
+
+  @override
+  String get equipment_estimate_use => '使用';
+
+  @override
+  String equipment_estimate_source(String model) {
+    return '$modelからの推定値';
+  }
+
+  @override
+  String equipment_estimate_about(String value) {
+    return '約$value';
+  }
 
   @override
   String get currencyPicker_searchHint => 'コードまたは名前で検索';
@@ -65214,4 +66507,58 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'このウィンドウからログブックにアクセスできませんでした。閉じてからもう一度お試しください。';
+
+  @override
+  String get dashboard_greeting_afternoon => 'こんにちは';
+
+  @override
+  String get dashboard_greeting_evening => 'こんばんは';
+
+  @override
+  String get dashboard_greeting_morning => 'おはようございます';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting、$nameさん！';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting！';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'ダイバー';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1本のダイブを記録';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count本のダイブを記録';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1本のダイブ';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count本のダイブ';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '水中で$hours時間';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '水中で$minutes分';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'ダッシュボードのあいさつバナー';
+
+  @override
+  String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 }

@@ -34,11 +34,25 @@ mixin _EquipmentDetailPageCreating
       if (clone == null) return null;
       _clone = clone;
     }
+    // The starter cards follow the diver's card settings (issue #4975),
+    // read when the sitting opens on this seed: wait for the current
+    // diver's to load, so a page opened at launch or right after a profile
+    // switch does not lay out a card the diver switched off. A failed load
+    // leaves the defaults, as every other reader of the settings has it.
+    try {
+      await read(settingsProvider.notifier).settingsLoaded;
+    } catch (_) {
+      // The defaults stand; the notifier has logged the failed load.
+    }
     return newGearItemSeed(read, id: id);
   }
 
+  /// The starter cards, less those the diver has switched off (issue
+  /// #4975): a card laid out opens on the page, so a hidden one would show
+  /// all the same. It waits on the add strip instead.
   @override
-  List<String> newRecordLaidOut(EquipmentItem seed) => newGearItemLaidOut;
+  List<String> newRecordLaidOut(EquipmentItem seed) =>
+      newGearItemLaidOutFor(ref.read(settingsProvider).equipmentDetailSections);
 
   @override
   Future<void> applyNewRecordPrefill(EditSession<EquipmentItem> session) =>
@@ -58,7 +72,10 @@ mixin _EquipmentDetailPageCreating
     final service = ref.read(gearItemEditSaveServiceProvider);
     final equipment = ref.read(equipmentRepositoryProvider);
     final read = ref.read;
-    var item = gearItemToSave(session.stored, session.applyTo(session.stored));
+    var item = gearItemCatalogueAtSave(
+      gearItemToSave(session.stored, session.applyTo(session.stored)),
+      ref.read(equipmentCatalogueProvider).value ?? EquipmentCatalogue.empty,
+    );
     final diverId =
         item.diverId ?? await newRecordDiverId(read, record: 'gear item');
     item = item.copyWith(diverId: diverId);
@@ -149,67 +166,5 @@ mixin _EquipmentDetailPageCreating
     body: error == null
         ? context.l10n.equipment_detail_notFoundMessage
         : context.l10n.equipment_detail_errorMessage('$error'),
-  );
-}
-
-/// The body of an item not yet created: the cards of its own values (the
-/// header block, Details, Location, its service clocks and reminder,
-/// Notes, Documents). What reads the stored item by its id (a dive
-/// computer's controls, passports, twin sets, parts, photos, observations,
-/// components, findings, history) waits until it exists (plan 11,
-/// Question 9).
-extension _EquipmentDetailNewItemBody on _EquipmentDetailContent {
-  Widget _newItemBody(
-    BuildContext context,
-    WidgetRef ref,
-    UnitFormatter units,
-  ) => SingleChildScrollView(
-    controller: DetailScrollController.maybeOf(context),
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _framed(
-          GearItemCardId.header,
-          _buildHeaderSection(context, equipment, false, null),
-        ),
-        const SizedBox(height: 24),
-        _framed(
-          GearItemCardId.details,
-          _buildDetailsSection(context, ref, equipment, units),
-        ),
-        const SizedBox(height: 24),
-        _framed(
-          GearItemCardId.location,
-          EquipmentLocationCard(equipment: equipment, shown: _session),
-        ),
-        if (!equipment.isWanted) ...[
-          const SizedBox(height: 24),
-          _framed(
-            GearItemCardId.serviceClocks,
-            ServiceClocksCard(
-              equipmentId: equipmentId,
-              customReminder: (
-                enabled: equipment.customReminderEnabled,
-                days: equipment.customReminderDays,
-              ),
-              shown: _session,
-            ),
-          ),
-        ],
-        if (equipment.notes.trim().isNotEmpty ||
-            _shows(GearItemCardId.notes)) ...[
-          const SizedBox(height: 24),
-          _framed(GearItemCardId.notes, _buildNotesSection(context, equipment)),
-        ],
-        const SizedBox(height: 24),
-        _framed(
-          GearItemCardId.documents,
-          DocumentsSection<EquipmentItem>(
-            owner: DocumentOwner(DocumentOwnerKind.equipment, equipmentId),
-          ),
-        ),
-      ],
-    ),
   );
 }

@@ -45,6 +45,7 @@ import 'package:submersion/features/dive_sites/domain/matching/site_match_sensit
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
@@ -320,20 +321,15 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setHomePanelLayout({
     required List<String> order,
     required Set<String> hidden,
-  }) async =>
-      state = state.copyWith(homePanelOrder: order, hiddenHomePanels: hidden);
+  }) async => state = state.copyWith(
+    homePanelOrder: order,
+    hiddenHomePanels: hidden,
+    homeQuickActionsPlaced: true,
+  );
 
   @override
   Future<void> setHiddenHomeKeyNumbers(Set<String> hidden) async =>
       state = state.copyWith(hiddenHomeKeyNumbers: hidden);
-
-  @override
-  Future<void> setHomeHeaderStyle({
-    required bool phone,
-    required String style,
-  }) async => state = phone
-      ? state.copyWith(homeHeaderStylePhone: style)
-      : state.copyWith(homeHeaderStyleWide: style);
 
   @override
   Future<void> setSafetyRuleEnabled(SafetyRuleId rule, bool enabled) async {
@@ -951,6 +947,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(defaultShowComputerRmv: value);
 
   @override
+  Future<void> setDefaultShowTrim(bool value) async =>
+      state = state.copyWith(defaultShowTrim: value);
+
+  @override
   Future<void> setO2CellUnit(O2CellUnit value) async =>
       state = state.copyWith(o2CellUnit: value);
 
@@ -1019,6 +1019,15 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> resetSiteDetailSections() async =>
       state = state.copyWith(clearSiteDetailSections: true);
+
+  @override
+  Future<void> setEquipmentDetailSections(
+    List<EquipmentDetailSectionConfig> sections,
+  ) async => state = state.copyWith(equipmentDetailSections: sections);
+
+  @override
+  Future<void> resetEquipmentDetailSections() async =>
+      state = state.copyWith(clearEquipmentDetailSections: true);
 
   @override
   Future<void> setSiteDetailLayout(DiveDetailLayout layout) async =>

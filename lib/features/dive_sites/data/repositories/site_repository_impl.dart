@@ -14,6 +14,8 @@ import 'package:submersion/core/performance/perf_timer.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/core/services/geocoding/sea_area_index.dart';
+import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
@@ -27,6 +29,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_catalogue_
 import 'package:submersion/features/dive_sites/data/repositories/site_children.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_links.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_sea_search.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_classification.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
@@ -61,10 +64,18 @@ class SiteRepository {
   SiteRepository({
     MediaRepository? mediaRepository,
     MediaDeletionCoordinator? mediaDeletionCoordinator,
-  }) : this._(mediaRepository ?? MediaRepository(), mediaDeletionCoordinator);
+    Future<SeaAreaIndex?> Function()? seaAreas,
+  }) : this._(
+         mediaRepository ?? MediaRepository(),
+         mediaDeletionCoordinator,
+         seaAreas ?? SeaAreaService.load,
+       );
 
-  SiteRepository._(this._mediaRepository, MediaDeletionCoordinator? coordinator)
-    : _mediaDeletionCoordinator =
+  SiteRepository._(
+    this._mediaRepository,
+    MediaDeletionCoordinator? coordinator,
+    this._seaAreas,
+  ) : _mediaDeletionCoordinator =
           coordinator ??
           MediaDeletionCoordinator(
             mediaRepository: _mediaRepository,
@@ -76,6 +87,9 @@ class SiteRepository {
 
   final MediaRepository _mediaRepository;
   final MediaDeletionCoordinator _mediaDeletionCoordinator;
+
+  /// The sea table, for a search that names a sea (#4990).
+  final Future<SeaAreaIndex?> Function() _seaAreas;
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
   final LibraryEditStamper _libraryStamper = LibraryEditStamper();
@@ -226,7 +240,11 @@ class SiteRepository {
                 isShared: Value(site.isShared),
                 sharedLibraryId: Value(site.sharedLibraryId),
                 catalogueId: Value(site.catalogueId),
-                catalogueAnswers: Value(site.catalogueAnswers.encode()),
+                catalogueAnswers: Value(
+                  site.catalogueAnswers
+                      .withSeenOnlyFor(site.catalogueId)
+                      .encode(),
+                ),
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -1400,7 +1418,11 @@ class SiteRepository {
                   exitMethod: Value(encodeEntryMethods(site.exitMethods)),
                   isShared: Value(site.isShared),
                   catalogueId: Value(site.catalogueId),
-                  catalogueAnswers: Value(site.catalogueAnswers.encode()),
+                  catalogueAnswers: Value(
+                    site.catalogueAnswers
+                        .withSeenOnlyFor(site.catalogueId)
+                        .encode(),
+                  ),
                   createdAt: Value(ts?.createdAt ?? now),
                   updatedAt: Value(ts?.updatedAt ?? now),
                 ),
@@ -1583,7 +1605,8 @@ class SiteRepository {
   /// needle: LIKE folds ASCII only, so "österreich" missed "Österreich"
   /// (#3377). A query naming a country in any language also matches the
   /// sites stored with that country's code, so "Thailand" finds a site whose
-  /// country reads "ประเทศไทย" (#4520).
+  /// country reads "ประเทศไทย" (#4520). One naming a sea, in any language,
+  /// matches the sites in it and in the seas inside it (#4990).
   Future<List<domain.DiveSite>> searchSites(
     String query, {
     String? diverId,
@@ -1595,6 +1618,7 @@ class SiteRepository {
         final uncodedCountries = countryCodes.isEmpty
             ? const <String>[]
             : await _uncodedCountriesNaming(countryCodes);
+        final seaTexts = await storedSeasNaming(_db, query, _seaAreas);
         final searchQuery = _db.select(_db.diveSites)
           ..where(
             (t) => [
@@ -1612,6 +1636,7 @@ class SiteRepository {
               t.website.searchFold().contains(needle),
               if (countryCodes.isNotEmpty) t.countryCode.isIn(countryCodes),
               if (uncodedCountries.isNotEmpty) t.country.isIn(uncodedCountries),
+              if (seaTexts.isNotEmpty) t.bodyOfWater.isIn(seaTexts),
             ].reduce((a, b) => a | b),
           )
           ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]);
@@ -1860,7 +1885,9 @@ class SiteRepository {
         isShared: Value(site.isShared),
         sharedLibraryId: Value(site.sharedLibraryId),
         catalogueId: Value(site.catalogueId),
-        catalogueAnswers: Value(site.catalogueAnswers.encode()),
+        catalogueAnswers: Value(
+          site.catalogueAnswers.withSeenOnlyFor(site.catalogueId).encode(),
+        ),
         updatedAt: Value(now),
       ),
     );

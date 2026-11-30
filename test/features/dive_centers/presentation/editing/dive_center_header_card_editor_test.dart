@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/dive_centers/presentation/widgets/dive_cente
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_logo_field.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/l10n/arb/app_localizations_fr.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -55,6 +57,7 @@ Future<EditSession<DiveCenter>> _pumpEditor(
 /// The dive centre header block's editor (issue #4527, phase 3).
 void main() {
   final l = AppLocalizationsEn();
+  final fr = AppLocalizationsFr();
   final logo = Uint8List.fromList(
     img.encodeJpg(img.Image(width: 4, height: 4), quality: 80),
   );
@@ -107,6 +110,50 @@ void main() {
 
     expect(session.valueOf(diveCenterLogoField), isNull);
     expect(session.changedCardIds, {'header'});
+  });
+
+  // Issue #5156: the address fields sat flush against each other, so each
+  // outlined field's floating label ("Code postal") landed on the border of
+  // the field above it.
+  testWidgets('the address fields leave room for each floating label', (
+    tester,
+  ) async {
+    await _pumpEditor(
+      tester,
+      _center().copyWith(
+        street: '1 Quai',
+        city: 'Marseille',
+        stateProvince: 'PACA',
+        postalCode: '13001',
+        country: 'France',
+      ),
+      locale: const Locale('fr'),
+    );
+
+    final hint = tester.getRect(
+      find.text(fr.diveCenters_hint_addressDescription),
+    );
+    final rects = [
+      for (final label in [
+        fr.diveCenters_field_street,
+        fr.diveCenters_field_city,
+        fr.diveCenters_field_stateProvince,
+        fr.diveCenters_field_postalCode,
+        fr.diveCenters_field_country,
+      ])
+        tester.getRect(
+          find.ancestor(of: find.text(label), matching: find.byType(TextField)),
+        ),
+    ];
+
+    expect(rects.first.top - hint.bottom, greaterThanOrEqualTo(Spacing.s8));
+    for (var i = 1; i < rects.length; i++) {
+      expect(
+        rects[i].top - rects[i - 1].bottom,
+        greaterThanOrEqualTo(Spacing.s16),
+        reason: 'address field $i is too close to the one above it',
+      );
+    }
   });
 
   testWidgets('a closed centre opens with the switch on and its hint', (
