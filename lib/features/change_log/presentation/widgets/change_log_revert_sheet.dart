@@ -38,6 +38,7 @@ Future<void> runChangeLogRevert(
   required Future<ChangeLogRevertPlan> Function(ChangeLogRevertService service)
   plan,
   bool bulk = false,
+  String? bulkTitle,
 }) async {
   final l = context.l10n;
   final service = ref.read(changeLogRevertServiceProvider);
@@ -53,7 +54,7 @@ Future<void> runChangeLogRevert(
     final field = planned.items.length == 1 ? planned.items.single : null;
     var includeChangedSince = true;
     if (bulk) {
-      final choice = await _askBulk(context, planned);
+      final choice = await _askBulk(context, planned, title: bulkTitle);
       if (choice == null) return;
       includeChangedSince = choice == _Choice.all;
     } else if (field != null && field.column != null && field.changedSince) {
@@ -133,13 +134,18 @@ Future<bool> _askField(
   return confirmed ?? false;
 }
 
-Future<_Choice?> _askBulk(BuildContext context, ChangeLogRevertPlan plan) {
+/// [title] in place of the whole entry's, for an undo of part of it.
+Future<_Choice?> _askBulk(
+  BuildContext context,
+  ChangeLogRevertPlan plan, {
+  String? title,
+}) {
   final l = context.l10n;
   final changed = plan.changedSinceCount;
   return showDialog<_Choice>(
     context: context,
     builder: (context) => AlertDialog(
-      title: Text(l.changeLog_bulk_title),
+      title: Text(title ?? l.changeLog_bulk_title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -55,6 +56,8 @@ class ComingDuePanel extends ConsumerWidget {
     final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
     return HomePanel(
+      icon: Icons.event_outlined,
+      accentKey: HomeAccentKeys.equipment,
       title: l10n.dashboard_panel_comingDue,
       // Nothing is said until the items have loaded: "nothing due" read out
       // while loading, or after a failed read, would be untrue.
@@ -69,6 +72,7 @@ class ComingDuePanel extends ConsumerWidget {
         value: items,
         isEmpty: (i) => i.isEmpty,
         emptyText: l10n.dashboard_panel_nothingDue,
+        emptyIcon: Icons.event_outlined,
         builder: (list) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -58773,6 +58773,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_confirmAll => 'تأكيد الكل';
 
   @override
+  String get speciesReview_confirmAllDives => 'تأكيد كل الغطسات';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species نوع موسوم',
+      many: '$species نوعًا موسومًا',
+      few: '$species أنواع موسومة',
+      two: 'نوعان موسومان',
+      one: 'نوع موسوم واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives غطسة',
+      many: '$dives غطسةً',
+      few: '$dives غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 في $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'إضافة';
 
   @override
@@ -58987,6 +59013,195 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'البحث عن الأنواع';
+
+  @override
+  String get speciesBatch_findInLogbook => 'البحث عن الأنواع في كل الغوصات';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'يفحص صور ومقاطع فيديو كل غوصة';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'جارٍ عدّ الصور ومقاطع الفيديو: $done من $total غوصة';
+  }
+
+  @override
+  String get speciesBatch_countFailed => 'تعذر عدّ الصور ومقاطع الفيديو.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من الصور ومقاطع الفيديو',
+      many: '$count من الصور ومقاطع الفيديو',
+      few: '$count من الصور ومقاطع الفيديو',
+      two: 'عنصران',
+      one: 'صورة أو مقطع فيديو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives، $items للفحص.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'لا جديد للفحص. ستُوسم التطابقات المؤكدة التي عُثر عليها سابقًا في $dives.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'جميع الصور ومقاطع الفيديو في هذه الغوصات فُحصت بالفعل.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'لا تحتوي أي من هذه الغطسات على صورة أو فيديو.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منها غير موجودة على هذا الجهاز.',
+      many: '$count منها غير موجودة على هذا الجهاز.',
+      few: '$count منها غير موجودة على هذا الجهاز.',
+      two: 'اثنان منها غير موجودين على هذا الجهاز.',
+      one: 'واحد منها غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'تنزيلها وفحصها';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'التنزيل والتحقق ثم الحذف مجددًا';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'تُحذف كل نسخة منزّلة فور التحقق من صورتها أو مقطعها. تبقى النسخ التي كانت هنا من قبل. يدير النظام الأصول في مكتبة الصور.';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'فقط ما هو موجود على هذا الجهاز';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'قد يستغرق هذا بعض الوقت. أبقِ التطبيق مفتوحًا: يتوقف البحث مؤقتًا عندما يكون التطبيق في الخلفية.';
+
+  @override
+  String get speciesBatch_start => 'ابدأ';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'هناك بحث عن الأنواع قيد التشغيل بالفعل. يبقى التقدم ظاهرًا في كل صفحة.';
+
+  @override
+  String get speciesBatch_progressTitle => 'جارٍ البحث عن الأنواع';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'الغوصة $dive من $dives · $done من $total من الصور ومقاطع الفيديو';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'متوقف مؤقتًا أثناء وجود التطبيق في الخلفية';
+
+  @override
+  String get speciesBatch_stopped => 'تم إيقاف البحث عن الأنواع.';
+
+  @override
+  String get speciesBatch_stopping => 'يتوقف بعد الصورة أو المقطع الجاري…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استبعاد $count عنصر غير موجود على هذا الجهاز.',
+      many: 'تم استبعاد $count عنصرًا غير موجود على هذا الجهاز.',
+      few: 'تم استبعاد $count عناصر غير موجودة على هذا الجهاز.',
+      two: 'تم استبعاد عنصرين غير موجودين على هذا الجهاز.',
+      one: 'تم استبعاد عنصر واحد غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'مراجعة';
+
+  @override
+  String get speciesBatch_recheck =>
+      'التحقق مرة أخرى أيضًا من الصور ومقاطع الفيديو التي تم التحقق منها';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'سيُعاد تحليل كل الصور ومقاطع الفيديو. تبقى وسوم الأنواع كما هي. الاقتراحات التي رفضتها ستعود للظهور، ولن يُوسم شيء تلقائيًا.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'جارٍ البحث عن الأنواع في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'يُستأنف البحث عن الأنواع من حيث توقف، في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'صور ومقاطع فيديو جديدة';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives بصور ومقاطع جديدة: $items لم يُتحقق منها بعد بحثًا عن الأنواع.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'العثور على الأنواع';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'ليس الآن';
 
   @override
   String media_species_confirmTag(String name) {
@@ -66532,6 +66747,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_undoEntry => 'التراجع عن هذا التغيير';
 
   @override
+  String get changeLog_undoByDive => 'التراجع لبعض الغطسات…';
+
+  @override
+  String get changeLog_undoByDive_title => 'التراجع عن أي غطسات؟';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'التراجع عن $count غطسة من هذا الإدخال؟',
+      many: 'التراجع عن $count غطسةً من هذا الإدخال؟',
+      few: 'التراجع عن $count غطسات من هذا الإدخال؟',
+      two: 'التراجع عن غطستين من هذا الإدخال؟',
+      one: 'التراجع عن غطسة واحدة من هذا الإدخال؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'تراجع';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير',
+      many: '$count تغييرًا',
+      few: '$count تغييرات',
+      two: 'تغييران',
+      one: 'تغيير واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'يزيل ما أضافه ويعكس تغييراته الأخرى. يسأل أولًا ويعرض ما عدّلته بعد ذلك.';
 
@@ -68969,20 +69221,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'اتجاه RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'آخر $count غطسة',
-      many: 'آخر $count غطسة',
-      few: 'آخر $count غطسات',
-      two: 'آخر غطستين',
-      one: 'آخر غطسة',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'لا توجد غطسات ببيانات غاز بعد';
 
   @override
@@ -68998,6 +69236,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'أنواع الغطس';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active من $months أشهر';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label ارتفع $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label انخفض $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'الأكثر: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'الأكثر نشاطًا $month، $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'أبرز المواقع';
 
   @override
@@ -69011,6 +69284,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => 'أضف معدات لتتبع صيانتها';
+
+  @override
+  String get dashboard_panel_addGear => 'إضافة معدات';
+
+  @override
+  String get dashboard_panel_addBuddy => 'إضافة رفيق';
 
   @override
   String get dashboard_panel_overdue => 'متأخرة';
@@ -69185,61 +69464,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر الأرقام المعروضة أعلى الشاشة الرئيسية. يُحذف الرقم الذي ليس لديه ما يعرضه بعد.';
 
   @override
-  String get dashboard_greeting_morning => 'صباح الخير';
-
-  @override
-  String get dashboard_greeting_afternoon => 'مساء الخير';
-
-  @override
-  String get dashboard_greeting_evening => 'مساء الخير';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting، $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count غوصات مسجلة';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count غوصات';
-  }
-
-  @override
   String get dashboard_hero_error => 'هل أنت مستعد لاستكشاف الأعماق؟';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours ساعات تحت الماء';
-  }
 
   @override
   String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes دقائق تحت الماء';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'هل أنت مستعد لتسجيل أول غوصة؟';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'غواص';
 
   @override
   String get dashboard_hero_statDives => 'غطسات';
@@ -69254,32 +69485,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'دول';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'إجراءات سريعة';
 
   @override
   String get dashboard_quickActions_insights => 'الرؤى';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'الترويسة';
-
-  @override
-  String get settings_homeHeader_phone => 'عرض الهاتف';
-
-  @override
-  String get settings_homeHeader_wide => 'الشاشات الأعرض';
-
-  @override
-  String get settings_homeHeader_compact => 'مضغوط';
-
-  @override
-  String get settings_homeHeader_banner => 'لافتة';
-
-  @override
-  String get settings_homeHeader_description =>
-      'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
 
   @override
   String get equipment_catalogue_offerLine =>
@@ -69608,4 +69817,59 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'تعذر على هذه النافذة الوصول إلى السجل. أغلقها وحاول مرة أخرى.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'مساء الخير';
+
+  @override
+  String get dashboard_greeting_evening => 'مساء الخير';
+
+  @override
+  String get dashboard_greeting_morning => 'صباح الخير';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting، $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'غواص';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count غوصات مسجلة';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count غوصات';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours ساعات تحت الماء';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes دقائق تحت الماء';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
+
+  @override
+  String get dashboard_hero_search =>
+      'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
 }

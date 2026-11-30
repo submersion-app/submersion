@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -26,8 +27,18 @@ class DepthMixPanel extends ConsumerWidget {
     final bands = trimmedDepthBands(
       stats.value?.depthDistribution ?? const <DepthRangeStat>[],
     );
+    // The band with the most dives, the shallower on a tie.
+    DepthRangeStat? most;
+    for (final b in bands) {
+      if (b.count > 0 && (most == null || b.count > most.count)) most = b;
+    }
     return HomePanel(
+      icon: Icons.stacked_bar_chart,
+      accentKey: HomeAccentKeys.insights,
       title: l10n.dashboard_panel_depthMix,
+      trailing: most == null
+          ? null
+          : l10n.dashboard_panel_depthMost(depthBucketLabel(most, units, l10n)),
       semanticsValue: [
         for (final b in bands)
           '${depthBucketLabel(b, units, l10n)}: ${b.count}',
@@ -37,6 +48,7 @@ class DepthMixPanel extends ConsumerWidget {
         value: stats,
         isEmpty: (s) => s.depthDistribution.every((b) => b.count == 0),
         emptyText: l10n.dashboard_panel_noDives,
+        emptyIcon: Icons.stacked_bar_chart,
         builder: (s) {
           final bands = trimmedDepthBands(s.depthDistribution);
           // Trimming only drops bands from the deep end, so each keeps its
@@ -45,6 +57,7 @@ class DepthMixPanel extends ConsumerWidget {
           return HomeBars(
             [for (final b in bands) b.count.toDouble()],
             labels: [for (final b in bands) depthBucketLabel(b, units, l10n)],
+            valueLabels: [for (final b in bands) '${b.count}'],
             colors: [
               for (var i = 0; i < bands.length; i++)
                 depthBandColor(i, brightness, bands: bands.length),

@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -86,6 +87,8 @@ class OnThisDayPanel extends ConsumerWidget {
       site,
     );
     return HomePanel(
+      icon: Icons.history,
+      accentKey: HomeAccentKeys.dives,
       title: l10n.dashboard_onThisDay_title,
       trailing: '${dive.effectiveEntryTime.year}',
       semanticsValue: entry,
@@ -133,6 +136,8 @@ class ActiveCoursePanel extends ConsumerWidget {
     if (courses.isEmpty) return const SizedBox.shrink();
     final first = courses.first;
     return HomePanel(
+      icon: Icons.school_outlined,
+      accentKey: HomeAccentKeys.courses,
       title: context.l10n.dashboard_activeCourses_title,
       semanticsValue: first.course.name,
       onTap: () => context.push('/courses/${first.course.id}'),
@@ -173,6 +178,8 @@ class WaitingForDownloadPanel extends ConsumerWidget {
     final target = ref.watch(downloadTargetComputerProvider).value;
     final title = l10n.dashboard_waitingForDownload_title(waiting.length);
     return HomePanel(
+      icon: Icons.download_outlined,
+      accentKey: HomeAccentKeys.transfer,
       title: title,
       semanticsValue: title,
       onTap: () => context.push(downloadRouteFor(target)),
@@ -234,6 +241,8 @@ class PreDivePanel extends ConsumerWidget {
         ? l10n.preDive_dashboard_resume(resolved, items?.length ?? 0)
         : l10n.preDive_dashboard_start;
     return HomePanel(
+      icon: Icons.checklist,
+      accentKey: HomeAccentKeys.planning,
       title: l10n.dashboard_checklists_title,
       semanticsValue: showPreDive ? preDiveText : '',
       onTap: () => context.push(
@@ -288,6 +297,8 @@ class PhotosPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return HomePanel(
+      icon: Icons.photo_library_outlined,
+      accentKey: HomeAccentKeys.media,
       title: l10n.dashboard_media_title,
       semanticsValue: '${media.length}',
       onTap: () => context.push('/media'),
@@ -382,6 +393,8 @@ class RecentSitesPanel extends ConsumerWidget {
           )
         : null;
     return HomePanel(
+      icon: Icons.map_outlined,
+      accentKey: HomeAccentKeys.sites,
       title: context.l10n.dashboard_recentSites_title,
       semanticsValue: [
         for (final p in pins)
