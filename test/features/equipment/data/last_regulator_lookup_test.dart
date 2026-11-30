@@ -160,6 +160,61 @@ void main() {
     expect(await repo.getLastRegulatorsForPreset('al80'), ['kept']);
   });
 
+  test('only reads the given diver\'s dives', () async {
+    // A diver with no regulator of their own must not be handed another
+    // diver's: they cannot see it, and could not have breathed it.
+    for (final id in ['alice', 'bob']) {
+      await db
+          .into(db.divers)
+          .insert(
+            DiversCompanion.insert(
+              id: id,
+              name: id,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+    }
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'bobs-reg',
+            name: 'bobs-reg',
+            type: 'regulator',
+            createdAt: 1,
+            updatedAt: 1,
+          ).copyWith(diverId: const Value('bob')),
+        );
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'bob-dive',
+            diveDateTime: 1000,
+            createdAt: 1000,
+            updatedAt: 1000,
+          ).copyWith(diverId: const Value('bob')),
+        );
+    await db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion.insert(id: 't-bob', diveId: 'bob-dive').copyWith(
+            presetName: const Value('al80'),
+            regulatorEquipmentId: const Value('bobs-reg'),
+          ),
+        );
+
+    final repo = EquipmentRepository();
+    expect(
+      await repo.getLastRegulatorsForPreset('al80', diverId: 'alice'),
+      isEmpty,
+    );
+    expect(await repo.getLastRegulatorsForPreset('al80', diverId: 'bob'), [
+      'bobs-reg',
+    ]);
+  });
+
   group('every regulator on the tank (#3375)', () {
     Future<void> reg(String id, {String status = 'active'}) => db
         .into(db.equipment)

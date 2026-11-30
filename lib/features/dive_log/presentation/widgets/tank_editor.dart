@@ -1149,16 +1149,23 @@ class _TankEditorState extends ConsumerState<TankEditor> {
   }
 
   /// Prefill the regulators from the last dive that paired any with this
-  /// preset, but never overwrite a choice already made on this tank.
+  /// preset, but never overwrite a choice already made on this tank. Only
+  /// the active diver's dives: another diver's regulator was not theirs.
   void _prefillRegulatorFor(String presetName) {
     if (_regulatorIds.isNotEmpty) return;
     // A convenience, not a requirement: a host without a database (widget
     // tests, previews) must not break preset selection.
     Future<List<String>> lookup;
     try {
+      final repository = ref.read(equipmentRepositoryProvider);
       lookup = ref
-          .read(equipmentRepositoryProvider)
-          .getLastRegulatorsForPreset(presetName);
+          .read(validatedCurrentDiverIdProvider.future)
+          .then(
+            (diverId) => repository.getLastRegulatorsForPreset(
+              presetName,
+              diverId: diverId,
+            ),
+          );
     } catch (_) {
       return;
     }

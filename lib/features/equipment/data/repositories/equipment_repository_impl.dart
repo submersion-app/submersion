@@ -1933,8 +1933,13 @@ class EquipmentRepository {
   /// same test as [getActiveEquipment]: prefilling a new tank with one since
   /// retired or sold would put it back in use (#3210). A logged dive's tank
   /// comes before a plan's, which can be dated months ahead (issue #5166).
+  /// Only dives of [diverId] when one is given: another diver's regulator is
+  /// not one this diver breathed, and may not even be visible to them.
   // stats-scope-exempt: editor prefill, not a statistic
-  Future<List<String>> getLastRegulatorsForPreset(String presetName) async {
+  Future<List<String>> getLastRegulatorsForPreset(
+    String presetName, {
+    String? diverId,
+  }) async {
     const inKit = '''
       e.is_active = 1 AND e.status NOT IN (?2, ?3, ?4)
     ''';
@@ -1950,6 +1955,7 @@ class EquipmentRepository {
       FROM dive_tanks t
       JOIN dives d ON d.id = t.dive_id
       WHERE t.preset_name = ?1
+        AND (?5 IS NULL OR d.diver_id = ?5)
         AND (EXISTS (SELECT 1 FROM equipment e
                      WHERE e.id = t.regulator_equipment_id AND $inKit)
           OR EXISTS (SELECT 1 FROM json_each(${tankExtraRegulatorsJson('t')}) j
@@ -1957,7 +1963,11 @@ class EquipmentRepository {
       ORDER BY d.is_planned, d.dive_date_time DESC
       LIMIT 1
     ''',
-          variables: [Variable.withString(presetName), ...kitVars],
+          variables: [
+            Variable.withString(presetName),
+            ...kitVars,
+            Variable<String>(diverId),
+          ],
         )
         .getSingleOrNull();
     if (tank == null) return const [];
@@ -1967,8 +1977,8 @@ class EquipmentRepository {
     );
     final ids = [?named.first, ...named.extras];
     // The same variables as the tank pick, so the same in-kit test reads
-    // ?2-?4; the ids follow from ?5.
-    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 5}'].join(', ');
+    // ?2-?4; the ids follow from ?6, after the diver at ?5.
+    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 6}'].join(', ');
     final kept = {
       for (final r
           in await _db
@@ -1977,6 +1987,7 @@ class EquipmentRepository {
                 variables: [
                   Variable.withString(presetName),
                   ...kitVars,
+                  Variable<String>(diverId),
                   for (final id in ids) Variable.withString(id),
                 ],
               )

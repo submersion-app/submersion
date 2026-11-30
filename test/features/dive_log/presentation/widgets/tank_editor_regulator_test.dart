@@ -119,8 +119,10 @@ class _LastRegulators extends EquipmentRepository {
   final List<String> ids;
 
   @override
-  Future<List<String>> getLastRegulatorsForPreset(String presetName) async =>
-      ids;
+  Future<List<String>> getLastRegulatorsForPreset(
+    String presetName, {
+    String? diverId,
+  }) async => ids;
 }
 
 const _reg2 = EquipmentItem(
