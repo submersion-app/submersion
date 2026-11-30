@@ -211,6 +211,32 @@ void main() {
       expect(seen(session)!['mount'], 'wrist');
     });
 
+    test('a renamed maker and model are taken as updates', () {
+      session = EditSession(
+        _item().copyWith(
+          brand: 'Shearwater Research',
+          model: 'Perdix',
+          catalogueId: _perdix.id,
+          catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+            _perdix.id,
+            may,
+            {'brand': 'Shearwater Research', 'model': 'Perdix'},
+          ),
+        ),
+      );
+      final offer = offerFor(session.working, _perdix, catalogueDate: june);
+      expect(offer.updates.map((r) => r.fieldName).toSet(), {'brand', 'model'});
+      holdGearCatalogueReview(
+        session,
+        offer,
+        const GearCatalogueApply({'brand', 'model'}),
+      );
+      expect(session.valueOf(gearBrandField), 'Shearwater');
+      expect(session.valueOf(gearModelField), 'Perdix 2');
+      expect(seen(session)!['model'], 'Perdix 2');
+      expect(seen(session)!['brand'], 'Shearwater');
+    });
+
     test('No thanks keeps the updates', () {
       session = EditSession(linked());
       holdGearCatalogueReview(

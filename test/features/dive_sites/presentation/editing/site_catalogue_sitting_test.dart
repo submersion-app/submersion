@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 
@@ -252,6 +253,128 @@ void main() {
       );
       expect(session.valueOf(siteMinDepthField), 16);
       expect(session.valueOf(siteMaxDepthField), 32);
+    });
+
+    test('every kind of update is taken in the sitting', () async {
+      // Linked, holding every value the record said in May; the record has
+      // since changed each of them.
+      final before = DiveSite(
+        id: 's3',
+        diverId: 'me',
+        name: 'Thistlegorm',
+        location: _record.location,
+        country: 'Egypt',
+        region: 'Red Sea',
+        city: 'Sharm',
+        island: 'Shag Rock',
+        bodyOfWater: 'Red Sea',
+        waterType: WaterType.salt,
+        entryMethods: const [EntryMethod.boat],
+        difficulty: SiteDifficulty.advanced,
+        hazards: 'Current',
+        description: 'Cargo ship',
+        website: 'https://old.example',
+        catalogueId: 'r1',
+        catalogueAnswers: SiteCatalogueAnswers.empty.withSeen('r1', may, {
+          'country': 'Egypt',
+          'region': 'Red Sea',
+          'city': 'Sharm',
+          'island': 'Shag Rock',
+          'bodyOfWater': 'Red Sea',
+          'waterType': 'salt',
+          'entry': ['boat'],
+          'difficulty': 'advanced',
+          'hazards': 'Current',
+          'description': 'Cargo ship',
+          'website': 'https://old.example',
+          'siteTypes': ['wreck'],
+        }),
+      );
+      await SiteRepository().createSite(before);
+      await SiteClassificationRepository().addTypesToSites({
+        's3': ['wreck', 'wall'],
+      });
+      final stored = (await SiteRepository().getSiteById('s3'))!;
+      final session = EditSession<DiveSite>(stored);
+      addTearDown(session.dispose);
+      await siteTypesList.load(session);
+      const changed = CatalogueSite(
+        id: 'r1',
+        name: 'SS Thistlegorm',
+        location: GeoPoint(27.8138, 33.92),
+        country: 'Arab Republic of Egypt',
+        countryCode: 'EG',
+        region: 'South Sinai',
+        locality: 'Sharm el-Sheikh',
+        island: 'Shadwan',
+        bodyOfWater: 'Gulf of Suez',
+        waterType: WaterType.brackish,
+        entryMethods: [EntryMethod.shore],
+        difficulty: SiteDifficulty.technical,
+        hazards: 'Strong current',
+        description: 'British cargo ship',
+        website: 'https://new.example',
+        typeIds: ['reef'],
+        source: 'ukho',
+      );
+      final updates = catalogueUpdatesFor(
+        stored,
+        record: changed,
+        siteTypeIds: const {'wreck', 'wall'},
+        catalogueDate: june,
+      );
+      expect(updates.keys.toSet(), {
+        CatalogueGapField.country,
+        CatalogueGapField.region,
+        CatalogueGapField.city,
+        CatalogueGapField.island,
+        CatalogueGapField.bodyOfWater,
+        CatalogueGapField.waterType,
+        CatalogueGapField.entry,
+        CatalogueGapField.difficulty,
+        CatalogueGapField.hazards,
+        CatalogueGapField.description,
+        CatalogueGapField.website,
+        CatalogueGapField.siteTypes,
+      });
+      final reef = SiteTypeEntity(
+        id: 'reef',
+        name: 'Reef',
+        isBuiltIn: true,
+        createdAt: at,
+        updatedAt: at,
+      );
+      holdCatalogueReview(
+        session,
+        CataloguePair(
+          site: stored,
+          record: changed,
+          kind: CataloguePairKind.linked,
+          fields: const {},
+          updates: updates,
+        ),
+        ComparisonApply(updates.keys.toSet()),
+        allTypes: [wreck, reef],
+        actingDiverId: 'me',
+        catalogueDate: june,
+      );
+      expect(session.valueOf(siteCountryField), 'Arab Republic of Egypt');
+      expect(session.valueOf(siteCountryCodeField), 'EG');
+      expect(session.valueOf(siteRegionField), 'South Sinai');
+      expect(session.valueOf(siteCityField), 'Sharm el-Sheikh');
+      expect(session.valueOf(siteIslandField), 'Shadwan');
+      expect(session.valueOf(siteBodyOfWaterField), 'Gulf of Suez');
+      expect(session.valueOf(siteWaterTypeField), WaterType.brackish);
+      expect(session.valueOf(siteEntryMethodsField), [EntryMethod.shore]);
+      expect(session.valueOf(siteDifficultyField), SiteDifficulty.technical);
+      expect(session.valueOf(siteHazardsField), 'Strong current');
+      expect(session.valueOf(siteDescriptionField), 'British cargo ship');
+      expect(session.valueOf(siteWebsiteField), 'https://new.example');
+      // The wall the diver added stays; the wreck the record dropped goes.
+      expect(siteTypesList.current(session)!.map((t) => t.id).toSet(), {
+        'wall',
+        'reef',
+      });
     });
 
     test('Not the same forgets seen', () async {
