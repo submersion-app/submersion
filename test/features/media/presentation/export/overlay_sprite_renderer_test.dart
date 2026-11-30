@@ -80,4 +80,28 @@ void main() {
       sprite.image.dispose();
     });
   });
+
+  testWidgets(
+    'text takes the theme\'s style, as under the viewer\'s Material',
+    (tester) async {
+      await tester.runAsync(() async {
+        TextStyle? style;
+        final theme = ThemeData(fontFamily: 'Overlay Test Font');
+        final sprite = await renderOverlayWidget(
+          Builder(
+            builder: (context) {
+              style = DefaultTextStyle.of(context).style;
+              return const SizedBox(width: 4, height: 4);
+            },
+          ),
+          maxLogicalSize: const Size(20, 20),
+          pixelRatio: 1,
+          locale: const Locale('en'),
+          theme: theme,
+        );
+        expect(style?.fontFamily, 'Overlay Test Font');
+        sprite.image.dispose();
+      });
+    },
+  );
 }

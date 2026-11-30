@@ -63,9 +63,14 @@ Future<RenderedSprite> renderOverlayWidget(
           textDirection: TextDirection.ltr,
           child: Theme(
             data: theme,
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: _Measured(measured: measured, child: child),
+            // The text style and ink the viewer's widgets get from the
+            // Material around them, with nothing painted of its own.
+            child: Material(
+              type: MaterialType.transparency,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: _Measured(measured: measured, child: child),
+              ),
             ),
           ),
         ),
