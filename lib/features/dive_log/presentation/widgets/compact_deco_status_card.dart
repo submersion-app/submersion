@@ -117,7 +117,7 @@ class CompactDecoStatusCard extends ConsumerWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -181,6 +181,7 @@ class CompactDecoStatusCard extends ConsumerWidget {
         HeaderInfoButton(
           title: context.l10n.diveLog_detail_section_decoStatus,
           height: 20,
+          flushEnd: true,
           content: (context) => decoStatusInfo(
             context.l10n,
             infoUnits(context),

@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_efficiency_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_loading_withheld_card.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The Deco Status section: the deco card with the O2 exposure card beneath
@@ -36,16 +37,21 @@ class DiveDecoStatusSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cards = _decoPanelCards(context, ref, dive, retention);
     if (cards == null) return const SizedBox.shrink();
+    // The cards stacked here are apart by the same gap as any two sections,
+    // so they read as cards of the page rather than one card split in three
+    // (issue #5242).
+    final gap = SizedBox(
+      height: ref.watch(
+        settingsProvider.select((s) => s.diveDetailLayout.sectionGap),
+      ),
+    );
     return Column(
       mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
       children: [
         if (stretch) Expanded(child: cards.deco) else cards.deco,
-        const SizedBox(height: 8),
+        gap,
         cards.o2,
-        if (cards.gasSwitches != null) ...[
-          const SizedBox(height: 8),
-          cards.gasSwitches!,
-        ],
+        if (cards.gasSwitches != null) ...[gap, cards.gasSwitches!],
       ],
     );
   }

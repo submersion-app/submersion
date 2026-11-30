@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/theme/status_colors.dart';
@@ -160,6 +161,7 @@ class O2ToxicityCard extends StatelessWidget {
                 ),
               HeaderInfoButton(
                 title: context.l10n.diveLog_o2tox_title,
+                flushEnd: true,
                 content: (context) => o2ToxicityInfo(
                   context.l10n,
                   infoUnits(context),
@@ -567,7 +569,10 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     if (!useCard) return content;
 
     return Card(
-      child: Padding(padding: const EdgeInsets.all(12), child: content),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: content,
+      ),
     );
   }
 
@@ -625,6 +630,7 @@ class CompactO2ToxicityPanel extends StatelessWidget {
         HeaderInfoButton(
           title: context.l10n.diveLog_detail_section_oxygenToxicity,
           height: 20,
+          flushEnd: true,
           content: (context) => o2ToxicityInfo(
             context.l10n,
             infoUnits(context),
@@ -926,22 +932,31 @@ class CompactO2ToxicityPanel extends StatelessWidget {
           ),
           const SizedBox(height: 2),
 
-          // Footer row
+          // Footer row. Both labels give way in a narrow card rather than
+          // run past its edge.
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                priorLabel,
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  color: colorScheme.onSurfaceVariant,
+              Flexible(
+                child: Text(
+                  priorLabel,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-              Text(
-                l10n.o2Toxicity_addedThisDive(thisDive.toStringAsFixed(0)),
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 11,
-                  color: colorScheme.onSurfaceVariant,
+              const SizedBox(width: Spacing.s8),
+              Flexible(
+                child: Text(
+                  l10n.o2Toxicity_addedThisDive(thisDive.toStringAsFixed(0)),
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: textTheme.labelSmall?.copyWith(
+                    fontSize: 11,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],

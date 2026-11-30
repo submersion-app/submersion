@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/features/dive_log/presentation/info/tissue_loading_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
@@ -139,7 +140,7 @@ class _CompactTissueLoadingCardState
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -174,6 +175,8 @@ class _CompactTissueLoadingCardState
                   title: context.l10n.diveLog_deco_sectionTissueLoading,
                   width: 40,
                   height: 40,
+                  // In the card's corner, like every card's info icon.
+                  flushEnd: true,
                   content: (context) => tissueLoadingInfo(
                     context.l10n,
                     infoUnits(context),

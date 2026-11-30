@@ -13,6 +13,12 @@ export 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 class InfoButton extends StatelessWidget {
   const InfoButton({super.key, required this.title, required this.content});
 
+  /// The size of the "i" itself.
+  static const double iconSize = 18;
+
+  /// The button's square tap target.
+  static const double buttonSize = 48;
+
   /// The card's title, read out as "About {title}".
   final String title;
 
@@ -29,11 +35,14 @@ class InfoButton extends StatelessWidget {
       child: IconButton(
         icon: Icon(
           Icons.info_outline,
-          size: 18,
+          size: iconSize,
           color: Theme.of(context).colorScheme.outline,
           semanticLabel: label,
         ),
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        constraints: const BoxConstraints(
+          minWidth: buttonSize,
+          minHeight: buttonSize,
+        ),
         padding: EdgeInsets.zero,
         onPressed: () => showInfoSheet(context, content(context)),
       ),
@@ -47,14 +56,21 @@ class InfoButton extends StatelessWidget {
 /// The 48 px button overflows the slot, so its splash and focus ring look as
 /// usual; taps land within the slot's [width] and [height], the title line the
 /// icon sits on.
+///
+/// With [flushEnd] the "i" is drawn against the end of its slot, so a card
+/// header that ends with it puts the icon in the card's top end corner, on
+/// the line its content starts and ends on, rather than half a button
+/// further in (issue #5242). The slot then gives up the room the icon would
+/// have kept beyond it, and taps still land anywhere in what is left.
 class HeaderInfoButton extends StatelessWidget {
   const HeaderInfoButton({
     super.key,
     required this.title,
     required this.content,
     this.height = 24,
-    this.width = 48,
-  });
+    this.width = InfoButton.buttonSize,
+    this.flushEnd = false,
+  }) : assert(width <= InfoButton.buttonSize);
 
   final String title;
   final InfoContentBuilder content;
@@ -66,14 +82,40 @@ class HeaderInfoButton extends StatelessWidget {
   /// the header lines up a set of equal icon buttons.
   final double width;
 
+  /// Draw the icon against the end of the slot, for the last thing in a
+  /// card's header.
+  final bool flushEnd;
+
   @override
   Widget build(BuildContext context) {
+    if (!flushEnd) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: OverflowBox(
+          maxWidth: InfoButton.buttonSize,
+          maxHeight: InfoButton.buttonSize,
+          child: InfoButton(title: title, content: content),
+        ),
+      );
+    }
+    // The slot ends where the icon does: it drops the room the centred icon
+    // left after itself.
+    final slot = (width + InfoButton.iconSize) / 2;
+    // The button keeps its size and runs past the slot's end, its centre
+    // half an icon in from it.
+    final buttonStart =
+        slot - InfoButton.iconSize / 2 - InfoButton.buttonSize / 2;
     return SizedBox(
-      width: width,
+      width: slot,
       height: height,
       child: OverflowBox(
-        maxWidth: 48,
-        maxHeight: 48,
+        maxWidth: InfoButton.buttonSize,
+        maxHeight: InfoButton.buttonSize,
+        alignment: AlignmentDirectional(
+          2 * buttonStart / (slot - InfoButton.buttonSize) - 1,
+          0,
+        ),
         child: InfoButton(title: title, content: content),
       ),
     );
@@ -89,6 +131,7 @@ class InfoTitleRow extends StatelessWidget {
     required this.label,
     required this.info,
     this.height = 24,
+    this.flushEnd = false,
   });
 
   /// The header's title widget, usually its text.
@@ -102,6 +145,9 @@ class InfoTitleRow extends StatelessWidget {
   /// The height of the title line, passed to [HeaderInfoButton].
   final double height;
 
+  /// Passed to [HeaderInfoButton]: the icon ends where the row does.
+  final bool flushEnd;
+
   @override
   Widget build(BuildContext context) {
     final builder = info;
@@ -110,7 +156,12 @@ class InfoTitleRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: title),
-        HeaderInfoButton(title: label, content: builder, height: height),
+        HeaderInfoButton(
+          title: label,
+          content: builder,
+          height: height,
+          flushEnd: flushEnd,
+        ),
       ],
     );
   }

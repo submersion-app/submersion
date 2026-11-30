@@ -158,6 +158,7 @@ Future<({GoRouter router, FakeSave save})> pumpPage(
   bool shortcuts = false,
   List<RouteBase> routes = const [],
   bool siteInPane = false,
+  ThemeData? theme,
 }) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
@@ -291,6 +292,7 @@ Future<({GoRouter router, FakeSave save})> pumpPage(
       ],
       child: MaterialApp.router(
         routerConfig: router,
+        theme: theme,
         // The editing keys, as the app's shell mounts them.
         builder: shortcuts
             ? (context, child) => RecordEditShortcuts(child: child!)

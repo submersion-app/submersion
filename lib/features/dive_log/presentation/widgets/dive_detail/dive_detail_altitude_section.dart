@@ -71,6 +71,7 @@ class DiveAltitudeSection extends ConsumerWidget {
               title: context.l10n.diveLog_detail_section_altitudeDive,
               trailing: HeaderInfoButton(
                 title: context.l10n.diveLog_detail_section_altitudeDive,
+                flushEnd: true,
                 content: (context) =>
                     altitudeInfo(context.l10n, infoUnits(context)),
               ),

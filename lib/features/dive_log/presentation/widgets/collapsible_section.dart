@@ -78,8 +78,9 @@ class CollapsibleSection extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    // The theme's margin, as every other card on the page has, so its edges
+    // line up with theirs (issue #5242).
     return Card(
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

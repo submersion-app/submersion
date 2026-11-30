@@ -120,6 +120,7 @@ class CompareSection extends ConsumerWidget {
                   ),
                   HeaderInfoButton(
                     title: l10n.diveDetailSection_diveLab_name,
+                    flushEnd: true,
                     content: (context) =>
                         diveLabCompareInfo(context.l10n, infoUnits(context)),
                   ),

@@ -46,6 +46,7 @@ class DiveDetailsSection extends ConsumerWidget {
                 title: title,
                 trailing: HeaderInfoButton(
                   title: title,
+                  flushEnd: true,
                   content: (context) {
                     final display = ref.read(gasConsumptionDisplayProvider);
                     return diveDetailsInfo(

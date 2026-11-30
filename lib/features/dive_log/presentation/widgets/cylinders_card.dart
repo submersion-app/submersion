@@ -211,6 +211,7 @@ class CylindersCard extends ConsumerWidget {
               title: l10n.diveLog_detail_section_cylinders,
               trailing: HeaderInfoButton(
                 title: l10n.diveLog_detail_section_cylinders,
+                flushEnd: true,
                 content: (context) => cylindersInfo(
                   context.l10n,
                   infoUnits(context),

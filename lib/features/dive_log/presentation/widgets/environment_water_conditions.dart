@@ -36,6 +36,7 @@ class EnvironmentWaterConditions extends StatelessWidget {
           ),
           label: context.l10n.water_conditions_title,
           height: 20,
+          flushEnd: true,
           info: info,
         ),
         const SizedBox(height: 8),

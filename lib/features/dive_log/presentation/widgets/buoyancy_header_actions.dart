@@ -27,8 +27,10 @@ class BuoyancyHeaderActions extends StatelessWidget {
   final UnitFormatter units;
   final bool compact;
 
-  /// The info icon's slot.
-  static const double _infoSlotWidth = 48;
+  /// The info icon's slot: a button's width, less the room the icon's
+  /// centre leaves after it, since the icon ends the row (issue #5242).
+  static const double _infoSlotWidth =
+      (InfoButton.buttonSize + InfoButton.iconSize) / 2;
 
   /// The text button's icon, gap and padding at standard density. Compact
   /// density trims the padding, so this errs toward collapsing a few pixels
@@ -81,7 +83,7 @@ class BuoyancyHeaderActions extends StatelessWidget {
         HeaderInfoButton(
           title: l10n.diveDetailSection_buoyancy_name,
           height: 40,
-          width: _infoSlotWidth,
+          flushEnd: true,
           content: (context) => buoyancyInfo(
             context.l10n,
             infoUnits(context),
