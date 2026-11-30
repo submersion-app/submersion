@@ -48,7 +48,7 @@ void main() {
             ..generated = DateTime.utc(2026, 11, 17),
         ),
         isSyncEnabledProvider.overrideWith((ref) => syncOn),
-        syncSucceededProvider.overrideWith((ref) => pulled),
+        syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
         validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
       ],
     );

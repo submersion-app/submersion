@@ -24,10 +24,13 @@ class CatalogueSeenCatchUpGate<C> {
   /// Settles once every run started so far has finished.
   Future<void> get idle => _queue;
 
-  /// Whether sync is set up on this device.
+  /// Whether sync is set up on this device. Turning it off forgets the
+  /// pulls seen so far: once it is on again, possibly with another account,
+  /// only a pull of that sync lets the catch-up run.
   void syncEnabled(bool enabled) {
     if (enabled == _syncEnabled) return;
     _syncEnabled = enabled;
+    if (!enabled) _pulled = false;
     _maybeRun();
   }
 

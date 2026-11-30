@@ -62,7 +62,7 @@ void main() {
         equipmentRepositoryProvider.overrideWithValue(repo),
         equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
         isSyncEnabledProvider.overrideWith((ref) => syncOn),
-        syncSucceededProvider.overrideWith((ref) => pulled),
+        syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
       ],
     );
     addTearDown(c.dispose);

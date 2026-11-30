@@ -72,6 +72,7 @@ import 'package:submersion/features/settings/presentation/providers/git_provider
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 /// Sync repository provider
 final syncRepositoryProvider = Provider<SyncRepository>((ref) {
@@ -1704,6 +1705,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
       if (result.isSuccess) {
         succeeded = true;
+        // A completed pull, with or without conflicts (issue #5218).
+        _ref.read(syncPullsCompletedProvider.notifier).state++;
         await _ref
             .read(syncFailureProvider.notifier)
             .clearFor(_ref.read(cloudStorageProviderProvider)?.providerId);

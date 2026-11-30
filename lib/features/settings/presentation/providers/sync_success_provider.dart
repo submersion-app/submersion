@@ -1,12 +1,7 @@
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
-/// Whether the last sync on this device completed (issue #5218). Turns true
-/// each time a sync, manual or automatic, finishes with its pull done; a
-/// listener that waits for a completed pull in this session watches it turn
-/// true.
-final syncSucceededProvider = Provider<bool>(
-  (ref) => ref.watch(
-    syncStateProvider.select((state) => state.status == SyncStatus.success),
-  ),
-);
+/// How many syncs have completed on this device in this session, their
+/// pull done, whether or not they found conflicts (issue #5218). Reading
+/// the sync state at launch does not count. A listener that must wait for
+/// a completed pull, such as the catalogue catch-ups, watches it go up.
+final syncPullsCompletedProvider = StateProvider<int>((ref) => 0);

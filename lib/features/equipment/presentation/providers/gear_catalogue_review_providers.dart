@@ -59,8 +59,8 @@ final gearCatalogueSeenCatchUpProvider =
           (_, enabled) => gate.syncEnabled(enabled),
           fireImmediately: true,
         )
-        ..listen<bool>(syncSucceededProvider, (before, now) {
-          if (now && before != true) gate.pullCompleted();
+        ..listen<int>(syncPullsCompletedProvider, (before, now) {
+          if (now > (before ?? 0)) gate.pullCompleted();
         }, fireImmediately: true)
         ..listen<AsyncValue<EquipmentCatalogue>>(equipmentCatalogueProvider, (
           _,

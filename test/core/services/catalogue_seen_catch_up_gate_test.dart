@@ -34,6 +34,20 @@ void main() {
     expect(runs, ['v1']);
   });
 
+  test('a sync turned off and on again waits for a new pull', () async {
+    gate.syncEnabled(true);
+    gate.pullCompleted();
+    gate.syncEnabled(false);
+    gate.syncEnabled(true);
+    gate.catalogueRead('v1');
+    await gate.idle;
+    // The pull before belonged to the sync that was turned off.
+    expect(runs, isEmpty);
+    gate.pullCompleted();
+    await gate.idle;
+    expect(runs, ['v1']);
+  });
+
   test('waits for the catalogue', () async {
     gate.syncEnabled(true);
     gate.pullCompleted();
