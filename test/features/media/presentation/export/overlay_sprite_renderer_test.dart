@@ -104,4 +104,47 @@ void main() {
       });
     },
   );
+
+  testWidgets('a small widget in a huge room is drawn at its own size only', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      // A 61 MP photo's room: drawing the whole of it per sprite would be a
+      // frame past the GPU's texture limit and hundreds of MB.
+      final sprite = await renderOverlayWidget(
+        const SizedBox(
+          width: 30,
+          height: 10,
+          child: ColoredBox(color: Color(0xFF0000FF)),
+        ),
+        maxLogicalSize: const Size(30000, 30000),
+        pixelRatio: 1,
+        locale: const Locale('en'),
+        theme: ThemeData(),
+      );
+      expect(sprite.image.width, 30);
+      expect(sprite.image.height, 10);
+      sprite.image.dispose();
+    });
+  });
+
+  testWidgets('a right-to-left locale lays out right to left', (tester) async {
+    await tester.runAsync(() async {
+      TextDirection? direction;
+      final sprite = await renderOverlayWidget(
+        Builder(
+          builder: (context) {
+            direction = Directionality.of(context);
+            return const SizedBox(width: 4, height: 4);
+          },
+        ),
+        maxLogicalSize: const Size(20, 20),
+        pixelRatio: 1,
+        locale: const Locale('ar'),
+        theme: ThemeData(),
+      );
+      expect(direction, TextDirection.rtl);
+      sprite.image.dispose();
+    });
+  });
 }

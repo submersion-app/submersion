@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
@@ -160,6 +161,54 @@ void main() {
         onProgress: seen.add,
       );
       expect(seen.last, 1.0);
+    });
+  });
+
+  testWidgets('Cancel stops the drawing between images', (tester) async {
+    await tester.runAsync(() async {
+      final cancel = ColorEncodeCancel();
+      await expectLater(
+        buildOverlayTimeline(
+          OverlaySources(faceAt: everyTwo, units: units),
+          const OverlayExportChoices(profile: false, species: false),
+          outputSize: frame,
+          clipMs: 60000,
+          spriteDir: dir,
+          locale: const Locale('en'),
+          theme: ThemeData(),
+          cancel: cancel,
+          onProgress: (_) => cancel.cancel(),
+        ),
+        throwsA(isA<TranscodeCancelledException>()),
+      );
+      // Stopped after the first image, not after all thirty.
+      expect(dir.listSync(), hasLength(1));
+    });
+  });
+
+  testWidgets('the seconds before the dive share one profile image', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final result = await buildOverlayTimeline(
+        OverlaySources(
+          profile: [
+            for (var i = 0; i <= 9; i++)
+              DiveProfilePoint(timestamp: i * 10, depth: i.toDouble()),
+          ],
+          baseElapsedSeconds: -5,
+          units: units,
+        ),
+        const OverlayExportChoices(face: false, species: false),
+        outputSize: frame,
+        clipMs: 10000,
+        spriteDir: dir,
+        locale: const Locale('en'),
+        theme: ThemeData(),
+      );
+      // Seconds -5 to 0 read as the dive's start: one image, then 1 to 4.
+      expect(result.timeline.placements, hasLength(5));
+      expect(result.timeline.placements.first.endMs, 6000);
     });
   });
 }

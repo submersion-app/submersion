@@ -190,6 +190,7 @@ Future<OverlayExportPreparation> prepareOverlayExport(
               spriteDir: sprites,
               locale: locale,
               theme: theme,
+              cancel: cancel,
               onProgress: (f) => onProgress(
                 VideoShareProgress(
                   index: current,
@@ -198,7 +199,6 @@ Future<OverlayExportPreparation> prepareOverlayExport(
                 ),
               ),
             );
-            if (cancel.isCancelled) throw const TranscodeCancelledException();
             await encoder!.encodeWithColor(
               source: file,
               output: output,

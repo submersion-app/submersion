@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:intl/intl.dart' show Bidi;
 
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -59,18 +60,21 @@ Future<RenderedSprite> renderOverlayWidget(
       child: Localizations(
         locale: locale,
         delegates: AppLocalizations.localizationsDelegates,
+        // As the viewer lays out in this language.
         child: Directionality(
-          textDirection: TextDirection.ltr,
+          textDirection: Bidi.isRtlLanguage(locale.languageCode)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
           child: Theme(
             data: theme,
             // The text style and ink the viewer's widgets get from the
             // Material around them, with nothing painted of its own.
+            // Nothing between the boundary and the child that would fill the
+            // room: the boundary takes the child's size, so only the child is
+            // rasterised, never the whole output frame.
             child: Material(
               type: MaterialType.transparency,
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: _Measured(measured: measured, child: child),
-              ),
+              child: _Measured(measured: measured, child: child),
             ),
           ),
         ),
@@ -85,21 +89,23 @@ Future<RenderedSprite> renderOverlayWidget(
       ..flushLayout()
       ..flushCompositingBits()
       ..flushPaint();
-    // The child's own size: the Align around it reports the whole room.
     final size = measured.isEmpty ? Size.zero : measured.single.size;
     final whole = await boundary.toImage(pixelRatio: pixelRatio);
     if (size == boundary.size) return RenderedSprite(whole, size);
     // Cropped to the child, which sits at the top-left.
-    final recorder = ui.PictureRecorder();
-    final width = (size.width * pixelRatio).ceil();
-    final height = (size.height * pixelRatio).ceil();
-    Canvas(recorder).drawImage(whole, Offset.zero, Paint());
-    final cropped = await recorder.endRecording().toImage(
-      width.clamp(1, whole.width),
-      height.clamp(1, whole.height),
-    );
-    whole.dispose();
-    return RenderedSprite(cropped, size);
+    try {
+      final recorder = ui.PictureRecorder();
+      final width = (size.width * pixelRatio).ceil();
+      final height = (size.height * pixelRatio).ceil();
+      Canvas(recorder).drawImage(whole, Offset.zero, Paint());
+      final cropped = await recorder.endRecording().toImage(
+        width.clamp(1, whole.width),
+        height.clamp(1, whole.height),
+      );
+      return RenderedSprite(cropped, size);
+    } finally {
+      whole.dispose();
+    }
   } finally {
     // Unmounts the element tree, so nothing it holds outlives the draw.
     buildOwner
@@ -110,6 +116,7 @@ Future<RenderedSprite> renderOverlayWidget(
         ),
       )
       ..finalizeTree();
+    buildOwner.focusManager.dispose();
   }
 }
 

@@ -96,6 +96,7 @@ Future<OverlayBuild> buildOverlayTimeline(
   required Locale locale,
   required ThemeData theme,
   void Function(double fraction)? onProgress,
+  ColorEncodeCancel? cancel,
 }) async {
   final layout = OverlayLayout(outputSize, choices.size);
   final scale = layout.scale;
@@ -105,6 +106,8 @@ Future<OverlayBuild> buildOverlayTimeline(
   var nextId = 1;
 
   Future<(OverlaySprite, Size)> draw(Widget widget, Size room) async {
+    // Checked before each image: a long clip draws hundreds.
+    if (cancel?.isCancelled ?? false) throw const TranscodeCancelledException();
     final rendered = await renderOverlayWidget(
       widget,
       maxLogicalSize: room,
@@ -149,7 +152,10 @@ Future<OverlayBuild> buildOverlayTimeline(
       : faceSecondRuns(
           clipMs: clipMs,
           baseElapsedSeconds: sources.baseElapsedSeconds,
-          keyAt: (s) => s,
+          // Outside the dive the chart reads its first or last moment, so
+          // those seconds share one image.
+          keyAt: (s) =>
+              s.clamp(profile.first.timestamp, profile.last.timestamp),
         );
   final labelRuns = !choices.species || sources.species.isEmpty
       ? const <LabelRun>[]
@@ -200,8 +206,16 @@ Future<OverlayBuild> buildOverlayTimeline(
       final dotKeys = <OverlayKeyframe>[];
       final pillKeys = <OverlayKeyframe>[];
       for (final k in run.keys) {
-        final pillEdge =
-            k.pillCentre.dy + (k.pillBelow ? -1 : 1) * pillSize.height / 2;
+        // The pill where it is finally drawn, then the line to its edge.
+        final pillRect = _keptInside(
+          Rect.fromCenter(
+            center: k.pillCentre,
+            width: pillSize.width,
+            height: pillSize.height,
+          ),
+          outputSize,
+        );
+        final pillEdge = k.pillBelow ? pillRect.top : pillRect.bottom;
         lineKeys.add(
           OverlayKeyframe(
             k.ms,
@@ -221,21 +235,7 @@ Future<OverlayBuild> buildOverlayTimeline(
             ),
           ),
         );
-        pillKeys.add(
-          OverlayKeyframe(
-            k.ms,
-            rectOf(
-              _keptInside(
-                Rect.fromCenter(
-                  center: k.pillCentre,
-                  width: pillSize.width,
-                  height: pillSize.height,
-                ),
-                outputSize,
-              ),
-            ),
-          ),
-        );
+        pillKeys.add(OverlayKeyframe(k.ms, rectOf(pillRect)));
       }
       for (final (sprite, keys) in [
         (line.$1, lineKeys),
