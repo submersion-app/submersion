@@ -8671,6 +8671,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_edit_tooltip_removeWeight => 'Quitar';
 
   @override
+  String get diveLog_weight_side_label => 'Lado';
+
+  @override
+  String get diveLog_weight_side_both => 'Ambos';
+
+  @override
+  String get diveLog_weight_side_left => 'Izquierda';
+
+  @override
+  String get diveLog_weight_side_right => 'Derecha';
+
+  @override
   String diveLog_edit_tripSuggested(Object name) {
     return 'Sugerido: $name';
   }
@@ -13285,6 +13297,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Actualizados en el catálogo ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Cambió: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (el tuyo $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Tus sitios ya tienen todo lo que el catálogo integrado ofrece para ellos.';
 
@@ -13341,6 +13372,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Tu sitio';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'antes $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Registro integrado';
 
   @override
@@ -13382,6 +13418,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'El catálogo integrado tiene más datos para este sitio.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'El catálogo integrado tiene datos actualizados para este sitio.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -23466,6 +23506,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get planning_card_weightCalculator_title => 'Calculadora de peso';
 
   @override
+  String get planning_card_trimCalculator_title => 'Calculadora de trimado';
+
+  @override
+  String get planning_card_trimCalculator_subtitle =>
+      'Cómo te equilibran el plomo y el equipo';
+
+  @override
   String get planning_info_disclaimer =>
       'Estas herramientas son solo para fines de planificación. Siempre verifica los cálculos y sigue tu formación de buceo.';
 
@@ -24080,6 +24127,422 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get buoyancy_minDitchable => 'Lastre soltable mínimo';
+
+  @override
+  String get trim_card_caption =>
+      'Para la comprobación en la parada de seguridad, con el gas que quede entonces. La inclinación ilustra el empuje, no un ángulo.';
+
+  @override
+  String get trim_card_openCalculator => 'Comprobar trimado';
+
+  @override
+  String get trim_calculator_changeDive => 'Cambiar inmersión';
+
+  @override
+  String get trim_calculator_pickDive => 'Elige una inmersión';
+
+  @override
+  String get trim_calculator_searchDives => 'Buscar inmersiones';
+
+  @override
+  String trim_calculator_noMatches(String query) {
+    return 'Ninguna inmersión coincide con «$query»';
+  }
+
+  @override
+  String get trim_calculator_noDives =>
+      'Registra una inmersión para comprobar su trimado. La calculadora abre tu última inmersión.';
+
+  @override
+  String get trim_calculator_cannotModel =>
+      'Esta inmersión no tiene botellas ni traje, así que no se puede calcular su trimado. Elige otra inmersión.';
+
+  @override
+  String get trim_calculator_diveMissing =>
+      'Esa inmersión ya no está en tu registro. Elige otra inmersión.';
+
+  @override
+  String get trim_tryout_hint =>
+      'Arrastra una etiqueta para moverla. Tócala para cambiar el lado. Aquí no se guarda nada.';
+
+  @override
+  String get trim_tryout_arms => 'Brazos';
+
+  @override
+  String get trim_tryout_armsSides => 'A los lados';
+
+  @override
+  String get trim_tryout_armsAhead => 'Estirados al frente';
+
+  @override
+  String get trim_tryout_knees => 'Rodillas';
+
+  @override
+  String get trim_tryout_kneesStraight => 'Rectas';
+
+  @override
+  String get trim_tryout_tankHeight => 'Altura de la botella';
+
+  @override
+  String get trim_tryout_tankAsLogged => 'Como se registró';
+
+  @override
+  String trim_tryout_tankShiftUp(String distance) {
+    return '$distance más arriba';
+  }
+
+  @override
+  String trim_tryout_tankShiftDown(String distance) {
+    return '$distance más abajo';
+  }
+
+  @override
+  String get trim_tryout_time => 'Tiempo';
+
+  @override
+  String get trim_tryout_addTestItem => 'Añadir objeto de prueba';
+
+  @override
+  String get trim_tryout_testName => 'Nombre';
+
+  @override
+  String get trim_tryout_nameRequired => 'Escribe un nombre';
+
+  @override
+  String get trim_tryout_reset => 'Restablecer';
+
+  @override
+  String trim_tryout_testWeight(String unit) {
+    return 'Peso ($unit)';
+  }
+
+  @override
+  String trim_tryout_weightRange(String min, String max) {
+    return 'Escribe un peso de $min a $max';
+  }
+
+  @override
+  String trim_tryout_timeLabel(String time, String depth) {
+    return '$time, $depth';
+  }
+
+  @override
+  String trim_tryout_moments(String pitch, String roll) {
+    return 'Cabeceo $pitch, balanceo $roll';
+  }
+
+  @override
+  String get trim_fixes_title => 'Qué te nivelaría';
+
+  @override
+  String trim_fix_lessLead(String weight) {
+    return 'Lleva $weight menos de plomo';
+  }
+
+  @override
+  String trim_fix_tankUp(String distance) {
+    return 'Sube la botella $distance en la cincha';
+  }
+
+  @override
+  String trim_fix_tankDown(String distance) {
+    return 'Baja la botella $distance en la cincha';
+  }
+
+  @override
+  String get trim_fix_lighterFins =>
+      'Aletas más ligeras, casi neutras en el agua';
+
+  @override
+  String trim_fix_heavierFins(String weight) {
+    return 'Aletas más pesadas, unos $weight el par';
+  }
+
+  @override
+  String trim_fix_moveLead(String weight, String from, String to) {
+    return 'Pasa $weight de plomo de $from a $to';
+  }
+
+  @override
+  String trim_fix_moveLeftToRight(String weight) {
+    return 'Pasa $weight de plomo de la izquierda a la derecha';
+  }
+
+  @override
+  String trim_fix_moveRightToLeft(String weight) {
+    return 'Pasa $weight de plomo de la derecha a la izquierda';
+  }
+
+  @override
+  String trim_fix_then(String verdict) {
+    return 'Después: $verdict';
+  }
+
+  @override
+  String get trim_verdict_level => 'Nivelado';
+
+  @override
+  String get trim_verdict_slightlyFeetHeavy => 'Ligeramente pesado de pies';
+
+  @override
+  String get trim_verdict_feetHeavy => 'Pesado de pies';
+
+  @override
+  String get trim_verdict_slightlyHeadHeavy => 'Ligeramente pesado de cabeza';
+
+  @override
+  String get trim_verdict_headHeavy => 'Pesado de cabeza';
+
+  @override
+  String get trim_roll_slightlyLeft => 'gira ligeramente a la izquierda';
+
+  @override
+  String get trim_roll_left => 'gira a la izquierda';
+
+  @override
+  String get trim_roll_slightlyRight => 'gira ligeramente a la derecha';
+
+  @override
+  String get trim_roll_right => 'gira a la derecha';
+
+  @override
+  String get trim_rollReading_level => 'Sin balanceo';
+
+  @override
+  String get trim_rollReading_slightlyLeft =>
+      'Se inclina un poco a la izquierda';
+
+  @override
+  String get trim_rollReading_left => 'Se inclina a la izquierda';
+
+  @override
+  String get trim_rollReading_slightlyRight =>
+      'Se inclina un poco a la derecha';
+
+  @override
+  String get trim_rollReading_right => 'Se inclina a la derecha';
+
+  @override
+  String trim_behind_semantics(String reading) {
+    return 'Desde atrás: $reading';
+  }
+
+  @override
+  String get trim_gauge_pitch => 'Cabeceo';
+
+  @override
+  String get trim_gauge_roll => 'Balanceo';
+
+  @override
+  String get trim_gauge_headHeavy => 'Pesado de cabeza';
+
+  @override
+  String get trim_gauge_feetHeavy => 'Pesado de pies';
+
+  @override
+  String get trim_gauge_left => 'Izquierda';
+
+  @override
+  String get trim_gauge_right => 'Derecha';
+
+  @override
+  String get trim_behind_title => 'Desde atrás';
+
+  @override
+  String get trim_behind_hint =>
+      'Arrastra un peso al otro lado para cambiarlo de lado.';
+
+  @override
+  String get trim_gear_title => 'Equipo de este montaje';
+
+  @override
+  String get trim_gear_removeTest => 'Quitar este elemento';
+
+  @override
+  String get trim_lead_title => 'Tu lastre';
+
+  @override
+  String trim_lead_total(String weight) {
+    return '$weight en total';
+  }
+
+  @override
+  String trim_lead_need(String weight) {
+    return 'Necesitas unos $weight.';
+  }
+
+  @override
+  String get trim_lead_weight => 'Peso';
+
+  @override
+  String get trim_lead_carriedIn => 'Llevado en';
+
+  @override
+  String get trim_lead_side => 'Lado';
+
+  @override
+  String get trim_lead_splitEvenly => 'Repartido por igual';
+
+  @override
+  String get trim_lead_add => 'Añadir un peso';
+
+  @override
+  String get trim_lead_remove => 'Quitar este peso';
+
+  @override
+  String get trim_start_gear => 'Desde tu equipo';
+
+  @override
+  String get trim_start_dive => 'Desde una inmersión';
+
+  @override
+  String get trim_rig_title => 'Tu montaje';
+
+  @override
+  String trim_rig_checkedAt(String pressure) {
+    return 'Comprobado en la parada de seguridad, botellas a $pressure.';
+  }
+
+  @override
+  String get trim_rig_needCylinder => 'Añade una botella para ver tu trimado.';
+
+  @override
+  String get trim_section_diver => 'Tu buceador';
+
+  @override
+  String get trim_section_trim => 'Trimado';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'Hunde $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'Flota $weight';
+  }
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent % hacia delante';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'Dobladas $degrees°';
+  }
+
+  @override
+  String get trim_chip_left => 'I';
+
+  @override
+  String get trim_chip_right => 'D';
+
+  @override
+  String get trim_testItem => 'Objeto de prueba';
+
+  @override
+  String get trim_spot_head => 'Cabeza';
+
+  @override
+  String get trim_spot_mouth => 'Boca';
+
+  @override
+  String get trim_spot_chest => 'Pecho';
+
+  @override
+  String get trim_spot_chestClip => 'Anilla D del pecho';
+
+  @override
+  String get trim_spot_upperBack => 'Parte alta de la espalda';
+
+  @override
+  String get trim_spot_backTank => 'Espalda';
+
+  @override
+  String get trim_spot_wing => 'Ala';
+
+  @override
+  String get trim_spot_trimPockets => 'Bolsillos de trimado';
+
+  @override
+  String get trim_spot_backplate => 'Placa';
+
+  @override
+  String get trim_spot_buttDRing => 'Anilla D trasera';
+
+  @override
+  String get trim_spot_waist => 'Cintura';
+
+  @override
+  String get trim_spot_hipPockets => 'Bolsillos de cadera';
+
+  @override
+  String get trim_spot_sidemount => 'Costado';
+
+  @override
+  String get trim_spot_stageClip => 'Clips de etapa';
+
+  @override
+  String get trim_spot_console => 'Consola';
+
+  @override
+  String get trim_spot_thigh => 'Muslo';
+
+  @override
+  String get trim_spot_calf => 'Pantorrilla';
+
+  @override
+  String get trim_spot_ankles => 'Tobillos';
+
+  @override
+  String get trim_spot_feet => 'Pies';
+
+  @override
+  String get trim_spot_fins => 'Aletas';
+
+  @override
+  String get trim_spot_hand => 'Mano';
+
+  @override
+  String get trim_spot_wrist => 'Muñeca';
+
+  @override
+  String get trim_spot_cameraArm => 'Brazo de cámara';
+
+  @override
+  String get trim_spot_floatPoint => 'Repartido por el cuerpo';
+
+  @override
+  String get trim_spot_noSpot => 'Sin lugar fijo';
+
+  @override
+  String trim_figure_summaryNoLead(String verdict) {
+    return 'Figura de trimado: $verdict.';
+  }
+
+  @override
+  String diveLog_detail_weight_withSide(String name, String side) {
+    return '$name ($side)';
+  }
+
+  @override
+  String trim_verdictLine(String pitch, String roll) {
+    return '$pitch, $roll';
+  }
+
+  @override
+  String trim_figure_summary(String verdict, String lead) {
+    return 'Figura de trimado: $verdict. Lastre: $lead.';
+  }
+
+  @override
+  String trim_chip_weight(String name, String weight) {
+    return '$name $weight';
+  }
+
+  @override
+  String get trim_chip_note => 'lugar desconocido';
 
   @override
   String get buoyancy_ditchWarning => 'Más de lo que puedes soltar';
@@ -24931,6 +25394,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get navShortcut_short_weighting => 'Lastre';
+
+  @override
+  String get navShortcut_short_trim => 'Trimado';
 
   @override
   String get navShortcut_short_surfaceInterval => 'Int. superficie';
@@ -68461,6 +68927,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El catálogo de equipo integrado tiene datos de este modelo';
 
   @override
+  String get equipment_catalogue_updatedLine =>
+      'El catálogo tiene datos actualizados de este modelo';
+
+  @override
   String get equipment_catalogue_review => 'Revisar';
 
   @override
@@ -68491,6 +68961,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catálogo';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'antes $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Ninguno';
 
   @override
@@ -68519,6 +68994,25 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Revisa estos ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Actualizados en el catálogo ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Cambió: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (el tuyo $yours)';
   }
 
   @override

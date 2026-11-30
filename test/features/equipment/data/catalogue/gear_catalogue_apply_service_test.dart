@@ -6,9 +6,11 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -313,5 +315,106 @@ void main() {
     await service.noThanks(pair);
     final stored = (await repo.getEquipmentById('a'))!;
     expect(stored.catalogueAnswers.declined, isEmpty);
+  });
+
+  group('what the diver saw (issue #5218)', () {
+    final may = DateTime.utc(2026, 5, 1);
+
+    /// Stored linked, with [weight] typed and the record's May weight of
+    /// 0.25 kg remembered; the catalogue now says 0.2 kg.
+    Future<GearCataloguePair> linkedPair(double weight) async {
+      await repo.createEquipment(
+        _item('a', link: _record.id).copyWith(
+          attributes: [
+            EquipmentAttribute.curated(
+              equipmentId: 'a',
+              key: 'dry_weight_kg',
+              valueNum: weight,
+            ),
+          ],
+        ),
+      );
+      await repo.setCatalogueLink(
+        'a',
+        catalogueId: _record.id,
+        answers: EquipmentCatalogueAnswers.empty.withSeen(_record.id, may, {
+          'brand': 'Apeks',
+          'model': 'MTX-R',
+          'dry_weight_kg': 0.25,
+        }),
+      );
+      final stored = (await repo.getEquipmentById('a'))!;
+      return GearCataloguePair(
+        item: stored,
+        record: _record,
+        kind: GearPairKind.sameModel,
+        offer: offerFor(stored, _record, catalogueDate: _catalogue.generatedAt),
+      );
+    }
+
+    Map<String, Object>? seen(EquipmentItem item) =>
+        item.catalogueAnswers.seen[_record.id]?.values;
+
+    test('linking remembers every field', () async {
+      final pair = await listed(_item('a'));
+      await service.apply(catalogue: _catalogue, [
+        (pair: pair, ticked: {'cold_water_rated'}),
+      ]);
+      final stored = (await repo.getEquipmentById('a'))!;
+      expect(seen(stored), {
+        'brand': 'Apeks',
+        'model': 'MTX-R',
+        'cold_water_rated': 1.0,
+        'dry_weight_kg': 0.2,
+      });
+      expect(
+        stored.catalogueAnswers.seen[_record.id]!.asOf,
+        _catalogue.generatedAt,
+      );
+    });
+
+    test('No thanks keeps the updates', () async {
+      final pair = await linkedPair(0.25);
+      expect(pair.offer.updates.single.startTicked, isTrue);
+      await service.noThanks(pair);
+      final stored = (await repo.getEquipmentById('a'))!;
+      expect(_value(stored, 'dry_weight_kg'), 0.25);
+      expect(seen(stored)!['dry_weight_kg'], 0.2);
+      expect(stored.catalogueAnswers.declined[_record.id], {
+        'cold_water_rated',
+      });
+    });
+
+    test('the list leaves an unticked update unsettled', () async {
+      final pair = await linkedPair(0.3);
+      expect(pair.offer.updates.single.startTicked, isFalse);
+      await service.apply(catalogue: _catalogue, settleUnticked: false, [
+        (pair: pair, ticked: {'cold_water_rated'}),
+      ]);
+      final stored = (await repo.getEquipmentById('a'))!;
+      expect(_value(stored, 'dry_weight_kg'), 0.3);
+      expect(seen(stored)!['dry_weight_kg'], 0.25);
+      expect(seen(stored)!['cold_water_rated'], 1.0);
+    });
+
+    test('Not this model forgets seen', () async {
+      final pair = await linkedPair(0.25);
+      await service.notSame(pair);
+      final stored = (await repo.getEquipmentById('a'))!;
+      expect(stored.catalogueId, isNull);
+      expect(stored.catalogueAnswers.seen, isEmpty);
+    });
+
+    test('an unlink through the link write forgets seen', () async {
+      await linkedPair(0.25);
+      final stored = (await repo.getEquipmentById('a'))!;
+      await repo.setCatalogueLink(
+        'a',
+        catalogueId: null,
+        answers: stored.catalogueAnswers,
+      );
+      final after = (await repo.getEquipmentById('a'))!;
+      expect(after.catalogueAnswers.seen, isEmpty);
+    });
   });
 }

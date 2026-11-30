@@ -455,6 +455,121 @@ void main() {
     });
   });
 
+  // Issue #5235. With no owner, the Unmatched group's chips send the
+  // unmatched files to one site or keep them with no place, and commit()
+  // persists them, but the button counted only the matched files, so a
+  // session where nothing matched stayed under a disabled "Link 0".
+  group('no owner, unmatched files sent somewhere', () {
+    Widget wrap(_SeededFilesTabNotifier notifier) => ProviderScope(
+      overrides: [filesTabNotifierProvider.overrideWith((ref) => notifier)],
+      child: _host(const FilesTab()),
+    );
+
+    FilesTabState withUnmatched(
+      List<ExtractedFile> files, {
+      Map<String, List<ExtractedFile>> matched = const {},
+      MediaAttachTarget? unmatchedTarget,
+      Set<String> folderPaths = const {},
+    }) => FilesTabState.initial().copyWith(
+      files: [for (final group in matched.values) ...group, ...files],
+      match: MatchedSelection(matched: matched, unmatched: files),
+      unmatchedTarget: unmatchedTarget,
+      folderPaths: folderPaths,
+    );
+
+    FilledButton commitButton(WidgetTester tester, String label) =>
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, label));
+
+    testWidgets('Keep all without a place counts and enables them', (
+      tester,
+    ) async {
+      final notifier = _SeededFilesTabNotifier(
+        withUnmatched([_ef('/a.jpg'), _ef('/b.jpg')]),
+      );
+      await tester.pumpWidget(wrap(notifier));
+      expect(commitButton(tester, 'Link 0 items').onPressed, isNull);
+
+      await tester.tap(
+        find.byKey(const ValueKey('files_unmatched_all_unplaced')),
+      );
+      await tester.pump();
+
+      expect(notifier.state.unmatchedTarget, isA<UnplacedAttachTarget>());
+      expect(commitButton(tester, 'Link 2 items').onPressed, isNotNull);
+    });
+
+    testWidgets('deselecting the chip leaves them out again', (tester) async {
+      final notifier = _SeededFilesTabNotifier(
+        withUnmatched([
+          _ef('/a.jpg'),
+        ], unmatchedTarget: const UnplacedAttachTarget()),
+      );
+      await tester.pumpWidget(wrap(notifier));
+      expect(commitButton(tester, 'Link 1 item').onPressed, isNotNull);
+
+      await tester.tap(
+        find.byKey(const ValueKey('files_unmatched_all_unplaced')),
+      );
+      await tester.pump();
+
+      expect(notifier.state.unmatchedTarget, isNull);
+      expect(commitButton(tester, 'Link 0 items').onPressed, isNull);
+    });
+
+    testWidgets('Put all on a site counts them too', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          _SeededFilesTabNotifier(
+            withUnmatched([
+              _ef('/a.jpg'),
+            ], unmatchedTarget: const SiteAttachTarget('site-1')),
+          ),
+        ),
+      );
+
+      expect(commitButton(tester, 'Link 1 item').onPressed, isNotNull);
+    });
+
+    testWidgets('matched and kept files are counted together', (tester) async {
+      final matched = _ef('/m.jpg');
+      await tester.pumpWidget(
+        wrap(
+          _SeededFilesTabNotifier(
+            withUnmatched(
+              [_ef('/a.jpg'), _ef('/b.jpg')],
+              matched: {
+                'd1': [matched],
+              },
+              unmatchedTarget: const UnplacedAttachTarget(),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Link 3 items'), findsOneWidget);
+    });
+
+    // commit() sends every unmatched file to the chosen place, a folder
+    // scan's included: only a dive owner leaves those out.
+    testWidgets('a folder scan\'s unmatched files count as kept', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        wrap(
+          _SeededFilesTabNotifier(
+            withUnmatched(
+              [_ef('/a.jpg')],
+              unmatchedTarget: const UnplacedAttachTarget(),
+              folderPaths: {'/a.jpg'},
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Link 1 item'), findsOneWidget);
+    });
+  });
+
   // Issue #1098. Opened from a dive site, the tab offered no way to accept the
   // picked files: the commit button was gated on the dive matcher having
   // produced a group, and a site never produces one. The site is now the

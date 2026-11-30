@@ -8,6 +8,8 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -59,13 +61,19 @@ class _FakeService implements GearCatalogueApplyService {
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
     String? diverId,
+    bool settleUnticked = true,
   }) async {
     applied.addAll(requests);
     items = [
       for (final item in items)
         if (requests.where((r) => r.pair.item.id == item.id).firstOrNull
             case final r?)
-          gearItemWithCatalogueApplied(item, r.pair.offer, r.ticked)
+          gearItemWithCatalogueApplied(
+            item,
+            r.pair.offer,
+            r.ticked,
+            settleUnticked: settleUnticked,
+          )
         else
           item,
     ];
@@ -330,4 +338,79 @@ void main() {
     );
     expect(GearCatalogueApplyService(), isA<GearCatalogueApplyService>());
   });
+
+  test('Apply counts only rows that apply something (issue #5218)', () {
+    final weighed = _record(
+      'apeks-mtx-r',
+      'MTX-R',
+      attributes: const {'dry_weight_kg': 0.25},
+    );
+    // Linked, with a dry weight the diver typed: its only change is an
+    // update that starts unticked.
+    final typed = _item('a', 'MTX-R').copyWith(
+      catalogueId: weighed.id,
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'a',
+          key: 'dry_weight_kg',
+          valueNum: 0.22,
+        ),
+      ],
+      catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+        weighed.id,
+        DateTime.utc(2026, 5, 1),
+        {'dry_weight_kg': 0.2},
+      ),
+    );
+    final pair = findGearCataloguePairs([typed], _catalogue([weighed])).single;
+    expect(pair.kind, GearPairKind.updated);
+    final state = GearCatalogueReviewState(pairs: [pair], ticked: {'a'});
+    expect(state.tickedCount, 0);
+  });
+
+  test(
+    'a row whose correction changes again starts afresh (issue #5218)',
+    () async {
+      EquipmentCatalogueRecord weighed(double kg) =>
+          _record('apeks-mtx-r', 'MTX-R', attributes: {'dry_weight_kg': kg});
+      // Linked, holding the 0.2 kg the record said in May.
+      final item = _item('a', 'MTX-R').copyWith(
+        catalogueId: 'apeks-mtx-r',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'a',
+            key: 'dry_weight_kg',
+            valueNum: 0.2,
+          ),
+        ],
+        catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+          'apeks-mtx-r',
+          DateTime.utc(2026, 5, 1),
+          {'dry_weight_kg': 0.2},
+        ),
+      );
+      var catalogue = _catalogue([weighed(0.25)]);
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          allEquipmentProvider.overrideWith((ref) async => [item]),
+          equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+        ],
+      );
+      addTearDown(container.dispose);
+      var state = await loaded(container);
+      expect(state.ticked, {'a'});
+      // The diver unticks the 0.25 kg correction.
+      container.read(gearCatalogueReviewNotifierProvider.notifier).toggle('a');
+      // A newer catalogue says 0.3 kg: a correction the diver has not judged.
+      catalogue = _catalogue([weighed(0.3)]);
+      container.invalidate(equipmentCatalogueProvider);
+      await container.read(gearCataloguePairsProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      state = container.read(gearCatalogueReviewNotifierProvider);
+      expect(state.pairs.single.offer.updates.single.recordValue, 0.3);
+      expect(state.ticked, {'a'});
+    },
+  );
 }

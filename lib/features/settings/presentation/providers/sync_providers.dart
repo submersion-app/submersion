@@ -72,6 +72,7 @@ import 'package:submersion/features/settings/presentation/providers/git_provider
 import 'package:submersion/features/settings/presentation/providers/webdav_providers.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 /// Sync repository provider
 final syncRepositoryProvider = Provider<SyncRepository>((ref) {
@@ -1592,6 +1593,12 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // disposed while another merge held the gate.
     if (!mounted) return false;
     var succeeded = false;
+    // A run starts (issue #5218): a listener notes which sync it is on.
+    final runs = _ref.read(syncRunsProvider.notifier);
+    runs.state = (
+      started: runs.state.started + 1,
+      completed: runs.state.completed,
+    );
     // An auto-sync armed before this run is covered by it: the publish reads
     // every change made so far. Firing afterwards would only repeat it. A run
     // that fails re-arms it below, keeping the retry that timer would have
@@ -1704,6 +1711,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
 
       if (result.isSuccess) {
         succeeded = true;
+        // A completed pull, with or without conflicts (issue #5218).
+        runs.state = (
+          started: runs.state.started,
+          completed: runs.state.completed + 1,
+        );
         await _ref
             .read(syncFailureProvider.notifier)
             .clearFor(_ref.read(cloudStorageProviderProvider)?.providerId);

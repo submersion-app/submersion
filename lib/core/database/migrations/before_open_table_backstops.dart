@@ -196,7 +196,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // backstop, which creates the library tables.
     await _assertSharedDocumentSchema();
 
-    // v407 backstop: a trip's site wish list (synced, idempotent).
+    // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
   }
 }

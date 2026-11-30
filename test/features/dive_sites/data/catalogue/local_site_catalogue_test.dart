@@ -53,6 +53,7 @@ Map<String, Object?> _site(
 /// Salt Pier (12.0800, -68.2800), plus sites elsewhere for search.
 final _fixture = jsonEncode({
   'metadata': {
+    'generated_at': '2026-11-17T01:54:24Z',
     'format': 2,
     'sources': {
       'osm': {
@@ -155,6 +156,29 @@ void main() {
     ).importIfChanged();
     return LocalSiteCatalogue(database: db, seaAreas: seaAreas ?? _noSeaTable);
   }
+
+  group('generatedAt (issue #5218)', () {
+    test('generatedAt is null before an import', () async {
+      final empty = LocalCacheDatabase(
+        NativeDatabase.memory(setup: registerAppSqlFunctions),
+      );
+      addTearDown(empty.close);
+      expect(
+        await LocalSiteCatalogue(
+          database: empty,
+          seaAreas: _noSeaTable,
+        ).generatedAt(),
+        isNull,
+      );
+    });
+
+    test("generatedAt reads the imported catalogue's date", () async {
+      expect(
+        await catalogue.generatedAt(),
+        DateTime.utc(2026, 11, 17, 1, 54, 24),
+      );
+    });
+  });
 
   group('near', () {
     test('returns sites inside the radius, nearest first', () async {

@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:submersion/core/accessibility/app_shortcuts.dart';
 import 'package:submersion/core/accessibility/shortcut_registry.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/global_search_location.dart';
@@ -11,7 +11,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Global search from the welcome banner on desktop: a pill naming what it
 /// finds, with the keyboard shortcut where there is a keyboard, or a search
 /// icon where the banner has no room for the pill. Either opens the same
-/// page as the nav entry and Cmd/Ctrl+K, with the caret in its field.
+/// page as the nav entry and Cmd/Ctrl+F, with the caret in its field.
 class HeroSearchButton extends ConsumerWidget {
   /// The icon alone, whatever the room.
   final bool compact;
@@ -28,7 +28,7 @@ class HeroSearchButton extends ConsumerWidget {
   /// stop, so the label clears 4.5:1 with room for the shimmer.
   static const Color pillFill = Color(0x4D000000);
 
-  /// The Cmd/Ctrl+K hint for [platform], or null where a keyboard is not a
+  /// The Cmd/Ctrl+F hint for [platform], or null where a keyboard is not a
   /// given (phones and tablets).
   static String? shortcutLabel(TargetPlatform platform) {
     final mac = platform == TargetPlatform.macOS;
@@ -41,7 +41,7 @@ class HeroSearchButton extends ConsumerWidget {
       label: '',
       category: '',
       activator: SingleActivator(
-        LogicalKeyboardKey.keyK,
+        AppShortcuts.globalSearchKey,
         meta: mac,
         control: !mac,
       ),

@@ -1,13 +1,19 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
+import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_seen_catch_up.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 /// Writes the review list's answers to the diver's gear (issue #5196).
 // no-tick: a service; it holds no data.
@@ -28,6 +34,49 @@ final gearCataloguePairsProvider = FutureProvider<List<GearCataloguePair>>((
   final catalogue = await ref.watch(equipmentCatalogueProvider.future);
   return findGearCataloguePairs(items, catalogue);
 });
+
+/// The one-time catch-up of what the diver saw of their gear's records
+/// (issue #5218), started once after launch: it seeds each link from the
+/// catalogue when it is read, and with sync set up only once a pull has
+/// completed in this session, and again after each later pull, so links
+/// that arrive by sync are seeded too. The gate is returned for tests.
+// no-tick: starts work; it holds no data.
+final gearCatalogueSeenCatchUpProvider =
+    Provider<CatalogueSeenCatchUpGate<EquipmentCatalogue>>((ref) {
+      final catchUp = GearCatalogueSeenCatchUp(
+        repository: ref.watch(equipmentRepositoryProvider),
+      );
+      final container = ref.container;
+      final gate = CatalogueSeenCatchUpGate<EquipmentCatalogue>((
+        catalogue,
+      ) async {
+        final written = await catchUp.run(catalogue);
+        if (written > 0) gearCatalogueWritten(container);
+        return written;
+      });
+      // The sync the device was on when the running sync started: its pull
+      // is credited to that sync, not to one switched to meanwhile.
+      String? identity;
+      String? startedOn;
+      ref
+        ..listen<String?>(syncIdentityProvider, (_, next) {
+          identity = next;
+          gate.syncIdentity(next);
+        }, fireImmediately: true)
+        ..listen<SyncRuns>(syncRunsProvider, (before, now) {
+          if (now.started > (before?.started ?? 0)) startedOn = identity;
+          if (now.completed > (before?.completed ?? 0)) {
+            gate.pullCompleted(startedOn);
+          }
+        }, fireImmediately: true)
+        ..listen<AsyncValue<EquipmentCatalogue>>(equipmentCatalogueProvider, (
+          _,
+          next,
+        ) {
+          if (next.value case final catalogue?) gate.catalogueRead(catalogue);
+        }, fireImmediately: true);
+      return gate;
+    });
 
 /// What follows every write from the review list: the pairs are found
 /// again, and the gear lists some screens hold in memory are told.
@@ -59,7 +108,16 @@ class GearCatalogueReviewState {
   /// so nothing more is sent until the list has caught up.
   final bool isWriting;
 
-  int get tickedCount => ticked.length;
+  /// The ticked rows Apply would write: a linked item's row whose only
+  /// changes are updates that start unticked applies nothing from the list
+  /// (issue #5218), so it is not counted.
+  int get tickedCount => pairs
+      .where(
+        (pair) =>
+            ticked.contains(pair.item.id) &&
+            (pair.offer.addsLink || fieldsFor(pair).isNotEmpty),
+      )
+      .length;
 
   /// The fields applying [pair]'s row takes: the ones its offer ticks. A
   /// different choice is made in the row's review sheet, which applies it
@@ -88,7 +146,8 @@ class GearCatalogueReviewState {
 /// Holds the review list's ticks while the pairs are found again after
 /// each change, as the site catalogue's review list does.
 ///
-/// A Same model row is ticked when it first appears; a Check these row is
+/// A Same model row is ticked when it first appears, and an Updated row
+/// when one of its fields starts ticked (issue #5218); a Check these row is
 /// not. After that the tick is the diver's: finding the pairs again never
 /// re-ticks a row they un-ticked, and drops what belonged to pairs that
 /// have gone.
@@ -109,11 +168,18 @@ class GearCatalogueReviewNotifier
   final ProviderContainer _container;
   static final _log = LoggerService.forClass(GearCatalogueReviewNotifier);
 
-  /// The pairs already seeded, as item id and record id.
+  /// The pairs already seeded, as item id, record id and the new value of
+  /// each update: a tick is about the record and the updates the diver
+  /// saw, so an update that now offers another value seeds the row afresh
+  /// (issue #5218).
   Set<String> _seeded = const {};
 
-  static String _seedKey(GearCataloguePair pair) =>
-      '${pair.item.id}|${pair.record.id}';
+  static String _seedKey(GearCataloguePair pair) {
+    final updates = catalogueUpdatesKey({
+      for (final row in pair.offer.updates) row.fieldName: row.recordValue,
+    });
+    return '${pair.item.id}|${pair.record.id}|$updates';
+  }
 
   void _take(AsyncValue<List<GearCataloguePair>> next) {
     final pairs = next.value;
@@ -130,12 +196,17 @@ class GearCatalogueReviewNotifier
       ticked: {
         ...state.ticked.intersection(present),
         for (final pair in pairs)
-          if (pair.kind == GearPairKind.sameModel &&
-              !seededBefore.contains(_seedKey(pair)))
+          if (_startsTicked(pair) && !seededBefore.contains(_seedKey(pair)))
             pair.item.id,
       },
     );
   }
+
+  static bool _startsTicked(GearCataloguePair pair) => switch (pair.kind) {
+    GearPairKind.sameModel => true,
+    GearPairKind.updated => pair.offer.tickedByDefault > 0,
+    GearPairKind.checkThese => false,
+  };
 
   void toggle(String itemId) {
     state = state.copyWith(
@@ -156,24 +227,35 @@ class GearCatalogueReviewNotifier
 
   /// Applies every ticked row; returns how many items were written. Null
   /// when there is nothing to do: nothing ticked, or a write is running.
-  Future<int?> applyTicked() => _apply([
+  ///
+  /// A row applies only the fields that start ticked; an update that starts
+  /// unticked is neither taken nor kept, and stays offered until the diver
+  /// answers it in the row's sheet (issue #5218). A linked item's row with
+  /// no such field has nothing to apply and is left as it is.
+  Future<int?> applyTicked() => _apply(settleUnticked: false, [
     for (final pair in state.pairs)
       if (state.ticked.contains(pair.item.id))
-        (pair: pair, ticked: state.fieldsFor(pair)),
+        if (state.fieldsFor(pair) case final fields
+            when fields.isNotEmpty || pair.offer.addsLink)
+          (pair: pair, ticked: fields),
   ]);
 
-  /// Applies one pair now, with [fields].
+  /// Applies one pair now, with [fields], as chosen in its sheet: a field
+  /// left unticked there is the diver's to keep.
   Future<int?> applyOne(GearCataloguePair pair, Set<String> fields) =>
       _apply([(pair: pair, ticked: fields)]);
 
-  Future<int?> _apply(List<GearCatalogueApplyRequest> requests) =>
-      requests.isEmpty
+  Future<int?> _apply(
+    List<GearCatalogueApplyRequest> requests, {
+    bool settleUnticked = true,
+  }) => requests.isEmpty
       ? Future.value()
       : _write(
           (service, diverId) async => service.apply(
             requests,
             catalogue: await _container.read(equipmentCatalogueProvider.future),
             diverId: diverId,
+            settleUnticked: settleUnticked,
           ),
         );
 

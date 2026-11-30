@@ -244,7 +244,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LiveaboardDetailRecords,
     TripItineraryDays,
     TripDayWeather,
-    // A trip's site wish list (v407)
+    // A trip's site wish list (v409)
     TripSiteWishes,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
@@ -351,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 408;
+  static const int currentSchemaVersion = 409;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1927,15 +1927,19 @@ class AppDatabase extends _$AppDatabase {
     // v406: diver_settings visibility and colour of the trim profile line
     // (issue #5098). Additive and defaulted; the floor does not move.
     406,
-    // v407: trip_site_wishes, the dive sites a diver wants to dive on a
-    // trip. A new synced entity; the floor does not move. Numbered 407:
-    // main holds 397 to 406 and 408, and open work claims 404.
+    // v407: dive_weights.side and weight_preset_entries.side, the side a
+    // weight is carried on, for the trim figure's roll (issue #5028).
+    // Nullable, null meaning both sides; no backfill, the floor does not move.
     407,
     // v408: diver_settings.equipment_detail_sections, the gear item page's
     // card order and visibility (issue #4975). Additive nullable column, no
     // backfill; the floor does not move. Numbered 408: main holds up to 406
     // and open work claims 407.
     408,
+    // v409: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced entity; the floor does not move. Numbered 409:
+    // main holds 397 to 408 and open work claims 404.
+    409,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

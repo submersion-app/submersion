@@ -8353,6 +8353,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_tooltip_removeWeight => '削除';
 
   @override
+  String get diveLog_weight_side_label => '左右';
+
+  @override
+  String get diveLog_weight_side_both => '両側';
+
+  @override
+  String get diveLog_weight_side_left => '左';
+
+  @override
+  String get diveLog_weight_side_right => '右';
+
+  @override
   String diveLog_edit_tripSuggested(Object name) {
     return 'おすすめ：$name';
   }
@@ -12791,6 +12803,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
+  }
+
+  @override
   String get diveSites_gapReview_empty => 'あなたのサイトには、組み込みカタログにある情報がすべて含まれています。';
 
   @override
@@ -12845,6 +12876,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'あなたのサイト';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => '組み込みの記録';
 
   @override
@@ -12885,6 +12921,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_gapLine_linked => '組み込みカタログにこのサイトの詳細情報がさらにあります。';
+
+  @override
+  String get diveSites_gapLine_updated => '組み込みカタログにこのサイトの更新された情報があります。';
 
   @override
   String get diveSites_gapLine_unlinked => '組み込みカタログにこのサイトが含まれている可能性があります。';
@@ -22621,6 +22660,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_card_weightCalculator_title => 'ウェイト計算';
 
   @override
+  String get planning_card_trimCalculator_title => 'トリム計算';
+
+  @override
+  String get planning_card_trimCalculator_subtitle => 'ウェイトと器材のバランス';
+
+  @override
   String get planning_info_disclaimer =>
       'これらのツールはプランニング専用です。計算結果は必ず確認し、ダイビングのトレーニングで学んだことに従ってください。';
 
@@ -23203,6 +23248,416 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get buoyancy_minDitchable => '最小投棄可能ウェイト';
+
+  @override
+  String get trim_card_caption =>
+      '安全停止でのチェック用で、その時点の残りガスでの状態です。傾きは引く力を表すもので、角度ではありません。';
+
+  @override
+  String get trim_card_openCalculator => 'トリムを確認';
+
+  @override
+  String get trim_calculator_changeDive => 'ダイブを変更';
+
+  @override
+  String get trim_calculator_pickDive => 'ダイブを選択';
+
+  @override
+  String get trim_calculator_searchDives => 'ダイブを検索';
+
+  @override
+  String trim_calculator_noMatches(String query) {
+    return '「$query」に一致するダイブはありません';
+  }
+
+  @override
+  String get trim_calculator_noDives => 'ダイブを記録するとトリムを確認できます。計算は最新のダイブで開きます。';
+
+  @override
+  String get trim_calculator_cannotModel =>
+      'このダイブにはタンクもスーツもないため、トリムを計算できません。別のダイブを選択してください。';
+
+  @override
+  String get trim_calculator_diveMissing => 'そのダイブはログにありません。別のダイブを選択してください。';
+
+  @override
+  String get trim_tryout_hint =>
+      'ラベルをドラッグして移動します。タップすると左右が切り替わります。ここでの変更は保存されません。';
+
+  @override
+  String get trim_tryout_arms => '腕';
+
+  @override
+  String get trim_tryout_armsSides => '体の横';
+
+  @override
+  String get trim_tryout_armsAhead => '前に伸ばす';
+
+  @override
+  String get trim_tryout_knees => '膝';
+
+  @override
+  String get trim_tryout_kneesStraight => 'まっすぐ';
+
+  @override
+  String get trim_tryout_tankHeight => 'タンクの高さ';
+
+  @override
+  String get trim_tryout_tankAsLogged => '記録どおり';
+
+  @override
+  String trim_tryout_tankShiftUp(String distance) {
+    return '$distance 上';
+  }
+
+  @override
+  String trim_tryout_tankShiftDown(String distance) {
+    return '$distance 下';
+  }
+
+  @override
+  String get trim_tryout_time => '時間';
+
+  @override
+  String get trim_tryout_addTestItem => 'テスト用アイテムを追加';
+
+  @override
+  String get trim_tryout_testName => '名前';
+
+  @override
+  String get trim_tryout_nameRequired => '名前を入力してください';
+
+  @override
+  String get trim_tryout_reset => 'リセット';
+
+  @override
+  String trim_tryout_testWeight(String unit) {
+    return '重さ（$unit）';
+  }
+
+  @override
+  String trim_tryout_weightRange(String min, String max) {
+    return '$minから$maxの重さを入力してください';
+  }
+
+  @override
+  String trim_tryout_timeLabel(String time, String depth) {
+    return '$time、$depth';
+  }
+
+  @override
+  String trim_tryout_moments(String pitch, String roll) {
+    return 'ピッチ $pitch、ロール $roll';
+  }
+
+  @override
+  String get trim_fixes_title => '水平にするには';
+
+  @override
+  String trim_fix_lessLead(String weight) {
+    return 'ウェイトを $weight 減らす';
+  }
+
+  @override
+  String trim_fix_tankUp(String distance) {
+    return 'タンクをバンドで $distance 上げる';
+  }
+
+  @override
+  String trim_fix_tankDown(String distance) {
+    return 'タンクをバンドで $distance 下げる';
+  }
+
+  @override
+  String get trim_fix_lighterFins => '水中でほぼ中性の軽いフィン';
+
+  @override
+  String trim_fix_heavierFins(String weight) {
+    return '重いフィン（1組約 $weight）';
+  }
+
+  @override
+  String trim_fix_moveLead(String weight, String from, String to) {
+    return 'ウェイト $weight を $from から $to へ移す';
+  }
+
+  @override
+  String trim_fix_moveLeftToRight(String weight) {
+    return 'ウェイト $weight を左から右へ移す';
+  }
+
+  @override
+  String trim_fix_moveRightToLeft(String weight) {
+    return 'ウェイト $weight を右から左へ移す';
+  }
+
+  @override
+  String trim_fix_then(String verdict) {
+    return '結果：$verdict';
+  }
+
+  @override
+  String get trim_verdict_level => '水平';
+
+  @override
+  String get trim_verdict_slightlyFeetHeavy => 'やや足が重い';
+
+  @override
+  String get trim_verdict_feetHeavy => '足が重い';
+
+  @override
+  String get trim_verdict_slightlyHeadHeavy => 'やや頭が重い';
+
+  @override
+  String get trim_verdict_headHeavy => '頭が重い';
+
+  @override
+  String get trim_roll_slightlyLeft => 'やや左に傾く';
+
+  @override
+  String get trim_roll_left => '左に傾く';
+
+  @override
+  String get trim_roll_slightlyRight => 'やや右に傾く';
+
+  @override
+  String get trim_roll_right => '右に傾く';
+
+  @override
+  String get trim_rollReading_level => '横傾きなし';
+
+  @override
+  String get trim_rollReading_slightlyLeft => 'わずかに左へ傾く';
+
+  @override
+  String get trim_rollReading_left => '左へ傾く';
+
+  @override
+  String get trim_rollReading_slightlyRight => 'わずかに右へ傾く';
+
+  @override
+  String get trim_rollReading_right => '右へ傾く';
+
+  @override
+  String trim_behind_semantics(String reading) {
+    return '後ろから：$reading';
+  }
+
+  @override
+  String get trim_gauge_pitch => 'ピッチ';
+
+  @override
+  String get trim_gauge_roll => 'ロール';
+
+  @override
+  String get trim_gauge_headHeavy => '頭が重い';
+
+  @override
+  String get trim_gauge_feetHeavy => '足が重い';
+
+  @override
+  String get trim_gauge_left => '左';
+
+  @override
+  String get trim_gauge_right => '右';
+
+  @override
+  String get trim_behind_title => '後ろから';
+
+  @override
+  String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
+
+  @override
+  String get trim_gear_title => 'この器材構成のギア';
+
+  @override
+  String get trim_gear_removeTest => 'この品目を削除';
+
+  @override
+  String get trim_lead_title => 'あなたのウェイト';
+
+  @override
+  String trim_lead_total(String weight) {
+    return '合計 $weight';
+  }
+
+  @override
+  String trim_lead_need(String weight) {
+    return '約 $weight が必要です。';
+  }
+
+  @override
+  String get trim_lead_weight => '重さ';
+
+  @override
+  String get trim_lead_carriedIn => '携行場所';
+
+  @override
+  String get trim_lead_side => '左右';
+
+  @override
+  String get trim_lead_splitEvenly => '均等に分ける';
+
+  @override
+  String get trim_lead_add => 'ウェイトを追加';
+
+  @override
+  String get trim_lead_remove => 'このウェイトを削除';
+
+  @override
+  String get trim_start_gear => '器材から';
+
+  @override
+  String get trim_start_dive => 'ダイブから';
+
+  @override
+  String get trim_rig_title => 'あなたの器材構成';
+
+  @override
+  String trim_rig_checkedAt(String pressure) {
+    return '安全停止で確認、シリンダーは $pressure。';
+  }
+
+  @override
+  String get trim_rig_needCylinder => 'シリンダーを追加するとトリムが表示されます。';
+
+  @override
+  String get trim_section_diver => 'あなたのダイバー';
+
+  @override
+  String get trim_section_trim => 'トリム';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return '沈む $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return '浮く $weight';
+  }
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% 前方';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return '$degrees° 曲げ';
+  }
+
+  @override
+  String get trim_chip_left => '左';
+
+  @override
+  String get trim_chip_right => '右';
+
+  @override
+  String get trim_testItem => 'テスト用アイテム';
+
+  @override
+  String get trim_spot_head => '頭';
+
+  @override
+  String get trim_spot_mouth => '口';
+
+  @override
+  String get trim_spot_chest => '胸';
+
+  @override
+  String get trim_spot_chestClip => '胸のDリング';
+
+  @override
+  String get trim_spot_upperBack => '背中上部';
+
+  @override
+  String get trim_spot_backTank => '背中';
+
+  @override
+  String get trim_spot_wing => 'ウイング';
+
+  @override
+  String get trim_spot_trimPockets => 'トリムポケット';
+
+  @override
+  String get trim_spot_backplate => 'バックプレート';
+
+  @override
+  String get trim_spot_buttDRing => '腰のDリング';
+
+  @override
+  String get trim_spot_waist => '腰';
+
+  @override
+  String get trim_spot_hipPockets => '腰ポケット';
+
+  @override
+  String get trim_spot_sidemount => '側面';
+
+  @override
+  String get trim_spot_stageClip => 'ステージクリップ';
+
+  @override
+  String get trim_spot_console => 'コンソール';
+
+  @override
+  String get trim_spot_thigh => '太もも';
+
+  @override
+  String get trim_spot_calf => 'ふくらはぎ';
+
+  @override
+  String get trim_spot_ankles => '足首';
+
+  @override
+  String get trim_spot_feet => '足';
+
+  @override
+  String get trim_spot_fins => 'フィン';
+
+  @override
+  String get trim_spot_hand => '手';
+
+  @override
+  String get trim_spot_wrist => '手首';
+
+  @override
+  String get trim_spot_cameraArm => 'カメラアーム';
+
+  @override
+  String get trim_spot_floatPoint => '体全体に分散';
+
+  @override
+  String get trim_spot_noSpot => '決まった位置なし';
+
+  @override
+  String trim_figure_summaryNoLead(String verdict) {
+    return 'トリム図：$verdict。';
+  }
+
+  @override
+  String diveLog_detail_weight_withSide(String name, String side) {
+    return '$name（$side）';
+  }
+
+  @override
+  String trim_verdictLine(String pitch, String roll) {
+    return '$pitch、$roll';
+  }
+
+  @override
+  String trim_figure_summary(String verdict, String lead) {
+    return 'トリム図：$verdict。ウエイト：$lead。';
+  }
+
+  @override
+  String trim_chip_weight(String name, String weight) {
+    return '$name $weight';
+  }
+
+  @override
+  String get trim_chip_note => '位置不明';
 
   @override
   String get buoyancy_ditchWarning => '投棄できる量を超えています';
@@ -23989,6 +24444,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navShortcut_short_weighting => 'ウェイト';
+
+  @override
+  String get navShortcut_short_trim => 'トリム';
 
   @override
   String get navShortcut_short_surfaceInterval => '水面休息';
@@ -65629,6 +66087,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_offerLine => '内蔵の器材カタログにこのモデルの情報があります';
 
   @override
+  String get equipment_catalogue_updatedLine => 'カタログにこのモデルの更新された情報があります';
+
+  @override
   String get equipment_catalogue_review => '確認';
 
   @override
@@ -65658,6 +66119,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'カタログ';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'なし';
 
   @override
@@ -65683,6 +66149,25 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return '要確認（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
   }
 
   @override
