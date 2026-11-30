@@ -54,7 +54,8 @@ and finds a type by its localized name, its English name or a synonym.
 - Folds the query and every candidate with `textSortKey` (the folding behind
   `foldedTextComparator`), collapses runs of whitespace.
 - A type matches when the folded query is a substring of its localized label,
-  its English label or one of its synonyms.
+  or starts a word of its English label or one of its synonyms (see
+  decision 4).
 - Order: types where some candidate has a word starting with the query first,
   then the remaining substring matches; within each tier alphabetical by
   localized label (`equipmentTypeLabelComparator`). So "light" lists Light
@@ -157,10 +158,14 @@ issue names the three places above.
    `displayName` is the export value and says "Tank"; the English UI says
    "Cylinder". `lookupAppLocalizations(const Locale('en'))` is already used
    for the same purpose in `connection_labels.dart`.
-4. **Substring match with a word-start tier, no fuzzy matching.** About 50
-   types plus synonyms is small enough that substring search finds what a
-   diver types; fuzzy (Dice) matching would surface noise on two or three
-   letters. Rejected: `diceCoefficient` ranking.
+4. **Substring match on the localized name, word-start match on the English
+   name and synonyms, no fuzzy matching.** About 50 types plus synonyms is
+   small enough that substring search finds what a diver types; fuzzy (Dice)
+   matching would surface noise on two or three letters. Testing in the
+   browser showed that substring matching on the other-language terms is
+   noisy too: a German "lamp" found "Arm / Klemme" through "Clamp". Those
+   terms therefore only match where a word starts. Rejected:
+   `diceCoefficient` ranking; substring matching on every term.
 5. **Sheet on phones, dialog on desktop, switched at
    `ResponsiveBreakpoints.desktop`.** Matches the issue and the app's 800 px
    desktop breakpoint. Rejected: one dialog everywhere (cramped on phones).

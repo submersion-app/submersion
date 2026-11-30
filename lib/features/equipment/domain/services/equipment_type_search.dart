@@ -11,11 +11,14 @@ String _fold(String text) => textSortKey(text).replaceAll(_spaces, ' ');
 
 /// The types the type picker's search finds for [query] (#5248).
 ///
-/// A type matches when the folded query occurs in its localized [label], its
-/// [englishLabel] or one of its [kEquipmentTypeSynonyms], ignoring case and
-/// accents. Types where one of those has a word starting with the query come
-/// first, then those that only contain it; each run is alphabetical by
-/// [label]. A blank query finds nothing: the picker browses by group then.
+/// A type matches when the folded query occurs anywhere in its localized
+/// [label], or starts a word of its [englishLabel] or one of its
+/// [kEquipmentTypeSynonyms], ignoring case and accents. The other-language
+/// terms only match at a word's start, so a German "lamp" does not find
+/// "Arm / Klemme" through "Clamp". Types where a word starts with the query
+/// come first, then those whose label only contains it; each run is
+/// alphabetical by [label]. A blank query finds nothing: the picker browses
+/// by group then.
 List<EquipmentType> searchEquipmentTypes(
   String query, {
   required String Function(EquipmentType type) label,
@@ -27,15 +30,15 @@ List<EquipmentType> searchEquipmentTypes(
   final wordStart = <EquipmentType>[];
   final inner = <EquipmentType>[];
   for (final type in EquipmentType.values) {
-    final haystacks = [
-      _fold(label(type)),
+    final name = _fold(label(type));
+    final aliases = [
       _fold(englishLabel(type)),
       for (final synonym in kEquipmentTypeSynonyms[type] ?? const <String>[])
         _fold(synonym),
     ];
-    if (haystacks.any((h) => _startsAWord(h, needle))) {
+    if ([name, ...aliases].any((h) => _startsAWord(h, needle))) {
       wordStart.add(type);
-    } else if (haystacks.any((h) => h.contains(needle))) {
+    } else if (name.contains(needle)) {
       inner.add(type);
     }
   }

@@ -87,6 +87,21 @@ void main() {
       expect(search('pressure gauge', en), [EquipmentType.instrument]);
     });
 
+    test('English names and synonyms match only at the start of a word', () {
+      // "Arm / Clamp" contains "lamp" but no word of it starts with it.
+      expect(search('lamp', de), isNot(contains(EquipmentType.armClamp)));
+      expect(search('clamp', de), contains(EquipmentType.armClamp));
+      // "flashlight" for Light.
+      expect(search('ashlight', de), isEmpty);
+      // A word inside a synonym still counts: "band" in "cam band".
+      expect(search('band', en), contains(EquipmentType.tankBand));
+    });
+
+    test('a localized name still matches inside a word', () {
+      // German "Videolampe" contains "lampe" mid-word.
+      expect(search('lampe', de), contains(EquipmentType.videoLight));
+    });
+
     test('word-start matches come before inner matches', () {
       final hits = search('light', en);
       expect(hits.take(2), [EquipmentType.light, EquipmentType.videoLight]);
