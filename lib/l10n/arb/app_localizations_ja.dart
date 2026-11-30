@@ -64250,7 +64250,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      '数日間のダイビングで蓄積する、全身への緩やかな酸素量です。1 OTUは1 barの純酸素を1分間吸った量です。';
+      '数日間のダイビングで蓄積する、全身への緩やかな酸素量です。1 OTUは1 barの純酸素を1分間吸った量で、ppO2が0.5 barを超える1分ごとに((ppO2 − 0.5) / 0.5)^0.83 OTUが加わります。';
 
   @override
   String get info_term_ppO2_label => 'ppO2（酸素分圧）';
@@ -65106,7 +65106,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% はNOAAのppO2曝露限界に従い、ダイブ後は90分の半減期で下がります。OTUは連続した潜水日にわたってREPEXの上限に対して積算され、潜水のない日の後に新しく始まります。';
+      'CNS% はNOAAのppO2曝露限界に従い、ダイブ後は90分の半減期で下がります。OTUは連続した潜水日にわたってREPEXの上限に対して積算され、潜水のない日の後に新しく始まります。一部のダイブコンピューターは1日300 OTUでより早く警告しますが、ここでの上限は公表されたREPEXの表（Hamilton, 1997）に従います。';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

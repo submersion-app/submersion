@@ -65962,7 +65962,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar.';
+      'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar; each minute above a ppO2 of 0.5 bar adds ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (oxygen partial pressure)';
@@ -66842,7 +66842,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving.';
+      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving. Some dive computers warn sooner, at 300 OTU a day; the limits here follow the published REPEX tables (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

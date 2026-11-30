@@ -374,8 +374,11 @@ Your oxygen exposure right now. CNS decays with a 90-minute half-time and the
 page updates every minute. OTU is shown for the run of consecutive diving days
 your last dive belongs to, against the REPEX limit for that many days (850 for
 one day, 1400 for two, 2660 for seven, 4500 for fifteen), and no single day may
-go above 850. A whole calendar day without a dive ends the run. When everything
-has cleared, it reads "No active load".
+go above 850. A whole calendar day without a dive ends the run. OTU itself is
+counted minute by minute while ppO₂ is above 0.5 bar, each minute adding
+((ppO₂ − 0.5) / 0.5)^0.83. Some dive computers are more conservative and warn at
+300 OTU a day; Submersion follows the published REPEX tables (Hamilton, SPUMS
+Journal 1997). When everything has cleared, it reads "No active load".
 
 ---
 

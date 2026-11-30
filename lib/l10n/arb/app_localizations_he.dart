@@ -65600,7 +65600,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'מנת חמצן איטית יותר לכל הגוף שמצטברת לאורך כמה ימי צלילה. OTU אחת היא דקה של חמצן טהור ב-1 בר.';
+      'מנת חמצן איטית יותר לכל הגוף שמצטברת לאורך כמה ימי צלילה. OTU אחת היא דקה של חמצן טהור ב-1 בר; כל דקה מעל ppO2 של 0.5 בר מוסיפה ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (לחץ חלקי של חמצן)';
@@ -66477,7 +66477,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'ה-CNS% עוקב אחר גבולות החשיפה ל-ppO2 של NOAA ויורד בזמן מחצית של 90 דקות אחרי הצלילה. ה-OTU מצטבר לאורך ימי צלילה רצופים מול מגבלות REPEX ומתחיל מחדש אחרי יום ללא צלילה.';
+      'ה-CNS% עוקב אחר גבולות החשיפה ל-ppO2 של NOAA ויורד בזמן מחצית של 90 דקות אחרי הצלילה. ה-OTU מצטבר לאורך ימי צלילה רצופים מול מגבלות REPEX ומתחיל מחדש אחרי יום ללא צלילה. חלק ממחשבי הצלילה מזהירים מוקדם יותר, ב-300 OTU ליום; המגבלות כאן עוקבות אחר טבלאות REPEX שפורסמו (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

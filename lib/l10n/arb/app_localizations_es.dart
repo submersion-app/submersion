@@ -67035,7 +67035,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Una dosis de oxígeno más lenta, para todo el cuerpo, que se acumula durante varios días de buceo. Una OTU es un minuto de oxígeno puro a 1 bar.';
+      'Una dosis de oxígeno más lenta, para todo el cuerpo, que se acumula durante varios días de buceo. Una OTU es un minuto de oxígeno puro a 1 bar; cada minuto por encima de una ppO2 de 0,5 bar suma ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (presión parcial de oxígeno)';
@@ -67919,7 +67919,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'El CNS% sigue los límites de exposición a ppO2 de NOAA y baja con una semivida de 90 minutos tras la inmersión. El OTU se suma a lo largo de días de buceo consecutivos frente a los límites REPEX y vuelve a empezar tras un día sin bucear.';
+      'El CNS% sigue los límites de exposición a ppO2 de NOAA y baja con una semivida de 90 minutos tras la inmersión. El OTU se suma a lo largo de días de buceo consecutivos frente a los límites REPEX y vuelve a empezar tras un día sin bucear. Algunos ordenadores de buceo avisan antes, a 300 OTU al día; los límites de aquí siguen las tablas REPEX publicadas (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

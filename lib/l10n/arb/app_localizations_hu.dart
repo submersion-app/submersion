@@ -66587,7 +66587,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Lassabb, az egész testre ható oxigéndózis, amely több búvárnap alatt összeadódik. Egy OTU egy perc tiszta oxigén 1 bar nyomáson.';
+      'Lassabb, az egész testre ható oxigéndózis, amely több búvárnap alatt összeadódik. Egy OTU egy perc tiszta oxigén 1 bar nyomáson; minden perc 0,5 bar feletti ppO2 mellett ((ppO2 − 0,5) / 0,5)^0,83 OTU-t ad hozzá.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (oxigén parciális nyomása)';
@@ -67469,7 +67469,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'A CNS% a NOAA ppO2-terhelési határait követi, és a merülés után 90 perces felezési idővel csökken. Az OTU az egymást követő merülőnapokon összeadódik a REPEX-határértékekhez mérve, és egy merülés nélküli nap után újraindul.';
+      'A CNS% a NOAA ppO2-terhelési határait követi, és a merülés után 90 perces felezési idővel csökken. Az OTU az egymást követő merülőnapokon összeadódik a REPEX-határértékekhez mérve, és egy merülés nélküli nap után újraindul. Egyes búvárkomputerek korábban, napi 300 OTU-nál figyelmeztetnek; az itteni határértékek a közzétett REPEX-táblázatokat követik (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

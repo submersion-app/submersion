@@ -66854,7 +66854,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Eine langsamere Sauerstoffdosis für den ganzen Körper, die sich über mehrere Tauchtage summiert. Eine OTU entspricht einer Minute reinem Sauerstoff bei 1 bar.';
+      'Eine langsamere Sauerstoffdosis für den ganzen Körper, die sich über mehrere Tauchtage summiert. Eine OTU entspricht einer Minute reinem Sauerstoff bei 1 bar; jede Minute über einem ppO2 von 0,5 bar addiert ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (Sauerstoffpartialdruck)';
@@ -67736,7 +67736,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% folgt den ppO2-Belastungsgrenzen der NOAA und sinkt nach dem Tauchgang mit einer Halbwertszeit von 90 Minuten. OTU summiert sich über aufeinanderfolgende Tauchtage gegen die REPEX-Grenzwerte und beginnt nach einem Tag ohne Tauchgang neu.';
+      'CNS% folgt den ppO2-Belastungsgrenzen der NOAA und sinkt nach dem Tauchgang mit einer Halbwertszeit von 90 Minuten. OTU summiert sich über aufeinanderfolgende Tauchtage gegen die REPEX-Grenzwerte und beginnt nach einem Tag ohne Tauchgang neu. Manche Tauchcomputer warnen früher, bei 300 OTU pro Tag; die Grenzwerte hier folgen den veröffentlichten REPEX-Tabellen (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

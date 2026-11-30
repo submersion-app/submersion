@@ -66958,7 +66958,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Uma dose de oxigénio mais lenta, para todo o corpo, que se acumula ao longo de vários dias de mergulho. Uma OTU é um minuto de oxigénio puro a 1 bar.';
+      'Uma dose de oxigénio mais lenta, para todo o corpo, que se acumula ao longo de vários dias de mergulho. Uma OTU é um minuto de oxigénio puro a 1 bar; cada minuto acima de uma ppO2 de 0,5 bar soma ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (pressão parcial de oxigénio)';
@@ -67844,7 +67844,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'O CNS% segue os limites de exposição à ppO2 da NOAA e desce com uma semivida de 90 minutos após o mergulho. O OTU soma-se ao longo de dias de mergulho consecutivos face aos limites REPEX e recomeça após um dia sem mergulho.';
+      'O CNS% segue os limites de exposição à ppO2 da NOAA e desce com uma semivida de 90 minutos após o mergulho. O OTU soma-se ao longo de dias de mergulho consecutivos face aos limites REPEX e recomeça após um dia sem mergulho. Alguns computadores de mergulho avisam mais cedo, a 300 OTU por dia; os limites aqui seguem as tabelas REPEX publicadas (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

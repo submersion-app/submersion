@@ -62881,7 +62881,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      '一种更缓慢、作用于全身的氧剂量，会在多天潜水中累积。一个 OTU 等于在 1 bar 下呼吸纯氧一分钟。';
+      '一种更缓慢、作用于全身的氧剂量，会在多天潜水中累积。一个 OTU 等于在 1 bar 下呼吸纯氧一分钟；ppO2 高于 0.5 bar 时，每分钟增加 ((ppO2 − 0.5) / 0.5)^0.83 OTU。';
 
   @override
   String get info_term_ppO2_label => 'ppO2（氧分压）';
@@ -63689,7 +63689,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。OTU 在连续潜水日中按 REPEX 限值累计，在一天不潜水后重新开始。';
+      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。OTU 在连续潜水日中按 REPEX 限值累计，在一天不潜水后重新开始。部分潜水电脑会更早发出警告，即每天 300 OTU；此处的限值遵循已发表的 REPEX 表（Hamilton，1997）。';
 
   @override
   String get info_diveLog_gasSwitches_summary => '每次换气与该气体处于 ppO2 限值内的最深点相比如何。';

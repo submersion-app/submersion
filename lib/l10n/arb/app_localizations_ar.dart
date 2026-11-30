@@ -68047,7 +68047,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار.';
+      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار؛ وتضيف كل دقيقة فوق ضغط جزئي للأكسجين ppO2 قدره 0.5 بار مقدار ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (الضغط الجزئي للأكسجين)';
@@ -68925,7 +68925,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يتراكم OTU عبر أيام الغوص المتتالية مقابل حدود REPEX، ويبدأ من جديد بعد يوم بلا غوص.';
+      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يتراكم OTU عبر أيام الغوص المتتالية مقابل حدود REPEX، ويبدأ من جديد بعد يوم بلا غوص. تُنبّه بعض حواسيب الغوص في وقت أبكر، عند 300 OTU في اليوم؛ أما الحدود هنا فتتبع جداول REPEX المنشورة (Hamilton، 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

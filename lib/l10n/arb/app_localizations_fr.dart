@@ -67122,7 +67122,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Une dose d\'oxygène plus lente, pour tout le corps, qui s\'accumule sur plusieurs jours de plongée. Une OTU correspond à une minute d\'oxygène pur à 1 bar.';
+      'Une dose d\'oxygène plus lente, pour tout le corps, qui s\'accumule sur plusieurs jours de plongée. Une OTU correspond à une minute d\'oxygène pur à 1 bar ; chaque minute au-dessus d\'une ppO2 de 0,5 bar ajoute ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (pression partielle d\'oxygène)';
@@ -68007,7 +68007,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'Le CNS% suit les limites d\'exposition à la ppO2 de la NOAA et diminue avec une demi-vie de 90 minutes après la plongée. L\'OTU s\'additionne sur des jours de plongée consécutifs face aux limites REPEX et repart après un jour sans plongée.';
+      'Le CNS% suit les limites d\'exposition à la ppO2 de la NOAA et diminue avec une demi-vie de 90 minutes après la plongée. L\'OTU s\'additionne sur des jours de plongée consécutifs face aux limites REPEX et repart après un jour sans plongée. Certains ordinateurs de plongée avertissent plus tôt, à 300 OTU par jour ; les limites ici suivent les tables REPEX publiées (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
