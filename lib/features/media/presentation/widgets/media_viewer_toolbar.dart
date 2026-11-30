@@ -201,6 +201,7 @@ class MediaViewerToolbar extends ConsumerWidget {
     this.onGoToDive,
     this.onReupload,
     this.onAdjustColor,
+    this.onExportOverlays,
     this.onUnlock,
     this.onUnlinkMedia,
     this.unlinkLabel,
@@ -255,6 +256,10 @@ class MediaViewerToolbar extends ConsumerWidget {
 
   /// Opens the Adjust color panel (issue #3520); null hides the action.
   final VoidCallback? onAdjustColor;
+
+  /// Opens the Export with overlays sheet (issue #5143) from the tapped
+  /// button; null where the item cannot be exported.
+  final void Function(Rect? anchor)? onExportOverlays;
 
   /// Unlocks the photo for editing (issue #4527); null offers no lock.
   final VoidCallback? onUnlock;
@@ -400,6 +405,16 @@ class MediaViewerToolbar extends ConsumerWidget {
           // it showed before this was added (issue #3520).
           priority: 6,
           onPressed: (_) => onAdjustColor!(),
+        ),
+      if (onExportOverlays != null)
+        MediaViewerAction(
+          id: 'export_overlays',
+          icon: Icons.layers_outlined,
+          label: l10n.media_overlayExport_action,
+          // After the existing actions, so a phone keeps showing the ones
+          // it showed before this was added.
+          priority: 7,
+          onPressed: (anchor) => onExportOverlays!(shareAnchorFrom(anchor)),
         ),
       MediaViewerAction(
         id: 'share',

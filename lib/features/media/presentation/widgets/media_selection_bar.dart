@@ -5,6 +5,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/media_move_to_dive.dart';
+import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_sheet.dart';
 import 'package:submersion/features/media/presentation/helpers/media_share_helper.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/bulk_gear_sheet.dart';
@@ -209,6 +211,19 @@ class MediaSelectionBar extends ConsumerWidget {
             icon: Icons.backpack_outlined,
             label: l10n.media_library_linkToGear,
             onInvoke: () => showBulkGearSheet(context, ref, mediaIds: _gearIds),
+          ),
+        // After the actions that were inline before it, so the bar's two
+        // inline places stay theirs (issue #5143). Not in a browser, which
+        // has no files to write the copies to.
+        if (!HostPlatform.isWeb)
+          BulkAction(
+            id: 'export_overlays',
+            icon: Icons.layers_outlined,
+            label: l10n.media_overlayExport_action,
+            onInvoke: () async =>
+                await showOverlayExportSheet(context, ref, selectedItems)
+                ? BulkActionOutcome.completed
+                : BulkActionOutcome.cancelled,
           ),
         if (canWrite)
           BulkAction(

@@ -30,17 +30,21 @@ typedef OverlaySourcesProbe =
 /// Opens the Export with overlays sheet for [items] (issue #5143): a bottom
 /// sheet on a phone, a dialog from the desktop breakpoint. Save and Share
 /// close it and export from [context], which outlives the sheet.
-Future<void> showOverlayExportSheet(
+///
+/// Completes with whether a copy reached its destination: false when the
+/// diver closes the sheet without exporting.
+Future<bool> showOverlayExportSheet(
   BuildContext context,
   WidgetRef ref,
   List<MediaItem> items, {
   Rect? anchor,
-}) {
+}) async {
+  Future<bool>? export;
   Widget sheet(BuildContext sheetContext) => OverlayExportSheet(
     items: items,
-    onExport: (choices, destination) async {
+    onExport: (choices, destination) {
       Navigator.of(sheetContext).pop();
-      return exportWithOverlays(
+      return export = exportWithOverlays(
         context,
         ref,
         items,
@@ -50,6 +54,11 @@ Future<void> showOverlayExportSheet(
       );
     },
   );
+  await _open(context, sheet);
+  return await (export ?? Future.value(false));
+}
+
+Future<void> _open(BuildContext context, Widget Function(BuildContext) sheet) {
   if (MediaQuery.sizeOf(context).width >= ResponsiveBreakpoints.desktop) {
     return showDialog<void>(
       context: context,
