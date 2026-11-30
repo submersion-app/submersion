@@ -167,28 +167,44 @@ class _TripPickerSheetState extends ConsumerState<TripPickerSheet> {
     // Headings only when there is something to set apart: with no trip on
     // the dive's date the list reads as it always has.
     final headed = sections.covering.isNotEmpty;
-    final rows = <Object>[
-      if (headed) l10n.trips_picker_section_diveDate,
-      ...sections.covering,
+    final rows = <_Row>[
+      if (headed) _HeadingRow(l10n.trips_picker_section_diveDate),
+      ...sections.covering.map(_TripRow.new),
       if (headed && sections.others.isNotEmpty)
-        l10n.trips_picker_section_otherTrips,
-      ...sections.others,
+        _HeadingRow(l10n.trips_picker_section_otherTrips),
+      ...sections.others.map(_TripRow.new),
     ];
     return ListView.builder(
       controller: widget.scrollController,
       itemCount: rows.length,
       itemBuilder: (context, index) => switch (rows[index]) {
-        final Trip trip => _TripTile(
+        _TripRow(:final trip) => _TripTile(
           trip: trip,
           selected: widget.selectedTrip?.id == trip.id,
           packed: widget.packedTripIds.contains(trip.id),
           onTap: () => widget.onTripSelected(trip),
         ),
-        final String heading => _SectionHeading(heading),
-        _ => const SizedBox.shrink(),
+        _HeadingRow(:final text) => _SectionHeading(text),
       },
     );
   }
+}
+
+/// One line of the trip list: a heading or a trip.
+sealed class _Row {
+  const _Row();
+}
+
+class _HeadingRow extends _Row {
+  const _HeadingRow(this.text);
+
+  final String text;
+}
+
+class _TripRow extends _Row {
+  const _TripRow(this.trip);
+
+  final Trip trip;
 }
 
 /// A heading over a part of the trip list.

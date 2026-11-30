@@ -288,4 +288,119 @@ void main() {
       expect(find.text(l10n.trips_picker_noSearchMatches), findsOneWidget);
     });
   });
+
+  group('selection and the older picker (issue #5245)', () {
+    late String? previousLocale;
+    setUp(() {
+      previousLocale = Intl.defaultLocale;
+      Intl.defaultLocale = 'en';
+    });
+    tearDown(() => Intl.defaultLocale = previousLocale);
+
+    final stamp = DateTime(2026);
+    final redSea = Trip(
+      id: 'r',
+      name: 'Red Sea',
+      startDate: DateTime(2026, 3, 7),
+      endDate: DateTime(2026, 3, 14),
+      createdAt: stamp,
+      updatedAt: stamp,
+    );
+    final bonaire = Trip(
+      id: 'b',
+      name: 'Bonaire',
+      startDate: DateTime(2025, 6, 1),
+      endDate: DateTime(2025, 6, 10),
+      createdAt: stamp,
+      updatedAt: stamp,
+    );
+
+    testWidgets('a diver with no trips is offered a new one', (tester) async {
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      var created = 0;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [allTripsProvider.overrideWith((ref) async => <Trip>[])],
+          child: TripPickerSheet(
+            scrollController: scrollController,
+            selectedTrip: null,
+            diveDate: DateTime(2026, 3, 10),
+            onTripSelected: (_) {},
+            onCreateNewTrip: () => created++,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(TripPickerSheet)),
+      );
+
+      expect(find.text(l10n.trips_picker_empty_title), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text(l10n.trips_picker_section_diveDate), findsNothing);
+      await tester.tap(find.text(l10n.trips_picker_empty_createButton));
+      expect(created, 1);
+    });
+
+    testWidgets('the picked trip is marked, and only it', (tester) async {
+      final scrollController = ScrollController();
+      addTearDown(scrollController.dispose);
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            allTripsProvider.overrideWith((ref) async => [redSea, bonaire]),
+          ],
+          child: TripPickerSheet(
+            scrollController: scrollController,
+            selectedTrip: redSea,
+            onTripSelected: (_) {},
+            onCreateNewTrip: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder tileOf(String name) =>
+          find.ancestor(of: find.text(name), matching: find.byType(ListTile));
+      expect(
+        find.descendant(
+          of: tileOf('Red Sea'),
+          matching: find.byIcon(Icons.check_circle),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    });
+
+    testWidgets('TripPicker gives its sheet the dive\'s day', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            allTripsProvider.overrideWith((ref) async => [bonaire, redSea]),
+            tripForDateProvider.overrideWith((ref, day) async => null),
+          ],
+          child: TripPicker(
+            diveDate: DateTime(2026, 3, 10),
+            onTripSelected: (_) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(ListTile));
+      await tester.pumpAndSettle();
+
+      final sheet = tester.widget<TripPickerSheet>(
+        find.byType(TripPickerSheet),
+      );
+      expect(sheet.diveDate, DateTime(2026, 3, 10));
+      expect(
+        tester.getTopLeft(find.text('Red Sea')).dy,
+        lessThan(tester.getTopLeft(find.text('Bonaire')).dy),
+      );
+    });
+  });
 }
