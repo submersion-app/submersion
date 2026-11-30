@@ -40,3 +40,15 @@ double? parseUddfCnsReading(String text) {
   final value = double.tryParse(text.trim());
   return value != null && value.isFinite && value >= 0 ? value : null;
 }
+
+/// A waypoint `<cns>` [reading] in percent, given the file's
+/// [percentPerUnit] from [uddfCnsPercentPerUnit].
+///
+/// A scaled fraction is rounded to nine decimal places: in binary floating
+/// point 0.29 times 100 is 28.999999999999996, and that noise would be stored
+/// and then printed by exports. No UDDF file writes CNS that finely, so the
+/// rounding loses nothing. A percent reading is returned as it is.
+double uddfCnsPercent(double reading, double percentPerUnit) {
+  if (percentPerUnit == 1) return reading;
+  return (reading * percentPerUnit * 1e9).round() / 1e9;
+}

@@ -140,6 +140,18 @@ void main() {
       expect(dive['cnsEnd'], 10.0);
     });
 
+    test('stores a scaled fraction without float noise', () async {
+      // 0.29 * 100 is 28.999999999999996 in binary floating point.
+      final result = await service.importAllDataFromUddf(
+        _uddfWithCns([
+          ['0.07', '0.29'],
+        ]),
+      );
+
+      expect(_profileCns(result.dives.single), [7.0, 29.0]);
+      expect(result.dives.single['cnsEnd'], 29.0);
+    });
+
     test('imports Shearwater Cloud whole-number percents unchanged', () async {
       final result = await service.importAllDataFromUddf(
         _uddfWithCns([

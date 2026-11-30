@@ -2076,7 +2076,8 @@ class UddfFullImportService {
   /// Reads one `<dive>`'s standard UDDF fields.
   ///
   /// [cnsPercentPerUnit] is the file's waypoint `<cns>` unit, from
-  /// [uddfCnsPercentPerUnit]: each reading times it is the CNS in percent.
+  /// [uddfCnsPercentPerUnit]; [uddfCnsPercent] turns each reading into
+  /// percent with it.
   Map<String, dynamic> _parseUddfDive(
     XmlElement diveElement,
     Map<String, Map<String, dynamic>> sites,
@@ -2696,7 +2697,7 @@ class UddfFullImportService {
             ? null
             : parseUddfCnsReading(cnsText);
         if (cnsReading != null) {
-          final cns = cnsReading * cnsPercentPerUnit;
+          final cns = uddfCnsPercent(cnsReading, cnsPercentPerUnit);
           point['cns'] = cns;
           lastWaypointCns = cns;
         }
