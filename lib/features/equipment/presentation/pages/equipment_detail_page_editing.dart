@@ -58,7 +58,6 @@ mixin _EquipmentDetailPageEditing
     final sections = ref.watch(
       settingsProvider.select((s) => s.equipmentDetailSections),
     );
-    final multipleDivers = ref.watch(hasMultipleDiversProvider);
     // What `isCreating` reads: that mixin is applied after this one, so its
     // getter is out of reach here.
     final creating = widget.newItem != null;
@@ -70,7 +69,12 @@ mixin _EquipmentDetailPageEditing
                   section.id,
                   working,
                   creating: creating,
-                  multipleDivers: multipleDivers,
+                  // Watched only for the one section that depends on it:
+                  // the sharing history has no card today, so the strip
+                  // does not rebuild when a profile is added or removed.
+                  multipleDivers:
+                      section.id == EquipmentDetailSectionId.sharingHistory &&
+                      ref.watch(hasMultipleDiversProvider),
                 ) &&
                 (!section.visible ||
                     (gearItemOptionalCards.contains(id) &&

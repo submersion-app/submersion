@@ -22,6 +22,7 @@ import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/features/equipment/presentation/editing/equipment_detail_section_cards.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/pushed_route.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';

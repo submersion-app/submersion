@@ -34,6 +34,16 @@ mixin _EquipmentDetailPageCreating
       if (clone == null) return null;
       _clone = clone;
     }
+    // The starter cards follow the diver's card settings (issue #4975),
+    // read when the sitting opens on this seed: wait for the current
+    // diver's to load, so a page opened at launch or right after a profile
+    // switch does not lay out a card the diver switched off. A failed load
+    // leaves the defaults, as every other reader of the settings has it.
+    try {
+      await read(settingsProvider.notifier).settingsLoaded;
+    } catch (_) {
+      // The defaults stand; the notifier has logged the failed load.
+    }
     return newGearItemSeed(read, id: id);
   }
 

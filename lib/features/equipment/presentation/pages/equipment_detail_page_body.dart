@@ -1,7 +1,7 @@
 part of 'equipment_detail_page.dart';
 
 /// The gap above every section of the page.
-const _sectionGap = SizedBox(height: 24);
+const _sectionGap = SizedBox(height: Spacing.s24);
 
 /// The page's body: the pinned header, then the sections the diver shows, in
 /// the diver's order (issue #4975).
@@ -19,7 +19,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
     required Widget header,
   }) => SingleChildScrollView(
     controller: DetailScrollController.maybeOf(context),
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(Spacing.s16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,7 +76,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       _framed(
         GearItemCardId.diveComputer,
         DiveComputerSection(equipmentId: equipmentId),
-        topGap: 24,
+        topGap: Spacing.s24,
       ),
     ],
     EquipmentDetailSectionId.details => [
@@ -153,7 +153,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
       _framed(
         GearItemCardId.conditionFindings,
         ConditionFindingsCard(equipment: equipment),
-        topGap: 24,
+        topGap: Spacing.s24,
       ),
       if (_sectionVisible(ref, id)) ...[
         _calculated(ConditionTrendCard(equipment: equipment)),
@@ -215,7 +215,7 @@ extension _EquipmentDetailBody on _EquipmentDetailContent {
           onOpenDocument: (item) => DocumentOpenHelper.open(context, ref, item),
           shown: _session,
         ),
-        topGap: 24,
+        topGap: Spacing.s24,
       ),
     ],
     // Who used it and every share (issue #2046).

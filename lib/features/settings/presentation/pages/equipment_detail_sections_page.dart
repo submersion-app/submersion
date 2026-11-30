@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/equipment_detail_sections.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -47,7 +48,12 @@ class EquipmentDetailSectionsPage extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s16,
+              Spacing.s16,
+              Spacing.s8,
+            ),
             child: Text(
               context.l10n.settings_diveDetailSections_configurableSections,
               style: theme.textTheme.titleSmall?.copyWith(

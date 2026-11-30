@@ -238,11 +238,12 @@ Future<NewGearItemHarness> pumpNewGearItemPage(
   bool embedded = false,
   Size size = const Size(700, 1600),
   List<Object> extraOverrides = const [],
+  MockSettingsNotifier? settingsNotifier,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await getBaseOverrides();
+  final overrides = await getBaseOverrides(settingsNotifier: settingsNotifier);
   final harness = NewGearItemHarness();
   harness.router = GoRouter(
     routes: [

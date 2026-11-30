@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_computer/presentation/widgets/dive_computer_controls.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -23,7 +24,7 @@ class DiveComputerSection extends ConsumerWidget {
     super.key,
     required this.equipmentId,
     this.editing,
-    this.padding = const EdgeInsets.only(top: 24),
+    this.padding = const EdgeInsets.only(top: Spacing.s24),
   });
 
   final String equipmentId;
