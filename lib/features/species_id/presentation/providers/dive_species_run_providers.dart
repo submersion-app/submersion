@@ -110,12 +110,13 @@ final clearLeftoverSpeciesDownloadProvider = Provider<Future<void> Function()>(
       final journal = ref.read(transientDownloadJournalProvider);
       final note = await journal.read();
       if (note == null) return;
-      await clearLeftoverDownload(
+      final cleared = await clearLeftoverDownload(
         note: note,
         mediaById: ref.read(mediaRepositoryProvider).getMediaById,
         spotsOf: ref.read(speciesRunDownloadSpotsProvider),
       );
-      await journal.released();
+      // Kept for the next start while something is still there.
+      if (cleared) await journal.released();
     } on Object {
       // Read again at the next start: removing is safe to repeat, and the
       // resume that follows must not wait on it.
@@ -125,14 +126,17 @@ final clearLeftoverSpeciesDownloadProvider = Provider<Future<void> Function()>(
 
 /// Whether a copy of [MediaItem] that reading it would use is cached here
 /// already, so reading downloads nothing (issue #5127): a cloud-stored
-/// original in the media store's cache, or a network video played before.
+/// original in the media store's cache, its rendition where that is what
+/// reading uses ([readsStoreRendition]), or a network video played before.
 final mediaCachedHereProvider = Provider<Future<bool> Function(MediaItem)>(
   (ref) => (item) async {
     final hash = item.contentHash;
     if (hash != null && hash.isNotEmpty) {
       final cache = (await ref.read(mediaStoreRuntimeProvider.future))?.cache;
       if (cache != null &&
-          await cache.contains(hash, MediaCacheKind.original)) {
+          (await cache.contains(hash, MediaCacheKind.original) ||
+              (readsStoreRendition(item) &&
+                  await cache.contains(hash, MediaCacheKind.rendition)))) {
         return true;
       }
     }

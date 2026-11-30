@@ -75,6 +75,13 @@ Future<bool> isOnDevice(
   return cachedHere != null && await _orNot(cachedHere, item);
 }
 
+/// Whether reading [item] from the media store uses its rendition: it has
+/// one and no original was uploaded. The store's resolver tries an
+/// uploaded original first (and downloads it when it is not cached), so a
+/// cached rendition saves a download only for such an item (issue #5127).
+bool readsStoreRendition(MediaItem item) =>
+    item.remoteUploadedAt == null && item.remoteCompressedUploadedAt != null;
+
 /// [cachedHere] for [item], counting a cache that cannot be asked as
 /// holding nothing: the item is then fetched, as before.
 Future<bool> _orNot(

@@ -70,36 +70,50 @@ Future<Future<void> Function()> holdDownloads(
   final noting = notes != null && mediaId != null && empty.isNotEmpty;
   if (noting) await _orLog(() => notes.held(mediaId, empty));
   return () async {
+    var cleared = true;
     for (final (index, spot) in spots.indexed) {
       if (before[index]) continue;
       try {
         if (await spot.exists()) await spot.remove();
       } on Object catch (e) {
+        cleared = false;
         _log.debug('Could not remove a download for species ID', error: e);
       }
     }
-    if (noting) await _orLog(notes.released);
+    // Kept while something could not be removed (a file held open): the
+    // next start tries again.
+    if (noting && cleared) await _orLog(notes.released);
   };
 }
 
 /// Removes what a run the app was closed in left of the item [note] names
-/// (issue #5127): its spots noted as empty that hold something now. The
-/// caller drops the note after. Never throws.
-Future<void> clearLeftoverDownload({
+/// (issue #5127): its spots noted as empty that hold something now. Returns
+/// whether all of it is gone (or there was nothing, or the item is gone),
+/// so the caller drops the note only then and tries again at the next
+/// start otherwise. Never throws.
+Future<bool> clearLeftoverDownload({
   required TransientDownloadNote? note,
   required Future<MediaItem?> Function(String mediaId) mediaById,
   required Future<List<DownloadSpot>> Function(MediaItem item) spotsOf,
 }) async {
-  if (note == null) return;
+  if (note == null) return true;
   try {
     final item = await mediaById(note.mediaId);
-    if (item == null) return;
+    if (item == null) return true;
+    var cleared = true;
     for (final spot in await spotsOf(item)) {
       if (!note.keys.contains(spot.key)) continue;
-      if (await spot.exists()) await spot.remove();
+      try {
+        if (await spot.exists()) await spot.remove();
+      } on Object catch (e) {
+        cleared = false;
+        _log.debug('Could not remove a leftover download', error: e);
+      }
     }
+    return cleared;
   } on Object catch (e) {
     _log.debug('Could not remove a leftover download', error: e);
+    return false;
   }
 }
 

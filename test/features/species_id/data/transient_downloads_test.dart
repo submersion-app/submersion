@@ -59,6 +59,26 @@ void main() {
       expect(await journal.read(), isNull);
     });
 
+    test('a download that cannot be removed keeps its note for the next '
+        'start', () async {
+      final release = await holdDownloads(
+        [
+          DownloadSpot(
+            exists: () async => present.contains('held'),
+            remove: () async => throw const FileSystemException('locked'),
+            key: 'held',
+          ),
+        ],
+        notes: journal,
+        mediaId: 'm1',
+      );
+      present.add('held');
+
+      await release();
+
+      expect((await journal.read())!.keys, ['held']);
+    });
+
     test('nothing empty, nothing noted', () async {
       present = {'a'};
       await holdDownloads([spot('a')], notes: journal, mediaId: 'm1');
@@ -94,14 +114,41 @@ void main() {
     });
 
     test('a leftover whose item is gone removes nothing', () async {
-      await clearLeftoverDownload(
+      final cleared = await clearLeftoverDownload(
         note: (mediaId: 'gone', keys: const ['new']),
         mediaById: (_) async => null,
         spotsOf: (_) async => [spot('new')],
       );
 
       expect(removed, isEmpty);
+      expect(cleared, isTrue);
     });
+
+    test(
+      'a leftover that cannot be removed says so, so its note stays',
+      () async {
+        present = {'held'};
+        final cleared = await clearLeftoverDownload(
+          note: (mediaId: 'm1', keys: const ['held']),
+          mediaById: (id) async => MediaItem(
+            id: id,
+            mediaType: MediaType.photo,
+            takenAt: DateTime.utc(2026),
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+          spotsOf: (_) async => [
+            DownloadSpot(
+              exists: () async => true,
+              remove: () async => throw const FileSystemException('locked'),
+              key: 'held',
+            ),
+          ],
+        );
+
+        expect(cleared, isFalse);
+      },
+    );
 
     test('takes away only what came while the item was looked at', () async {
       present = {'before'};

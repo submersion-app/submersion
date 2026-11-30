@@ -86,7 +86,8 @@ final speciesBatchRunProvider =
         databaseGeneration: () => DatabaseService.instance.generation,
         isReverted: (operationId) async {
           final db = DatabaseService.instance.databaseOrNull;
-          if (db == null) return false;
+          // No logbook to read: unknown, so never added to.
+          if (db == null) return true;
           final row = await (db.select(
             db.changeLogOperations,
           )..where((o) => o.id.equals(operationId))).getSingleOrNull();

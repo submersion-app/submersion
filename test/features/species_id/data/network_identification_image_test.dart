@@ -137,6 +137,27 @@ void main() {
     expect(await fetchIdentificationBytes(_item(), fetch: fetch), isNull);
   });
 
+  test(
+    'an octet-stream answer is read only when it begins as an image',
+    () async {
+      NetworkBytesOk octets(List<int> bytes) => NetworkBytesOk(
+        bytes: Uint8List.fromList(bytes),
+        contentType: 'application/octet-stream',
+        finalUrl: 'https://nas.example/photo.jpg',
+      );
+
+      answer = octets([0xFF, 0xD8, 0xFF, 0xE0, 0]);
+      expect(await fetchIdentificationBytes(_item(), fetch: fetch), isNotNull);
+
+      // An iPhone photo: an ISO media file whose brand box says heic.
+      answer = octets([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65]);
+      expect(await fetchIdentificationBytes(_item(), fetch: fetch), isNotNull);
+
+      answer = octets('{"error": 1}'.codeUnits);
+      expect(await fetchIdentificationBytes(_item(), fetch: fetch), isNull);
+    },
+  );
+
   test('an answer with no content type is read', () async {
     answer = NetworkBytesOk(
       bytes: Uint8List.fromList([4]),

@@ -47,11 +47,36 @@ Future<Uint8List?> fetchIdentificationBytes(
   if (result is! NetworkBytesOk) return null;
   if (result.bytes.length > maxBytes) return null;
   final type = result.contentType?.toLowerCase().trim();
-  if (type != null &&
-      type.isNotEmpty &&
-      !type.startsWith('image/') &&
-      !type.startsWith('application/octet-stream')) {
-    return null;
+  if (type == null || type.isEmpty || type.startsWith('image/')) {
+    return result.bytes;
   }
-  return result.bytes;
+  // Many photo servers send a file as octet-stream: it is read only when
+  // its first bytes are an image's, never an error page or other binary.
+  if (type.startsWith('application/octet-stream') &&
+      looksLikeImage(result.bytes)) {
+    return result.bytes;
+  }
+  return null;
+}
+
+/// Whether [bytes] begin as an image a photo decoder reads: JPEG, PNG, GIF,
+/// WebP, TIFF, BMP, or an ISO media image (HEIC, HEIF, AVIF).
+bool looksLikeImage(Uint8List bytes) {
+  bool at(int offset, List<int> signature) {
+    if (bytes.length < offset + signature.length) return false;
+    for (var i = 0; i < signature.length; i++) {
+      if (bytes[offset + i] != signature[i]) return false;
+    }
+    return true;
+  }
+
+  return at(0, const [0xFF, 0xD8, 0xFF]) ||
+      at(0, const [0x89, 0x50, 0x4E, 0x47]) ||
+      at(0, const [0x47, 0x49, 0x46, 0x38]) ||
+      (at(0, const [0x52, 0x49, 0x46, 0x46]) &&
+          at(8, const [0x57, 0x45, 0x42, 0x50])) ||
+      at(0, const [0x49, 0x49, 0x2A, 0x00]) ||
+      at(0, const [0x4D, 0x4D, 0x00, 0x2A]) ||
+      at(0, const [0x42, 0x4D]) ||
+      at(4, const [0x66, 0x74, 0x79, 0x70]);
 }

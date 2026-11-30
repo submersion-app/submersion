@@ -146,12 +146,16 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
   }
 
   /// The operation to file a dive's tags under, asked right before they are
-  /// applied: never one the diver has undone meanwhile.
+  /// applied: never one the diver has undone meanwhile, nor one whose state
+  /// cannot be read.
   Future<String> _operationForApply() async {
     try {
       if (await _isReverted(_operationId)) _operationId = _newOperationId();
     } on Object catch (e) {
+      // Unknown counts as undone, as the scope reads it: the rest of the
+      // batch goes to a new entry rather than one that may be undone.
       _log.debug('Could not read whether the run was undone', error: e);
+      _operationId = _newOperationId();
     }
     return _operationId;
   }

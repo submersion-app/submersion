@@ -43,6 +43,14 @@ void main() {
     expect(await cache.contains('h2', MediaCacheKind.original), isFalse);
   });
 
+  test('an entry whose file the system evicted is not there', () async {
+    await put('h1', MediaCacheKind.original);
+    final file = await cache.get('h1', MediaCacheKind.original);
+    await file!.delete();
+
+    expect(await cache.contains('h1', MediaCacheKind.original), isFalse);
+  });
+
   test('a removed entry is no longer there', () async {
     await put('h1', MediaCacheKind.rendition);
 

@@ -165,6 +165,25 @@ void main() {
     });
   });
 
+  test('the store\'s rendition is what reading uses only with no original '
+      'uploaded', () {
+    MediaItem stored({DateTime? original, DateTime? rendition}) => MediaItem(
+      id: 's',
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+      remoteUploadedAt: original,
+      remoteCompressedUploadedAt: rendition,
+    );
+    final at = DateTime.utc(2026);
+
+    expect(readsStoreRendition(stored(rendition: at)), isTrue);
+    // An uploaded original is read (and downloaded when not cached) first.
+    expect(readsStoreRendition(stored(original: at, rendition: at)), isFalse);
+    expect(readsStoreRendition(stored()), isFalse);
+  });
+
   test('a copy cached here is not counted as one to download', () async {
     final missing = await notOnDeviceIds(
       [item('cached'), item('fetched'), item('here', path: '/here.jpg')],

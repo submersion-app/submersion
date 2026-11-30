@@ -216,6 +216,25 @@ void main() {
     expect(applied.map((a) => a.operationId).toList(), ['op0', 'op1']);
   });
 
+  test('an entry whose state cannot be read is not added to', () async {
+    batch.dispose();
+    var asks = 0;
+    batch = SpeciesBatchRun(
+      runs: () => runs,
+      databaseGeneration: () => generation,
+      isReverted: (_) async {
+        if (asks++ > 0) throw StateError('locked');
+        return false;
+      },
+      newOperationId: () => 'op${ids++}',
+    );
+
+    batch.start(plan(['d1', 'd2']));
+    await batch.done;
+
+    expect(applied.map((a) => a.operationId).toList(), ['op0', 'op1']);
+  });
+
   test(
     'undone while a dive runs: that dive applies into a new entry',
     () async {
