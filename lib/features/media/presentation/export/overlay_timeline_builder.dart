@@ -1,0 +1,305 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion_transcoder/submersion_transcoder.dart';
+
+import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/domain/overlay_export/face_second_runs.dart';
+import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
+import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
+import 'package:submersion/features/media/presentation/export/overlay_sprite_renderer.dart';
+import 'package:submersion/features/media/presentation/export/species_label_runs.dart';
+import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
+import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face.dart';
+import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/services/track_labels.dart';
+import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
+import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+/// What one item's export can draw (issue #5143), gathered from its dive
+/// and its identifications. A layer with nothing behind it is null or
+/// empty, and is not drawn whatever the choices say.
+class OverlaySources {
+  const OverlaySources({
+    this.faceAt,
+    this.profile,
+    this.baseElapsedSeconds = 0,
+    this.species = const [],
+    this.unconfirmedSpeciesIds = const {},
+    this.speciesNames = const {},
+    required this.units,
+  });
+
+  /// The readout at a dive second: the viewer's resolver.
+  final PerdixFaceData Function(int elapsedSecond)? faceAt;
+
+  /// The dive profile, sorted by time, for the mini chart.
+  final List<DiveProfilePoint>? profile;
+
+  /// Seconds into the dive at the item's capture (a video's first frame).
+  final int baseElapsedSeconds;
+
+  /// The item's identifications: tracks for a video, detections for a
+  /// photo.
+  final List<MediaIdentification> species;
+  final Set<String> unconfirmedSpeciesIds;
+
+  /// The diver's tagged species' names, by id, as the viewer shows them.
+  final Map<String, String> speciesNames;
+
+  final UnitFormatterSettings units;
+}
+
+/// An export's overlay, its sprites written as PNGs in a folder of its own.
+class OverlayBuild {
+  const OverlayBuild(this.timeline);
+
+  final OverlayTimeline timeline;
+}
+
+/// Draws every overlay piece [choices] asks for and [sources] has, for a
+/// clip [clipMs] long (0 for a photo) on an [outputSize] frame, and works
+/// out where each sits over time (issue #5143).
+///
+/// The pieces are the viewer's own widgets, drawn off screen at the frame's
+/// scale and written as PNGs into [spriteDir], one image per readout or
+/// chart second that differs from the one before, and one per name: a
+/// long clip's images are never all held in memory. Species go underneath,
+/// then the profile, then the face on top.
+Future<OverlayBuild> buildOverlayTimeline(
+  OverlaySources sources,
+  OverlayExportChoices choices, {
+  required Size outputSize,
+  required int clipMs,
+  required Directory spriteDir,
+  required Locale locale,
+  required ThemeData theme,
+  void Function(double fraction)? onProgress,
+}) async {
+  final layout = OverlayLayout(outputSize, choices.size);
+  final scale = layout.scale;
+  final l10n = lookupAppLocalizations(locale);
+  final sprites = <OverlaySprite>[];
+  final placements = <OverlayPlacement>[];
+  var nextId = 1;
+
+  Future<(OverlaySprite, Size)> draw(Widget widget, Size room) async {
+    final rendered = await renderOverlayWidget(
+      widget,
+      maxLogicalSize: room,
+      pixelRatio: scale,
+      locale: locale,
+      theme: theme,
+    );
+    try {
+      final png = await rendered.image.toByteData(
+        format: ui.ImageByteFormat.png,
+      );
+      final id = nextId++;
+      final file = File(p.join(spriteDir.path, '$id.png'));
+      await file.writeAsBytes(png!.buffer.asUint8List(), flush: true);
+      final sprite = OverlaySprite(
+        id: id,
+        path: file.path,
+        width: rendered.image.width,
+        height: rendered.image.height,
+      );
+      sprites.add(sprite);
+      return (sprite, rendered.logicalSize);
+    } finally {
+      rendered.image.dispose();
+    }
+  }
+
+  OverlayRect rectOf(Rect r) => OverlayRect(r.left, r.top, r.width, r.height);
+
+  // Worked out first, so progress knows the whole.
+  final faceAt = choices.face ? sources.faceAt : null;
+  final faceRuns = faceAt == null
+      ? const <FaceRun>[]
+      : faceSecondRuns(
+          clipMs: clipMs,
+          baseElapsedSeconds: sources.baseElapsedSeconds,
+          keyAt: faceAt,
+        );
+  final profile = choices.profile ? sources.profile : null;
+  final profileRuns = profile == null || profile.isEmpty
+      ? const <FaceRun>[]
+      : faceSecondRuns(
+          clipMs: clipMs,
+          baseElapsedSeconds: sources.baseElapsedSeconds,
+          keyAt: (s) => s,
+        );
+  final labelRuns = !choices.species || sources.species.isEmpty
+      ? const <LabelRun>[]
+      : clipMs > 0
+      ? speciesLabelRuns(
+          shown: sources.species,
+          unconfirmedSpeciesIds: sources.unconfirmedSpeciesIds,
+          clipMs: clipMs,
+          frame: outputSize,
+          scale: scale,
+        )
+      : photoLabelRuns(
+          shown: sources.species,
+          unconfirmedSpeciesIds: sources.unconfirmedSpeciesIds,
+          frame: outputSize,
+          scale: scale,
+        );
+  final total = faceRuns.length + profileRuns.length + labelRuns.length;
+  var done = 0;
+  void step() {
+    done++;
+    onProgress?.call(total == 0 ? 1.0 : done / total);
+  }
+
+  final room = Size(outputSize.width / scale, outputSize.height / scale);
+
+  // Species: a line, a dot and a pill for each named animal.
+  if (labelRuns.isNotEmpty) {
+    final line = await draw(const TrackLine(), const Size(1.5, 40));
+    final dot = await draw(const TrackDot(), room);
+    final pills = <String, (OverlaySprite, Size)>{};
+    for (final run in labelRuns) {
+      final label = run.label;
+      final name = label.kind == TrackLabelKind.accepted
+          ? sources.speciesNames[label.speciesId] ??
+                (label.candidate == null
+                    ? ''
+                    : candidateDisplayName(l10n, label.candidate!.candidate))
+          : candidateDisplayName(l10n, label.candidate!.candidate);
+      final key = '${label.kind.name}:$name';
+      final pill = pills[key] ??= await draw(
+        TrackPill(name: name, kind: label.kind),
+        room,
+      );
+      final pillSize = pill.$2 * scale;
+      final dotSize = TrackDot.size * scale;
+      final lineKeys = <OverlayKeyframe>[];
+      final dotKeys = <OverlayKeyframe>[];
+      final pillKeys = <OverlayKeyframe>[];
+      for (final k in run.keys) {
+        final pillEdge =
+            k.pillCentre.dy + (k.pillBelow ? -1 : 1) * pillSize.height / 2;
+        lineKeys.add(
+          OverlayKeyframe(
+            k.ms,
+            OverlayRect(
+              k.dot.dx - 0.75 * scale,
+              k.dot.dy < pillEdge ? k.dot.dy : pillEdge,
+              1.5 * scale,
+              (k.dot.dy - pillEdge).abs(),
+            ),
+          ),
+        );
+        dotKeys.add(
+          OverlayKeyframe(
+            k.ms,
+            rectOf(
+              Rect.fromCenter(center: k.dot, width: dotSize, height: dotSize),
+            ),
+          ),
+        );
+        pillKeys.add(
+          OverlayKeyframe(
+            k.ms,
+            rectOf(
+              _keptInside(
+                Rect.fromCenter(
+                  center: k.pillCentre,
+                  width: pillSize.width,
+                  height: pillSize.height,
+                ),
+                outputSize,
+              ),
+            ),
+          ),
+        );
+      }
+      for (final (sprite, keys) in [
+        (line.$1, lineKeys),
+        (dot.$1, dotKeys),
+        (pill.$1, pillKeys),
+      ]) {
+        placements.add(
+          OverlayPlacement(
+            spriteId: sprite.id,
+            startMs: run.startMs,
+            endMs: run.endMs,
+            keys: keys,
+          ),
+        );
+      }
+      step();
+    }
+  }
+
+  // The mini profile, its marker at each second.
+  for (final run in profileRuns) {
+    final (sprite, size) = await draw(
+      MiniDiveProfileOverlay(
+        profile: profile!,
+        photoElapsedSeconds: run.elapsedSecond,
+        photoDepthMeters: MiniDiveProfileOverlay.depthAt(
+          profile,
+          run.elapsedSecond,
+        ),
+        settings: sources.units,
+      ),
+      room,
+    );
+    placements.add(
+      OverlayPlacement(
+        spriteId: sprite.id,
+        startMs: run.startMs,
+        endMs: run.endMs,
+        keys: [
+          OverlayKeyframe(
+            0,
+            rectOf(layout.place(choices.profileFraction, size)),
+          ),
+        ],
+      ),
+    );
+    step();
+  }
+
+  // The dive computer face, on top.
+  for (final run in faceRuns) {
+    final (sprite, size) = await draw(
+      PerdixFace(data: faceAt!(run.elapsedSecond), settings: sources.units),
+      room,
+    );
+    placements.add(
+      OverlayPlacement(
+        spriteId: sprite.id,
+        startMs: run.startMs,
+        endMs: run.endMs,
+        keys: [
+          OverlayKeyframe(0, rectOf(layout.place(choices.faceFraction, size))),
+        ],
+      ),
+    );
+    step();
+  }
+  if (total == 0) onProgress?.call(1.0);
+  return OverlayBuild(
+    OverlayTimeline(sprites: sprites, placements: placements),
+  );
+}
+
+/// [r] moved in, as the viewer's pill layout does, to stay inside [frame].
+Rect _keptInside(Rect r, Size frame) {
+  final dx = r.left < 0
+      ? -r.left
+      : (r.right > frame.width ? frame.width - r.right : 0.0);
+  final dy = r.top < 0
+      ? -r.top
+      : (r.bottom > frame.height ? frame.height - r.bottom : 0.0);
+  return r.shift(Offset(dx, dy));
+}

@@ -1,0 +1,83 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/media/presentation/export/overlay_sprite_renderer.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Export overlays are the viewer's widgets drawn off screen (issue #5143).
+void main() {
+  Future<List<int>> pixel(ui.Image image, int x, int y) async {
+    final data = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    final at = (y * image.width + x) * 4;
+    return [for (var c = 0; c < 4; c++) data.getUint8(at + c)];
+  }
+
+  testWidgets('draws a widget at its own size times the pixel ratio', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final sprite = await renderOverlayWidget(
+        const SizedBox(
+          width: 20,
+          height: 10,
+          child: ColoredBox(color: Color(0xFFFF0000)),
+        ),
+        maxLogicalSize: const Size(200, 200),
+        pixelRatio: 2,
+        locale: const Locale('en'),
+        theme: ThemeData(),
+      );
+      expect(sprite.logicalSize, const Size(20, 10));
+      expect(sprite.image.width, 40);
+      expect(sprite.image.height, 20);
+      expect(await pixel(sprite.image, 5, 5), [255, 0, 0, 255]);
+      sprite.image.dispose();
+    });
+  });
+
+  testWidgets('leaves what the widget does not paint transparent', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final sprite = await renderOverlayWidget(
+        Container(
+          width: 20,
+          height: 20,
+          decoration: const BoxDecoration(
+            color: Color(0xFF00FF00),
+            shape: BoxShape.circle,
+          ),
+        ),
+        maxLogicalSize: const Size(200, 200),
+        pixelRatio: 1,
+        locale: const Locale('en'),
+        theme: ThemeData(),
+      );
+      expect((await pixel(sprite.image, 0, 0))[3], 0);
+      expect(await pixel(sprite.image, 10, 10), [0, 255, 0, 255]);
+      sprite.image.dispose();
+    });
+  });
+
+  testWidgets('gives the widget the app\'s strings', (tester) async {
+    await tester.runAsync(() async {
+      String? read;
+      final sprite = await renderOverlayWidget(
+        Builder(
+          builder: (context) {
+            read = context.l10n.media_photoViewer_shareTooltip;
+            return const SizedBox(width: 4, height: 4);
+          },
+        ),
+        maxLogicalSize: const Size(20, 20),
+        pixelRatio: 1,
+        locale: const Locale('en'),
+        theme: ThemeData(),
+      );
+      expect(read, isNotEmpty);
+      sprite.image.dispose();
+    });
+  });
+}

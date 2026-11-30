@@ -153,7 +153,7 @@ class MiniDiveProfileOverlay extends StatelessWidget {
     ];
 
     // Find the depth at the photo timestamp for the marker
-    final photoDepth = _interpolateDepth(sortedProfile, photoElapsedSeconds);
+    final photoDepth = depthAt(sortedProfile, photoElapsedSeconds);
 
     // Clamp photo timestamp to valid range for display
     final clampedPhotoTime = photoElapsedSeconds.toDouble().clamp(0.0, maxTime);
@@ -257,8 +257,9 @@ class MiniDiveProfileOverlay extends StatelessWidget {
     );
   }
 
-  /// Interpolate depth at a given timestamp from the profile data.
-  double _interpolateDepth(List<DiveProfilePoint> profile, int timestamp) {
+  /// The depth at [timestamp] seconds, between the [profile] points around
+  /// it (sorted by time); the first or last point's outside them.
+  static double depthAt(List<DiveProfilePoint> profile, int timestamp) {
     if (profile.isEmpty) return 0;
     if (profile.length == 1) return profile.first.depth;
 

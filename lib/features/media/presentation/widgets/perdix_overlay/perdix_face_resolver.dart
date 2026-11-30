@@ -44,6 +44,37 @@ class PerdixFaceData {
     this.ppO2Bar,
     this.inDeco = false,
   });
+
+  // Value equality: an export draws one image for seconds side by side
+  // that read the same (issue #5143).
+  List<Object?> get _fields => [
+    diveTimeSeconds,
+    depthMeters,
+    runningMaxDepthMeters,
+    ndlSeconds,
+    ceilingMeters,
+    ttsSeconds,
+    temperatureCelsius,
+    gasLabel,
+    tankPressureBar,
+    tankPressureMissing,
+    cnsPercent,
+    ppO2Bar,
+    inDeco,
+  ];
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! PerdixFaceData) return false;
+    final a = _fields, b = other._fields;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(_fields);
 }
 
 /// Resolves [PerdixFaceData] for arbitrary dive-time seconds. Construct once
