@@ -41,8 +41,8 @@ there is logged.
 
 `trip_site_wishes` (v409): `id`, `trip_id` and `site_id` (both cascade),
 `checked_off_at` (nullable epoch ms), `created_at`, `updated_at`, `hlc`, and
-an index on `trip_id`. A site is wished for once per trip: a unique
-(`trip_id`, `site_id`) index holds that. A full synced entity
+a unique (`trip_id`, `site_id`) key, which holds a site to one wish per
+trip and serves reads by trip. A full synced entity
 (`tripSiteWishes`) with its own clock and `updated_at`, tracked by the change
 log under its trip, and tombstoned by diver deletion. It is additive, so the
 compatibility floor does not move.

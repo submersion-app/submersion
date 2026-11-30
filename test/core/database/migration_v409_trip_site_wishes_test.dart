@@ -13,7 +13,7 @@ void main() {
     expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(409));
   });
 
-  test('a fresh database has the table, its columns and its indexes', () async {
+  test('a fresh database has the table and its columns', () async {
     final db = AppDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
@@ -33,16 +33,6 @@ void main() {
         'updated_at',
         'hlc',
       },
-    );
-
-    // The rung's helper also serves the beforeOpen backstop, so the indexes
-    // are there whichever ran.
-    final indexes = await db
-        .customSelect("PRAGMA index_list('trip_site_wishes')")
-        .get();
-    expect(
-      indexes.map((r) => r.read<String>('name')),
-      containsAll(['idx_trip_site_wishes_trip', 'idx_trip_site_wishes_pair']),
     );
 
     final keys = await db

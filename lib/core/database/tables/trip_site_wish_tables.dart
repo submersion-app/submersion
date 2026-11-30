@@ -12,9 +12,8 @@ import 'package:submersion/core/database/tables/trip_tables.dart';
 /// planned (v409). Whether it is planned or dived is read from the trip's
 /// dives at that site; [checkedOffAt] is the diver's own tick, for a wish
 /// met some other way. Both parents cascade: a wish means nothing without
-/// its trip or its site. A site is wished for once per trip: the v409
-/// helper adds a unique (trip, site) index, and sync settles two devices'
-/// copies of one pair on the lowest id.
+/// its trip or its site. A site is wished for once per trip, and sync
+/// settles two devices' copies of one pair on the lowest id.
 @DataClassName('TripSiteWishRow')
 class TripSiteWishes extends Table {
   // coverage:ignore-start
@@ -34,5 +33,11 @@ class TripSiteWishes extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+
+  /// Leads with the trip: every read is "this trip's wishes".
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {tripId, siteId},
+  ];
   // coverage:ignore-end
 }
