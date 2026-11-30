@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
@@ -247,5 +248,7 @@ class TrimBehindPainter extends CustomPainter {
       old.dragAt != dragAt ||
       old.textStyle != textStyle ||
       old.textScaler != textScaler ||
-      old.textDirection != textDirection;
+      old.textDirection != textDirection ||
+      // Units or language changed: the same pieces, new text.
+      !mapEquals(old.labels, labels);
 }

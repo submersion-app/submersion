@@ -8,6 +8,7 @@ import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_labels.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_view.dart';
@@ -340,5 +341,27 @@ void main() {
     );
     // The figure keeps its size while it is posed.
     expect(after.scale, before.scale);
+  });
+
+  testWidgets('repaints when only the label text changes', (tester) async {
+    await pump(tester);
+    final p = painter(tester);
+    TrimBehindPainter withLabels(Map<TrimBehindMark, String> labels) =>
+        TrimBehindPainter(
+          geometry: p.geometry,
+          colors: p.colors,
+          labels: labels,
+          textStyle: p.textStyle,
+          textScaler: p.textScaler,
+          textDirection: p.textDirection,
+        );
+    // The same labels, in a new map: nothing to repaint.
+    expect(withLabels({...p.labels}).shouldRepaint(p), isFalse);
+    // Units or language changed: the same pieces, new text.
+    final relabelled = {
+      for (final MapEntry(key: m, value: text) in p.labels.entries) m: '$text!',
+    };
+    expect(withLabels(relabelled).shouldRepaint(p), isTrue);
+    expect(withLabels(const {}).shouldRepaint(p), isTrue);
   });
 }
