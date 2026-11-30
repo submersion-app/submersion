@@ -243,7 +243,8 @@ class FilesTab extends ConsumerWidget {
     final diveId = _assignableDiveId;
     final unplaced = switch (target) {
       DiveAttachTarget() => state.unmatchedForTarget.length,
-      // The same two targets commit() persists the unmatched files for.
+      // commit() persists the unmatched files only to a site or with no
+      // place, so only those two targets count them.
       null
           when state.unmatchedTarget is SiteAttachTarget ||
               state.unmatchedTarget is UnplacedAttachTarget =>
