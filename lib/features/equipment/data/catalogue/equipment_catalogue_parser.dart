@@ -96,13 +96,17 @@ bool _fits(EquipmentAttributeDef def, Object? value) => switch (def.kind) {
   _ => value is String && value.trim().isNotEmpty,
 };
 
+/// A source names its page by url, or none for a document that is not on
+/// the web (a printed catalogue, an old manual). A url that is given but is
+/// not https drops the source, as a link would be dropped.
 EquipmentCatalogueSource? _source(Object? raw) {
   if (raw is! Map<String, dynamic>) return null;
-  final url = _https(raw['url']);
+  final givenUrl = raw['url'];
+  final url = _https(givenUrl);
   final publisher = CataloguePublisher.values.where(
     (p) => p.name == raw['publisher'],
   );
-  if (url == null || publisher.isEmpty) return null;
+  if ((givenUrl != null && url == null) || publisher.isEmpty) return null;
   return EquipmentCatalogueSource(
     url: url,
     publisher: publisher.single,
