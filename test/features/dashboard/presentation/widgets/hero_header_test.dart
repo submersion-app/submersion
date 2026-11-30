@@ -838,6 +838,37 @@ void main() {
       expect(search.right, lessThan(tester.getRect(find.text('DIVES')).left));
     });
 
+    // Issue #5243: the pinned banner trimmed to a 56 point logo and 10 points
+    // of padding above and below.
+    testWidgets('a desktop banner is 76 tall, set by its 56 point logo', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 1300, dives: 412);
+      final logo = find.descendant(
+        of: find.byTooltip('About Submersion'),
+        matching: find.byType(Image),
+      );
+      expect(tester.getSize(logo), const Size(56, 56));
+      expect(tester.getSize(find.byType(HeroHeader)).height, 76);
+    });
+
+    testWidgets('a phone banner keeps 10 above and below its text', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 500, dives: 412);
+      final banner = tester.getRect(find.byType(HeroHeader));
+      final text = tester.getRect(
+        find
+            .ancestor(
+              of: find.textContaining('Alex!'),
+              matching: find.byType(Column),
+            )
+            .first,
+      );
+      expect(text.top - banner.top, 10);
+      expect(banner.bottom - text.bottom, 10);
+    });
+
     testWidgets('a phone banner has no search', (tester) async {
       await pumpBanner(tester, width: 500);
       expect(find.byType(HeroSearchButton), findsNothing);

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
@@ -44,6 +45,48 @@ PlanResultView<BailoutOutcome?> _view(
 
 void main() {
   group('chartWorstCaseFrom', () {
+    test("the TTS is the bailout table's minutes", () {
+      const worst = BailoutPoint(
+        runtimeSeconds: 1355,
+        depthMeters: 40,
+        ttsSeconds: 845,
+        litersRequired: 1500,
+        schedule: DecoSchedule(stops: [], ttsSeconds: 845),
+      );
+      const outcome = BailoutOutcome(
+        worstCaseCnsEnd: 0,
+        points: [worst],
+        worstCase: worst,
+        availableLiters: 2000,
+        worstCaseRows: [
+          PlanScheduleRow(
+            kind: PlanScheduleRowKind.level,
+            depthMeters: 40,
+            durationSeconds: 1355,
+            runtimeSeconds: 1355,
+            gasFO2: 0.21,
+            gasFHe: 0,
+          ),
+          PlanScheduleRow(
+            kind: PlanScheduleRowKind.ascent,
+            depthMeters: 0,
+            durationSeconds: 845,
+            runtimeSeconds: 2200,
+            gasFO2: 0.21,
+            gasFHe: 0,
+          ),
+        ],
+        ccrRows: [],
+        bailoutTanks: [],
+        bailoutTankUsages: [],
+        ceilingTrace: [],
+        ocStops: [],
+      );
+
+      expect(chartWorstCaseFrom(_view(outcome))!.ttsMinutes, 14);
+      expect(chartWorstCaseFrom(_view(outcome))!.atMinutes, 23);
+    });
+
     test('a current result marks its worst-case point', () {
       final worstCase = chartWorstCaseFrom(_view(_outcome()))!;
 

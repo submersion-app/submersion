@@ -778,4 +778,41 @@ void main() {
       expect(cylinders.every((c) => !c.isActive), isTrue);
     });
   });
+
+  group('readouts that read the same (#5143)', () {
+    PerdixCylinderReading reading({
+      double? pressure = 180,
+      bool active = true,
+    }) => PerdixCylinderReading(
+      tankId: 't1',
+      kind: PerdixCylinderKind.gas,
+      gasLabel: 'EAN32',
+      pressureBar: pressure,
+      isActive: active,
+    );
+    PerdixFaceData face(List<PerdixCylinderReading> cylinders) =>
+        PerdixFaceData(
+          diveTimeSeconds: 60,
+          depthMeters: 12,
+          cylinders: cylinders,
+        );
+
+    test('the same cylinder readings, as new objects, are equal', () {
+      expect(face([reading()]), face([reading()]));
+      expect(face([reading()]).hashCode, face([reading()]).hashCode);
+    });
+
+    test('a cylinder\'s pressure changing is a different readout', () {
+      expect(face([reading()]), isNot(face([reading(pressure: 170)])));
+    });
+
+    test('the cylinder breathed changing is a different readout', () {
+      expect(face([reading()]), isNot(face([reading(active: false)])));
+    });
+
+    test('a cylinder more or fewer is a different readout', () {
+      expect(face([reading()]), isNot(face([reading(), reading()])));
+      expect(face([reading()]), isNot(face(const [])));
+    });
+  });
 }

@@ -976,7 +976,12 @@ class PlanEngine {
       final ceiling = ndl < 0 ? model.ceilingMeters(state) : 0.0;
       final tts = leg.endDepth > 0
           ? model
-                .schedule(state, currentDepth: leg.endDepth, gases: ascentPlan)
+                .schedule(
+                  state,
+                  currentDepth: leg.endDepth,
+                  gases: ascentPlan,
+                  runtimeSeconds: runtime,
+                )
                 .ttsSeconds
           : 0;
 
@@ -1007,7 +1012,12 @@ class PlanEngine {
     // Computed ascent from the last user depth.
     final lastDepth = legs.isEmpty ? 0.0 : legs.last.endDepth;
     final schedule = lastDepth > 0
-        ? model.schedule(state, currentDepth: lastDepth, gases: ascentPlan)
+        ? model.schedule(
+            state,
+            currentDepth: lastDepth,
+            gases: ascentPlan,
+            runtimeSeconds: runtime,
+          )
         : const DecoSchedule(stops: [], ttsSeconds: 0);
     final stops = _mapStops(
       schedule,

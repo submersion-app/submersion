@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/plan_link_actions.dart';
 import 'package:submersion/features/planner/presentation/widgets/planned_dive_icon.dart';
@@ -20,7 +21,16 @@ String savedPlanRowSubtitle(
   UnitFormatter units,
 ) {
   final depth = row.maxDepth;
-  final runtime = row.runtimeSeconds;
+  // Each dive's runtime as the planner prints it, added up, so a series row
+  // reads the sum of its dive lines (#5038).
+  final runtimes = [
+    for (final dive in row.dives)
+      if (dive.runtimeSeconds != null)
+        printedPlanRuntimeMinutes(dive.runtimeSeconds!),
+  ];
+  final runtime = runtimes.isEmpty
+      ? null
+      : runtimes.fold(0, (sum, minutes) => sum + minutes);
   // Dived: linked to an entry still in the log that is no longer planned.
   final dived = row.dives
       .where(
@@ -39,7 +49,7 @@ String savedPlanRowSubtitle(
               row.dives.length,
             ),
     if (depth != null) units.formatDepth(depth),
-    if (runtime != null) '${(runtime / 60).ceil()}′',
+    if (runtime != null) '$runtime′',
   ].join(' · ');
 }
 
@@ -86,7 +96,7 @@ class SavedSeriesDiveLines extends ConsumerWidget {
                       if (dive.maxDepth != null)
                         units.formatDepth(dive.maxDepth!),
                       if (dive.runtimeSeconds != null)
-                        '${(dive.runtimeSeconds! / 60).ceil()}′',
+                        '${printedPlanRuntimeMinutes(dive.runtimeSeconds!)}′',
                     ].join(' · '),
                   ),
                   if (planLinkBadge(context.l10n, dive, units)

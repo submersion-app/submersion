@@ -16,6 +16,7 @@ List<PlanStopTag> _tags(List<(double depth, int minutes)> stops) {
           depth,
           '',
           durationSeconds: minutes * 60,
+          minutes: minutes,
         ),
         label: '',
       ),
@@ -54,12 +55,12 @@ void main() {
   ) async {
     final tags = [
       const PlanStopTag(
-        marker: CanvasMarker(2000, 12, '', durationSeconds: 120),
+        marker: CanvasMarker(2000, 12, '', durationSeconds: 120, minutes: 2),
         label: '',
         isNew: true,
       ),
       const PlanStopTag(
-        marker: CanvasMarker(2200, 6, '', durationSeconds: 300),
+        marker: CanvasMarker(2200, 6, '', durationSeconds: 300, minutes: 5),
         label: '',
         change: '+3',
       ),
@@ -329,7 +330,7 @@ void main() {
       'its room on the left', (tester) async {
     final changed = [
       const PlanStopTag(
-        marker: CanvasMarker(2000, 21, '', durationSeconds: 180),
+        marker: CanvasMarker(2000, 21, '', durationSeconds: 180, minutes: 3),
         label: '',
         change: '+2',
       ),

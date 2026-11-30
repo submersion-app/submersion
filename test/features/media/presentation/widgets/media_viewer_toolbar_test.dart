@@ -85,6 +85,7 @@ void main() {
       ToolbarTone? tone,
       String? labelsLabel,
       Brightness brightness = Brightness.light,
+      bool exportOverlays = true,
     }) async {
       tester.view.physicalSize = Size(width, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -144,6 +145,9 @@ void main() {
                           marineLifeLabel: labelsLabel,
                           onReupload: (_) => calls.add('reupload'),
                           onAdjustColor: () => calls.add('adjust_color'),
+                          onExportOverlays: exportOverlays
+                              ? (_) => calls.add('export_overlays')
+                              : null,
                           onUnlock: unlockable
                               ? () => calls.add('unlock')
                               : null,
@@ -177,6 +181,26 @@ void main() {
       await tester.pump();
       return calls;
     }
+
+    group('export with overlays (#5143)', () {
+      testWidgets('is offered and runs', (tester) async {
+        final calls = await pumpFull(tester, 1600);
+        expect(
+          find.byKey(const ValueKey('viewer_export_overlays')),
+          findsOneWidget,
+        );
+        await tester.tap(find.byKey(const ValueKey('viewer_export_overlays')));
+        expect(calls, ['export_overlays']);
+      });
+
+      testWidgets('is not offered without a callback', (tester) async {
+        await pumpFull(tester, 1600, exportOverlays: false);
+        expect(
+          find.byKey(const ValueKey('viewer_export_overlays')),
+          findsNothing,
+        );
+      });
+    });
 
     group('unlink (#5126)', () {
       testWidgets('is drawn only in the editing bar', (tester) async {
@@ -636,6 +660,7 @@ void main() {
         'species',
         'info',
         'adjust_color',
+        'export_overlays',
         'reupload',
       ]);
 

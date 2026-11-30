@@ -54,6 +54,11 @@ class DiveLinkMatcher {
     );
   }
 
+  /// The diver [diveId] belongs to, or null for a dive without one (or no
+  /// such dive).
+  Future<String?> diverOf(String diveId) async =>
+      (await _diveRepository.getDiveById(diveId))?.diverId;
+
   /// Loads the dives within [window] of [takenAt] and matches against them.
   Future<TimestampMatch> match(DateTime takenAt, {String? diverId}) async {
     final dives = await _diveRepository.getDivesInRange(
