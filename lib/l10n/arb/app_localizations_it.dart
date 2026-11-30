@@ -57916,6 +57916,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesReview_confirmAll => 'Conferma tutte';
 
   @override
+  String get speciesReview_confirmAllDives => 'Conferma tutte le immersioni';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species specie etichettate',
+      one: '1 specie etichettata',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives immersioni',
+      one: '1 immersione',
+    );
+    return '$_temp0 in $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'Aggiungi';
 
   @override
@@ -58105,6 +58125,184 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'Trova le specie';
+
+  @override
+  String get speciesBatch_findInLogbook =>
+      'Trova le specie in tutte le immersioni';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'Esamina le foto e i video di ogni immersione';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'Conteggio di foto e video: $done di $total immersioni';
+  }
+
+  @override
+  String get speciesBatch_countFailed =>
+      'Non è stato possibile contare le foto e i video.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto e video',
+      one: '1 foto o video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives, $items da esaminare.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'Niente di nuovo da esaminare. Le corrispondenze sicure già trovate in $dives verranno taggate.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'Tutte le foto e i video di queste immersioni sono già stati controllati.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'Nessuna di queste immersioni ha foto o video.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non sono su questo dispositivo.',
+      one: '1 non è su questo dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'Scarica ed esamina';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Scarica, controlla e poi elimina';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Ogni copia scaricata viene eliminata appena la sua foto o il suo video è controllato. Le copie già presenti restano. Gli originali della libreria foto li gestisce il sistema.';
+
+  @override
+  String get speciesBatch_onDeviceOnly =>
+      'Solo ciò che è su questo dispositivo';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'Potrebbe volerci un po\'. L\'app deve restare aperta: la ricerca si mette in pausa quando è in background.';
+
+  @override
+  String get speciesBatch_start => 'Avvia';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'È già in corso una ricerca delle specie. L’avanzamento resta visibile in ogni pagina.';
+
+  @override
+  String get speciesBatch_progressTitle => 'Ricerca delle specie';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'Immersione $dive di $dives · $done di $total foto e video';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'In pausa mentre l\'app è in background';
+
+  @override
+  String get speciesBatch_stopped => 'Ricerca delle specie interrotta.';
+
+  @override
+  String get speciesBatch_stopping =>
+      'Si ferma dopo la foto o il video in corso…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count non presenti su questo dispositivo sono stati esclusi.',
+      one: '1 non presente su questo dispositivo è stato escluso.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'Verifica';
+
+  @override
+  String get speciesBatch_recheck =>
+      'Controlla di nuovo anche le foto e i video già controllati';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Tutte le foto e i video vengono analizzati di nuovo. I tuoi tag delle specie restano. I suggerimenti che hai ignorato ricompaiono e nulla viene etichettato automaticamente.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Ricerca delle specie in $dives. L’avanzamento resta visibile in ogni pagina.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'La ricerca delle specie riprende da dove si era fermata, in $dives. L’avanzamento resta visibile in ogni pagina.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'Nuove foto e video';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives con nuove foto e video: $items non ancora controllati per le specie.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Trova specie';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Non ora';
 
   @override
   String media_species_confirmTag(String name) {
@@ -65521,6 +65719,37 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get changeLog_undoEntry => 'Annulla questa modifica';
+
+  @override
+  String get changeLog_undoByDive => 'Annulla per alcune immersioni…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Quali immersioni annullare?';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Annullare $count immersioni di questa voce?',
+      one: 'Annullare 1 immersione di questa voce?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'Annulla';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifiche',
+      one: '1 modifica',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get changeLog_undo_explain =>

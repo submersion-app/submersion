@@ -12,6 +12,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/forms/discard_dialog.dart';
 import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Species to review (issue #4727): what the app tagged on its own and what
 /// it only suggests, for one dive or the whole log. Every decision is held
@@ -100,6 +101,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             : ListView(
                 padding: const EdgeInsets.only(bottom: 24),
                 children: [
+                  ?_confirmEveryDive(context, groups),
                   for (final group in groups) ..._group(context, group),
                 ],
               ),
@@ -124,33 +126,92 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
           ),
         ),
       if (group.tagged.isNotEmpty) ...[
-        section(l10n.speciesReview_tagged),
-        for (final row in group.tagged) _row(row),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: TextButton(
-              key: ValueKey(
-                'species_review_confirm_all_${group.diveId ?? group.kind.name}',
+        // Confirm all belongs to its section, so it sits in the section's
+        // heading rather than after a list of any length (issue #5127).
+        Padding(
+          key: ValueKey('species_review_tagged_heading_${_groupId(group)}'),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            Spacing.s16,
+            Spacing.s8,
+            Spacing.s8,
+            0,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.speciesReview_tagged,
+                  style: theme.textTheme.titleSmall,
+                ),
               ),
-              onPressed: group.tagged.every(_edits.isRowSettled)
-                  ? null
-                  : () => setState(() {
-                      for (final row in group.tagged) {
-                        _edits = _edits.decideRow(row, keep: true);
-                      }
-                    }),
-              child: Text(l10n.speciesReview_confirmAll),
-            ),
+              TextButton(
+                key: ValueKey('species_review_confirm_all_${_groupId(group)}'),
+                onPressed: group.tagged.every(_edits.isRowSettled)
+                    ? null
+                    : () => setState(() => _confirm(group.tagged)),
+                child: Text(l10n.speciesReview_confirmAll),
+              ),
+            ],
           ),
         ),
+        for (final row in group.tagged) _row(row),
       ],
       if (group.suggested.isNotEmpty) ...[
         section(l10n.speciesReview_suggested),
         for (final row in group.suggested) _row(row),
       ],
     ];
+  }
+
+  static String _groupId(ReviewGroup group) => group.diveId ?? group.kind.name;
+
+  /// Confirms every row in [rows], held until Save like any decision.
+  void _confirm(Iterable<ReviewRow> rows) {
+    for (final row in rows) {
+      _edits = _edits.decideRow(row, keep: true);
+    }
+  }
+
+  /// One Confirm all over every dive, on top, where the app tagged species
+  /// in more than one dive. Each dive keeps its own in its section.
+  Widget? _confirmEveryDive(BuildContext context, List<ReviewGroup> groups) {
+    final withTags = [
+      for (final group in groups)
+        if (group.tagged.isNotEmpty) group,
+    ];
+    if (withTags.length < 2) return null;
+    final rows = [for (final group in withTags) ...group.tagged];
+    final l10n = context.l10n;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Spacing.s16,
+        Spacing.s12,
+        Spacing.s8,
+        0,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              // A species tagged on several dives is one species: a row's
+              // key names its species the same way in every group.
+              l10n.speciesReview_taggedInDives(
+                {for (final row in rows) row.key}.length,
+                withTags.length,
+              ),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+          TextButton(
+            key: const ValueKey('species_review_confirm_all_dives'),
+            onPressed: rows.every(_edits.isRowSettled)
+                ? null
+                : () => setState(() => _confirm(rows)),
+            child: Text(l10n.speciesReview_confirmAllDives),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _row(ReviewRow row) {

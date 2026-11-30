@@ -672,4 +672,108 @@ void main() {
       isNot(const ChangeLogFilter()),
     );
   });
+
+  group('countEventsByRoot (issue #5127)', () {
+    Future<void> event(
+      String operation,
+      String table,
+      String record, {
+      String? rootTable,
+      String? rootId,
+    }) => db.customStatement(
+      'INSERT INTO change_log_events (operation_id, table_name, record_id, '
+      "action, changed_at, schema_version, root_table, root_id) "
+      "VALUES (?, ?, ?, 'I', 0, 1, ?, ?)",
+      [operation, table, record, rootTable, rootId],
+    );
+
+    setUp(() async {
+      await clearLog(db);
+      await event(
+        'op',
+        'media_species',
+        't1',
+        rootTable: 'dives',
+        rootId: 'd1',
+      );
+      await event(
+        'op',
+        'media_species',
+        't2',
+        rootTable: 'dives',
+        rootId: 'd2',
+      );
+      await event(
+        'op',
+        'media_species',
+        't3',
+        rootTable: 'dives',
+        rootId: 'd1',
+      );
+      await event('op', 'species', 's1', rootTable: 'species', rootId: 's1');
+      await event(
+        'other',
+        'media_species',
+        't9',
+        rootTable: 'dives',
+        rootId: 'd9',
+      );
+    });
+
+    test('counts the records of an entry under each dive, in the order '
+        'they came', () async {
+      final counts = await repository.countEventsByRoot('op', table: 'dives');
+
+      expect(counts.keys.toList(), [
+        (table: 'dives', id: 'd1'),
+        (table: 'dives', id: 'd2'),
+      ]);
+      expect(counts[(table: 'dives', id: 'd1')], 2);
+      expect(counts[(table: 'dives', id: 'd2')], 1);
+    });
+
+    test('only the roots a diver sees, when given', () async {
+      final counts = await repository.countEventsByRoot(
+        'op',
+        table: 'dives',
+        onlyRoots: {(table: 'dives', id: 'd2')},
+      );
+
+      expect(counts, {(table: 'dives', id: 'd2'): 1});
+    });
+
+    test('a record that is its own root counts under itself', () async {
+      await event('op', 'dives', 'd3');
+
+      final counts = await repository.countEventsByRoot('op', table: 'dives');
+
+      expect(counts[(table: 'dives', id: 'd3')], 1);
+    });
+
+    test('countEvents leaves out what an undo of part of the entry took '
+        'back, when asked', () async {
+      await db.customStatement(
+        'INSERT INTO change_log_operations (id, source, started_at, '
+        "ended_at, revert_of_id) VALUES ('undo', 'manual', 0, 0, 'op')",
+      );
+      await event('undo', 'media_species', 't2');
+
+      expect(await repository.countEvents('op'), 4);
+      expect(await repository.countEvents('op', leaveOutUndone: true), 3);
+    });
+
+    test(
+      'newestEventId names the entry\'s newest event, null for none',
+      () async {
+        final newest = await db
+            .customSelect(
+              "SELECT MAX(id) AS id FROM change_log_events WHERE operation_id = 'op'",
+            )
+            .getSingle();
+
+        expect(await repository.newestEventId('op'), newest.read<int>('id'));
+        expect(await repository.newestEventId('none'), isNull);
+      },
+    );
+  });
 }

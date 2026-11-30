@@ -55528,6 +55528,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_confirmAll => 'すべて確定';
 
   @override
+  String get speciesReview_confirmAllDives => 'すべてのダイブを確定';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives件のダイブ',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species種がタグ付け済み',
+    );
+    return '$_temp0で$_temp1';
+  }
+
+  @override
   String get speciesReview_add => '追加';
 
   @override
@@ -55713,6 +55731,173 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => '種を検出';
+
+  @override
+  String get speciesBatch_findInLogbook => 'すべてのダイブから種を検出';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle => 'すべてのダイブの写真と動画を調べます';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return '写真と動画を集計中：$done/$total本のダイブ';
+  }
+
+  @override
+  String get speciesBatch_countFailed => '写真と動画を集計できませんでした。';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブ',
+      one: '1本のダイブ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブ',
+      one: '1本のダイブ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真と動画$count件',
+      one: '写真または動画1件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives、$itemsが対象です。';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return '新たに調べるものはありません。$divesで見つかっている確度の高い一致にタグを付けます。';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo => 'これらのダイブの写真と動画はすべて確認済みです。';
+
+  @override
+  String get speciesBatch_noMedia => 'これらのダイビングには写真も動画もありません。';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'そのうち$count件はこのデバイスにありません。',
+      one: 'そのうち1件はこのデバイスにありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'ダウンロードして調べる';
+
+  @override
+  String get speciesBatch_downloadAndDiscard => 'ダウンロードしてチェックし、その後削除';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'ダウンロードしたコピーは、その写真や動画のチェックが終わるとすぐに削除されます。もともとあったコピーは残ります。写真ライブラリのオリジナルはシステムが管理します。';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'このデバイスにあるものだけ';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      '時間がかかることがあります。アプリは開いたままにしてください。バックグラウンドでは検出が一時停止します。';
+
+  @override
+  String get speciesBatch_start => '開始';
+
+  @override
+  String get speciesBatch_alreadyRunning => '種の検出はすでに実行中です。進行状況はどのページでも表示されます。';
+
+  @override
+  String get speciesBatch_progressTitle => '種を検出中';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'ダイブ $dive/$dives ・ 写真と動画 $done/$total';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground => 'アプリがバックグラウンドの間は一時停止中';
+
+  @override
+  String get speciesBatch_stopped => '種の検出を停止しました。';
+
+  @override
+  String get speciesBatch_stopping => '処理中の写真または動画のあとで停止します…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このデバイスにない$count件を除外しました。',
+      one: 'このデバイスにない1件を除外しました。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => '確認';
+
+  @override
+  String get speciesBatch_recheck => 'チェック済みの写真と動画も再チェックする';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'すべての写真と動画を再度分析します。種のタグはそのまま残ります。却下した候補は再び表示され、自動ではタグ付けされません。';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return '$divesで種を検出中です。進行状況はどのページでも表示されます。';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return '中断したところから$divesで種の検出を再開します。進行状況はどのページでも表示されます。';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => '新しい写真と動画';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '新しい写真と動画がある$dives：$itemsはまだ種のチェックをしていません。';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => '種を検出';
+
+  @override
+  String get speciesBatch_newMediaDismiss => '後で';
 
   @override
   String media_species_confirmTag(String name) {
@@ -62828,6 +63013,35 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get changeLog_undoEntry => 'この変更を元に戻す';
+
+  @override
+  String get changeLog_undoByDive => '一部のダイブだけ元に戻す…';
+
+  @override
+  String get changeLog_undoByDive_title => 'どのダイブを元に戻しますか？';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'この項目の$count本のダイブを元に戻しますか？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => '元に戻す';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の変更',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get changeLog_undo_explain =>
