@@ -7,6 +7,7 @@ import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_labels.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_pan_recognizer.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
@@ -86,15 +87,25 @@ class _TrimBehindViewState extends State<TrimBehindView> {
           width * TrimBehindView.aspect,
           TrimBehindView.maxHeight,
         );
-        TrimBehindGeometry layout(double h) => TrimBehindGeometry(
-          box: Rect.fromLTWH(0, 0, width, h),
-          scene: _c.scene,
-          result: _c.result,
-          pose: _c.pose,
+        TrimBehindGeometry layout(double h, {double? drawingHeight}) =>
+            TrimBehindGeometry(
+              box: Rect.fromLTWH(0, 0, width, h),
+              scene: _c.scene,
+              result: _c.result,
+              pose: _c.pose,
+              drawingHeight: drawingHeight,
+            );
+        // Laid out once to learn the height its drawing needs, then in a
+        // canvas that height or, when a side carries more labels than
+        // that holds, as tall as they need to stack apart (issue #5249),
+        // the drawing kept its size and centred.
+        final first = layout(height);
+        final fitted = first.fittedHeight;
+        final canvasHeight = math.max(fitted, _labelsHeight(context, first));
+        final geometry = _geometry = layout(
+          canvasHeight,
+          drawingHeight: fitted,
         );
-        // Laid out once to learn the height its drawing needs, then in it.
-        final fitted = layout(height).fittedHeight;
-        final geometry = _geometry = layout(fitted);
         final reading = _c.result.roll.reading(l10n);
         return Semantics(
           container: true,
@@ -109,7 +120,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
                   style: theme.textTheme.labelLarge,
                 ),
               ),
-              ExcludeSemantics(child: _canvas(context, geometry, fitted)),
+              ExcludeSemantics(child: _canvas(context, geometry, canvasHeight)),
               ExcludeSemantics(child: TrimGauge.roll(result: _c.result)),
               const SizedBox(height: Spacing.s4),
               Text(l10n.trim_behind_hint, style: small),
@@ -120,14 +131,54 @@ class _TrimBehindViewState extends State<TrimBehindView> {
     );
   }
 
+  /// The label text style.
+  TextStyle _labelStyle(ThemeData theme) =>
+      theme.textTheme.labelSmall ?? const TextStyle(fontSize: 11);
+
+  /// Each piece on a side by name, its weight under it.
+  Map<TrimBehindMark, String> _labels(
+    BuildContext context,
+    TrimBehindGeometry geometry,
+  ) {
+    final units = widget.units;
+    final byId = {for (final e in _c.scene.elements) e.id: e};
+    return {
+      for (final m in geometry.marks)
+        if (m.side != TrimLateral.centre)
+          if (byId[m.elementId] case final e?)
+            m:
+                '${trimElementName(e, context.l10n)}\n'
+                '${units.formatWeight(trimShownKg(m.kg))}',
+    };
+  }
+
+  /// The height [geometry]'s labels need to stack apart, laid out as the
+  /// painter lays them out.
+  double _labelsHeight(BuildContext context, TrimBehindGeometry geometry) {
+    final style = _labelStyle(Theme.of(context));
+    final sizes = <TrimBehindMark, Size>{};
+    for (final MapEntry(key: m, value: text) in _labels(
+      context,
+      geometry,
+    ).entries) {
+      final painter = trimBehindLabelPainter(
+        text: text,
+        style: style,
+        side: m.side,
+        column: geometry.labelColumn,
+      );
+      sizes[m] = painter.size;
+      painter.dispose();
+    }
+    return trimBehindLabelsHeight(sizes);
+  }
+
   Widget _canvas(
     BuildContext context,
     TrimBehindGeometry geometry,
     double height,
   ) {
     final theme = Theme.of(context);
-    final units = widget.units;
-    final byId = {for (final e in _c.scene.elements) e.id: e};
     return RawGestureDetector(
       key: TrimBehindView.canvasKey,
       behavior: HitTestBehavior.opaque,
@@ -158,17 +209,8 @@ class _TrimBehindViewState extends State<TrimBehindView> {
         painter: TrimBehindPainter(
           geometry: geometry,
           colors: TrimBehindColors.of(theme.colorScheme),
-          // Each piece on a side by name, its weight under it.
-          labels: {
-            for (final m in geometry.marks)
-              if (m.side != TrimLateral.centre)
-                if (byId[m.elementId] case final e?)
-                  m:
-                      '${trimElementName(e, context.l10n)}\n'
-                      '${units.formatWeight(trimShownKg(m.kg))}',
-          },
-          textStyle:
-              theme.textTheme.labelSmall ?? const TextStyle(fontSize: 11),
+          labels: _labels(context, geometry),
+          textStyle: _labelStyle(theme),
           selectedElementId: _dragId,
           dragAt: _moving ? _dragAt : null,
         ),

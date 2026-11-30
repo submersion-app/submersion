@@ -12,7 +12,6 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_be
 /// back up, each piece that can roll them at its side, leaning with roll.
 void main() {
   const box = Rect.fromLTWH(0, 0, 200, 160);
-  const pose = TrimPose.standard;
 
   TrimElement el(
     String id,
@@ -29,7 +28,12 @@ void main() {
     lateral: lateral,
   );
 
-  TrimBehindGeometry layout(List<TrimElement> elements) {
+  TrimBehindGeometry layout(
+    List<TrimElement> elements, {
+    TrimPose pose = TrimPose.standard,
+    Rect? within,
+    double? drawingHeight,
+  }) {
     final scene = TrimScene(
       elements: elements,
       modelNetKg: -1,
@@ -39,9 +43,11 @@ void main() {
       suitLiftKg: 5,
     );
     return TrimBehindGeometry(
-      box: box,
+      box: within ?? box,
       scene: scene,
       result: scene.trimIn(pose),
+      pose: pose,
+      drawingHeight: drawingHeight,
     );
   }
 
@@ -191,10 +197,11 @@ void main() {
     final l = g.marks.firstWhere((m) => m.elementId == 'l');
     final r = g.marks.firstWhere((m) => m.elementId == 'r');
     // The drawing's own width: the box less a label column and its lane at
-    // each edge.
+    // each edge. The diver's hanging arms, which swing out as they lean,
+    // take some of it (issue #5249).
     final drawing =
         box.width - 2 * (g.labelColumn + TrimBehindGeometry.labelLane);
-    expect(r.centre.dx - l.centre.dx, greaterThan(drawing * 0.4));
+    expect(r.centre.dx - l.centre.dx, greaterThan(drawing * 0.35));
   });
 
   test('it asks for only the height its drawing needs', () {
@@ -224,14 +231,143 @@ void main() {
     expect(marks.single.draggable, isTrue);
   });
 
-  test('the rear silhouette: fins out to the sides, the head beyond', () {
+  test('the rear silhouette: the head beyond, the fins at the ankles', () {
     final g = layout(const []);
     final s = g.silhouette;
-    expect(s.leftFin.first.dx, lessThan(g.torso.left));
-    expect(s.rightFin.first.dx, greaterThan(g.torso.right));
     expect(s.head.center.dy, lessThan(g.centre.dy));
-    for (final p in s.points) {
-      expect(box.inflate(1).contains(g.toScreen(p)), isTrue, reason: '$p');
+    expect(s.leftFin.first.dx, lessThan(g.centre.dx));
+    expect(s.rightFin.first.dx, greaterThan(g.centre.dx));
+    for (final (fin, leg) in [
+      (s.leftFin, s.leftLeg),
+      (s.rightFin, s.rightLeg),
+    ]) {
+      final top = fin.map((p) => p.dy).reduce((a, b) => a < b ? a : b);
+      final bottom = fin.map((p) => p.dy).reduce((a, b) => a > b ? a : b);
+      expect(leg.last.dy, inInclusiveRange(top, bottom));
     }
+  });
+
+  group('the limbs follow the pose (issue #5249)', () {
+    TrimPose posed({double reach = 0.5, double bend = 90}) =>
+        TrimPose(armReach: reach, kneeBendDeg: bend);
+
+    test('it has an arm at each side, from the shoulder', () {
+      final s = layout(const []).silhouette;
+      expect(s.leftArm, hasLength(2));
+      expect(s.leftArm.first.dx, lessThan(s.rightArm.first.dx));
+      expect(s.armWidth, greaterThan(0));
+    });
+
+    test('hands hanging under the chest show below the torso', () {
+      final g = layout(const [], pose: posed(reach: 0.5));
+      expect(g.silhouette.leftArm.last.dy, greaterThan(g.torso.bottom));
+      expect(g.silhouette.rightArm.last.dy, greaterThan(g.torso.bottom));
+    });
+
+    test('arms at the sides or reaching ahead end level with the shoulder', () {
+      for (final reach in [0.0, 1.0]) {
+        final g = layout(const [], pose: posed(reach: reach));
+        final arm = g.silhouette.leftArm;
+        expect(arm.last.dy, closeTo(arm.first.dy, 1e-6), reason: '$reach');
+        expect(arm.last.dy, inInclusiveRange(g.torso.top, g.torso.bottom));
+      }
+    });
+
+    test('the arms rise as they reach further from straight down', () {
+      final down = layout(const [], pose: posed(reach: 0.5));
+      final part = layout(const [], pose: posed(reach: 0.8));
+      expect(
+        part.silhouette.leftArm.last.dy,
+        lessThan(down.silhouette.leftArm.last.dy),
+      );
+    });
+
+    test('bent knees raise the shins and fins above the back', () {
+      final g = layout(const [], pose: posed(bend: 90));
+      expect(g.silhouette.leftLeg.last.dy, lessThan(g.torso.top));
+      expect(g.silhouette.rightLeg.last.dy, lessThan(g.torso.top));
+    });
+
+    test('straight legs keep the ankles level with the knees', () {
+      final g = layout(const [], pose: posed(bend: 0));
+      final leg = g.silhouette.leftLeg;
+      expect(leg.last.dy, closeTo(leg.first.dy, 1e-6));
+    });
+
+    test('a piece in the hand rides the hand, ankle weights the ankle', () {
+      for (final p in [
+        posed(reach: 0.5, bend: 90),
+        posed(reach: 0.2, bend: 30),
+      ]) {
+        final g = layout([
+          el('light', 1, TrimSpot.hand, lateral: TrimLateral.left),
+          el('ankle', 0.5, TrimSpot.ankles, lateral: TrimLateral.right),
+        ], pose: p);
+        final s = g.silhouette;
+        final light = mark(g, 'light').centre;
+        final ankle = mark(g, 'ankle').centre;
+        expect(light.dx, closeTo(s.leftArm.last.dx, 1e-6));
+        expect(light.dy, closeTo(s.leftArm.last.dy, 1e-6));
+        // Ankle weights sit just above the ankle, on the shin.
+        final knee = s.rightLeg.first;
+        final foot = s.rightLeg.last;
+        expect(ankle.dx, closeTo(foot.dx, 1e-6));
+        expect(
+          ankle.dy,
+          inInclusiveRange(
+            foot.dy < knee.dy ? foot.dy : knee.dy,
+            foot.dy < knee.dy ? knee.dy : foot.dy,
+          ),
+        );
+        expect((ankle - foot).distance, lessThan(s.legWidth / 2));
+      }
+    });
+
+    test('its scale and place hold still as the diver poses', () {
+      final elements = [
+        el('light', 1, TrimSpot.hand, lateral: TrimLateral.left),
+        el('l', 3, TrimSpot.hipPockets, lateral: TrimLateral.left),
+      ];
+      final standard = layout(elements);
+      for (final p in [
+        posed(reach: 0, bend: 0),
+        posed(reach: 1, bend: 45),
+        posed(reach: 0.3, bend: 90),
+      ]) {
+        final g = layout(elements, pose: p);
+        expect(g.scale, standard.scale);
+        expect(g.centre, standard.centre);
+      }
+    });
+
+    test('every pose fits inside the box, leaning as far as it can', () {
+      for (final p in [
+        posed(reach: 0.5, bend: 90),
+        posed(reach: 0, bend: 0),
+        posed(reach: 1, bend: 60),
+      ]) {
+        final g = layout([
+          el('l', 8, TrimSpot.hipPockets, lateral: TrimLateral.left),
+        ], pose: p);
+        for (final q in g.silhouette.points) {
+          expect(
+            box.inflate(1).contains(g.toScreen(q)),
+            isTrue,
+            reason: '$p $q',
+          );
+        }
+      }
+    });
+  });
+
+  test('a taller box with a drawing height keeps the drawing its size', () {
+    final fitted = layout(const []);
+    final tall = layout(
+      const [],
+      within: Rect.fromLTWH(0, 0, box.width, fitted.fittedHeight + 120),
+      drawingHeight: fitted.fittedHeight,
+    );
+    expect(tall.scale, closeTo(fitted.scale, 1e-9));
+    expect(tall.fittedHeight, closeTo(fitted.fittedHeight, 1e-9));
   });
 }

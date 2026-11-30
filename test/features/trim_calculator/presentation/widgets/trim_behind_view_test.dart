@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
+import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_labels.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_view.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
@@ -18,25 +20,88 @@ import '../../../../helpers/test_app.dart';
 void main() {
   const metric = UnitFormatter(AppSettings());
 
+  // A rig with many pieces on each side, for the labels.
+  const crowded = [
+    TrimElement(
+      id: 'trim-l',
+      label: 'Trim pocket',
+      kind: TrimElementKind.lead,
+      sinkKg: 1,
+      spot: TrimSpot.trimPockets,
+      lateral: TrimLateral.left,
+    ),
+    TrimElement(
+      id: 'hip-l',
+      label: 'Hip pocket',
+      kind: TrimElementKind.lead,
+      sinkKg: 3,
+      spot: TrimSpot.hipPockets,
+      lateral: TrimLateral.left,
+    ),
+    TrimElement(
+      id: 'belt-l',
+      label: 'Belt weight',
+      kind: TrimElementKind.lead,
+      sinkKg: 1,
+      spot: TrimSpot.waist,
+      lateral: TrimLateral.left,
+    ),
+    TrimElement(
+      id: 'thigh-l',
+      label: 'Thigh pocket',
+      kind: TrimElementKind.lead,
+      sinkKg: 0.5,
+      spot: TrimSpot.thigh,
+      lateral: TrimLateral.left,
+    ),
+    TrimElement(
+      id: 'ankle-l',
+      label: 'Ankle weight',
+      kind: TrimElementKind.lead,
+      sinkKg: 0.5,
+      spot: TrimSpot.ankles,
+      lateral: TrimLateral.left,
+    ),
+    TrimElement(
+      id: 'belt',
+      label: 'Belt',
+      kind: TrimElementKind.lead,
+      sinkKg: 2,
+      spot: TrimSpot.waist,
+    ),
+    TrimElement(
+      id: 'light',
+      label: 'Canister light',
+      kind: TrimElementKind.gear,
+      sinkKg: 0.6,
+      spot: TrimSpot.hand,
+      lateral: TrimLateral.right,
+    ),
+  ];
+
+  List<TrimElement> elements = const [];
+
   TrimScene sceneAt(int? t) => TrimScene(
-    elements: const [
-      TrimElement(
-        id: 'left',
-        label: 'Left pocket',
-        kind: TrimElementKind.lead,
-        sinkKg: 3,
-        spot: TrimSpot.hipPockets,
-        lateral: TrimLateral.left,
-      ),
-      TrimElement(
-        id: 'right',
-        label: 'Right pocket',
-        kind: TrimElementKind.lead,
-        sinkKg: 1,
-        spot: TrimSpot.hipPockets,
-        lateral: TrimLateral.right,
-      ),
-    ],
+    elements: elements.isNotEmpty
+        ? elements
+        : const [
+            TrimElement(
+              id: 'left',
+              label: 'Left pocket',
+              kind: TrimElementKind.lead,
+              sinkKg: 3,
+              spot: TrimSpot.hipPockets,
+              lateral: TrimLateral.left,
+            ),
+            TrimElement(
+              id: 'right',
+              label: 'Right pocket',
+              kind: TrimElementKind.lead,
+              sinkKg: 1,
+              spot: TrimSpot.hipPockets,
+              lateral: TrimLateral.right,
+            ),
+          ],
     modelNetKg: -1,
     liftSpot: TrimSpot.wing,
     body: TrimBody(heightCm: 175, bodyMassKg: 80),
@@ -46,7 +111,13 @@ void main() {
 
   late TrimTryoutController controller;
 
-  Future<void> pump(WidgetTester tester, {UnitFormatter units = metric}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    UnitFormatter units = metric,
+    double width = 260,
+    List<TrimElement> rig = const [],
+  }) async {
+    elements = rig;
     controller = TrimTryoutController(sceneAt: sceneAt, openingTimestamp: 0);
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -54,8 +125,13 @@ void main() {
         locale: const Locale('en'),
         child: Center(
           child: SizedBox(
-            width: 260,
-            child: TrimBehindView(controller: controller, units: units),
+            width: width,
+            // As the try-out sheet does, rebuilt as the controller changes.
+            child: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) =>
+                  TrimBehindView(controller: controller, units: units),
+            ),
           ),
         ),
       ),
@@ -160,5 +236,66 @@ void main() {
       find.bySemanticsLabel(RegExp('From behind: Rolls left')),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+    'a crowded side gets a canvas tall enough that no labels overlap',
+    (tester) async {
+      await pump(tester, width: 220, rig: crowded);
+      final p = painter(tester);
+      final g = p.geometry;
+      final canvas = tester.getSize(find.byKey(TrimBehindView.canvasKey));
+      final painters = {
+        for (final MapEntry(key: m, value: text) in p.labels.entries)
+          m: trimBehindLabelPainter(
+            text: text,
+            style: p.textStyle,
+            side: m.side,
+            column: g.labelColumn,
+          ),
+      };
+      addTearDown(() {
+        for (final tp in painters.values) {
+          tp.dispose();
+        }
+      });
+      final placed = layoutTrimBehindLabels(g, {
+        for (final MapEntry(key: m, value: tp) in painters.entries) m: tp.size,
+      });
+      expect(placed, hasLength(p.labels.length));
+      for (final l in placed) {
+        expect(l.rect.top, greaterThanOrEqualTo(-1e-6));
+        expect(l.rect.bottom, lessThanOrEqualTo(canvas.height + 1e-6));
+      }
+      for (var i = 0; i < placed.length; i++) {
+        for (var j = i + 1; j < placed.length; j++) {
+          expect(
+            placed[i].rect.overlaps(placed[j].rect),
+            isFalse,
+            reason: '${placed[i].mark.elementId} / ${placed[j].mark.elementId}',
+          );
+        }
+      }
+    },
+  );
+
+  testWidgets('the diver from behind follows the arms and knees sliders', (
+    tester,
+  ) async {
+    await pump(tester, rig: crowded);
+    final before = painter(tester).geometry;
+    controller.setPose(TrimPose(armReach: 1, kneeBendDeg: 0));
+    await tester.pumpAndSettle();
+    final after = painter(tester).geometry;
+    expect(
+      after.silhouette.leftArm.last.dy,
+      lessThan(before.silhouette.leftArm.last.dy),
+    );
+    expect(
+      after.silhouette.leftLeg.last.dy,
+      greaterThan(before.silhouette.leftLeg.last.dy),
+    );
+    // The figure keeps its size while it is posed.
+    expect(after.scale, before.scale);
   });
 }

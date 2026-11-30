@@ -56,9 +56,10 @@ class TrimBehindColors {
   final Color label;
 }
 
-/// Paints the behind view (issue #5028): a level line, the torso leaning
-/// with roll, cylinders, and each piece that can roll the diver with its
-/// weight beside it. A piece being dragged shows as a ring at the finger.
+/// Paints the behind view (issues #5028, #5249): a level line, the diver
+/// leaning with roll and posed as the side view is, cylinders, and each
+/// piece that can roll the diver, named at the edge of its side. A piece
+/// being dragged shows as a ring at the finger.
 class TrimBehindPainter extends CustomPainter {
   TrimBehindPainter({
     required this.geometry,
@@ -82,20 +83,17 @@ class TrimBehindPainter extends CustomPainter {
   /// The level line's dash and gap.
   static const double _dash = 4;
 
-  /// The space between a mark and its weight.
-  /// A label's lines at most: a long name over two, its weight under it.
-  static const int _labelLines = 3;
-
   @override
   void paint(Canvas canvas, Size size) {
     final g = geometry;
     final level = Paint()
       ..color = colors.level
       ..strokeWidth = 1;
-    for (var x = g.box.left; x < g.box.right; x += _dash * 2) {
+    final (from, to) = g.levelLine;
+    for (var x = from.dx; x < to.dx; x += _dash * 2) {
       canvas.drawLine(
-        Offset(x, g.centre.dy),
-        Offset(math.min(x + _dash, g.box.right), g.centre.dy),
+        Offset(x, from.dy),
+        Offset(math.min(x + _dash, to.dx), to.dy),
         level,
       );
     }
@@ -105,14 +103,6 @@ class TrimBehindPainter extends CustomPainter {
     canvas.rotate(g.tiltDeg * math.pi / 180);
     canvas.translate(-g.centre.dx, -g.centre.dy);
     _silhouette(canvas, g);
-    canvas.drawOval(g.torso, Paint()..color = colors.body);
-    canvas.drawOval(
-      g.torso,
-      Paint()
-        ..color = colors.bodyEdge
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
     for (final m in g.marks) {
       _mark(canvas, m);
     }
@@ -124,18 +114,12 @@ class TrimBehindPainter extends CustomPainter {
     final painters = <TrimBehindMark, TextPainter>{
       for (final MapEntry(key: m, value: text) in labels.entries)
         if (m.side != TrimLateral.centre)
-          m: TextPainter(
-            text: TextSpan(
-              text: text,
-              style: textStyle.copyWith(color: colors.label),
-            ),
-            textDirection: TextDirection.ltr,
-            textAlign: m.side == TrimLateral.left
-                ? TextAlign.right
-                : TextAlign.left,
-            maxLines: _labelLines,
-            ellipsis: '\u2026',
-          )..layout(maxWidth: column),
+          m: trimBehindLabelPainter(
+            text: text,
+            style: textStyle.copyWith(color: colors.label),
+            side: m.side,
+            column: column,
+          ),
     };
     final leader = Paint()
       ..color = colors.label.withValues(alpha: 0.6)
@@ -173,33 +157,48 @@ class TrimBehindPainter extends CustomPainter {
     }
   }
 
-  /// The head beyond the shoulders, the legs bent in a frog kick and the
-  /// fins raised to the sides, under the torso and the marks.
+  /// The diver, farthest first as a buddy behind them sees them: the arms
+  /// from the shoulders and the head, then the torso, then the legs and the
+  /// fins nearest the viewer, all under the marks.
   void _silhouette(Canvas canvas, TrimBehindGeometry g) {
     final s = g.silhouette;
+    final fill = Paint()..color = colors.body;
     final edge = Paint()
       ..color = colors.bodyEdge
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawOval(s.head, Paint()..color = colors.body);
-    canvas.drawOval(s.head, edge);
-    final limb = Paint()
-      ..color = colors.body
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = g.torso.height * 0.45
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    for (final leg in [s.leftLeg, s.rightLeg]) {
-      final path = Path()..addPolygon(leg, false);
-      canvas.drawPath(path, limb);
+    void outlined(Path path, Paint body) {
+      canvas.drawPath(path, body);
       canvas.drawPath(path, edge);
+    }
+
+    for (final arm in [s.leftArm, s.rightArm]) {
+      outlined(_limb(arm.first, arm.last, s.armWidth / 2), fill);
+    }
+    outlined(Path()..addOval(s.head), fill);
+    outlined(Path()..addOval(g.torso), fill);
+    for (final leg in [s.leftLeg, s.rightLeg]) {
+      outlined(_limb(leg.first, leg.last, s.legWidth / 2), fill);
     }
     for (final fin in [s.leftFin, s.rightFin]) {
-      final path = Path()..addPolygon(fin, true);
-      canvas.drawPath(path, Paint()..color = colors.fin);
-      canvas.drawPath(path, edge);
+      outlined(Path()..addPolygon(fin, true), Paint()..color = colors.fin);
     }
+  }
+
+  /// A limb from [a] to [b], [r] round at each end: a round alone when it
+  /// points straight at the viewer.
+  static Path _limb(Offset a, Offset b, double r) {
+    final d = b - a;
+    final length = d.distance;
+    final rect = Rect.fromLTRB(-r, -r, length + r, r);
+    final local = Path()
+      ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(r)));
+    final angle = length == 0 ? 0.0 : math.atan2(d.dy, d.dx);
+    final matrix = Matrix4.identity()
+      ..translateByDouble(a.dx, a.dy, 0, 1)
+      ..rotateZ(angle);
+    return local.transform(matrix.storage);
   }
 
   void _mark(Canvas canvas, TrimBehindMark m) {

@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'package:flutter/painting.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
@@ -25,23 +25,16 @@ void main() {
         lateral: side,
       );
 
-  TrimBehindGeometry layout(List<TrimElement> elements) {
-    final scene = TrimScene(
-      elements: elements,
-      modelNetKg: -1,
-      liftSpot: TrimSpot.wing,
-      body: TrimBody(heightCm: 175, bodyMassKg: 80),
-      timestamp: 0,
-      suitLiftKg: 5,
-    );
-    return TrimBehindGeometry(
-      box: box,
-      scene: scene,
-      result: scene.trimIn(pose),
-    );
-  }
+  TrimScene sceneOf(List<TrimElement> elements) => TrimScene(
+    elements: elements,
+    modelNetKg: -1,
+    liftSpot: TrimSpot.wing,
+    body: TrimBody(heightCm: 175, bodyMassKg: 80),
+    timestamp: 0,
+    suitLiftKg: 5,
+  );
 
-  final rig = layout([
+  final rigScene = sceneOf([
     lead('trim-l', TrimSpot.trimPockets, TrimLateral.left, 1),
     lead('hip-l', TrimSpot.hipPockets, TrimLateral.left, 3),
     lead('waist-l', TrimSpot.waist, TrimLateral.left, 1),
@@ -49,6 +42,11 @@ void main() {
     lead('trim-r', TrimSpot.trimPockets, TrimLateral.right, 1),
     lead('hip-r', TrimSpot.hipPockets, TrimLateral.right, 1),
   ]);
+  final rig = TrimBehindGeometry(
+    box: box,
+    scene: rigScene,
+    result: rigScene.trimIn(pose),
+  );
   const size = Size(60, 28);
   final labels = layoutTrimBehindLabels(rig, {
     for (final m in rig.marks) m: size,
@@ -107,5 +105,64 @@ void main() {
         }
       }
     }
+  });
+
+  test('the height labels need is the taller side stacked, gaps between', () {
+    final sizes = {for (final m in rig.marks) m: const Size(60, 28)};
+    // Four on the left, two on the right.
+    expect(trimBehindLabelsHeight(sizes), 4 * 28 + 3 * trimBehindLabelGap);
+    expect(trimBehindLabelsHeight(const {}), 0);
+  });
+
+  test('labels given the height they need never overlap (issue #5249)', () {
+    const tall = Size(60, 46);
+    final sizes = {for (final m in rig.marks) m: tall};
+    final needed = trimBehindLabelsHeight(sizes);
+    expect(needed, greaterThan(box.height / 2));
+    final g = TrimBehindGeometry(
+      box: Rect.fromLTWH(0, 0, box.width, needed),
+      scene: rigScene,
+      result: rigScene.trimIn(pose),
+    );
+    final placed = layoutTrimBehindLabels(g, {
+      for (final m in g.marks) m: tall,
+    });
+    for (final l in placed) {
+      expect(l.rect.top, greaterThanOrEqualTo(g.box.top));
+      expect(l.rect.bottom, lessThanOrEqualTo(g.box.bottom + 1e-9));
+    }
+    for (var i = 0; i < placed.length; i++) {
+      for (var j = i + 1; j < placed.length; j++) {
+        expect(
+          placed[i].rect.overlaps(placed[j].rect),
+          isFalse,
+          reason: '${placed[i].mark.elementId} ${placed[j].mark.elementId}',
+        );
+      }
+    }
+  });
+
+  test('the level line runs between the label columns, not through them', () {
+    final (from, to) = rig.levelLine;
+    expect(from.dy, rig.centre.dy);
+    expect(to.dy, rig.centre.dy);
+    for (final l in labels) {
+      final x0 = l.rect.left;
+      final x1 = l.rect.right;
+      expect(x1 <= from.dx || x0 >= to.dx, isTrue, reason: l.mark.elementId);
+    }
+  });
+
+  test('a label is laid out within its column, at most three lines', () {
+    final p = trimBehindLabelPainter(
+      text: 'A very long piece name that wraps\n1.0 kg',
+      style: const TextStyle(fontSize: 11),
+      side: TrimLateral.left,
+      column: 60,
+    );
+    addTearDown(p.dispose);
+    expect(p.width, lessThanOrEqualTo(60));
+    expect(p.computeLineMetrics().length, lessThanOrEqualTo(3));
+    expect(p.textAlign, TextAlign.right);
   });
 }

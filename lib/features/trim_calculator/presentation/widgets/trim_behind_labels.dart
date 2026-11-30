@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui';
+import 'package:flutter/painting.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
@@ -31,7 +31,7 @@ class TrimBehindLabel {
 List<TrimBehindLabel> layoutTrimBehindLabels(
   TrimBehindGeometry g,
   Map<TrimBehindMark, Size> sizes, {
-  double gap = 3,
+  double gap = trimBehindLabelGap,
 }) {
   final column = g.labelColumn;
   final labels = <TrimBehindLabel>[];
@@ -110,4 +110,47 @@ List<double> _spread(
     tops[i] = math.max(start, math.min(tops[i], limit));
   }
   return tops;
+}
+
+/// The space between two labels stacked on one side.
+const double trimBehindLabelGap = 3;
+
+/// A label's lines at most: a long name over two, its weight under it.
+const int trimBehindLabelLines = 3;
+
+/// [text] laid out as a label on [side] draws it, within a [column] wide:
+/// set toward the drawing, wrapped over at most [trimBehindLabelLines].
+/// The caller disposes of it.
+TextPainter trimBehindLabelPainter({
+  required String text,
+  required TextStyle style,
+  required TrimLateral side,
+  required double column,
+}) => TextPainter(
+  text: TextSpan(text: text, style: style),
+  textDirection: TextDirection.ltr,
+  textAlign: side == TrimLateral.left ? TextAlign.right : TextAlign.left,
+  maxLines: trimBehindLabelLines,
+  ellipsis: '…',
+)..layout(maxWidth: column);
+
+/// The height the labels of [sizes] need to stack apart on each side, with
+/// [gap] between: the taller side's stack (issue #5249). A view given less
+/// would have to push its labels onto each other.
+double trimBehindLabelsHeight(
+  Map<TrimBehindMark, Size> sizes, {
+  double gap = trimBehindLabelGap,
+}) {
+  var tallest = 0.0;
+  for (final side in const [TrimLateral.left, TrimLateral.right]) {
+    final heights = [
+      for (final MapEntry(key: m, value: size) in sizes.entries)
+        if (m.side == side) size.height,
+    ];
+    if (heights.isEmpty) continue;
+    final stack =
+        heights.fold(0.0, (sum, h) => sum + h) + gap * (heights.length - 1);
+    tallest = math.max(tallest, stack);
+  }
+  return tallest;
 }
