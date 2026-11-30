@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -96,41 +97,54 @@ void main() {
 
     // The customary find key is pressed with the caret in a search field
     // as often as not; the field must not swallow it (#5230).
-    testWidgets('the global search shortcut works from a focused text field', (
-      tester,
-    ) async {
-      addTearDown(AppShortcuts.debugReset);
-      final router = GoRouter(
-        initialLocation: '/sites',
-        routes: [
-          GoRoute(
-            path: '/sites',
-            builder: (context, state) => CallbackShortcuts(
-              bindings: AppShortcuts.globalBindings(context),
-              child: const Material(child: TextField(autofocus: true)),
+    testWidgets(
+      'the global search shortcut works from a focused text field',
+      (tester) async {
+        addTearDown(AppShortcuts.debugReset);
+        final router = GoRouter(
+          initialLocation: '/sites',
+          routes: [
+            GoRoute(
+              path: '/sites',
+              builder: (context, state) => CallbackShortcuts(
+                bindings: AppShortcuts.globalBindings(context),
+                child: const Material(child: TextField(autofocus: true)),
+              ),
             ),
-          ),
-          GoRoute(path: '/search', builder: (_, _) => const Text('Search')),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        ProviderScope(child: MaterialApp.router(routerConfig: router)),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<EditableText>(find.byType(EditableText))
-            .focusNode
-            .hasFocus,
-        isTrue,
-      );
+            GoRoute(path: '/search', builder: (_, _) => const Text('Search')),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(child: MaterialApp.router(routerConfig: router)),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
 
-      await pressControl(tester, LogicalKeyboardKey.keyF);
+        // Cmd on macOS, whose text fields carry their own key map; Ctrl
+        // elsewhere.
+        final modifier = defaultTargetPlatform == TargetPlatform.macOS
+            ? LogicalKeyboardKey.metaLeft
+            : LogicalKeyboardKey.controlLeft;
+        await tester.sendKeyDownEvent(modifier);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+        await tester.sendKeyUpEvent(modifier);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Search'), findsOneWidget);
-      expect(router.routerDelegate.canPop(), isTrue);
-    });
+        expect(find.text('Search'), findsOneWidget);
+        expect(router.routerDelegate.canPop(), isTrue);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
 
     testWidgets('on the search page the global shortcut asks for the field', (
       tester,
