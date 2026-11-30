@@ -7,6 +7,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/models/uddf_import_result.dart';
 import 'package:submersion/core/services/export/uddf/uddf_certification_currency.dart';
 import 'package:submersion/core/services/export/uddf/uddf_buddy_roles.dart';
+import 'package:submersion/core/services/export/uddf/uddf_cns_unit.dart';
 import 'package:submersion/core/services/export/uddf/uddf_avelo_samples.dart';
 import 'package:submersion/core/services/export/uddf/uddf_computer_tissue.dart';
 import 'package:submersion/core/services/export/uddf/uddf_visibility_range.dart';
@@ -297,6 +298,8 @@ class UddfFullImportService {
 
     // Parse dives with extended fields
     final dives = <Map<String, dynamic>>[];
+    // The file's waypoint <cns> unit, settled once for every dive (#5216).
+    final cnsPercentPerUnit = uddfCnsPercentPerUnit(document);
     final sightings = <Map<String, dynamic>>[];
     // Dives that pointed at a site the file never described (#2209).
     var divesMissingSite = 0;
@@ -315,6 +318,7 @@ class UddfFullImportService {
             gasMixes,
             decoModels,
             diveComputersMap,
+            cnsPercentPerUnit: cnsPercentPerUnit,
           );
           if (diveData.isNotEmpty) {
             if (diveData.remove(_unresolvedSiteRefKey) == true) {
@@ -1268,8 +1272,9 @@ class UddfFullImportService {
     Map<String, Map<String, dynamic>> buddies,
     Map<String, GasMix> gasMixes,
     Map<String, Map<String, int>> decoModels,
-    Map<String, Map<String, String>> diveComputers,
-  ) {
+    Map<String, Map<String, String>> diveComputers, {
+    required double cnsPercentPerUnit,
+  }) {
     // Standard UDDF dive fields first, then the Submersion extensions.
     final diveData = _parseUddfDive(
       diveElement,
@@ -1278,6 +1283,7 @@ class UddfFullImportService {
       gasMixes,
       decoModels,
       diveComputers,
+      cnsPercentPerUnit: cnsPercentPerUnit,
     );
     UddfImportParsers.dropInventedSubmersionProfile(diveElement, diveData);
 
@@ -2067,14 +2073,19 @@ class UddfFullImportService {
     }
   }
 
+  /// Reads one `<dive>`'s standard UDDF fields.
+  ///
+  /// [cnsPercentPerUnit] is the file's waypoint `<cns>` unit, from
+  /// [uddfCnsPercentPerUnit]: each reading times it is the CNS in percent.
   Map<String, dynamic> _parseUddfDive(
     XmlElement diveElement,
     Map<String, Map<String, dynamic>> sites,
     Map<String, Map<String, dynamic>> buddies,
     Map<String, GasMix> gasMixes,
     Map<String, Map<String, int>> decoModels,
-    Map<String, Map<String, String>> diveComputers,
-  ) {
+    Map<String, Map<String, String>> diveComputers, {
+    required double cnsPercentPerUnit,
+  }) {
     final diveData = <String, dynamic>{};
     final buddyNames = <String>[];
 
@@ -2681,12 +2692,13 @@ class UddfFullImportService {
         }
 
         final cnsText = UddfImportParsers.getElementText(waypoint, 'cns');
-        if (cnsText != null) {
-          final cns = double.tryParse(cnsText);
-          if (cns != null) {
-            point['cns'] = cns;
-            lastWaypointCns = cns;
-          }
+        final cnsReading = cnsText == null
+            ? null
+            : parseUddfCnsReading(cnsText);
+        if (cnsReading != null) {
+          final cns = cnsReading * cnsPercentPerUnit;
+          point['cns'] = cns;
+          lastWaypointCns = cns;
         }
 
         final otuText = UddfImportParsers.getElementText(waypoint, 'otu');
