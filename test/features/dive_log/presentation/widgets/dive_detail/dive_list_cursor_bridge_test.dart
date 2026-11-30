@@ -16,6 +16,8 @@ final _chartProfile = [
 void main() {
   late ProviderContainer container;
   late ValueNotifier<bool> shown;
+  late ValueNotifier<List<DiveProfilePoint>> series;
+  late ValueNotifier<int> generation;
 
   Future<void> pump(WidgetTester tester, {int? index}) async {
     container = ProviderContainer();
@@ -25,16 +27,24 @@ void main() {
     }
     shown = ValueNotifier(true);
     addTearDown(shown.dispose);
+    series = ValueNotifier(_chartProfile);
+    addTearDown(series.dispose);
+    generation = ValueNotifier(0);
+    addTearDown(generation.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
         child: ValueListenableBuilder<bool>(
           valueListenable: shown,
           builder: (context, visible, _) => visible
-              ? DiveListCursorBridge(
-                  diveId: 'd1',
-                  chartProfile: _chartProfile,
-                  child: const SizedBox.expand(),
+              ? ListenableBuilder(
+                  listenable: Listenable.merge([series, generation]),
+                  builder: (context, _) => DiveListCursorBridge(
+                    key: ValueKey(generation.value),
+                    diveId: 'd1',
+                    chartProfile: series.value,
+                    child: const SizedBox.expand(),
+                  ),
                 )
               : const SizedBox.expand(),
         ),
@@ -120,6 +130,37 @@ void main() {
       tester,
     ) async {
       await pump(tester, index: 30);
+      await tester.pump();
+
+      expect(listCursor(), (diveId: 'd1', seconds: 300));
+    });
+
+    testWidgets('a new chart series moves the list mark to its sample', (
+      tester,
+    ) async {
+      await pump(tester);
+      await setIndex(tester, 30);
+      expect(listCursor(), (diveId: 'd1', seconds: 300));
+
+      // Another computer's series, a sample every 20 s: index 30 is 600 s.
+      series.value = [
+        for (var t = 0; t <= 1200; t += 20)
+          DiveProfilePoint(timestamp: t, depth: t / 60),
+      ];
+      await tester.pump();
+      await tester.pump();
+
+      expect(listCursor(), (diveId: 'd1', seconds: 600));
+    });
+
+    testWidgets('a page rebuilt for the same dive keeps its mark', (
+      tester,
+    ) async {
+      await pump(tester);
+      await setIndex(tester, 30);
+
+      generation.value++;
+      await tester.pump();
       await tester.pump();
 
       expect(listCursor(), (diveId: 'd1', seconds: 300));

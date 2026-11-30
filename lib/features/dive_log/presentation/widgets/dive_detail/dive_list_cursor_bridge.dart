@@ -36,6 +36,11 @@ class DiveListCursorBridge extends ConsumerStatefulWidget {
 }
 
 class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
+  /// Bridges mounted per dive. A page rebuilt for the same dive mounts its
+  /// new bridge before the old one's clear runs; that clear must then leave
+  /// the mark to the new one.
+  static final Map<String, int> _mountedPerDive = {};
+
   /// Kept from [initState]: [dispose] clears the mark after [ref] is gone.
   late final ProviderContainer _container;
 
@@ -43,9 +48,25 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   void initState() {
     super.initState();
     _container = ref.container;
+    _mountedPerDive.update(widget.diveId, (n) => n + 1, ifAbsent: () => 1);
     // The cursor outlives the page, so one reopened mid-scrub already has
-    // an index the listener below will not hear. After the first frame: no
-    // provider may change mid-build.
+    // an index the listener below will not hear.
+    _forwardCurrentAfterFrame();
+  }
+
+  @override
+  void didUpdateWidget(DiveListCursorBridge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new series (another computer made active, or a source that has just
+    // loaded) puts the same index at another time.
+    if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
+      _forwardCurrentAfterFrame();
+    }
+  }
+
+  /// [_forward]s the dive's current index. After the frame: no provider may
+  /// change mid-build.
+  void _forwardCurrentAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _forward(ref.read(profileTrackingIndexProvider(widget.diveId)));
@@ -74,7 +95,10 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
     // cannot change while the tree is torn down, so clear after the frame.
     final container = _container;
     final diveId = widget.diveId;
+    final left = _mountedPerDive.update(diveId, (n) => n - 1);
+    if (left <= 0) _mountedPerDive.remove(diveId);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_mountedPerDive.containsKey(diveId)) return;
       try {
         final cursor = container.read(listProfileCursorProvider.notifier);
         if (cursor.state?.diveId == diveId) cursor.state = null;
