@@ -103,9 +103,14 @@ Future<OverlayExportPreparation> prepareOverlayExport(
   required void Function(VideoShareProgress progress) onProgress,
   required ColorEncodeCancel cancel,
   int Function()? backgroundEntries,
-  OverlaySourcesReader readSources = readOverlaySources,
+  OverlaySourcesReader? readSources,
   PhotoOverlayExporter exportPhoto = exportPhotoWithOverlays,
 }) async {
+  final enrichedDives = <String>{};
+  final read =
+      readSources ??
+      (ref, item, l10n) =>
+          readOverlaySources(ref, item, l10n, enrichedDives: enrichedDives);
   final encoder = ref.read(colorEncoderProvider);
   final exportable = [
     for (final item in items)
@@ -128,7 +133,7 @@ Future<OverlayExportPreparation> prepareOverlayExport(
   for (final item in exportable) {
     if (cancel.isCancelled) return abandon(const OverlayExportCancelled());
     try {
-      final sources = await readSources(ref, item, l10n);
+      final sources = await read(ref, item, l10n);
       if (!item.isVideo) {
         final file = await exportPhoto(
           ref,
@@ -176,6 +181,10 @@ Future<OverlayExportPreparation> prepareOverlayExport(
             final clipMs =
                 await readMp4DurationMs(file) ??
                 (item.durationSeconds ?? 0) * 1000;
+            // Without a length the overlay would cover one second only.
+            if (clipMs <= 0) {
+              throw const TranscodeException("the video's length is unknown");
+            }
             final size = scaledOutputSize(
               width: display.width,
               height: display.height,

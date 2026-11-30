@@ -240,4 +240,27 @@ void main() {
     expect(ready.skipped, 1);
     expect(ready.files, hasLength(1));
   });
+
+  testWidgets('a video whose length cannot be read fails, not half-drawn', (
+    tester,
+  ) async {
+    // No movie header and no stored length.
+    clip.writeAsBytesSync(
+      movie([trak(identityMatrix, width: 1920, height: 1080)]),
+    );
+    final encoder = _FakeEncoder([_Outcome.ok]);
+    final unknown = MediaItem(
+      id: 'v1',
+      diveId: 'd1',
+      mediaType: MediaType.video,
+      sourceType: MediaSourceType.platformGallery,
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final result = await prepare(tester, [unknown], encoder: encoder);
+    final ready = result as OverlayExportReady;
+    expect(ready.failed, 1);
+    expect(encoder.calls, isEmpty);
+  });
 }

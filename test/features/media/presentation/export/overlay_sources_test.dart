@@ -56,6 +56,21 @@ void main() {
       },
     );
 
+    test('a dive is worked out once for all its items', () async {
+      var runs = 0;
+      final enriched = <String>{};
+      for (var i = 0; i < 3; i++) {
+        await resolveEnrichment(
+          own: null,
+          diveId: 'd1',
+          stored: () async => null,
+          enrich: () async => runs++,
+          enrichedDives: enriched,
+        );
+      }
+      expect(runs, 1);
+    });
+
     test('an item on no dive has none, and nothing is worked out', () async {
       final result = await resolveEnrichment(
         own: null,

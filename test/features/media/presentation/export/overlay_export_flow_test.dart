@@ -69,9 +69,17 @@ void main() {
         return saveSucceeds;
       },
     );
-    await tester.pumpAndSettle();
+    // The export deletes files, which needs real time between pumps.
+    var finished = false;
+    unawaited(done.whenComplete(() => finished = true));
+    for (var i = 0; i < 50 && !finished; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
     await done;
-    await tester.pump();
+    await tester.pumpAndSettle();
     return (shared: shared, saved: saved);
   }
 
@@ -210,5 +218,52 @@ void main() {
     await done;
     // The page the export was opened from is still there.
     expect(find.byType(Scaffold), findsOneWidget);
+  });
+
+  group('the copies written', () {
+    late Directory dir;
+    setUp(() async => dir = await Directory.systemTemp.createTemp('copies'));
+    tearDown(() async {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    });
+
+    Future<File> copy(WidgetTester tester) async =>
+        (await tester.runAsync(() async {
+          final f = File(p.join(dir.path, 'v1-overlay.mp4'));
+          await f.writeAsString('mp4');
+          return f;
+        }))!;
+
+    testWidgets('are deleted once saved', (tester) async {
+      final written = await copy(tester);
+      await run(
+        tester,
+        destination: OverlayExportDestination.save,
+        outcome: OverlayExportReady(
+          files: [XFile(written.path)],
+          written: [written],
+          failed: 0,
+          skipped: 0,
+        ),
+      );
+      expect(await tester.runAsync(written.exists), isFalse);
+    });
+
+    testWidgets('are kept for the share sheet, which reads them later', (
+      tester,
+    ) async {
+      final written = await copy(tester);
+      await run(
+        tester,
+        destination: OverlayExportDestination.share,
+        outcome: OverlayExportReady(
+          files: [XFile(written.path)],
+          written: [written],
+          failed: 0,
+          skipped: 0,
+        ),
+      );
+      expect(await tester.runAsync(written.exists), isTrue);
+    });
   });
 }

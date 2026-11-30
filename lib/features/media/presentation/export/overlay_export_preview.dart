@@ -348,6 +348,8 @@ class _Placed extends StatelessWidget {
             key: handleKey,
             behavior: HitTestBehavior.opaque,
             onPanEnd: (_) => onMoveEnded?.call(),
+            // A drag the system takes over keeps the place it reached.
+            onPanCancel: () => onMoveEnded?.call(),
             onPanUpdate: (details) {
               final size = (context.findRenderObject()! as RenderBox).size;
               final pad = OverlayLayout.inset * layout.scale;

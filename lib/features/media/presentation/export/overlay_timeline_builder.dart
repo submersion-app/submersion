@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -70,6 +71,10 @@ class OverlaySources {
   final int? scannedMs;
   final int? videoMs;
 }
+
+/// Room left around the dot's and the joining line's images for the shadows
+/// the viewer draws under them, in logical pixels.
+const double shadowRoom = 4;
 
 /// An export's overlay, its sprites written as PNGs in a folder of its own.
 class OverlayBuild {
@@ -157,15 +162,21 @@ Future<OverlayBuild> buildOverlayTimeline(
           keyAt: (s) =>
               s.clamp(profile.first.timestamp, profile.last.timestamp),
         );
-  final labelRuns = !choices.species || sources.species.isEmpty
+  final shown = sources.species;
+  final unconfirmed = sources.unconfirmedSpeciesIds;
+  final labelRuns = !choices.species || shown.isEmpty
       ? const <LabelRun>[]
       : clipMs > 0
-      ? speciesLabelRuns(
-          shown: sources.species,
-          unconfirmedSpeciesIds: sources.unconfirmedSpeciesIds,
-          clipMs: clipMs,
-          frame: outputSize,
-          scale: scale,
+      // Every track every 100 ms of a long clip: off the UI isolate, so
+      // the app (and the dialog's Cancel) stays responsive.
+      ? await Isolate.run(
+          () => speciesLabelRuns(
+            shown: shown,
+            unconfirmedSpeciesIds: unconfirmed,
+            clipMs: clipMs,
+            frame: outputSize,
+            scale: scale,
+          ),
         )
       : photoLabelRuns(
           shown: sources.species,
@@ -184,8 +195,19 @@ Future<OverlayBuild> buildOverlayTimeline(
 
   // Species: a line, a dot and a pill for each named animal.
   if (labelRuns.isNotEmpty) {
-    final line = await draw(const TrackLine(), const Size(1.5, 40));
-    final dot = await draw(const TrackDot(), room);
+    // Drawn with room for the shadows the viewer draws under them, which
+    // would otherwise be cut off at the widget's edge.
+    final line = await draw(
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: shadowRoom),
+        child: TrackLine(),
+      ),
+      const Size(1.5 + 2 * shadowRoom, 40),
+    );
+    final dot = await draw(
+      const Padding(padding: EdgeInsets.all(shadowRoom), child: TrackDot()),
+      room,
+    );
     final pills = <String, (OverlaySprite, Size)>{};
     for (final run in labelRuns) {
       final label = run.label;
@@ -196,7 +218,7 @@ Future<OverlayBuild> buildOverlayTimeline(
         room,
       );
       final pillSize = pill.$2 * scale;
-      final dotSize = TrackDot.size * scale;
+      final dotSize = (TrackDot.size + 2 * shadowRoom) * scale;
       final lineKeys = <OverlayKeyframe>[];
       final dotKeys = <OverlayKeyframe>[];
       final pillKeys = <OverlayKeyframe>[];
@@ -215,9 +237,9 @@ Future<OverlayBuild> buildOverlayTimeline(
           OverlayKeyframe(
             k.ms,
             OverlayRect(
-              k.dot.dx - 0.75 * scale,
+              k.dot.dx - (0.75 + shadowRoom) * scale,
               k.dot.dy < pillEdge ? k.dot.dy : pillEdge,
-              1.5 * scale,
+              (1.5 + 2 * shadowRoom) * scale,
               (k.dot.dy - pillEdge).abs(),
             ),
           ),

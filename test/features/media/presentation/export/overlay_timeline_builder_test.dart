@@ -11,6 +11,7 @@ import 'package:submersion/features/media/domain/overlay_export/overlay_layout.d
 import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 
 import '../../../species_id/data/identification_fixtures.dart';
 
@@ -209,6 +210,23 @@ void main() {
       // Seconds -5 to 0 read as the dive's start: one image, then 1 to 4.
       expect(result.timeline.placements, hasLength(5));
       expect(result.timeline.placements.first.endMs, 6000);
+    });
+  });
+
+  testWidgets('the dot and the line keep room for their shadows', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final result = await build(
+        OverlaySources(species: [track('a', confident: true)], units: units),
+        clipMs: 3000,
+      );
+      // Placements per animal: line, dot, pill. At 1280x720, medium, a
+      // logical pixel is an output pixel.
+      final line = result.timeline.placements[0].rectAt(1000);
+      final dot = result.timeline.placements[1].rectAt(1000);
+      expect(dot.width, closeTo(TrackDot.size + 2 * shadowRoom, 0.01));
+      expect(line.width, closeTo(1.5 + 2 * shadowRoom, 0.01));
     });
   });
 }

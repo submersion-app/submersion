@@ -117,6 +117,12 @@ Future<RenderedSprite> renderOverlayWidget(
       )
       ..finalizeTree();
     buildOwner.focusManager.dispose();
+    // Hundreds of these for a long clip: let their layers go now, not at
+    // the next collection.
+    pipelineOwner
+      ..rootNode = null
+      ..dispose();
+    renderView.dispose();
   }
 }
 

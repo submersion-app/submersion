@@ -121,7 +121,12 @@ Future<bool> exportWithOverlays(
       case OverlayExportInterrupted():
         tell(l10n.media_share_videoInterrupted);
         return false;
-      case OverlayExportReady(:final files, :final failed, :final skipped):
+      case OverlayExportReady(
+        :final files,
+        :final written,
+        :final failed,
+        :final skipped,
+      ):
         if (files.isEmpty) {
           tell(
             failed > 0
@@ -136,6 +141,10 @@ Future<bool> exportWithOverlays(
         } else {
           try {
             delivered = await (save ?? saveExportedFiles)(files);
+            // In the library or the picked folder now: the copies in the
+            // temp folder (a 4K clip each) are not needed. Share keeps
+            // them, as the share sheet reads them after this returns.
+            if (delivered) await deleteShareCopies(written);
           } on Object catch (e, stackTrace) {
             // A refused photo library or an unwritable folder: said plainly,
             // the details only in the log.

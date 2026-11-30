@@ -39,11 +39,14 @@ typedef OverlaySourcesReader =
       AppLocalizations l10n,
     );
 
+/// [enrichedDives], shared across one gathering (a sheet's reads, an
+/// export), keeps a dive's media from being worked out once per item.
 Future<OverlaySources> readOverlaySources(
   WidgetRef ref,
   MediaItem item,
   AppLocalizations l10n, {
   bool withFace = true,
+  Set<String>? enrichedDives,
 }) async {
   final units = ref.read(unitFormatterProvider).settings;
   final diveId = item.diveId;
@@ -56,6 +59,7 @@ Future<OverlaySources> readOverlaySources(
         ref.read(mediaColorAdjustmentRepositoryProvider).enrichmentFor(item.id),
     enrich: () =>
         ref.read(diveMediaEnricherProvider).enrichMissingForDive(diveId!),
+    enrichedDives: enrichedDives,
   );
 
   // The face and the profile.
@@ -181,11 +185,15 @@ Future<MediaEnrichment?> resolveEnrichment({
   required String? diveId,
   required Future<MediaEnrichment?> Function() stored,
   required Future<void> Function() enrich,
+  Set<String>? enrichedDives,
 }) async {
   if (own != null) return own;
   try {
     final found = await stored();
     if (found != null || diveId == null) return found;
+    // Once a dive: what it could not work out for one item, it will not for
+    // the next.
+    if (enrichedDives != null && !enrichedDives.add(diveId)) return null;
     await enrich();
     return await stored();
   } on Object catch (e, stackTrace) {
@@ -221,8 +229,10 @@ Future<T?> _readOnce<T>(
   WidgetRef ref,
   ProviderListenable<Future<T>> provider,
 ) async {
-  final sub = ref.listenManual(provider, (_, _) {});
+  ProviderSubscription<Future<T>>? sub;
   try {
+    // Inside the try: a ref whose widget has gone throws here.
+    sub = ref.listenManual(provider, (_, _) {});
     return await sub.read();
   } on Object catch (e, stackTrace) {
     _log.warning(
@@ -232,6 +242,6 @@ Future<T?> _readOnce<T>(
     );
     return null;
   } finally {
-    sub.close();
+    sub?.close();
   }
 }

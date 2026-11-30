@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/features/media/presentation/providers/video_color_tra
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/core/providers/provider.dart';
 
 class _NoEncoder implements ColorEncoder {
   @override
@@ -241,5 +244,111 @@ void main() {
     ]);
     expect(find.text("Video export isn't available on Linux"), findsNothing);
     expect(find.text('Nothing here can be exported'), findsOneWidget);
+  });
+
+  group('reading the selection', () {
+    Widget host(
+      List<MediaItem> items,
+      OverlaySourcesProbe read, {
+      bool shown = true,
+    }) => ProviderScope(
+      overrides: [
+        colorEncoderProvider.overrideWithValue(_NoEncoder()),
+        transcodeEngineProvider.overrideWithValue(null),
+        resolvedFullResolutionProvider.overrideWith(
+          (ref, item) async =>
+              const ResolvedAssetResult(status: ResolutionStatus.unavailable),
+        ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: shown
+              ? OverlayExportSheet(
+                  items: items,
+                  readSources: read,
+                  onExport: (choices, destination) async => true,
+                )
+              : const SizedBox(),
+        ),
+      ),
+    );
+
+    testWidgets('closing the sheet mid-read raises nothing', (tester) async {
+      final gate = Completer<OverlaySources>();
+      Future<OverlaySources> read(
+        WidgetRef ref,
+        MediaItem item,
+        AppLocalizations l10n, {
+        bool withFace = true,
+      }) => gate.future;
+      await tester.pumpWidget(host([_item('p1')], read));
+      await tester.pump();
+      await tester.pumpWidget(host([_item('p1')], read, shown: false));
+      // A read that outlives the sheet fails touching its disposed ref.
+      gate.completeError(StateError('ref used after dispose'));
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('items that cannot be exported are not read', (tester) async {
+      final read = <String>[];
+      Future<OverlaySources> probe(
+        WidgetRef ref,
+        MediaItem item,
+        AppLocalizations l10n, {
+        bool withFace = true,
+      }) async {
+        read.add(item.id);
+        return _ready;
+      }
+
+      await tester.pumpWidget(
+        host([
+          _item('p1'),
+          MediaItem(
+            id: 'doc',
+            diveId: 'd1',
+            mediaType: MediaType.document,
+            sourceType: MediaSourceType.platformGallery,
+            takenAt: DateTime.utc(2026),
+            createdAt: DateTime.utc(2026),
+            updatedAt: DateTime.utc(2026),
+          ),
+        ], probe),
+      );
+      await tester.pumpAndSettle();
+      expect(read, ['p1']);
+      // Loaded: the switches are on.
+      expect(layer(tester, 'Dive computer').onChanged, isNotNull);
+    });
+
+    testWidgets('a superseded read stops', (tester) async {
+      final read = <String>[];
+      final gate = Completer<void>();
+      Future<OverlaySources> probe(
+        WidgetRef ref,
+        MediaItem item,
+        AppLocalizations l10n, {
+        bool withFace = true,
+      }) async {
+        read.add(item.id);
+        if (item.id.startsWith('old')) await gate.future;
+        return _ready;
+      }
+
+      final old = [for (var i = 0; i < 12; i++) _item('old$i')];
+      await tester.pumpWidget(host(old, probe));
+      await tester.pump();
+      await tester.pumpWidget(host([_item('new')], probe));
+      await tester.pump();
+      gate.complete();
+      await tester.pumpAndSettle();
+      // The old load's first batch was under way; the rest never start.
+      expect(read.where((id) => id.startsWith('old')).length, lessThan(12));
+      expect(read, contains('new'));
+    });
   });
 }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
@@ -16,6 +18,8 @@ import 'package:submersion/features/media/presentation/providers/overlay_export_
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Reads what an item can draw; with [withFace] false it leaves out the
 /// face's resolver, which starts the dive's full analysis.
@@ -26,6 +30,8 @@ typedef OverlaySourcesProbe =
       AppLocalizations l10n, {
       bool withFace,
     });
+
+final _log = LoggerService.forClass(OverlayExportSheet);
 
 /// Opens the Export with overlays sheet for [items] (issue #5143): a bottom
 /// sheet on a phone, a dialog from the desktop breakpoint. Save and Share
@@ -146,21 +152,75 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     }
   }
 
+  /// Which load is current: a new selection starts another, and the one
+  /// before stops at its next batch.
+  var _generation = 0;
+
+  /// How many items are read at once.
+  static const _batch = 4;
+
   Future<void> _load() async {
     if (!mounted) return;
+    final generation = ++_generation;
     final l10n = context.l10n;
-    final read = widget.readSources ?? readOverlaySources;
+    final enrichedDives = <String>{};
+    final read =
+        widget.readSources ??
+        (ref, item, l10n, {bool withFace = true}) => readOverlaySources(
+          ref,
+          item,
+          l10n,
+          withFace: withFace,
+          enrichedDives: enrichedDives,
+        );
     final preview = _previewItem;
-    for (final item in widget.items) {
-      final sources = await read(
-        ref,
-        item,
-        l10n,
-        // Only the previewed item draws its readout here.
-        withFace: item.id == preview?.id,
+    // Only what can be exported: the rest is skipped and counted anyway.
+    final items = _exportable;
+    for (var i = 0; i < items.length; i += _batch) {
+      if (!mounted || generation != _generation) return;
+      final batch = items.sublist(i, math.min(i + _batch, items.length));
+      final batchSources = await Future.wait([
+        for (final item in batch)
+          _readOne(
+            read,
+            item,
+            l10n,
+            // Only the previewed item draws its readout here.
+            withFace: item.id == preview?.id,
+          ),
+      ]);
+      if (!mounted || generation != _generation) return;
+      setState(() {
+        for (var k = 0; k < batch.length; k++) {
+          _sources[batch[k].id] = batchSources[k];
+        }
+      });
+    }
+  }
+
+  /// [item]'s sources; a read that fails (the sheet closed under it, a
+  /// provider error) leaves the item without layers rather than raising.
+  Future<OverlaySources> _readOne(
+    OverlaySourcesProbe read,
+    MediaItem item,
+    AppLocalizations l10n, {
+    required bool withFace,
+  }) async {
+    try {
+      return await read(ref, item, l10n, withFace: withFace);
+    } on Object catch (e, stackTrace) {
+      if (mounted) {
+        _log.warning(
+          'Reading an item for the export sheet failed',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
+      return const OverlaySources(
+        units: AppSettings(),
+        diveReason: LayerUnavailable.noDive,
+        speciesReason: LayerUnavailable.notAnalysed,
       );
-      if (!mounted) return;
-      setState(() => _sources[item.id] = sources);
     }
   }
 
@@ -176,7 +236,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     return exportable.isEmpty ? null : exportable.first;
   }
 
-  bool get _loaded => widget.items.every((i) => _sources.containsKey(i.id));
+  bool get _loaded => _exportable.every((i) => _sources.containsKey(i.id));
 
   LayerUnavailable? _reason(LayerUnavailable? Function(OverlaySources) of) =>
       _loaded
