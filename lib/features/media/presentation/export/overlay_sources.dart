@@ -17,6 +17,11 @@ import 'package:submersion/features/species_id/domain/services/identification_ru
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
+import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
+import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
+import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
 final _log = LoggerService.forClass(OverlaySources);
 
@@ -35,75 +40,131 @@ typedef OverlaySourcesReader =
 Future<OverlaySources> readOverlaySources(
   WidgetRef ref,
   MediaItem item,
-  AppLocalizations l10n,
-) async {
+  AppLocalizations l10n, {
+  bool withFace = true,
+}) async {
   final units = ref.read(unitFormatterProvider).settings;
   final diveId = item.diveId;
   final enrichment = item.enrichment;
-  var sources = OverlaySources(units: units);
 
-  if (diveId != null && enrichment != null) {
+  // The face and the profile.
+  var profile = <DiveProfilePoint>[];
+  var positioned = false;
+  PerdixFaceData Function(int)? faceAt;
+  if (diveId != null) {
     final dive = await _readOnce(ref, diveProvider(diveId).future);
-    final profile = [...?dive?.profile]
+    profile = [...?dive?.profile]
       ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
-    final positioned = enrichment.isWithinDiveWindow(
-      MediaDiveWindow.profileLengthSeconds(profile),
-    );
-    if (positioned && profile.isNotEmpty) {
+    positioned =
+        enrichment != null &&
+        enrichment.isWithinDiveWindow(
+          MediaDiveWindow.profileLengthSeconds(profile),
+        );
+    // The resolver starts the dive's full analysis: only for an export,
+    // never just to say whether the layer is there.
+    if (withFace && positioned && profile.isNotEmpty) {
       final resolver = await _readOnce(
         ref,
         perdixResolverProvider(diveId).future,
       );
-      sources = OverlaySources(
-        units: units,
-        faceAt: resolver != null && resolver.isAvailable
-            ? resolver.resolve
-            : null,
-        profile: profile,
-        baseElapsedSeconds: enrichment.elapsedSeconds ?? 0,
-      );
+      if (resolver != null && resolver.isAvailable) faceAt = resolver.resolve;
+    }
+  }
+  final diveReason = diveLayerReason(
+    hasDive: diveId != null,
+    positioned: positioned,
+    hasProfile: profile.isNotEmpty,
+  );
+
+  // The species names.
+  var species = const <MediaIdentification>[];
+  var unconfirmed = const <String>{};
+  var names = const <String, String>{};
+  int? scannedMs, videoMs;
+  if (marineLifeLabelsShown) {
+    final found = item.isVideo
+        ? await _readOnce(ref, videoTracksProvider(item.id).future)
+        : await _readOnce(ref, photoDetectionsProvider(item.id).future);
+    if (found != null && found.isNotEmpty) {
+      final chips =
+          await _readOnce(ref, mediaTagChipsProvider(item.id).future) ??
+          const [];
+      final allSpecies =
+          await _readOnce(ref, allSpeciesProvider.future) ?? const [];
+      final byId = {for (final s in allSpecies) s.id: s};
+      species = decisionsAsShown(found, [
+        for (final chip in chips)
+          TaggedSpecies(
+            speciesId: chip.speciesId,
+            scientificName: byId[chip.speciesId]?.scientificName,
+          ),
+      ], now: DateTime.now().toUtc());
+      unconfirmed = {
+        for (final chip in chips)
+          if (chip.unconfirmed) chip.speciesId,
+      };
+      names = {
+        for (final chip in chips)
+          chip.speciesId: byId[chip.speciesId] == null
+              ? chip.storedName
+              : localizedSpeciesName(
+                  l10n,
+                  chip.speciesId,
+                  byId[chip.speciesId]!.commonName,
+                ),
+      };
+    }
+    if (item.isVideo) {
+      try {
+        final run = await ref
+            .read(mediaIdentificationRepositoryProvider)
+            .runFor(item.id);
+        final scanned = run?.scannedMs;
+        final total = run?.videoDurationMs;
+        if (scanned != null && total != null && scanned < total) {
+          scannedMs = scanned;
+          videoMs = total;
+        }
+      } on Object catch (e, stackTrace) {
+        _log.warning(
+          'Reading a video\'s scan failed',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
     }
   }
 
-  if (!marineLifeLabelsShown) return sources;
-  final found = item.isVideo
-      ? await _readOnce(ref, videoTracksProvider(item.id).future)
-      : await _readOnce(ref, photoDetectionsProvider(item.id).future);
-  if (found == null || found.isEmpty) return sources;
-  final chips =
-      await _readOnce(ref, mediaTagChipsProvider(item.id).future) ?? const [];
-  final allSpecies =
-      await _readOnce(ref, allSpeciesProvider.future) ?? const [];
-  final byId = {for (final s in allSpecies) s.id: s};
-  final tagged = [
-    for (final chip in chips)
-      TaggedSpecies(
-        speciesId: chip.speciesId,
-        scientificName: byId[chip.speciesId]?.scientificName,
-      ),
-  ];
   return OverlaySources(
     units: units,
-    faceAt: sources.faceAt,
-    profile: sources.profile,
-    baseElapsedSeconds: sources.baseElapsedSeconds,
-    species: decisionsAsShown(found, tagged, now: DateTime.now().toUtc()),
-    unconfirmedSpeciesIds: {
-      for (final chip in chips)
-        if (chip.unconfirmed) chip.speciesId,
-    },
-    speciesNames: {
-      for (final chip in chips)
-        chip.speciesId: byId[chip.speciesId] == null
-            ? chip.storedName
-            : localizedSpeciesName(
-                l10n,
-                chip.speciesId,
-                byId[chip.speciesId]!.commonName,
-              ),
-    },
+    faceAt: diveReason == null ? faceAt : null,
+    profile: diveReason == null ? profile : null,
+    baseElapsedSeconds: enrichment?.elapsedSeconds ?? 0,
+    species: species,
+    unconfirmedSpeciesIds: unconfirmed,
+    speciesNames: names,
+    diveReason: diveReason,
+    speciesReason: marineLifeLabelsShown
+        ? speciesLayerReason(
+            analysed: species.isNotEmpty,
+            hasNames: hasExportableNames(species, video: item.isVideo),
+          )
+        : LayerUnavailable.notAnalysed,
+    scannedMs: scannedMs,
+    videoMs: videoMs,
   );
 }
+
+/// Whether any of [shown] has a name an export carries: a tag, or the
+/// app's confident name.
+bool hasExportableNames(
+  List<MediaIdentification> shown, {
+  required bool video,
+}) => shown.any((found) {
+  if (found.isTrack != video) return false;
+  final kind = labelKind(found, playing: video, mode: LabelMode.names);
+  return kind == TrackLabelKind.accepted || kind == TrackLabelKind.confident;
+});
 
 /// Reads an auto-disposing provider's value once, holding a listener so it
 /// is not disposed mid-await. Null when it fails: the layer is then left

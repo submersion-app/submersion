@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion_transcoder/submersion_transcoder.dart';
+
+import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
+import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_flow.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_sheet.dart';
+import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
+import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
+import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+class _NoEncoder implements ColorEncoder {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+MediaItem _item(String id, {MediaType type = MediaType.photo}) => MediaItem(
+  id: id,
+  diveId: 'd1',
+  mediaType: type,
+  sourceType: MediaSourceType.platformGallery,
+  takenAt: DateTime.utc(2026),
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+  width: 1600,
+  height: 900,
+  durationSeconds: type == MediaType.video ? 30 : null,
+);
+
+const _units = AppSettings();
+const _ready = OverlaySources(units: _units);
+
+PerdixFaceData _face(int s) =>
+    PerdixFaceData(diveTimeSeconds: s, depthMeters: 10);
+
+/// The Export with overlays sheet (issue #5143).
+void main() {
+  late List<(OverlayExportChoices, OverlayExportDestination)> exports;
+
+  Future<ProviderContainer> pump(
+    WidgetTester tester,
+    List<MediaItem> items, {
+    Map<String, OverlaySources> sources = const {},
+    bool encoder = true,
+    Size size = const Size(420, 1000),
+  }) async {
+    exports = [];
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    late ProviderContainer container;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          colorEncoderProvider.overrideWithValue(encoder ? _NoEncoder() : null),
+          transcodeEngineProvider.overrideWithValue(null),
+          resolvedFullResolutionProvider.overrideWith(
+            (ref, item) async =>
+                const ResolvedAssetResult(status: ResolutionStatus.unavailable),
+          ),
+        ],
+        child: Consumer(
+          builder: (context, ref, _) {
+            container = ProviderScope.containerOf(context);
+            return MaterialApp(
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: Scaffold(
+                body: OverlayExportSheet(
+                  items: items,
+                  readSources: (ref, item, l10n, {withFace = true}) async =>
+                      sources[item.id] ?? _ready,
+                  onExport: (choices, destination) async {
+                    exports.add((choices, destination));
+                    return true;
+                  },
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return container;
+  }
+
+  SwitchListTile layer(WidgetTester tester, String title) =>
+      tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
+
+  testWidgets('a layer with nothing to draw is off and says why', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      [_item('p1')],
+      sources: {
+        'p1': const OverlaySources(
+          units: _units,
+          diveReason: LayerUnavailable.noDive,
+          speciesReason: LayerUnavailable.notAnalysed,
+        ),
+      },
+    );
+    expect(layer(tester, 'Dive computer').onChanged, isNull);
+    expect(layer(tester, 'Dive profile').onChanged, isNull);
+    expect(find.text('No dive linked'), findsNWidgets(2));
+  });
+
+  testWidgets('a selection has a layer when any item has it', (tester) async {
+    await pump(
+      tester,
+      [_item('p1'), _item('p2')],
+      sources: {
+        'p1': const OverlaySources(
+          units: _units,
+          diveReason: LayerUnavailable.noDive,
+        ),
+        'p2': const OverlaySources(units: _units, faceAt: _face, profile: []),
+      },
+    );
+    expect(layer(tester, 'Dive computer').onChanged, isNotNull);
+  });
+
+  testWidgets('the resolution row shows only with a video', (tester) async {
+    await pump(tester, [_item('p1')]);
+    expect(find.text('Resolution'), findsNothing);
+    await pump(tester, [_item('v1', type: MediaType.video)]);
+    expect(find.text('Resolution'), findsOneWidget);
+    expect(find.text('720p'), findsOneWidget);
+  });
+
+  testWidgets('Save and Share export with the choices', (tester) async {
+    await pump(tester, [_item('v1', type: MediaType.video)]);
+    await tester.tap(find.text('720p'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(exports.single.$2, OverlayExportDestination.save);
+    expect(exports.single.$1.resolution, ExportResolution.p720);
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    expect(exports.last.$2, OverlayExportDestination.share);
+  });
+
+  testWidgets('with no video encoder, a video-only selection cannot export', (
+    tester,
+  ) async {
+    await pump(tester, [_item('v1', type: MediaType.video)], encoder: false);
+    expect(find.text("Video export isn't available on Linux"), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+    expect(find.text('Share'), findsNothing);
+  });
+
+  testWidgets('a partly scanned video says how much was scanned', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      [_item('v1', type: MediaType.video)],
+      sources: {
+        'v1': const OverlaySources(
+          units: _units,
+          scannedMs: 130000,
+          videoMs: 300000,
+        ),
+      },
+    );
+    expect(find.text('Scanned 2:10 of 5:00'), findsOneWidget);
+  });
+
+  testWidgets('dragging the face moves it and the place is remembered', (
+    tester,
+  ) async {
+    final container = await pump(
+      tester,
+      [_item('p1')],
+      sources: {
+        'p1': const OverlaySources(units: _units, faceAt: _face, profile: []),
+      },
+    );
+    final before = container.read(overlayExportChoicesProvider).faceFraction;
+    await tester.drag(
+      find.byKey(OverlayExportSheet.faceKey),
+      const Offset(-60, 40),
+    );
+    await tester.pumpAndSettle();
+    final after = container.read(overlayExportChoicesProvider).faceFraction;
+    expect(after.dx, lessThan(before.dx));
+    expect(after.dy, greaterThan(before.dy));
+  });
+}

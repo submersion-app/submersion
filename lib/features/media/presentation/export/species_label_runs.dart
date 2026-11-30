@@ -60,8 +60,6 @@ List<LabelRun> speciesLabelRuns({
   required double scale,
   int stepMs = 100,
 }) {
-  final logical = Size(frame.width / scale, frame.height / scale);
-  final picture = Offset.zero & logical;
   final runs = <LabelRun>[];
   final open = <String, ({TrackLabel label, List<LabelKey> keys})>{};
 
@@ -81,31 +79,13 @@ List<LabelRun> speciesLabelRuns({
 
   for (var ms = 0; ms < clipMs; ms += stepMs) {
     final seen = <String>{};
-    for (final label in labelsAt(
-      shown,
-      ms,
-      playing: true,
-      mode: LabelMode.names,
+    for (final (label, key) in labelKeysAt(
+      shown: shown,
       unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+      ms: ms,
+      frame: frame,
+      scale: scale,
     )) {
-      if (label.kind != TrackLabelKind.accepted &&
-          label.kind != TrackLabelKind.confident) {
-        continue;
-      }
-      final b = label.box;
-      final onScreen = Rect.fromLTWH(
-        b.x * logical.width,
-        b.y * logical.height,
-        b.width * logical.width,
-        b.height * logical.height,
-      );
-      final at = TrackLabelGeometry.of(onScreen, picture);
-      final key = LabelKey(
-        ms: ms,
-        dot: at.dot * scale,
-        pillCentre: at.pillCentre * scale,
-        pillBelow: at.pillBelow,
-      );
       final id = label.identificationId;
       seen.add(id);
       final current = open[id];
@@ -130,6 +110,57 @@ List<LabelRun> speciesLabelRuns({
   return runs;
 }
 
+/// The exported names on a video at [ms], each with where it is drawn
+/// on the [frame] (output pixels, [scale] per logical one): what
+/// [speciesLabelRuns] keys, and what the export sheet's preview draws.
+List<(TrackLabel, LabelKey)> labelKeysAt({
+  required List<MediaIdentification> shown,
+  required Set<String> unconfirmedSpeciesIds,
+  required int ms,
+  required Size frame,
+  required double scale,
+}) {
+  final logical = Size(frame.width / scale, frame.height / scale);
+  final picture = Offset.zero & logical;
+  return [
+    for (final label in labelsAt(
+      shown,
+      ms,
+      playing: true,
+      mode: LabelMode.names,
+      unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+    ))
+      if (label.kind == TrackLabelKind.accepted ||
+          label.kind == TrackLabelKind.confident)
+        (label, _keyAt(label, ms, logical, picture, scale)),
+  ];
+}
+
+LabelKey _keyAt(
+  TrackLabel label,
+  int ms,
+  Size logical,
+  Rect picture,
+  double scale,
+) {
+  final b = label.box;
+  final at = TrackLabelGeometry.of(
+    Rect.fromLTWH(
+      b.x * logical.width,
+      b.y * logical.height,
+      b.width * logical.width,
+      b.height * logical.height,
+    ),
+    picture,
+  );
+  return LabelKey(
+    ms: ms,
+    dot: at.dot * scale,
+    pillCentre: at.pillCentre * scale,
+    pillBelow: at.pillBelow,
+  );
+}
+
 /// The names an exported photo carries (issue #5143): the same rule as a
 /// video's, each a single key at its box.
 List<LabelRun> photoLabelRuns({
@@ -152,28 +183,14 @@ List<LabelRun> photoLabelRuns({
   ];
 }
 
-LabelRun _photoRun(TrackLabel label, Size logical, Rect picture, double scale) {
-  final b = label.box;
-  final at = TrackLabelGeometry.of(
-    Rect.fromLTWH(
-      b.x * logical.width,
-      b.y * logical.height,
-      b.width * logical.width,
-      b.height * logical.height,
-    ),
-    picture,
-  );
-  return LabelRun(
-    label: label,
-    keys: [
-      LabelKey(
-        ms: 0,
-        dot: at.dot * scale,
-        pillCentre: at.pillCentre * scale,
-        pillBelow: at.pillBelow,
-      ),
-    ],
-    startMs: 0,
-    endMs: 1,
-  );
-}
+LabelRun _photoRun(
+  TrackLabel label,
+  Size logical,
+  Rect picture,
+  double scale,
+) => LabelRun(
+  label: label,
+  keys: [_keyAt(label, 0, logical, picture, scale)],
+  startMs: 0,
+  endMs: 1,
+);

@@ -8,6 +8,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/overlay_export/face_second_runs.dart';
+import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
 import 'package:submersion/features/media/presentation/export/overlay_sprite_renderer.dart';
@@ -33,6 +34,10 @@ class OverlaySources {
     this.unconfirmedSpeciesIds = const {},
     this.speciesNames = const {},
     required this.units,
+    this.diveReason,
+    this.speciesReason,
+    this.scannedMs,
+    this.videoMs,
   });
 
   /// The readout at a dive second: the viewer's resolver.
@@ -53,6 +58,17 @@ class OverlaySources {
   final Map<String, String> speciesNames;
 
   final UnitFormatterSettings units;
+
+  /// Why the face and the profile cannot be drawn, or null.
+  final LayerUnavailable? diveReason;
+
+  /// Why species names cannot be drawn, or null.
+  final LayerUnavailable? speciesReason;
+
+  /// How much of a video its scan has covered, when it has not covered it
+  /// all: labels are drawn only there.
+  final int? scannedMs;
+  final int? videoMs;
 }
 
 /// An export's overlay, its sprites written as PNGs in a folder of its own.

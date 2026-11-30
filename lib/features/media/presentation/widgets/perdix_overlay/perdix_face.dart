@@ -20,9 +20,12 @@ class PerdixFace extends StatelessWidget {
     super.key,
     required this.data,
     required this.settings,
-    this.width = 300,
+    this.width = defaultWidth,
     this.showDragHandle = false,
   });
+
+  /// The face's width when none is given, in logical pixels.
+  static const double defaultWidth = 300;
 
   final PerdixFaceData data;
   final UnitFormatterSettings settings;
