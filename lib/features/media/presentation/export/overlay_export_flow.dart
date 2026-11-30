@@ -4,6 +4,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
@@ -14,6 +15,8 @@ import 'package:submersion/features/media/presentation/export/overlay_export_sav
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/features/media/presentation/widgets/video_share_progress_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+final _log = LoggerService.forClass(OverlayExportDestination);
 
 /// Where an export goes once written (issue #5143).
 enum OverlayExportDestination { share, save }
@@ -64,12 +67,25 @@ Future<bool> exportWithOverlays(
     },
   );
 
+  // The video dialog, with its Cancel, only when a video will be encoded.
+  final hasEncoder = ref.read(colorEncoderProvider) != null;
+  final encodesVideo = items.any(
+    (i) => i.isVideo && canExportWithOverlays(i, hasEncoder: hasEncoder),
+  );
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => items.any((i) => i.isVideo)
-        ? VideoShareProgressDialog(progress: progress, onCancel: cancel.cancel)
-        : const Center(child: CircularProgressIndicator(color: Colors.white)),
+    // Back would close the dialog this flow closes itself when it is done,
+    // which then pops the page underneath instead.
+    builder: (_) => PopScope(
+      canPop: false,
+      child: encodesVideo
+          ? VideoShareProgressDialog(
+              progress: progress,
+              onCancel: cancel.cancel,
+            )
+          : const Center(child: CircularProgressIndicator(color: Colors.white)),
+    ),
   );
   var dialogVisible = true;
   void dismissDialog() {
@@ -118,7 +134,19 @@ Future<bool> exportWithOverlays(
         if (destination == OverlayExportDestination.share) {
           await (share ?? _shareFiles)(files, origin);
         } else {
-          delivered = await (save ?? saveExportedFiles)(files);
+          try {
+            delivered = await (save ?? saveExportedFiles)(files);
+          } on Object catch (e, stackTrace) {
+            // A refused photo library or an unwritable folder: said plainly,
+            // the details only in the log.
+            _log.warning(
+              'Saving an export failed',
+              error: e,
+              stackTrace: stackTrace,
+            );
+            tell(l10n.media_overlayExport_saveFailed);
+            return false;
+          }
         }
         final lines = [
           if (delivered && destination == OverlayExportDestination.save)

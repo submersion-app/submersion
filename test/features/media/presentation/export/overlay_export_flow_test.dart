@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -29,6 +30,7 @@ void main() {
     required OverlayExportDestination destination,
     required OverlayExportPreparation outcome,
     bool saveSucceeds = true,
+    bool saveThrows = false,
   }) async {
     final shared = <List<XFile>>[];
     final saved = <List<XFile>>[];
@@ -61,6 +63,7 @@ void main() {
       prepare: (onProgress, cancel, backgroundEntries) async => outcome,
       share: (files, _) async => shared.add(files),
       save: (files) async {
+        if (saveThrows) throw StateError('photo library access denied');
         saved.add(files);
         return saveSucceeds;
       },
@@ -145,5 +148,66 @@ void main() {
     );
     expect(result.shared, isEmpty);
     expect(find.textContaining('background'), findsOneWidget);
+  });
+
+  testWidgets('a save that fails says so, not as a share error', (
+    tester,
+  ) async {
+    await run(
+      tester,
+      destination: OverlayExportDestination.save,
+      saveThrows: true,
+      outcome: OverlayExportReady(
+        files: [file],
+        written: const [],
+        failed: 0,
+        skipped: 0,
+      ),
+    );
+    expect(find.text("Couldn't save the export. Try again."), findsOneWidget);
+    expect(find.textContaining('access denied'), findsNothing);
+  });
+
+  testWidgets('Back does not close the progress dialog', (tester) async {
+    late BuildContext ctx;
+    late WidgetRef widgetRef;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Consumer(
+              builder: (context, ref, _) {
+                ctx = context;
+                widgetRef = ref;
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    final gate = Completer<OverlayExportPreparation>();
+    final done = exportWithOverlays(
+      ctx,
+      widgetRef,
+      [_photo('p1')],
+      const OverlayExportChoices(),
+      OverlayExportDestination.share,
+      prepare: (onProgress, cancel, entries) => gate.future,
+      share: (files, _) async {},
+    );
+    await tester.pump();
+    final popped = await tester.binding.handlePopRoute();
+    await tester.pump();
+    expect(popped, isTrue);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    gate.complete(const OverlayExportCancelled());
+    await tester.pumpAndSettle();
+    await done;
+    // The page the export was opened from is still there.
+    expect(find.byType(Scaffold), findsOneWidget);
   });
 }
