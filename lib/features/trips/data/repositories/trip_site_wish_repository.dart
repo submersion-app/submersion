@@ -45,8 +45,8 @@ class TripSiteWishRepository {
   /// Writes [current] over [loaded], as a trip's sitting saves its wish
   /// list: wishes missing from [current] are deleted, changed ones updated
   /// and new ones added, keeping their ids. A new wish for a site the trip
-  /// already has a stored wish for (another device's) is not added again.
-  /// Answers whether any row changed.
+  /// already has a stored wish for (another device's) is not added again,
+  /// nor staged for sync. Answers whether any row changed.
   Future<bool> applyChanges(
     String tripId,
     List<TripSiteWish> loaded,
@@ -72,10 +72,24 @@ class TripSiteWishRepository {
           if (!after.contains(w.id)) w.id,
       ];
       final now = DateTime.now().millisecondsSinceEpoch;
+      // Removals first: a site taken off and wished for again in one save
+      // frees its pair before the new wish claims it.
+      if (removed.isNotEmpty) {
+        await (_db.delete(
+          _db.tripSiteWishes,
+        )..where((t) => t.id.isIn(removed))).go();
+        await _syncRepository.logDeletions(
+          entityType: tripSiteWishEntity,
+          recordIds: removed,
+        );
+      }
+      var inserted = 0;
       for (final w in added) {
-        await _db
+        // Null when the pair was claimed since it was read, by a sync or
+        // another save: that wish stands for this one, and nothing is staged.
+        final row = await _db
             .into(_db.tripSiteWishes)
-            .insert(
+            .insertReturningOrNull(
               TripSiteWishesCompanion.insert(
                 id: w.id,
                 tripId: tripId,
@@ -84,8 +98,11 @@ class TripSiteWishRepository {
                 createdAt: w.createdAt.millisecondsSinceEpoch,
                 updatedAt: now,
               ),
-              mode: InsertMode.insertOrIgnore,
+              // No target: a clash on the (trip, site) key does nothing too.
+              onConflict: DoNothing(target: const []),
             );
+        if (row == null) continue;
+        inserted++;
         await _syncRepository.markRecordPending(
           entityType: tripSiteWishEntity,
           recordId: w.id,
@@ -107,17 +124,7 @@ class TripSiteWishRepository {
           localUpdatedAt: now,
         );
       }
-      if (removed.isNotEmpty) {
-        await (_db.delete(
-          _db.tripSiteWishes,
-        )..where((t) => t.id.isIn(removed))).go();
-        await _syncRepository.logDeletions(
-          entityType: tripSiteWishEntity,
-          recordIds: removed,
-        );
-      }
-      final wrote =
-          added.isNotEmpty || changed.isNotEmpty || removed.isNotEmpty;
+      final wrote = inserted > 0 || changed.isNotEmpty || removed.isNotEmpty;
       if (wrote) SyncEventBus.notifyLocalChange();
       return wrote;
     } catch (e, stackTrace) {

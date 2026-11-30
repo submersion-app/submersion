@@ -143,6 +143,38 @@ void main() {
     },
   );
 
+  test('a site removed and wished for again in one save is kept', () async {
+    await repository.applyChanges('trip-1', const [], [wish('a', 'reef')]);
+    final loaded = await repository.getByTripId('trip-1');
+    final wrote = await repository.applyChanges('trip-1', loaded, [
+      wish('b', 'reef'),
+    ]);
+    expect(wrote, isTrue);
+    expect((await repository.getByTripId('trip-1')).map((w) => w.id), ['b']);
+    expect(await pendingIds(), contains('b'));
+    expect(await tombstones(), ['a']);
+  });
+
+  test('a wish whose site is claimed during the save is not staged', () async {
+    await repository.applyChanges('trip-1', const [], [wish('a', 'wall')]);
+    final loaded = await repository.getByTripId('trip-1');
+    // Another write claims the pair after the read, while the save removes
+    // the wall.
+    await db.customStatement(
+      'CREATE TEMP TRIGGER claim_reef AFTER DELETE ON trip_site_wishes '
+      'BEGIN INSERT INTO trip_site_wishes '
+      '(id, trip_id, site_id, created_at, updated_at) '
+      "VALUES ('theirs', 'trip-1', 'reef', 0, 0); END",
+    );
+    addTearDown(() => db.customStatement('DROP TRIGGER claim_reef'));
+
+    await repository.applyChanges('trip-1', loaded, [wish('mine', 'reef')]);
+    expect((await repository.getByTripId('trip-1')).map((w) => w.id), [
+      'theirs',
+    ]);
+    expect(await pendingIds(), isNot(contains('mine')));
+  });
+
   test('a wish goes with its trip and with its site', () async {
     await repository.applyChanges('trip-1', const [], [
       wish('a', 'reef'),

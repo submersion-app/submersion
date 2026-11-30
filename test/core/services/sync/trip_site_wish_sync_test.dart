@@ -132,6 +132,67 @@ void main() {
       expect(await wishIds(), ['wish-0']);
     });
 
+    Future<void> stampLocal({int? checkedOffAt, String? hlc}) async {
+      await (db.update(
+        db.tripSiteWishes,
+      )..where((t) => t.id.equals('wish-1'))).write(
+        TripSiteWishesCompanion(
+          checkedOffAt: Value(checkedOffAt),
+          hlc: Value(hlc),
+        ),
+      );
+    }
+
+    const older = '2026-12-01T00:00:00.000-0000';
+    const newer = '2026-12-02T00:00:00.000-0000';
+
+    test('keep a newer tick from the copy that gives way', () async {
+      // Marking stamps the row's own clock, so the stamp comes after it.
+      await SyncRepository().markRecordPending(
+        entityType: 'tripSiteWishes',
+        recordId: 'wish-1',
+        localUpdatedAt: 1,
+      );
+      await stampLocal(checkedOffAt: 4, hlc: newer);
+      await serializer.upsertRecord('tripSiteWishes', {
+        ...peerCopy('wish-0'),
+        'hlc': older,
+      });
+      expect(await wishIds(), ['wish-0']);
+      final kept = await serializer.fetchRecord('tripSiteWishes', 'wish-0');
+      expect(kept!['checkedOffAt'], 4);
+      // The tick made here still goes out, under the id that survived.
+      final marks = await db
+          .customSelect(
+            'SELECT record_id FROM sync_records '
+            "WHERE entity_type = 'tripSiteWishes'",
+          )
+          .get();
+      expect(marks.map((r) => r.read<String>('record_id')), ['wish-0']);
+    });
+
+    test('take a newer tick from the copy that is skipped', () async {
+      await stampLocal(hlc: older);
+      await serializer.upsertRecord('tripSiteWishes', {
+        ...peerCopy('wish-9', checkedOffAt: 7),
+        'hlc': newer,
+      });
+      expect(await wishIds(), ['wish-1']);
+      final kept = await serializer.fetchRecord('tripSiteWishes', 'wish-1');
+      expect(kept!['checkedOffAt'], 7);
+    });
+
+    test('take the newest tick within one batch', () async {
+      await stampLocal(hlc: older);
+      await serializer.upsertRecords('tripSiteWishes', [
+        {...peerCopy('wish-0'), 'hlc': older},
+        {...peerCopy('wish-5', checkedOffAt: 8), 'hlc': newer},
+      ]);
+      expect(await wishIds(), ['wish-0']);
+      final kept = await serializer.fetchRecord('tripSiteWishes', 'wish-0');
+      expect(kept!['checkedOffAt'], 8);
+    });
+
     test('still update a copy arriving again under its own id', () async {
       await serializer.upsertRecords('tripSiteWishes', [
         {...peerCopy('wish-1'), 'checkedOffAt': 9, 'updatedAt': 3},

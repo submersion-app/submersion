@@ -48,11 +48,13 @@ log under its trip, and tombstoned by diver deletion. It is additive, so the
 compatibility floor does not move.
 
 Two devices that wish for the same site on a trip while apart mint two ids
-for one pair. Sync settles them on the lowest id, as it does for the other
-junctions with a unique pair (`_reconcileJunctionIds`): a local copy under a
-higher id gives way to the incoming row, and an incoming row whose pair is
-held here under a lower id is skipped, since the peer drops its own copy when
-this device's row reaches it.
+for one pair. Sync settles them into one wish: the lowest id survives, as for
+the other junctions with a unique pair (`_reconcileJunctionIds`), and it
+carries the tick of whichever copy changed last, by clock, so a tick or
+untick made on either device outlives the copy it was made on. When the
+incoming copy survives, the local one's pending sync mark moves to it, so a
+tick made here and not yet published still goes out. Both devices apply the
+same rule to the same two copies and converge without republishing.
 
 Planned and dived are not stored. They are read from the trip's dives at the
 site (its side trips' included), using the same "undived plan" query as the

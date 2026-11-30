@@ -5624,56 +5624,111 @@ class SyncDataSerializer {
   ///
   /// A wish has its own uuid and a unique (trip, site) pair, so two devices
   /// that each wish for the same site on a trip while apart mint two ids for
-  /// one pair. As in [_applySetBundleListRows], the pair is first settled on
-  /// the lowest id; the insert then updates a row arriving again under its
-  /// own id, which is how a check-off travels, and does nothing for a pair
-  /// this device still holds under a lower id: the peer drops its copy when
-  /// this device's row reaches it.
+  /// one pair. Both copies are settled into one: the lowest id survives, as
+  /// [_reconcileJunctionIds] rules for every junction, and it carries the
+  /// tick of whichever copy changed last ([_settleWishes]), so a tick or
+  /// untick made on either device outlives the copy it was made on. Both
+  /// devices run the same rule over the same two copies and converge without
+  /// republishing.
+  ///
+  /// When the incoming copy survives, the local one is replaced and its
+  /// pending sync mark moves to the surviving id, so a tick made here and not
+  /// yet published still goes out. When the local copy survives, it takes
+  /// the incoming tick if that is newer and the incoming row is not stored.
+  /// A row arriving again under its own id updates it, which is how a tick
+  /// travels.
   Future<void> _applyTripSiteWishRows(
     List<Map<String, dynamic>> records,
   ) async {
-    final rows = _lowestIdPerPair([
-      for (final r in records) TripSiteWishRow.fromJson(r),
-    ], (r) => (parent: r.tripId, child: r.siteId, id: r.id));
-    await _reconcileJunctionIds(
-      'trip_site_wishes',
-      parentColumn: 'trip_id',
-      childColumn: 'site_id',
-      pairs: [
-        for (final r in rows) (parent: r.tripId, child: r.siteId, id: r.id),
-      ],
-    );
+    if (records.isEmpty) return;
+    final incoming = <(String, String), TripSiteWishRow>{};
+    for (final r in records.map(TripSiteWishRow.fromJson)) {
+      final pair = (r.tripId, r.siteId);
+      final held = incoming[pair];
+      incoming[pair] = held == null ? r : _settleWishes(held, r);
+    }
+    final tripIds = {for (final (tripId, _) in incoming.keys) tripId};
+    final local = {
+      for (final row in await (_db.select(
+        _db.tripSiteWishes,
+      )..where((t) => t.tripId.isIn(tripIds))).get())
+        (row.tripId, row.siteId): row,
+    };
     await _db.batch((batch) {
-      for (final r in rows) {
+      for (final MapEntry(key: pair, value: row) in incoming.entries) {
+        final rival = local[pair];
+        if (rival == null || rival.id == row.id) {
+          _upsertWish(batch, row);
+          continue;
+        }
+        final settled = _settleWishes(rival, row);
+        if (settled.id == rival.id) {
+          if (settled != rival) _upsertWish(batch, settled);
+          continue;
+        }
         batch.customStatement(
-          'INSERT INTO trip_site_wishes '
-          '(id, trip_id, site_id, checked_off_at, created_at, updated_at, '
-          'hlc) VALUES (?, ?, ?, ?, ?, ?, ?) '
-          'ON CONFLICT(id) DO UPDATE SET '
-          'trip_id = excluded.trip_id, '
-          'site_id = excluded.site_id, '
-          'checked_off_at = excluded.checked_off_at, '
-          'created_at = excluded.created_at, '
-          'updated_at = excluded.updated_at, '
-          'hlc = excluded.hlc '
-          'ON CONFLICT DO NOTHING',
-          [
-            r.id,
-            r.tripId,
-            r.siteId,
-            r.checkedOffAt,
-            r.createdAt,
-            r.updatedAt,
-            r.hlc,
-          ],
+          'UPDATE sync_records SET record_id = ? '
+          "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
+          'AND NOT EXISTS (SELECT 1 FROM sync_records '
+          "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
+          [settled.id, rival.id, settled.id],
         );
+        batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
+          rival.id,
+        ]);
+        _upsertWish(batch, settled);
       }
     });
     // A raw statement tells no watcher; the trip's Dives tab refreshes from
     // these.
-    if (rows.isNotEmpty) {
-      _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});
+    _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});
+  }
+
+  /// One wish from two copies of the same (trip, site) pair: the lower id,
+  /// with the tick and clocks of the copy changed last. The clock decides
+  /// when both copies carry one, `updated_at` otherwise, and the lower id
+  /// when they tie, so every device settles the same pair the same way.
+  static TripSiteWishRow _settleWishes(TripSiteWishRow a, TripSiteWishRow b) {
+    final (low, high) = a.id.compareTo(b.id) <= 0 ? (a, b) : (b, a);
+    int changedLater(TripSiteWishRow x, TripSiteWishRow y) {
+      final (xh, yh) = (x.hlc, y.hlc);
+      // Sync writes canonical, padded HLCs, which order as strings.
+      if (xh != null && yh != null && xh != yh) return xh.compareTo(yh);
+      return x.updatedAt.compareTo(y.updatedAt);
     }
+
+    final latest = changedLater(high, low) > 0 ? high : low;
+    return low.copyWith(
+      checkedOffAt: Value(latest.checkedOffAt),
+      updatedAt: latest.updatedAt,
+      hlc: Value(latest.hlc),
+    );
+  }
+
+  /// Stages [row] over the wish of the same id, or as a new wish.
+  static void _upsertWish(Batch batch, TripSiteWishRow row) {
+    batch.customStatement(
+      'INSERT INTO trip_site_wishes '
+      '(id, trip_id, site_id, checked_off_at, created_at, updated_at, hlc) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'trip_id = excluded.trip_id, '
+      'site_id = excluded.site_id, '
+      'checked_off_at = excluded.checked_off_at, '
+      'created_at = excluded.created_at, '
+      'updated_at = excluded.updated_at, '
+      'hlc = excluded.hlc '
+      'ON CONFLICT DO NOTHING',
+      [
+        row.id,
+        row.tripId,
+        row.siteId,
+        row.checkedOffAt,
+        row.createdAt,
+        row.updatedAt,
+        row.hlc,
+      ],
+    );
   }
 
   /// [rows] reduced to one entry per natural pair, the LOWEST id winning.
