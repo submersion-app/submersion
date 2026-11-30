@@ -60,6 +60,7 @@ struct ColorTimelineKey {
 final class ColorEncoder {
   static func encode(
     source: String, output: String, keys: [ColorTimelineKey], location: String?,
+    overlay: [String: Any]? = nil, shortSide: Int? = nil,
     onProgress: @escaping (Double) -> Void,
     isCancelled: @escaping () -> Bool
   ) throws {
@@ -72,6 +73,13 @@ final class ColorEncoder {
       throw ColorEncodeError.failed("no video track in the source")
     }
     let traits = SourceTraits(format: format, track: videoTrack)
+    // The copy's stored size: the source's, or brought down so its short
+    // side is [shortSide] (issue #5143), as the Dart scaledOutputSize does.
+    let outSize = scaledSize(width: traits.width, height: traits.height, shortSide: shortSide)
+    let compositor = OverlayCompositor(
+      channel: overlay,
+      storedSize: CGSize(width: outSize.width, height: outSize.height),
+      preferredTransform: videoTrack.preferredTransform)
     let tmpURL = URL(fileURLWithPath: output + ".tmp")
     try? FileManager.default.removeItem(at: tmpURL)
     func discard() { try? FileManager.default.removeItem(at: tmpURL) }
@@ -94,7 +102,8 @@ final class ColorEncoder {
     reader.add(videoOut)
 
     let videoIn = AVAssetWriterInput(
-      mediaType: .video, outputSettings: traits.writerSettings)
+      mediaType: .video,
+      outputSettings: traits.writerSettings(width: outSize.width, height: outSize.height))
     videoIn.expectsMediaDataInRealTime = false
     videoIn.transform = videoTrack.preferredTransform
     guard writer.canAdd(videoIn) else {
@@ -106,8 +115,8 @@ final class ColorEncoder {
       assetWriterInput: videoIn,
       sourcePixelBufferAttributes: [
         kCVPixelBufferPixelFormatTypeKey as String: traits.pixelFormat,
-        kCVPixelBufferWidthKey as String: traits.width,
-        kCVPixelBufferHeightKey as String: traits.height,
+        kCVPixelBufferWidthKey as String: outSize.width,
+        kCVPixelBufferHeightKey as String: outSize.height,
         kCVPixelBufferIOSurfacePropertiesKey as String: [:],
       ])
 
@@ -161,7 +170,9 @@ final class ColorEncoder {
             let src = CMSampleBufferGetImageBuffer(sample)
           else { throw ColorEncodeError.failed("no pixel buffer") }
           let dst = try kernel.render(
-            src, matrix: timeline.matrix(atMs: ms), pool: pool)
+            src, matrix: timeline.matrix(atMs: ms), pool: pool,
+            overlay: compositor?.image(atMs: ms),
+            outSize: CGSize(width: outSize.width, height: outSize.height))
           if !adaptor.append(dst, withPresentationTime: pts) {
             throw ColorEncodeError.failed(
               writer.error?.localizedDescription ?? "append failed")
@@ -241,6 +252,18 @@ final class ColorEncoder {
       discard()
       throw ColorEncodeError.failed("finalize: \(error.localizedDescription)")
     }
+  }
+
+  /// [width] by [height] with the short side brought down to [shortSide],
+  /// the aspect kept and both sides even; never larger than it was.
+  static func scaledSize(width: Int, height: Int, shortSide: Int?) -> (width: Int, height: Int) {
+    let short = min(width, height)
+    guard let target = shortSide, short > target else { return (width, height) }
+    let scale = Double(target) / Double(short)
+    func even(_ v: Double) -> Int { Int((v / 2).rounded()) * 2 }
+    return width <= height
+      ? (target, even(Double(height) * scale))
+      : (even(Double(width) * scale), target)
   }
 
   /// Codes for a device that cannot do this source, as opposed to a fault.
@@ -345,7 +368,19 @@ private struct SourceTraits {
   let width: Int
   let height: Int
   let pixelFormat: OSType
-  let writerSettings: [String: Any]
+  private let colour: [String: Any]
+  private let compression: [String: Any]
+
+  /// The writer's settings for a copy [width] by [height] (stored).
+  func writerSettings(width: Int, height: Int) -> [String: Any] {
+    [
+      AVVideoCodecKey: codec,
+      AVVideoWidthKey: width,
+      AVVideoHeightKey: height,
+      AVVideoColorPropertiesKey: colour,
+      AVVideoCompressionPropertiesKey: compression,
+    ]
+  }
 
   init(format: CMFormatDescription, track: AVAssetTrack) {
     let ext = (CMFormatDescriptionGetExtensions(format) as? [String: Any]) ?? [:]
@@ -373,7 +408,7 @@ private struct SourceTraits {
       : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
 
     let hdr = transfer != 0
-    let colour: [String: Any] = [
+    colour = [
       AVVideoColorPrimariesKey:
         ext[kCMFormatDescriptionExtension_ColorPrimaries as String] as? String
         ?? (hdr ? AVVideoColorPrimaries_ITU_R_2020 : AVVideoColorPrimaries_ITU_R_709_2),
@@ -400,13 +435,7 @@ private struct SourceTraits {
     if let light = ext[kCMFormatDescriptionExtension_ContentLightLevelInfo as String] {
       compression[kVTCompressionPropertyKey_ContentLightLevelInfo as String] = light
     }
-    writerSettings = [
-      AVVideoCodecKey: codec,
-      AVVideoWidthKey: width,
-      AVVideoHeightKey: height,
-      AVVideoColorPropertiesKey: colour,
-      AVVideoCompressionPropertiesKey: compression,
-    ]
+    self.compression = compression
   }
 }
 
@@ -518,13 +547,14 @@ private final class ColorKernel {
       return l <= 1.0 / 12.0 ? sqrt(3.0 * max(l, 0.0))
         : 0.17883277 * log(12.0 * l - 0.28466892) + 0.559910729529562;
     }
-    kernel vec4 correct(__sample s, vec4 r0, vec4 r1, vec4 r2, float mode,
+    kernel vec4 correct(__sample s, __sample ov, vec4 r0, vec4 r1, vec4 r2, float mode,
         vec3 a0, vec3 a1, vec3 a2, vec3 b0, vec3 b1, vec3 b2) {
       vec3 c = s.rgb;
       if (mode < 0.5) {
         vec3 o = vec3(dot(r0.xyz, c) + r0.w, dot(r1.xyz, c) + r1.w,
           dot(r2.xyz, c) + r2.w);
-        return vec4(clamp(o, 0.0, 1.0), s.a);
+        // The overlay (premultiplied, sRGB-encoded) over the corrected frame.
+        return vec4(clamp(o, 0.0, 1.0) * (1.0 - ov.a) + ov.rgb, s.a);
       }
       float white = mode < 1.5 ? 203.0 : 0.26496256042100724;
       vec3 lin = mode < 1.5
@@ -534,6 +564,9 @@ private final class ColorKernel {
       vec3 e = vec3(srgbEnc(l709.r), srgbEnc(l709.g), srgbEnc(l709.b));
       vec3 k = vec3(dot(r0.xyz, e) + r0.w, dot(r1.xyz, e) + r1.w,
         dot(r2.xyz, e) + r2.w);
+      // The overlay goes on here, where 1.0 is SDR reference white, so its
+      // white is the frame's paper white, not the brightest the HDR allows.
+      k = k * (1.0 - ov.a) + ov.rgb;
       vec3 d = vec3(srgbDec(k.r), srgbDec(k.g), srgbDec(k.b));
       vec3 l2020 = max(vec3(dot(b0, d), dot(b1, d), dot(b2, d)), 0.0) * white;
       vec3 back = mode < 1.5
@@ -568,15 +601,31 @@ private final class ColorKernel {
     return out
   }
 
-  func render(_ src: CVPixelBuffer, matrix m: [Float], pool: CVPixelBufferPool) throws
-    -> CVPixelBuffer
-  {
+  /// [src] corrected with [m], brought to [outSize] when that is smaller,
+  /// with [overlay] (the stored frame's overlay at [outSize]) blended in.
+  func render(
+    _ src: CVPixelBuffer, matrix m: [Float], pool: CVPixelBufferPool,
+    overlay: CIImage?, outSize: CGSize
+  ) throws -> CVPixelBuffer {
     var out: CVPixelBuffer?
     CVPixelBufferPoolCreatePixelBuffer(nil, pool, &out)
     guard let dst = out else { throw ColorEncodeError.failed("no output buffer") }
     CVBufferPropagateAttachments(src, dst)
-    let image = CIImage(cvPixelBuffer: src, options: [.colorSpace: NSNull()])
-    var args: [Any] = [image]
+    let extent = CGRect(origin: .zero, size: outSize)
+    var image = CIImage(cvPixelBuffer: src, options: [.colorSpace: NSNull()])
+    if image.extent.size != outSize {
+      let scale = outSize.height / image.extent.height
+      let filter = CIFilter(name: "CILanczosScaleTransform")!
+      filter.setValue(image.clampedToExtent(), forKey: kCIInputImageKey)
+      filter.setValue(scale, forKey: kCIInputScaleKey)
+      filter.setValue(
+        (outSize.width / image.extent.width) / scale, forKey: kCIInputAspectRatioKey)
+      // Clamped first so the edge pixels are not blended with transparency.
+      image = (filter.outputImage ?? image).cropped(to: extent)
+    }
+    let ov = overlay ?? CIImage(color: CIColor(red: 0, green: 0, blue: 0, alpha: 0))
+      .cropped(to: extent)
+    var args: [Any] = [image, ov]
     for i in 0..<3 {
       let offset: Float = m[i * 5 + 3] + m[i * 5 + 4] / 255
       args.append(
@@ -587,10 +636,10 @@ private final class ColorKernel {
     args.append(transfer)
     args.append(contentsOf: ColorKernel.rows(ColorKernel.to709) as [Any])
     args.append(contentsOf: ColorKernel.rows(ColorKernel.to2020) as [Any])
-    guard let corrected = kernel.apply(extent: image.extent, arguments: args) else {
+    guard let corrected = kernel.apply(extent: extent, arguments: args) else {
       throw ColorEncodeError.failed("the colour kernel did not apply")
     }
-    context.render(corrected, to: dst, bounds: image.extent, colorSpace: nil)
+    context.render(corrected, to: dst, bounds: extent, colorSpace: nil)
     return dst
   }
 }
