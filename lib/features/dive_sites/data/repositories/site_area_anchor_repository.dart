@@ -6,7 +6,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     show GeoPoint;
 import 'package:submersion/features/dive_sites/domain/models/site_area_anchor.dart';
 import 'package:submersion/features/dive_sites/domain/utils/area_place_name.dart';
-import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_reads.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart' as domain;
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 
@@ -21,19 +21,12 @@ import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 /// different lake every day gets nothing from yesterday's lake, and the
 /// picker asks the device where it is instead.
 class SiteAreaAnchorRepository {
-  SiteAreaAnchorRepository({AppDatabase? database, TripRepository? trips})
-    : _database = database,
-      _trips = trips;
+  SiteAreaAnchorRepository({AppDatabase? database}) : _database = database;
 
   final AppDatabase? _database;
-  final TripRepository? _trips;
 
+  /// Trips, dives and sites are all read from this one database.
   AppDatabase get _db => _database ?? DatabaseService.instance.database;
-
-  /// Made once: the trip repository sets up repositories of its own. It
-  /// reads the same database as the dives and sites do.
-  late final TripRepository _tripRepository =
-      _trips ?? TripRepository(database: _database);
 
   /// The area of a dive at [at]: the sites of its trip. Null when no trip
   /// holds or covers the dive, or its trip has no dive at a site yet.
@@ -137,10 +130,10 @@ class SiteAreaAnchorRepository {
     String? diverId,
   }) async {
     if (tripId != null) {
-      final filed = await _tripRepository.getTripById(tripId);
+      final filed = await readTripById(_db, tripId);
       if (filed != null) return filed;
     }
-    return _tripRepository.findTripForDate(at, diverId: diverId);
+    return readTripForDate(_db, at, diverId: diverId);
   }
 
   /// The whole journey [filed] is part of: its parent when it is a valid
@@ -154,7 +147,7 @@ class SiteAreaAnchorRepository {
     var root = filed;
     final parentId = filed.parentTripId;
     if (parentId != null && parentId != filed.id) {
-      final parent = await _tripRepository.getTripById(parentId);
+      final parent = await readTripById(_db, parentId);
       if (parent != null && parent.parentTripId == null) root = parent;
     }
     if (root.parentTripId != null) {

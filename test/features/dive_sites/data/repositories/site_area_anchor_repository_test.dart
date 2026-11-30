@@ -1,4 +1,6 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart' show TripsCompanion;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -193,6 +195,25 @@ void main() {
       final anchor = await anchors.forDive(at: at, tripId: 'ashore');
 
       expect(anchor!.siteIds, {'boat-site', 'sibling-site'});
+    });
+
+    test('a trip whose parent is gone counts on its own', () async {
+      // A parent deleted on another device reads as no parent (#3658):
+      // the trip keeps its own dives and gains no side trips.
+      await trip('orphan');
+      await DatabaseService.instance.database
+          .update(DatabaseService.instance.database.trips)
+          .write(const TripsCompanion(parentTripId: Value('gone')));
+      await dive(
+        'd1',
+        when: at.subtract(const Duration(hours: 1)),
+        at: await site('orphan-site'),
+        tripId: 'orphan',
+      );
+
+      final anchor = await anchors.forDive(at: at, tripId: 'orphan');
+
+      expect(anchor!.siteIds, {'orphan-site'});
     });
 
     test('an injected database is read for trips too', () async {
