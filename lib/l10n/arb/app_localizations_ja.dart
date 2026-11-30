@@ -23447,6 +23447,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_weights_title => 'ウェイトと器材';
 
   @override
+  String get trim_gear_title => 'Gear on this rig';
+
+  @override
+  String get trim_gear_removeTest => 'Remove this item';
+
+  @override
   String get trim_lead_title => 'Your lead';
 
   @override

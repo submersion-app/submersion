@@ -38253,6 +38253,18 @@ abstract class AppLocalizations {
   /// **'Weights and gear'**
   String get trim_weights_title;
 
+  /// No description provided for @trim_gear_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear on this rig'**
+  String get trim_gear_title;
+
+  /// No description provided for @trim_gear_removeTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this item'**
+  String get trim_gear_removeTest;
+
   /// No description provided for @trim_lead_title.
   ///
   /// In en, this message translates to:

@@ -15,7 +15,8 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fi
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_test_item_form.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_view.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_weights_list.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_card.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_lead_card.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -188,14 +189,14 @@ void main() {
     expect(find.textContaining('lb·ft'), findsOneWidget);
   });
 
-  testWidgets('the list is Weights and gear, with every element', (
+  testWidgets('lead is in Your lead, the rest in Gear on this rig', (
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('Weights and gear'), findsOneWidget);
     expect(find.text('Pieces'), findsNothing);
-    expect(find.byKey(TrimWeightsList.rowKey('belt')), findsOneWidget);
-    expect(find.byKey(TrimWeightsList.rowKey('light')), findsOneWidget);
+    expect(find.byKey(TrimLeadCard.rowKey('belt')), findsOneWidget);
+    expect(find.byKey(TrimGearCard.rowKey('light')), findsOneWidget);
+    expect(find.byKey(TrimGearCard.rowKey('belt')), findsNothing);
   });
 
   testWidgets('each slider is one row: name, slider and its value', (
@@ -226,28 +227,21 @@ void main() {
     expect(arms.top, greaterThan(gauges.bottom));
   });
 
-  testWidgets('a wide window sets the views side by side, and the controls '
-      'beside the results', (tester) async {
+  testWidgets('a wide window sets the views side by side', (tester) async {
     await pump(tester, width: 1100);
     final side = tester.getRect(find.byType(TrimFigure));
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(behind.left, greaterThanOrEqualTo(side.right));
     expect(behind.top, lessThan(side.bottom));
-    final gauges = tester.getRect(
-      find.ancestor(of: find.text('Trim'), matching: find.byType(Card)),
-    );
-    final arms = tester.getRect(find.byKey(TrimTryoutView.timeKey));
-    expect(arms.left, greaterThanOrEqualTo(gauges.right));
-    expect(arms.top, lessThan(gauges.bottom + 200));
   });
 
   testWidgets('each part of the page is a titled card', (tester) async {
     await pump(tester);
     for (final title in [
+      'Your lead',
       'Your diver',
       'Trim',
-      'Try a change',
-      'Weights and gear',
+      'Gear on this rig',
     ]) {
       expect(
         find.ancestor(of: find.text(title), matching: find.byType(Card)),
@@ -272,7 +266,7 @@ void main() {
     }
     expect(
       find.descendant(
-        of: cardOf('Try a change'),
+        of: cardOf('Gear on this rig'),
         matching: find.byKey(TrimTryoutView.timeKey),
       ),
       findsOneWidget,
@@ -299,21 +293,23 @@ void main() {
     expect(roll.top, greaterThanOrEqualTo(behind.bottom));
   });
 
-  testWidgets('a wide window keeps Weights and gear below both columns', (
-    tester,
-  ) async {
-    await pump(tester, width: 1100);
-    Rect card(String title) => tester.getRect(
-      find.ancestor(of: find.text(title), matching: find.byType(Card)),
-    );
-    final trim = card('Trim');
-    final change = card('Try a change');
-    final weights = card('Weights and gear');
-    expect(change.left, greaterThan(trim.right));
-    expect(weights.top, greaterThan(trim.bottom));
-    expect(weights.top, greaterThan(change.bottom));
-    expect(weights.width, greaterThan(trim.width + change.width));
-  });
+  for (final width in [390.0, 1100.0]) {
+    testWidgets('the cards come in order at width $width', (tester) async {
+      await pump(tester, width: width);
+      double top(String title) => tester
+          .getRect(
+            find.ancestor(of: find.text(title), matching: find.byType(Card)),
+          )
+          .top;
+      final order = [
+        'Your lead',
+        'Your diver',
+        'Trim',
+        'Gear on this rig',
+      ].map(top).toList();
+      expect(order, [...order]..sort());
+    });
+  }
 
   testWidgets('a chip drag inside a scrolling sheet moves the chip', (
     tester,
@@ -592,7 +588,7 @@ void main() {
     });
   });
 
-  testWidgets("the Weights and gear list weighs a tank whole, valve included", (
+  testWidgets("Gear on this rig weighs a tank whole, valve included", (
     tester,
   ) async {
     await pump(

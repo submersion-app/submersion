@@ -12,13 +12,12 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_ch
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fixes_list.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_lead_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_test_item_form.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_sliders.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_weights_list.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -152,19 +151,6 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
             final width = constraints.maxWidth;
             // Inside a card's own padding.
             final inner = width - 2 * Spacing.s16;
-            final found = _c.fixes(trimLeadStepKg(widget.units));
-            final results = Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _trimCard(context),
-                if (found.isNotEmpty) ...[
-                  const SizedBox(height: Spacing.s12),
-                  TrimFixesList(fixes: found, units: widget.units),
-                ],
-              ],
-            );
-            final change = _changeCard(context);
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -182,25 +168,12 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
                   child: _figures(context, inner),
                 ),
                 const SizedBox(height: Spacing.s12),
-                if (width >= TrimTryoutView.twoColumnWidth)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: results),
-                      const SizedBox(width: Spacing.s12),
-                      Expanded(child: change),
-                    ],
-                  )
-                else ...[
-                  results,
-                  const SizedBox(height: Spacing.s12),
-                  change,
-                ],
+                _trimCard(context),
                 const SizedBox(height: Spacing.s12),
-                TrimSectionCard(
-                  icon: Icons.scale_outlined,
-                  title: l10n.trim_weights_title,
-                  child: TrimWeightsList(controller: _c, units: widget.units),
+                TrimGearCard(
+                  controller: _c,
+                  moments: widget.moments,
+                  units: widget.units,
                 ),
                 const SizedBox(height: Spacing.s16),
               ],
@@ -309,6 +282,7 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
 
   Widget _trimCard(BuildContext context) {
     final result = _c.result;
+    final found = _c.fixes(trimLeadStepKg(widget.units));
     return TrimSectionCard(
       icon: Icons.balance,
       title: context.l10n.trim_section_trim,
@@ -328,29 +302,14 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
             ),
             style: Theme.of(context).textTheme.bodySmall,
           ),
+          if (found.isNotEmpty) ...[
+            const SizedBox(height: Spacing.s12),
+            TrimFixesList(fixes: found, units: widget.units, framed: false),
+          ],
         ],
       ),
     );
   }
-
-  Widget _changeCard(BuildContext context) => TrimSectionCard(
-    icon: Icons.tune,
-    title: context.l10n.trim_section_tryChange,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        TrimTryoutSliders(
-          controller: _c,
-          moments: widget.moments,
-          units: widget.units,
-          group: TrimSliderGroup.rig,
-        ),
-        const SizedBox(height: Spacing.s8),
-        TrimTestItemForm(units: widget.units, onAdd: _c.addTestItem),
-      ],
-    ),
-  );
 
   String _formatMoment(double kgM) =>
       widget.units.settings.weightUnit == WeightUnit.pounds
