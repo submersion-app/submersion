@@ -54,7 +54,7 @@ class _GlobalSearchPageState extends ConsumerState<GlobalSearchPage> {
         ref.read(globalSearchRequestProvider.notifier).state = null;
       });
     }
-    // Ctrl+K pressed before the page was up: the field takes the caret once
+    // Ctrl+F pressed before the page was up: the field takes the caret once
     // it is built, autofocus or not.
     if (ref.read(globalSearchFocusPendingProvider)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -92,7 +92,7 @@ class _GlobalSearchPageState extends ConsumerState<GlobalSearchPage> {
     _focus.requestFocus();
   }
 
-  /// Puts the caret in the field with its text selected, for Ctrl+K, and
+  /// Puts the caret in the field with its text selected, for Ctrl+F, and
   /// clears the request.
   void _takeFocusRequest() {
     _focus.requestFocus();

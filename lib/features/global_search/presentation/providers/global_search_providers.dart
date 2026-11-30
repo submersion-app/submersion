@@ -13,7 +13,7 @@ import 'package:submersion/features/query/presentation/providers/query_name_inde
 import 'package:submersion/features/query/presentation/providers/query_unit_prefs_provider.dart';
 import 'package:submersion/features/query/presentation/providers/query_cache_awaits.dart';
 
-/// Set by whatever wants the caret in the search field (Cmd/Ctrl+K), and
+/// Set by whatever wants the caret in the search field (Cmd/Ctrl+F), and
 /// cleared by the page once it has put it there. Taken on arrival as well as
 /// while the page is up, so the shortcut focuses the field even where the
 /// page does not autofocus it (a phone, #4813).

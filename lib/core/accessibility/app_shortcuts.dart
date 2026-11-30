@@ -112,15 +112,16 @@ class AppShortcuts {
         isGlobal: true,
       ),
 
-      // Search
+      // Search. The customary find key searches everything; the Dives
+      // search row takes Cmd/Ctrl+K (#5230).
       ShortcutEntry(
-        label: 'Search dives',
+        label: 'Search everything',
         category: 'Search',
         activator: platformShortcut(LogicalKeyboardKey.keyF),
         isGlobal: true,
       ),
       ShortcutEntry(
-        label: 'Search everything',
+        label: 'Search dives',
         category: 'Search',
         activator: platformShortcut(LogicalKeyboardKey.keyK),
         isGlobal: true,
@@ -253,9 +254,19 @@ class AppShortcuts {
         }
       },
 
-      // Search: the dive list's search row (#2773), opened with the caret
-      // in it. From another section this switches to Dives, like digit1.
+      // Global search (#3882) on the customary find key, Cmd/Ctrl+F (#5230),
+      // over whatever page is up, so Back returns to it. Pressed on the
+      // search page it puts the caret back in the field.
       platformShortcut(LogicalKeyboardKey.keyF): () {
+        final container = ProviderScope.containerOf(context, listen: false);
+        container.read(globalSearchFocusPendingProvider.notifier).state = true;
+        context.pushOrReturnTo(kGlobalSearchLocation);
+      },
+
+      // Search: the dive list's search row (#2773) on Cmd/Ctrl+K (#5230),
+      // opened with the caret in it. From another section this switches to
+      // Dives, like digit1.
+      platformShortcut(LogicalKeyboardKey.keyK): () {
         final container = ProviderScope.containerOf(context, listen: false);
         container.read(diveSearchBarOpenProvider.notifier).state = true;
         container.read(diveSearchFocusPendingProvider.notifier).state = true;
@@ -273,14 +284,6 @@ class AppShortcuts {
             uri.queryParameters['view'] == 'map' &&
             !ResponsiveBreakpoints.isMasterDetail(context);
         if (uri.path != '/dives' || phoneMap) context.go('/dives');
-      },
-
-      // Global search (#3882), over whatever page is up, so Back returns to
-      // it. Pressed on the search page it puts the caret back in the field.
-      platformShortcut(LogicalKeyboardKey.keyK): () {
-        final container = ProviderScope.containerOf(context, listen: false);
-        container.read(globalSearchFocusPendingProvider.notifier).state = true;
-        context.pushOrReturnTo(kGlobalSearchLocation);
       },
 
       // Settings
