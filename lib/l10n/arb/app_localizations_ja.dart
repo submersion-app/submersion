@@ -12791,6 +12791,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
+  }
+
+  @override
   String get diveSites_gapReview_empty => 'あなたのサイトには、組み込みカタログにある情報がすべて含まれています。';
 
   @override
@@ -12845,6 +12864,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'あなたのサイト';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => '組み込みの記録';
 
   @override
@@ -12885,6 +12909,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_gapLine_linked => '組み込みカタログにこのサイトの詳細情報がさらにあります。';
+
+  @override
+  String get diveSites_gapLine_updated => '組み込みカタログにこのサイトの更新された情報があります。';
 
   @override
   String get diveSites_gapLine_unlinked => '組み込みカタログにこのサイトが含まれている可能性があります。';

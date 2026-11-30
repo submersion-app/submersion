@@ -45,13 +45,18 @@ class ComparisonNoThanks extends CatalogueComparisonResult {
 /// The sheet writes nothing. It answers with what the diver chose, and the
 /// caller acts on it; dismissing it answers [ComparisonKept] with the ticks
 /// as they stood. [initialFields] are the fields ticked to start, every
-/// offered one when null.
+/// offered one and every update that starts ticked when null.
+///
+/// An update (issue #5218) shows the site's value beside the record's, with
+/// what the record said before; its tick is one of the fields returned.
 Future<CatalogueComparisonResult> showCatalogueGapComparison(
   BuildContext context, {
   required CataloguePair pair,
   Set<CatalogueGapField>? initialFields,
 }) async {
-  var fields = initialFields?.intersection(pair.fields) ?? pair.fields;
+  var fields =
+      initialFields?.intersection({...pair.fields, ...pair.updates.keys}) ??
+      {...pair.fields, ...pair.tickedUpdates.keys};
   final result = await showModalBottomSheet<CatalogueComparisonResult>(
     context: context,
     isScrollControlled: true,
@@ -111,8 +116,9 @@ class _ComparisonState extends ConsumerState<_Comparison> {
     final recordAt = record.location;
     final distance = pair.distanceMeters;
 
-    /// Two captioned values side by side: the diver's and the record's.
-    Widget sideBySide(String yours, String theirs) => Row(
+    /// Two captioned values side by side: the diver's and the record's,
+    /// with [was] under the record's when it changed (issue #5218).
+    Widget sideBySide(String yours, String theirs, {String? was}) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
@@ -131,6 +137,7 @@ class _ComparisonState extends ConsumerState<_Comparison> {
             children: [
               Text(l10n.diveSites_gapCompare_record, style: muted),
               Text(theirs),
+              if (was != null) Text(was, style: muted),
             ],
           ),
         ),
@@ -209,6 +216,24 @@ class _ComparisonState extends ConsumerState<_Comparison> {
                 child: sideBySide(
                   l10n.diveSites_gapCompare_empty,
                   catalogueGapFieldValue(field, record, units, l10n),
+                ),
+              ),
+            ),
+          for (final MapEntry(key: field, value: update)
+              in pair.updates.entries)
+            CheckboxListTile(
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _fields.contains(field),
+              onChanged: (_) => _toggle(field),
+              title: Text(catalogueGapFieldLabel(field, l10n)),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: sideBySide(
+                  catalogueUpdateValueText(field, update.yours, units, l10n),
+                  catalogueUpdateValueText(field, update.now, units, l10n),
+                  was: l10n.diveSites_gapCompare_was(
+                    catalogueUpdateValueText(field, update.was, units, l10n),
+                  ),
                 ),
               ),
             ),

@@ -13200,6 +13200,25 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Bijgewerkt in de catalogus ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Gewijzigd: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (jouw waarde $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Je stekken bevatten al alles wat de ingebouwde catalogus erover heeft.';
 
@@ -13257,6 +13276,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Jouw stek';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Ingebouwd record';
 
   @override
@@ -13298,6 +13322,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'De ingebouwde catalogus heeft meer gegevens over deze stek.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'De ingebouwde catalogus heeft bijgewerkte gegevens over deze stek.';
 
   @override
   String get diveSites_gapLine_unlinked =>

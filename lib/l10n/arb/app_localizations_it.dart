@@ -13285,6 +13285,25 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Aggiornati nel catalogo ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Modificato: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (il tuo $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'I tuoi siti contengono già tutto ciò che il catalogo integrato ha per loro.';
 
@@ -13340,6 +13359,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Il tuo sito';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'prima $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Voce integrata';
 
   @override
@@ -13381,6 +13405,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'Il catalogo integrato ha altri dettagli per questo sito.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'Il catalogo integrato ha dettagli aggiornati per questo sito.';
 
   @override
   String get diveSites_gapLine_unlinked =>

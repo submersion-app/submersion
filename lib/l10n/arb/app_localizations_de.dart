@@ -13276,6 +13276,25 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Im Katalog aktualisiert ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Geändert: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (deine $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Deine Tauchplätze enthalten bereits alles, was der integrierte Katalog zu ihnen hat.';
 
@@ -13333,6 +13352,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Dein Tauchplatz';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'vorher $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Integrierter Eintrag';
 
   @override
@@ -13374,6 +13398,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'Der integrierte Katalog hat weitere Angaben zu diesem Tauchplatz.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'Der integrierte Katalog hat aktualisierte Angaben zu diesem Tauchplatz.';
 
   @override
   String get diveSites_gapLine_unlinked =>

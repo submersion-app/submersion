@@ -13501,6 +13501,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'حُدّثت في الكتالوج ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'تغيّر: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (قيمتك $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'مواقعك تحتوي بالفعل على كل ما لدى الكتالوج المدمج عنها.';
 
@@ -13556,6 +13575,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'موقعك';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'كانت $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'السجل المدمج';
 
   @override
@@ -13597,6 +13621,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'لدى الكتالوج المدمج تفاصيل إضافية عن هذا الموقع.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'لدى الكتالوج المدمج تفاصيل محدَّثة عن هذا الموقع.';
 
   @override
   String get diveSites_gapLine_unlinked =>

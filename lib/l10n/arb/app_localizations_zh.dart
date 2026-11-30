@@ -12623,6 +12623,25 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return '目录中已更新（$count）';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return '已更改：$fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（你的值 $yours）';
+  }
+
+  @override
   String get diveSites_gapReview_empty => '你的潜水点已包含内置目录中的全部相关信息。';
 
   @override
@@ -12677,6 +12696,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_gapCompare_yours => '你的潜水点';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return '原为 $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => '内置记录';
 
   @override
@@ -12717,6 +12741,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_gapLine_linked => '内置目录中有此潜水点的更多详情。';
+
+  @override
+  String get diveSites_gapLine_updated => '内置目录中有此潜水点的更新详情。';
 
   @override
   String get diveSites_gapLine_unlinked => '内置目录中可能有此潜水点。';

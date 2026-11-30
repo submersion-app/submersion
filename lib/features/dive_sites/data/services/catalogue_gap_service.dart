@@ -43,6 +43,19 @@ class CatalogueApplyRequest {
   final bool settleUnticked;
 }
 
+/// The request a comparison's Apply makes of [pair] with [fields] ticked:
+/// the gaps and the updates among them, and every other update kept as the
+/// diver's own, since they saw each one (issue #5218).
+CatalogueApplyRequest catalogueComparisonRequest(
+  CataloguePair pair,
+  Set<CatalogueGapField> fields,
+) => CatalogueApplyRequest(
+  pair,
+  fields.intersection(pair.fields),
+  updates: fields.intersection(pair.updates.keys.toSet()),
+  settleUnticked: true,
+);
+
 /// What applying a list of pairs came to.
 class CatalogueApplyResult {
   const CatalogueApplyResult({
