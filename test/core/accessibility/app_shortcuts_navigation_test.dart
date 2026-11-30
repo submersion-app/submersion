@@ -94,6 +94,44 @@ void main() {
       expect(container.read(globalSearchFocusPendingProvider), isTrue);
     });
 
+    // The customary find key is pressed with the caret in a search field
+    // as often as not; the field must not swallow it (#5230).
+    testWidgets('the global search shortcut works from a focused text field', (
+      tester,
+    ) async {
+      addTearDown(AppShortcuts.debugReset);
+      final router = GoRouter(
+        initialLocation: '/sites',
+        routes: [
+          GoRoute(
+            path: '/sites',
+            builder: (context, state) => CallbackShortcuts(
+              bindings: AppShortcuts.globalBindings(context),
+              child: const Material(child: TextField(autofocus: true)),
+            ),
+          ),
+          GoRoute(path: '/search', builder: (_, _) => const Text('Search')),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(child: MaterialApp.router(routerConfig: router)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
+
+      await pressControl(tester, LogicalKeyboardKey.keyF);
+
+      expect(find.text('Search'), findsOneWidget);
+      expect(router.routerDelegate.canPop(), isTrue);
+    });
+
     testWidgets('on the search page the global shortcut asks for the field', (
       tester,
     ) async {

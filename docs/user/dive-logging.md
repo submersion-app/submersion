@@ -538,9 +538,9 @@ filtered to.
 
 ### Search
 
-Tap **Search dives** (or press Cmd/Ctrl+K) to search your log. Type what you remember about a dive,
-in any order, for example `ressel in october 2018 with mike` or
-`shearwater nitrox shore`. Words reach sites, countries, buddies, boats, operators,
+Tap **Search dives** (or press Cmd/Ctrl+K) to search your log. Type what you
+remember about a dive, in any order, for example `ressel in october 2018 with
+mike` or `shearwater nitrox shore`. Words reach sites, countries, buddies, boats, operators,
 notes, tags, dive types, gear, trips, species, courses and dive computers.
 
 Dates work as you would say them: `14 october 2018`, `october 14, 2018`,

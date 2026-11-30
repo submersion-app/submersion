@@ -37,7 +37,7 @@
 
 - [ ] **Step 1: Move the tests to the new keys and add the new ones**
   - `app_shortcuts_navigation_test.dart`: the two global search tests press `keyF`; the four dive search row tests press `keyK`. Add `'on the search page the dive search shortcut switches to Dives'`: start at `/search`, press `keyK`, expect `locationOf(router) == '/dives'` and `diveSearchBarOpenProvider` true.
-  - `keyboard_shortcuts_test.dart`, AppShortcuts group: add `'search shortcuts pair F with everything and K with dives'`: find each entry by label and expect `(activator as SingleActivator).trigger` to be `LogicalKeyboardKey.keyF` for `'Search everything'` and `LogicalKeyboardKey.keyK` for `'Search dives'`.
+  - `keyboard_shortcuts_test.dart`, AppShortcuts group: add `'search shortcuts pair F with everything and K with dives'`: find each entry by label and expect `activator.trigger` (already a `SingleActivator`) to be `LogicalKeyboardKey.keyF` for `'Search everything'` and `LogicalKeyboardKey.keyK` for `'Search dives'`.
   - `global_search_page_phone_test.dart`: the Ctrl+K test presses `keyF`; rename its description and the two comments to Ctrl+F.
 
 - [ ] **Step 2: Run the three files and see the moved and new tests fail**
