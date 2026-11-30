@@ -110,7 +110,9 @@ bool holdCatalogueReview(
           // The taken values are the sitting's own changes too; written
           // here they settle what the diver saw, with the sea name shown.
           take: take,
-          keep: pair.updates.keys.toSet().difference(take.keys.toSet()),
+          // Only the updates left unticked are the diver's to keep; a
+          // ticked one the sitting could not take stays offered.
+          keep: pair.updates.keys.toSet().difference(fields),
           catalogueDate: catalogueDate,
           bodyOfWater: bodyOfWater,
           actingDiverId: actingDiverId,
@@ -296,9 +298,16 @@ Map<CatalogueGapField, SiteFieldUpdate> _takeUpdates(
       case CatalogueGapField.position:
         break;
       case CatalogueGapField.depth:
+        // A bound the record no longer states stays the diver's.
         session
-          ..set(siteMinDepthField, record.minDepth)
-          ..set(siteMaxDepthField, record.maxDepth);
+          ..set(
+            siteMinDepthField,
+            record.minDepth ?? session.valueOf(siteMinDepthField),
+          )
+          ..set(
+            siteMaxDepthField,
+            record.maxDepth ?? session.valueOf(siteMaxDepthField),
+          );
       case CatalogueGapField.country:
         session
           ..set(siteCountryField, record.country?.trim())

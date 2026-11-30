@@ -206,11 +206,17 @@ SiteCatalogueAnswers siteAnswersSeeing(
     record,
     bodyOfWaterShown: bodyOfWaterShown,
   );
-  final settlesSea = !skipped.contains(CatalogueGapField.bodyOfWater.name);
+  final sea = CatalogueGapField.bodyOfWater.name;
+  final settlesSea = !skipped.contains(sea);
+  // The sea name shown before goes only when the sea it named is settled
+  // to another value, or a new shown name replaces it.
+  final dropsShown =
+      settlesSea &&
+      (!catalogueSeenEquals(before?.values[sea], now[sea]) ||
+          now.containsKey(kSeenBodyOfWaterShown));
   final values = <String, Object>{
     for (final MapEntry(:key, :value) in (before?.values ?? const {}).entries)
-      // A sea name shown for an old value goes once the sea is settled.
-      if (!(settlesSea && key == kSeenBodyOfWaterShown)) key: value,
+      if (!(dropsShown && key == kSeenBodyOfWaterShown)) key: value,
     for (final MapEntry(:key, :value) in now.entries)
       if (!skipped.contains(key) &&
           !(key == kSeenBodyOfWaterShown && !settlesSea))

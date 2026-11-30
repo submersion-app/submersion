@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
@@ -129,4 +131,73 @@ void main() {
       isEmpty,
     );
   });
+
+  test('an item whose stored answers are not JSON is still seeded', () async {
+    await stored('a');
+    await db.customStatement(
+      "UPDATE equipment SET catalogue_answers = 'not json' WHERE id = 'a'",
+    );
+    expect(await catchUp.run(_catalogue), 1);
+    expect((await answersOf('a')).seen.keys, [_record.id]);
+  });
+
+  test('an edit made while it runs is still in the change log', () async {
+    await stored('a');
+    await repo.createEquipment(
+      const EquipmentItem(
+        id: 'mine',
+        name: 'Mine',
+        type: EquipmentType.secondStage,
+      ),
+    );
+    final changeLog = ChangeLogRepository();
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    await db.customStatement('DELETE FROM change_log_events');
+    final mine = (await repo.getEquipmentById('mine'))!;
+    Future<void> edit = Future.value();
+    final racing = _Racing(() {
+      // The diver renames an item from another screen while the catch-up
+      // writes: outside its zone, as an unrelated save is.
+      edit = Zone.root.run(
+        () => repo.updateEquipment(mine.copyWith(name: 'Mine renamed')),
+      );
+    });
+    await GearCatalogueSeenCatchUp(repository: racing).run(_catalogue);
+    await edit;
+    await changeLog.settleAll();
+    final events = await db
+        .customSelect(
+          "SELECT id FROM change_log_events WHERE record_id = 'mine'",
+        )
+        .get();
+    expect(events, isNotEmpty);
+  });
+}
+
+/// Calls [onFirstWrite] when the catch-up makes its first link write.
+class _Racing extends EquipmentRepository {
+  _Racing(this.onFirstWrite);
+
+  final void Function() onFirstWrite;
+  var _started = false;
+
+  @override
+  Future<void> setCatalogueLink(
+    String id, {
+    required String? catalogueId,
+    required EquipmentCatalogueAnswers answers,
+    bool notify = true,
+  }) {
+    if (!_started) {
+      _started = true;
+      onFirstWrite();
+    }
+    return super.setCatalogueLink(
+      id,
+      catalogueId: catalogueId,
+      answers: answers,
+      notify: notify,
+    );
+  }
 }

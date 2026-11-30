@@ -682,6 +682,34 @@ void main() {
       expect((await seen())!['depth'], [16.0, 32.0]);
     });
 
+    test('taking a depth keeps a bound the record no longer states', () async {
+      await seedLinked();
+      const maxOnly = CatalogueSite(
+        id: 'r1',
+        name: 'SS Thistlegorm',
+        location: GeoPoint(27.8138, 33.9200),
+        maxDepth: 32,
+        source: 'ukho',
+      );
+      final update = catalogueUpdatesFor(
+        await stored(),
+        record: maxOnly,
+        siteTypeIds: const {},
+        catalogueDate: june,
+      )[CatalogueGapField.depth]!;
+      await fills.applyFill(
+        siteId: 's1',
+        record: maxOnly,
+        fields: const {},
+        take: {CatalogueGapField.depth: update},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      final site = await stored();
+      expect(site.minDepth, 16);
+      expect(site.maxDepth, 32);
+    });
+
     test('a value changed since the offer is not overwritten', () async {
       await seedLinked();
       final update = (await offered())[CatalogueGapField.depth]!;
@@ -764,6 +792,19 @@ void main() {
       final copy = (await sites.getSiteById('s9'))!;
       expect(copy.catalogueId, isNull);
       expect(copy.catalogueAnswers.seen, isEmpty);
+    });
+
+    test('an answers write for another link is not made', () async {
+      await seedLinked();
+      final before = (await stored()).catalogueAnswers;
+      final allowed = await fills.updateAnswers(
+        's1',
+        (current) => current.withSeen('other', june, {'country': 'X'}),
+        whenLinkedTo: 'other',
+        actingDiverId: 'd1',
+      );
+      expect(allowed, isTrue);
+      expect((await stored()).catalogueAnswers, before);
     });
 
     test('a shared site the diver may not edit is not written', () async {

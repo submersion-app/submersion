@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pair.dart';
@@ -227,7 +228,7 @@ class _ComparisonState extends ConsumerState<_Comparison> {
               onChanged: (_) => _toggle(field),
               title: Text(catalogueGapFieldLabel(field, l10n)),
               subtitle: Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: Spacing.s4),
                 child: sideBySide(
                   catalogueUpdateValueText(field, update.yours, units, l10n),
                   catalogueUpdateValueText(field, update.now, units, l10n),

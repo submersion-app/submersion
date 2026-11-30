@@ -22,7 +22,7 @@ class CatalogueSeen extends Equatable {
   /// With [more] merged in field by field, and the later of the two dates.
   CatalogueSeen merged(DateTime asOf, Map<String, Object> more) =>
       CatalogueSeen(
-        asOf: asOf.isAfter(this.asOf) ? asOf : this.asOf,
+        asOf: asOf.isAfter(this.asOf) ? asOf.toUtc() : this.asOf,
         values: {...values, ...more},
       );
 

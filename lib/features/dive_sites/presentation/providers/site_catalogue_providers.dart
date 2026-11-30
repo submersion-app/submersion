@@ -109,6 +109,7 @@ final catalogueAdoptionServiceProvider = Provider<CatalogueAdoptionService>((
     // geocoder names it for their other sites.
     loadSeas: SeaAreaService.load,
     placeNameLanguage: () => ref.read(placeNameLanguageProvider),
+    catalogueDate: () => ref.read(siteCatalogueProvider).generatedAt(),
   );
 });
 

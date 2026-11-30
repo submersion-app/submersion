@@ -39,7 +39,6 @@ final siteCatalogueSeenCatchUpProvider =
     Provider<CatalogueSeenCatchUpGate<DateTime>>((ref) {
       final catchUp = SiteCatalogueSeenCatchUp(
         catalogue: ref.watch(siteCatalogueProvider),
-        sites: ref.watch(siteRepositoryProvider),
         fills: ref.watch(siteCatalogueFillRepositoryProvider),
       );
       final container = ref.container;
@@ -62,7 +61,18 @@ final siteCatalogueSeenCatchUpProvider =
         }, fireImmediately: true)
         ..listen<AsyncValue<DateTime?>>(siteCatalogueDateProvider, (_, next) {
           if (next.value case final date?) gate.catalogueRead(date);
-        }, fireImmediately: true);
+        }, fireImmediately: true)
+        // Shared library links are seeded for the diver who may edit them,
+        // so a change of diver runs it again.
+        ..listen<AsyncValue<String?>>(validatedCurrentDiverIdProvider, (
+          before,
+          next,
+        ) {
+          if (!next.hasValue || before?.value == next.value) return;
+          if (ref.read(siteCatalogueDateProvider).value case final date?) {
+            gate.catalogueRead(date);
+          }
+        });
       return gate;
     });
 

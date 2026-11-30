@@ -101,7 +101,16 @@ class GearCatalogueReviewState {
   /// so nothing more is sent until the list has caught up.
   final bool isWriting;
 
-  int get tickedCount => ticked.length;
+  /// The ticked rows Apply would write: a linked item's row whose only
+  /// changes are updates that start unticked applies nothing from the list
+  /// (issue #5218), so it is not counted.
+  int get tickedCount => pairs
+      .where(
+        (pair) =>
+            ticked.contains(pair.item.id) &&
+            (pair.offer.addsLink || fieldsFor(pair).isNotEmpty),
+      )
+      .length;
 
   /// The fields applying [pair]'s row takes: the ones its offer ticks. A
   /// different choice is made in the row's review sheet, which applies it

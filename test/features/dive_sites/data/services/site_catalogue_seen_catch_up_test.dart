@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
@@ -52,7 +54,6 @@ void main() {
   SiteCatalogueSeenCatchUp catchUp({bool allow = true}) =>
       SiteCatalogueSeenCatchUp(
         catalogue: catalogue,
-        sites: sites,
         fills: SiteCatalogueFillRepository(stamper: _Stamper(allow)),
       );
 
@@ -133,4 +134,73 @@ void main() {
       isEmpty,
     );
   });
+
+  test('a site whose stored answers are not JSON is still seeded', () async {
+    await linked('s1');
+    await db.customStatement(
+      "UPDATE dive_sites SET catalogue_answers = 'not json' WHERE id = 's1'",
+    );
+    expect(await catchUp().run(diverId: 'd1'), 1);
+    expect((await answersOf('s1')).seen.keys, ['r1']);
+  });
+
+  test('an edit made while it runs is still in the change log', () async {
+    await linked('s1');
+    await linked('s2');
+    await sites.createSite(
+      const DiveSite(id: 'mine', diverId: 'd1', name: 'Mine'),
+    );
+    final changeLog = ChangeLogRepository();
+    await changeLog.settleAll();
+    await db.customStatement('DELETE FROM change_log_operations');
+    await db.customStatement('DELETE FROM change_log_events');
+    final mine = (await sites.getSiteById('mine'))!;
+    // The diver renames a site from another screen while the catch-up is
+    // writing: outside its zone, as an unrelated save is.
+    final racing = _Racing(
+      () => Zone.root.run(
+        () => sites.updateSite(mine.copyWith(name: 'Mine renamed')),
+      ),
+    );
+    await SiteCatalogueSeenCatchUp(
+      catalogue: catalogue,
+      fills: racing,
+    ).run(diverId: 'd1');
+    await racing.edit;
+    await changeLog.settleAll();
+    final events = await db
+        .customSelect(
+          "SELECT id FROM change_log_events WHERE record_id = 'mine'",
+        )
+        .get();
+    expect(events, isNotEmpty);
+  });
+}
+
+/// Starts [edit] when the catch-up makes its first answers write.
+class _Racing extends SiteCatalogueFillRepository {
+  _Racing(this._start) : super(stamper: _Stamper(true));
+
+  final Future<void> Function() _start;
+  Future<void> edit = Future.value();
+  var _started = false;
+
+  @override
+  Future<bool> updateAnswers(
+    String siteId,
+    SiteCatalogueAnswers Function(SiteCatalogueAnswers current) change, {
+    String? actingDiverId,
+    String? whenLinkedTo,
+  }) {
+    if (!_started) {
+      _started = true;
+      edit = _start();
+    }
+    return super.updateAnswers(
+      siteId,
+      change,
+      actingDiverId: actingDiverId,
+      whenLinkedTo: whenLinkedTo,
+    );
+  }
 }

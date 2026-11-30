@@ -7,6 +7,17 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
+/// Linked items whose answers remember nothing of their record. Answers
+/// that are not JSON count as remembering nothing.
+const _unseededLinks = r'''
+SELECT id FROM equipment
+WHERE catalogue_id IS NOT NULL
+  AND (CASE WHEN json_valid(catalogue_answers)
+       THEN json_type(catalogue_answers, '$.seen."' || catalogue_id || '"')
+       END) IS NULL
+ORDER BY id
+''';
+
 /// Remembers the catalogue's current values for links made before they
 /// were remembered (issue #5218), so a difference the diver already has is
 /// left alone and only a later change of the catalogue is offered.
@@ -28,47 +39,42 @@ class GearCatalogueSeenCatchUp {
     final date = catalogue.generatedAt;
     final db = DatabaseService.instance.databaseOrNull;
     if (date == null || catalogue.isEmpty || db == null) return 0;
-    final linked = await db
-        .customSelect(
-          'SELECT id FROM equipment WHERE catalogue_id IS NOT NULL '
-          'ORDER BY id',
-        )
-        .get();
-    final ids = [for (final row in linked) row.read<String>('id')];
-    // Read once to find the work; most launches find none and write
-    // nothing.
-    final waiting = [
-      for (final id in ids)
-        if (_needs(await _repository.getEquipmentById(id), catalogue)) id,
-    ];
-    if (waiting.isEmpty) return 0;
-    final written = await ChangeLogScope.suppressed(
-      db,
-      label: 'catalogue_seen',
-      source: ChangeLogSource.system,
-      recordSummary: false,
-      // Read again inside the transaction that writes, so an answer that
-      // arrived since the first read is kept.
-      body: () => _repository.transaction(() async {
-        var count = 0;
-        for (final id in waiting) {
-          final item = await _repository.getEquipmentById(id);
-          if (item == null || !_needs(item, catalogue)) continue;
-          final record = catalogue.byId(item.catalogueId!)!;
-          await _repository.setCatalogueLink(
-            id,
-            catalogueId: item.catalogueId,
-            answers: item.catalogueAnswers.withSeen(
-              record.id,
-              date,
-              catalogueSeenValues(record),
-            ),
-            notify: false,
-          );
-          count++;
-        }
-        return count;
-      }),
+    // Only links with nothing remembered of their record: once every link
+    // is seeded, a run costs this one query.
+    final rows = await db.customSelect(_unseededLinks).get();
+    if (rows.isEmpty) return 0;
+    final waiting = [for (final row in rows) row.read<String>('id')];
+    // One transaction, with the change log silenced inside it: no other
+    // write can land while the triggers are off, so an edit the diver
+    // makes meanwhile is still logged. Each item is read again inside it,
+    // so an answer that arrived since the query is kept.
+    final written = await _repository.transaction(
+      () => ChangeLogScope.suppressed(
+        db,
+        label: 'catalogue_seen',
+        source: ChangeLogSource.system,
+        recordSummary: false,
+        body: () async {
+          var count = 0;
+          for (final id in waiting) {
+            final item = await _repository.getEquipmentById(id);
+            if (item == null || !_needs(item, catalogue)) continue;
+            final record = catalogue.byId(item.catalogueId!)!;
+            await _repository.setCatalogueLink(
+              id,
+              catalogueId: item.catalogueId,
+              answers: item.catalogueAnswers.withSeen(
+                record.id,
+                date,
+                catalogueSeenValues(record),
+              ),
+              notify: false,
+            );
+            count++;
+          }
+          return count;
+        },
+      ),
     );
     if (written > 0) SyncEventBus.notifyLocalChange();
     return written;

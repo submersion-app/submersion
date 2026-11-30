@@ -22,6 +22,8 @@ const _record = CatalogueSite(
   source: 'ukho',
 );
 
+final _diver = StateProvider<String?>((ref) => 'd1');
+
 void main() {
   late SiteRepository sites;
 
@@ -49,7 +51,9 @@ void main() {
         ),
         syncIdentityProvider.overrideWith((ref) => syncOn ? 's3|a' : ''),
         syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
-        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+        validatedCurrentDiverIdProvider.overrideWith(
+          (ref) async => ref.watch(_diver),
+        ),
       ],
     );
     addTearDown(c.dispose);
@@ -71,5 +75,26 @@ void main() {
     await c.read(siteCatalogueDateProvider.future);
     await c.read(siteCatalogueSeenCatchUpProvider).idle;
     expect(await seeded(), isFalse);
+  });
+
+  test('runs again when the diver changes', () async {
+    final c = container(syncOn: false, pulled: false);
+    await c.read(siteCatalogueDateProvider.future);
+    final gate = c.read(siteCatalogueSeenCatchUpProvider);
+    await gate.idle;
+    // A link made since, for instance by another profile's adoption.
+    await sites.createSite(
+      const DiveSite(
+        id: 's2',
+        diverId: 'd1',
+        name: 'Thistlegorm too',
+        catalogueId: 'r1',
+      ),
+    );
+    c.read(_diver.notifier).state = 'd2';
+    await c.read(validatedCurrentDiverIdProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    await gate.idle;
+    expect((await sites.getSiteById('s2'))!.catalogueAnswers.seen, isNotEmpty);
   });
 }

@@ -202,6 +202,58 @@ void main() {
       expect(site.catalogueAnswers.seen['r1']!.values['depth'], [16.0, 32.0]);
     });
 
+    test('a ticked update the sitting changed since is not kept', () async {
+      final (session, pair) = await open();
+      // The diver changes the depth after the comparison was made.
+      session.set(siteMaxDepthField, 29.0);
+      holdCatalogueReview(
+        session,
+        pair,
+        const ComparisonApply({CatalogueGapField.depth}),
+        allTypes: [wreck],
+        actingDiverId: 'me',
+        catalogueDate: june,
+      );
+      await saveLinked(session);
+      final site = await stored();
+      expect(site.maxDepth, 29);
+      // Neither taken nor kept: it stays offered.
+      expect(site.catalogueAnswers.seen['r1']!.values['depth'], [16.0, 30.0]);
+    });
+
+    test('taking a depth keeps a bound the record no longer states', () async {
+      final (session, linkedPair) = await open();
+      const maxOnly = CatalogueSite(
+        id: 'r1',
+        name: 'SS Thistlegorm',
+        location: GeoPoint(27.8138, 33.92),
+        maxDepth: 32,
+        source: 'ukho',
+      );
+      final pair = CataloguePair(
+        site: linkedPair.site,
+        record: maxOnly,
+        kind: CataloguePairKind.linked,
+        fields: const {},
+        updates: catalogueUpdatesFor(
+          linkedPair.site,
+          record: maxOnly,
+          siteTypeIds: const {},
+          catalogueDate: june,
+        ),
+      );
+      holdCatalogueReview(
+        session,
+        pair,
+        const ComparisonApply({CatalogueGapField.depth}),
+        allTypes: [wreck],
+        actingDiverId: 'me',
+        catalogueDate: june,
+      );
+      expect(session.valueOf(siteMinDepthField), 16);
+      expect(session.valueOf(siteMaxDepthField), 32);
+    });
+
     test('Not the same forgets seen', () async {
       final (session, pair) = await open();
       holdCatalogueReview(

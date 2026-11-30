@@ -55,13 +55,16 @@ class CataloguePair extends Equatable {
   /// Whether the pair is listed ticked. Only a pair the app is sure of,
   /// and never one that would give the site a position or whose record
   /// has not been checked against a traceable source: those the diver
-  /// ticks themselves. A pair with nothing to fill and only updates that
-  /// start unticked has nothing a tick would apply.
+  /// ticks themselves. A linked pair with nothing to fill and only updates
+  /// that start unticked has nothing a tick would apply; a pair that links
+  /// always has the link.
   bool get preTicked =>
       (kind == CataloguePairKind.linked || kind == CataloguePairKind.sure) &&
       !fields.contains(CatalogueGapField.position) &&
       record.trust == CatalogueTrust.verified &&
-      (fields.isNotEmpty || updates.values.any((u) => u.startTicked));
+      (addsLink ||
+          fields.isNotEmpty ||
+          updates.values.any((u) => u.startTicked));
 
   /// The updates ticked to start, on the list and in the comparison: those
   /// that start ticked, from a record checked against a traceable source.
@@ -96,6 +99,11 @@ class CataloguePair extends Equatable {
     kind,
     fields,
     distanceMeters,
-    updates,
+    // An update holds lists, which a record compares by identity: listed
+    // field by field so equal updates compare equal.
+    [
+      for (final MapEntry(key: field, value: u) in updates.entries)
+        [field, u.was, u.now, u.yours, u.startTicked],
+    ],
   ];
 }

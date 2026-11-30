@@ -8,6 +8,8 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -335,5 +337,34 @@ void main() {
       isA<GearCatalogueApplyService>(),
     );
     expect(GearCatalogueApplyService(), isA<GearCatalogueApplyService>());
+  });
+
+  test('Apply counts only rows that apply something (issue #5218)', () {
+    final weighed = _record(
+      'apeks-mtx-r',
+      'MTX-R',
+      attributes: const {'dry_weight_kg': 0.25},
+    );
+    // Linked, with a dry weight the diver typed: its only change is an
+    // update that starts unticked.
+    final typed = _item('a', 'MTX-R').copyWith(
+      catalogueId: weighed.id,
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'a',
+          key: 'dry_weight_kg',
+          valueNum: 0.22,
+        ),
+      ],
+      catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+        weighed.id,
+        DateTime.utc(2026, 5, 1),
+        {'dry_weight_kg': 0.2},
+      ),
+    );
+    final pair = findGearCataloguePairs([typed], _catalogue([weighed])).single;
+    expect(pair.kind, GearPairKind.updated);
+    final state = GearCatalogueReviewState(pairs: [pair], ticked: {'a'});
+    expect(state.tickedCount, 0);
   });
 }

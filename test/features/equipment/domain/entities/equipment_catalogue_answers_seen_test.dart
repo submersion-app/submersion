@@ -87,4 +87,13 @@ void main() {
     expect(answers.seen.containsKey('perdix'), isTrue);
     expect(answers.withoutSeen('perdix').isEmpty, isTrue);
   });
+
+  test('a later local date is kept in UTC', () {
+    final local = DateTime.utc(2026, 7, 1).toLocal();
+    final answers = EquipmentCatalogueAnswers.empty
+        .withSeen('perdix', may, {'brand': 'A'})
+        .withSeen('perdix', local, {'brand': 'B'});
+    expect(answers.seen['perdix']!.asOf.isUtc, isTrue);
+    expect(EquipmentCatalogueAnswers.decode(answers.encode()), answers);
+  });
 }

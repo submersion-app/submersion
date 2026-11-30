@@ -270,4 +270,71 @@ void main() {
       expect(pair.preTicked, isFalse);
     });
   });
+
+  group('review fixes', () {
+    test('a sure pair that only links is still pre-ticked', () {
+      const site = DiveSite(id: 'u1', name: 'Hilma Hooker', location: _here);
+      final pair = CataloguePair(
+        site: site,
+        record: _record(typeIds: const []),
+        kind: CataloguePairKind.sure,
+        fields: const {},
+      );
+      expect(pair.preTicked, isTrue);
+    });
+
+    test('pairs with equal updates are equal', () {
+      CataloguePair make() => pairSitesWithCatalogue(
+        sites: [_site()],
+        sitesWithTypes: const {},
+        claimed: const {'rec'},
+        candidates: PairingCandidates(
+          linkedRecords: {'s1': _record(typeIds: const [])},
+        ),
+        catalogueDate: _june,
+      ).single;
+      expect(make(), make());
+    });
+
+    test('an answer that leaves the sea alone keeps its shown name', () {
+      const record = CatalogueSite(
+        id: 'rec',
+        name: 'Hilma Hooker',
+        location: _here,
+        bodyOfWater: 'Caribbean Sea',
+        description: 'A wreck',
+        trust: CatalogueTrust.verified,
+        source: 'osm',
+      );
+      final answers = SiteCatalogueAnswers.empty.withSeen('rec', _may, {
+        'bodyOfWater': 'Caribbean Sea',
+        'bodyOfWaterShown': 'Karibisches Meer',
+      });
+      final next = siteAnswersSeeing(
+        answers,
+        record,
+        linking: false,
+        catalogueDate: _june,
+      );
+      expect(next.seen['rec']!.values['bodyOfWaterShown'], 'Karibisches Meer');
+      // A changed sea drops the old shown name.
+      final moved = siteAnswersSeeing(
+        answers,
+        const CatalogueSite(
+          id: 'rec',
+          name: 'Hilma Hooker',
+          location: _here,
+          bodyOfWater: 'Bonaire Sea',
+          trust: CatalogueTrust.verified,
+          source: 'osm',
+        ),
+        linking: false,
+        catalogueDate: _june,
+      );
+      expect(
+        moved.seen['rec']!.values.containsKey('bodyOfWaterShown'),
+        isFalse,
+      );
+    });
+  });
 }

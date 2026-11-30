@@ -208,10 +208,16 @@ class SiteCatalogueFillRepository {
         await (_db.update(
           _db.diveSites,
         )..where((t) => t.id.equals(siteId))).write(
-          _companion(record, {
-            ...filled,
-            ...taken.keys,
-          }, bodyOfWater: bodyOfWater).copyWith(
+          _companion(
+            record,
+            {...filled, ...taken.keys},
+            bodyOfWater: bodyOfWater,
+            // A depth taken as an update keeps a bound the record no longer
+            // states: a record that drops a value never clears the diver's.
+            keepDepthOf: taken.containsKey(CatalogueGapField.depth)
+                ? site
+                : null,
+          ).copyWith(
             catalogueId: linking ? Value(record.id) : const Value.absent(),
             catalogueAnswers: answersChanged
                 ? Value(answers.encode())
@@ -301,10 +307,15 @@ class SiteCatalogueFillRepository {
   ///
   /// Returns false when that is why nothing was written, so a caller that
   /// must know (an editing sitting, issue #4527) can refuse.
+  ///
+  /// With [whenLinkedTo], nothing is written unless the row is still
+  /// linked to that record (issue #5218): an answer about a record is not
+  /// written onto a site relinked since it was read.
   Future<bool> updateAnswers(
     String siteId,
     SiteCatalogueAnswers Function(SiteCatalogueAnswers current) change, {
     String? actingDiverId,
+    String? whenLinkedTo,
   }) async {
     try {
       if (!await _stamper.mayEdit(siteId, actingDiverId: actingDiverId)) {
@@ -316,6 +327,9 @@ class SiteCatalogueFillRepository {
           _db.diveSites,
         )..where((t) => t.id.equals(siteId))).getSingleOrNull();
         if (row == null) return false;
+        if (whenLinkedTo != null && row.catalogueId != whenLinkedTo) {
+          return false;
+        }
         final current = SiteCatalogueAnswers.decode(row.catalogueAnswers);
         final answers = change(current);
         final next = answers.encode();
@@ -361,6 +375,7 @@ class SiteCatalogueFillRepository {
     CatalogueSite record,
     Set<CatalogueGapField> filled, {
     String? bodyOfWater,
+    domain.DiveSite? keepDepthOf,
   }) {
     Value<T> when<T>(CatalogueGapField field, T value) =>
         filled.contains(field) ? Value(value) : const Value.absent();
@@ -370,8 +385,14 @@ class SiteCatalogueFillRepository {
       longitude: when(CatalogueGapField.position, record.location?.longitude),
       // Whichever depth the record has. The other stays empty: the offer
       // is made only to a site that has neither.
-      minDepth: when(CatalogueGapField.depth, record.minDepth),
-      maxDepth: when(CatalogueGapField.depth, record.maxDepth),
+      minDepth: when(
+        CatalogueGapField.depth,
+        record.minDepth ?? keepDepthOf?.minDepth,
+      ),
+      maxDepth: when(
+        CatalogueGapField.depth,
+        record.maxDepth ?? keepDepthOf?.maxDepth,
+      ),
       country: when(CatalogueGapField.country, record.country?.trim()),
       // A country always arrives with its code.
       countryCode: when(
