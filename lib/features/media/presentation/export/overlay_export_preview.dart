@@ -94,6 +94,16 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
   @override
   void didUpdateWidget(OverlayExportPreview old) {
     super.didUpdateWidget(old);
+    if (widget.item.id != old.item.id) {
+      // Another item, perhaps at the same moment: nothing drawn or measured
+      // for the last one is this one's.
+      _stopMeasuring();
+      _frame = null;
+      _frameAt = null;
+      _shownAspect = null;
+      _photo = null;
+      _photoBytes = null;
+    }
     if (widget.item.isVideo && widget.positionMs != _frameAt) _loadFrame();
   }
 
