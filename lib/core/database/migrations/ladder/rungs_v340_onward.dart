@@ -469,6 +469,12 @@ extension RungsFromV340 on AppDatabase {
     if (from < 406) await _assertTrimLineColumns();
     if (from < 406) await reportProgress();
 
+    // v407 (issue #5028): dive_weights.side and weight_preset_entries.side,
+    // the side a weight is carried on, for the trim figure's roll. Nullable
+    // with no backfill, null meaning both sides; re-asserted in beforeOpen.
+    // The floor does not move.
+    if (from < 407) await _assertWeightSideColumns();
+    if (from < 407) await reportProgress();
     // v408 (issue #4975): diver_settings.equipment_detail_sections, the gear
     // item page's card order and visibility. Nullable column, no backfill;
     // re-asserted in beforeOpen. The floor does not move.

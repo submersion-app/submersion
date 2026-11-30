@@ -1923,6 +1923,10 @@ class AppDatabase extends _$AppDatabase {
     // v406: diver_settings visibility and colour of the trim profile line
     // (issue #5098). Additive and defaulted; the floor does not move.
     406,
+    // v407: dive_weights.side and weight_preset_entries.side, the side a
+    // weight is carried on, for the trim figure's roll (issue #5028).
+    // Nullable, null meaning both sides; no backfill, the floor does not move.
+    407,
     // v408: diver_settings.equipment_detail_sections, the gear item page's
     // card order and visibility (issue #4975). Additive nullable column, no
     // backfill; the floor does not move. Numbered 408: main holds up to 406
