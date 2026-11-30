@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -167,11 +168,18 @@ class GearCatalogueReviewNotifier
   final ProviderContainer _container;
   static final _log = LoggerService.forClass(GearCatalogueReviewNotifier);
 
-  /// The pairs already seeded, as item id and record id.
+  /// The pairs already seeded, as item id, record id and the new value of
+  /// each update: a tick is about the record and the updates the diver
+  /// saw, so an update that now offers another value seeds the row afresh
+  /// (issue #5218).
   Set<String> _seeded = const {};
 
-  static String _seedKey(GearCataloguePair pair) =>
-      '${pair.item.id}|${pair.record.id}';
+  static String _seedKey(GearCataloguePair pair) {
+    final updates = catalogueUpdatesKey({
+      for (final row in pair.offer.updates) row.fieldName: row.recordValue,
+    });
+    return '${pair.item.id}|${pair.record.id}|$updates';
+  }
 
   void _take(AsyncValue<List<GearCataloguePair>> next) {
     final pairs = next.value;

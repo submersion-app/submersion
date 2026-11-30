@@ -710,6 +710,40 @@ void main() {
       expect(text, isNot(contains('m)')));
     });
 
+    testWidgets('a correction chosen in the comparison is not applied once '
+        'the catalogue changes it again', (tester) async {
+      await pump(tester, pairs: [_bari]);
+      // The diver ticks the 30 m correction and closes the comparison.
+      await tester.tap(find.text('Bari Reef'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Depth Range'));
+      await tester.pump();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      // A newer catalogue now says 35 m, which the diver has not seen.
+      container.read(_pairs.notifier).state = [
+        CataloguePair(
+          site: _bari.site,
+          record: _bari.record,
+          kind: CataloguePairKind.linked,
+          fields: _bari.fields,
+          distanceMeters: 0,
+          updates: {
+            CatalogueGapField.depth: (
+              was: const [null, 25.0],
+              now: const [null, 35.0],
+              yours: const [null, 28.0],
+              startTicked: false,
+            ),
+          },
+        ),
+      ];
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply (1)'));
+      await tester.pumpAndSettle();
+      expect(service.applied.single.single.updates, isEmpty);
+    });
+
     testWidgets('the list leaves an unticked update offered', (tester) async {
       await pump(tester, pairs: [_bari]);
       // The description ticks the row; the depth update starts unticked.
