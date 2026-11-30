@@ -17,7 +17,7 @@
 - Species names exported: `TrackLabelKind.accepted` (confirmed and unconfirmed tags) and `TrackLabelKind.confident` only; never `suggestion`, never unnamed `dot`.
 - The export's species rule ignores the viewer's `LabelMode` (including `off`); gated by `marineLifeLabelsShown` like the viewer.
 - Resolution choices: Original, 1080p, 720p, matched on the short side, never upscaled, even dimensions.
-- Overlay size factors: Small 0.75, Medium 1.0, Large 1.4, against a reference frame whose short side is 1080 logical px.
+- Overlay size factors: Small 0.75, Medium 1.0, Large 1.4, against a reference frame whose short side is 720 logical px (Task 5 ruling; the spec was updated to match).
 - Positions are fractions of the movable range (0,0 top-left inset, 1,1 bottom-right inset), inset 12 reference px, as `DraggablePerdixOverlay`.
 - Export choices are device-local SharedPreferences keys, separate from `perdix_overlay_x/y`; the viewer's position seeds the first export only.
 - Linux: photos only; video export hidden there. Connector (Lightroom) videos cannot be exported.

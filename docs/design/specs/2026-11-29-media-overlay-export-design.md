@@ -187,11 +187,10 @@ moment. Photos are unchanged.
 
 ### Size and placement
 
-- Layers are laid out in a reference frame whose short side is 1080
-  logical pixels, then scaled to the output. Medium draws the face at the
-  share of the frame width it has in the viewer at a typical phone width;
-  Small and Large are 0.75x and 1.4x of that. The builder tunes the exact
-  factors against real 720p, 1080p and 4K frames.
+- Layers are laid out in a reference frame whose short side is 720
+  logical pixels, then scaled to the output (as built: at 1080 the face and
+  the species pills were too small to read on a phone playing the clip).
+  Medium is that scale; Small and Large are 0.75x and 1.4x of it.
 - Positions are stored as fractions of the movable range, as
   `DraggablePerdixOverlay` does today (0,0 top-left inset, 1,1 bottom-right
   inset), so the same placement works for portrait and landscape and every
