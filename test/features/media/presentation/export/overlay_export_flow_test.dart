@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -74,7 +75,7 @@ void main() {
     return (shared: shared, saved: saved);
   }
 
-  final file = XFile('${Directory.systemTemp.path}/p1-overlay.jpg');
+  final file = XFile(p.join(Directory.systemTemp.path, 'p1-overlay.jpg'));
 
   testWidgets('Share hands the files to the share sheet', (tester) async {
     final result = await run(

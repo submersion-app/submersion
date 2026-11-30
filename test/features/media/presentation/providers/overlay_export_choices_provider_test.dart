@@ -75,4 +75,17 @@ void main() {
     expect(prefs.getDouble(SettingsKeys.perdixOverlayX), 0.1);
     expect(prefs.getDouble(SettingsKeys.perdixOverlayY), 0.9);
   });
+
+  test('a choice only shown is not stored until it is set', () async {
+    final prefs = await prefsWith({});
+    final notifier = OverlayExportChoicesNotifier(prefs);
+    await notifier.set(
+      notifier.state.copyWith(faceFraction: const Offset(0.3, 0.4)),
+      persist: false,
+    );
+    expect(notifier.state.faceFraction, const Offset(0.3, 0.4));
+    expect(prefs.getDouble(SettingsKeys.overlayExportFaceX), isNull);
+    await notifier.set(notifier.state);
+    expect(prefs.getDouble(SettingsKeys.overlayExportFaceX), 0.3);
+  });
 }

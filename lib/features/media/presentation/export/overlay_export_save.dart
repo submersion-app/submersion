@@ -29,8 +29,22 @@ Future<bool> saveExportedFiles(
       (HostPlatform.isIOS || HostPlatform.isAndroid || HostPlatform.isMacOS);
   if (library) {
     final put = putInLibrary ?? _putInGallery;
+    // Each file on its own: one the library refuses does not keep the rest
+    // out, nor make those saved read as lost.
+    Object? firstError;
+    StackTrace? firstTrace;
+    var saved = 0;
     for (final file in files) {
-      await put(file.path, video: _isVideo(file));
+      try {
+        await put(file.path, video: _isVideo(file));
+        saved++;
+      } on Object catch (e, stackTrace) {
+        firstError ??= e;
+        firstTrace ??= stackTrace;
+      }
+    }
+    if (saved == 0 && firstError != null) {
+      Error.throwWithStackTrace(firstError, firstTrace!);
     }
     return true;
   }

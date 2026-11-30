@@ -72,4 +72,32 @@ void main() {
     );
     expect(saved, isFalse);
   });
+
+  test('one file the library refuses does not keep the rest out', () async {
+    final put = <String>[];
+    final saved = await saveExportedFiles(
+      [file('a-overlay.jpg'), file('b-overlay.mp4')],
+      toLibrary: true,
+      putInLibrary: (path, {required video}) async {
+        if (video) throw StateError('refused');
+        put.add(p.basename(path));
+      },
+      pickFolder: () async => null,
+    );
+    expect(saved, isTrue);
+    expect(put, ['a-overlay.jpg']);
+  });
+
+  test('a library that refuses every file is a failure', () async {
+    await expectLater(
+      saveExportedFiles(
+        [file('a-overlay.jpg')],
+        toLibrary: true,
+        putInLibrary: (path, {required video}) async =>
+            throw StateError('refused'),
+        pickFolder: () async => null,
+      ),
+      throwsStateError,
+    );
+  });
 }

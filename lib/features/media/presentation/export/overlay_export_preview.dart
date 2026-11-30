@@ -32,6 +32,7 @@ class OverlayExportPreview extends ConsumerStatefulWidget {
     required this.positionMs,
     required this.onFaceMoved,
     required this.onProfileMoved,
+    this.onMoveEnded,
     this.faceKey,
     this.profileKey,
   });
@@ -42,6 +43,9 @@ class OverlayExportPreview extends ConsumerStatefulWidget {
   final int positionMs;
   final ValueChanged<Offset> onFaceMoved;
   final ValueChanged<Offset> onProfileMoved;
+
+  /// A drag of either layer ended: the place to keep.
+  final VoidCallback? onMoveEnded;
   final Key? faceKey;
   final Key? profileKey;
 
@@ -274,6 +278,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
       logicalWidth: MiniDiveProfileOverlay.width,
       outline: scheme.primary,
       onMoved: widget.onProfileMoved,
+      onMoveEnded: widget.onMoveEnded,
       child: MiniDiveProfileOverlay(
         profile: profile,
         photoElapsedSeconds: second,
@@ -295,6 +300,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
       logicalWidth: PerdixFace.defaultWidth,
       outline: scheme.primary,
       onMoved: widget.onFaceMoved,
+      onMoveEnded: widget.onMoveEnded,
       child: PerdixFace(data: faceAt(second), settings: widget.sources!.units),
     );
   }
@@ -310,6 +316,7 @@ class _Placed extends StatelessWidget {
     required this.logicalWidth,
     required this.outline,
     required this.onMoved,
+    this.onMoveEnded,
     required this.child,
   });
 
@@ -320,6 +327,7 @@ class _Placed extends StatelessWidget {
   final double logicalWidth;
   final Color outline;
   final ValueChanged<Offset> onMoved;
+  final VoidCallback? onMoveEnded;
   final Widget child;
 
   @override
@@ -339,6 +347,7 @@ class _Placed extends StatelessWidget {
           builder: (context) => GestureDetector(
             key: handleKey,
             behavior: HitTestBehavior.opaque,
+            onPanEnd: (_) => onMoveEnded?.call(),
             onPanUpdate: (details) {
               final size = (context.findRenderObject()! as RenderBox).size;
               final pad = OverlayLayout.inset * layout.scale;

@@ -183,8 +183,9 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
       ? combinedReason([for (final item in _exportable) of(_sources[item.id]!)])
       : null;
 
-  void _set(OverlayExportChoices choices) =>
-      ref.read(overlayExportChoicesProvider.notifier).set(choices);
+  void _set(OverlayExportChoices choices, {bool persist = true}) => ref
+      .read(overlayExportChoicesProvider.notifier)
+      .set(choices, persist: persist);
 
   Future<void> _export(
     OverlayExportChoices choices,
@@ -248,9 +249,12 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                 positionMs: _positionMs,
                 faceKey: OverlayExportSheet.faceKey,
                 profileKey: OverlayExportSheet.profileKey,
-                onFaceMoved: (f) => _set(choices.copyWith(faceFraction: f)),
+                // Shown while dragging, stored once the drag ends.
+                onFaceMoved: (f) =>
+                    _set(choices.copyWith(faceFraction: f), persist: false),
                 onProfileMoved: (f) =>
-                    _set(choices.copyWith(profileFraction: f)),
+                    _set(choices.copyWith(profileFraction: f), persist: false),
+                onMoveEnded: () => _set(ref.read(overlayExportChoicesProvider)),
               ),
               if (preview.isVideo && (preview.durationSeconds ?? 0) > 0)
                 Semantics(

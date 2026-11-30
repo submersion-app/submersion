@@ -84,7 +84,7 @@ Future<bool> exportWithOverlays(
               progress: progress,
               onCancel: cancel.cancel,
             )
-          : const Center(child: CircularProgressIndicator(color: Colors.white)),
+          : const Center(child: CircularProgressIndicator()),
     ),
   );
   var dialogVisible = true;

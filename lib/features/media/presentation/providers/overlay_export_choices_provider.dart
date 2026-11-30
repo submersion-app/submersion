@@ -59,11 +59,13 @@ class OverlayExportChoicesNotifier extends StateNotifier<OverlayExportChoices>
     );
   }
 
-  Future<void> set(OverlayExportChoices choices) {
-    if (choices == state) return Future<void>.value();
+  /// Sets [choices]; [persist] false only shows them, for a drag that
+  /// stores its place once it ends.
+  Future<void> set(OverlayExportChoices choices, {bool persist = true}) {
+    if (choices == state && !persist) return Future<void>.value();
     state = choices;
     final prefs = _prefs;
-    if (prefs == null) return Future<void>.value();
+    if (prefs == null || !persist) return Future<void>.value();
     return writeInTurn(() async {
       final writes = await Future.wait([
         prefs.setBool(SettingsKeys.overlayExportFace, choices.face),
