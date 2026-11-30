@@ -119,10 +119,18 @@ final _link = SynologyShareLink.tryParseShareUrl(_feedUrl)!;
 /// A Synology entry the way the album source builds one: keyed on capture
 /// time and size, its URL carrying the item id and a cache key that moves
 /// with every rewrite of the file.
-ManifestEntry _synology(int id, DateTime takenAt, {int size = 5000}) {
+///
+/// [collides] gives the key the item id suffix Synology appends when
+/// another item with a lower id shares its time and size.
+ManifestEntry _synology(
+  int id,
+  DateTime takenAt, {
+  int size = 5000,
+  bool collides = false,
+}) {
   final seconds = takenAt.millisecondsSinceEpoch ~/ 1000;
   return ManifestEntry(
-    entryKey: 't$seconds-s$size',
+    entryKey: 't$seconds-s$size${collides ? '-i$id' : ''}',
     url: _link.originalUri(id: id, cacheKey: '${id}_$seconds').toString(),
     takenAt: takenAt,
     width: 800,
@@ -426,5 +434,54 @@ void main() {
     expect(old.entryKey, 'hash-1');
     expect(old.isOrphaned, isTrue);
     expect(rows.firstWhere((m) => m.id != before.id).entryKey, 'hash-2');
+  });
+
+  test('a key that passes to another item keeps both rows', () async {
+    // Item 43 holds the plain key of its time and size until item 42's
+    // corrected time joins it there: 42, the lower id, takes the plain key
+    // and 43 gets its id appended.
+    final shared = original.add(const Duration(minutes: 20));
+    final imported = await poll([
+      _synology(42, original),
+      _synology(43, shared),
+    ]);
+    final row42 = imported.firstWhere((m) => m.url!.contains('id=42'));
+    final row43 = imported.firstWhere((m) => m.url!.contains('id=43'));
+
+    final moved42 = _synology(42, shared);
+    final renamed43 = _synology(43, shared, collides: true);
+    final rows = await poll([moved42, renamed43]);
+
+    expect(rows, hasLength(2));
+    final after42 = rows.firstWhere((m) => m.id == row42.id);
+    final after43 = rows.firstWhere((m) => m.id == row43.id);
+    expect(after42.url, moved42.url);
+    expect(after42.entryKey, moved42.entryKey);
+    expect(after43.url, renamed43.url);
+    expect(after43.entryKey, renamed43.entryKey);
+    expect(rows.where((m) => m.isOrphaned), isEmpty);
+  });
+
+  test('a move the user makes before its row is patched is kept', () async {
+    final first = await importAndEdit();
+    final second = (await poll([
+      _synology(42, original),
+      _synology(43, original, size: 6000),
+    ])).firstWhere((m) => m.id != first.id);
+    // Lands on 42's dive lookup, after the poll read its rows and before it
+    // patches 43.
+    diveRepo.onNextLookup = () =>
+        mediaRepo.reassignMediaToDive([second.id], 'd3');
+
+    final later = original.add(const Duration(minutes: 5));
+    final rows = await poll([
+      _synology(42, later),
+      _synology(43, later, size: 6000),
+    ]);
+
+    final row = rows.firstWhere((m) => m.id == second.id);
+    expect(row.takenAt, later);
+    expect(row.diveId, 'd3');
+    expect(rows.firstWhere((m) => m.id == first.id).isFavorite, isTrue);
   });
 }

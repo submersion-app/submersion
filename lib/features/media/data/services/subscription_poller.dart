@@ -254,16 +254,28 @@ class SubscriptionPoller {
     // Walk the manifest. New entries -> pipeline ingest (which inserts +
     // fills metadata). Existing entries -> patch in place if any field
     // changed.
+    //
+    // A key that passed to another item (a Synology collision suffix moves
+    // when a corrected time joins a group) is no match: its row is treated
+    // as stale and its entry as new, so the re-key below pairs each by item.
+    final listedItems = listedManifestItems(parsed.entries);
     final newEntries = <ManifestEntry>[];
     final present = <(MediaItem, ManifestEntry)>[];
+    final displacedIds = <String>{};
     for (final entry in parsed.entries) {
       final existingRow = byKey[entry.entryKey];
       if (existingRow == null) {
+        newEntries.add(entry);
+      } else if (keyPassedToAnotherItem(existingRow, entry, listedItems)) {
+        displacedIds.add(existingRow.id);
         newEntries.add(entry);
       } else {
         present.add((existingRow, entry));
       }
     }
+    bool isStale(MediaItem m) =>
+        m.entryKey != null &&
+        (!fetchedKeys.contains(m.entryKey) || displacedIds.contains(m.id));
 
     // An item whose key changed (a corrected capture time rewrites the
     // file, and its key is built from time and size) keeps its row: the
@@ -272,7 +284,7 @@ class SubscriptionPoller {
     final rekeys = planManifestRekeys(
       stale: [
         for (final m in existing)
-          if (m.entryKey != null && !fetchedKeys.contains(m.entryKey)) m,
+          if (isStale(m)) m,
       ],
       fresh: newEntries,
     );
@@ -291,7 +303,10 @@ class SubscriptionPoller {
     ]) {
       final patched = _patchedFrom(existingRow, entry);
       if (patched != existingRow) {
-        await mediaRepo.updateMedia(patched);
+        // Only the feed's columns, and only those it changed: the rows were
+        // read before this loop's lookups, and a whole-row write would roll
+        // back a move or an edit the user made meanwhile.
+        await mediaRepo.updateManifestFields(existingRow, patched);
       }
       final target = await _diveForNewTime(existingRow, patched);
       if (target != null) {
@@ -329,35 +344,28 @@ class SubscriptionPoller {
     // a "Move media" per photo the diver never made.
     //
     // The moves were decided from the snapshot read before this poll's
-    // lookups, so each one is checked against the row as it is now: a
-    // photo the user moved meanwhile keeps the user's choice.
+    // lookups, so each one is made only while the row is still on the dive
+    // that snapshot saw, checked in the write itself: a photo the user moved
+    // meanwhile keeps the user's choice.
     if (moves.isNotEmpty) {
-      final diveNow = {
-        for (final m in await mediaRepo.getAllBySubscription(sub.id))
-          m.id: m.diveId,
-      };
       await ChangeLogScope.automatic(
         DatabaseService.instance.databaseOrNull,
         label: ChangeLogLabels.moveMedia,
         body: () async {
           for (final MapEntry(key: diveId, value: rows) in moves.entries) {
-            final ids = [
-              for (final r in rows)
-                if (diveNow[r.id] == r.fromDiveId) r.id,
-            ];
-            if (ids.isNotEmpty) {
-              await mediaRepo.reassignMediaToDive(ids, diveId);
-            }
+            await mediaRepo.reassignMediaToDiveIfStillOn({
+              for (final r in rows) r.id: r.fromDiveId,
+            }, diveId);
           }
         },
       );
     }
 
-    // Removed entries: present in DB, absent from the new manifest body.
+    // Removed entries: present in DB, absent from the new manifest body
+    // (or listed under a key that passed to another item) and not re-keyed.
     for (final m in existing) {
-      final key = m.entryKey;
-      if (key == null || rekeyedIds.contains(m.id)) continue;
-      if (!fetchedKeys.contains(key) && !m.isOrphaned) {
+      if (rekeyedIds.contains(m.id)) continue;
+      if (isStale(m) && !m.isOrphaned) {
         await mediaRepo.markOrphaned(m.id, true);
       }
     }

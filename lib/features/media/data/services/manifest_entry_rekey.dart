@@ -36,6 +36,33 @@ String? manifestItemIdentity(String url) {
   return link == null ? null : 'synology|${link.key}|$id';
 }
 
+/// The items [entries] name, as [manifestItemIdentity] gives them.
+Set<String> listedManifestItems(Iterable<ManifestEntry> entries) => {
+  for (final e in entries) ?manifestItemIdentity(e.url),
+};
+
+/// Whether [row], found under [entry]'s key, no longer stands for that key:
+/// the key now names another item while the row's own item is still in the
+/// feed ([listed]) under a key of its own.
+///
+/// A Synology share appends an item's id to a key two items share, the
+/// lowest id keeping the plain key, so a corrected time that joins a group
+/// hands the plain key from one item to another. Taken by key, the row
+/// would be patched into the other item and its own item imported again.
+/// An item re-indexed under a new id keeps the key: its old id is listed
+/// nowhere.
+bool keyPassedToAnotherItem(
+  MediaItem row,
+  ManifestEntry entry,
+  Set<String> listed,
+) {
+  final url = row.url;
+  final item = url == null ? null : manifestItemIdentity(url);
+  return item != null &&
+      listed.contains(item) &&
+      manifestItemIdentity(entry.url) != item;
+}
+
 /// Whether [entry] cannot be the item [row] shows although both name one
 /// item: a corrected capture time changes neither the file name nor the
 /// pixel size (a turned photo swaps the two sides).

@@ -46,8 +46,20 @@ nothing tells which belongs to which, and the entries take the normal path
 as before. A pair whose known file names or pixel sizes disagree (a turned
 photo swaps the sides) is not taken either.
 
+A key can also pass from one item to another. Synology appends the item id
+to a key two items share, the lowest id keeping the plain key, so a
+corrected time that joins a group hands the plain key to the item that
+joined. A row found under its key while its own item is still listed under
+another key (`keyPassedToAnotherItem`) is therefore no match: the row counts
+as stale and the entry as new, and the pairing above gives each row its own
+item. A row whose old id is listed nowhere keeps the key, which is the
+File Station move below.
+
 A paired row is patched like any existing row (URL, time, size, ...) and
-takes the new key. It is not marked missing, and a row an earlier poll had
+takes the new key. The patch writes only the feed's columns, and only those
+the feed changed (`updateManifestFields`), never the whole row: the rows are
+read before the poll's dive lookups, and a whole-row write would roll back a
+move or an edit the user made in between. It is not marked missing, and a row an earlier poll had
 marked missing is cleared, guarded on its verification stamp as before. An
 item Synology drops from the list for a moment while the file is rewritten
 is marked missing by a poll that falls in that moment, and re-keyed and
@@ -57,6 +69,7 @@ cleared by the next.
 |---------------------------------|----------|----------|-----------------------|
 | Moved via File Station / SMB    | same     | new      | entry key (unchanged) |
 | Capture time corrected          | new      | same     | item identity (new)   |
+| Corrected time joins a group    | passes   | same     | item identity (new)   |
 
 `entriesNotYetIn`, used by the manifest panel when a subscribed feed is
 pasted again, applies the same pairing, so the panel does not import such an
@@ -84,9 +97,11 @@ Both matches are scoped to the diver the row's dive belongs to (falling
 back to the active diver). A missing, ambiguous or failed match never takes
 a photo off its dive.
 
-The moves are decided from the rows read at the start of the poll. Right
-before they are written, the rows are read again, and a row whose dive
-changed meanwhile (the user moved it while the poll ran) is left alone.
+The moves are decided from the rows read at the start of the poll, so each
+is a compare-and-set (`reassignMediaToDiveIfStillOn`): the row moves only
+while it is still on the dive that read saw, checked in the same
+transaction as the move. A row whose dive changed meanwhile (the user moved
+it while the poll ran) is left alone.
 
 The moves of one poll are filed as one automatic operation in the change
 log (`ChangeLogScope.automatic`, label "move media"), not as one manual

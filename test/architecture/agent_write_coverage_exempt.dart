@@ -162,8 +162,12 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/media_repository.dart:markAsVerified',
     'lib/features/media/data/repositories/media_repository.dart:markOrphaned',
     'lib/features/media/data/repositories/media_repository.dart:markVerified',
+    // The move a corrected capture time makes in the background (#5205).
+    'lib/features/media/data/repositories/media_repository.dart:reassignMediaToDiveIfStillOn',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichment',
     'lib/features/media/data/repositories/media_repository.dart:saveEnrichments',
+    // A subscribed feed's own columns (issue #5205).
+    'lib/features/media/data/repositories/media_repository.dart:updateManifestFields',
     'lib/features/nav_track/data/repositories/nav_track_repository_imports.dart:insertImportedRoute',
     'lib/features/nav_track/data/repositories/nav_track_repository.dart:replace',
     // Re-reads a track's recording from the console file it was imported

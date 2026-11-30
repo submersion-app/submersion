@@ -208,4 +208,61 @@ void main() {
       expect(plan.remaining, [entry]);
     });
   });
+
+  group('keyPassedToAnotherItem', () {
+    // Synology appends an item's id to a key two items share, the lowest id
+    // keeping the plain key, so a key can pass from one item to another when
+    // a corrected time joins a group.
+    final listed = listedManifestItems([
+      _entry('t200-s6', _original(42, '42_2')),
+      _entry('t200-s6-i43', _original(43, '43_1')),
+    ]);
+
+    test('a key now held by another item the feed still lists', () {
+      expect(
+        keyPassedToAnotherItem(
+          _row('r43', 't200-s6', _original(43, '43_1')),
+          _entry('t200-s6', _original(42, '42_2')),
+          listed,
+        ),
+        isTrue,
+      );
+    });
+
+    test('the same item under its key', () {
+      expect(
+        keyPassedToAnotherItem(
+          _row('r42', 't200-s6', _original(42, '42_1')),
+          _entry('t200-s6', _original(42, '42_2')),
+          listed,
+        ),
+        isFalse,
+      );
+    });
+
+    test('an item re-indexed under a new id keeps its row', () {
+      // A move through File Station gives the item a new id; the old id is
+      // listed nowhere, so the key still stands for the row.
+      expect(
+        keyPassedToAnotherItem(
+          _row('r7', 't200-s6', _original(7, '7_1')),
+          _entry('t200-s6', _original(42, '42_2')),
+          listed,
+        ),
+        isFalse,
+      );
+    });
+
+    test('a feed without item ids is matched on the key alone', () {
+      const url = 'https://feed.example.com/a.jpg';
+      expect(
+        keyPassedToAnotherItem(
+          _row('r1', 'photo-a', url),
+          _entry('photo-a', 'https://feed.example.com/b.jpg'),
+          listedManifestItems([_entry('photo-a', url)]),
+        ),
+        isFalse,
+      );
+    });
+  });
 }
