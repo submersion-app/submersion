@@ -240,15 +240,16 @@ rm -rf "$TEST_SLOT_DIR"
 # The clock starts before the queue is joined and counts whole seconds, so on
 # a slow machine the first look can already be past TEST_SLOT_WAIT. A wait of
 # zero is that case every time: the push must still say why it held before it
-# says it ran anyway.
+# says it ran anyway. The announcement must open the output, and the push must
+# still count the wedged runner ahead of it.
 new_queue
 TEST_SLOTS=1
 TEST_SLOT_WAIT=0
 start_live 60
 add_ticket "$live" 'wedged-worktree'
-output="$(claim_test_slot)"
+output="$(claim_test_slot; printf 'ahead=%s' "$TEST_SLOT_AHEAD")"
 case "$output" in
-    *'Waiting for a test slot'*'wedged-worktree'*'running anyway'*)
+    'Waiting for a test slot'*'wedged-worktree'*'running anyway'*'ahead=1')
         pass 'a wait already up still announces itself before running anyway'
         ;;
     *)
