@@ -8,6 +8,7 @@ import 'package:submersion/features/change_log/presentation/providers/change_log
 import 'package:submersion/features/change_log/presentation/widgets/change_log_revert_sheet.dart';
 import 'package:submersion/features/settings/presentation/widgets/conflict_reference_labels.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Undo part of an entry that touched many dives, chosen by dive (issue
 /// #5127): a Find species run over the logbook files one entry, and the
@@ -28,7 +29,7 @@ class ChangeLogUndoByDive extends ConsumerWidget {
         ref.watch(changeLogEntryDivesProvider(operationId)).value ?? const [];
     if (dives.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: Spacing.s8),
       child: OutlinedButton(
         key: const ValueKey('change_log_undo_by_dive'),
         onPressed: () => _choose(context, ref, dives),

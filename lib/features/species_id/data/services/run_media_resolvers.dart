@@ -11,10 +11,11 @@ const int kLibraryLookupsAtOnce = 8;
 /// missing, or a photo library item whose original the library holds only
 /// in iCloud ([libraryOriginalHere] says no). Media in [checked] (looked at
 /// already with the installed model) is left out: the run does not open it
-/// again.
+/// again. [cachedHere] counts a copy already cached here as on the device.
 Future<int> notOnDeviceCount(
   List<MediaItem> items, {
   required Future<bool> Function(MediaItem item) libraryOriginalHere,
+  Future<bool> Function(MediaItem item)? cachedHere,
   bool Function(String path)? fileExists,
   Set<String> checked = const {},
 }) async => (await notOnDeviceIds(
@@ -23,6 +24,7 @@ Future<int> notOnDeviceCount(
       if (!checked.contains(item.id)) item,
   ],
   libraryOriginalHere: libraryOriginalHere,
+  cachedHere: cachedHere,
   fileExists: fileExists,
 )).length;
 
@@ -32,6 +34,7 @@ Future<int> notOnDeviceCount(
 Future<Set<String>> notOnDeviceIds(
   List<MediaItem> items, {
   required Future<bool> Function(MediaItem item) libraryOriginalHere,
+  Future<bool> Function(MediaItem item)? cachedHere,
   bool Function(String path)? fileExists,
 }) async {
   final exists = fileExists ?? _fileExists;
@@ -39,10 +42,17 @@ Future<Set<String>> notOnDeviceIds(
     for (final item in items)
       if (item.platformAssetId != null) item,
   ];
-  final libraryHere = await _askInTurns(library, libraryOriginalHere);
-  return {
+  final libraryHere = await askInTurns(library, libraryOriginalHere);
+  final noFile = [
     for (final item in items)
-      if (item.platformAssetId == null && !_fileHere(item, exists)) item.id,
+      if (item.platformAssetId == null && !_fileHere(item, exists)) item,
+  ];
+  final cached = cachedHere == null
+      ? List<bool>.filled(noFile.length, false)
+      : await askInTurns(noFile, (item) => _orNot(cachedHere, item));
+  return {
+    for (final (index, item) in noFile.indexed)
+      if (!cached[index]) item.id,
     for (final (index, item) in library.indexed)
       if (!libraryHere[index]) item.id,
   };
@@ -50,15 +60,32 @@ Future<Set<String>> notOnDeviceIds(
 
 /// Whether [item]'s original is on this device, by the rule
 /// [notOnDeviceCount] counts with: a photo library item whose original the
-/// library holds here, or a file that exists. An item with no file of its
-/// own (a manifest or URL entry) is fetched to be read, so it is not here.
+/// library holds here, a file that exists, or a copy already cached here
+/// ([cachedHere]: a cloud-stored original, a network video played before).
+/// Any other item with no file of its own (a manifest or URL entry) is
+/// fetched to be read, so it is not here.
 Future<bool> isOnDevice(
   MediaItem item, {
   required Future<bool> Function(MediaItem item) libraryOriginalHere,
+  Future<bool> Function(MediaItem item)? cachedHere,
   bool Function(String path)? fileExists,
 }) async {
   if (item.platformAssetId != null) return libraryOriginalHere(item);
-  return _fileHere(item, fileExists ?? _fileExists);
+  if (_fileHere(item, fileExists ?? _fileExists)) return true;
+  return cachedHere != null && await _orNot(cachedHere, item);
+}
+
+/// [cachedHere] for [item], counting a cache that cannot be asked as
+/// holding nothing: the item is then fetched, as before.
+Future<bool> _orNot(
+  Future<bool> Function(MediaItem item) cachedHere,
+  MediaItem item,
+) async {
+  try {
+    return await cachedHere(item);
+  } on Object {
+    return false;
+  }
 }
 
 bool _fileExists(String path) => File(path).existsSync();
@@ -70,7 +97,7 @@ bool _fileHere(MediaItem item, bool Function(String path) exists) {
 
 /// [ask] over [items], at most [kLibraryLookupsAtOnce] at a time, the
 /// answers in the items' order.
-Future<List<bool>> _askInTurns(
+Future<List<bool>> askInTurns(
   List<MediaItem> items,
   Future<bool> Function(MediaItem item) ask,
 ) async {

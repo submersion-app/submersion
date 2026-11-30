@@ -749,5 +749,31 @@ void main() {
 
       expect(counts[(table: 'dives', id: 'd3')], 1);
     });
+
+    test('countEvents leaves out what an undo of part of the entry took '
+        'back, when asked', () async {
+      await db.customStatement(
+        'INSERT INTO change_log_operations (id, source, started_at, '
+        "ended_at, revert_of_id) VALUES ('undo', 'manual', 0, 0, 'op')",
+      );
+      await event('undo', 'media_species', 't2');
+
+      expect(await repository.countEvents('op'), 4);
+      expect(await repository.countEvents('op', leaveOutUndone: true), 3);
+    });
+
+    test(
+      'newestEventId names the entry\'s newest event, null for none',
+      () async {
+        final newest = await db
+            .customSelect(
+              "SELECT MAX(id) AS id FROM change_log_events WHERE operation_id = 'op'",
+            )
+            .getSingle();
+
+        expect(await repository.newestEventId('op'), newest.read<int>('id'));
+        expect(await repository.newestEventId('none'), isNull);
+      },
+    );
   });
 }

@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}، {items} للفحص.",
   "speciesBatch_applyOnly": "لا جديد للفحص. ستُوسم التطابقات المؤكدة التي عُثر عليها سابقًا في {dives}.",
   "speciesBatch_nothingToDo": "جميع الصور ومقاطع الفيديو في هذه الغوصات فُحصت بالفعل.",
+  "speciesBatch_noMedia": "لا تحتوي أي من هذه الغطسات على صورة أو فيديو.",
   "speciesBatch_notOnDevice": "{count, plural, =1{واحد منها غير موجود على هذا الجهاز.} two{اثنان منها غير موجودين على هذا الجهاز.} few{{count} منها غير موجودة على هذا الجهاز.} many{{count} منها غير موجودة على هذا الجهاز.} other{{count} منها غير موجودة على هذا الجهاز.}}",
   "speciesBatch_downloadThem": "تنزيلها وفحصها",
   "speciesBatch_downloadAndDiscard": "التنزيل والتحقق ثم الحذف مجددًا",

@@ -49,13 +49,18 @@ final speciesBatchPlannerProvider = Provider<SpeciesBatchPlanner>((ref) {
             .toSet(),
     canApply: () => ref.read(autoApplierProvider).isOn,
     libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+    cachedHere: ref.read(mediaCachedHereProvider),
   );
 });
 
-/// The path of the logbook open now, which a kept batch belongs to.
+/// The logbook open now, which a kept batch belongs to: its path relative to
+/// the app's support folder ([speciesBatchLogbookKey]).
 final speciesBatchDatabaseProvider = Provider<Future<String> Function()>(
   (ref) =>
-      () => DatabaseService.instance.databasePath,
+      () async => speciesBatchLogbookKey(
+        await DatabaseService.instance.databasePath,
+        supportDir: await AppDirectories.support(),
+      ),
 );
 
 /// The diver active now, whose batch a kept one must be to carry on.
@@ -101,16 +106,20 @@ final speciesBatchRunProvider =
 /// Carries on a batch the app was closed in, at its start (issue #5127):
 /// how many dives it carries on with, or null when nothing was resumed.
 final speciesBatchResumerProvider = Provider<Future<int?> Function()>(
-  (ref) =>
-      () => resumeSpeciesBatch(
-        store: ref.read(speciesBatchResumeStoreProvider),
-        batch: ref.read(speciesBatchRunProvider.notifier),
-        database: ref.read(speciesBatchDatabaseProvider),
-        diverId: ref.read(speciesBatchDiverProvider),
-        available: () async =>
-            marineLifeIdEnabled &&
-            await ref.read(installedSpeciesPackProvider.future) != null,
-      ),
+  (ref) => () async {
+    // First what a run the app was closed in downloaded only to look: the
+    // run carried on would see it as the diver's own copy and keep it.
+    await ref.read(clearLeftoverSpeciesDownloadProvider)();
+    return resumeSpeciesBatch(
+      store: ref.read(speciesBatchResumeStoreProvider),
+      batch: ref.read(speciesBatchRunProvider.notifier),
+      database: ref.read(speciesBatchDatabaseProvider),
+      diverId: ref.read(speciesBatchDiverProvider),
+      available: () async =>
+          marineLifeIdEnabled &&
+          await ref.read(installedSpeciesPackProvider.future) != null,
+    );
+  },
 );
 
 /// The progress line of the batch running now, or null with none.
@@ -166,9 +175,9 @@ final speciesNewMediaProvider = FutureProvider.autoDispose<SpeciesNewMedia?>((
         media.diveIdsWithMedia(diverId: diverId, addedAfter: after),
     // What is to look at, without asking the photo library where each
     // original is: the confirmation asks that once Find species is tapped.
-    plan: (ids) => ref
+    plan: (ids, after) => ref
         .read(speciesBatchPlannerProvider)
-        .plan(ids, countNotOnDevice: false),
+        .plan(ids, countNotOnDevice: false, addedAfter: after),
   );
 });
 

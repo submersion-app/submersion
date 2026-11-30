@@ -57847,6 +57847,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Todas as fotos e vídeos destes mergulhos já foram verificados.';
 
   @override
+  String get speciesBatch_noMedia =>
+      'Nenhum destes mergulhos tem fotos ou vídeos.';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

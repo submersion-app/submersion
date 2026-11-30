@@ -57533,6 +57533,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ezeknek a merüléseknek minden fotója és videója már át van vizsgálva.';
 
   @override
+  String get speciesBatch_noMedia =>
+      'Ezek közül egyik merülésnek sincs fotója vagy videója.';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

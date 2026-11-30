@@ -187,7 +187,8 @@ class SpeciesBatchProgress extends Equatable {
     this.stopping = false,
   });
 
-  /// The dive in progress, counted from 1, or the dives done when between.
+  /// The dive in progress, counted from 1, or the next one while the batch
+  /// hands it over; the dives done once the batch ended.
   final int diveNumber;
   final int diveCount;
   final int itemsDone;
@@ -233,9 +234,13 @@ class SpeciesBatchProgress extends Equatable {
         batch.itemsPlanned - (known ? batch.currentPlanned - current.total : 0);
     final done = batch.itemsDone + (known ? current.done : 0);
     return SpeciesBatchProgress(
-      diveNumber: batch.currentDiveId == null
-          ? batch.divesDone
-          : batch.divesDone + 1,
+      // The dive in progress, or the next while one is handed over (the
+      // first waits for the batch to be kept for a restart): never "Dive 0".
+      diveNumber:
+          batch.currentDiveId != null ||
+              (batch.isActive && batch.divesDone < batch.diveCount)
+          ? batch.divesDone + 1
+          : batch.divesDone,
       diveCount: batch.diveCount,
       itemsDone: done,
       itemsTotal: total < done ? done : total,

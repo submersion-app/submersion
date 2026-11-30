@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} por examinar.",
   "speciesBatch_applyOnly": "Nada nuevo que examinar. Se etiquetarán las coincidencias seguras ya encontradas en {dives}.",
   "speciesBatch_nothingToDo": "Todas las fotos y vídeos de estas inmersiones ya están revisados.",
+  "speciesBatch_noMedia": "Ninguna de estas inmersiones tiene fotos ni vídeos.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 de ellos no está en este dispositivo.} other{{count} de ellos no están en este dispositivo.}}",
   "speciesBatch_downloadThem": "Descargar y examinar",
   "speciesBatch_downloadAndDiscard": "Descargar, revisar y volver a borrar",

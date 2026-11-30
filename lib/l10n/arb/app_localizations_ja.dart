@@ -55490,6 +55490,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesBatch_nothingToDo => 'これらのダイブの写真と動画はすべて確認済みです。';
 
   @override
+  String get speciesBatch_noMedia => 'これらのダイビングには写真も動画もありません。';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

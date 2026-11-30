@@ -19,6 +19,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Whether the dive's Marine life card has the panel to show (issue
 /// #4727): something to review (every device), or a model to look at the
@@ -125,11 +126,11 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
     if ((run == null || !run.isActive) && pending) {
       return Padding(
         key: const ValueKey('dive_species_batch_waiting'),
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: Spacing.s8),
         child: Row(
           children: [
             const Padding(
-              padding: EdgeInsetsDirectional.only(end: 12),
+              padding: EdgeInsetsDirectional.only(end: Spacing.s12),
               child: SizedBox.square(
                 dimension: 16,
                 child: CircularProgressIndicator(strokeWidth: 2),
@@ -271,6 +272,7 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
           ? const {}
           : await ref.read(diveMediaUpToDateProvider(dive.id).future),
       libraryOriginalHere: ref.read(libraryOriginalHereProvider),
+      cachedHere: ref.read(mediaCachedHereProvider),
     );
     var discard = false;
     if (missing > 0) {

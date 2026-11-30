@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} om te bekijken.",
   "speciesBatch_applyOnly": "Niets nieuws om te bekijken. Zekere treffers die al zijn gevonden in {dives} worden getagd.",
   "speciesBatch_nothingToDo": "Alle foto's en video's van deze duiken zijn al gecontroleerd.",
+  "speciesBatch_noMedia": "Geen van deze duiken heeft een foto of video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 daarvan staat niet op dit apparaat.} other{{count} daarvan staan niet op dit apparaat.}}",
   "speciesBatch_downloadThem": "Downloaden en bekijken",
   "speciesBatch_downloadAndDiscard": "Downloaden, controleren en weer verwijderen",

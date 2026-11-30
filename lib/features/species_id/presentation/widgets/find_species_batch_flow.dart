@@ -7,6 +7,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_ba
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_confirm_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Find species over [diveIds] (issue #5127): counts them in the
 /// confirmation, then starts the run, which carries on when the diver
@@ -128,7 +129,7 @@ PopupMenuItem<String>? findSpeciesInLogbookMenuItem(
     child: Row(
       children: [
         Icon(Icons.travel_explore_outlined, size: iconSize),
-        const SizedBox(width: 12),
+        const SizedBox(width: Spacing.s12),
         Flexible(child: Text(context.l10n.speciesBatch_findInLogbook)),
       ],
     ),

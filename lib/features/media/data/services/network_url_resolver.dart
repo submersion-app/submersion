@@ -69,7 +69,9 @@ class NetworkUrlResolver {
     int? maxBytes,
     Duration? timeout,
   }) async {
-    final deadline = timeout == null ? null : DateTime.now().add(timeout);
+    // Measured on a monotonic clock: a device clock set while it fetches
+    // neither stretches the time nor ends it early.
+    final deadline = timeout == null ? null : _Deadline(timeout);
     var current = uri;
     for (var hop = 0; hop <= _maxRedirects; hop++) {
       // A share whose server cannot be reached fails its session lookup;
@@ -79,7 +81,7 @@ class NetworkUrlResolver {
         final lookup = _credentials.headersFor(current);
         auth = deadline == null
             ? await lookup
-            : await lookup.timeout(_left(deadline));
+            : await lookup.timeout(deadline.left);
       } on TimeoutException {
         return const NetworkBytesError('timed out');
       } catch (e) {
@@ -121,11 +123,6 @@ class NetworkUrlResolver {
     return const NetworkBytesError('Too many redirects');
   }
 
-  static Duration _left(DateTime deadline) {
-    final rest = deadline.difference(DateTime.now());
-    return rest.isNegative ? Duration.zero : rest;
-  }
-
   /// A GET whose body is read only up to [maxBytes] ([_TooLarge] past it
   /// for a success, cut for any other status), and only until [deadline] ([TimeoutException]
   /// then). Past either the request is aborted, which drops the transfer,
@@ -134,7 +131,7 @@ class NetworkUrlResolver {
     Uri url,
     Map<String, String> headers,
     int? maxBytes,
-    DateTime? deadline,
+    _Deadline? deadline,
   ) async {
     final abort = Completer<void>();
     Object? reason;
@@ -146,7 +143,7 @@ class NetworkUrlResolver {
     final clock = deadline == null
         ? null
         : Timer(
-            _left(deadline),
+            deadline.left,
             () => abortWith(TimeoutException('download', null)),
           );
     try {
@@ -281,4 +278,18 @@ class NetworkUrlResolver {
 /// An answer grew past what the caller allows.
 class _TooLarge implements Exception {
   const _TooLarge();
+}
+
+/// The end of a fetch's time, on a monotonic clock ([Stopwatch]).
+class _Deadline {
+  _Deadline(this._total) : _clock = Stopwatch()..start();
+
+  final Duration _total;
+  final Stopwatch _clock;
+
+  /// The time still left, never negative.
+  Duration get left {
+    final rest = _total - _clock.elapsed;
+    return rest.isNegative ? Duration.zero : rest;
+  }
 }

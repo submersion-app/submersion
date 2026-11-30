@@ -141,5 +141,38 @@ void main() {
         isFalse,
       );
     });
+
+    test('a copy already cached here counts as here; a cache that cannot '
+        'be asked counts as empty', () async {
+      expect(
+        await isOnDevice(
+          item('c'),
+          libraryOriginalHere: library,
+          cachedHere: (m) async => m.id == 'c',
+          fileExists: exists,
+        ),
+        isTrue,
+      );
+      expect(
+        await isOnDevice(
+          item('d'),
+          libraryOriginalHere: library,
+          cachedHere: (_) async => throw StateError('no cache'),
+          fileExists: exists,
+        ),
+        isFalse,
+      );
+    });
+  });
+
+  test('a copy cached here is not counted as one to download', () async {
+    final missing = await notOnDeviceIds(
+      [item('cached'), item('fetched'), item('here', path: '/here.jpg')],
+      libraryOriginalHere: (_) async => true,
+      cachedHere: (m) async => m.id == 'cached',
+      fileExists: (path) => path == '/here.jpg',
+    );
+
+    expect(missing, {'fetched'});
   });
 }

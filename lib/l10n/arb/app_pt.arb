@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} para examinar.",
   "speciesBatch_applyOnly": "Nada de novo para examinar. As correspondências seguras já encontradas em {dives} serão marcadas.",
   "speciesBatch_nothingToDo": "Todas as fotos e vídeos destes mergulhos já foram verificados.",
+  "speciesBatch_noMedia": "Nenhum destes mergulhos tem fotos ou vídeos.",
   "speciesBatch_notOnDevice": "{count, plural, =1{{count} deles não está neste dispositivo.} other{{count} deles não estão neste dispositivo.}}",
   "speciesBatch_downloadThem": "Baixar e examinar",
   "speciesBatch_downloadAndDiscard": "Transferir, verificar e voltar a apagar",

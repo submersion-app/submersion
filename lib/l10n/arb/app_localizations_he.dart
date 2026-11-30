@@ -56656,6 +56656,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'כל התמונות והסרטונים של הצלילות האלה כבר נבדקו.';
 
   @override
+  String get speciesBatch_noMedia =>
+      'לאף אחת מהצלילות האלה אין תמונה או סרטון.';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

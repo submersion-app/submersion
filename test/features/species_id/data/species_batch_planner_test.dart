@@ -90,6 +90,32 @@ void main() {
     expect(plan.notOnDevice, 2);
   });
 
+  test('counted from a moment, only media added since is to look at: '
+      'Home\'s hint offers what is new', () async {
+    MediaItem added(String id, int millis) => MediaItem(
+      id: id,
+      diveId: 'd5',
+      mediaType: MediaType.photo,
+      localPath: '/here.jpg',
+      takenAt: DateTime.utc(2026),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(millis),
+      updatedAt: DateTime.utc(2026),
+    );
+    media['d5'] = [
+      added('old1', 1000),
+      added('old2', 1500),
+      added('new', 3000),
+    ];
+
+    final plan = await planner().plan(['d5'], addedAfter: 2000).last;
+
+    expect(plan.toLookAt, 1);
+    // The dive's progress still counts through all of its items.
+    expect(plan.items, 3);
+    final everything = await planner().plan(['d5']).last;
+    expect(everything.toLookAt, 3);
+  });
+
   test('a dive with everything up to date is left out', () async {
     upToDate = {'b1'};
 

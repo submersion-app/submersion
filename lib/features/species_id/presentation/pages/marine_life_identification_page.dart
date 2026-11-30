@@ -18,6 +18,7 @@ import 'package:submersion/features/species_id/presentation/widgets/find_species
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_progress_card.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Settings for marine life identification (issue #4668): the optional
 /// model download, whether photos are analysed as they are opened, and the
@@ -117,7 +118,10 @@ class _MarineLifeIdentificationPageState
               )
             else
               const SpeciesBatchProgressCard(
-                margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                margin: EdgeInsets.symmetric(
+                  horizontal: Spacing.s16,
+                  vertical: Spacing.s8,
+                ),
               ),
             const Divider(),
           ],

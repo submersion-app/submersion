@@ -12,6 +12,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/forms/discard_dialog.dart';
 import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Species to review (issue #4727): what the app tagged on its own and what
 /// it only suggests, for one dive or the whole log. Every decision is held
@@ -129,7 +130,12 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
         // heading rather than after a list of any length (issue #5127).
         Padding(
           key: ValueKey('species_review_tagged_heading_${_groupId(group)}'),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 0),
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            Spacing.s16,
+            Spacing.s8,
+            Spacing.s8,
+            0,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -177,12 +183,22 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     final rows = [for (final group in withTags) ...group.tagged];
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 0),
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Spacing.s16,
+        Spacing.s12,
+        Spacing.s8,
+        0,
+      ),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              l10n.speciesReview_taggedInDives(rows.length, withTags.length),
+              // A species tagged on several dives is one species: a row's
+              // key names its species the same way in every group.
+              l10n.speciesReview_taggedInDives(
+                {for (final row in rows) row.key}.length,
+                withTags.length,
+              ),
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ),

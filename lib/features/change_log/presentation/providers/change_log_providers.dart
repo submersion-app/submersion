@@ -280,10 +280,15 @@ final changeLogEntryDetailProvider = FutureProvider.autoDispose
       final operation = await repository.getVisibleOperation(id, diverId);
       if (operation == null) return null;
       final shown = operation.shownRoots;
+      // A bulk entry undone for some of its dives (issue #5127) lists what
+      // is left to undo, as its Undo plans it. Undone as a whole, it lists
+      // all it did.
+      final leaveOutUndone = operation.isBulk && !operation.isReverted;
       final events = await repository.getEvents(
         id,
         limit: kChangeLogDetailLimit,
         onlyRoots: shown,
+        leaveOutUndone: leaveOutUndone,
       );
       final rootTable = operation.rootTable;
       final rootId = operation.rootId;
@@ -309,7 +314,11 @@ final changeLogEntryDetailProvider = FutureProvider.autoDispose
             rootTable != null &&
             rootId != null &&
             await repository.recordExists(rootTable, rootId),
-        eventCount: await repository.countEvents(id, onlyRoots: shown),
+        eventCount: await repository.countEvents(
+          id,
+          onlyRoots: shown,
+          leaveOutUndone: leaveOutUndone,
+        ),
         plan: plan,
       );
     });

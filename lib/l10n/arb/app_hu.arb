@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} vizsgálatra vár.",
   "speciesBatch_applyOnly": "Nincs új vizsgálnivaló. A már megtalált biztos találatok címkézve lesznek ({dives}).",
   "speciesBatch_nothingToDo": "Ezeknek a merüléseknek minden fotója és videója már át van vizsgálva.",
+  "speciesBatch_noMedia": "Ezek közül egyik merülésnek sincs fotója vagy videója.",
   "speciesBatch_notOnDevice": "{count, plural, other{Ebből {count} nincs ezen az eszközön.}}",
   "speciesBatch_downloadThem": "Letöltés és vizsgálat",
   "speciesBatch_downloadAndDiscard": "Letöltés, ellenőrzés, majd törlés",

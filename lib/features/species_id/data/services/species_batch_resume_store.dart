@@ -83,15 +83,21 @@ class SpeciesBatchResumeStore {
     if (resume == null) return _clear();
     final list = await _file(listFile);
     await list.parent.create(recursive: true);
-    await list.writeAsString(resume.encode(), flush: true);
+    // The count goes back to 0 first: closed between the two writes, the
+    // old list then runs again from its start (its finished dives have
+    // little left to do) rather than the new list skipping dives by the
+    // old count. The list goes in whole by a rename, never half written.
     await _writeDone(0);
+    final part = File('${list.path}.part');
+    await part.writeAsString(resume.encode(), flush: true);
+    await part.rename(list.path);
   }
 
   Future<void> _writeDone(int done) async =>
       (await _file(doneFile)).writeAsString('$done', flush: true);
 
   Future<void> _clear() async {
-    for (final name in const [listFile, doneFile]) {
+    for (final name in const [listFile, '$listFile.part', doneFile]) {
       final file = await _file(name);
       try {
         if (await file.exists()) await file.delete();
@@ -123,6 +129,23 @@ class SpeciesBatchResumeStore {
       _written = remaining.dives;
     }
     await _writeDone(remaining.done);
+  }
+}
+
+/// How a kept batch names the logbook [databasePath]: relative to the
+/// app's own support folder [supportDir]. On iOS the app's data container
+/// can move to a new path when the app is updated, with the logbook still
+/// the same file inside it; an absolute path would then read as another
+/// logbook and drop the batch. A path that cannot be made relative (another
+/// drive on Windows) stays absolute.
+String speciesBatchLogbookKey(
+  String databasePath, {
+  required String supportDir,
+}) {
+  try {
+    return p.relative(p.normalize(databasePath), from: p.normalize(supportDir));
+  } on p.PathException {
+    return databasePath;
   }
 }
 

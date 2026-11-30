@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}，{items}待检查。",
   "speciesBatch_applyOnly": "没有需要检查的新内容。{dives}中已找到的高置信度匹配将被标记。",
   "speciesBatch_nothingToDo": "这些潜水的所有照片和视频都已检查过。",
+  "speciesBatch_noMedia": "这些潜水都没有照片或视频。",
   "speciesBatch_notOnDevice": "{count, plural, =1{其中 1 个不在此设备上。} other{其中 {count} 个不在此设备上。}}",
   "speciesBatch_downloadThem": "下载并检查",
   "speciesBatch_downloadAndDiscard": "下载、检查后再删除",

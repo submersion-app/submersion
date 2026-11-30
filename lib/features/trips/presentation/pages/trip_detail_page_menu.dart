@@ -77,7 +77,7 @@ extension _TripDetailMenu on _TripDetailContent {
             child: Row(
               children: [
                 const Icon(Icons.travel_explore_outlined),
-                const SizedBox(width: 8),
+                const SizedBox(width: Spacing.s8),
                 Flexible(child: Text(context.l10n.speciesBatch_findInDives)),
               ],
             ),

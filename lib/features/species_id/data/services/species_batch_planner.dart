@@ -28,6 +28,7 @@ class SpeciesBatchPlanner {
     withOpenSuggestions,
     required bool Function() canApply,
     required Future<bool> Function(MediaItem item) libraryOriginalHere,
+    Future<bool> Function(MediaItem item)? cachedHere,
     bool Function(String path)? fileExists,
     this.chunkSize = 250,
   }) : _mediaForDives = mediaForDives,
@@ -36,6 +37,7 @@ class SpeciesBatchPlanner {
        _withOpenSuggestions = withOpenSuggestions,
        _canApply = canApply,
        _libraryOriginalHere = libraryOriginalHere,
+       _cachedHere = cachedHere,
        _fileExists = fileExists;
 
   final Future<Map<String, List<MediaItem>>> Function(List<String>)
@@ -49,6 +51,7 @@ class SpeciesBatchPlanner {
   final Future<Set<String>> Function(List<String>) _withOpenSuggestions;
   final bool Function() _canApply;
   final Future<bool> Function(MediaItem) _libraryOriginalHere;
+  final Future<bool> Function(MediaItem)? _cachedHere;
   final bool Function(String)? _fileExists;
   final int chunkSize;
 
@@ -58,9 +61,14 @@ class SpeciesBatchPlanner {
   /// [countNotOnDevice] false leaves out what is not on this device, and so
   /// the photo library lookups that count it: for a caller that needs only
   /// what is to look at, such as Home's hint.
+  ///
+  /// [addedAfter] (epoch millis) counts as to look at only the media added
+  /// since: Home's hint offers new photos and videos, not a dive's older
+  /// ones that were never checked.
   Stream<SpeciesBatchPlan> plan(
     List<String> diveIds, {
     bool countNotOnDevice = true,
+    int? addedAfter,
   }) async* {
     var plan = const SpeciesBatchPlan();
     if (diveIds.isEmpty) {
@@ -78,6 +86,7 @@ class SpeciesBatchPlanner {
         chunk,
         canApply: canApply,
         countNotOnDevice: countNotOnDevice,
+        addedAfter: addedAfter,
       );
       plan = SpeciesBatchPlan(
         dives: [...plan.dives, ...counted.dives],
@@ -95,6 +104,7 @@ class SpeciesBatchPlanner {
     List<String> chunk, {
     required bool canApply,
     required bool countNotOnDevice,
+    int? addedAfter,
   }) async {
     final byDive = await _mediaForDives(chunk);
     final looked = {
@@ -137,7 +147,14 @@ class SpeciesBatchPlanner {
     final dives = <PlannedDive>[];
     for (final id in withMedia) {
       final items = looked[id]!;
-      final toLookAt = items.where((m) => !current.contains(m.id)).length;
+      final toLookAt = items
+          .where(
+            (m) =>
+                !current.contains(m.id) &&
+                (addedAfter == null ||
+                    m.createdAt.millisecondsSinceEpoch > addedAfter),
+          )
+          .length;
       final canTag = items.any((m) => open.contains(m.id));
       if (toLookAt == 0 && !canTag) continue;
       dives.add(
@@ -151,6 +168,7 @@ class SpeciesBatchPlanner {
         : await notOnDeviceIds(
             all,
             libraryOriginalHere: _libraryOriginalHere,
+            cachedHere: _cachedHere,
             fileExists: _fileExists,
           );
     final planned = {for (final d in dives) d.diveId};

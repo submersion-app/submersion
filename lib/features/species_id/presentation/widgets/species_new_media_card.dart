@@ -5,6 +5,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_ba
 import 'package:submersion/features/species_id/presentation/widgets/find_species_batch_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Home's hint for photos and videos added since it last offered them and
 /// not yet checked for species (issue #5127), for instance after a
@@ -26,7 +27,12 @@ class SpeciesNewMediaCard extends ConsumerWidget {
       key: const ValueKey('species_new_media'),
       margin: margin,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.s16,
+          Spacing.s12,
+          Spacing.s8,
+          Spacing.s4,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -37,7 +43,7 @@ class SpeciesNewMediaCard extends ConsumerWidget {
                   Icons.travel_explore_outlined,
                   color: theme.colorScheme.primary,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Spacing.s12),
                 Expanded(
                   child: Text(
                     l10n.speciesBatch_newMediaTitle,
@@ -46,7 +52,7 @@ class SpeciesNewMediaCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Text(
               l10n.speciesBatch_newMediaBody(
                 l10n.speciesBatch_items(hint.items),

@@ -90311,6 +90311,12 @@ abstract class AppLocalizations {
   /// **'All photos and videos of these dives are already checked.'**
   String get speciesBatch_nothingToDo;
 
+  /// No description provided for @speciesBatch_noMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these dives has a photo or video.'**
+  String get speciesBatch_noMedia;
+
   /// No description provided for @speciesBatch_notOnDevice.
   ///
   /// In en, this message translates to:

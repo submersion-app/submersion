@@ -6,6 +6,7 @@ import 'package:submersion/features/species_id/domain/entities/species_batch.dar
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_batch_progress_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The progress card in a bottom sheet, closed by itself when the run ends.
 Future<void> showSpeciesBatchSheet(BuildContext context) =>
@@ -21,7 +22,12 @@ Future<void> showSpeciesBatchSheet(BuildContext context) =>
           });
           return const SafeArea(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: EdgeInsets.fromLTRB(
+                Spacing.s16,
+                0,
+                Spacing.s16,
+                Spacing.s16,
+              ),
               child: SpeciesBatchProgressCard(margin: EdgeInsets.zero),
             ),
           );
@@ -78,7 +84,10 @@ class SpeciesBatchStrip extends ConsumerWidget {
               value: progress.itemsTotal == 0 ? null : progress.fraction,
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.s16,
+                vertical: Spacing.s8,
+              ),
               child: Row(
                 children: [
                   Icon(
@@ -86,7 +95,7 @@ class SpeciesBatchStrip extends ConsumerWidget {
                     size: 18,
                     color: foreground,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Spacing.s8),
                   Expanded(
                     child: Text(
                       '$status · $counts',
@@ -97,7 +106,7 @@ class SpeciesBatchStrip extends ConsumerWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: Spacing.s8),
                   Text(
                     l10n.speciesBatch_percent(_percent(progress)),
                     style: theme.textTheme.labelLarge?.copyWith(

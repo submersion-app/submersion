@@ -198,17 +198,20 @@ class ChangeLogRepository {
   }
 
   /// How many of [operationId]'s records the entry's page can list, of
-  /// [onlyRoots] if given ([ChangeLogOperation.shownRoots]).
+  /// [onlyRoots] if given ([ChangeLogOperation.shownRoots]), without those
+  /// an undo of part of it took back with [leaveOutUndone] (issue #5127).
   Future<int> countEvents(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
     final listed = _listedEvent('change_log_events');
     final under = _under(onlyRoots);
     final row = await _db
         .customSelect(
           'SELECT COUNT(*) AS c FROM change_log_events WHERE operation_id = ? '
-          'AND ${listed.sql} ${under.sql}',
+          'AND ${listed.sql} ${under.sql}'
+          '${leaveOutUndone ? ' AND $_notUndone' : ''}',
           variables: [
             Variable<String>(operationId),
             ...listed.variables,
@@ -272,6 +275,19 @@ class ChangeLogRepository {
         )
         .getSingle();
     return row.read<int>('open') != 0;
+  }
+
+  /// The id of [operationId]'s newest event, settled or not, or null with
+  /// none: what tells a revert whether the entry grew after it was planned
+  /// (issue #5127).
+  Future<int?> newestEventId(String operationId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT MAX(id) AS id FROM change_log_events WHERE operation_id = ?',
+          variables: [Variable<String>(operationId)],
+        )
+        .getSingle();
+    return row.read<int?>('id');
   }
 
   /// A record of `change_log_events` no live undo of its entry took back:

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// More items than this and the confirmation says the run takes a while.
 const int kSpeciesBatchLongRun = 500;
@@ -115,7 +116,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                       dimension: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: Spacing.s12),
                     Expanded(
                       child: Text(
                         l10n.speciesBatch_counting(
@@ -127,7 +128,13 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                   ],
                 )
               else ...[
-                if (plan.isEmpty)
+                // No dive with a photo or video at all is not "all checked".
+                if (plan.isEmpty && _plan.recheckDives.isEmpty)
+                  Text(
+                    l10n.speciesBatch_noMedia,
+                    key: const ValueKey('species_batch_no_media'),
+                  )
+                else if (plan.isEmpty)
                   Text(
                     l10n.speciesBatch_nothingToDo,
                     key: const ValueKey('species_batch_nothing'),
@@ -145,7 +152,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                     key: const ValueKey('species_batch_summary'),
                   ),
                 if (canRecheck) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Spacing.s8),
                   CheckboxListTile(
                     key: const ValueKey('species_batch_recheck'),
                     contentPadding: EdgeInsets.zero,
@@ -162,7 +169,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                     ),
                 ],
                 if (!plan.isEmpty && plan.notOnDevice > 0) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Spacing.s12),
                   Text(l10n.speciesBatch_notOnDevice(plan.notOnDevice)),
                   RadioGroup<SpeciesBatchDownloads>(
                     groupValue: _downloads,
@@ -204,7 +211,7 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                   ),
                 ],
                 if (plan.toLookAt > kSpeciesBatchLongRun) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: Spacing.s12),
                   Text(
                     l10n.speciesBatch_takesAWhile,
                     key: const ValueKey('species_batch_takes_a_while'),

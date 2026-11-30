@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} da esaminare.",
   "speciesBatch_applyOnly": "Niente di nuovo da esaminare. Le corrispondenze sicure già trovate in {dives} verranno taggate.",
   "speciesBatch_nothingToDo": "Tutte le foto e i video di queste immersioni sono già stati controllati.",
+  "speciesBatch_noMedia": "Nessuna di queste immersioni ha foto o video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 non è su questo dispositivo.} other{{count} non sono su questo dispositivo.}}",
   "speciesBatch_downloadThem": "Scarica ed esamina",
   "speciesBatch_downloadAndDiscard": "Scarica, controlla e poi elimina",

@@ -34625,6 +34625,7 @@
   "speciesBatch_applyOnly": "Nothing new to look at. Confident matches already found in {dives} will be tagged.",
   "@speciesBatch_applyOnly": {"placeholders": {"dives": {"type": "String"}}},
   "speciesBatch_nothingToDo": "All photos and videos of these dives are already checked.",
+  "speciesBatch_noMedia": "None of these dives has a photo or video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}",
   "@speciesBatch_notOnDevice": {"placeholders": {"count": {"type": "int"}}},
   "speciesBatch_downloadThem": "Download and look at them",

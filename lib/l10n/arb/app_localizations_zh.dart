@@ -54248,6 +54248,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesBatch_nothingToDo => '这些潜水的所有照片和视频都已检查过。';
 
   @override
+  String get speciesBatch_noMedia => '这些潜水都没有照片或视频。';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

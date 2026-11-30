@@ -9,6 +9,7 @@ void main() {
   late SharedPreferences prefs;
   late SpeciesNewMediaMark mark;
   late List<int> askedAfter;
+  late List<int> plannedAfter;
   late Map<String, int> toLookAt;
 
   setUp(() async {
@@ -16,6 +17,7 @@ void main() {
     prefs = await SharedPreferences.getInstance();
     mark = SpeciesNewMediaMark(prefs);
     askedAfter = [];
+    plannedAfter = [];
     toLookAt = {'d1': 2, 'd2': 0, 'd3': 3};
   });
 
@@ -27,7 +29,8 @@ void main() {
           askedAfter.add(after);
           return dives;
         },
-        plan: (ids) async* {
+        plan: (ids, after) async* {
+          plannedAfter.add(after);
           // Counted in chunks, the last one whole.
           yield SpeciesBatchPlan(
             dives: [PlannedDive(diveId: ids.first, items: 1, toLookAt: 1)],
@@ -59,6 +62,8 @@ void main() {
     final hint = await find(dives: ['d1', 'd2', 'd3']);
 
     expect(askedAfter, [1000]);
+    // Counted from the same moment: only what was added since is new.
+    expect(plannedAfter, [1000]);
     expect(hint!.diveIds, ['d1', 'd3']);
     expect(hint.items, 5);
   });

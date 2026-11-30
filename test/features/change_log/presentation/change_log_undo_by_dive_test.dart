@@ -251,15 +251,59 @@ void main() {
       final op = await db
           .customSelect('SELECT id FROM change_log_operations')
           .getSingle();
+      // As Undo for some dives plans it.
       return service.planOperation(
         op.read<String>('id'),
         onlyRoots: {(table: 'dives', id: 'one')},
+        leaveOutUndone: true,
       );
     });
 
     expect(plan!.items.map((i) => i.event.recordId).toSet(), {'one'});
     // Dive two is still open: undoing dive one is not the whole entry.
     expect(plan.wholeOperation, isFalse);
+  });
+
+  testWidgets('an entry that grew after its undo was planned is not marked '
+      'undone, and what came since stays to undo', (tester) async {
+    final id = await tester.runAsync(() => runOver(['one', 'two']));
+    final service = ChangeLogRevertService(afterDiveWrites: (_) {});
+
+    final operation = await tester.runAsync(() async {
+      final plan = await service.planOperation(id!, leaveOutUndone: true);
+      expect(plan.wholeOperation, isTrue);
+      // The run's next dive applies while the undo's dialog is up: the
+      // entry is reopened for it.
+      await ChangeLogScope.automatic(
+        db,
+        label: 'marine_life_id',
+        operationId: id,
+        body: () => db.customStatement(
+          "UPDATE dives SET notes = 'tagged' WHERE id = 'three'",
+        ),
+      );
+      await service.execute(plan);
+      await repository.settleAll();
+      return repository.getOperation(id);
+    });
+
+    expect(await tester.runAsync(notes), {
+      'one': 'One before',
+      'three': 'tagged',
+      'two': 'Two before',
+    });
+    expect(operation!.isReverted, isFalse);
+
+    // Undone again, it now covers what came since and is marked undone.
+    final after = await tester.runAsync(() async {
+      await service.execute(
+        await service.planOperation(id!, leaveOutUndone: true),
+      );
+      await repository.settleAll();
+      return repository.getOperation(id);
+    });
+    expect((await tester.runAsync(notes))!['three'], 'Three before');
+    expect(after!.isReverted, isTrue);
   });
 
   testWidgets('Cancel undoes nothing', (tester) async {

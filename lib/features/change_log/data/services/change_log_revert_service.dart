@@ -133,8 +133,13 @@ class ChangeLogRevertService {
     bool leaveOutUndone = false,
   }) async {
     // Roots are filled in when events settle: an entry just written is
-    // settled first, so a choice of dives sees all of their records.
-    if (onlyRoots != null) await _repository.settleAll();
+    // settled first, so a choice of dives sees all of their records. Only
+    // then: the entry page plans a shared entry's rows on every rebuild,
+    // and a settle pass is a write.
+    if (onlyRoots != null && leaveOutUndone) await _repository.settleAll();
+    // Noted before the events are read: whatever comes after it was not
+    // planned, so the entry is not marked reverted over it.
+    final newest = await _repository.newestEventId(operationId);
     final events = await _repository.getEvents(
       operationId,
       includeMachineRows: true,
@@ -149,6 +154,7 @@ class ChangeLogRevertService {
           (await _repository.getOperation(operationId))?.eventCount ==
               events.length ||
           !await _repository.hasOpenEventsOutside(operationId, onlyRoots),
+      newestEventId: newest,
     );
   }
 
@@ -702,6 +708,13 @@ class ChangeLogRevertService {
     });
     SyncEventBus.notifyLocalChange();
     if (!plan.wholeOperation || kept.isNotEmpty || operationId == null) return;
+    // Filed under since it was planned (a run over many dives adds to its
+    // entry dive by dive, issue #5127): that is still there to undo.
+    final planned = plan.newestEventId;
+    if (planned != null &&
+        (await _repository.newestEventId(plan.operationId) ?? 0) > planned) {
+      return;
+    }
     await _db.customUpdate(
       'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
       variables: [

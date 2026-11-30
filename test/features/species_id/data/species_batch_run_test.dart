@@ -278,6 +278,13 @@ void main() {
     final end = SpeciesBatchProgress.of(batch.state!, null);
     expect(end.itemsDone, 5);
     expect(end.fraction, 1);
+    expect(end.diveNumber, 2);
+  });
+
+  test('a batch handing over its first dive reads dive 1, never 0', () {
+    const starting = SpeciesBatchRunState(diveCount: 3, itemsPlanned: 9);
+
+    expect(SpeciesBatchProgress.of(starting, null).diveNumber, 1);
   });
 
   test('looking at everything again runs every dive fresh and tags '
@@ -404,6 +411,29 @@ void main() {
 
       expect(batch.state!.phase, SpeciesBatchPhase.finished);
       expect(asked, ['a1', 'a2', 'b1']);
+    });
+
+    test('a batch that fails part way ends, keeps nothing, and lets the '
+        'next one start', () async {
+      batch.dispose();
+      var reached = 0;
+      batch = SpeciesBatchRun(
+        runs: () =>
+            reached++ == 0 ? runs : throw StateError('dive runs are gone'),
+        databaseGeneration: () => generation,
+        isReverted: (_) async => false,
+        newOperationId: () => 'op',
+        remember: (remaining) async => remembered.add(remaining),
+      );
+
+      batch.start(plan(['d1', 'd2']));
+      await batch.done;
+
+      expect(batch.state!.phase, SpeciesBatchPhase.cancelled);
+      expect(batch.state!.currentDiveId, isNull);
+      expect(batch.isPending('d2'), isFalse);
+      expect(remembered.last, isNull);
+      expect(batch.start(plan(['d3'])), isTrue);
     });
   });
 }

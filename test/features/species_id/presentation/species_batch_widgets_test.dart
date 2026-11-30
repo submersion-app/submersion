@@ -178,16 +178,15 @@ void main() {
       );
     });
 
-    testWidgets('nothing to do offers only OK', (tester) async {
+    testWidgets('dives with no photos or videos say so, not that all is '
+        'checked, and offer only OK', (tester) async {
       await open(tester, diveCount: 2);
       plans.add(const SpeciesBatchPlan(divesAsked: 2));
       await plans.close();
       await tester.pump();
 
-      expect(
-        find.text('All photos and videos of these dives are already checked.'),
-        findsOne,
-      );
+      expect(find.text('None of these dives has a photo or video.'), findsOne);
+      expect(find.byKey(const ValueKey('species_batch_nothing')), findsNothing);
       expect(find.byKey(const ValueKey('species_batch_start')), findsNothing);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();

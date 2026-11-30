@@ -9,10 +9,29 @@ const _log = LoggerService('TransientDownloads');
 /// One place where reading an item for species ID may leave a download on
 /// this device: how to tell it is there, and how to take it away.
 class DownloadSpot {
-  const DownloadSpot({required this.exists, required this.remove});
+  const DownloadSpot({
+    required this.exists,
+    required this.remove,
+    this.key = '',
+  });
 
   final Future<bool> Function() exists;
   final Future<void> Function() remove;
+
+  /// Names the spot among an item's ([downloadSpotsOf]), so a note of the
+  /// empty ones can find them again after a restart.
+  final String key;
+}
+
+/// Where [holdDownloads] notes the spots an item's look may fill, so what a
+/// run the app was closed in downloaded is still removed at the next start
+/// ([TransientDownloadJournal]).
+abstract interface class DownloadNotes {
+  /// The spots of [mediaId] named [keys] were empty when it was asked.
+  Future<void> held(String mediaId, List<String> keys);
+
+  /// The item was looked at and what came was removed.
+  Future<void> released();
 }
 
 /// Notes which of [spots] hold something now, and returns what to call once
@@ -26,7 +45,15 @@ class DownloadSpot {
 /// a spot while the item was looked at goes too: the cache fetches it again
 /// when it is next shown. Telling the run's download from the viewer's
 /// would need the resolvers to report who fetched what, for a cache miss.
-Future<Future<void> Function()> holdDownloads(List<DownloadSpot> spots) async {
+///
+/// With [notes] and [mediaId], the empty spots are noted before the item is
+/// asked and the note dropped once they are cleared: a run the app was
+/// closed in never reaches the release, and the next start reads the note.
+Future<Future<void> Function()> holdDownloads(
+  List<DownloadSpot> spots, {
+  DownloadNotes? notes,
+  String? mediaId,
+}) async {
   final before = <bool>[];
   for (final spot in spots) {
     try {
@@ -36,6 +63,12 @@ Future<Future<void> Function()> holdDownloads(List<DownloadSpot> spots) async {
       before.add(true);
     }
   }
+  final empty = [
+    for (final (index, spot) in spots.indexed)
+      if (!before[index]) spot.key,
+  ];
+  final noting = notes != null && mediaId != null && empty.isNotEmpty;
+  if (noting) await _orLog(() => notes.held(mediaId, empty));
   return () async {
     for (final (index, spot) in spots.indexed) {
       if (before[index]) continue;
@@ -45,7 +78,40 @@ Future<Future<void> Function()> holdDownloads(List<DownloadSpot> spots) async {
         _log.debug('Could not remove a download for species ID', error: e);
       }
     }
+    if (noting) await _orLog(notes.released);
   };
+}
+
+/// Removes what a run the app was closed in left of the item [note] names
+/// (issue #5127): its spots noted as empty that hold something now. The
+/// caller drops the note after. Never throws.
+Future<void> clearLeftoverDownload({
+  required TransientDownloadNote? note,
+  required Future<MediaItem?> Function(String mediaId) mediaById,
+  required Future<List<DownloadSpot>> Function(MediaItem item) spotsOf,
+}) async {
+  if (note == null) return;
+  try {
+    final item = await mediaById(note.mediaId);
+    if (item == null) return;
+    for (final spot in await spotsOf(item)) {
+      if (!note.keys.contains(spot.key)) continue;
+      if (await spot.exists()) await spot.remove();
+    }
+  } on Object catch (e) {
+    _log.debug('Could not remove a leftover download', error: e);
+  }
+}
+
+/// An item whose spots [keys] were empty when it was asked for species ID.
+typedef TransientDownloadNote = ({String mediaId, List<String> keys});
+
+Future<void> _orLog(Future<void> Function() write) async {
+  try {
+    await write();
+  } on Object catch (e) {
+    _log.debug('Could not note a download for species ID', error: e);
+  }
 }
 
 /// Where reading [item] for species ID may download it to:
@@ -74,11 +140,14 @@ Future<List<DownloadSpot>> downloadSpotsOf(
         DownloadSpot(
           exists: () => cached(hash, kind),
           remove: () => removeCached(hash, kind),
+          key: 'cache_${kind.name}',
         ),
   ];
   final file = await networkVideoFile(item);
   if (file != null) {
-    spots.add(DownloadSpot(exists: file.exists, remove: file.delete));
+    spots.add(
+      DownloadSpot(exists: file.exists, remove: file.delete, key: 'video'),
+    );
   }
   return spots;
 }

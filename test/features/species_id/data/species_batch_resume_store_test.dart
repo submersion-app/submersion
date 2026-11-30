@@ -50,6 +50,35 @@ void main() {
       expect(file(SpeciesBatchResumeStore.doneFile).existsSync(), isFalse);
     });
 
+    test('a new list never runs with the last batch\'s count, and leaves no '
+        'half-written file', () async {
+      await store.write(kept);
+      await file(SpeciesBatchResumeStore.doneFile).writeAsString('1');
+      // Closed while the next list was being written: the count was already
+      // back to 0, so the old list runs again from its start.
+      await file(SpeciesBatchResumeStore.doneFile).writeAsString('0');
+      expect((await store.read())!.dives, kept.dives);
+
+      await store.write(
+        const SpeciesBatchResume(
+          dives: [PlannedDive(diveId: 'd3', items: 1, toLookAt: 1)],
+          onDeviceOnly: false,
+          fresh: false,
+          database: '/logbook.db',
+        ),
+      );
+
+      expect((await store.read())!.dives.single.diveId, 'd3');
+      expect(
+        file('${SpeciesBatchResumeStore.listFile}.part').existsSync(),
+        isFalse,
+      );
+      expect(
+        file(SpeciesBatchResumeStore.doneFile).readAsStringSync().trim(),
+        '0',
+      );
+    });
+
     test('something unreadable is dropped', () async {
       await file(SpeciesBatchResumeStore.listFile).writeAsString('{broken');
 
@@ -298,6 +327,36 @@ void main() {
 
       expect(resumed, isNull);
       expect(await store.read(), kept);
+    });
+  });
+
+  group('speciesBatchLogbookKey', () {
+    test('the same logbook in a container that moved reads the same', () {
+      String key(String container) => speciesBatchLogbookKey(
+        p.join(container, 'Documents', 'Submersion', 'submersion.db'),
+        supportDir: p.join(container, 'Library', 'Application Support'),
+      );
+      final before = key(p.join(p.separator, 'containers', 'AAAA'));
+      final after = key(p.join(p.separator, 'containers', 'BBBB'));
+
+      expect(after, before);
+      expect(p.isRelative(before), isTrue);
+    });
+
+    test('another logbook reads as another', () {
+      final support = p.join(p.separator, 'app', 'support');
+      expect(
+        speciesBatchLogbookKey(
+          p.join(p.separator, 'app', 'one.db'),
+          supportDir: support,
+        ),
+        isNot(
+          speciesBatchLogbookKey(
+            p.join(p.separator, 'app', 'two.db'),
+            supportDir: support,
+          ),
+        ),
+      );
     });
   });
 }

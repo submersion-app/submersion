@@ -156,7 +156,37 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
     return _operationId;
   }
 
+  /// [_drainDives], ended whatever it throws: a batch left running would
+  /// keep its strip on every page and refuse every new run until the app
+  /// restarts. What failed is not kept for a restart, where it would fail
+  /// again.
   Future<void> _drain(int generation) async {
+    try {
+      await _drainDives(generation);
+    } on Object catch (e, stack) {
+      _log.error(
+        'Find species over many dives stopped',
+        error: e,
+        stackTrace: stack,
+      );
+      _pending.clear();
+      _pendingIds.clear();
+      _startedCurrent = false;
+      await _keep();
+      if (_disposed) return;
+      final s = state;
+      if (s != null && s.isActive) {
+        _set(
+          s.copyWith(
+            phase: SpeciesBatchPhase.cancelled,
+            currentDiveId: () => null,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _drainDives(int generation) async {
     _operationId = _newOperationId();
     var stopped = false;
     while (_pending.isNotEmpty && !_cancelled && !_disposed) {

@@ -58768,6 +58768,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'جميع الصور ومقاطع الفيديو في هذه الغوصات فُحصت بالفعل.';
 
   @override
+  String get speciesBatch_noMedia =>
+      'لا تحتوي أي من هذه الغطسات على صورة أو فيديو.';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

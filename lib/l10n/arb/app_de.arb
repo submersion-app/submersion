@@ -17090,6 +17090,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} zu untersuchen.",
   "speciesBatch_applyOnly": "Nichts Neues zu untersuchen. Bereits gefundene sichere Treffer in {dives} werden markiert.",
   "speciesBatch_nothingToDo": "Alle Fotos und Videos dieser Tauchgänge sind bereits geprüft.",
+  "speciesBatch_noMedia": "Keiner dieser Tauchgänge hat ein Foto oder Video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 davon ist nicht auf diesem Gerät.} other{{count} davon sind nicht auf diesem Gerät.}}",
   "speciesBatch_downloadThem": "Herunterladen und untersuchen",
   "speciesBatch_downloadAndDiscard": "Herunterladen, untersuchen und wieder löschen",

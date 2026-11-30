@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_location.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/run_media_resolvers.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 
 /// Where a dive is, for naming its media, and whether it still exists.
@@ -276,10 +277,7 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
         ? await _upToDateOrNone(ordered, where)
         : const <String>{};
     final items = onDeviceOnly
-        ? [
-            for (final m in ordered)
-              if (current.contains(m.id) || await _onDeviceOrNot(m)) m,
-          ]
+        ? await _onDeviceAmong(ordered, upToDate: current)
         : ordered;
     final notOnDevice = ordered.length - items.length;
     var refusedHere = 0;
@@ -464,6 +462,29 @@ class DiveSpeciesRun extends StateNotifier<Map<String, DiveSpeciesRunState>> {
       _log.debug('Could not read what is up to date', error: e);
       return const {};
     }
+  }
+
+  /// [items] in order, those in [upToDate] and those on this device: a few
+  /// lookups at a time ([askInTurns]), as each may search the photo
+  /// library, rather than one after another before the dive's first item.
+  Future<List<MediaItem>> _onDeviceAmong(
+    List<MediaItem> items, {
+    required Set<String> upToDate,
+  }) async {
+    final toAsk = [
+      for (final m in items)
+        if (!upToDate.contains(m.id)) m,
+    ];
+    final here = await askInTurns(toAsk, _onDeviceOrNot);
+    final kept = {
+      ...upToDate,
+      for (final (index, m) in toAsk.indexed)
+        if (here[index]) m.id,
+    };
+    return [
+      for (final m in items)
+        if (kept.contains(m.id)) m,
+    ];
   }
 
   /// [_onDevice], counting an item it cannot answer for as not here: one

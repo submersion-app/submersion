@@ -31,11 +31,17 @@ int _nowMillis() => DateTime.now().millisecondsSinceEpoch;
 /// The first time it only notes the moment, so a logbook's existing media
 /// is not offered as new: the logbook as a whole has its own entry point.
 /// It counts with the same planner as Find species over many dives, so the
-/// hint offers what that run would look at, never starts it.
+/// hint offers what that run would look at, never starts it. Only media
+/// added since the moment counts: a dive's older photos never checked are
+/// the logbook's, not new.
 Future<SpeciesNewMedia?> findNewMedia({
   required SpeciesNewMediaMark mark,
   required Future<List<String>> Function(int addedAfter) diveIdsAddedAfter,
-  required Stream<SpeciesBatchPlan> Function(List<String> diveIds) plan,
+  required Stream<SpeciesBatchPlan> Function(
+    List<String> diveIds,
+    int addedAfter,
+  )
+  plan,
   int Function()? now,
 }) async {
   final since = mark.read();
@@ -46,7 +52,7 @@ Future<SpeciesNewMedia?> findNewMedia({
   final diveIds = await diveIdsAddedAfter(since);
   if (diveIds.isEmpty) return null;
   SpeciesBatchPlan? whole;
-  await for (final counted in plan(diveIds)) {
+  await for (final counted in plan(diveIds, since)) {
     whole = counted;
   }
   if (whole == null || whole.toLookAt == 0) return null;

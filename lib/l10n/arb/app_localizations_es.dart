@@ -57921,6 +57921,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todas las fotos y vídeos de estas inmersiones ya están revisados.';
 
   @override
+  String get speciesBatch_noMedia =>
+      'Ninguna de estas inmersiones tiene fotos ni vídeos.';
+
+  @override
   String speciesBatch_notOnDevice(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -17081,6 +17081,7 @@
   "speciesBatch_toLookAt": "{dives}、{items}が対象です。",
   "speciesBatch_applyOnly": "新たに調べるものはありません。{dives}で見つかっている確度の高い一致にタグを付けます。",
   "speciesBatch_nothingToDo": "これらのダイブの写真と動画はすべて確認済みです。",
+  "speciesBatch_noMedia": "これらのダイビングには写真も動画もありません。",
   "speciesBatch_notOnDevice": "{count, plural, =1{そのうち1件はこのデバイスにありません。} other{そのうち{count}件はこのデバイスにありません。}}",
   "speciesBatch_downloadThem": "ダウンロードして調べる",
   "speciesBatch_downloadAndDiscard": "ダウンロードしてチェックし、その後削除",

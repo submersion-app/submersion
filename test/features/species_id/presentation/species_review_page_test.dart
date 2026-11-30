@@ -704,6 +704,21 @@ void main() {
       expect(edits.decisionFor('s:sp3', 'c'), isNull);
     });
 
+    testWidgets('a species tagged on several dives counts once on top', (
+      tester,
+    ) async {
+      final again = ReviewGroup(
+        kind: ReviewGroupKind.dive,
+        diveId: 'd2',
+        diveNumber: 2,
+        tagged: [tagRowOf('d2', 'sp1', 'c')],
+        suggested: const [],
+      );
+      await pumpLog(tester, [d1, again]);
+
+      expect(find.text('2 tagged species in 2 dives'), findsOneWidget);
+    });
+
     testWidgets('over several dives, one button on top confirms them all', (
       tester,
     ) async {

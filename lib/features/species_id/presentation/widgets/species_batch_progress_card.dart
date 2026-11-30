@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The progress of Find species over many dives (issue #5127): dives and
 /// photos done, why it is paused, Resume and Cancel. Draws nothing while no
@@ -31,7 +32,12 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
       key: const ValueKey('species_batch_progress'),
       margin: margin,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.s16,
+          Spacing.s12,
+          Spacing.s8,
+          Spacing.s4,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -42,7 +48,7 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
                   Icons.travel_explore_outlined,
                   color: theme.colorScheme.primary,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: Spacing.s12),
                 Expanded(
                   child: Text(
                     l10n.speciesBatch_progressTitle,
@@ -51,11 +57,11 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             LinearProgressIndicator(
               value: progress.itemsTotal == 0 ? null : progress.fraction,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Text(
               l10n.speciesBatch_progress(
                 progress.diveNumber,
@@ -75,7 +81,7 @@ class SpeciesBatchProgressCard extends ConsumerWidget {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: Wrap(
-                spacing: 4,
+                spacing: Spacing.s4,
                 children: [
                   if (progress.paused && !progress.stopping)
                     TextButton(

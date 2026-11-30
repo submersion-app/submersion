@@ -16938,6 +16938,7 @@
   "speciesBatch_toLookAt": "{dives}, {items} לבדיקה.",
   "speciesBatch_applyOnly": "אין חדש לבדיקה. התאמות בטוחות שכבר נמצאו ב{dives} יתויגו.",
   "speciesBatch_nothingToDo": "כל התמונות והסרטונים של הצלילות האלה כבר נבדקו.",
+  "speciesBatch_noMedia": "לאף אחת מהצלילות האלה אין תמונה או סרטון.",
   "speciesBatch_notOnDevice": "{count, plural, =1{אחד מהם אינו במכשיר זה.} other{{count} מהם אינם במכשיר זה.}}",
   "speciesBatch_downloadThem": "הורדה ובדיקה",
   "speciesBatch_downloadAndDiscard": "להוריד, לבדוק ואז למחוק שוב",
