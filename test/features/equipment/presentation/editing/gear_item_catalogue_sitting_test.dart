@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
@@ -177,4 +178,74 @@ void main() {
       expect(_text(session, 'mount'), 'hud');
     },
   );
+
+  group('what the diver saw (issue #5218)', () {
+    final may = DateTime.utc(2026, 5, 1);
+    final june = DateTime.utc(2026, 6, 1);
+
+    /// Linked, with the console mount the record stated in May; the June
+    /// record says wrist.
+    EquipmentItem linked() => _item(attributes: [_console]).copyWith(
+      model: 'Perdix 2',
+      catalogueId: _perdix.id,
+      catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+        _perdix.id,
+        may,
+        {'mount': 'console', 'connectivity': 'ble'},
+      ),
+    );
+
+    Map<String, Object>? seen(EditSession<EquipmentItem> s) =>
+        s.valueOf(gearCatalogueAnswersField).seen[_perdix.id]?.values;
+
+    test('Apply with an update ticked takes it and moves seen', () {
+      session = EditSession(linked());
+      final offer = offerFor(session.working, _perdix, catalogueDate: june);
+      expect(offer.updates.single.startTicked, isTrue);
+      holdGearCatalogueReview(
+        session,
+        offer,
+        const GearCatalogueApply({'mount'}),
+      );
+      expect(_text(session, 'mount'), 'wrist');
+      expect(seen(session)!['mount'], 'wrist');
+    });
+
+    test('No thanks keeps the updates', () {
+      session = EditSession(linked());
+      holdGearCatalogueReview(
+        session,
+        offerFor(session.working, _perdix, catalogueDate: june),
+        const GearCatalogueNoThanks(),
+      );
+      expect(_text(session, 'mount'), 'console');
+      expect(seen(session)!['mount'], 'wrist');
+      final answers = session.valueOf(gearCatalogueAnswersField);
+      expect(
+        answers.declined[_perdix.id] ?? const <String>{},
+        isNot(contains('mount')),
+      );
+      expect(
+        offerFor(session.working, _perdix, catalogueDate: june).hasUpdates,
+        isFalse,
+      );
+    });
+
+    test('Not this model forgets seen', () {
+      session = EditSession(linked());
+      holdGearCatalogueReview(
+        session,
+        offerFor(session.working, _perdix, catalogueDate: june),
+        const GearCatalogueNotThisModel(),
+      );
+      expect(seen(session), isNull);
+    });
+
+    test('Unlink forgets seen', () {
+      session = EditSession(linked());
+      holdGearCatalogueUnlink(session);
+      expect(session.valueOf(gearCatalogueIdField), isNull);
+      expect(seen(session), isNull);
+    });
+  });
 }

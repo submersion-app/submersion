@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
 /// What part of an item a catalogue offer row would set.
@@ -215,6 +216,32 @@ CatalogueOfferRow _row(
       : catalogueSeenEquals(mine, previous),
   previousValue: previous,
 );
+
+/// [answers] with what the diver saw of [offer]'s record (issue #5218),
+/// once they answered its review: every field the record states, in the
+/// form the offer compares, dated by the catalogue the offer was read from.
+///
+/// The fields in [unsettled] keep what was remembered of them, so an update
+/// the diver has not answered stays offered. Linking starts afresh, and
+/// what was remembered of any other record is dropped. Nothing is written
+/// when the offer's catalogue is undated or older than the one the diver
+/// last saw the record in.
+EquipmentCatalogueAnswers gearAnswersSeeing(
+  EquipmentCatalogueAnswers answers,
+  CatalogueOffer offer, {
+  Set<String> unsettled = const {},
+}) {
+  final record = offer.record;
+  final base = answers.withSeenOnlyFor(offer.addsLink ? null : record.id);
+  final date = offer.catalogueDate;
+  if (date == null || !catalogueMayUse(date, base.seen[record.id])) {
+    return base;
+  }
+  return base.withSeen(record.id, date, {
+    for (final MapEntry(:key, :value) in catalogueSeenValues(record).entries)
+      if (offer.addsLink || !unsettled.contains(key)) key: value,
+  });
+}
 
 /// Whether the gear editor shows the catalogue line for [offer].
 ///

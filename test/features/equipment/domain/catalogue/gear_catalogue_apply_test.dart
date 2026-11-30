@@ -101,4 +101,91 @@ void main() {
     expect(_value(next, 'dry_weight_kg'), 0.2);
     expect(next.catalogueAnswers.estimates, isEmpty);
   });
+
+  group('what the diver saw (issue #5218)', () {
+    final may = DateTime.utc(2026, 5, 1);
+    final june = DateTime.utc(2026, 6, 1);
+
+    /// Linked, having seen the record when it said 0.25 kg.
+    EquipmentItem linked(double weight) => _item.copyWith(
+      brand: 'Apeks',
+      model: 'MTX-R',
+      catalogueId: _record.id,
+      attributes: [_attr('dry_weight_kg', weight)],
+      catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+        _record.id,
+        may,
+        {'brand': 'Apeks', 'model': 'MTX-R', 'dry_weight_kg': 0.25},
+      ),
+    );
+
+    test('linking remembers every field', () {
+      final next = gearItemWithCatalogueApplied(
+        _item,
+        offerFor(_item, _record, catalogueDate: june),
+        const {},
+      );
+      expect(next.catalogueAnswers.seen[_record.id]!.asOf, june);
+      expect(next.catalogueAnswers.seen[_record.id]!.values, {
+        'brand': 'Apeks',
+        'model': 'MTX-R',
+        'cold_water_rated': 1.0,
+        'dry_weight_kg': 0.2,
+      });
+    });
+
+    test('taking an update moves seen', () {
+      final item = linked(0.25);
+      final offer = offerFor(item, _record, catalogueDate: june);
+      expect(offer.updates.single.fieldName, 'dry_weight_kg');
+      final next = gearItemWithCatalogueApplied(item, offer, {'dry_weight_kg'});
+      expect(_value(next, 'dry_weight_kg'), 0.2);
+      expect(
+        next.catalogueAnswers.seen[_record.id]!.values['dry_weight_kg'],
+        0.2,
+      );
+      expect(next.catalogueAnswers.seen[_record.id]!.asOf, june);
+    });
+
+    test('keeping an update moves seen and leaves the value', () {
+      final item = linked(0.25);
+      final offer = offerFor(item, _record, catalogueDate: june);
+      final next = gearItemWithCatalogueApplied(item, offer, const {});
+      expect(_value(next, 'dry_weight_kg'), 0.25);
+      expect(
+        next.catalogueAnswers.seen[_record.id]!.values['dry_weight_kg'],
+        0.2,
+      );
+      // The empty field left unticked is declined; the update is kept.
+      expect(next.catalogueAnswers.declined[_record.id], {'cold_water_rated'});
+    });
+
+    test('the list leaves an unticked update unsettled', () {
+      final item = linked(0.3);
+      final offer = offerFor(item, _record, catalogueDate: june);
+      expect(offer.updates.single.startTicked, isFalse);
+      final next = gearItemWithCatalogueApplied(item, offer, const {
+        'cold_water_rated',
+      }, settleUnticked: false);
+      expect(_value(next, 'dry_weight_kg'), 0.3);
+      expect(
+        next.catalogueAnswers.seen[_record.id]!.values['dry_weight_kg'],
+        0.25,
+      );
+      expect(offerFor(next, _record, catalogueDate: june).hasUpdates, isTrue);
+    });
+
+    test('an older catalogue writes no seen', () {
+      final item = linked(0.25).copyWith(
+        catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+          _record.id,
+          june,
+          {'dry_weight_kg': 0.25},
+        ),
+      );
+      final offer = offerFor(item, _record, catalogueDate: may);
+      final next = gearItemWithCatalogueApplied(item, offer, const {});
+      expect(next.catalogueAnswers.seen, item.catalogueAnswers.seen);
+    });
+  });
 }

@@ -12,11 +12,18 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 /// The item is linked to the record, the empty or estimated fields left
 /// unticked are declined for it, and an estimate that now equals the
 /// record's value is no longer marked one.
+///
+/// What the diver saw of the record is remembered (issue #5218,
+/// [gearAnswersSeeing]). An update left unticked is kept as the diver's own
+/// answer, unless [settleUnticked] is false (the review list's Apply, where
+/// the diver never saw it); a ticked update the item no longer holds the
+/// shown value for is not settled either.
 EquipmentItem gearItemWithCatalogueApplied(
   EquipmentItem item,
   CatalogueOffer offer,
-  Set<String> ticked,
-) {
+  Set<String> ticked, {
+  bool settleUnticked = true,
+}) {
   final record = offer.record;
   final chosen = [
     for (final row in offer.rows)
@@ -63,8 +70,23 @@ EquipmentItem gearItemWithCatalogueApplied(
 
   final declined = [
     for (final row in offer.rows)
-      if (row.startTicked && !ticked.contains(row.fieldName)) row.fieldName,
+      if (row.startTicked && !row.isUpdate && !ticked.contains(row.fieldName))
+        row.fieldName,
   ];
+  Object? now(CatalogueOfferRow row) => switch (row.kind) {
+    CatalogueOfferFieldKind.brand => catalogueComparableText(brand),
+    CatalogueOfferFieldKind.model => catalogueComparableText(model),
+    CatalogueOfferFieldKind.attribute => catalogueComparableValue(
+      attributes.firstWhereOrNull((a) => !a.isCustom && a.key == row.fieldName),
+    ),
+  };
+  final unsettled = {
+    for (final row in offer.updates)
+      if (ticked.contains(row.fieldName)
+          ? now(row) != row.recordValue
+          : !settleUnticked)
+        row.fieldName,
+  };
   final settled = record.attributes.keys
       .where(
         (key) =>
@@ -79,6 +101,10 @@ EquipmentItem gearItemWithCatalogueApplied(
     model: model,
     attributes: attributes,
     catalogueId: record.id,
-    catalogueAnswers: settled.withDeclined(record.id, declined),
+    catalogueAnswers: gearAnswersSeeing(
+      settled.withDeclined(record.id, declined),
+      offer,
+      unsettled: unsettled,
+    ),
   );
 }

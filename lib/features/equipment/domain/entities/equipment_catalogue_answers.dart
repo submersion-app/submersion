@@ -200,6 +200,19 @@ class EquipmentCatalogueAnswers extends Equatable {
     return copyWith(seen: {...seen}..remove(recordId));
   }
 
+  /// With what is remembered of any record but [recordId] forgotten (all of
+  /// it when [recordId] is null): only the record an item is linked to has
+  /// a remembered view, so an unlink or a relink drops the old one.
+  EquipmentCatalogueAnswers withSeenOnlyFor(String? recordId) {
+    if (seen.keys.every((id) => id == recordId)) return this;
+    return copyWith(
+      seen: {
+        for (final MapEntry(:key, :value) in seen.entries)
+          if (key == recordId) key: value,
+      },
+    );
+  }
+
   /// The estimate for [key] while the item's value [current] still equals
   /// it; null once the value differs or is gone.
   GearValueEstimateMark? estimateFor(String key, double? current) {

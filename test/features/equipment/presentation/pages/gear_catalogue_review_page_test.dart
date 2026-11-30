@@ -65,6 +65,7 @@ class _FakeService implements GearCatalogueApplyService {
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
     String? diverId,
+    bool settleUnticked = true,
   }) async {
     if (failAll) throw StateError('disk full');
     if (skipAll) return 0;
@@ -73,7 +74,12 @@ class _FakeService implements GearCatalogueApplyService {
       for (final item in items)
         if (requests.where((r) => r.pair.item.id == item.id).firstOrNull
             case final r?)
-          gearItemWithCatalogueApplied(item, r.pair.offer, r.ticked)
+          gearItemWithCatalogueApplied(
+            item,
+            r.pair.offer,
+            r.ticked,
+            settleUnticked: settleUnticked,
+          )
         else
           item,
     ];

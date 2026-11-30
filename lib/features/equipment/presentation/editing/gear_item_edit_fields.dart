@@ -346,7 +346,14 @@ EquipmentItem gearItemCatalogueAtSave(
     return live;
   }
   final kept = catalogueIdAfterRename(live, catalogue);
-  return kept == live.catalogueId ? live : _with(live, catalogueId: kept);
+  // A dropped link forgets what the diver saw of its record (issue #5218).
+  return kept == live.catalogueId
+      ? live
+      : _with(
+          live,
+          catalogueId: kept,
+          catalogueAnswers: live.catalogueAnswers.withSeenOnlyFor(kept),
+        );
 }
 
 /// [item] without estimate marks its values no longer match (issue #5145):
