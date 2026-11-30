@@ -83,3 +83,7 @@ class PlanRig {
     tanksSeeded: tanksSeeded ?? this.tanksSeeded,
   );
 }
+
+/// The id of a planning rig's cylinder at [index], in the model's tank
+/// inputs and in the planned dive the Trim Calculator builds (issue #5028).
+String planTankId(int index) => 'plan-tank-$index';

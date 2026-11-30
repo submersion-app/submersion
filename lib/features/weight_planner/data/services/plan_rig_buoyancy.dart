@@ -17,10 +17,6 @@ typedef PlanRigBody = ({
   double? bodyFatPercent,
 });
 
-/// The id of the rig's cylinder at [index], in the model's tank inputs and
-/// in the planned dive the Trim Calculator builds (issue #5028).
-String planTankId(int index) => 'plan-tank-$index';
-
 /// The lead the diver's history predicts for [rig]; null without a model.
 WeightPrediction? predictPlanRig(
   FittedWeightModel? model,
