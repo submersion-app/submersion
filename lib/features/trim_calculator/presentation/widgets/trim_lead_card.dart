@@ -4,6 +4,7 @@ import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/domain/trim_lead_row.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fit_dropdown.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
@@ -161,42 +162,24 @@ class TrimLeadCard extends StatelessWidget {
             ),
             _Labelled(
               label: l10n.trim_lead_carriedIn,
-              child: DropdownButton<TrimSpot>(
+              child: TrimFitDropdown<TrimSpot>(
                 key: spotKey(row.id),
                 value: row.spot,
-                isDense: true,
-                onChanged: (s) {
-                  if (s != null) controller.setLeadSpot(row.id, s);
-                },
-                items: [
-                  for (final s in spots)
-                    DropdownMenuItem(value: s, child: Text(s.label(l10n))),
-                ],
+                onChanged: (s) => controller.setLeadSpot(row.id, s),
+                choices: [for (final s in spots) (s, s.label(l10n))],
               ),
             ),
             if (row.spot.sided)
               _Labelled(
                 label: l10n.trim_lead_side,
-                child: DropdownButton<TrimLateral>(
+                child: TrimFitDropdown<TrimLateral>(
                   key: sideKey(row.id),
                   value: row.lateral,
-                  isDense: true,
-                  onChanged: (side) {
-                    if (side != null) controller.setLeadSide(row.id, side);
-                  },
-                  items: [
-                    DropdownMenuItem(
-                      value: TrimLateral.left,
-                      child: Text(l10n.diveLog_weight_side_left),
-                    ),
-                    DropdownMenuItem(
-                      value: TrimLateral.right,
-                      child: Text(l10n.diveLog_weight_side_right),
-                    ),
-                    DropdownMenuItem(
-                      value: TrimLateral.centre,
-                      child: Text(l10n.trim_lead_splitEvenly),
-                    ),
+                  onChanged: (side) => controller.setLeadSide(row.id, side),
+                  choices: [
+                    (TrimLateral.left, l10n.diveLog_weight_side_left),
+                    (TrimLateral.right, l10n.diveLog_weight_side_right),
+                    (TrimLateral.centre, l10n.trim_lead_splitEvenly),
                   ],
                 ),
               ),

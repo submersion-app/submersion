@@ -51,6 +51,7 @@ void main() {
     UnitFormatter units = metric,
     double? suggestedKg,
     double width = 600,
+    String locale = 'en',
   }) async {
     tester.view.physicalSize = Size(width * 2, 6000);
     tester.view.devicePixelRatio = 2;
@@ -62,7 +63,7 @@ void main() {
     addTearDown(controller.dispose);
     await tester.pumpWidget(
       testApp(
-        locale: const Locale('en'),
+        locale: Locale(locale),
         child: SingleChildScrollView(
           child: TrimLeadCard(
             controller: controller,
@@ -173,5 +174,24 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(controller.leadRows, hasLength(12));
+  });
+
+  testWidgets('a long Side label fits a narrow phone', (tester) async {
+    await pump(
+      tester,
+      width: 320,
+      locale: 'de',
+      lead: const [
+        TrimElement(
+          id: 'weight:split',
+          label: 'Pockets',
+          kind: TrimElementKind.lead,
+          sinkKg: 3,
+          spot: TrimSpot.hipPockets,
+        ),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(TrimLeadCard.sideKey('weight:split')), findsOneWidget);
   });
 }
