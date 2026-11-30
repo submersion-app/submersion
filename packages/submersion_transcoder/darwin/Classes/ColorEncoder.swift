@@ -382,6 +382,41 @@ private struct SourceTraits {
     ]
   }
 
+  // The values AVAssetWriter accepts for each colour property.
+  static let primaries: Set<String> = [
+    AVVideoColorPrimaries_ITU_R_709_2, AVVideoColorPrimaries_EBU_3213,
+    AVVideoColorPrimaries_SMPTE_C, AVVideoColorPrimaries_P3_D65,
+    AVVideoColorPrimaries_ITU_R_2020,
+  ]
+  static let transfers: Set<String> = [
+    AVVideoTransferFunction_ITU_R_709_2, AVVideoTransferFunction_SMPTE_ST_2084_PQ,
+    AVVideoTransferFunction_ITU_R_2100_HLG,
+  ]
+  static let matrices: Set<String> = [
+    AVVideoYCbCrMatrix_ITU_R_709_2, AVVideoYCbCrMatrix_ITU_R_601_4,
+    AVVideoYCbCrMatrix_ITU_R_2020,
+  ]
+  // ISO/IEC 23091-2 code points read back as bare names: BT.470 B/G and
+  // SMPTE 170M are BT.601's primaries and matrix.
+  static let primaryAliases: [String: String] = [
+    "ColorPrimaries#5": AVVideoColorPrimaries_EBU_3213,
+    "ColorPrimaries#6": AVVideoColorPrimaries_SMPTE_C,
+  ]
+  static let matrixAliases: [String: String] = [
+    "YCbCrMatrix#5": AVVideoYCbCrMatrix_ITU_R_601_4,
+    "YCbCrMatrix#6": AVVideoYCbCrMatrix_ITU_R_601_4,
+  ]
+
+  /// [value] when the writer takes it, its named form when it is an alias
+  /// of one, else nil.
+  static func writable(
+    _ value: String?, _ allowed: Set<String>, aliases: [String: String] = [:]
+  ) -> String? {
+    guard let value = value else { return nil }
+    if allowed.contains(value) { return value }
+    return aliases[value]
+  }
+
   init(format: CMFormatDescription, track: AVAssetTrack) {
     let ext = (CMFormatDescriptionGetExtensions(format) as? [String: Any]) ?? [:]
     let transferName = ext[kCMFormatDescriptionExtension_TransferFunction as String]
@@ -408,13 +443,24 @@ private struct SourceTraits {
       : kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
 
     let hdr = transfer != 0
+    // The source's tags where the writer takes them. A tag it does not
+    // (a bare code point such as "YCbCrMatrix#5", which some cameras' and
+    // ffmpeg's BT.601 clips read back as) would raise an Objective-C
+    // exception that ends the app, so it maps to its named form or gives way
+    // to the default.
     colour = [
       AVVideoColorPrimariesKey:
-        ext[kCMFormatDescriptionExtension_ColorPrimaries as String] as? String
+        SourceTraits.writable(
+          ext[kCMFormatDescriptionExtension_ColorPrimaries as String] as? String,
+          SourceTraits.primaries, aliases: SourceTraits.primaryAliases)
         ?? (hdr ? AVVideoColorPrimaries_ITU_R_2020 : AVVideoColorPrimaries_ITU_R_709_2),
-      AVVideoTransferFunctionKey: transferName ?? AVVideoTransferFunction_ITU_R_709_2,
+      AVVideoTransferFunctionKey:
+        SourceTraits.writable(transferName, SourceTraits.transfers)
+        ?? AVVideoTransferFunction_ITU_R_709_2,
       AVVideoYCbCrMatrixKey:
-        ext[kCMFormatDescriptionExtension_YCbCrMatrix as String] as? String
+        SourceTraits.writable(
+          ext[kCMFormatDescriptionExtension_YCbCrMatrix as String] as? String,
+          SourceTraits.matrices, aliases: SourceTraits.matrixAliases)
         ?? (hdr ? AVVideoYCbCrMatrix_ITU_R_2020 : AVVideoYCbCrMatrix_ITU_R_709_2),
     ]
     let rate = Double(track.estimatedDataRate)
