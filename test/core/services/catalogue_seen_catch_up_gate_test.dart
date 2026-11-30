@@ -33,7 +33,7 @@ void main() {
     gate.syncIdentity('dropbox|a');
     await gate.idle;
     expect(runs, isEmpty);
-    gate.pullCompleted();
+    gate.pullCompleted('dropbox|a');
     await gate.idle;
     expect(runs, ['v1']);
   });
@@ -43,33 +43,45 @@ void main() {
     gate.catalogueRead('v1');
     await gate.idle;
     expect(runs, isEmpty);
-    gate.pullCompleted();
+    gate.pullCompleted('dropbox|a');
     await gate.idle;
     expect(runs, ['v1']);
   });
 
   test('a sync turned off and on again waits for a new pull', () async {
     gate.syncIdentity('dropbox|a');
-    gate.pullCompleted();
+    gate.pullCompleted('dropbox|a');
     gate.syncIdentity('');
     gate.syncIdentity('dropbox|a');
     gate.catalogueRead('v1');
     await gate.idle;
     // The pull before belonged to the sync that was turned off.
     expect(runs, isEmpty);
-    gate.pullCompleted();
+    gate.pullCompleted('dropbox|a');
     await gate.idle;
     expect(runs, ['v1']);
   });
 
   test('another account on the same provider waits for its own pull', () async {
     gate.syncIdentity('s3|a');
-    gate.pullCompleted();
+    gate.pullCompleted('s3|a');
     gate.syncIdentity('s3|b');
     gate.catalogueRead('v1');
     await gate.idle;
     expect(runs, isEmpty);
-    gate.pullCompleted();
+    gate.pullCompleted('s3|b');
+    await gate.idle;
+    expect(runs, ['v1']);
+  });
+
+  test('a pull of another account does not count', () async {
+    gate.syncIdentity('s3|b');
+    gate.catalogueRead('v1');
+    // A sync of the account before finishes after the switch.
+    gate.pullCompleted('s3|a');
+    await gate.idle;
+    expect(runs, isEmpty);
+    gate.pullCompleted('s3|b');
     await gate.idle;
     expect(runs, ['v1']);
   });
@@ -86,7 +98,7 @@ void main() {
 
   test('waits for the catalogue', () async {
     gate.syncIdentity('dropbox|a');
-    gate.pullCompleted();
+    gate.pullCompleted('dropbox|a');
     await gate.idle;
     expect(runs, isEmpty);
     gate.catalogueRead('v1');
@@ -98,7 +110,7 @@ void main() {
     gate.syncIdentity('');
     gate.catalogueRead('v1');
     await gate.idle;
-    gate.pullCompleted();
+    gate.pullCompleted('');
     await gate.idle;
     gate.catalogueRead('v2');
     await gate.idle;
@@ -110,7 +122,7 @@ void main() {
     () async {
       gate.syncIdentity('');
       gate.catalogueRead('v1');
-      gate.pullCompleted();
+      gate.pullCompleted('');
       gate.catalogueRead('v2');
       await gate.idle;
       expect(runs, ['v2']);

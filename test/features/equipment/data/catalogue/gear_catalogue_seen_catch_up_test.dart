@@ -141,6 +141,19 @@ void main() {
     expect((await answersOf('a')).seen.keys, [_record.id]);
   });
 
+  test('a link whose remembered entry is malformed is seeded again', () async {
+    await stored('a');
+    await db.customStatement(
+      'UPDATE equipment SET catalogue_answers = '
+      """'{"seen":{"apeks-mtx-r":{"at":"nope","v":{}}}}' WHERE id = 'a'""",
+    );
+    expect(await catchUp.run(_catalogue), 1);
+    expect(
+      (await answersOf('a')).seen[_record.id]!.asOf,
+      DateTime.utc(2026, 11, 29),
+    );
+  });
+
   test('an edit made while it runs is still in the change log', () async {
     await stored('a');
     await repo.createEquipment(

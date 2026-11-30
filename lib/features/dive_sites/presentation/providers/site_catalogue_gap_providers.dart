@@ -50,14 +50,20 @@ final siteCatalogueSeenCatchUpProvider =
         if (written > 0) catalogueGapWritten(container);
         return written;
       });
+      // The sync the device was on when the running sync started: its pull
+      // is credited to that sync, not to one switched to meanwhile.
+      String? identity;
+      String? startedOn;
       ref
-        ..listen<String?>(
-          syncIdentityProvider,
-          (_, identity) => gate.syncIdentity(identity),
-          fireImmediately: true,
-        )
-        ..listen<int>(syncPullsCompletedProvider, (before, now) {
-          if (now > (before ?? 0)) gate.pullCompleted();
+        ..listen<String?>(syncIdentityProvider, (_, next) {
+          identity = next;
+          gate.syncIdentity(next);
+        }, fireImmediately: true)
+        ..listen<SyncRuns>(syncRunsProvider, (before, now) {
+          if (now.started > (before?.started ?? 0)) startedOn = identity;
+          if (now.completed > (before?.completed ?? 0)) {
+            gate.pullCompleted(startedOn);
+          }
         }, fireImmediately: true)
         ..listen<AsyncValue<DateTime?>>(siteCatalogueDateProvider, (_, next) {
           if (next.value case final date?) gate.catalogueRead(date);

@@ -50,7 +50,9 @@ void main() {
             ..generated = DateTime.utc(2026, 11, 17),
         ),
         syncIdentityProvider.overrideWith((ref) => syncOn ? 's3|a' : ''),
-        syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
+        syncRunsProvider.overrideWith(
+          (ref) => (started: pulled ? 1 : 0, completed: pulled ? 1 : 0),
+        ),
         validatedCurrentDiverIdProvider.overrideWith(
           (ref) async => ref.watch(_diver),
         ),

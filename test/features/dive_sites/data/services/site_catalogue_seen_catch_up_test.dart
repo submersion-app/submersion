@@ -144,6 +144,17 @@ void main() {
     expect((await answersOf('s1')).seen.keys, ['r1']);
   });
 
+  test('a link whose remembered entry is malformed is seeded again', () async {
+    await linked('s1');
+    await db.customStatement(
+      'UPDATE dive_sites SET catalogue_answers = '
+      """'{"seen":{"r1":{"at":"2026-05-01T00:00:00.000Z","v":5}}}' """
+      "WHERE id = 's1'",
+    );
+    expect(await catchUp().run(diverId: 'd1'), 1);
+    expect((await answersOf('s1')).seen['r1']!.asOf, date);
+  });
+
   test('an edit made while it runs is still in the change log', () async {
     await linked('s1');
     await linked('s2');

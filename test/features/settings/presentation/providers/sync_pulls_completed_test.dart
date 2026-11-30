@@ -45,13 +45,13 @@ void main() {
   test('reading the sync state counts no pull', () async {
     final container = await makeContainer();
     await container.read(syncStateProvider.notifier).refreshState();
-    expect(container.read(syncPullsCompletedProvider), 0);
+    expect(container.read(syncRunsProvider), (started: 0, completed: 0));
   });
 
   test('a completed sync counts one pull', () async {
     final container = await makeContainer();
     await container.read(syncStateProvider.notifier).refreshState();
     await container.read(syncStateProvider.notifier).performSync();
-    expect(container.read(syncPullsCompletedProvider), 1);
+    expect(container.read(syncRunsProvider), (started: 1, completed: 1));
   });
 }

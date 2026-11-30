@@ -62,7 +62,9 @@ void main() {
         equipmentRepositoryProvider.overrideWithValue(repo),
         equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
         syncIdentityProvider.overrideWith((ref) => syncOn ? 's3|a' : ''),
-        syncPullsCompletedProvider.overrideWith((ref) => pulled ? 1 : 0),
+        syncRunsProvider.overrideWith(
+          (ref) => (started: pulled ? 1 : 0, completed: pulled ? 1 : 0),
+        ),
       ],
     );
     addTearDown(c.dispose);
@@ -84,5 +86,34 @@ void main() {
     await c.read(equipmentCatalogueProvider.future);
     await c.read(gearCatalogueSeenCatchUpProvider).idle;
     expect(await seeded(), isFalse);
+  });
+
+  test('a run of another account that completes after a switch does not '
+      'count', () async {
+    final identity = StateProvider<String?>((ref) => 's3|a');
+    final c = ProviderContainer(
+      overrides: [
+        equipmentRepositoryProvider.overrideWithValue(repo),
+        equipmentCatalogueProvider.overrideWith((ref) async => _catalogue),
+        syncIdentityProvider.overrideWith((ref) => ref.watch(identity)),
+      ],
+    );
+    addTearDown(c.dispose);
+    await c.read(equipmentCatalogueProvider.future);
+    final gate = c.read(gearCatalogueSeenCatchUpProvider);
+    final runs = c.read(syncRunsProvider.notifier);
+    runs.state = (started: 1, completed: 0);
+    c.read(identity.notifier).state = 's3|b';
+    // The switch lands before the old run finishes.
+    c.read(syncIdentityProvider);
+    await Future<void>.delayed(Duration.zero);
+    runs.state = (started: 1, completed: 1);
+    await gate.idle;
+    expect(await seeded(), isFalse);
+    // A run of the account the device is on now does.
+    runs.state = (started: 2, completed: 1);
+    runs.state = (started: 2, completed: 2);
+    await gate.idle;
+    expect(await seeded(), isTrue);
   });
 }

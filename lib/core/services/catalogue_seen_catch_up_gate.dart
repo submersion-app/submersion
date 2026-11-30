@@ -48,10 +48,12 @@ class CatalogueSeenCatchUpGate<C> {
     _maybeRun();
   }
 
-  /// A sync pull has completed, on the sync the device is on now.
-  void pullCompleted() {
+  /// A sync pull has completed on the sync [on] (its identity when it
+  /// started). It counts only when that is the sync the device is on now:
+  /// a sync of another account that finishes after a switch does not.
+  void pullCompleted(String? on) {
     final identity = _identity;
-    if (identity != null && identity.isNotEmpty) _pulledFor = identity;
+    if (on != null && on.isNotEmpty && on == identity) _pulledFor = on;
     _maybeRun();
   }
 

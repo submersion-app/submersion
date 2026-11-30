@@ -1,20 +1,10 @@
+import 'package:submersion/core/database/catalogue_seen_sql.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_catalogue_fill_repository.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/repositories/site_catalogue.dart';
-
-/// Linked sites whose answers remember nothing of their record. Answers
-/// that are not JSON count as remembering nothing.
-const _unseededLinks = r'''
-SELECT id, catalogue_id FROM dive_sites
-WHERE catalogue_id IS NOT NULL
-  AND (CASE WHEN json_valid(catalogue_answers)
-       THEN json_type(catalogue_answers, '$.seen."' || catalogue_id || '"')
-       END) IS NULL
-ORDER BY id
-''';
 
 /// Remembers the site catalogue's current values for links made before
 /// they were remembered (issue #5218): site links shipped in earlier
@@ -46,7 +36,11 @@ class SiteCatalogueSeenCatchUp {
     if (date == null || db == null) return 0;
     // Only links with nothing remembered of their record: once every link
     // is seeded, a run costs this one query.
-    final rows = await db.customSelect(_unseededLinks).get();
+    final rows = await db
+        .customSelect(
+          unseededCatalogueLinksSql('dive_sites', columns: 'id, catalogue_id'),
+        )
+        .get();
     final waiting = <String, CatalogueSite>{};
     for (final row in rows) {
       final record = await _catalogue.byId(row.read<String>('catalogue_id'));
