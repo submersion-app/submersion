@@ -124,6 +124,31 @@ be checked against it all at once.
 - Several items may link to the same model, such as two identical first
   stages. Your answers and links sync like the rest of the item.
 
+#### Corrections from the catalogue
+
+When a catalogue update corrects a model's value that one of your linked
+items holds (a dry weight, say, or a renamed model), the item is listed
+under **Updated in the catalogue**, between Same model and Check these. Its
+row reads, for example, "Changed: Dry weight 0.25 kg (yours 0.20 kg)", in
+your units, and the item's editor says the catalogue has updated details
+for the model.
+
+- A correction arrives ticked when your value is the one the catalogue said
+  before, so you most likely took it from the catalogue. It arrives
+  unticked when you typed your own.
+- In the review, an update shows your value beside the catalogue's, with
+  what the catalogue said before ("was 0.20 kg"). Tick it to take the new
+  value; leave it unticked to keep yours. Either way the same change is not
+  offered again until the catalogue changes that value once more.
+  **No thanks** keeps your values for every update.
+- The list's **Apply** takes only the corrections that arrive ticked. One
+  that arrives unticked stays on the list until you answer it in the
+  item's review.
+- Nothing changes without a tick and **Apply**. Only a change the catalogue
+  makes after you linked the item, or after this version of Submersion was
+  installed, is offered: a difference you already had is left alone. A
+  value the catalogue stops giving never clears yours.
+
 ### Equipment types
 
 Submersion has 48 equipment types:
