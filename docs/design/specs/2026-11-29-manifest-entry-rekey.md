@@ -55,6 +55,13 @@ as stale and the entry as new, and the pairing above gives each row its own
 item. A row whose old id is listed nowhere keeps the key, which is the
 File Station move below.
 
+Such a row gives its key up (`releasedEntryKey`, unique per row and listed
+by no manifest) before anything is written under it. Databases upgraded
+through v95 carry a unique index on `(subscription_id, entry_key)`, which
+would refuse the row taking the key in a swap, or the entry imported under
+it when the row cannot be paired, while the old holder still had it. A poll
+cut short after the release finds the row stale and pairs it by item again.
+
 A paired row is patched like any existing row (URL, time, size, ...) and
 takes the new key. The patch writes only the feed's columns, and only those
 the feed changed (`updateManifestFields`), never the whole row: the rows are
@@ -72,8 +79,10 @@ cleared by the next.
 | Corrected time joins a group    | passes   | same     | item identity (new)   |
 
 `entriesNotYetIn`, used by the manifest panel when a subscribed feed is
-pasted again, applies the same pairing, so the panel does not import such an
-item a second time; the next poll re-keys its row.
+pasted again, applies the same matching (`matchManifestEntries`, shared
+with the poll), so the panel does not import such an item a second time;
+the next poll re-keys its row. An entry under a key a row still holds is
+left to the poll as well, since only the poll releases the key.
 
 ### Following the new time to another dive
 

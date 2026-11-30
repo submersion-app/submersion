@@ -263,4 +263,36 @@ void main() {
     ]);
     expect(left.map((e) => e.entryKey), ['t9-s9']);
   });
+
+  test('entriesNotYetIn follows a key that passed to another item', () async {
+    // Item 43 held the plain key until item 42's corrected time joined its
+    // group: 42 takes the plain key and 43 gets its id appended. Both are
+    // held already; the next poll re-keys their rows.
+    final sub = await subscriptions.createSubscription(
+      manifestUrl: 'https://feed.example.com/m.json',
+      format: ManifestFormat.json,
+    );
+    final link = SynologyShareLink.tryParseShareUrl(
+      'https://nas.example.com/mo/sharing/code1',
+    )!;
+    String item(int id, String cacheKey) =>
+        link.originalUri(id: id, cacheKey: cacheKey).toString();
+    await insertRow(
+      'a',
+      item(42, '42_1'),
+      subscriptionId: sub.id,
+      entryKey: 't1-s6',
+    );
+    await insertRow(
+      'b',
+      item(43, '43_1'),
+      subscriptionId: sub.id,
+      entryKey: 't200-s6',
+    );
+    final left = await entriesNotYetIn(mediaRepo, sub.id, [
+      _entry('t200-s6', item(42, '42_2')),
+      _entry('t200-s6-i43', item(43, '43_1')),
+    ]);
+    expect(left, isEmpty);
+  });
 }

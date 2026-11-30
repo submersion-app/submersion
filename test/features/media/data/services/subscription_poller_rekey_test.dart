@@ -127,14 +127,16 @@ ManifestEntry _synology(
   DateTime takenAt, {
   int size = 5000,
   bool collides = false,
+  int width = 800,
+  int height = 600,
 }) {
   final seconds = takenAt.millisecondsSinceEpoch ~/ 1000;
   return ManifestEntry(
     entryKey: 't$seconds-s$size${collides ? '-i$id' : ''}',
     url: _link.originalUri(id: id, cacheKey: '${id}_$seconds').toString(),
     takenAt: takenAt,
-    width: 800,
-    height: 600,
+    width: width,
+    height: height,
     mediaType: 'photo',
     metadataComplete: true,
   );
@@ -167,6 +169,13 @@ void main() {
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory(setup: registerAppSqlFunctions));
     DatabaseService.instance.setTestDatabase(db);
+    // A logbook upgraded through v95 carries this index, which a fresh
+    // install built from the Drift schema lacks; the re-keys must hold
+    // under it.
+    await db.customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS idx_media_subscription_entry '
+      'ON media(subscription_id, entry_key) WHERE subscription_id IS NOT NULL',
+    );
     subscriptions = ManifestSubscriptionRepository();
     mediaRepo = MediaRepository();
     final d1 = DateTime.utc(2024, 6, 1, 11, 50);
@@ -483,5 +492,37 @@ void main() {
     expect(row.takenAt, later);
     expect(row.diveId, 'd3');
     expect(rows.firstWhere((m) => m.id == first.id).isFavorite, isTrue);
+  });
+
+  test('a key passed to an item its row cannot follow is given up', () async {
+    // As above, but 43's entry now disagrees with its row on the pixel
+    // size, so the row is not re-keyed: it is marked missing and the entry
+    // imported, which the unique key index allows only once the row has
+    // given its key up.
+    final shared = original.add(const Duration(minutes: 20));
+    final imported = await poll([
+      _synology(42, original),
+      _synology(43, shared),
+    ]);
+    final row42 = imported.firstWhere((m) => m.url!.contains('id=42'));
+    final row43 = imported.firstWhere((m) => m.url!.contains('id=43'));
+
+    final moved42 = _synology(42, shared);
+    final resized43 = _synology(
+      43,
+      shared,
+      collides: true,
+      width: 1000,
+      height: 1000,
+    );
+    final rows = await poll([moved42, resized43]);
+
+    expect(rows, hasLength(3));
+    expect(rows.firstWhere((m) => m.id == row42.id).entryKey, moved42.entryKey);
+    final old43 = rows.firstWhere((m) => m.id == row43.id);
+    expect(old43.isOrphaned, isTrue);
+    expect(old43.entryKey, isNot(moved42.entryKey));
+    final new43 = rows.firstWhere((m) => m.id != row42.id && m.id != row43.id);
+    expect(new43.entryKey, resized43.entryKey);
   });
 }

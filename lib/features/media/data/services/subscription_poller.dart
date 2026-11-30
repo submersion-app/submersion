@@ -245,49 +245,20 @@ class SubscriptionPoller {
     DateTime now,
   ) async {
     final existing = await mediaRepo.getAllBySubscription(sub.id);
-    final byKey = <String, MediaItem>{
-      for (final m in existing)
-        if (m.entryKey != null) m.entryKey!: m,
-    };
-    final fetchedKeys = parsed.entries.map((e) => e.entryKey).toSet();
 
     // Walk the manifest. New entries -> pipeline ingest (which inserts +
     // fills metadata). Existing entries -> patch in place if any field
     // changed.
     //
-    // A key that passed to another item (a Synology collision suffix moves
-    // when a corrected time joins a group) is no match: its row is treated
-    // as stale and its entry as new, so the re-key below pairs each by item.
-    final listedItems = listedManifestItems(parsed.entries);
-    final newEntries = <ManifestEntry>[];
-    final present = <(MediaItem, ManifestEntry)>[];
-    final displacedIds = <String>{};
-    for (final entry in parsed.entries) {
-      final existingRow = byKey[entry.entryKey];
-      if (existingRow == null) {
-        newEntries.add(entry);
-      } else if (keyPassedToAnotherItem(existingRow, entry, listedItems)) {
-        displacedIds.add(existingRow.id);
-        newEntries.add(entry);
-      } else {
-        present.add((existingRow, entry));
-      }
-    }
-    bool isStale(MediaItem m) =>
-        m.entryKey != null &&
-        (!fetchedKeys.contains(m.entryKey) || displacedIds.contains(m.id));
-
     // An item whose key changed (a corrected capture time rewrites the
     // file, and its key is built from time and size) keeps its row: the
     // row takes the new key instead of being marked missing while the item
-    // is imported again without anything recorded on it (issue #5205).
-    final rekeys = planManifestRekeys(
-      stale: [
-        for (final m in existing)
-          if (isStale(m)) m,
-      ],
-      fresh: newEntries,
-    );
+    // is imported again without anything recorded on it (issue #5205). A
+    // key that passed to another item (a Synology collision suffix moves
+    // when a corrected time joins a group) is no match: its row goes stale
+    // and its entry is new, so the re-key pairs each row by item.
+    final match = matchManifestEntries(existing, parsed.entries);
+    final rekeys = match.rekeys;
     final rekeyedIds = {for (final r in rekeys.rekeyed) r.row.id};
     if (rekeys.rekeyed.isNotEmpty) {
       _log.info(
@@ -296,10 +267,23 @@ class SubscriptionPoller {
       );
     }
 
+    // A row whose key passed to another item gives it up before anything
+    // is written under it: the unique (subscription, entry key) index of a
+    // database upgraded through v95 refuses the row taking the key, or the
+    // entry imported under it, while the old holder still has it. In a
+    // swap the holder is itself re-keyed below, after the key it takes has
+    // been given up in turn.
+    for (final row in match.displaced) {
+      await mediaRepo.updateManifestFields(
+        row,
+        row.copyWith(entryKey: releasedEntryKey(row.id)),
+      );
+    }
+
     final moves = <String, List<({String id, String? fromDiveId})>>{};
-    for (final (existingRow, entry) in [
-      ...present,
-      for (final r in rekeys.rekeyed) (r.row, r.entry),
+    for (final (row: existingRow, :entry) in [
+      ...match.present,
+      ...rekeys.rekeyed,
     ]) {
       final patched = _patchedFrom(existingRow, entry);
       if (patched != existingRow) {
@@ -365,7 +349,7 @@ class SubscriptionPoller {
     // (or listed under a key that passed to another item) and not re-keyed.
     for (final m in existing) {
       if (rekeyedIds.contains(m.id)) continue;
-      if (isStale(m) && !m.isOrphaned) {
+      if (match.staleIds.contains(m.id) && !m.isOrphaned) {
         await mediaRepo.markOrphaned(m.id, true);
       }
     }

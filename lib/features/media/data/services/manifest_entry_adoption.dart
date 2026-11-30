@@ -83,30 +83,29 @@ Future<int> applyManifestAdoption(
 }
 
 /// [entries] minus the ones [subscriptionId] already holds, matched the
-/// same way the poller matches them: on the entry key, or on the item when
-/// its key changed ([planManifestRekeys]). The poll moves such a row to the
-/// new key, so importing the entry here would show the item twice.
+/// same way the poller matches them ([matchManifestEntries]): on the entry
+/// key, or on the item when its key changed or passed to another item. The
+/// poll moves such a row to the new key, so importing the entry here would
+/// show the item twice.
+///
+/// An entry under a key a row still holds is left out as well, although
+/// that row is another item's: only the poll gives the key up, and the
+/// unique (subscription, entry key) index of a database upgraded through
+/// v95 refuses the entry until then. The next poll imports it.
 Future<List<ManifestEntry>> entriesNotYetIn(
   MediaRepository mediaRepo,
   String subscriptionId,
   List<ManifestEntry> entries,
 ) async {
   final existing = await mediaRepo.getAllBySubscription(subscriptionId);
-  final known = {
+  final held = {
     for (final m in existing)
       if (m.entryKey != null) m.entryKey!,
   };
-  final listed = {for (final e in entries) e.entryKey};
-  return planManifestRekeys(
-    stale: [
-      for (final m in existing)
-        if (m.entryKey != null && !listed.contains(m.entryKey)) m,
-    ],
-    fresh: [
-      for (final e in entries)
-        if (!known.contains(e.entryKey)) e,
-    ],
-  ).remaining;
+  return [
+    for (final e in matchManifestEntries(existing, entries).rekeys.remaining)
+      if (!held.contains(e.entryKey)) e,
+  ];
 }
 
 List<String> _spellings(String url) {

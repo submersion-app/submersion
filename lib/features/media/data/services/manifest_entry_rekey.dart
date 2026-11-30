@@ -132,3 +132,82 @@ ManifestRekeyPlan planManifestRekeys({
     ],
   );
 }
+
+/// How a subscription's rows meet a fetched manifest: which rows an entry
+/// matches by key, which rows go stale, and which of those take a new key.
+class ManifestMatch {
+  const ManifestMatch({
+    required this.present,
+    required this.staleIds,
+    required this.displaced,
+    required this.rekeys,
+  });
+
+  /// Rows the manifest still lists under their key, each with its entry.
+  final List<({MediaItem row, ManifestEntry entry})> present;
+
+  /// Rows no entry stands for under their key: re-keyed where [rekeys]
+  /// pairs them, missing otherwise.
+  final Set<String> staleIds;
+
+  /// Stale rows whose key the manifest now gives to another item
+  /// ([keyPassedToAnotherItem]). Each holds that key until it gives it up,
+  /// and the unique index on (subscription, entry key) that databases
+  /// upgraded through v95 carry refuses anything else written under it.
+  final List<MediaItem> displaced;
+
+  /// The stale rows paired with the entry they now stand for, and the
+  /// entries left for the normal import.
+  final ManifestRekeyPlan rekeys;
+}
+
+/// Matches [existing] (a subscription's rows) with [entries] (its manifest
+/// now): on the entry key, then on the item where the key changed.
+///
+/// Shared by the poll and by the manifest panel's check for entries a
+/// subscription does not hold yet, so the two never disagree on which
+/// entries are new.
+ManifestMatch matchManifestEntries(
+  List<MediaItem> existing,
+  List<ManifestEntry> entries,
+) {
+  final byKey = <String, MediaItem>{
+    for (final m in existing)
+      if (m.entryKey != null) m.entryKey!: m,
+  };
+  final listedKeys = {for (final e in entries) e.entryKey};
+  final listedItems = listedManifestItems(entries);
+  final present = <({MediaItem row, ManifestEntry entry})>[];
+  final fresh = <ManifestEntry>[];
+  final displaced = <MediaItem>[];
+  for (final entry in entries) {
+    final row = byKey[entry.entryKey];
+    if (row == null) {
+      fresh.add(entry);
+    } else if (keyPassedToAnotherItem(row, entry, listedItems)) {
+      displaced.add(row);
+      fresh.add(entry);
+    } else {
+      present.add((row: row, entry: entry));
+    }
+  }
+  final displacedIds = {for (final m in displaced) m.id};
+  final stale = [
+    for (final m in existing)
+      if (m.entryKey != null &&
+          (!listedKeys.contains(m.entryKey) || displacedIds.contains(m.id)))
+        m,
+  ];
+  return ManifestMatch(
+    present: present,
+    staleIds: {for (final m in stale) m.id},
+    displaced: displaced,
+    rekeys: planManifestRekeys(stale: stale, fresh: fresh),
+  );
+}
+
+/// The key a row whose key passed to another item holds until it is
+/// re-keyed or marked missing. Unique per row, and listed by no manifest,
+/// so a poll cut short after giving the key up finds the row stale and
+/// pairs it by item again.
+String releasedEntryKey(String rowId) => 'released:$rowId';
