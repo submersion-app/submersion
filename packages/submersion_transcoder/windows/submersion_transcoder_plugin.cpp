@@ -18,6 +18,7 @@
 #include <flutter/plugin_registrar_windows.h>
 #include <flutter/standard_method_codec.h>
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <memory>
@@ -450,6 +451,72 @@ void SubmersionTranscoderPlugin::HandleMethodCall(
       }
       keys.push_back(key);
     }
+    // The export's overlay and output size (issue #5143).
+    auto overlay = std::make_shared<OverlaySpec>();
+    if (const auto* raw = get("overlay")
+                              ? std::get_if<EncodableMap>(get("overlay"))
+                              : nullptr) {
+      auto list = [&](const char* k) -> const flutter::EncodableList* {
+        auto it = raw->find(EncodableValue(k));
+        return it == raw->end() ? nullptr
+                                : std::get_if<flutter::EncodableList>(&it->second);
+      };
+      auto field = [&](const EncodableMap& m, const char* k) -> const EncodableValue* {
+        auto it = m.find(EncodableValue(k));
+        return it == m.end() ? nullptr : &it->second;
+      };
+      if (const auto* sprites = list("sprites")) {
+        for (const auto& entry : *sprites) {
+          const auto* m = std::get_if<EncodableMap>(&entry);
+          if (!m || !field(*m, "id") || !field(*m, "path")) continue;
+          const auto* path = std::get_if<std::string>(field(*m, "path"));
+          if (!path) continue;
+          OverlaySpriteRef ref;
+          ref.id = static_cast<int>(number(*field(*m, "id")));
+          ref.path = Wide(*path);
+          ref.width = field(*m, "w") ? static_cast<int>(number(*field(*m, "w"))) : 0;
+          ref.height = field(*m, "h") ? static_cast<int>(number(*field(*m, "h"))) : 0;
+          overlay->sprites.push_back(ref);
+        }
+      }
+      if (const auto* placements = list("placements")) {
+        for (const auto& entry : *placements) {
+          const auto* m = std::get_if<EncodableMap>(&entry);
+          if (!m || !field(*m, "s") || !field(*m, "a") || !field(*m, "b") ||
+              !field(*m, "k")) {
+            continue;
+          }
+          const auto* raw_keys = std::get_if<flutter::EncodableList>(field(*m, "k"));
+          if (!raw_keys) continue;
+          OverlayPlacement placement;
+          placement.sprite_id = static_cast<int>(number(*field(*m, "s")));
+          placement.start_ms = number(*field(*m, "a"));
+          placement.end_ms = number(*field(*m, "b"));
+          for (const auto& k : *raw_keys) {
+            const auto* v = std::get_if<flutter::EncodableList>(&k);
+            if (!v || v->size() != 5) continue;
+            placement.keys.push_back(
+                {number((*v)[0]),
+                 {number((*v)[1]), number((*v)[2]), number((*v)[3]),
+                  number((*v)[4])}});
+          }
+          std::sort(placement.keys.begin(), placement.keys.end(),
+                    [](const OverlayKey& x, const OverlayKey& y) {
+                      return x.time_ms < y.time_ms;
+                    });
+          if (!placement.keys.empty()) overlay->placements.push_back(placement);
+        }
+      }
+    }
+    if (const auto* turn = get("turn")
+                               ? std::get_if<flutter::EncodableList>(get("turn"))
+                               : nullptr) {
+      if (turn->size() == 4) {
+        for (size_t i = 0; i < 4; ++i) overlay->turn[i] = number((*turn)[i]);
+      }
+    }
+    const int short_side =
+        get("shortSide") ? static_cast<int>(number(*get("shortSide"))) : 0;
     auto flag = std::make_shared<EncodeState>();
     {
       std::lock_guard<std::mutex> lock(cancel_flags_->mutex);
@@ -459,7 +526,7 @@ void SubmersionTranscoderPlugin::HandleMethodCall(
         std::move(result));
     std::thread([source = *source, output = *output, id = *progress_id, keys,
                  flag, flags = cancel_flags_, dispatcher = dispatcher_,
-                 shared] {
+                 shared, overlay, short_side] {
       const ColorEncodeResult outcome = EncodeWithColor(
           Wide(source), Wide(output), keys,
           [&](double fraction) {
@@ -469,7 +536,8 @@ void SubmersionTranscoderPlugin::HandleMethodCall(
                 {EncodableValue("fraction"), EncodableValue(fraction)},
             }));
           },
-          flag->cancelled);
+          flag->cancelled, overlay->empty() ? nullptr : overlay.get(),
+          short_side);
       {
         std::lock_guard<std::mutex> lock(flags->mutex);
         flags->flags.erase(id);

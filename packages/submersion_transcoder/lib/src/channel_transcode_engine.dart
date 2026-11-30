@@ -245,6 +245,11 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
             ? null
             : overlay.toChannel(),
         'shortSide': outputShortSide,
+        // The track's rotation (a, b, c, d of its matrix), for an encoder
+        // that turns the overlay into stored frames itself (Windows).
+        'turn': overlay == null || overlay.isEmpty
+            ? null
+            : _turnOf(recording.videoMatrix),
       });
       final copy = await readMp4RecordingInfo(output);
       // An encoder that turned a rotated clip's frames upright (Media
@@ -295,3 +300,11 @@ bool _sameMatrix(List<int> a, List<int> b) {
   }
   return true;
 }
+
+/// The rotation part of a track matrix (nine 16.16 values, row-major) as
+/// a, b, c, d; identity when there is none.
+List<double> _turnOf(List<int>? m) => m == null || m.length < 5
+    ? const [1.0, 0.0, 0.0, 1.0]
+    : [
+        for (final i in const [0, 1, 3, 4]) m[i] / 65536,
+      ];

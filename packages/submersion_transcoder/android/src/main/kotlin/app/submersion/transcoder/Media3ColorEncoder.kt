@@ -13,6 +13,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.container.Mp4LocationData
 import androidx.media3.effect.DefaultVideoFrameProcessor
+import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
@@ -74,6 +75,9 @@ object Media3ColorEncoder {
         val tenBit: Boolean,
         val videoMime: String,
         val bitrate: Int,
+        /** The size the clip is displayed at (rotation applied); 0 unknown. */
+        val displayWidth: Int,
+        val displayHeight: Int,
     )
 
     fun encode(
@@ -85,6 +89,8 @@ object Media3ColorEncoder {
         progressId: String,
         onProgress: (Double) -> Unit,
         done: Done,
+        overlay: OverlayTimeline? = null,
+        shortSide: Int? = null,
     ) {
         val tmp = File("$output.tmp")
         if (tmp.exists()) tmp.delete()
@@ -103,7 +109,10 @@ object Media3ColorEncoder {
                 return@Thread
             }
             main.post {
-                start(context, source, output, tmp, timeline, location, info, progressId, onProgress, done)
+                start(
+                    context, source, output, tmp, timeline, location, info, progressId,
+                    onProgress, done, overlay, shortSide,
+                )
             }
         }.start()
     }
@@ -154,7 +163,10 @@ object Media3ColorEncoder {
                 val videoMime =
                     if (mime == MimeTypes.VIDEO_H264 && !tenBit) MimeTypes.VIDEO_H264
                     else MimeTypes.VIDEO_H265
-                return Source(transfer, tenBit, videoMime, bitrateOf(path))
+                val (displayWidth, displayHeight) = displaySizeOf(path)
+                return Source(
+                    transfer, tenBit, videoMime, bitrateOf(path), displayWidth, displayHeight,
+                )
             }
             throw IllegalArgumentException("no video track in the source")
         } finally {
@@ -197,6 +209,23 @@ object Media3ColorEncoder {
         MediaCodecInfo.CodecProfileLevel.AVCProfileHigh10,
     )
 
+    /** [path]'s video as displayed (its rotation applied), or 0 by 0. */
+    private fun displaySizeOf(path: String): Pair<Int, Int> {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(path)
+            fun read(key: Int) = retriever.extractMetadata(key)?.toIntOrNull() ?: 0
+            val w = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+            val h = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+            val rotation = read(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)
+            if (rotation % 180 != 0) h to w else w to h
+        } catch (e: Exception) {
+            0 to 0
+        } finally {
+            retriever.release()
+        }
+    }
+
     private fun bitrateOf(path: String): Int {
         val retriever = MediaMetadataRetriever()
         return try {
@@ -231,6 +260,8 @@ object Media3ColorEncoder {
         progressId: String,
         onProgress: (Double) -> Unit,
         done: Done,
+        overlay: OverlayTimeline?,
+        shortSide: Int?,
     ) {
         starting.remove(progressId)
         if (cancelledEarly.remove(progressId)) {
@@ -253,11 +284,28 @@ object Media3ColorEncoder {
             val muxerFactory = InAppMp4Muxer.Factory { entries ->
                 if (place != null) entries.add(Mp4LocationData(place.first, place.second))
             }
+            // Brought down first (issue #5143), so the colour and overlay
+            // pass works on frames of the output size the app laid out for.
+            val scaled = if (shortSide != null && info.displayWidth > 0 && info.displayHeight > 0) {
+                OverlayTimeline.scaledSize(info.displayWidth, info.displayHeight, shortSide)
+            } else {
+                null
+            }
+            val resize = scaled?.takeIf {
+                it.first != info.displayWidth || it.second != info.displayHeight
+            }?.let {
+                Presentation.createForWidthAndHeight(
+                    it.first, it.second, Presentation.LAYOUT_SCALE_TO_FIT,
+                )
+            }
             val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(File(source))))
                 .setEffects(
                     Effects(
                         /* audioProcessors= */ emptyList(),
-                        listOf(ColorTimelineEffect(timeline, info.transfer)),
+                        listOfNotNull(
+                            resize,
+                            ColorTimelineEffect(timeline, info.transfer, overlay),
+                        ),
                     ),
                 )
                 .build()

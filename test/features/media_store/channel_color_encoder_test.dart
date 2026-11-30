@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
+import 'mp4_recording_info_test.dart' show movie, rotate90Matrix, trak;
+
 import 'package:path/path.dart' as p;
 
 import 'color_timeline_test.dart' show gains20, identity20;
@@ -101,6 +103,36 @@ void main() {
     expect(args!['shortSide'], 720);
   });
 
+  test('an overlay carries the source track\'s turn for the encoder', () async {
+    // A real file: the turn is read from its track header.
+    final dir = await Directory.systemTemp.createTemp('turn');
+    addTearDown(() => dir.delete(recursive: true));
+    final source = File('${dir.path}/in.mov');
+    await source.writeAsBytes(portraitMovie());
+    Map<Object?, Object?>? args;
+    messenger.setMockMethodCallHandler(methods, (call) async {
+      args = call.arguments as Map<Object?, Object?>;
+      return null;
+    });
+    await ChannelTranscodeEngine().encodeWithColor(
+      source: source,
+      output: File('${dir.path}/out.mp4'),
+      timeline: timeline,
+      overlay: OverlayTimeline(
+        sprites: const [],
+        placements: [
+          OverlayPlacement(
+            spriteId: 1,
+            startMs: 0,
+            endMs: 1,
+            keys: const [OverlayKeyframe(0, OverlayRect(0, 0, 1, 1))],
+          ),
+        ],
+      ),
+    );
+    expect(args!['turn'], [0.0, 1.0, -1.0, 0.0]);
+  });
+
   test('without an overlay none goes over the channel', () async {
     Map<Object?, Object?>? args;
     messenger.setMockMethodCallHandler(methods, (call) async {
@@ -110,6 +142,7 @@ void main() {
     await encode();
     expect(args!['overlay'], isNull);
     expect(args!['shortSide'], isNull);
+    expect(args!['turn'], isNull);
   });
 
   test(
@@ -406,3 +439,7 @@ void main() {
     }
   });
 }
+
+/// A movie whose video track is turned a quarter (a portrait phone clip).
+List<int> portraitMovie() =>
+    movie([trak(rotate90Matrix, width: 1920, height: 1080)]);
