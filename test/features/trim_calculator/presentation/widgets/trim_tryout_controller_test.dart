@@ -26,6 +26,15 @@ void main() {
         sinkKg: 0,
         spot: TrimSpot.floatPoint,
       ),
+      const TrimElement(
+        id: 'light',
+        label: 'Light',
+        kind: TrimElementKind.gear,
+        sinkKg: 0.5,
+        spot: TrimSpot.hipPockets,
+        lateral: TrimLateral.left,
+        movableTo: [TrimSpot.hipPockets, TrimSpot.chestClip],
+      ),
       TrimElement(
         id: 'tank',
         label: 'AL80',
@@ -60,15 +69,43 @@ void main() {
     expect(el(c, 'lead').pieceIds, isEmpty);
   });
 
-  test('suits cannot be moved; tanks only between tank spots', () {
-    final c = controller();
+  test('only lead and test items move between spots', () {
+    final c = controller()..addTestItem('Canister', 2);
+    final test = c.scene.elements.singleWhere(
+      (e) => e.kind == TrimElementKind.test,
+    );
+    expect(c.canMove(el(c, 'lead')), isTrue);
+    expect(c.canMove(test), isTrue);
     expect(c.canMove(el(c, 'suit')), isFalse);
-    expect(c.spotsFor(el(c, 'tank')), [
-      TrimSpot.backTank,
-      TrimSpot.sidemount,
-      TrimSpot.stageClip,
-    ]);
+    expect(c.canMove(el(c, 'tank')), isFalse);
+    expect(c.canMove(el(c, 'light')), isFalse);
     expect(c.spotsFor(el(c, 'lead')), isNot(contains(TrimSpot.floatPoint)));
+  });
+
+  test('gear and cylinders stay on the spot the dive had them on', () {
+    final c = controller()
+      ..move('tank', TrimSpot.sidemount)
+      ..move('light', TrimSpot.chestClip);
+    expect(el(c, 'tank').spot, TrimSpot.backTank);
+    expect(el(c, 'light').spot, TrimSpot.hipPockets);
+  });
+
+  test('gear on a sided spot swaps sides, and is never split', () {
+    final c = controller()..cycleSide('light');
+    expect(el(c, 'light').lateral, TrimLateral.right);
+    c.cycleSide('light');
+    expect(el(c, 'light').lateral, TrimLateral.left);
+    c.setSide('light', TrimLateral.centre);
+    expect(el(c, 'light').lateral, TrimLateral.left);
+    c.setSide('light', TrimLateral.right);
+    expect(el(c, 'light').lateral, TrimLateral.right);
+  });
+
+  test('only lead and test items can be split across both sides', () {
+    final c = controller();
+    expect(c.canSplit(el(c, 'lead')), isTrue);
+    expect(c.canSplit(el(c, 'light')), isFalse);
+    expect(c.canSplit(el(c, 'tank')), isFalse);
   });
 
   test('tapping cycles both, left, right on a sided spot', () {
@@ -121,7 +158,7 @@ void main() {
       ..setTimestamp(0);
     c.reset();
     expect(el(c, 'lead').spot, TrimSpot.waist);
-    expect(c.scene.elements.length, 3);
+    expect(c.scene.elements.length, sceneAt(null).elements.length);
     expect(c.pose, TrimPose.standard);
     expect(c.timestamp, 60);
   });
@@ -141,11 +178,6 @@ void main() {
   });
 
   group('tank height (research C)', () {
-    test('a moved tank keeps its valve', () {
-      final c = controller()..move('tank', TrimSpot.sidemount);
-      expect(el(c, 'tank').valveSinkKg, 0.7);
-    });
-
     test('slides a back-mounted tank along the band, and only the tank', () {
       final c = controller();
       final before = c.result.pitchKgM;
@@ -161,14 +193,6 @@ void main() {
       expect(c.tankShiftM, kTrimTankShiftMaxM);
       c.setTankShift(-0.5);
       expect(c.tankShiftM, -kTrimTankShiftMaxM);
-    });
-
-    test('a tank moved off the back does not slide', () {
-      final c = controller()
-        ..move('tank', TrimSpot.sidemount)
-        ..setTankShift(0.05);
-      expect(el(c, 'tank').shiftM, 0);
-      expect(c.hasBackTank, isFalse);
     });
 
     test('there is a back tank to slide as logged', () {

@@ -150,30 +150,38 @@ class TrimWeightsList extends StatelessWidget {
     );
   }
 
+  /// Left, Split and Right for lead and test items; Left and Right for gear,
+  /// which is carried on one side. Gear logged with no side has neither
+  /// chosen until one is picked.
   Widget _sideToggle(BuildContext context, TrimElement e) {
     final l10n = context.l10n;
+    final split = controller.canSplit(e);
     return Semantics(
       label: l10n.trim_weights_side,
       child: SegmentedButton<TrimLateral>(
         key: sideKey(e.id),
         showSelectedIcon: false,
+        emptySelectionAllowed: !split,
         style: const ButtonStyle(visualDensity: VisualDensity.compact),
         segments: [
           ButtonSegment(
             value: TrimLateral.left,
             label: Text(l10n.diveLog_weight_side_left),
           ),
-          ButtonSegment(
-            value: TrimLateral.centre,
-            label: Text(l10n.diveLog_weight_side_both),
-          ),
+          if (split)
+            ButtonSegment(
+              value: TrimLateral.centre,
+              label: Text(l10n.trim_side_split),
+            ),
           ButtonSegment(
             value: TrimLateral.right,
             label: Text(l10n.diveLog_weight_side_right),
           ),
         ],
-        selected: {e.lateral},
-        onSelectionChanged: (s) => controller.setSide(e.id, s.single),
+        selected: {if (split || e.lateral != TrimLateral.centre) e.lateral},
+        onSelectionChanged: (s) {
+          if (s.isNotEmpty) controller.setSide(e.id, s.single);
+        },
       ),
     );
   }

@@ -38253,6 +38253,12 @@ abstract class AppLocalizations {
   /// **'Side'**
   String get trim_weights_side;
 
+  /// No description provided for @trim_side_split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get trim_side_split;
+
   /// No description provided for @trim_tryout_armsForward.
   ///
   /// In en, this message translates to:

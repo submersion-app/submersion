@@ -220,7 +220,7 @@ void main() {
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(behind.top, greaterThanOrEqualTo(side.bottom));
     final gauges = tester.getRect(find.byType(TrimGauges));
-    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    final arms = tester.getRect(find.byKey(TrimTryoutView.timeKey));
     expect(arms.top, greaterThan(gauges.bottom));
   });
 
@@ -232,7 +232,7 @@ void main() {
     expect(behind.left, greaterThanOrEqualTo(side.right));
     expect(behind.top, lessThan(side.bottom));
     final gauges = tester.getRect(find.byType(TrimGauges));
-    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    final arms = tester.getRect(find.byKey(TrimTryoutView.timeKey));
     expect(arms.left, greaterThanOrEqualTo(gauges.right));
     expect(arms.top, lessThan(gauges.bottom + 200));
   });
@@ -252,6 +252,32 @@ void main() {
       );
     }
     expect(find.text('Reset'), findsNothing);
+  });
+
+  testWidgets('arms and knees sit under the side view, in the diver card', (
+    tester,
+  ) async {
+    await pump(tester, width: 390);
+    Finder cardOf(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(Card));
+    for (final key in [TrimTryoutView.armsKey, TrimTryoutView.kneesKey]) {
+      expect(
+        find.descendant(of: cardOf('Your diver'), matching: find.byKey(key)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: cardOf('Try a change'),
+        matching: find.byKey(TrimTryoutView.timeKey),
+      ),
+      findsOneWidget,
+    );
+    final side = tester.getRect(find.byType(TrimFigure));
+    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    final behind = tester.getRect(find.byType(TrimBehindView));
+    expect(arms.top, greaterThanOrEqualTo(side.bottom));
+    expect(arms.bottom, lessThanOrEqualTo(behind.top));
   });
 
   testWidgets('a wide window keeps Weights and gear below both columns', (

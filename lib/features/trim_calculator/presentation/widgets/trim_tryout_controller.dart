@@ -106,10 +106,18 @@ class TrimTryoutController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Suits and anything with no spot on the body stay where they are, as
-  /// does gear the gear figure offers no other spot for.
+  /// Only lead and test items move between spots: they are what a diver
+  /// shifts to trim. Gear and cylinders stay where the dive had them (a
+  /// back cylinder still slides on its band; see [setTankShift]).
   bool canMove(TrimElement e) =>
-      e.spot != TrimSpot.floatPoint && spotsFor(e).length > 1;
+      _isWeight(e) && e.spot != TrimSpot.floatPoint && spotsFor(e).length > 1;
+
+  /// Whether [e] may be carried half on each side: lead and test items can
+  /// be split between two pockets; a piece of gear is on one side.
+  bool canSplit(TrimElement e) => _isWeight(e);
+
+  static bool _isWeight(TrimElement e) =>
+      e.kind == TrimElementKind.lead || e.kind == TrimElementKind.test;
 
   /// The spots [e] may be dropped on: a tank's, gear's own (as the gear
   /// figure offers them), anywhere on the body for lead and test items.
@@ -134,26 +142,29 @@ class TrimTryoutController extends ChangeNotifier {
 
   void move(String id, TrimSpot spot) {
     final e = _element(id);
-    if (e == null || !spotsFor(e).contains(spot)) return;
+    if (e == null || !canMove(e) || !spotsFor(e).contains(spot)) return;
     final lateral = spot.sided ? e.lateral : TrimLateral.centre;
     _set(e, spot, lateral);
   }
 
-  /// Both, then left, then right, on a sided spot.
+  /// On a sided spot: split, then left, then right, for lead and test
+  /// items; left and right in turn for gear.
   void cycleSide(String id) {
     final e = _element(id);
     if (e == null || !e.spot.sided) return;
     final next = switch (e.lateral) {
       TrimLateral.centre => TrimLateral.left,
       TrimLateral.left => TrimLateral.right,
-      TrimLateral.right => TrimLateral.centre,
+      TrimLateral.right => canSplit(e) ? TrimLateral.centre : TrimLateral.left,
     };
     _set(e, e.spot, next);
   }
 
+  /// Puts [id] on [lateral] of its sided spot; splitting gear is ignored.
   void setSide(String id, TrimLateral lateral) {
     final e = _element(id);
     if (e == null || !e.spot.sided) return;
+    if (lateral == TrimLateral.centre && !canSplit(e)) return;
     _set(e, e.spot, lateral);
   }
 

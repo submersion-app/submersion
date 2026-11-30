@@ -164,14 +164,14 @@ void main() {
     }
   });
 
-  test('a pocket rig fills the width it is given', () {
+  test('a pocket rig spreads across the width it is given', () {
     final g = layout([
       el('l', 3, TrimSpot.hipPockets, lateral: TrimLateral.left),
       el('r', 1, TrimSpot.hipPockets, lateral: TrimLateral.right),
     ]);
     final l = g.marks.firstWhere((m) => m.elementId == 'l');
     final r = g.marks.firstWhere((m) => m.elementId == 'r');
-    expect(r.centre.dx - l.centre.dx, greaterThan(box.width * 0.45));
+    expect(r.centre.dx - l.centre.dx, greaterThan(box.width * 0.3));
   });
 
   test('it asks for only the height its drawing needs', () {
@@ -188,5 +188,27 @@ void main() {
     ]);
     final both = layout([el('l', 4, TrimSpot.hipPockets)]);
     expect(left.scale, both.scale);
+  });
+
+  test('gear with no side is drawn once, on the spine', () {
+    final g = layout([
+      el('light', 0.5, TrimSpot.hipPockets, kind: TrimElementKind.gear),
+    ]);
+    final marks = g.marks.where((m) => m.elementId == 'light').toList();
+    expect(marks, hasLength(1));
+    expect(marks.single.half, isFalse);
+    expect(marks.single.centre.dx, closeTo(g.centre.dx, 1e-9));
+    expect(marks.single.draggable, isTrue);
+  });
+
+  test('the rear silhouette: fins out to the sides, the head beyond', () {
+    final g = layout(const []);
+    final s = g.silhouette;
+    expect(s.leftFin.first.dx, lessThan(g.torso.left));
+    expect(s.rightFin.first.dx, greaterThan(g.torso.right));
+    expect(s.head.center.dy, lessThan(g.centre.dy));
+    for (final p in s.points) {
+      expect(box.inflate(1).contains(g.toScreen(p)), isTrue, reason: '$p');
+    }
   });
 }

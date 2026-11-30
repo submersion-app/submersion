@@ -23449,6 +23449,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_weights_side => '左右';
 
   @override
+  String get trim_side_split => 'Split';
+
+  @override
   String trim_tryout_armsForward(String percent) {
     return '$percent% 前方';
   }

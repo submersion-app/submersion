@@ -35,6 +35,15 @@ void main() {
         valveSinkKg: 0.7,
       ),
       TrimElement(
+        id: 'light',
+        label: 'Light',
+        kind: TrimElementKind.gear,
+        sinkKg: 0.5,
+        spot: TrimSpot.hipPockets,
+        lateral: TrimLateral.left,
+        movableTo: [TrimSpot.hipPockets, TrimSpot.chestClip],
+      ),
+      TrimElement(
         id: 'suit',
         label: 'Wetsuit',
         kind: TrimElementKind.gear,
@@ -88,7 +97,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(TrimWeightsList.sideKey('belt')),
-        matching: find.text('Both'),
+        matching: find.text('Split'),
       ),
       findsOneWidget,
     );
@@ -138,5 +147,28 @@ void main() {
     final belt = tester.getRect(find.byKey(TrimWeightsList.rowKey('belt')));
     final tank = tester.getRect(find.byKey(TrimWeightsList.rowKey('tank')));
     expect(tank.top, greaterThan(belt.bottom - 1));
+  });
+
+  testWidgets('gear swaps between left and right, never split or moved', (
+    tester,
+  ) async {
+    await pump(tester);
+    final side = find.byKey(TrimWeightsList.sideKey('light'));
+    for (final middle in ['Split', 'Both']) {
+      expect(
+        find.descendant(of: side, matching: find.text(middle)),
+        findsNothing,
+      );
+    }
+    expect(find.byKey(TrimWeightsList.spotKey('light')), findsNothing);
+    await tester.tap(find.descendant(of: side, matching: find.text('Right')));
+    await tester.pumpAndSettle();
+    expect(element('light').lateral, TrimLateral.right);
+  });
+
+  testWidgets('a cylinder shows where it is, with no controls', (tester) async {
+    await pump(tester);
+    expect(find.byKey(TrimWeightsList.spotKey('tank')), findsNothing);
+    expect(find.byKey(TrimWeightsList.sideKey('tank')), findsNothing);
   });
 }

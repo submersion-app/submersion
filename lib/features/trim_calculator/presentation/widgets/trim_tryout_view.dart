@@ -206,7 +206,22 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
 
   Widget _figures(BuildContext context, double width) {
     final behind = TrimBehindView(controller: _c, units: widget.units);
-    final side = _sideView(context);
+    // The pose sliders sit right under the side view, so the diver moves in
+    // sight as they are dragged, on a phone too.
+    final side = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _sideView(context),
+        const SizedBox(height: Spacing.s8),
+        TrimTryoutSliders(
+          controller: _c,
+          moments: widget.moments,
+          units: widget.units,
+          group: TrimSliderGroup.pose,
+        ),
+      ],
+    );
     if (width >= TrimTryoutView.sideBySideWidth) {
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,6 +327,7 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
           controller: _c,
           moments: widget.moments,
           units: widget.units,
+          group: TrimSliderGroup.rig,
         ),
         const SizedBox(height: Spacing.s8),
         TrimTestItemForm(units: widget.units, onAdd: _c.addTestItem),

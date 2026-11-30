@@ -15,6 +15,15 @@ class TrimMoment {
   final double depthM;
 }
 
+/// Which of the try-out's sliders a [TrimTryoutSliders] shows.
+enum TrimSliderGroup {
+  /// Arms and knees: under the side view, so the diver moves in sight.
+  pose,
+
+  /// Cylinder height and time: with the rest of Try a change.
+  rig,
+}
+
 /// The try-out's sliders (issue #5028), one row each: name, slider and its
 /// value now. Arms and knees pose the diver, cylinder height slides a back
 /// cylinder on its band, and time moves through the dive.
@@ -24,9 +33,11 @@ class TrimTryoutSliders extends StatelessWidget {
     required this.controller,
     required this.moments,
     required this.units,
+    required this.group,
   });
 
   final TrimTryoutController controller;
+  final TrimSliderGroup group;
   final List<TrimMoment> moments;
   final UnitFormatter units;
 
@@ -91,55 +102,59 @@ class TrimTryoutSliders extends StatelessWidget {
       },
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
-        row(
-          key: armsKey,
-          label: l10n.trim_tryout_arms,
-          value: _arms(l10n, pose.armReach),
-          current: pose.armReach,
-          max: 1,
-          // The pose now, not the build's: a second slider moved before the
-          // rebuild must not undo the first.
-          onChanged: (v) => c.setPose(c.pose.copyWith(armReach: v)),
-        ),
-        row(
-          key: kneesKey,
-          label: l10n.trim_tryout_knees,
-          value: _knees(l10n, pose.kneeBendDeg),
-          current: pose.kneeBendDeg,
-          max: 90,
-          onChanged: (v) => c.setPose(c.pose.copyWith(kneeBendDeg: v)),
-        ),
-        // Instructors move a back-mounted cylinder on its band before they
-        // move lead (spec section 14 C).
-        if (c.hasBackTank)
+        if (group == TrimSliderGroup.pose) ...[
           row(
-            key: tankKey,
-            label: l10n.trim_tryout_tankHeight,
-            value: _tank(l10n, c.tankShiftM),
-            current: c.tankShiftM,
-            min: -kTrimTankShiftMaxM,
-            max: kTrimTankShiftMaxM,
-            // One centimetre a step.
-            divisions: (kTrimTankShiftMaxM * 200).round(),
-            onChanged: c.setTankShift,
+            key: armsKey,
+            label: l10n.trim_tryout_arms,
+            value: _arms(l10n, pose.armReach),
+            current: pose.armReach,
+            max: 1,
+            // The pose now, not the build's: a second slider moved before the
+            // rebuild must not undo the first.
+            onChanged: (v) => c.setPose(c.pose.copyWith(armReach: v)),
           ),
-        if (moments.length > 1)
           row(
-            key: timeKey,
-            label: l10n.trim_tryout_time,
-            value: l10n.trim_tryout_timeLabel(
-              _clock(moments[timeIndex].timestamp),
-              units.formatDepth(moments[timeIndex].depthM),
+            key: kneesKey,
+            label: l10n.trim_tryout_knees,
+            value: _knees(l10n, pose.kneeBendDeg),
+            current: pose.kneeBendDeg,
+            max: 90,
+            onChanged: (v) => c.setPose(c.pose.copyWith(kneeBendDeg: v)),
+          ),
+        ],
+        if (group == TrimSliderGroup.rig) ...[
+          // Instructors move a back-mounted cylinder on its band before they
+          // move lead (spec section 14 C).
+          if (c.hasBackTank)
+            row(
+              key: tankKey,
+              label: l10n.trim_tryout_tankHeight,
+              value: _tank(l10n, c.tankShiftM),
+              current: c.tankShiftM,
+              min: -kTrimTankShiftMaxM,
+              max: kTrimTankShiftMaxM,
+              // One centimetre a step.
+              divisions: (kTrimTankShiftMaxM * 200).round(),
+              onChanged: c.setTankShift,
             ),
-            current: timeIndex.toDouble(),
-            max: (moments.length - 1).toDouble(),
-            // No divisions: a long dive has thousands of samples, one tick
-            // each; the value snaps to the nearest sample instead.
-            onChanged: (v) {
-              final t = moments[v.round()].timestamp;
-              if (t != c.timestamp) c.setTimestamp(t);
-            },
-          ),
+          if (moments.length > 1)
+            row(
+              key: timeKey,
+              label: l10n.trim_tryout_time,
+              value: l10n.trim_tryout_timeLabel(
+                _clock(moments[timeIndex].timestamp),
+                units.formatDepth(moments[timeIndex].depthM),
+              ),
+              current: timeIndex.toDouble(),
+              max: (moments.length - 1).toDouble(),
+              // No divisions: a long dive has thousands of samples, one tick
+              // each; the value snaps to the nearest sample instead.
+              onChanged: (v) {
+                final t = moments[v.round()].timestamp;
+                if (t != c.timestamp) c.setTimestamp(t);
+              },
+            ),
+        ],
       ],
     );
   }

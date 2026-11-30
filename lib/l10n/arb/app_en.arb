@@ -15521,6 +15521,7 @@
   "trim_weights_floats": "Floats {weight}",
   "@trim_weights_floats": {"placeholders": {"weight": {"type": "String"}}},
   "trim_weights_side": "Side",
+  "trim_side_split": "Split",
   "trim_tryout_armsForward": "{percent}% forward",
   "@trim_tryout_armsForward": {"placeholders": {"percent": {"type": "String"}}},
   "trim_tryout_kneesValue": "{degrees}° bent",
