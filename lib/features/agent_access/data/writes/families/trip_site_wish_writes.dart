@@ -66,8 +66,15 @@ class TripSiteWishWrites extends WritableEntry {
       createdAt: now,
       updatedAt: now,
     );
-    await _r.siteWishes.applyChanges(tripId, wishes, [...wishes, wish]);
-    return wish.id;
+    if (await _r.siteWishes.applyChanges(tripId, wishes, [...wishes, wish])) {
+      return wish.id;
+    }
+    // The pair was claimed after the read: the stored wish stands for this
+    // one, so its id is the one to answer.
+    final stored = (await _r.siteWishes.getByTripId(
+      tripId,
+    )).where((w) => w.siteId == siteId).firstOrNull;
+    return stored?.id ?? _gone(wish.id);
   }
 
   @override
