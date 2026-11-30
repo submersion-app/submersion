@@ -143,6 +143,53 @@ void main() {
     });
   }
 
+  for (final c in overlayCases) {
+    test('overlay encode of ${c.name}', () async {
+      final r = report(c.fileName);
+      if (r['unsupported'] != null) {
+        markTestSkipped(
+          'this device cannot encode ${c.name}: ${r['unsupported']}',
+        );
+        return;
+      }
+      expect(r['error'], isNull, reason: 'encode error: ${r['error']}');
+      expect(r['tmpLeft'], isFalse);
+      final copy = output(c.fileName);
+      final json = await probeJson(ffprobe, copy);
+      final video = (json['streams'] as List).first as Map;
+      final want = scaledOutputSize(
+        width: c.width,
+        height: c.height,
+        shortSide: c.shortSide,
+      );
+      expect((video['width'], video['height']), (want.width, want.height));
+      if (!c.overlay) return;
+
+      final tenBit = c.clip.tenBit;
+      Future<int> luma(int x, int y) async =>
+          (await lumaAt(ffmpeg, ffprobe, copy, 1.0, x, y, tenBit: tenBit)).luma;
+      // White at SDR reference white: video-range white for SDR, 203 nits
+      // for PQ, the 75% signal for HLG.
+      final white = switch (c.clip.transfer) {
+        SignalTransfer.sdr => 235,
+        SignalTransfer.pq => 573,
+        SignalTransfer.hlg => 721,
+      };
+      final tolerance = tenBit ? 8 : 3;
+      expect(await luma(64, 64), closeTo(white, tolerance), reason: 'white');
+      // The red sprite's left edge is at 150 at 1 s, its right at 214.
+      // Each point is compared with the same column lower down, below every
+      // sprite and in the same band of the clip (rotated, the bands run
+      // across the frame, and both rows sit in the first).
+      final inside = await luma(182, 64);
+      final insideBelow = await luma(182, 200);
+      final beyond = await luma(240, 64);
+      final beyondBelow = await luma(240, 200);
+      expect(inside, isNot(closeTo(insideBelow, tolerance)), reason: 'red');
+      expect(beyond, closeTo(beyondBelow, tolerance), reason: 'nothing');
+    });
+  }
+
   test('colour encode cancels cleanly', () {
     final r = report(longCase.fileName);
     expect(r['cancelled'], isTrue, reason: 'outcome: $r');

@@ -20,8 +20,19 @@ void main() {
     for (final c in colorCases) {
       await synthesize(ffmpeg!, inputs, c);
     }
+    for (final c in overlayCases) {
+      await synthesize(
+        ffmpeg!,
+        inputs,
+        c.clip,
+        width: c.width,
+        height: c.height,
+      );
+    }
+    await solidPng(ffmpeg!, File(p.join(inputs.path, whiteSprite)), 'white');
+    await solidPng(ffmpeg, File(p.join(inputs.path, redSprite)), 'red');
     await synthesize(
-      ffmpeg!,
+      ffmpeg,
       inputs,
       longCase,
       seconds: 20,
