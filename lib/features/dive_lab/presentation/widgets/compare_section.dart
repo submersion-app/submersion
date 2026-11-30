@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_plan_link_sitting.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_lab/domain/dive_lab_eligibility.dart';
 import 'package:submersion/features/dive_lab/domain/entities/compare_column.dart';
@@ -123,7 +124,16 @@ class CompareSection extends ConsumerWidget {
                     content: (context) =>
                         diveLabCompareInfo(context.l10n, infoUnits(context)),
                   ),
-                  // Its pencil, while the dive is unlocked.
+                  // Its pencil, while the dive is unlocked, kept clear of the
+                  // info icon, which ends at the slot's edge (issue #5242).
+                  // The gap goes with the pencil: locked, the icon keeps the
+                  // corner.
+                  Builder(
+                    builder: (context) =>
+                        RecordCardPencil.sizeOf(context) == Size.zero
+                        ? const SizedBox.shrink()
+                        : const SizedBox(width: Spacing.s8),
+                  ),
                   RecordCardPencil(
                     cardTitle: l10n.diveDetailSection_diveLab_name,
                   ),

@@ -175,7 +175,7 @@ class _CompactTissueLoadingCardState
                 // icon: the gap to the 3D button stays what it was.
                 HeaderInfoButton(
                   title: context.l10n.diveLog_deco_sectionTissueLoading,
-                  width: 29,
+                  width: HeaderInfoButton.endAlignedWidth(40),
                   height: 40,
                   content: (context) => tissueLoadingInfo(
                     context.l10n,

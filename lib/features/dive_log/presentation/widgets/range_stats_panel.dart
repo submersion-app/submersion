@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/range_gas_consumption.dart';
@@ -141,6 +142,9 @@ class RangeStatsPanel extends ConsumerWidget {
                     );
                   },
                 ),
+                // Clear of the close button: the icon ends at its slot's
+                // edge (issue #5242).
+                const SizedBox(width: Spacing.s8),
                 IconButton(
                   onPressed: () {
                     ref

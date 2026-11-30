@@ -65,6 +65,7 @@ class HeaderInfoButton extends StatelessWidget {
     required this.content,
     this.height = 24,
     this.width = 48,
+    this.centred = false,
   });
 
   final String title;
@@ -74,25 +75,46 @@ class HeaderInfoButton extends StatelessWidget {
   final double height;
 
   /// The slot's width: 48 by default, which also keeps the icon clear of the
-  /// title before it. The icon always ends at the slot's end edge.
+  /// title before it. The icon ends at the slot's end edge unless [centred].
   final double width;
+
+  /// Whether the icon sits in the middle of the slot instead of at its end:
+  /// for a slot that leads a row, such as a chart legend's, where the icon
+  /// heads what follows it rather than closing a card's header.
+  final bool centred;
+
+  /// The slot width that ends the icon where a centred icon in a
+  /// [buttonBox]-wide box would leave off its box, so a row of equal compact
+  /// buttons keeps its gaps while the icon takes the row's end.
+  static double endAlignedWidth(double buttonBox) =>
+      (buttonBox + _infoIconSize) / 2;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          PositionedDirectional(
-            end: -_infoIconInset,
-            top: (height - _infoButtonBox) / 2,
-            width: _infoButtonBox,
-            height: _infoButtonBox,
-            child: InfoButton(title: title, content: content),
-          ),
-        ],
+    // The button sits at the slot's end, so it leaves the start of a wide
+    // slot uncovered. The slot answers those taps itself rather than passing
+    // them to the row behind it (a section header's expand toggle, say); the
+    // button keeps the taps on its own box, and its semantics.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: () => showInfoSheet(context, content(context)),
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            PositionedDirectional(
+              start: centred ? (width - _infoButtonBox) / 2 : null,
+              end: centred ? null : -_infoIconInset,
+              top: (height - _infoButtonBox) / 2,
+              width: _infoButtonBox,
+              height: _infoButtonBox,
+              child: InfoButton(title: title, content: content),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -155,9 +177,12 @@ class InfoCorner extends StatelessWidget {
     return Stack(
       children: [
         child,
+        // Inset by the icon's inset in its button, so the icon stays clear of
+        // the corner and the button's splash and focus ring stay inside this
+        // Stack, which clips to the block.
         PositionedDirectional(
           top: 0,
-          end: 0,
+          end: _infoIconInset,
           child: HeaderInfoButton(title: title, content: builder),
         ),
       ],

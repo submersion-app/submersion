@@ -110,6 +110,58 @@ void main() {
     expect(find.text('What the tiles show.'), findsOneWidget);
   });
 
+  // The button sits at the slot's end; a tap at the slot's start still opens
+  // the sheet instead of reaching the row behind it.
+  testWidgets('HeaderInfoButton answers a tap anywhere in its slot', (
+    tester,
+  ) async {
+    var rowTaps = 0;
+    await tester.pumpWidget(
+      testApp(
+        child: Center(
+          child: GestureDetector(
+            onTap: () => rowTaps++,
+            child: const HeaderInfoButton(title: 'Results', content: _content),
+          ),
+        ),
+      ),
+    );
+
+    final slot = tester.getRect(find.byType(HeaderInfoButton));
+    await tester.tapAt(slot.centerLeft + const Offset(2, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('What the tiles show.'), findsOneWidget);
+    expect(rowTaps, 0);
+  });
+
+  testWidgets('a centred HeaderInfoButton keeps its icon mid-slot', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        child: const Center(
+          child: HeaderInfoButton(
+            title: 'Results',
+            content: _content,
+            width: 40,
+            height: 40,
+            centred: true,
+          ),
+        ),
+      ),
+    );
+
+    final slot = tester.getRect(find.byType(HeaderInfoButton));
+    final icon = tester.getRect(find.byIcon(Icons.info_outline));
+    expect(icon.center.dx, moreOrLessEquals(slot.center.dx));
+  });
+
+  test('endAlignedWidth ends the icon where a centred one left off', () {
+    // An 18 px icon centred in a 40 px box ends 11 px before the box's end.
+    expect(HeaderInfoButton.endAlignedWidth(40), 29);
+    expect(HeaderInfoButton.endAlignedWidth(48), 33);
+  });
+
   testWidgets('InfoCorner without info adds nothing', (tester) async {
     const tiles = SizedBox(key: Key('tiles'), width: 300, height: 120);
     await tester.pumpWidget(

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/features/dive_3d/presentation/pages/dive_3d_page.dart';
@@ -13,12 +12,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/gas_switch_efficiency_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/o2_toxicity_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_loading_withheld_card.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-/// The gap between the cards of the Deco Status column: the page's gap
-/// between sections, so the column's cards sit as far apart as any two cards
-/// on the page (issue #5242).
-final double _cardGap = DiveDetailLayout.detailed.sectionGap;
 
 /// The Deco Status section: the deco card with the O2 exposure card beneath
 /// it, the arrangement the two have always had.
@@ -42,14 +37,20 @@ class DiveDecoStatusSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cards = _decoPanelCards(context, ref, dive, retention);
     if (cards == null) return const SizedBox.shrink();
+    // The page's gap between sections in the layout it is in, so the
+    // column's cards sit as far apart as any two cards on the page
+    // (issue #5242).
+    final cardGap = ref
+        .watch(settingsProvider.select((s) => s.diveDetailLayout))
+        .sectionGap;
     return Column(
       mainAxisSize: stretch ? MainAxisSize.max : MainAxisSize.min,
       children: [
         if (stretch) Expanded(child: cards.deco) else cards.deco,
-        SizedBox(height: _cardGap),
+        SizedBox(height: cardGap),
         cards.o2,
         if (cards.gasSwitches != null) ...[
-          SizedBox(height: _cardGap),
+          SizedBox(height: cardGap),
           cards.gasSwitches!,
         ],
       ],
