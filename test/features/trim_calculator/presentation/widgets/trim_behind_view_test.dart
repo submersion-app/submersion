@@ -142,6 +142,18 @@ void main() {
     expect(sideOf('right'), TrimLateral.centre);
   });
 
+  testWidgets('each piece is labelled with its name and weight', (
+    tester,
+  ) async {
+    await pump(tester);
+    final texts = painter(tester).labels.values;
+    expect(
+      texts.any((t) => t.contains('Left pocket') && t.contains('3')),
+      isTrue,
+    );
+    expect(texts.any((t) => t.contains('Right pocket')), isTrue);
+  });
+
   testWidgets('reads out its roll to a screen reader', (tester) async {
     await pump(tester);
     expect(

@@ -218,12 +218,10 @@ class TrimFigurePainter extends CustomPainter {
       ..strokeWidth = 1
       ..isAntiAlias = true;
     for (final chip in chips) {
-      final r = chip.rect;
-      final end = Offset(
-        chip.anchor.dx.clamp(r.left + 4, r.right - 4),
-        chip.anchor.dy < r.top ? r.top : r.bottom,
-      );
-      canvas.drawLine(chip.anchor, end, leader);
+      // Out from the pin to the lane, then across to the chip: leaders in
+      // pin order never cross.
+      canvas.drawLine(chip.anchor, chip.bend, leader);
+      canvas.drawLine(chip.bend, chip.attach, leader);
       canvas.drawCircle(chip.anchor, 2.5, leader);
     }
     for (final chip in chips) {

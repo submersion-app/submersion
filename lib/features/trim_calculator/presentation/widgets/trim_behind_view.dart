@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
+import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
@@ -127,6 +127,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
   ) {
     final theme = Theme.of(context);
     final units = widget.units;
+    final byId = {for (final e in _c.scene.elements) e.id: e};
     return RawGestureDetector(
       key: TrimBehindView.canvasKey,
       behavior: HitTestBehavior.opaque,
@@ -157,11 +158,14 @@ class _TrimBehindViewState extends State<TrimBehindView> {
         painter: TrimBehindPainter(
           geometry: geometry,
           colors: TrimBehindColors.of(theme.colorScheme),
+          // Each piece on a side by name, its weight under it.
           labels: {
             for (final m in geometry.marks)
-              if (m.kind == TrimElementKind.lead ||
-                  m.kind == TrimElementKind.test)
-                m: units.formatWeight(trimShownKg(m.kg)),
+              if (m.side != TrimLateral.centre)
+                if (byId[m.elementId] case final e?)
+                  m:
+                      '${trimElementName(e, context.l10n)}\n'
+                      '${units.formatWeight(trimShownKg(m.kg))}',
           },
           textStyle:
               theme.textTheme.labelSmall ?? const TextStyle(fontSize: 11),

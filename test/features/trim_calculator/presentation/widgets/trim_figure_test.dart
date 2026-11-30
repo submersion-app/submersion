@@ -402,6 +402,103 @@ void main() {
     }
   });
 
+  group('chips spread in pin order (labels B)', () {
+    TrimChipRequest at(String id, double x, double y, {double w = 60}) =>
+        TrimChipRequest(
+          elementId: id,
+          anchor: Offset(x, y),
+          size: Size(w, 20),
+          above: true,
+        );
+
+    bool crosses(Offset a1, Offset a2, Offset b1, Offset b2) {
+      double side(Offset p, Offset q, Offset r) =>
+          (q.dx - p.dx) * (r.dy - p.dy) - (q.dy - p.dy) * (r.dx - p.dx);
+      return side(a1, a2, b1) * side(a1, a2, b2) < 0 &&
+          side(b1, b2, a1) * side(b1, b2, a2) < 0;
+    }
+
+    /// The leader as the painter draws it: from the pin straight out to the
+    /// lane beside the figure, then across to the chip's near edge.
+    List<(Offset, Offset)> leader(TrimChipPlacement c) => [
+      (c.anchor, c.bend),
+      (c.bend, c.attach),
+    ];
+
+    test('close pins share one row, spread apart in pin order', () {
+      final layout = packTrimChips(
+        [at('c', 120, 50), at('a', 100, 50), at('b', 110, 50)],
+        width: 400,
+        figureTop: 40,
+        figureBottom: 120,
+      );
+      final chips = layout.chips;
+      expect(chips.map((c) => c.rect.top).toSet(), hasLength(1));
+      final byLeft = [...chips]
+        ..sort((x, y) => x.rect.left.compareTo(y.rect.left));
+      expect(byLeft.map((c) => c.elementId), ['a', 'b', 'c']);
+      for (var i = 1; i < byLeft.length; i++) {
+        expect(
+          byLeft[i].rect.left,
+          greaterThanOrEqualTo(byLeft[i - 1].rect.right),
+        );
+      }
+    });
+
+    test('no two leaders cross', () {
+      final layout = packTrimChips(
+        [
+          at('a', 100, 60),
+          at('b', 108, 44),
+          at('c', 116, 70),
+          at('d', 124, 52),
+        ],
+        width: 400,
+        figureTop: 40,
+        figureBottom: 120,
+      );
+      final lines = [for (final c in layout.chips) leader(c)];
+      for (var i = 0; i < lines.length; i++) {
+        for (var j = i + 1; j < lines.length; j++) {
+          for (final (a1, a2) in lines[i]) {
+            for (final (b1, b2) in lines[j]) {
+              expect(
+                crosses(a1, a2, b1, b2),
+                isFalse,
+                reason:
+                    '${layout.chips[i].elementId} and '
+                    '${layout.chips[j].elementId}',
+              );
+            }
+          }
+        }
+      }
+    });
+
+    test('a band too wide for one row keeps pin order in every row', () {
+      final layout = packTrimChips(
+        [for (var i = 0; i < 6; i++) at('$i', 40.0 + i * 40, 50, w: 100)],
+        width: 300,
+        figureTop: 40,
+        figureBottom: 120,
+      );
+      final rects = [for (final c in layout.chips) c.rect];
+      for (var i = 0; i < rects.length; i++) {
+        for (var j = i + 1; j < rects.length; j++) {
+          expect(rects[i].overlaps(rects[j]), isFalse);
+        }
+      }
+      for (final top in rects.map((r) => r.top).toSet()) {
+        final row = [
+          for (final c in layout.chips)
+            if (c.rect.top == top) c,
+        ]..sort((x, y) => x.rect.left.compareTo(y.rect.left));
+        final anchors = [for (final c in row) c.anchor.dx];
+        expect(anchors, [...anchors]..sort());
+      }
+    });
+  });
+
   testWidgets('the summary names a side in words', (tester) async {
     await pump(
       tester,

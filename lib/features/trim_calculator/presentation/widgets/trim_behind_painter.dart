@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_labels.dart';
 
 /// The colours the behind view paints with, each from a theme role.
 class TrimBehindColors {
@@ -82,7 +83,8 @@ class TrimBehindPainter extends CustomPainter {
   static const double _dash = 4;
 
   /// The space between a mark and its weight.
-  static const double _labelGap = 3;
+  /// A label's lines at most: a long name over two, its weight under it.
+  static const int _labelLines = 3;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -116,35 +118,46 @@ class TrimBehindPainter extends CustomPainter {
     }
     canvas.restore();
 
-    // Weights read upright, beside their marks as leaned.
-    for (final m in g.marks) {
-      final text = labels[m];
-      if (text == null) continue;
-      final c = g.toScreen(m.centre);
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: textStyle.copyWith(color: colors.label),
+    // Names and weights read upright, in the column at the edge of their
+    // side, each leader out from its mark as leaned.
+    final column = g.labelColumn;
+    final painters = <TrimBehindMark, TextPainter>{
+      for (final MapEntry(key: m, value: text) in labels.entries)
+        if (m.side != TrimLateral.centre)
+          m: TextPainter(
+            text: TextSpan(
+              text: text,
+              style: textStyle.copyWith(color: colors.label),
+            ),
+            textDirection: TextDirection.ltr,
+            textAlign: m.side == TrimLateral.left
+                ? TextAlign.right
+                : TextAlign.left,
+            maxLines: _labelLines,
+            ellipsis: '\u2026',
+          )..layout(maxWidth: column),
+    };
+    final leader = Paint()
+      ..color = colors.label.withValues(alpha: 0.6)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    for (final l in layoutTrimBehindLabels(g, {
+      for (final MapEntry(key: m, value: p) in painters.entries) m: p.size,
+    })) {
+      canvas.drawPath(Path()..addPolygon(l.leader, false), leader);
+      final p = painters[l.mark]!;
+      p.paint(
+        canvas,
+        Offset(
+          l.mark.side == TrimLateral.left
+              ? l.rect.right - p.width
+              : l.rect.left,
+          l.rect.top,
         ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      // On the outer side of its mark, clear of the torso; a centred one
-      // below it.
-      final at = switch (m.side) {
-        TrimLateral.left => Offset(
-          c.dx - m.radius - _labelGap - painter.width,
-          c.dy - painter.height / 2,
-        ),
-        TrimLateral.right => Offset(
-          c.dx + m.radius + _labelGap,
-          c.dy - painter.height / 2,
-        ),
-        TrimLateral.centre => Offset(
-          c.dx - painter.width / 2,
-          c.dy + m.radius + _labelGap,
-        ),
-      };
-      painter.paint(canvas, at);
+      );
+    }
+    for (final p in painters.values) {
+      p.dispose();
     }
 
     final at = dragAt;

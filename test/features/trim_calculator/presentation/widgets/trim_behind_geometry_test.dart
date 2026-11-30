@@ -190,7 +190,11 @@ void main() {
     ]);
     final l = g.marks.firstWhere((m) => m.elementId == 'l');
     final r = g.marks.firstWhere((m) => m.elementId == 'r');
-    expect(r.centre.dx - l.centre.dx, greaterThan(box.width * 0.25));
+    // The drawing's own width: the box less a label column and its lane at
+    // each edge.
+    final drawing =
+        box.width - 2 * (g.labelColumn + TrimBehindGeometry.labelLane);
+    expect(r.centre.dx - l.centre.dx, greaterThan(drawing * 0.4));
   });
 
   test('it asks for only the height its drawing needs', () {

@@ -179,10 +179,11 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
     },
   );
 
-  /// The behind view's width beside the side view, and its widest when it
-  /// stands alone on a phone.
-  static const double _behindMinWidth = 180;
-  static const double _behindMaxWidth = 260;
+  /// The behind view's width beside the side view, with room at each edge
+  /// for its pieces' names, and its widest when it stands alone on a phone.
+  static const double _behindMinWidth = 220;
+  static const double _behindMaxWidth = 340;
+  static const double _behindPhoneMaxWidth = 400;
 
   Widget _figures(BuildContext context, double width) {
     final behind = TrimBehindView(controller: _c, units: widget.units);
@@ -212,7 +213,7 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
           Expanded(child: side),
           const SizedBox(width: Spacing.s16),
           SizedBox(
-            width: (width * 0.28).clamp(_behindMinWidth, _behindMaxWidth),
+            width: (width * 0.3).clamp(_behindMinWidth, _behindMaxWidth),
             child: behind,
           ),
         ],
@@ -226,7 +227,9 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
           const SizedBox(height: Spacing.s12),
           Center(
             child: SizedBox(
-              width: width < _behindMaxWidth ? width : _behindMaxWidth,
+              width: width < _behindPhoneMaxWidth
+                  ? width
+                  : _behindPhoneMaxWidth,
               child: behind,
             ),
           ),

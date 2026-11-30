@@ -78,7 +78,7 @@ class TrimBehindGeometry {
     final scale = math.max(
       0.0,
       [
-        (box.width - 2 * _padX) / (2 * leanW),
+        (box.width - 2 * (labelColumnOf(box.width) + labelLane)) / (2 * leanW),
         (box.height - 2 * _padY) / (2 * leanD),
         // A rig with little on it must not blow the torso up.
         box.width * _maxTorsoShare / (2 * torsoHalfWidthOfHeight * h),
@@ -177,10 +177,20 @@ class TrimBehindGeometry {
   static const double torsoHalfWidthOfHeight = 0.105;
   static const double torsoHalfDepthOfHeight = 0.065;
 
-  /// Room beside the drawing for a weight's label, and above and below it
-  /// for a mark's round.
-  static const double _padX = 40;
+  /// The column at each side for the pieces' names and weights: a quarter
+  /// of the width, within limits that keep both a name and the drawing
+  /// readable.
+  static double labelColumnOf(double width) => (width * 0.24).clamp(44, 84);
+
+  /// The lane between a label column and the drawing, where the leaders
+  /// turn toward their labels.
+  static const double labelLane = 10;
+
+  /// Room above and below the drawing for a mark's round.
   static const double _padY = 18;
+
+  /// This layout's label column; see [labelColumnOf].
+  double get labelColumn => labelColumnOf(box.width);
 
   /// The torso's widest share of the width.
   static const double _maxTorsoShare = 0.6;
