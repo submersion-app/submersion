@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/info/dive_profile_info
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_switch_format.dart';
+import 'package:submersion/features/dive_log/presentation/utils/mini_profile_geometry.dart';
 import 'package:submersion/features/dive_log/presentation/utils/profile_time_domain.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gtr_format.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
@@ -8291,8 +8292,8 @@ class DiveProfileMiniChart extends StatelessWidget {
     }
 
     final chartColor = color ?? Theme.of(context).colorScheme.primary;
-    final maxDepth = profile.map((p) => p.depth).reduce(math.max) * 1.1;
-    final timeDomain = profileTimeDomain(profile);
+    // Shared with the dot that marks the profile cursor on it (#5223).
+    final geometry = MiniProfileGeometry.of(profile);
 
     return SizedBox(
       height: height,
@@ -8301,9 +8302,9 @@ class DiveProfileMiniChart extends StatelessWidget {
       child: RepaintBoundary(
         child: LineChart(
           LineChartData(
-            minX: timeDomain.min.toDouble(),
-            maxX: timeDomain.max.toDouble(),
-            minY: -maxDepth, // Inverted: negative depth at bottom
+            minX: geometry.minX,
+            maxX: geometry.maxX,
+            minY: -geometry.depthScale, // Inverted: negative depth at bottom
             maxY: 0, // Surface (0m) at top
             gridData: const FlGridData(show: false),
             titlesData: const FlTitlesData(show: false),
@@ -8314,7 +8315,7 @@ class DiveProfileMiniChart extends StatelessWidget {
                 spots: [
                   // Descend from the surface so the silhouette reaches the left
                   // edge, matching the full chart (issue #684).
-                  if (shouldDrawSurfaceLeadIn(profile)) const FlSpot(0, 0),
+                  if (geometry.leadIn) const FlSpot(0, 0),
                   ...profile.map(
                     (p) => FlSpot(p.timestamp.toDouble(), -p.depth),
                   ), // Negate for inverted axis

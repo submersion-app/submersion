@@ -21479,6 +21479,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'BLOCS';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'GAUCHE';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'DROITE';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'TEMP';
 
   @override
@@ -24548,6 +24563,119 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get siteDetailSection_notes_description => 'Vos notes sur le site';
+
+  @override
+  String get equipmentDetailSection_manufacturer_description =>
+      'Pages produit, manuel et support issues du catalogue';
+
+  @override
+  String get equipmentDetailSection_firmware_description =>
+      'Le firmware de l\'article et les versions plus récentes';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description =>
+      'Photos et vidéos de plongée où l\'article apparaît';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name =>
+      'Utilisation et partage';
+
+  @override
+  String get settings_equipmentDetailSections_title =>
+      'Sections du détail d\'équipement';
+
+  @override
+  String get settings_appearance_header_equipmentDetails =>
+      'Détails de l\'équipement';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections =>
+      'Sections du détail d\'équipement';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => 'Émetteur';
+
+  @override
+  String get equipmentDetailSection_passport_name => 'Passeport';
+
+  @override
+  String get equipmentDetailSection_condition_name => 'État';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description =>
+      'Télécharger les plongées et gérer la connexion de l\'ordinateur';
+
+  @override
+  String get equipmentDetailSection_details_description =>
+      'Marque, modèle, numéro de série, achat et taille';
+
+  @override
+  String get equipmentDetailSection_transmitter_description =>
+      'Numéro de série, canal et bloc associé';
+
+  @override
+  String get equipmentDetailSection_location_description =>
+      'Où l\'article est rangé, et ses derniers déplacements';
+
+  @override
+  String get equipmentDetailSection_passport_description =>
+      'Gonflages et inspections du bloc, ou étiquette de l\'équipement';
+
+  @override
+  String get equipmentDetailSection_twinSet_description =>
+      'Le bloc auquel celui-ci est couplé';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description =>
+      'Quand la prochaine révision est due';
+
+  @override
+  String get equipmentDetailSection_exposure_description =>
+      'Ce que l\'article a subi lors de vos plongées';
+
+  @override
+  String get equipmentDetailSection_condition_description =>
+      'Constats d\'état et tendances';
+
+  @override
+  String get equipmentDetailSection_childItems_description =>
+      'Cellules et batteries installées dans l\'article';
+
+  @override
+  String get equipmentDetailSection_photos_description =>
+      'Photos de référence de l\'article';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      'Contrôles avec notes d\'état et photos';
+
+  @override
+  String get equipmentDetailSection_components_description =>
+      'Les pièces qui composent l\'article';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      'Configurations enregistrées du recycleur';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description =>
+      'Fichiers liés avant l\'existence des Documents';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      'Qui a utilisé l\'article, et chaque partage';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description =>
+      'Révisions et réparations passées';
+
+  @override
+  String get equipmentDetailSection_notes_description =>
+      'Vos notes sur l\'article';
+
+  @override
+  String get equipmentDetailSection_documents_description =>
+      'Manuels, factures et certificats';
 
   @override
   String get settings_siteDetailSections_title => 'Sections du détail du site';
@@ -44855,6 +44983,191 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune donnée de profil plongeur. Ajoutez contacts d\'urgence, données médicales et assurance dans le profil plongeur.';
 
   @override
+  String get emergencyTag_title => 'Étiquette d\'urgence';
+
+  @override
+  String get emergencyTag_intro =>
+      'Enregistrez vos informations d\'urgence sur une étiquette NFC ou une carte imprimée pour votre équipement. La personne qui vous porte secours peut les lire avec son propre téléphone, sans Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'Toute personne qui approche un téléphone de l\'étiquette peut lire tout son contenu, à tout moment, jusqu\'à ce que vous la réécriviez ou la retiriez.';
+
+  @override
+  String get emergencyTag_tap_title =>
+      'Quand quelqu\'un approche un téléphone de l\'étiquette';
+
+  @override
+  String get emergencyTag_tap_link => 'Ouvrir une page web';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'Affiche vos informations sur tout téléphone qui capte le réseau.';
+
+  @override
+  String get emergencyTag_tap_call => 'Appeler un numéro';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'Tout téléphone propose de l\'appeler, même sans réseau.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'L\'étiquette contient aussi vos informations en texte brut, que les applications de lecture NFC affichent sans réseau.';
+
+  @override
+  String get emergencyTag_includeText =>
+      'Écrire aussi les informations en texte brut';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'Les applis de lecture NFC l\'affichent sans réseau. Désactivez-le pour faire tenir plus d\'informations dans le lien.';
+
+  @override
+  String get emergencyTag_callTarget => 'Numéro à appeler';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'Contact d\'urgence 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'Contact d\'urgence 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => 'Ligne 24 h de l\'assureur';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'Pour utiliser cette option, ajoutez un numéro de téléphone à un contact d\'urgence ou la ligne 24 h de votre assureur.';
+
+  @override
+  String get emergencyTag_include_title => 'Informations à inclure';
+
+  @override
+  String get emergencyTag_include_nameAlways =>
+      'Votre nom est toujours inclus.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'Année de naissance';
+
+  @override
+  String get emergencyTag_field_allergies => 'Allergies';
+
+  @override
+  String get emergencyTag_field_medications => 'Médicaments';
+
+  @override
+  String get emergencyTag_field_bloodType => 'Groupe sanguin';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'Notes médicales';
+
+  @override
+  String get emergencyTag_field_contact1 => 'Contact d\'urgence 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'Contact d\'urgence 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'Assurance';
+
+  @override
+  String get emergencyTag_field_policy => 'Numéro de police';
+
+  @override
+  String get emergencyTag_notRecorded => 'Non enregistré';
+
+  @override
+  String get emergencyTag_preview_title => 'Aperçu';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'Environ $bytesString octets sur l\'étiquette.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'Tient sur une étiquette $tag ou plus grande.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'Trop volumineux pour les étiquettes courantes. Certaines informations seront omises pour que tout tienne.';
+
+  @override
+  String get emergencyTag_write => 'Écrire l\'étiquette NFC';
+
+  @override
+  String get emergencyTag_print => 'Imprimer la carte';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'Impossible d\'enregistrer vos choix pour l\'étiquette d\'urgence. Veuillez réessayer.';
+
+  @override
+  String get emergencyTag_open => 'Étiquette d\'urgence';
+
+  @override
+  String get emergencyTag_text_header => 'INFORMATIONS D\'URGENCE';
+
+  @override
+  String get emergencyTag_text_name => 'Nom';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'né(e) en $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'Contact d\'urgence';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'police $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return 'ligne 24 h $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'Écrit le $date avec Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'Certaines informations ont été omises pour tenir sur l\'étiquette.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'Scannez pour voir ces informations sur un téléphone.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'Scannez pour appeler.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'Cette étiquette ne contient que le lien. Sa page web affiche ces informations :';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'La carte n\'a pas pu être créée. Veuillez réessayer.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'Cette étiquette est trop petite ($capacity octets), même pour votre nom et le lien ou le numéro.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'Choix pour l\'étiquette d\'urgence';
+
+  @override
   String get addChamber_title => 'Ajouter un caisson';
 
   @override
@@ -57810,6 +58123,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesReview_confirmAll => 'Tout confirmer';
 
   @override
+  String get speciesReview_confirmAllDives => 'Confirmer toutes les plongées';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species espèces étiquetées',
+      one: '$species espèce étiquetée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives plongées',
+      one: '$dives plongée',
+    );
+    return '$_temp0 dans $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'Ajouter';
 
   @override
@@ -58000,6 +58333,184 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'Chercher les espèces';
+
+  @override
+  String get speciesBatch_findInLogbook =>
+      'Chercher les espèces dans toutes les plongées';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'Examine les photos et vidéos de chaque plongée';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'Comptage des photos et vidéos : $done sur $total plongées';
+  }
+
+  @override
+  String get speciesBatch_countFailed =>
+      'Les photos et vidéos n\'ont pas pu être comptées.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos et vidéos',
+      one: '$count photo ou vidéo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives, $items à examiner.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'Rien de nouveau à examiner. Les correspondances sûres déjà trouvées dans $dives seront étiquetées.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'Toutes les photos et vidéos de ces plongées ont déjà été vérifiées.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'Aucune de ces plongées n\'a de photo ni de vidéo.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ne sont pas sur cet appareil.',
+      one: '$count n\'est pas sur cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'Télécharger et examiner';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Télécharger, vérifier puis supprimer';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Chaque copie téléchargée est supprimée dès que sa photo ou sa vidéo est vérifiée. Les copies déjà présentes restent. Le système gère les originaux de la photothèque.';
+
+  @override
+  String get speciesBatch_onDeviceOnly =>
+      'Uniquement ce qui est sur cet appareil';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'Cela peut prendre un moment. L\'application doit rester ouverte : la recherche se met en pause lorsqu\'elle est en arrière-plan.';
+
+  @override
+  String get speciesBatch_start => 'Démarrer';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'Une recherche d\'espèces est déjà en cours. La progression reste visible sur chaque page.';
+
+  @override
+  String get speciesBatch_progressTitle => 'Recherche des espèces';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'Plongée $dive sur $dives · $done sur $total photos et vidéos';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'En pause tant que l\'application est en arrière-plan';
+
+  @override
+  String get speciesBatch_stopped => 'Recherche d\'espèces arrêtée.';
+
+  @override
+  String get speciesBatch_stopping =>
+      'Arrêt après la photo ou la vidéo en cours…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments absents de cet appareil ont été ignorés.',
+      one: '$count élément absent de cet appareil a été ignoré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'Vérifier';
+
+  @override
+  String get speciesBatch_recheck =>
+      'Vérifier aussi à nouveau les photos et vidéos déjà vérifiées';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Toutes les photos et vidéos sont analysées à nouveau. Vos étiquettes d\'espèces sont conservées. Les suggestions que vous avez ignorées réapparaissent, et rien n\'est étiqueté automatiquement.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Recherche des espèces dans $dives. La progression reste visible sur chaque page.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'La recherche des espèces reprend là où elle s’était arrêtée, dans $dives. La progression reste visible sur chaque page.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'Nouvelles photos et vidéos';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives avec de nouvelles photos et vidéos : $items pas encore vérifiées pour les espèces.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Trouver les espèces';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Plus tard';
 
   @override
   String media_species_confirmTag(String name) {
@@ -65424,6 +65935,37 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get changeLog_undoEntry => 'Annuler cette modification';
+
+  @override
+  String get changeLog_undoByDive => 'Annuler pour certaines plongées…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Quelles plongées annuler ?';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Annuler $count plongées de cette entrée ?',
+      one: 'Annuler $count plongée de cette entrée ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'Annuler';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications',
+      one: '$count modification',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get changeLog_undo_explain =>

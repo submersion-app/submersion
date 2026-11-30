@@ -81,6 +81,24 @@ void main() {
     );
   });
 
+  test('a manufacturer source without a url still names the maker', () {
+    // A record read from a printed catalogue has no page to link to.
+    final record = _record([
+      EquipmentCatalogueSource(
+        publisher: CataloguePublisher.manufacturer,
+        checked: DateTime.utc(2026, 11, 29),
+        fields: const {'manufacturer', 'model', 'attributes.lumens'},
+      ),
+    ]);
+    expect(
+      catalogueSourceLine(l10n, date, record),
+      l10n.equipment_catalogue_sheetSource(
+        l10n.equipment_catalogue_publisher_manufacturer,
+        '2026-11-29',
+      ),
+    );
+  });
+
   test('no dated source, no line', () {
     expect(
       catalogueSourceLine(

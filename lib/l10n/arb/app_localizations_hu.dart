@@ -21345,6 +21345,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'PALACKOK';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'BAL';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'JOBB';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'HŐM';
 
   @override
@@ -24399,6 +24414,119 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get siteDetailSection_notes_description =>
       'Megjegyzések a merülőhelyről';
+
+  @override
+  String get equipmentDetailSection_manufacturer_description =>
+      'Termék-, kézikönyv- és támogatási oldalak a katalógusból';
+
+  @override
+  String get equipmentDetailSection_firmware_description =>
+      'Az eszköz firmware-e és az újabb kiadások';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description =>
+      'Merülési fotók és videók, amelyeken az eszköz látható';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name =>
+      'Használat és megosztás';
+
+  @override
+  String get settings_equipmentDetailSections_title =>
+      'Felszerelés-részletek szakaszai';
+
+  @override
+  String get settings_appearance_header_equipmentDetails =>
+      'Felszerelés részletei';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections =>
+      'Felszerelés-részletek szakaszai';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => 'Jeladó';
+
+  @override
+  String get equipmentDetailSection_passport_name => 'Útlevél';
+
+  @override
+  String get equipmentDetailSection_condition_name => 'Állapot';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description =>
+      'Merülések letöltése és a komputer kapcsolatának kezelése';
+
+  @override
+  String get equipmentDetailSection_details_description =>
+      'Márka, modell, sorozatszám, vásárlás és méret';
+
+  @override
+  String get equipmentDetailSection_transmitter_description =>
+      'Sorozatszám, csatorna és a hozzá tartozó palack';
+
+  @override
+  String get equipmentDetailSection_location_description =>
+      'Hol tárolod az eszközt, és a legutóbbi áthelyezések';
+
+  @override
+  String get equipmentDetailSection_passport_description =>
+      'A palack töltései és ellenőrzései, vagy a felszerelés címkéje';
+
+  @override
+  String get equipmentDetailSection_twinSet_description =>
+      'A palack, amellyel ez párban van';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description =>
+      'Mikor esedékes a következő szerviz';
+
+  @override
+  String get equipmentDetailSection_exposure_description =>
+      'Mit élt át az eszköz a merüléseiden';
+
+  @override
+  String get equipmentDetailSection_condition_description =>
+      'Állapotmegállapítások és trendek';
+
+  @override
+  String get equipmentDetailSection_childItems_description =>
+      'Az eszközbe szerelt cellák és akkumulátorok';
+
+  @override
+  String get equipmentDetailSection_photos_description =>
+      'Referenciafotók az eszközről';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      'Ellenőrzések állapotjegyzetekkel és fotókkal';
+
+  @override
+  String get equipmentDetailSection_components_description =>
+      'Az alkatrészek, amelyekből az eszköz áll';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      'A rebreather mentett konfigurációi';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description =>
+      'A Dokumentumok előtt csatolt fájlok';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      'Ki használta az eszközt, és minden megosztás';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description =>
+      'Korábbi szervizek és javítások';
+
+  @override
+  String get equipmentDetailSection_notes_description =>
+      'Megjegyzéseid az eszközről';
+
+  @override
+  String get equipmentDetailSection_documents_description =>
+      'Kézikönyvek, számlák és tanúsítványok';
 
   @override
   String get settings_siteDetailSections_title =>
@@ -44484,6 +44612,189 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincsenek búvárprofil-adatok. Add meg a vészhelyzeti kapcsolatokat, egészségügyi és biztosítási adatokat a búvárprofilban.';
 
   @override
+  String get emergencyTag_title => 'Vészhelyzeti címke';
+
+  @override
+  String get emergencyTag_intro =>
+      'Írd a vészhelyzeti adataidat egy NFC-címkére vagy egy nyomtatott kártyára a felszerelésedhez. Aki segít neked, a saját telefonjával elolvashatja őket, Submersion nélkül.';
+
+  @override
+  String get emergencyTag_warning =>
+      'Bárki, aki megérinti a címkét, bármikor elolvashat rajta mindent, amíg újra nem írod vagy el nem távolítod.';
+
+  @override
+  String get emergencyTag_tap_title => 'Amikor valaki megérinti a címkét';
+
+  @override
+  String get emergencyTag_tap_link => 'Weboldal megnyitása';
+
+  @override
+  String get emergencyTag_tap_linkHint =>
+      'Bármely telefonon megjeleníti az adataidat, ahol van térerő.';
+
+  @override
+  String get emergencyTag_tap_call => 'Szám hívása';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'Bármely telefon felajánlja a hívását, térerő nélkül is.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'A címke egyszerű szövegként is tartalmazza az adataidat, amelyet az NFC-olvasó alkalmazások térerő nélkül is megjelenítenek.';
+
+  @override
+  String get emergencyTag_includeText =>
+      'Az adatok írása egyszerű szövegként is';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'Az NFC-olvasó alkalmazások térerő nélkül is megjelenítik. Kapcsold ki, hogy több adat férjen a hivatkozásba.';
+
+  @override
+  String get emergencyTag_callTarget => 'Hívandó szám';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'Vészhelyzeti kapcsolat 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'Vészhelyzeti kapcsolat 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer => 'A biztosító 24 órás vonala';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'Ehhez adj meg egy telefonszámot egy vészhelyzeti kapcsolatnál, vagy a biztosítód 24 órás vonalát.';
+
+  @override
+  String get emergencyTag_include_title => 'Mi kerüljön rá';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'A neved mindig rákerül.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'Születési év';
+
+  @override
+  String get emergencyTag_field_allergies => 'Allergiák';
+
+  @override
+  String get emergencyTag_field_medications => 'Gyógyszerek';
+
+  @override
+  String get emergencyTag_field_bloodType => 'Vércsoport';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'Orvosi jegyzetek';
+
+  @override
+  String get emergencyTag_field_contact1 => 'Vészhelyzeti kapcsolat 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'Vészhelyzeti kapcsolat 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'Biztosítás';
+
+  @override
+  String get emergencyTag_field_policy => 'Kötvényszám';
+
+  @override
+  String get emergencyTag_notRecorded => 'Nincs rögzítve';
+
+  @override
+  String get emergencyTag_preview_title => 'Előnézet';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'Körülbelül $bytesString bájt a címkén.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'Elfér egy $tag vagy nagyobb címkén.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'Túl nagy a szokásos címkékhez. Néhány adat kimarad, hogy elférjen.';
+
+  @override
+  String get emergencyTag_write => 'NFC-címke írása';
+
+  @override
+  String get emergencyTag_print => 'Kártya nyomtatása';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'Nem sikerült menteni a vészhelyzeti címke beállításait. Próbáld újra.';
+
+  @override
+  String get emergencyTag_open => 'Vészhelyzeti címke';
+
+  @override
+  String get emergencyTag_text_header => 'VÉSZHELYZETI ADATOK';
+
+  @override
+  String get emergencyTag_text_name => 'Név';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'szül. $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'Vészhelyzeti kapcsolat';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'kötvény: $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return '24 órás vonal: $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'Írta a Submersion: $date';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'Néhány adat kimaradt, hogy elférjen a címkén.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'Olvasd be, hogy telefonon lásd ezeket az adatokat.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'Olvasd be a híváshoz.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'Ez a címke csak a hivatkozást tartalmazza. A weboldala ezeket az adatokat mutatja:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'A kártyát nem sikerült elkészíteni. Kérjük, próbáld újra.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'Ez a címke túl kicsi ($capacity bájt), még a nevedhez és a hivatkozáshoz vagy a számhoz is.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'Vészhelyzeti címke beállításai';
+
+  @override
   String get addChamber_title => 'Kamra hozzáadása';
 
   @override
@@ -57368,6 +57679,26 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesReview_confirmAll => 'Összes megerősítése';
 
   @override
+  String get speciesReview_confirmAllDives => 'Összes merülés megerősítése';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species megjelölt faj',
+      one: '1 megjelölt faj',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives merülésben',
+      one: '1 merülésben',
+    );
+    return '$_temp0 $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'Hozzáadás';
 
   @override
@@ -57554,6 +57885,178 @@ class AppLocalizationsHu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'Fajok keresése';
+
+  @override
+  String get speciesBatch_findInLogbook =>
+      'Fajok keresése az összes merülésben';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'Átvizsgálja minden merülés fotóit és videóit';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'Fotók és videók számolása: $done / $total merülés';
+  }
+
+  @override
+  String get speciesBatch_countFailed =>
+      'A fotókat és videókat nem sikerült megszámolni.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotó és videó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives, $items vizsgálatra vár.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'Nincs új vizsgálnivaló. A már megtalált biztos találatok címkézve lesznek ($dives).';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'Ezeknek a merüléseknek minden fotója és videója már át van vizsgálva.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'Ezek közül egyik merülésnek sincs fotója vagy videója.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebből $count nincs ezen az eszközön.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'Letöltés és vizsgálat';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Letöltés, ellenőrzés, majd törlés';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Minden letöltött másolat törlődik, amint a fotó vagy videó ellenőrzése kész. A már itt lévő másolatok megmaradnak. A fotótár eredetijeit a rendszer kezeli.';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'Csak ami ezen az eszközön van';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'Ez eltarthat egy ideig. Az alkalmazásnak nyitva kell maradnia: a keresés szünetel, amíg az alkalmazás a háttérben van.';
+
+  @override
+  String get speciesBatch_start => 'Indítás';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'Már fut egy fajkeresés. Az előrehaladás minden oldalon látható marad.';
+
+  @override
+  String get speciesBatch_progressTitle => 'Fajok keresése';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return '$dive. merülés / $dives · $done / $total fotó és videó';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'Szüneteltetve, amíg az alkalmazás a háttérben van';
+
+  @override
+  String get speciesBatch_stopped => 'A fajkeresés leállítva.';
+
+  @override
+  String get speciesBatch_stopping =>
+      'Leáll a folyamatban lévő fotó vagy videó után…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nem ezen az eszközön lévő elem kimaradt.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'Ellenőrzés';
+
+  @override
+  String get speciesBatch_recheck =>
+      'A már ellenőrzött fotók és videók újraellenőrzése is';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Minden fotót és videót újra elemez az alkalmazás. A fajcímkék megmaradnak. Az elvetett javaslatok visszatérnek, és semmi sem kap automatikusan címkét.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Fajok keresése: $dives. Az előrehaladás minden oldalon látható marad.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'A fajok keresése onnan folytatódik, ahol abbamaradt: $dives. Az előrehaladás minden oldalon látható marad.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'Új fotók és videók';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives új fotókkal és videókkal: $items még nincs fajokra ellenőrizve.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Fajok keresése';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Most nem';
 
   @override
   String media_species_confirmTag(String name) {
@@ -64916,6 +65419,35 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get changeLog_undoEntry => 'Változás visszavonása';
+
+  @override
+  String get changeLog_undoByDive => 'Visszavonás egyes merülésekre…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Mely merülésekre vonja vissza?';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Visszavonja ennek a bejegyzésnek $count merülését?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'Visszavonás';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count módosítás',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get changeLog_undo_explain =>

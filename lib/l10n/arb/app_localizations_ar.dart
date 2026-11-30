@@ -21816,6 +21816,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'الأسطوانات';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'يسار';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'يمين';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'الحرارة';
 
   @override
@@ -24907,6 +24922,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteDetailSection_notes_description => 'ملاحظاتك عن الموقع';
+
+  @override
+  String get equipmentDetailSection_manufacturer_description =>
+      'صفحات المنتج والدليل والدعم من الكتالوج';
+
+  @override
+  String get equipmentDetailSection_firmware_description =>
+      'البرنامج الثابت للقطعة والإصدارات الأحدث';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description =>
+      'صور ومقاطع فيديو الغطس التي تظهر فيها القطعة';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name =>
+      'الاستخدام والمشاركة';
+
+  @override
+  String get settings_equipmentDetailSections_title => 'أقسام تفاصيل المعدات';
+
+  @override
+  String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections =>
+      'أقسام تفاصيل المعدات';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => 'جهاز الإرسال';
+
+  @override
+  String get equipmentDetailSection_passport_name => 'الجواز';
+
+  @override
+  String get equipmentDetailSection_condition_name => 'الحالة';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description =>
+      'تنزيل الغطسات وإدارة اتصال الكمبيوتر';
+
+  @override
+  String get equipmentDetailSection_details_description =>
+      'العلامة التجارية والطراز والرقم التسلسلي والشراء والمقاس';
+
+  @override
+  String get equipmentDetailSection_transmitter_description =>
+      'الرقم التسلسلي والقناة والأسطوانة المرتبطة';
+
+  @override
+  String get equipmentDetailSection_location_description =>
+      'مكان حفظ القطعة وآخر تنقلاتها';
+
+  @override
+  String get equipmentDetailSection_passport_description =>
+      'تعبئات الأسطوانة وفحوصها، أو بطاقة المعدات';
+
+  @override
+  String get equipmentDetailSection_twinSet_description =>
+      'الأسطوانة المقترنة بهذه';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description =>
+      'موعد الصيانة التالية';
+
+  @override
+  String get equipmentDetailSection_exposure_description =>
+      'ما تعرضت له القطعة في غطساتك';
+
+  @override
+  String get equipmentDetailSection_condition_description =>
+      'ملاحظات الحالة واتجاهاتها';
+
+  @override
+  String get equipmentDetailSection_childItems_description =>
+      'الخلايا والبطاريات المركبة في القطعة';
+
+  @override
+  String get equipmentDetailSection_photos_description => 'صور مرجعية للقطعة';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      'فحوص مع ملاحظات الحالة والصور';
+
+  @override
+  String get equipmentDetailSection_components_description =>
+      'الأجزاء التي تتكون منها القطعة';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      'الإعدادات المحفوظة لجهاز إعادة التنفس';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description =>
+      'ملفات رُبطت قبل وجود المستندات';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      'من استخدم القطعة، وكل مشاركة';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description =>
+      'الصيانات والإصلاحات السابقة';
+
+  @override
+  String get equipmentDetailSection_notes_description => 'ملاحظاتك عن القطعة';
+
+  @override
+  String get equipmentDetailSection_documents_description =>
+      'الأدلة والفواتير والشهادات';
 
   @override
   String get settings_siteDetailSections_title => 'أقسام تفاصيل الموقع';
@@ -45336,6 +45460,188 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد بيانات ملف الغواص. أضف جهات اتصال الطوارئ والبيانات الطبية والتأمين في ملف الغواص.';
 
   @override
+  String get emergencyTag_title => 'بطاقة NFC للطوارئ';
+
+  @override
+  String get emergencyTag_intro =>
+      'ضع بيانات الطوارئ الخاصة بك على بطاقة NFC أو بطاقة مطبوعة لمعداتك. يستطيع من يساعدك قراءتها بهاتفه، دون Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'يستطيع أي شخص يلمس البطاقة بهاتفه قراءة كل ما عليها في أي وقت، حتى تعيد كتابتها أو تزيلها.';
+
+  @override
+  String get emergencyTag_tap_title => 'عندما يلمس أحدهم البطاقة بهاتفه';
+
+  @override
+  String get emergencyTag_tap_link => 'فتح صفحة ويب';
+
+  @override
+  String get emergencyTag_tap_linkHint => 'تعرض بياناتك على أي هاتف فيه تغطية.';
+
+  @override
+  String get emergencyTag_tap_call => 'الاتصال برقم';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'يعرض أي هاتف الاتصال به، حتى دون تغطية.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'تحمل البطاقة بياناتك أيضًا كنص عادي، تعرضه تطبيقات قراءة NFC دون تغطية.';
+
+  @override
+  String get emergencyTag_includeText => 'كتابة البيانات أيضًا كنص عادي';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'تعرضه تطبيقات قراءة NFC دون إشارة. أوقفه لتتسع بيانات أكثر في الرابط.';
+
+  @override
+  String get emergencyTag_callTarget => 'الرقم المطلوب الاتصال به';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'جهة اتصال الطوارئ 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'جهة اتصال الطوارئ 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer =>
+      'خط شركة التأمين على مدار 24 ساعة';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'لاستخدام هذا، أضف رقم هاتف إلى جهة اتصال طوارئ، أو خط شركة التأمين على مدار 24 ساعة.';
+
+  @override
+  String get emergencyTag_include_title => 'ما يُكتب على البطاقة';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'يُكتب اسمك دائمًا.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'سنة الميلاد';
+
+  @override
+  String get emergencyTag_field_allergies => 'الحساسية';
+
+  @override
+  String get emergencyTag_field_medications => 'الأدوية';
+
+  @override
+  String get emergencyTag_field_bloodType => 'فصيلة الدم';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'ملاحظات طبية';
+
+  @override
+  String get emergencyTag_field_contact1 => 'جهة اتصال الطوارئ 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'جهة اتصال الطوارئ 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'التأمين';
+
+  @override
+  String get emergencyTag_field_policy => 'رقم الوثيقة';
+
+  @override
+  String get emergencyTag_notRecorded => 'غير مسجَّل';
+
+  @override
+  String get emergencyTag_preview_title => 'معاينة';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'نحو $bytesString بايت على البطاقة.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'تتسع لها بطاقة $tag أو أكبر.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'أكبر مما تتسع له البطاقات الشائعة. ستُحذف بعض التفاصيل لتتسع.';
+
+  @override
+  String get emergencyTag_write => 'كتابة بطاقة NFC';
+
+  @override
+  String get emergencyTag_print => 'طباعة بطاقة';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'تعذّر حفظ اختياراتك لبطاقة NFC للطوارئ. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get emergencyTag_open => 'بطاقة NFC للطوارئ';
+
+  @override
+  String get emergencyTag_text_header => 'معلومات الطوارئ';
+
+  @override
+  String get emergencyTag_text_name => 'الاسم';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'مواليد $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'جهة اتصال الطوارئ';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'وثيقة $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return 'خط 24 ساعة $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'كُتبت في $date باستخدام Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'حُذفت بعض التفاصيل لتتسع البطاقة.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'امسح الرمز لعرض هذه التفاصيل على الهاتف.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'امسح الرمز للاتصال.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'تحمل هذه البطاقة الرابط فقط. تعرض صفحته على الويب هذه البيانات:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'تعذّر إنشاء البطاقة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'هذه البطاقة صغيرة جدًا ($capacity بايت)، حتى لاسمك والرابط أو الرقم.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'خيارات بطاقة NFC للطوارئ';
+
+  @override
   String get addChamber_title => 'إضافة غرفة';
 
   @override
@@ -58557,6 +58863,32 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_confirmAll => 'تأكيد الكل';
 
   @override
+  String get speciesReview_confirmAllDives => 'تأكيد كل الغطسات';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species نوع موسوم',
+      many: '$species نوعًا موسومًا',
+      few: '$species أنواع موسومة',
+      two: 'نوعان موسومان',
+      one: 'نوع موسوم واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives غطسة',
+      many: '$dives غطسةً',
+      few: '$dives غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 في $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'إضافة';
 
   @override
@@ -58771,6 +59103,195 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'البحث عن الأنواع';
+
+  @override
+  String get speciesBatch_findInLogbook => 'البحث عن الأنواع في كل الغوصات';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'يفحص صور ومقاطع فيديو كل غوصة';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'جارٍ عدّ الصور ومقاطع الفيديو: $done من $total غوصة';
+  }
+
+  @override
+  String get speciesBatch_countFailed => 'تعذر عدّ الصور ومقاطع الفيديو.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من الصور ومقاطع الفيديو',
+      many: '$count من الصور ومقاطع الفيديو',
+      few: '$count من الصور ومقاطع الفيديو',
+      two: 'عنصران',
+      one: 'صورة أو مقطع فيديو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives، $items للفحص.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'لا جديد للفحص. ستُوسم التطابقات المؤكدة التي عُثر عليها سابقًا في $dives.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'جميع الصور ومقاطع الفيديو في هذه الغوصات فُحصت بالفعل.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'لا تحتوي أي من هذه الغطسات على صورة أو فيديو.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منها غير موجودة على هذا الجهاز.',
+      many: '$count منها غير موجودة على هذا الجهاز.',
+      few: '$count منها غير موجودة على هذا الجهاز.',
+      two: 'اثنان منها غير موجودين على هذا الجهاز.',
+      one: 'واحد منها غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'تنزيلها وفحصها';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'التنزيل والتحقق ثم الحذف مجددًا';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'تُحذف كل نسخة منزّلة فور التحقق من صورتها أو مقطعها. تبقى النسخ التي كانت هنا من قبل. يدير النظام الأصول في مكتبة الصور.';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'فقط ما هو موجود على هذا الجهاز';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'قد يستغرق هذا بعض الوقت. أبقِ التطبيق مفتوحًا: يتوقف البحث مؤقتًا عندما يكون التطبيق في الخلفية.';
+
+  @override
+  String get speciesBatch_start => 'ابدأ';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'هناك بحث عن الأنواع قيد التشغيل بالفعل. يبقى التقدم ظاهرًا في كل صفحة.';
+
+  @override
+  String get speciesBatch_progressTitle => 'جارٍ البحث عن الأنواع';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'الغوصة $dive من $dives · $done من $total من الصور ومقاطع الفيديو';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'متوقف مؤقتًا أثناء وجود التطبيق في الخلفية';
+
+  @override
+  String get speciesBatch_stopped => 'تم إيقاف البحث عن الأنواع.';
+
+  @override
+  String get speciesBatch_stopping => 'يتوقف بعد الصورة أو المقطع الجاري…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استبعاد $count عنصر غير موجود على هذا الجهاز.',
+      many: 'تم استبعاد $count عنصرًا غير موجود على هذا الجهاز.',
+      few: 'تم استبعاد $count عناصر غير موجودة على هذا الجهاز.',
+      two: 'تم استبعاد عنصرين غير موجودين على هذا الجهاز.',
+      one: 'تم استبعاد عنصر واحد غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'مراجعة';
+
+  @override
+  String get speciesBatch_recheck =>
+      'التحقق مرة أخرى أيضًا من الصور ومقاطع الفيديو التي تم التحقق منها';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'سيُعاد تحليل كل الصور ومقاطع الفيديو. تبقى وسوم الأنواع كما هي. الاقتراحات التي رفضتها ستعود للظهور، ولن يُوسم شيء تلقائيًا.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'جارٍ البحث عن الأنواع في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'يُستأنف البحث عن الأنواع من حيث توقف، في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'صور ومقاطع فيديو جديدة';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives بصور ومقاطع جديدة: $items لم يُتحقق منها بعد بحثًا عن الأنواع.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'العثور على الأنواع';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'ليس الآن';
 
   @override
   String media_species_confirmTag(String name) {
@@ -66314,6 +66835,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get changeLog_undoEntry => 'التراجع عن هذا التغيير';
+
+  @override
+  String get changeLog_undoByDive => 'التراجع لبعض الغطسات…';
+
+  @override
+  String get changeLog_undoByDive_title => 'التراجع عن أي غطسات؟';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'التراجع عن $count غطسة من هذا الإدخال؟',
+      many: 'التراجع عن $count غطسةً من هذا الإدخال؟',
+      few: 'التراجع عن $count غطسات من هذا الإدخال؟',
+      two: 'التراجع عن غطستين من هذا الإدخال؟',
+      one: 'التراجع عن غطسة واحدة من هذا الإدخال؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'تراجع';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير',
+      many: '$count تغييرًا',
+      few: '$count تغييرات',
+      two: 'تغييران',
+      one: 'تغيير واحد',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get changeLog_undo_explain =>

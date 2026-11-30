@@ -280,10 +280,15 @@ final changeLogEntryDetailProvider = FutureProvider.autoDispose
       final operation = await repository.getVisibleOperation(id, diverId);
       if (operation == null) return null;
       final shown = operation.shownRoots;
+      // A bulk entry undone for some of its dives (issue #5127) lists what
+      // is left to undo, as its Undo plans it. Undone as a whole, it lists
+      // all it did.
+      final leaveOutUndone = operation.isBulk && !operation.isReverted;
       final events = await repository.getEvents(
         id,
         limit: kChangeLogDetailLimit,
         onlyRoots: shown,
+        leaveOutUndone: leaveOutUndone,
       );
       final rootTable = operation.rootTable;
       final rootId = operation.rootId;
@@ -309,7 +314,48 @@ final changeLogEntryDetailProvider = FutureProvider.autoDispose
             rootTable != null &&
             rootId != null &&
             await repository.recordExists(rootTable, rootId),
-        eventCount: await repository.countEvents(id, onlyRoots: shown),
+        eventCount: await repository.countEvents(
+          id,
+          onlyRoots: shown,
+          leaveOutUndone: leaveOutUndone,
+        ),
         plan: plan,
       );
     });
+
+/// One dive an entry touched, and how many of the entry's records sit
+/// under it (issue #5127). Its name is read by the row that shows it
+/// ([changeLogRootNameProvider]), so an entry over thousands of dives opens
+/// at once.
+typedef ChangeLogDiveShare = ({ChangeLogRoot root, int records});
+
+/// The dives an entry touched, in the order it reached them, when it
+/// touched more than one: what its page offers to undo dive by dive, as a
+/// Find species run over many dives files one entry for all of them (issue
+/// #5127). Empty for an entry about one dive or none.
+final changeLogEntryDivesProvider = FutureProvider.autoDispose
+    .family<List<ChangeLogDiveShare>, String>((ref, id) async {
+      final detail = await ref.watch(changeLogEntryDetailProvider(id).future);
+      if (detail == null || !detail.operation.isBulk) return const [];
+      final repository = ref.watch(changeLogRepositoryProvider);
+      // Roots are filled in when events settle.
+      await repository.settleAll();
+      final counts = await repository.countEventsByRoot(
+        id,
+        table: 'dives',
+        onlyRoots: detail.operation.shownRoots,
+      );
+      if (counts.length < 2) return const [];
+      return [
+        for (final MapEntry(key: root, value: records) in counts.entries)
+          (root: root, records: records),
+      ];
+    });
+
+/// What [root] is called now, or null when it cannot be named.
+final changeLogRootNameProvider = FutureProvider.autoDispose
+    .family<ConflictReference?, ChangeLogRoot>(
+      (ref, root) async => (await ref
+          .watch(changeLogRepositoryProvider)
+          .describeRoots({root}))[root],
+    );
