@@ -11,6 +11,8 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -525,6 +527,49 @@ void main() {
       expect(controllerOf(tester).leadRows.single.kg, 4);
     });
 
+    testWidgets('another set added to the rig seeds the lead again', (
+      tester,
+    ) async {
+      var current = source;
+      await pump(tester, planSourceOf: () => current);
+      final rig = containerOf(tester).read(planRigNotifierProvider.notifier)
+        ..setGear(
+          const [_wing],
+          const [GearProvenance(equipmentId: 'wing', viaSetId: 'reef')],
+        );
+      await tester.pumpAndSettle();
+      controllerOf(tester).setLeadKg('weight:plan', 1);
+      // A second set: its weights join, so the lead starts over from both.
+      current = PlanTrimSource(
+        dive: source.dive,
+        outcome: buoyancyOutcome(),
+        suggestedKg: 6,
+        seedRows: const [
+          TrimLeadRow(
+            id: 'weight:preset-0',
+            label: '',
+            kg: 5,
+            spot: TrimSpot.hipPockets,
+            lateral: TrimLateral.centre,
+          ),
+        ],
+        setIds: const ['reef', 'night'],
+      );
+      rig.setGear(
+        const [_wing, _light],
+        const [
+          GearProvenance(equipmentId: 'wing', viaSetId: 'reef'),
+          GearProvenance(equipmentId: 'light', viaSetId: 'night'),
+        ],
+      );
+      // The rig's frame first shows the source still loading: the old one.
+      await tester.pump();
+      // Then the source the new rig makes.
+      containerOf(tester).invalidate(planTrimSourceProvider);
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).leadRows.single.kg, 5);
+    });
+
     testWidgets('Reset clears the try-out and leaves the shared rig', (
       tester,
     ) async {
@@ -571,3 +616,10 @@ void main() {
     });
   });
 }
+
+const _wing = EquipmentItem(id: 'wing', name: 'Wing', type: EquipmentType.bcd);
+const _light = EquipmentItem(
+  id: 'light',
+  name: 'Light',
+  type: EquipmentType.light,
+);

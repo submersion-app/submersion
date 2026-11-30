@@ -23,12 +23,18 @@ class PlanTrimSource {
     required this.outcome,
     required this.suggestedKg,
     required this.seedRows,
+    this.setIds = const [],
   });
 
   final Dive dive;
   final BuoyancyTwinOutcome outcome;
   final double suggestedKg;
   final List<TrimLeadRow> seedRows;
+
+  /// The equipment sets [seedRows] were taken from. The page starts the
+  /// lead over when these change: a source still loading for a new rig
+  /// shows the old ones, so it never seeds from stale rows.
+  final List<String> setIds;
 
   /// The lead the model weighed for the rows: the try-out moves the model's
   /// net by any change from it.
@@ -49,24 +55,19 @@ final planTrimSourceProvider = FutureProvider.autoDispose<PlanTrimSource?>((
   final builtInKg = EquipmentLead.totalKg(EquipmentLead.carriers(dive.gear));
   final suggestedKg = predictPlanRig(model, rig, body)?.totalKg ?? 0;
 
-  final setId = rig.provenance
-      .map((p) => p.viaSetId)
-      .whereType<String>()
-      .firstOrNull;
-  var entries = const <WeightPresetEntry>[];
-  if (setId != null) {
-    final set = await ref.watch(equipmentSetProvider(setId).future);
-    final ids = set?.weightPresetIds ?? const <String>[];
-    if (ids.isNotEmpty) {
-      final presets = await ref.watch(weightPresetsProvider.future);
-      entries = [
-        for (final p in presets)
-          if (ids.contains(p.id)) ...p.entries,
-      ];
-    }
+  final setIds = planRigSetIds(rig);
+  var weights = const <WeightEntryDraft>[];
+  if (setIds.isNotEmpty) {
+    final sets = await ref.watch(equipmentSetsProvider.future);
+    final presets = await ref.watch(weightPresetsProvider.future);
+    weights = planSetWeights(
+      setIds,
+      setsById: {for (final s in sets) s.id: s},
+      presetsById: {for (final p in presets) p.id: p},
+    );
   }
   final seedRows = seedPlanLeadRows(
-    presetEntries: entries,
+    presetEntries: weights,
     suggestedKg: suggestedKg,
     builtInKg: builtInKg,
     stepKg: trimLeadStepKg(units),
@@ -81,5 +82,6 @@ final planTrimSourceProvider = FutureProvider.autoDispose<PlanTrimSource?>((
     outcome: outcome,
     suggestedKg: suggestedKg,
     seedRows: seedRows,
+    setIds: setIds,
   );
 });

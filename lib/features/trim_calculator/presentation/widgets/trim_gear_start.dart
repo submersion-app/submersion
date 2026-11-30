@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/buoyancy_physics.dart';
@@ -31,7 +32,7 @@ class TrimGearStart extends ConsumerStatefulWidget {
 class _TrimGearStartState extends ConsumerState<TrimGearStart> {
   TrimTryoutController? _controller;
   PlanTrimSource? _source;
-  String? _setId;
+  List<String> _setIds = const [];
   ({double? height, double? mass, DiverSex? sex})? _body;
 
   @override
@@ -40,16 +41,17 @@ class _TrimGearStartState extends ConsumerState<TrimGearStart> {
     super.dispose();
   }
 
-  /// The try-out for [source]. A different equipment set starts the lead
-  /// over from its presets; any other change to the rig (a cylinder, the
-  /// water, the body, depth and time) keeps the diver's edits.
+  /// The try-out for [source]. A change to the rig's equipment sets (one
+  /// added, removed or swapped) starts the lead over from their presets; any
+  /// other change to the rig (a cylinder, the water, the body, depth and
+  /// time) keeps the diver's edits.
   TrimTryoutController _controllerFor(
     PlanTrimSource source,
-    String? setId,
+    List<String> setIds,
     ({double? height, double? mass, DiverSex? sex}) body,
   ) {
     final c = _controller;
-    if (c != null && setId == _setId) {
+    if (c != null && listEquals(setIds, _setIds)) {
       if (!identical(source, _source) || body != _body) {
         c.rebase(
           _sceneAt(source, body),
@@ -71,7 +73,7 @@ class _TrimGearStartState extends ConsumerState<TrimGearStart> {
       );
     }
     _source = source;
-    _setId = setId;
+    _setIds = setIds;
     _body = body;
     return _controller!;
   }
@@ -100,17 +102,13 @@ class _TrimGearStartState extends ConsumerState<TrimGearStart> {
           ref.watch(latestDiverWeightProvider).value?.weightKg,
       sex: ref.watch(diverBodyProfileProvider).value?.sex,
     );
-    final setId = rig.provenance
-        .map((p) => p.viaSetId)
-        .whereType<String>()
-        .firstOrNull;
     final sourceAsync = ref.watch(planTrimSourceProvider);
     // AsyncValue.value keeps the last source while the rig is re-weighed, so
     // the figure stays on screen behind a change.
     final source = rig.tanks.isEmpty ? null : sourceAsync.value;
     final controller = source == null
         ? null
-        : _controllerFor(source, setId, body);
+        : _controllerFor(source, source.setIds, body);
 
     final Widget figure;
     if (source != null && controller != null) {

@@ -5,6 +5,7 @@ import 'package:submersion/core/buoyancy/weight_prediction_engine.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/trim_calculator/domain/plan_trim_source.dart';
@@ -36,17 +37,39 @@ void main() {
     gearById: (_) => null,
     bodyWeightKg: 80,
   );
-  WeightPresetEntry entry(
-    String id,
+  WeightEntryDraft entry(
+    String label,
     double kg,
     WeightType type, {
     WeightSide? side,
-  }) => WeightPresetEntry(
+  }) => (weightType: type, amountKg: kg, notes: '', label: label, side: side);
+  WeightPreset preset(String id, List<(double, WeightType)> weights) =>
+      WeightPreset(
+        id: id,
+        displayName: id,
+        createdAt: now,
+        updatedAt: now,
+        entries: [
+          for (final (i, (kg, type)) in weights.indexed)
+            WeightPresetEntry(
+              id: '$id-$i',
+              presetId: id,
+              weightType: type,
+              amountKg: kg,
+            ),
+        ],
+      );
+  EquipmentSet set(
+    String id, {
+    List<String> presets = const [],
+    List<String> includes = const [],
+  }) => EquipmentSet(
     id: id,
-    presetId: 'p',
-    weightType: type,
-    amountKg: kg,
-    side: side,
+    name: id,
+    weightPresetIds: presets,
+    includedSetIds: includes,
+    createdAt: now,
+    updatedAt: now,
   );
 
   test("the planned dive's cylinders match the model's tanks", () {
@@ -121,5 +144,51 @@ void main() {
     );
     final pounds = rows.single.kg / lb;
     expect(pounds, closeTo(pounds.roundToDouble(), 1e-9));
+  });
+
+  test("the rig's sets, each once, in the order they were added", () {
+    const rig = PlanRig(
+      provenance: [
+        GearProvenance(equipmentId: 'w', viaSetId: 'reef'),
+        GearProvenance(equipmentId: 'l'),
+        GearProvenance(equipmentId: 'c', viaSetId: 'camera'),
+        GearProvenance(equipmentId: 'f', viaSetId: 'reef'),
+      ],
+    );
+    expect(planRigSetIds(rig), ['reef', 'camera']);
+  });
+
+  test('every set brings its weights, as applying it to a dive would', () {
+    final presets = {
+      'pockets': preset('pockets', [(4, WeightType.integrated)]),
+      'trim': preset('trim', [(1, WeightType.trimWeights)]),
+      'camera': preset('camera', [(0.5, WeightType.belt)]),
+    };
+    final sets = {
+      'base': set('base', presets: ['trim']),
+      // An included set's weights come first, then the set's own.
+      'reef': set('reef', presets: ['pockets'], includes: ['base']),
+      'camera': set('camera', presets: ['camera']),
+    };
+    final weights = planSetWeights(
+      ['reef', 'camera', 'gone'],
+      setsById: sets,
+      presetsById: presets,
+    );
+    expect(weights.map((w) => w.amountKg), [1, 4, 0.5]);
+  });
+
+  test('a preset reached twice seeds two rows, each its own', () {
+    final rows = seedPlanLeadRows(
+      presetEntries: [
+        entry('', 2, WeightType.integrated),
+        entry('', 2, WeightType.integrated),
+      ],
+      suggestedKg: 4,
+      builtInKg: 0,
+      stepKg: 0.5,
+    );
+    expect(rows, hasLength(2));
+    expect(rows.map((r) => r.id).toSet(), hasLength(2));
   });
 }
