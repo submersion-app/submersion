@@ -167,11 +167,19 @@ class GearCatalogueReviewNotifier
   final ProviderContainer _container;
   static final _log = LoggerService.forClass(GearCatalogueReviewNotifier);
 
-  /// The pairs already seeded, as item id and record id.
+  /// The pairs already seeded, as item id, record id and the new value of
+  /// each update: a tick is about the record and the updates the diver
+  /// saw, so an update that now offers another value seeds the row afresh
+  /// (issue #5218).
   Set<String> _seeded = const {};
 
-  static String _seedKey(GearCataloguePair pair) =>
-      '${pair.item.id}|${pair.record.id}';
+  static String _seedKey(GearCataloguePair pair) {
+    final updates = [
+      for (final row in pair.offer.updates)
+        '${row.fieldName}=${row.recordValue}',
+    ]..sort();
+    return '${pair.item.id}|${pair.record.id}|${updates.join(',')}';
+  }
 
   void _take(AsyncValue<List<GearCataloguePair>> next) {
     final pairs = next.value;

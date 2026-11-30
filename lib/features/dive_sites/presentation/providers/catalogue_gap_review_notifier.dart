@@ -93,21 +93,28 @@ class CatalogueGapReviewNotifier
   /// before keeps whatever tick the diver left it with.
   Set<String> _seeded = const {};
 
-  /// The record each listed site was last paired with. A tick and the
-  /// fields un-ticked are a decision about that record: when a site turns
-  /// up paired with another one, both are dropped and the pair is seeded
+  /// The record each listed site was last paired with, and the new value
+  /// of each update it offered. A tick, the fields un-ticked and the
+  /// updates chosen are a decision about those: when a site turns up paired
+  /// with another record, or an update now offers another value the diver
+  /// has not seen (issue #5218), they are dropped and the pair is seeded
   /// afresh.
   Map<String, String> _recordBySite = const {};
 
-  static String _seedKey(CataloguePair pair) =>
-      '${pair.site.id}|${pair.record.id}';
+  static String _seedKey(CataloguePair pair) {
+    final updates = [
+      for (final MapEntry(:key, :value) in pair.updates.entries)
+        '${key.name}=${value.now}',
+    ]..sort();
+    return '${pair.site.id}|${pair.record.id}|${updates.join(',')}';
+  }
 
   void _take(AsyncValue<List<CataloguePair>> next) {
     // While the pairs are being found again the rows stay as they are.
     final pairs = next.value;
     if (pairs == null || !mounted) return;
     final recordBySite = {
-      for (final pair in pairs) pair.site.id: pair.record.id,
+      for (final pair in pairs) pair.site.id: _seedKey(pair),
     };
     // Sites still listed against the record the diver last saw them with.
     final present = {

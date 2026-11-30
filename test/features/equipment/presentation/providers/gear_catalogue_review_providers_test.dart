@@ -367,4 +367,50 @@ void main() {
     final state = GearCatalogueReviewState(pairs: [pair], ticked: {'a'});
     expect(state.tickedCount, 0);
   });
+
+  test(
+    'a row whose correction changes again starts afresh (issue #5218)',
+    () async {
+      EquipmentCatalogueRecord weighed(double kg) =>
+          _record('apeks-mtx-r', 'MTX-R', attributes: {'dry_weight_kg': kg});
+      // Linked, holding the 0.2 kg the record said in May.
+      final item = _item('a', 'MTX-R').copyWith(
+        catalogueId: 'apeks-mtx-r',
+        attributes: [
+          EquipmentAttribute.curated(
+            equipmentId: 'a',
+            key: 'dry_weight_kg',
+            valueNum: 0.2,
+          ),
+        ],
+        catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+          'apeks-mtx-r',
+          DateTime.utc(2026, 5, 1),
+          {'dry_weight_kg': 0.2},
+        ),
+      );
+      var catalogue = _catalogue([weighed(0.25)]);
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          allEquipmentProvider.overrideWith((ref) async => [item]),
+          equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+        ],
+      );
+      addTearDown(container.dispose);
+      var state = await loaded(container);
+      expect(state.ticked, {'a'});
+      // The diver unticks the 0.25 kg correction.
+      container.read(gearCatalogueReviewNotifierProvider.notifier).toggle('a');
+      // A newer catalogue says 0.3 kg: a correction the diver has not judged.
+      catalogue = _catalogue([weighed(0.3)]);
+      container.invalidate(equipmentCatalogueProvider);
+      await container.read(gearCataloguePairsProvider.future);
+      await Future<void>.delayed(Duration.zero);
+      state = container.read(gearCatalogueReviewNotifierProvider);
+      expect(state.pairs.single.offer.updates.single.recordValue, 0.3);
+      expect(state.ticked, {'a'});
+    },
+  );
 }
