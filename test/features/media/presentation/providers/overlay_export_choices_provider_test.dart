@@ -1,0 +1,80 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
+import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// The Export with overlays sheet remembers its choices (issue #5143).
+void main() {
+  Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
+    SharedPreferences.setMockInitialValues(values);
+    return SharedPreferences.getInstance();
+  }
+
+  test(
+    'starts with every layer on, medium, original, face top-right',
+    () async {
+      final notifier = OverlayExportChoicesNotifier(await prefsWith({}));
+      expect(notifier.state, const OverlayExportChoices());
+      expect(notifier.state.face && notifier.state.profile, isTrue);
+      expect(notifier.state.species, isTrue);
+      expect(notifier.state.size, OverlaySize.medium);
+      expect(notifier.state.resolution, ExportResolution.original);
+      expect(notifier.state.faceFraction, const Offset(1, 0));
+      expect(notifier.state.profileFraction, const Offset(1, 1));
+    },
+  );
+
+  test('every choice is stored and read back', () async {
+    final prefs = await prefsWith({});
+    const choices = OverlayExportChoices(
+      face: false,
+      profile: true,
+      species: false,
+      size: OverlaySize.large,
+      resolution: ExportResolution.p720,
+      faceFraction: Offset(0.2, 0.3),
+      profileFraction: Offset(0.4, 0.5),
+    );
+    await OverlayExportChoicesNotifier(prefs).set(choices);
+    expect(OverlayExportChoicesNotifier(prefs).state, choices);
+  });
+
+  test('the face starts where the viewer parked it, the first time', () async {
+    final notifier = OverlayExportChoicesNotifier(
+      await prefsWith({
+        SettingsKeys.perdixOverlayX: 0.1,
+        SettingsKeys.perdixOverlayY: 0.9,
+      }),
+    );
+    expect(notifier.state.faceFraction, const Offset(0.1, 0.9));
+  });
+
+  test('its own face position wins over the viewer\'s', () async {
+    final notifier = OverlayExportChoicesNotifier(
+      await prefsWith({
+        SettingsKeys.perdixOverlayX: 0.1,
+        SettingsKeys.perdixOverlayY: 0.9,
+        SettingsKeys.overlayExportFaceX: 0.6,
+        SettingsKeys.overlayExportFaceY: 0.7,
+      }),
+    );
+    expect(notifier.state.faceFraction, const Offset(0.6, 0.7));
+  });
+
+  test('moving the export face never moves the viewer face', () async {
+    final prefs = await prefsWith({
+      SettingsKeys.perdixOverlayX: 0.1,
+      SettingsKeys.perdixOverlayY: 0.9,
+    });
+    final notifier = OverlayExportChoicesNotifier(prefs);
+    await notifier.set(
+      notifier.state.copyWith(faceFraction: const Offset(0.5, 0.5)),
+    );
+    expect(prefs.getDouble(SettingsKeys.perdixOverlayX), 0.1);
+    expect(prefs.getDouble(SettingsKeys.perdixOverlayY), 0.9);
+  });
+}

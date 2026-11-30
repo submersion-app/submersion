@@ -20,6 +20,7 @@ import 'package:submersion/features/species_id/presentation/providers/box_limit_
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/media/presentation/providers/overlay_export_choices_provider.dart';
 
 /// The provider overrides the app's root [ProviderScope] installs.
 ///
@@ -76,6 +77,9 @@ List<dynamic> rootProviderOverrides({
     ),
     boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
     labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
+    overlayExportChoicesProvider.overrideWith(
+      (ref) => OverlayExportChoicesNotifier(prefs),
+    ),
     // Unstored by default for the same reason; here the media cache sizes
     // gain persistence, and a smaller disk size trims the thumbnail pool at
     // once instead of at the next download (issue #3337).
