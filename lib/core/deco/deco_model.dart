@@ -84,10 +84,13 @@ abstract class DecoModel {
   });
 
   /// Full deco schedule from [currentDepth] ascending on [gases].
+  /// [runtimeSeconds] is the dive's runtime at [state], so a planner's
+  /// whole-minute stops end on minutes of the dive (#5160).
   DecoSchedule schedule(
     TissueState state, {
     required double currentDepth,
     required AscentGasPlan gases,
+    int runtimeSeconds = 0,
   });
 }
 
@@ -210,18 +213,21 @@ class BuhlmannGf implements DecoModel {
     TissueState state, {
     required double currentDepth,
     required AscentGasPlan gases,
+    int runtimeSeconds = 0,
   }) {
     _restore(state);
     final stops = _algorithm.calculateDecoSchedule(
       currentDepth: currentDepth,
       ascentGas: gases,
       policy: policy,
+      clockStartSeconds: runtimeSeconds,
     );
     _restore(state);
     final tts = _algorithm.calculateTts(
       currentDepth: currentDepth,
       ascentGas: gases,
       policy: policy,
+      clockStartSeconds: runtimeSeconds,
     );
     return DecoSchedule(stops: stops, ttsSeconds: tts);
   }

@@ -416,6 +416,7 @@ class BailoutSolver {
             state,
             currentDepth: chunkEndDepth,
             gases: bailoutPlan,
+            runtimeSeconds: elapsed,
           );
           points.add(
             BailoutPoint(

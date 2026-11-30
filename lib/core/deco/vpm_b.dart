@@ -238,6 +238,9 @@ class VpmB implements DecoModel {
     TissueState state, {
     required double currentDepth,
     required AscentGasPlan gases,
+    // VPM-B does not snap its stops to whole minutes, so the dive's runtime
+    // has nothing to line up.
+    int runtimeSeconds = 0,
   }) {
     if (currentDepth <= 0) {
       return const DecoSchedule(stops: [], ttsSeconds: 0);
