@@ -57,6 +57,14 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   @override
   void didUpdateWidget(DiveListCursorBridge oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Handed another dive (the detail pane following the list), the count
+    // moves with it: [dispose] takes one off the dive shown then.
+    if (oldWidget.diveId != widget.diveId) {
+      _release(oldWidget.diveId);
+      _mountedPerDive.update(widget.diveId, (n) => n + 1, ifAbsent: () => 1);
+      _forwardCurrentAfterFrame();
+      return;
+    }
     // A new series (another computer made active, or a source that has just
     // loaded) puts the same index at another time.
     if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
@@ -90,12 +98,22 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
 
   @override
   void dispose() {
-    // A page left mid-scrub (another dive opened, the page popped) may never
-    // see its cursor cleared, and the row would keep the dot. A provider
-    // cannot change while the tree is torn down, so clear after the frame.
+    _release(widget.diveId);
+    super.dispose();
+  }
+
+  /// This bridge no longer shows [diveId]: one fewer counted for it, and its
+  /// mark cleared once no other bridge shows it. A page left mid-scrub
+  /// (another dive opened, the page popped) may never see its cursor
+  /// cleared, and the row would keep the dot. A provider cannot change while
+  /// the tree is torn down, so clear after the frame.
+  void _release(String diveId) {
     final container = _container;
-    final diveId = widget.diveId;
-    final left = _mountedPerDive.update(diveId, (n) => n - 1);
+    final left = _mountedPerDive.update(
+      diveId,
+      (n) => n - 1,
+      ifAbsent: () => 0,
+    );
     if (left <= 0) _mountedPerDive.remove(diveId);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_mountedPerDive.containsKey(diveId)) return;
@@ -107,7 +125,6 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
         // scope down): there is no mark left to clear.
       }
     });
-    super.dispose();
   }
 
   @override

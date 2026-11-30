@@ -153,6 +153,46 @@ void main() {
       expect(listCursor(), (diveId: 'd1', seconds: 600));
     });
 
+    testWidgets('a page handed another dive then left clears its mark', (
+      tester,
+    ) async {
+      container = ProviderContainer();
+      addTearDown(container.dispose);
+      final dive = ValueNotifier('d1');
+      addTearDown(dive.dispose);
+      final visible = ValueNotifier(true);
+      addTearDown(visible.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: ListenableBuilder(
+            listenable: Listenable.merge([dive, visible]),
+            builder: (context, _) => visible.value
+                ? DiveListCursorBridge(
+                    diveId: dive.value,
+                    chartProfile: _chartProfile,
+                    child: const SizedBox.expand(),
+                  )
+                : const SizedBox.expand(),
+          ),
+        ),
+      );
+      // The same bridge, now for another dive, as the detail pane is when
+      // the list selects another one.
+      dive.value = 'd2';
+      await tester.pump();
+      container.read(profileTrackingIndexProvider('d2').notifier).state = 30;
+      await tester.pump();
+      expect(listCursor(), (diveId: 'd2', seconds: 300));
+
+      visible.value = false;
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(listCursor(), isNull);
+    });
+
     testWidgets('a page rebuilt for the same dive keeps its mark', (
       tester,
     ) async {
