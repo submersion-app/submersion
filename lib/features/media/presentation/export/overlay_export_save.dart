@@ -6,6 +6,8 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
 /// The album exports go into, as other saved images do.
 const exportAlbum = 'Submersion';
@@ -20,6 +22,8 @@ Future<bool> saveExportedFiles(
   Future<void> Function(String path, {required bool video})? putInLibrary,
   Future<String?> Function()? pickFolder,
 }) async {
+  // The flow says so before this; refused here too, as every save is.
+  DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.share);
   final library =
       toLibrary ??
       (HostPlatform.isIOS || HostPlatform.isAndroid || HostPlatform.isMacOS);
