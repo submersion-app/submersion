@@ -165,5 +165,45 @@ void main() {
 
       expect(listCursor(), (diveId: 'd1', seconds: 300));
     });
+
+    testWidgets('a bridge handed another dive moves its mark, then leaves '
+        'cleanly', (tester) async {
+      container = ProviderContainer();
+      addTearDown(container.dispose);
+      final dive = ValueNotifier('d1');
+      addTearDown(dive.dispose);
+      final visible = ValueNotifier(true);
+      addTearDown(visible.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: ListenableBuilder(
+            listenable: Listenable.merge([dive, visible]),
+            builder: (context, _) => visible.value
+                ? DiveListCursorBridge(
+                    diveId: dive.value,
+                    chartProfile: _chartProfile,
+                    child: const SizedBox.expand(),
+                  )
+                : const SizedBox.expand(),
+          ),
+        ),
+      );
+      await setIndex(tester, 30);
+      container.read(profileTrackingIndexProvider('d2').notifier).state = 6;
+
+      dive.value = 'd2';
+      await tester.pump();
+      await tester.pump();
+
+      expect(listCursor(), (diveId: 'd2', seconds: 60));
+
+      visible.value = false;
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(listCursor(), isNull);
+    });
   });
 }

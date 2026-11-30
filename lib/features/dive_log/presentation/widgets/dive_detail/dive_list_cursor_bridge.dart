@@ -57,6 +57,12 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   @override
   void didUpdateWidget(DiveListCursorBridge oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // Handed another dive: the count and the mark move with it.
+    if (oldWidget.diveId != widget.diveId) {
+      _release(oldWidget.diveId);
+      _mountedPerDive.update(widget.diveId, (n) => n + 1, ifAbsent: () => 1);
+      _forwardCurrentAfterFrame();
+    }
     // A new series (another computer made active, or a source that has just
     // loaded) puts the same index at another time.
     if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
@@ -90,13 +96,24 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
 
   @override
   void dispose() {
-    // A page left mid-scrub (another dive opened, the page popped) may never
-    // see its cursor cleared, and the row would keep the dot. A provider
-    // cannot change while the tree is torn down, so clear after the frame.
+    _release(widget.diveId);
+    super.dispose();
+  }
+
+  /// Stops counting this bridge for [diveId], and clears that dive's mark
+  /// once no bridge shows it.
+  ///
+  /// A page left mid-scrub (another dive opened, the page popped) may never
+  /// see its cursor cleared, and the row would keep the dot. A provider
+  /// cannot change while the tree is torn down, so clear after the frame.
+  void _release(String diveId) {
     final container = _container;
-    final diveId = widget.diveId;
-    final left = _mountedPerDive.update(diveId, (n) => n - 1);
-    if (left <= 0) _mountedPerDive.remove(diveId);
+    final left = (_mountedPerDive[diveId] ?? 1) - 1;
+    if (left <= 0) {
+      _mountedPerDive.remove(diveId);
+    } else {
+      _mountedPerDive[diveId] = left;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_mountedPerDive.containsKey(diveId)) return;
       try {
@@ -107,7 +124,6 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
         // scope down): there is no mark left to clear.
       }
     });
-    super.dispose();
   }
 
   @override
