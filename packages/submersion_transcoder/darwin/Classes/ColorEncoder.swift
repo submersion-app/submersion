@@ -408,12 +408,20 @@ private struct SourceTraits {
     ]
   }
 
-  // The values AVAssetWriter accepts for each colour property.
-  static let primaries: Set<String> = [
-    AVVideoColorPrimaries_ITU_R_709_2, AVVideoColorPrimaries_EBU_3213,
-    AVVideoColorPrimaries_SMPTE_C, AVVideoColorPrimaries_P3_D65,
-    AVVideoColorPrimaries_ITU_R_2020,
-  ]
+  // The values AVAssetWriter accepts for each colour property. EBU 3213
+  // primaries are macOS only: iOS has no such writer value.
+  #if os(macOS)
+    static let primaries: Set<String> = [
+      AVVideoColorPrimaries_ITU_R_709_2, AVVideoColorPrimaries_EBU_3213,
+      AVVideoColorPrimaries_SMPTE_C, AVVideoColorPrimaries_P3_D65,
+      AVVideoColorPrimaries_ITU_R_2020,
+    ]
+  #else
+    static let primaries: Set<String> = [
+      AVVideoColorPrimaries_ITU_R_709_2, AVVideoColorPrimaries_SMPTE_C,
+      AVVideoColorPrimaries_P3_D65, AVVideoColorPrimaries_ITU_R_2020,
+    ]
+  #endif
   static let transfers: Set<String> = [
     AVVideoTransferFunction_ITU_R_709_2, AVVideoTransferFunction_SMPTE_ST_2084_PQ,
     AVVideoTransferFunction_ITU_R_2100_HLG,
@@ -423,11 +431,20 @@ private struct SourceTraits {
     AVVideoYCbCrMatrix_ITU_R_2020,
   ]
   // ISO/IEC 23091-2 code points read back as bare names: BT.470 B/G and
-  // SMPTE 170M are BT.601's primaries and matrix.
-  static let primaryAliases: [String: String] = [
-    "ColorPrimaries#5": AVVideoColorPrimaries_EBU_3213,
-    "ColorPrimaries#6": AVVideoColorPrimaries_SMPTE_C,
-  ]
+  // SMPTE 170M are BT.601's primaries and matrix. Where the writer has no
+  // EBU 3213 (iOS), B/G takes SMPTE C, BT.601's other primaries, which
+  // differ from it by a few thousandths in chromaticity.
+  #if os(macOS)
+    static let primaryAliases: [String: String] = [
+      "ColorPrimaries#5": AVVideoColorPrimaries_EBU_3213,
+      "ColorPrimaries#6": AVVideoColorPrimaries_SMPTE_C,
+    ]
+  #else
+    static let primaryAliases: [String: String] = [
+      "ColorPrimaries#5": AVVideoColorPrimaries_SMPTE_C,
+      "ColorPrimaries#6": AVVideoColorPrimaries_SMPTE_C,
+    ]
+  #endif
   static let matrixAliases: [String: String] = [
     "YCbCrMatrix#5": AVVideoYCbCrMatrix_ITU_R_601_4,
     "YCbCrMatrix#6": AVVideoYCbCrMatrix_ITU_R_601_4,
