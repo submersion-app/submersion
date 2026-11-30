@@ -18,6 +18,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/stale_open_dra
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_gap_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_catalogue_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_notification_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -269,6 +271,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _convertGearFiles();
       _importSiteCatalogue();
       _refreshEquipmentCatalogue();
+      _startCatalogueSeenCatchUps();
       _refreshFirmwareCatalogue();
       unawaited(runIdentificationLaunchSteps(ref.container));
       unawaited(_speciesBatchNotices.resume());
@@ -423,6 +426,16 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// catalogue when it kept one (issue #5118). Contains its own failures.
   void _refreshEquipmentCatalogue() {
     unawaited(ref.read(equipmentCatalogueRefreshProvider)());
+  }
+
+  /// Starts the one-time catch-ups that remember what the catalogues say
+  /// for links made before that was remembered (issue #5218). Each waits
+  /// for its catalogue and, with sync set up, for a completed pull, then
+  /// runs again after each later pull. Contains its own failures.
+  void _startCatalogueSeenCatchUps() {
+    ref
+      ..read(gearCatalogueSeenCatchUpProvider)
+      ..read(siteCatalogueSeenCatchUpProvider);
   }
 
   /// Reads the public firmware catalogue at most once a day (issue #5104).

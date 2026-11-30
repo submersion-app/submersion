@@ -4,8 +4,10 @@ import 'package:submersion/core/services/geocoding/sea_area_index.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_sea_name.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_site_mapping.dart';
 
 const _log = LoggerService('CatalogueAdoption');
@@ -34,6 +36,7 @@ class CatalogueAdoptionService {
     this.fetchElevation,
     this.loadSeas,
     this.placeNameLanguage,
+    this.catalogueDate,
   }) : _siteRepository = siteRepository;
 
   final SiteRepository _siteRepository;
@@ -49,6 +52,12 @@ class CatalogueAdoptionService {
 
   /// The diver's place-name language code, read when a site is adopted.
   final String Function()? placeNameLanguage;
+
+  /// The date of the site catalogue the record was read from (issue
+  /// #5218). An adopted site remembers what its record said, dated by it,
+  /// so a later correction of the catalogue is offered; with no date it
+  /// remembers nothing and the catch-up seeds it.
+  final Future<DateTime?> Function()? catalogueDate;
 
   /// Adoptions under way, by diver and catalogue id. "Has the diver this
   /// site?" and "create it" are two steps, so two callers asking at once
@@ -101,13 +110,22 @@ class CatalogueAdoptionService {
       return CatalogueAdoption(site: existing, created: false);
     }
 
+    final sea = await catalogueSeaInDiversLanguage(
+      site,
+      loadSeas: loadSeas,
+      placeNameLanguage: placeNameLanguage,
+    );
+    final date = await catalogueDate?.call();
     final created = await _siteRepository.createSite(
       catalogueSiteToDiveSite(site, diverId: diverId).copyWith(
-        bodyOfWater: await catalogueSeaInDiversLanguage(
-          site,
-          loadSeas: loadSeas,
-          placeNameLanguage: placeNameLanguage,
-        ),
+        bodyOfWater: sea,
+        catalogueAnswers: date == null
+            ? null
+            : SiteCatalogueAnswers.empty.withSeen(
+                site.id,
+                date,
+                siteCatalogueSeenValues(site, bodyOfWaterShown: sea),
+              ),
       ),
       classification: catalogueSiteClassification(site),
     );

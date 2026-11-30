@@ -249,6 +249,16 @@ Tap a row to compare your site with the record field by field. Untick any detail
 
 Your answers are saved with the site and sync to your other devices. For a site in a shared site library, the details you fill in go to the whole library, while the link and your answers stay with your own profile.
 
+### Corrections from the catalogue
+
+When a newer catalogue corrects a detail that one of your linked sites already holds (a depth, a region, the entry methods), the site is listed under **Updated in the catalogue**, between Same site and Check these, and its page says the built-in catalogue has updated details for it. The row reads, for example, "Changed: Depth Range 30m (yours 28m)", in your units.
+
+- A correction arrives ticked when your value is the one the catalogue gave before and the record has been checked against a traceable source. It arrives unticked when you typed your own value, or when the record is not verified.
+- In the comparison, a correction shows your site's value beside the record's, with what the record said before ("was 25m"). Tick it to take the new value; leave it unticked to keep yours. Either way the same change is not offered again until the catalogue changes that detail once more. **No thanks** keeps your values for every correction.
+- The list's **Apply** takes only the corrections that arrive ticked; one that arrives unticked stays on the list until you answer it in the comparison.
+- For site types, only the types the catalogue gave count: taking a correction adds the record's new types and removes only the ones it dropped. A type you added yourself always stays.
+- Nothing changes without a tick and **Apply**. A position is never offered as a correction. Only a change the catalogue makes after you linked the site, or after this version of Submersion was installed, is offered: a difference you already had is left alone, and a detail the catalogue stops giving never clears yours.
+
 ## Merging duplicate sites
 
 If you end up with more than one entry for the same place, choose **Select items** from the list's overflow menu, select them, and tap **Merge Selected**. The **Merge Sites** page opens with every section expanded and pre-filled from the first site. For every field that differs between the two sites, a cycle button (two-arrow icon) appears so you can step through the values from each source and keep the one you want. Coordinates, difficulty, and rating each have their own cycle control. Confirm to combine them into one site and relink every dive that was associated with any of them; **Undo** is offered right after. If the sites you merge were added from two different built-in records, the merged site stands for both, so neither record is offered to you again.

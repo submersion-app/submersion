@@ -13082,6 +13082,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Updated in the catalogue ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Changed: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (yours $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Your sites already carry everything the built-in catalogue has for them.';
 
@@ -13137,6 +13156,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Your site';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Built-in record';
 
   @override
@@ -13178,6 +13202,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'The built-in catalogue has more details for this site.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'The built-in catalogue has updated details for this site.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -67215,17 +67243,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV trend';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'last $count dives',
-      one: 'last dive',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'No dives with gas data yet';
 
   @override
@@ -67241,6 +67258,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'Dive types';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'avg $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active of $months months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label up $points points in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label down $points points in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Most: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count in the last 12 months';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'busiest $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'Top sites';
 
   @override
@@ -67254,6 +67306,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => 'Add gear to track its service';
+
+  @override
+  String get dashboard_panel_addGear => 'Add gear';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Add a buddy';
 
   @override
   String get dashboard_panel_overdue => 'Overdue';
@@ -67419,61 +67477,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the numbers shown at the top of Home. A number with nothing to show yet is left out.';
 
   @override
-  String get dashboard_greeting_morning => 'Good morning';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Good afternoon';
-
-  @override
-  String get dashboard_greeting_evening => 'Good evening';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 dive logged';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count dives logged';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 dive';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count dives';
-  }
-
-  @override
   String get dashboard_hero_error => 'Ready to explore the depths?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours hours underwater';
-  }
 
   @override
   String get dashboard_hero_loading => 'Loading your dive stats...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minutes underwater';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'Ready to log your first dive?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Diver';
 
   @override
   String get dashboard_hero_statDives => 'dives';
@@ -67488,36 +67498,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboard_hero_statCountries => 'countries';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'Dashboard greeting banner';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'Quick Actions';
 
   @override
   String get dashboard_quickActions_insights => 'Insights';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'Header';
-
-  @override
-  String get settings_homeHeader_phone => 'Phone width';
-
-  @override
-  String get settings_homeHeader_wide => 'Wider screens';
-
-  @override
-  String get settings_homeHeader_compact => 'Compact';
-
-  @override
-  String get settings_homeHeader_banner => 'Banner';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.';
-
-  @override
   String get equipment_catalogue_offerLine =>
       'Built-in equipment catalogue has details for this model';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'The catalogue has updated details for this model';
 
   @override
   String get equipment_catalogue_review => 'Review';
@@ -67550,6 +67542,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catalogue';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'was $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'None';
 
   @override
@@ -67578,6 +67575,25 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Check these ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Updated in the catalogue ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Changed: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (yours $yours)';
   }
 
   @override
@@ -67837,4 +67853,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'This window could not reach the logbook. Close it and try again.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Good afternoon';
+
+  @override
+  String get dashboard_greeting_evening => 'Good evening';
+
+  @override
+  String get dashboard_greeting_morning => 'Good morning';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Diver';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 dive logged';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count dives logged';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 dive';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count dives';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours hours underwater';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutes underwater';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'Dashboard greeting banner';
+
+  @override
+  String get dashboard_hero_search => 'Search dives, sites, buddies, gear';
 }

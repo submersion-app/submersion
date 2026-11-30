@@ -1,10 +1,12 @@
 import 'package:collection/collection.dart';
 
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
 /// What part of an item a catalogue offer row would set.
@@ -18,6 +20,7 @@ class CatalogueOfferRow {
     required this.itemValue,
     required this.recordValue,
     required this.startTicked,
+    this.previousValue,
   });
 
   final CatalogueOfferFieldKind kind;
@@ -34,8 +37,17 @@ class CatalogueOfferRow {
   final Object recordValue;
 
   /// Ticked when the item has the field empty; a value the diver holds is
-  /// shown beside the record's but never replaced without a tick.
+  /// shown beside the record's but never replaced without a tick. An update
+  /// starts ticked when the diver's value is the one the catalogue said
+  /// before (issue #5218).
   final bool startTicked;
+
+  /// For an update (issue #5218): what the record said when the diver last
+  /// saw it, in the same shape as [recordValue]. Null for any other row.
+  final Object? previousValue;
+
+  /// Whether the row is a catalogue update to a value the diver holds.
+  bool get isUpdate => previousValue != null;
 
   /// The attribute key, for an attribute row.
   String? get attributeKey =>
@@ -49,14 +61,37 @@ class CatalogueOffer {
     required this.record,
     required this.addsLink,
     required this.rows,
+    this.catalogueDate,
   });
 
   final EquipmentCatalogueRecord record;
+
+  /// The date of the catalogue copy [record] was read from; null when
+  /// unknown. Writing what the diver saw of the record needs it (issue
+  /// #5218).
+  final DateTime? catalogueDate;
   final bool addsLink;
   final List<CatalogueOfferRow> rows;
 
   int get tickedByDefault => rows.where((r) => r.startTicked).length;
+
+  /// The rows that are catalogue updates to values the diver holds.
+  List<CatalogueOfferRow> get updates => [
+    for (final row in rows)
+      if (row.isUpdate) row,
+  ];
+
+  bool get hasUpdates => rows.any((r) => r.isUpdate);
 }
+
+/// What the diver sees of [record], as `seen` remembers it (issue #5218):
+/// brand, model and each curated attribute, in the form the offer compares.
+Map<String, Object> catalogueSeenValues(EquipmentCatalogueRecord record) => {
+  'brand': ?catalogueComparableText(record.manufacturer),
+  'model': ?catalogueComparableText(record.model),
+  for (final key in record.attributes.keys)
+    key: ?catalogueComparableValue(record.attributeFor(key)),
+};
 
 String? _blankToNull(String? value) {
   final trimmed = value?.trim();
@@ -89,12 +124,34 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// different value unticked, and an equal value not at all. An empty or
 /// estimated field the diver turned down for this record before is not
 /// offered again.
+///
+/// For an item linked to [record], a value the diver holds that the
+/// catalogue has changed since the diver last saw it is an update (issue
+/// #5218): the row carries the old value, and starts ticked when the
+/// diver's value is that old one. Only a catalogue dated [catalogueDate],
+/// no older than the one the diver last saw, offers an update.
 CatalogueOffer offerFor(
   EquipmentItem working,
-  EquipmentCatalogueRecord record,
-) {
+  EquipmentCatalogueRecord record, {
+  DateTime? catalogueDate,
+}) {
   final declined =
       working.catalogueAnswers.declined[record.id] ?? const <String>{};
+  final seen = working.catalogueAnswers.seen[record.id];
+  final remembered =
+      working.catalogueId == record.id &&
+          seen != null &&
+          catalogueMayUse(catalogueDate, seen)
+      ? seen.values
+      : const <String, Object>{};
+  // The old value of a field the catalogue has changed since the diver saw
+  // it, when the diver holds a value of their own there.
+  Object? was(String name, Object? mine, Object theirs) {
+    final old = remembered[name];
+    if (old == null || mine == null) return null;
+    return catalogueSeenEquals(old, theirs) ? null : old;
+  }
+
   // An empty value, or an estimate borrowed from a similar model (issue
   // #5145): the record's own figure fills it, so it starts ticked, and a
   // diver who turned it down is not asked again.
@@ -116,32 +173,74 @@ CatalogueOffer offerFor(
       ),
     ])
       if (mine != theirs && !(mine == null && declined.contains(name)))
-        CatalogueOfferRow(
-          kind: kind,
-          fieldName: name,
-          itemValue: mine,
-          recordValue: theirs,
-          startTicked: mine == null,
-        ),
+        _row(kind, name, mine, theirs, mine == null, was(name, mine, theirs)),
     for (final key in record.attributes.keys)
       if (record.attributeFor(key) case final attr?)
         if ((_attributeValue(working, key), _valueOf(attr))
             case (final mine, final theirs?)
             when mine != theirs &&
                 !(fillable(mine, key) && declined.contains(key)))
-          CatalogueOfferRow(
-            kind: CatalogueOfferFieldKind.attribute,
-            fieldName: key,
-            itemValue: mine,
-            recordValue: theirs,
-            startTicked: fillable(mine, key),
+          _row(
+            CatalogueOfferFieldKind.attribute,
+            key,
+            mine,
+            theirs,
+            fillable(mine, key),
+            fillable(mine, key) ? null : was(key, mine, theirs),
           ),
   ];
   return CatalogueOffer(
     record: record,
     addsLink: working.catalogueId != record.id,
     rows: rows,
+    catalogueDate: catalogueDate,
   );
+}
+
+/// A row; with [previous], an update that starts ticked when the diver's
+/// value is the old one.
+CatalogueOfferRow _row(
+  CatalogueOfferFieldKind kind,
+  String name,
+  Object? mine,
+  Object theirs,
+  bool fillable,
+  Object? previous,
+) => CatalogueOfferRow(
+  kind: kind,
+  fieldName: name,
+  itemValue: mine,
+  recordValue: theirs,
+  startTicked: previous == null
+      ? fillable
+      : catalogueSeenEquals(mine, previous),
+  previousValue: previous,
+);
+
+/// [answers] with what the diver saw of [offer]'s record (issue #5218),
+/// once they answered its review: every field the record states, in the
+/// form the offer compares, dated by the catalogue the offer was read from.
+///
+/// The fields in [unsettled] keep what was remembered of them, so an update
+/// the diver has not answered stays offered. Linking starts afresh, and
+/// what was remembered of any other record is dropped. Nothing is written
+/// when the offer's catalogue is undated or older than the one the diver
+/// last saw the record in.
+EquipmentCatalogueAnswers gearAnswersSeeing(
+  EquipmentCatalogueAnswers answers,
+  CatalogueOffer offer, {
+  Set<String> unsettled = const {},
+}) {
+  final record = offer.record;
+  final base = answers.withSeenOnlyFor(offer.addsLink ? null : record.id);
+  final date = offer.catalogueDate;
+  if (date == null || !catalogueMayUse(date, base.seen[record.id])) {
+    return base;
+  }
+  return base.withSeen(record.id, date, {
+    for (final MapEntry(:key, :value) in catalogueSeenValues(record).entries)
+      if (offer.addsLink || !unsettled.contains(key)) key: value,
+  });
 }
 
 /// Whether the gear editor shows the catalogue line for [offer].
@@ -149,13 +248,14 @@ CatalogueOffer offerFor(
 /// Never for a record the diver said is not this item, nor for an item
 /// linked to another record. An unlinked item always sees it, so the link
 /// can be made even when every value already agrees. A linked item sees it
-/// only while the record has an empty field to fill.
+/// only while the record has an empty field to fill or an update to a value
+/// the diver holds (issue #5218).
 bool showOfferLine(EquipmentItem working, CatalogueOffer offer) {
   if (working.catalogueAnswers.notSame.contains(offer.record.id)) return false;
   final linked = working.catalogueId;
   if (linked == null) return true;
   if (linked != offer.record.id) return false;
-  return offer.tickedByDefault > 0;
+  return offer.tickedByDefault > 0 || offer.hasUpdates;
 }
 
 /// The link [working] keeps at Save: dropped when its record is in

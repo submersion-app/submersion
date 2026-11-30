@@ -12993,6 +12993,25 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'עודכנו בקטלוג ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'השתנה: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (שלך $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'האתרים שלך כבר כוללים את כל מה שיש לקטלוג המובנה עבורם.';
 
@@ -13048,6 +13067,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'האתר שלך';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'היה $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'הרשומה המובנית';
 
   @override
@@ -13089,6 +13113,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'לקטלוג המובנה יש פרטים נוספים על האתר הזה.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'לקטלוג המובנה יש פרטים מעודכנים על האתר הזה.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -66847,17 +66875,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'מגמת RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count הצלילות האחרונות',
-      one: 'הצלילה האחרונה',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'עדיין אין צלילות עם נתוני גז';
 
   @override
@@ -66873,6 +66890,41 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'סוגי צלילה';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'ממוצע $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active מתוך $months חודשים';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label עלה ב-$points נקודות ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label ירד ב-$points נקודות ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'הכי הרבה: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'העמוס ביותר $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'אתרים מובילים';
 
   @override
@@ -66886,6 +66938,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => 'הוסף ציוד כדי לעקוב אחר התחזוקה שלו';
+
+  @override
+  String get dashboard_panel_addGear => 'הוספת ציוד';
+
+  @override
+  String get dashboard_panel_addBuddy => 'הוספת שותף';
 
   @override
   String get dashboard_panel_overdue => 'באיחור';
@@ -67051,61 +67109,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'בחר את המספרים שיוצגו בראש מסך הבית. מספר שעדיין אין לו מה להציג מושמט.';
 
   @override
-  String get dashboard_greeting_morning => 'בוקר טוב';
-
-  @override
-  String get dashboard_greeting_afternoon => 'צהריים טובים';
-
-  @override
-  String get dashboard_greeting_evening => 'ערב טוב';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => 'צלילה אחת רשומה';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count צלילות רשומות';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => 'צלילה אחת';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count צלילות';
-  }
-
-  @override
   String get dashboard_hero_error => 'מוכן לחקור את המעמקים?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours שעות מתחת למים';
-  }
 
   @override
   String get dashboard_hero_loading => 'טוען את נתוני הצלילה שלך...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes דקות מתחת למים';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'מוכן לרשום את הצלילה הראשונה?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'צוללן';
 
   @override
   String get dashboard_hero_statDives => 'צלילות';
@@ -67120,36 +67130,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_statCountries => 'מדינות';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'באנר ברכה בלוח המחוונים';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'פעולות מהירות';
 
   @override
   String get dashboard_quickActions_insights => 'תובנות';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'כותרת';
-
-  @override
-  String get settings_homeHeader_phone => 'רוחב טלפון';
-
-  @override
-  String get settings_homeHeader_wide => 'מסכים רחבים יותר';
-
-  @override
-  String get settings_homeHeader_compact => 'דחוס';
-
-  @override
-  String get settings_homeHeader_banner => 'באנר';
-
-  @override
-  String get settings_homeHeader_description =>
-      'דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.';
-
-  @override
   String get equipment_catalogue_offerLine =>
       'בקטלוג הציוד המובנה יש פרטים על הדגם הזה';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'בקטלוג יש פרטים מעודכנים על הדגם הזה';
 
   @override
   String get equipment_catalogue_review => 'עיון';
@@ -67181,6 +67173,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'קטלוג';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'היה $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'אין';
 
   @override
@@ -67207,6 +67204,25 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'כדאי לבדוק ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'עודכנו בקטלוג ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'השתנה: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (שלך $yours)';
   }
 
   @override
@@ -67463,4 +67479,58 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'החלון הזה לא הצליח לגשת ליומן. סגרו אותו ונסו שוב.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'צהריים טובים';
+
+  @override
+  String get dashboard_greeting_evening => 'ערב טוב';
+
+  @override
+  String get dashboard_greeting_morning => 'בוקר טוב';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'צוללן';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => 'צלילה אחת רשומה';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count צלילות רשומות';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => 'צלילה אחת';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count צלילות';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours שעות מתחת למים';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes דקות מתחת למים';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'באנר ברכה בלוח המחוונים';
+
+  @override
+  String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
 }

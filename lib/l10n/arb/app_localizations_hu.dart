@@ -13250,6 +13250,25 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Frissült a katalógusban ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Változott: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (az Öné $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'A merülőhelyei már mindent tartalmaznak, amit a beépített katalógus tud róluk.';
 
@@ -13307,6 +13326,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Az Ön merülőhelye';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'korábban $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Beépített bejegyzés';
 
   @override
@@ -13348,6 +13372,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'A beépített katalógusban további adatok vannak erről a merülőhelyről.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'A beépített katalógusban frissült adatok vannak erről a merülőhelyről.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -67841,17 +67869,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV alakulása';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'utolsó $count merülés',
-      one: 'utolsó merülés',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Még nincs merülés gázadatokkal';
 
   @override
@@ -67865,6 +67882,41 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dashboard_panel_diveTypes => 'Merüléstípusok';
+
+  @override
+  String dashboard_panel_avgValue(String value) {
+    return 'átl. $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active/$months hónap';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label $points ponttal nőtt az elmúlt 12 hónapban';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label $points ponttal csökkent az elmúlt 12 hónapban';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Legtöbb: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count az elmúlt 12 hónapban';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'legtöbb: $month, $count';
+  }
 
   @override
   String get dashboard_panel_topSites => 'Kedvenc helyek';
@@ -67881,6 +67933,12 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dashboard_panel_noGear =>
       'Adj hozzá felszerelést a karbantartás követéséhez';
+
+  @override
+  String get dashboard_panel_addGear => 'Felszerelés hozzáadása';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Társ hozzáadása';
 
   @override
   String get dashboard_panel_overdue => 'Lejárt';
@@ -68048,61 +68106,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válaszd ki a Kezdőlap tetején látható számokat. Az a szám, amelyhez még nincs adat, kimarad.';
 
   @override
-  String get dashboard_greeting_morning => 'Jó reggelt';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Jó délutánt';
-
-  @override
-  String get dashboard_greeting_evening => 'Jó estét';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 merülés rögzítve';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count merülés rögzítve';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 merülés';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count merülés';
-  }
-
-  @override
   String get dashboard_hero_error => 'Kész felfedezni a mélységet?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours óra víz alatt';
-  }
 
   @override
   String get dashboard_hero_loading => 'Merülési statisztikák betöltése...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes perc víz alatt';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'Kész rögzíteni az első merülését?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Búvár';
 
   @override
   String get dashboard_hero_statDives => 'merülés';
@@ -68117,37 +68127,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dashboard_hero_statCountries => 'ország';
 
   @override
-  String get dashboard_semantics_greetingBanner =>
-      'Irányítópult üdvözlő banner';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'Gyors műveletek';
 
   @override
   String get dashboard_quickActions_insights => 'Elemzések';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'Fejléc';
-
-  @override
-  String get settings_homeHeader_phone => 'Telefonszélesség';
-
-  @override
-  String get settings_homeHeader_wide => 'Szélesebb képernyők';
-
-  @override
-  String get settings_homeHeader_compact => 'Kompakt';
-
-  @override
-  String get settings_homeHeader_banner => 'Szalag';
-
-  @override
-  String get settings_homeHeader_description =>
-      'A Kompakt egy keskeny sáv állapotjelzőkkel. A Szalag az üdvözlő szalag a merülési összesítőiddel. Ezen az eszközön mentve.';
-
-  @override
   String get equipment_catalogue_offerLine =>
       'A beépített felszereléskatalógus adatokat tartalmaz erről a modellről';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'A katalógusban frissült adatok vannak erről a modellről';
 
   @override
   String get equipment_catalogue_review => 'Átnézés';
@@ -68180,6 +68171,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Katalógus';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'korábban $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Nincs';
 
   @override
@@ -68208,6 +68204,25 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'Ellenőrizendők ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Frissült a katalógusban ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Változott: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (saját $yours)';
   }
 
   @override
@@ -68473,4 +68488,60 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Ez az ablak nem érte el a merülési naplót. Zárd be, és próbáld újra.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Jó délutánt';
+
+  @override
+  String get dashboard_greeting_evening => 'Jó estét';
+
+  @override
+  String get dashboard_greeting_morning => 'Jó reggelt';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Búvár';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 merülés rögzítve';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count merülés rögzítve';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 merülés';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count merülés';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours óra víz alatt';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes perc víz alatt';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Irányítópult üdvözlő banner';
+
+  @override
+  String get dashboard_hero_search =>
+      'Merülések, merülőhelyek, búvártársak, felszerelés keresése';
 }

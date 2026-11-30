@@ -40,10 +40,15 @@ class GearCatalogueApplyService {
   /// its names do not show ([catalogueNamesRecord] against [catalogue]):
   /// such a link has no card and no Unlink, and keeps the item off the list
   /// for good.
+  ///
+  /// With [settleUnticked] false (the list's own Apply, where the diver
+  /// never saw the fields one by one) an update left unticked is neither
+  /// taken nor kept: it stays offered (issue #5218).
   Future<int> apply(
     List<GearCatalogueApplyRequest> requests, {
     required EquipmentCatalogue catalogue,
     String? diverId,
+    bool settleUnticked = true,
   }) async {
     if (requests.isEmpty) return 0;
     final written = await ChangeLogScope.bulk(
@@ -55,7 +60,12 @@ class GearCatalogueApplyService {
           if (catalogue.byId(pair.record.id) != pair.record) continue;
           final stored = await _current(pair, diverId);
           if (stored == null || !_unchanged(stored, pair)) continue;
-          final next = gearItemWithCatalogueApplied(stored, pair.offer, ticked);
+          final next = gearItemWithCatalogueApplied(
+            stored,
+            pair.offer,
+            ticked,
+            settleUnticked: settleUnticked,
+          );
           if (!catalogueNamesRecord(next, pair.record, catalogue)) continue;
           await _repository.updateEquipment(next, notify: false);
           await _write(next, notify: false);
@@ -79,7 +89,9 @@ class GearCatalogueApplyService {
       stored.copyWith(
         catalogueId: stored.catalogueId == record ? null : stored.catalogueId,
         clearCatalogueId: stored.catalogueId == record,
-        catalogueAnswers: stored.catalogueAnswers.withNotSame(record),
+        catalogueAnswers: stored.catalogueAnswers
+            .withNotSame(record)
+            .withoutSeen(record),
       ),
     );
   }
@@ -88,23 +100,34 @@ class GearCatalogueApplyService {
   /// declined, so the pairing leaves the list until the record offers more.
   /// Only those still empty (or estimated) as stored now: one filled while
   /// the review was open is not declined, so it is offered again if it is
-  /// ever cleared.
+  /// ever cleared. Every update the record offered is kept: the diver's
+  /// value stays, and the change is not offered again (issue #5218).
   Future<void> noThanks(GearCataloguePair pair, {String? diverId}) async {
     final stored = await _current(pair, diverId);
     // Only for an item still linked to the record: declines for a link
     // that has gone would hide the fields if it were ever made again.
     if (stored == null || stored.catalogueId != pair.record.id) return;
+    final now = offerFor(
+      stored,
+      pair.record,
+      catalogueDate: pair.offer.catalogueDate,
+    );
     final stillOffered = {
-      for (final row in offerFor(stored, pair.record).rows)
-        if (row.startTicked) row.fieldName,
+      for (final row in now.rows)
+        if (row.startTicked && !row.isUpdate) row.fieldName,
     };
     await _write(
       stored.copyWith(
-        catalogueAnswers: stored.catalogueAnswers.withDeclined(pair.record.id, [
-          for (final row in pair.offer.rows)
-            if (row.startTicked && stillOffered.contains(row.fieldName))
-              row.fieldName,
-        ]),
+        catalogueAnswers: gearAnswersSeeing(
+          stored.catalogueAnswers.withDeclined(pair.record.id, [
+            for (final row in pair.offer.rows)
+              if (row.startTicked &&
+                  !row.isUpdate &&
+                  stillOffered.contains(row.fieldName))
+                row.fieldName,
+          ]),
+          now,
+        ),
       ),
     );
   }

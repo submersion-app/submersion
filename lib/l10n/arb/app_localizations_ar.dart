@@ -13501,6 +13501,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'حُدّثت في الكتالوج ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'تغيّر: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (قيمتك $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'مواقعك تحتوي بالفعل على كل ما لدى الكتالوج المدمج عنها.';
 
@@ -13556,6 +13575,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'موقعك';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'كانت $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'السجل المدمج';
 
   @override
@@ -13597,6 +13621,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'لدى الكتالوج المدمج تفاصيل إضافية عن هذا الموقع.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'لدى الكتالوج المدمج تفاصيل محدَّثة عن هذا الموقع.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -69311,20 +69339,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'اتجاه RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'آخر $count غطسة',
-      many: 'آخر $count غطسة',
-      few: 'آخر $count غطسات',
-      two: 'آخر غطستين',
-      one: 'آخر غطسة',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'لا توجد غطسات ببيانات غاز بعد';
 
   @override
@@ -69340,6 +69354,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'أنواع الغطس';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active من $months أشهر';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label ارتفع $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label انخفض $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'الأكثر: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'الأكثر نشاطًا $month، $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'أبرز المواقع';
 
   @override
@@ -69353,6 +69402,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => 'أضف معدات لتتبع صيانتها';
+
+  @override
+  String get dashboard_panel_addGear => 'إضافة معدات';
+
+  @override
+  String get dashboard_panel_addBuddy => 'إضافة رفيق';
 
   @override
   String get dashboard_panel_overdue => 'متأخرة';
@@ -69527,61 +69582,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر الأرقام المعروضة أعلى الشاشة الرئيسية. يُحذف الرقم الذي ليس لديه ما يعرضه بعد.';
 
   @override
-  String get dashboard_greeting_morning => 'صباح الخير';
-
-  @override
-  String get dashboard_greeting_afternoon => 'مساء الخير';
-
-  @override
-  String get dashboard_greeting_evening => 'مساء الخير';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting، $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count غوصات مسجلة';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count غوصات';
-  }
-
-  @override
   String get dashboard_hero_error => 'هل أنت مستعد لاستكشاف الأعماق؟';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours ساعات تحت الماء';
-  }
 
   @override
   String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes دقائق تحت الماء';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'هل أنت مستعد لتسجيل أول غوصة؟';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'غواص';
 
   @override
   String get dashboard_hero_statDives => 'غطسات';
@@ -69596,36 +69603,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'دول';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'إجراءات سريعة';
 
   @override
   String get dashboard_quickActions_insights => 'الرؤى';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'الترويسة';
-
-  @override
-  String get settings_homeHeader_phone => 'عرض الهاتف';
-
-  @override
-  String get settings_homeHeader_wide => 'الشاشات الأعرض';
-
-  @override
-  String get settings_homeHeader_compact => 'مضغوط';
-
-  @override
-  String get settings_homeHeader_banner => 'لافتة';
-
-  @override
-  String get settings_homeHeader_description =>
-      'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
-
-  @override
   String get equipment_catalogue_offerLine =>
       'يحتوي كتالوج المعدات المدمج على تفاصيل لهذا الطراز';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'في الكتالوج تفاصيل محدَّثة لهذا الطراز';
 
   @override
   String get equipment_catalogue_review => 'مراجعة';
@@ -69657,6 +69646,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'الكتالوج';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'كانت $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'لا شيء';
 
   @override
@@ -69684,6 +69678,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'تحقّق من هذه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'حُدّثت في الكتالوج ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'تغيّر: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (قيمتك $yours)';
   }
 
   @override
@@ -69950,4 +69963,59 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'تعذر على هذه النافذة الوصول إلى السجل. أغلقها وحاول مرة أخرى.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'مساء الخير';
+
+  @override
+  String get dashboard_greeting_evening => 'مساء الخير';
+
+  @override
+  String get dashboard_greeting_morning => 'صباح الخير';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting، $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'غواص';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count غوصات مسجلة';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count غوصات';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours ساعات تحت الماء';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes دقائق تحت الماء';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
+
+  @override
+  String get dashboard_hero_search =>
+      'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
 }

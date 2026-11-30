@@ -1,4 +1,7 @@
 import 'package:submersion/features/dive_sites/domain/services/catalogue_site_mapping.dart';
+import 'package:collection/collection.dart';
+
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_gap_service.dart';
@@ -8,6 +11,7 @@ import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.da
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/catalogue_site_display.dart';
 import 'package:submersion/features/dive_sites/presentation/site_difficulty_display.dart';
+import 'package:submersion/features/site_types/presentation/site_type_display.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// How a catalogue pair is put into words: on the review list, in the
@@ -61,6 +65,80 @@ String catalogueGapFieldValue(
   CatalogueGapField.description => record.description?.trim() ?? '',
   CatalogueGapField.website => catalogueWebsiteText(record.website) ?? '',
 };
+
+/// A value of an update (issue #5218), in the canonical form `seen` keeps
+/// ([siteCatalogueValue]), as shown: depths in the diver's unit, names in
+/// the diver's language.
+String catalogueUpdateValueText(
+  CatalogueGapField field,
+  Object value,
+  UnitFormatter units,
+  AppLocalizations l10n,
+) {
+  List<String> names() => [
+    for (final item in value is List ? value : const [])
+      if (item is String) item,
+  ];
+  switch (field) {
+    case CatalogueGapField.depth:
+      final pair = value is List ? value : const [];
+      double? at(int i) => i < pair.length && pair[i] is num
+          ? (pair[i] as num).toDouble()
+          : null;
+      return catalogueDepthRange(
+            CatalogueSite(
+              id: '',
+              name: '',
+              source: '',
+              minDepth: at(0),
+              maxDepth: at(1),
+            ),
+            units,
+          ) ??
+          '';
+    case CatalogueGapField.siteTypes:
+      return [
+        for (final id in names()) builtInSiteTypeName(l10n, id) ?? id,
+      ].join(', ');
+    case CatalogueGapField.entry:
+      return [
+        for (final name in names())
+          EntryMethod.values
+                  .firstWhereOrNull((m) => m.name == name)
+                  ?.localizedName(l10n) ??
+              name,
+      ].join(', ');
+    case CatalogueGapField.waterType:
+      return WaterType.values
+              .firstWhereOrNull((t) => t.name == value)
+              ?.localizedName(l10n) ??
+          '$value';
+    case CatalogueGapField.difficulty:
+      return SiteDifficulty.values
+              .firstWhereOrNull((d) => d.name == value)
+              ?.localizedName(l10n) ??
+          '$value';
+    default:
+      return '$value';
+  }
+}
+
+/// "Changed: Depth Range 30m (yours 28m)", every update [pair]'s record
+/// makes, in the diver's units (issue #5218).
+String catalogueGapChangedLine(
+  CataloguePair pair,
+  UnitFormatter units,
+  AppLocalizations l10n,
+) => l10n.diveSites_gapReview_changed(
+  [
+    for (final MapEntry(key: field, value: update) in pair.updates.entries)
+      l10n.diveSites_gapReview_changedField(
+        catalogueGapFieldLabel(field, l10n),
+        catalogueUpdateValueText(field, update.now, units, l10n),
+        catalogueUpdateValueText(field, update.yours, units, l10n),
+      ),
+  ].join(', '),
+);
 
 /// A position as latitude and longitude, to about ten metres.
 String catalogueCoordinatesText(GeoPoint at) =>

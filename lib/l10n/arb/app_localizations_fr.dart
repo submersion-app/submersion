@@ -13319,6 +13319,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'Mis à jour dans le catalogue ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'Modifié : $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (le tien $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'Tes sites contiennent déjà tout ce que le catalogue intégré propose pour eux.';
 
@@ -13375,6 +13394,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'Ton site';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'avant $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'Fiche intégrée';
 
   @override
@@ -13416,6 +13440,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'Le catalogue intégré a d\'autres détails pour ce site.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'Le catalogue intégré a des détails mis à jour pour ce site.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -68376,17 +68404,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'Évolution du RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dernières plongées',
-      one: 'dernière plongée',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Aucune plongée avec données de gaz';
 
   @override
@@ -68400,6 +68417,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboard_panel_diveTypes => 'Types de plongée';
+
+  @override
+  String dashboard_panel_avgValue(String value) {
+    return 'moy. $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active mois sur $months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label en hausse de $points points sur les 12 derniers mois';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label en baisse de $points points sur les 12 derniers mois';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Le plus : $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count sur les 12 derniers mois';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'record en $month, $count';
+  }
 
   @override
   String get dashboard_panel_topSites => 'Sites favoris';
@@ -68416,6 +68468,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dashboard_panel_noGear =>
       'Ajoutez du matériel pour suivre son entretien';
+
+  @override
+  String get dashboard_panel_addGear => 'Ajouter un équipement';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Ajouter un binôme';
 
   @override
   String get dashboard_panel_overdue => 'En retard';
@@ -68583,63 +68641,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez les chiffres affichés en haut de l\'accueil. Un chiffre qui n\'a encore rien à montrer est omis.';
 
   @override
-  String get dashboard_greeting_morning => 'Bonjour';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Bon après-midi';
-
-  @override
-  String get dashboard_greeting_evening => 'Bonsoir';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name !';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting !';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 plongée enregistrée';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count plongées enregistrées';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 plongée';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count plongées';
-  }
-
-  @override
   String get dashboard_hero_error => 'Prêt à explorer les profondeurs ?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours heures sous l\'eau';
-  }
 
   @override
   String get dashboard_hero_loading =>
       'Chargement de tes statistiques de plongée...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minutes sous l\'eau';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       'Prêt à enregistrer ta première plongée ?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Plongeur';
 
   @override
   String get dashboard_hero_statDives => 'plongées';
@@ -68654,37 +68664,18 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'pays';
 
   @override
-  String get dashboard_semantics_greetingBanner =>
-      'Bannière d\'accueil du tableau de bord';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'Actions rapides';
 
   @override
   String get dashboard_quickActions_insights => 'Analyses';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'En-tête';
-
-  @override
-  String get settings_homeHeader_phone => 'Largeur de téléphone';
-
-  @override
-  String get settings_homeHeader_wide => 'Écrans plus larges';
-
-  @override
-  String get settings_homeHeader_compact => 'Compact';
-
-  @override
-  String get settings_homeHeader_banner => 'Bannière';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compact est une barre fine avec des voyants d\'état. Bannière est la bannière d\'accueil avec vos totaux de plongée. Enregistré sur cet appareil.';
-
-  @override
   String get equipment_catalogue_offerLine =>
       'Le catalogue d\'équipement intégré contient des détails pour ce modèle';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'Le catalogue a des détails mis à jour pour ce modèle';
 
   @override
   String get equipment_catalogue_review => 'Vérifier';
@@ -68716,6 +68707,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'Catalogue';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'avant $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'Aucun';
 
   @override
@@ -68744,6 +68740,25 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return 'À vérifier ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'Mis à jour dans le catalogue ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'Modifié : $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (le vôtre $yours)';
   }
 
   @override
@@ -69010,4 +69025,60 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Cette fenêtre n\'a pas pu accéder au carnet de plongée. Fermez-la et réessayez.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Bon après-midi';
+
+  @override
+  String get dashboard_greeting_evening => 'Bonsoir';
+
+  @override
+  String get dashboard_greeting_morning => 'Bonjour';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name !';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting !';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Plongeur';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 plongée enregistrée';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count plongées enregistrées';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 plongée';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count plongées';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours heures sous l\'eau';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutes sous l\'eau';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Bannière d\'accueil du tableau de bord';
+
+  @override
+  String get dashboard_hero_search =>
+      'Rechercher plongées, sites, binômes, équipement';
 }
