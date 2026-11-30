@@ -90,9 +90,23 @@ Options weighed: reserve the card's tallest moment in the dive (chosen);
 one sideways-scrolling line of stops (later stops out of sight); the first
 stop plus a count (most stops reduced to a number).
 
-Design: `CompactDecoStatusCard` takes the dive's longest stop list
-(`reserveStops`, the stops of the moment with the most) and lays its bottom
-row out at least as tall as that list would need, with the reserve drawn
-invisibly and kept out of semantics. Every stop stays readable at every
-moment, a no-deco dive is unchanged, and a deco dive shows blank space at
-its no-deco moments.
+Design: `CompactDecoStatusCard` takes every moment of the dive
+(`diveStatuses`, the analysis's deco statuses) and keeps its stop row at
+least as tall as the tallest any of the dive's distinct stop lists wraps to
+at the card's width. Neither the longest list nor the most characters will
+do: chips never split, so a shorter list of wider chips can need more lines.
+Each list is laid out as the row's `Wrap` lays it (`wrapHeight` in
+`deco_stop_reserve.dart`), from chip sizes measured with `TextPainter` as
+`Text` renders them there: the effective style, Bold Text and the
+text-spacing overrides, text scale, locale and height behaviour, with a
+chip's text wrapping inside it when it is wider than the line. Sizes are
+cached per dive and per look (a record compared by value) and heights per
+width. The minimum height comes from `ReservedHeight`, a render object
+rather than a `LayoutBuilder`, because the wide page shares card heights
+through an `IntrinsicHeight` row that asks for intrinsic sizes.
+
+Every stop stays readable at every moment, a no-deco dive is unchanged, and
+a deco dive shows blank space at its no-deco moments. The metric labels
+stay on one line, as their values do, so NDL becoming Ceiling cannot add a
+line either. The card's ceiling and stop depths follow the diver's depth
+unit (found in review; they were always metres).
