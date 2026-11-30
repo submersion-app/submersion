@@ -363,11 +363,21 @@ void main() {
     );
   });
 
-  test('the version sidecar is the hash of the file', () {
-    final hash = sha256.convert(catalogueFile.readAsBytesSync()).toString();
+  test(
+    'the version sidecar is the line-ending-normalized hash of the file',
+    () {
+      // Line endings folded, so a checkout that rewrites them still agrees.
+      final hash = sha256
+          .convert(
+            utf8.encode(
+              catalogueFile.readAsStringSync().replaceAll('\r\n', '\n'),
+            ),
+          )
+          .toString();
 
-    expect(versionFile.readAsStringSync(), hash);
-  });
+      expect(versionFile.readAsStringSync(), hash);
+    },
+  );
 
   test('the shipped file imports whole and answers a real query', () async {
     final db = LocalCacheDatabase(
