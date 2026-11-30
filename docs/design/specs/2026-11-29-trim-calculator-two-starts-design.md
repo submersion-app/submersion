@@ -158,3 +158,21 @@ dragged across the spine to the other side; gear only swaps sides.
 - How a logged weight of mixed or no type maps to a pocket (the waist, as
   the scene builder places it today).
 - Keys, file split and test names.
+
+## As built (2026-11-29)
+
+Calls made while building, for Eric to check:
+
+- **Trim and Gear on this rig run full width** below Your lead and Your
+  diver on a desktop, and the gear rows set themselves in two columns from
+  640 logical pixels. A long rig would otherwise leave one column far
+  taller than the other.
+- **What would level you sits inside the Trim card**, under the verdict
+  and moments, rather than in a card of its own: it reads as the answer to
+  the verdict above it.
+- **The pocket spread on the rear view** (how far a sided pocket sits from
+  the spine) was lowered to 0.25 of the silhouette's half width as the
+  drawing took shape, so a split weight and a one-sided weight read apart
+  at phone width.
+- **The old Weights and gear list stayed until its replacements were in**
+  (Your lead and Gear on this rig), then was deleted with its strings.
