@@ -235,22 +235,25 @@ case "$output" in
 esac
 rm -rf "$TEST_SLOT_DIR"
 
-# --- A push that runs anyway first says it waited, however soon it gives up ---
+# --- A push whose wait is already up still says it is waiting ----------------
 
-# The clock counts whole seconds, so on a slow machine the first look at the
-# queue can already read the wait as over. A wait of 0 makes that certain.
+# The clock starts before the queue is joined and counts whole seconds, so on
+# a slow machine the first look can already be past TEST_SLOT_WAIT. A wait of
+# zero is that case every time: the push must still say why it held before it
+# says it ran anyway.
 new_queue
 TEST_SLOTS=1
 TEST_SLOT_WAIT=0
 start_live 60
-add_ticket "$live" 'busy-worktree'
+add_ticket "$live" 'wedged-worktree'
 output="$(claim_test_slot)"
 case "$output" in
-    *'Waiting for a test slot'*'busy-worktree'*'running anyway'*)
-        pass 'a push that runs anyway first says it was waiting'
+    *'Waiting for a test slot'*'wedged-worktree'*'running anyway'*)
+        pass 'a wait already up still announces itself before running anyway'
         ;;
     *)
-        fail 'a push that runs anyway first says it was waiting' "$output"
+        fail 'a wait already up still announces itself before running anyway' \
+            "$output"
         ;;
 esac
 rm -rf "$TEST_SLOT_DIR"

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -30,12 +31,15 @@ class LatestVsAveragePanel extends ConsumerWidget {
       // Loading and error get their own states; only a loaded empty log
       // says there are no dives.
       return HomePanel(
+        icon: Icons.compare_arrows,
+        accentKey: HomeAccentKeys.dives,
         title: l10n.dashboard_panel_latestVsAverage,
         semanticsValue: '',
         child: HomePanelAsync(
           value: divesAsync,
           isEmpty: (_) => true,
           emptyText: l10n.dashboard_recentDives_empty,
+          emptyIcon: Icons.compare_arrows,
           builder: (_) => const SizedBox.shrink(),
         ),
       );
@@ -63,6 +67,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
                 : units.formatDepth(avg!.averages.maxDepth),
           ),
           fraction: fraction(depth, avg?.averages.maxDepth),
+          marker: avg?.averages.maxDepth == null ? null : 0.5,
         ),
       );
     }
@@ -80,6 +85,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
             runtime.inSeconds.toDouble(),
             avgSeconds?.toDouble(),
           ),
+          marker: avgSeconds == null ? null : 0.5,
         ),
       );
     }
@@ -95,6 +101,7 @@ class LatestVsAveragePanel extends ConsumerWidget {
             avg?.sac == null ? null : fmt(avg!.sac!),
           ),
           fraction: fraction(point.value, avg?.sac),
+          marker: avg?.sac == null ? null : 0.5,
         ),
       );
     }
@@ -102,6 +109,8 @@ class LatestVsAveragePanel extends ConsumerWidget {
     // Its site, or its own name without one, as the other panels name it.
     final name = dive.site?.name ?? dive.name;
     return HomePanel(
+      icon: Icons.compare_arrows,
+      accentKey: HomeAccentKeys.dives,
       title: l10n.dashboard_panel_latestVsAverage,
       trailing: name,
       semanticsValue: name ?? '',

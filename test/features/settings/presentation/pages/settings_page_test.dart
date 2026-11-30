@@ -469,20 +469,15 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setHomePanelLayout({
     required List<String> order,
     required Set<String> hidden,
-  }) async =>
-      state = state.copyWith(homePanelOrder: order, hiddenHomePanels: hidden);
+  }) async => state = state.copyWith(
+    homePanelOrder: order,
+    hiddenHomePanels: hidden,
+    homeQuickActionsPlaced: true,
+  );
 
   @override
   Future<void> setHiddenHomeKeyNumbers(Set<String> hidden) async =>
       state = state.copyWith(hiddenHomeKeyNumbers: hidden);
-
-  @override
-  Future<void> setHomeHeaderStyle({
-    required bool phone,
-    required String style,
-  }) async => state = phone
-      ? state.copyWith(homeHeaderStylePhone: style)
-      : state.copyWith(homeHeaderStyleWide: style);
 
   @override
   Future<void> setSafetyRuleEnabled(SafetyRuleId rule, bool enabled) async {

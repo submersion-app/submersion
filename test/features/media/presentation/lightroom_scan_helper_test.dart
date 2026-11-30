@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +40,9 @@ class _FakeScanService extends LightroomScanService {
   int prepareCalls = 0;
   Object? throwOnScan;
 
+  /// Held open until completed, so a test can close the page mid-scan.
+  Completer<void>? gate;
+
   /// What [prepareForDive] finds for the dive.
   List<PreparedMedia> found = const [];
 
@@ -49,6 +54,7 @@ class _FakeScanService extends LightroomScanService {
     required LightroomConnectorState state,
   }) async {
     prepareCalls++;
+    await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return (
       rows: found,
@@ -63,6 +69,7 @@ class _FakeScanService extends LightroomScanService {
     required LightroomConnectorState state,
   }) async {
     scanCalls++;
+    await gate?.future;
     if (throwOnScan != null) throw throwOnScan!;
     return LightroomScanSummary()
       ..attached = 3
@@ -141,6 +148,28 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // The scan outlives the page that started it: its snackbars must not
+  // touch the page's messenger once that is gone.
+  for (final failing in [false, true]) {
+    testWidgets('a page closed mid-scan is left alone '
+        '(${failing ? 'failed' : 'finished'} scan)', (tester) async {
+      final (service, _) = await pump(tester, withAccount: account);
+      service.gate = Completer<void>();
+      if (failing) {
+        service.throwOnScan = const CloudStorageException('Adobe said no');
+      }
+      await tester.tap(find.text('scan'));
+      await tester.pump();
+      expect(service.scanCalls, 1);
+
+      await tester.pumpWidget(const SizedBox());
+      service.gate!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('does nothing without an account', (tester) async {
     final (service, _) = await pump(tester);
@@ -277,6 +306,25 @@ void main() {
 
       expect(sittingMedia(session).added, isEmpty);
       expect(find.text('No new photos found near this dive'), findsOneWidget);
+    });
+
+    testWidgets('a page closed mid-scan is left alone', (tester) async {
+      final session = openSitting();
+      final (service, _) = await pump(
+        tester,
+        withAccount: account,
+        sitting: session,
+      );
+      service.gate = Completer<void>();
+      await tester.tap(find.text('scan'));
+      await tester.pump();
+      expect(service.prepareCalls, 1);
+
+      await tester.pumpWidget(const SizedBox());
+      service.gate!.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a sitting that ended during the scan holds nothing', (
