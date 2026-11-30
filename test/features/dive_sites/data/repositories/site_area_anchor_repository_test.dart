@@ -201,9 +201,10 @@ void main() {
       // A parent deleted on another device reads as no parent (#3658):
       // the trip keeps its own dives and gains no side trips.
       await trip('orphan');
-      await DatabaseService.instance.database
-          .update(DatabaseService.instance.database.trips)
-          .write(const TripsCompanion(parentTripId: Value('gone')));
+      final db = DatabaseService.instance.database;
+      await (db.update(db.trips)..where((t) => t.id.equals('orphan'))).write(
+        const TripsCompanion(parentTripId: Value('gone')),
+      );
       await dive(
         'd1',
         when: at.subtract(const Duration(hours: 1)),

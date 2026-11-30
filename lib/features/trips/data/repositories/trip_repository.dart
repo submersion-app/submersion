@@ -731,14 +731,7 @@ class TripRepository {
   }
 
   /// Find the trip whose dates cover [date]'s calendar day; when trips
-  /// overlap, the one that started last.
-  ///
-  /// Days are compared, not instants, as in `tripForDiveDate`: a trip ends
-  /// at midnight of its last day, so comparing the instant missed a dive made
-  /// later that day, and a start carrying a time of day missed a dive made
-  /// earlier on the first (#2618). The day is read from [date]'s own
-  /// components, which are the wall clock both for the dive editor's local
-  /// time and for a dive's wall-clock-as-UTC time.
+  /// overlap, the one that started last. See [readTripForDate].
   Future<domain.Trip?> findTripForDate(DateTime date, {String? diverId}) =>
       readTripForDate(_db, date, diverId: diverId);
 
