@@ -1933,15 +1933,19 @@ class EquipmentRepository {
   /// same test as [getActiveEquipment]: prefilling a new tank with one since
   /// retired or sold would put it back in use (#3210). A logged dive's tank
   /// comes before a plan's, which can be dated months ahead (issue #5166).
-  /// Only dives of [diverId] when one is given: another diver's regulator is
-  /// not one this diver breathed, and may not even be visible to them.
+  /// When [diverId] is given, only that diver's dives, and only regulators
+  /// they own or have been shared, as [getActiveEquipment] shows them: a
+  /// tank already saved with another diver's regulator must not hand it on
+  /// to every new tank (issue #5233).
   // stats-scope-exempt: editor prefill, not a statistic
   Future<List<String>> getLastRegulatorsForPreset(
     String presetName, {
     String? diverId,
   }) async {
-    const inKit = '''
+    final inKit =
+        '''
       e.is_active = 1 AND e.status NOT IN (?2, ?3, ?4)
+        AND (?5 IS NULL OR ${VisibilityFilter.equipmentOwnerOrSharedSql('e', '?5')})
     ''';
     final kitVars = [
       Variable.withString(EquipmentStatus.retired.name),
@@ -1977,7 +1981,7 @@ class EquipmentRepository {
     );
     final ids = [?named.first, ...named.extras];
     // The same variables as the tank pick, so the same in-kit test reads
-    // ?2-?4; the ids follow from ?6, after the diver at ?5.
+    // ?2-?5; the ids follow from ?6.
     final marks = [for (var i = 0; i < ids.length; i++) '?${i + 6}'].join(', ');
     final kept = {
       for (final r
