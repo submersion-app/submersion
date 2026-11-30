@@ -1912,6 +1912,9 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 403 because main and open work hold 388
     // to 402.
     403,
+    // v404: divers.emergency_tag_share, the diver's emergency tag choices
+    // as JSON (issue #5060). Nullable, no backfill; the floor does not move.
+    404,
     // v405: equipment.catalogue_id and equipment.catalogue_answers, an
     // item's equipment catalogue link and answers (issue #5118). Nullable,
     // no backfill; the floor does not move. Numbered 405: main holds 399 to
