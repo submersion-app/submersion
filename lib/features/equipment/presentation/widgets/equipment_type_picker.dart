@@ -283,9 +283,9 @@ class _EquipmentTypePickerState extends State<_EquipmentTypePicker> {
           header: true,
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
-              Spacing.s24,
               Spacing.s16,
-              Spacing.s24,
+              Spacing.s16,
+              Spacing.s16,
               Spacing.s4,
             ),
             child: Text(

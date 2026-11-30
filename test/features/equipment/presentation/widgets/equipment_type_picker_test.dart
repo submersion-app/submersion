@@ -268,6 +268,29 @@ void main() {
       expect(picked, EquipmentType.mask);
     });
 
+    testWidgets('the picker title drops a required field\'s asterisk', (
+      tester,
+    ) async {
+      setWidth(tester, 1200);
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: EquipmentTypeField(
+            key: const ValueKey('field'),
+            label: 'Type *',
+            value: EquipmentType.tank,
+            onChanged: (_) {},
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('field')));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: find.byType(Dialog), matching: find.text('Type')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a disabled EquipmentTypeField does not open', (tester) async {
       setWidth(tester, 1200);
       await tester.pumpWidget(

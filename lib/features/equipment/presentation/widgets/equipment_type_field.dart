@@ -6,6 +6,9 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_enum_
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// The trailing asterisk a required field's label carries.
+final RegExp _requiredMark = RegExp(r'\s*\*\s*$');
+
 /// A form field showing one equipment type that opens
 /// [showEquipmentTypePicker] when tapped (#5248).
 ///
@@ -37,7 +40,8 @@ class EquipmentTypeField extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final choice = await showEquipmentTypePicker(
       context,
-      title: label,
+      // "Type *" marks a required field; the picker's title is a heading.
+      title: label.replaceFirst(_requiredMark, ''),
       selected: value,
       noneLabel: noneLabel,
       onSuggest: onSuggest,
