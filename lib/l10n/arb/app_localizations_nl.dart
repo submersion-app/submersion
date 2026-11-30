@@ -67726,4 +67726,8 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dashboard_semantics_greetingBanner =>
       'Dashboard begroetingsbanner';
+
+  @override
+  String get dashboard_hero_search =>
+      'Zoek duiken, duikstekken, buddy\'s, uitrusting';
 }

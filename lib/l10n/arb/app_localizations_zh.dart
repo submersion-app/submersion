@@ -63858,4 +63858,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_semantics_greetingBanner => '仪表盘问候横幅';
+
+  @override
+  String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
 }

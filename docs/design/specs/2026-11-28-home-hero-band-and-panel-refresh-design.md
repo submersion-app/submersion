@@ -64,6 +64,16 @@ let it scroll away as main's Banner style did:
   when the row shows, so the gap above the first panel matches.
 - Quick Actions stays a card at the top right, with no + menu, and there
   is still one header (no compact choice in Settings).
+- The desktop banner's empty stretch holds global search (the maintainer
+  chose it over a last dive and next trip line or more career stats): from
+  an 1100 point banner row, a pill between the greeting (its own width, up
+  to 320 points) and the stats, taking three fifths of the room left so
+  little ocean is left empty, labelled "Search dives, sites, buddies,
+  gear" with the Cmd/Ctrl+K hint on desktop platforms; narrower, a
+  44 point search icon beside the logo. It opens the search page as the
+  shortcut does, caret in the field. Its 30% black fill keeps the white
+  label at 5.18:1 on the light ocean's brightest stop. Phones have no
+  search in the banner.
 
 ## Why
 

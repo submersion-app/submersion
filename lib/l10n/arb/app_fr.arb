@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} plongées",
   "dashboard_hero_hoursUnderwater": "{hours} heures sous l'eau",
   "dashboard_hero_minutesUnderwater": "{minutes} minutes sous l'eau",
-  "dashboard_semantics_greetingBanner": "Bannière d'accueil du tableau de bord"
+  "dashboard_semantics_greetingBanner": "Bannière d'accueil du tableau de bord",
+  "dashboard_hero_search": "Rechercher plongées, sites, binômes, équipement"
 }

@@ -67100,4 +67100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_semantics_greetingBanner => 'Dashboard greeting banner';
+
+  @override
+  String get dashboard_hero_search => 'Search dives, sites, buddies, gear';
 }

@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} duiken",
   "dashboard_hero_hoursUnderwater": "{hours} uur onder water",
   "dashboard_hero_minutesUnderwater": "{minutes} minuten onder water",
-  "dashboard_semantics_greetingBanner": "Dashboard begroetingsbanner"
+  "dashboard_semantics_greetingBanner": "Dashboard begroetingsbanner",
+  "dashboard_hero_search": "Zoek duiken, duikstekken, buddy's, uitrusting"
 }

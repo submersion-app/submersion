@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
 import 'package:submersion/features/insights/domain/career_totals.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -42,125 +43,170 @@ class HeroHeader extends ConsumerWidget {
           // Compact insets; tightest on the right so the logo sits close
           // to the banner edge.
           padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Collapses only when there is no diver to show; brings its own
-              // gap otherwise.
-              const HeroDiverAvatar(),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Greeting. A reload (a diver switch) keeps the last
-                    // name, as the avatar beside it keeps the last diver.
-                    diverAsync.when(
-                      skipLoadingOnReload: true,
-                      data: (diver) {
-                        final greeting = _getGreeting(context);
-                        final name =
-                            diver?.name.split(' ').first ??
-                            context.l10n.dashboard_hero_diverFallbackName;
-                        return Text(
-                          context.l10n.dashboard_greeting_withName(
-                            greeting,
-                            name,
-                          ),
-                          // Two lines at most: the banner stays pinned, so
-                          // a long name at a large text size must not push
-                          // the panels off the screen.
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        );
-                      },
-                      loading: () => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      error: (_, _) => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    // Desktop shows the greeting alone; the quiet center
-                    // stats carry the numbers.
-                    if (!isDesktop) ...[
-                      const SizedBox(height: 4),
-                      // Headline stats (phone)
-                      // A reload (pull to refresh) keeps the last totals
-                      // on screen rather than flashing the loading line.
-                      careerAsync.when(
-                        skipLoadingOnReload: true,
-                        data: (career) {
-                          final screenWidth = MediaQuery.sizeOf(context).width;
-                          final isNarrow = screenWidth < 600;
-                          return Text(
-                            career.combinedDives == 0
-                                ? _noDivesHeadline(context, ref)
-                                : _buildHeadlineStats(
-                                    context,
-                                    career,
-                                    isNarrow: isNarrow,
-                                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // A wide desktop banner holds the search pill between the
+              // greeting and the stats; a narrower one keeps the room for
+              // the stats and puts a search icon by the logo.
+              final pill =
+                  isDesktop && constraints.maxWidth >= _searchPillRowWidth;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Collapses only when there is no diver to show; brings its own
+                  // gap otherwise.
+                  const HeroDiverAvatar(),
+                  _greetingSlot(
+                    pill: pill,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Greeting. A reload (a diver switch) keeps the last
+                        // name, as the avatar beside it keeps the last diver.
+                        diverAsync.when(
+                          skipLoadingOnReload: true,
+                          data: (diver) {
+                            final greeting = _getGreeting(context);
+                            final name =
+                                diver?.name.split(' ').first ??
+                                context.l10n.dashboard_hero_diverFallbackName;
+                            return Text(
+                              context.l10n.dashboard_greeting_withName(
+                                greeting,
+                                name,
+                              ),
+                              // Two lines at most: the banner stays pinned, so
+                              // a long name at a large text size must not push
+                              // the panels off the screen.
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            );
+                          },
+                          loading: () => Text(
+                            context.l10n.dashboard_greeting_withoutName(
+                              _getGreeting(context),
+                            ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
                             ),
-                          );
-                        },
-                        loading: () => Text(
-                          context.l10n.dashboard_hero_loading,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
+                          ),
+                          error: (_, _) => Text(
+                            context.l10n.dashboard_greeting_withoutName(
+                              _getGreeting(context),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
-                        error: (_, _) => Text(
-                          context.l10n.dashboard_hero_error,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
+                        // Desktop shows the greeting alone; the quiet center
+                        // stats carry the numbers.
+                        if (!isDesktop) ...[
+                          const SizedBox(height: 4),
+                          // Headline stats (phone)
+                          // A reload (pull to refresh) keeps the last totals
+                          // on screen rather than flashing the loading line.
+                          careerAsync.when(
+                            skipLoadingOnReload: true,
+                            data: (career) {
+                              final screenWidth = MediaQuery.sizeOf(
+                                context,
+                              ).width;
+                              final isNarrow = screenWidth < 600;
+                              return Text(
+                                career.combinedDives == 0
+                                    ? _noDivesHeadline(context, ref)
+                                    : _buildHeadlineStats(
+                                        context,
+                                        career,
+                                        isNarrow: isNarrow,
+                                      ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              );
+                            },
+                            loading: () => Text(
+                              context.l10n.dashboard_hero_loading,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
+                            error: (_, _) => Text(
+                              context.l10n.dashboard_hero_error,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (pill) ...[
+                    const SizedBox(width: 24),
+                    // The larger share: the stats need less than the pill, and
+                    // what they leave would otherwise show as empty ocean.
+                    const Expanded(
+                      flex: 3,
+                      child: Center(child: HeroSearchButton()),
+                    ),
+                    const SizedBox(width: 24),
+                    const Expanded(
+                      flex: 2,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: _QuietStats(),
                       ),
-                    ],
+                    ),
+                  ] else if (isDesktop) ...[
+                    const SizedBox(width: 24),
+                    const Expanded(flex: 2, child: _QuietStats()),
+                    const SizedBox(width: 12),
+                    const HeroSearchButton(compact: true),
                   ],
-                ),
-              ),
-              if (isDesktop) ...[
-                const SizedBox(width: 24),
-                const Expanded(flex: 2, child: _QuietStats()),
-              ],
-              const SizedBox(width: 16),
-              const _AboutLogo(),
-            ],
+                  const SizedBox(width: 16),
+                  const _AboutLogo(),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  /// The banner row's width from which the search pill shows: below it,
+  /// the pill would squeeze the stats.
+  static const double _searchPillRowWidth = 1100;
+
+  /// The greeting's place in the row: its own width, up to 320 points, when
+  /// the search pill shares the row, so the pill takes the room the
+  /// greeting does not need; otherwise the room left beside the stats.
+  static Widget _greetingSlot({required bool pill, required Widget child}) =>
+      pill
+      ? ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: child,
+        )
+      : Expanded(child: child);
 
   String _getGreeting(BuildContext context) {
     final hour = clock.now().hour;

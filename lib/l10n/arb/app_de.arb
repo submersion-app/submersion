@@ -19889,5 +19889,6 @@
   "dashboard_hero_divesTotalOther": "{count} Tauchgänge",
   "dashboard_hero_hoursUnderwater": "{hours} Stunden unter Wasser",
   "dashboard_hero_minutesUnderwater": "{minutes} Minuten unter Wasser",
-  "dashboard_semantics_greetingBanner": "Dashboard-Begrüßung"
+  "dashboard_semantics_greetingBanner": "Dashboard-Begrüßung",
+  "dashboard_hero_search": "Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen"
 }

@@ -69187,4 +69187,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
+
+  @override
+  String get dashboard_hero_search =>
+      'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
 }

@@ -68265,4 +68265,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dashboard_semantics_greetingBanner =>
       'Bannière d\'accueil du tableau de bord';
+
+  @override
+  String get dashboard_hero_search =>
+      'Rechercher plongées, sites, binômes, équipement';
 }

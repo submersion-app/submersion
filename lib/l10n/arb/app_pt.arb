@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} mergulhos",
   "dashboard_hero_hoursUnderwater": "{hours} horas submerso",
   "dashboard_hero_minutesUnderwater": "{minutes} minutos submerso",
-  "dashboard_semantics_greetingBanner": "Banner de saudação do painel"
+  "dashboard_semantics_greetingBanner": "Banner de saudação do painel",
+  "dashboard_hero_search": "Pesquisar mergulhos, pontos de mergulho, duplas, equipamentos"
 }

@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -759,6 +760,7 @@ void main() {
       WidgetTester tester, {
       required double width,
       String name = 'Alex Morgan',
+      double textScale = 1,
     }) async {
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -787,17 +789,58 @@ void main() {
               ),
             ),
           ].cast(),
-          child: const MaterialApp(
-            locale: Locale('en'),
+          child: MaterialApp(
+            locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(body: SingleChildScrollView(child: HeroHeader())),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
+            home: const Scaffold(
+              body: SingleChildScrollView(child: HeroHeader()),
+            ),
           ),
         ),
       );
       for (int i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
+    }
+
+    testWidgets('desktop puts search between the greeting and the stats', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 1300);
+      final search = tester.getRect(find.byType(HeroSearchButton));
+      final greeting = tester.getRect(find.textContaining('Alex!'));
+      final stats = tester.getRect(find.text('DIVES'));
+      expect(search.left, greaterThan(greeting.right));
+      expect(search.right, lessThan(stats.left));
+      // Wide enough at 1300 for the pill, not just the icon.
+      expect(find.text('Search dives, sites, buddies, gear'), findsOneWidget);
+    });
+
+    testWidgets('a phone banner has no search', (tester) async {
+      await pumpBanner(tester, width: 500);
+      expect(find.byType(HeroSearchButton), findsNothing);
+    });
+
+    for (final width in [800.0, 1000.0, 1160.0]) {
+      testWidgets('a long name at text scale 1.6 fits at $width with search', (
+        tester,
+      ) async {
+        await pumpBanner(
+          tester,
+          width: width,
+          textScale: 1.6,
+          name: 'Bartholomew-Maximilian Featherstonehaugh-Cholmondeley',
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(HeroSearchButton), findsOneWidget);
+      });
     }
 
     for (final (hour, greeting) in [

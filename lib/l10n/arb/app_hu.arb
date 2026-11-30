@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} merülés",
   "dashboard_hero_hoursUnderwater": "{hours} óra víz alatt",
   "dashboard_hero_minutesUnderwater": "{minutes} perc víz alatt",
-  "dashboard_semantics_greetingBanner": "Irányítópult üdvözlő banner"
+  "dashboard_semantics_greetingBanner": "Irányítópult üdvözlő banner",
+  "dashboard_hero_search": "Merülések, merülőhelyek, búvártársak, felszerelés keresése"
 }

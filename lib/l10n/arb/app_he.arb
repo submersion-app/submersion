@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} צלילות",
   "dashboard_hero_hoursUnderwater": "{hours} שעות מתחת למים",
   "dashboard_hero_minutesUnderwater": "{minutes} דקות מתחת למים",
-  "dashboard_semantics_greetingBanner": "באנר ברכה בלוח המחוונים"
+  "dashboard_semantics_greetingBanner": "באנר ברכה בלוח המחוונים",
+  "dashboard_hero_search": "חיפוש צלילות, אתרים, שותפים, ציוד"
 }

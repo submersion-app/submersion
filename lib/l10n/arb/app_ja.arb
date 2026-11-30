@@ -19763,5 +19763,6 @@
   "dashboard_hero_divesTotalOther": "{count}本のダイブ",
   "dashboard_hero_hoursUnderwater": "水中で{hours}時間",
   "dashboard_hero_minutesUnderwater": "水中で{minutes}分",
-  "dashboard_semantics_greetingBanner": "ダッシュボードのあいさつバナー"
+  "dashboard_semantics_greetingBanner": "ダッシュボードのあいさつバナー",
+  "dashboard_hero_search": "ダイブ、サイト、バディ、器材を検索"
 }

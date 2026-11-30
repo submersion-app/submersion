@@ -67991,4 +67991,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dashboard_semantics_greetingBanner => 'Dashboard-Begrüßung';
+
+  @override
+  String get dashboard_hero_search =>
+      'Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen';
 }

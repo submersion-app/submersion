@@ -66740,4 +66740,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_semantics_greetingBanner => 'באנר ברכה בלוח המחוונים';
+
+  @override
+  String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
 }

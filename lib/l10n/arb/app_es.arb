@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} inmersiones",
   "dashboard_hero_hoursUnderwater": "{hours} horas bajo el agua",
   "dashboard_hero_minutesUnderwater": "{minutes} minutos bajo el agua",
-  "dashboard_semantics_greetingBanner": "Banner de bienvenida del panel"
+  "dashboard_semantics_greetingBanner": "Banner de bienvenida del panel",
+  "dashboard_hero_search": "Buscar inmersiones, puntos de buceo, compañeros, equipo"
 }

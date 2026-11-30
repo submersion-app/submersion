@@ -65365,4 +65365,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_semantics_greetingBanner => 'ダッシュボードのあいさつバナー';
+
+  @override
+  String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 }

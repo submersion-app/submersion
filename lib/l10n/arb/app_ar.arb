@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} غوصات",
   "dashboard_hero_hoursUnderwater": "{hours} ساعات تحت الماء",
   "dashboard_hero_minutesUnderwater": "{minutes} دقائق تحت الماء",
-  "dashboard_semantics_greetingBanner": "شعار ترحيب لوحة التحكم"
+  "dashboard_semantics_greetingBanner": "شعار ترحيب لوحة التحكم",
+  "dashboard_hero_search": "ابحث في الغوصات والمواقع وزملاء الغوص والمعدات"
 }

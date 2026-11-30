@@ -19764,5 +19764,6 @@
   "dashboard_hero_divesTotalOther": "{count} 次潜水",
   "dashboard_hero_hoursUnderwater": "水下 {hours} 小时",
   "dashboard_hero_minutesUnderwater": "水下 {minutes} 分钟",
-  "dashboard_semantics_greetingBanner": "仪表盘问候横幅"
+  "dashboard_semantics_greetingBanner": "仪表盘问候横幅",
+  "dashboard_hero_search": "搜索潜水、潜水点、潜伴、装备"
 }

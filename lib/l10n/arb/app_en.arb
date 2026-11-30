@@ -39612,5 +39612,7 @@
   "@dashboard_hero_hoursUnderwater": {"placeholders": {"hours": {"type": "Object"}}},
   "dashboard_hero_minutesUnderwater": "{minutes} minutes underwater",
   "@dashboard_hero_minutesUnderwater": {"placeholders": {"minutes": {"type": "Object"}}},
-  "dashboard_semantics_greetingBanner": "Dashboard greeting banner"
+  "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
+  "dashboard_hero_search": "Search dives, sites, buddies, gear",
+  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search field that opens global search; names what it finds, short"}
 }

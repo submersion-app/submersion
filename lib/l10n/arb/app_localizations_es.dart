@@ -68172,4 +68172,8 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dashboard_semantics_greetingBanner =>
       'Banner de bienvenida del panel';
+
+  @override
+  String get dashboard_hero_search =>
+      'Buscar inmersiones, puntos de buceo, compañeros, equipo';
 }

@@ -68100,4 +68100,8 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dashboard_semantics_greetingBanner =>
       'Banner de saudação do painel';
+
+  @override
+  String get dashboard_hero_search =>
+      'Pesquisar mergulhos, pontos de mergulho, duplas, equipamentos';
 }

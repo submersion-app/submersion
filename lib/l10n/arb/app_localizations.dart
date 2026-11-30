@@ -106350,6 +106350,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dashboard greeting banner'**
   String get dashboard_semantics_greetingBanner;
+
+  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  ///
+  /// In en, this message translates to:
+  /// **'Search dives, sites, buddies, gear'**
+  String get dashboard_hero_search;
 }
 
 class _AppLocalizationsDelegate

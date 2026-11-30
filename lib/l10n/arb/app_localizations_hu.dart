@@ -67736,4 +67736,8 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dashboard_semantics_greetingBanner =>
       'Irányítópult üdvözlő banner';
+
+  @override
+  String get dashboard_hero_search =>
+      'Merülések, merülőhelyek, búvártársak, felszerelés keresése';
 }
