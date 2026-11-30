@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';

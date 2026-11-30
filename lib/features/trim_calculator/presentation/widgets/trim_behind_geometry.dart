@@ -395,36 +395,28 @@ class TrimBehindSilhouette {
   /// Every point, in metres off the spine, the diver reaches in any pose
   /// the sliders allow, limb widths included: arms hanging straight down
   /// and lying along the body, legs fully bent and straight.
-  static List<Offset> _envelope(TrimBody body) {
-    final points = <Offset>[];
-    for (final pose in [
-      TrimPose(armReach: 0.5, kneeBendDeg: 90),
-      TrimPose(armReach: 0, kneeBendDeg: 0),
-    ]) {
-      final m = _Limbs(body, pose);
-      points
-        ..add(m.headCentre + Offset(0, m.headRadius))
-        ..add(m.headCentre - Offset(0, m.headRadius));
-      for (final sign in const [-1.0, 1.0]) {
-        for (final (limb, width) in [
-          (m.arm(sign), m.armWidth),
-          (m.leg(sign), m.legWidth),
-        ]) {
-          final r = width / 2;
-          for (final p in limb) {
-            points.addAll([
-              p + Offset(r, 0),
-              p - Offset(r, 0),
-              p + Offset(0, r),
-              p - Offset(0, r),
-            ]);
-          }
-        }
-        points.addAll(m.fin(sign));
-      }
-    }
-    return points;
-  }
+  static List<Offset> _envelope(TrimBody body) => [
+    for (final m in [
+      _Limbs(body, TrimPose(armReach: 0.5, kneeBendDeg: 90)),
+      _Limbs(body, TrimPose(armReach: 0, kneeBendDeg: 0)),
+    ]) ...[
+      m.headCentre + Offset(0, m.headRadius),
+      m.headCentre - Offset(0, m.headRadius),
+      for (final sign in const [-1.0, 1.0]) ...[
+        for (final (limb, r) in [
+          (m.arm(sign), m.armWidth / 2),
+          (m.leg(sign), m.legWidth / 2),
+        ])
+          for (final p in limb) ...[
+            p + Offset(r, 0),
+            p - Offset(r, 0),
+            p + Offset(0, r),
+            p - Offset(0, r),
+          ],
+        ...m.fin(sign),
+      ],
+    ],
+  ];
 
   final Rect head;
 
