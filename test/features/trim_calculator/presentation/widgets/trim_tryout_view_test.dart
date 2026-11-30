@@ -199,32 +199,29 @@ void main() {
     expect(find.byKey(TrimGearCard.rowKey('belt')), findsNothing);
   });
 
-  testWidgets('each slider is one row: name, slider and its value', (
+  testWidgets('each slider is compact: name and value over a short slider', (
     tester,
   ) async {
-    await pump(tester);
+    await pump(tester, width: 1100);
     final slider = tester.getRect(find.byKey(TrimTryoutView.armsKey));
     final name = tester.getRect(find.text('Arms'));
     final percent = (TrimPose.standard.armReach * 100).round();
     final value = tester.getRect(find.text('$percent% forward'));
-    expect(name.right, lessThanOrEqualTo(slider.left));
-    expect(value.left, greaterThanOrEqualTo(slider.right));
-    expect((name.center.dy - slider.center.dy).abs(), lessThan(4));
-    expect((value.center.dy - slider.center.dy).abs(), lessThan(4));
+    expect(name.bottom, lessThanOrEqualTo(slider.top + 1));
+    expect((value.center.dy - name.center.dy).abs(), lessThan(4));
+    expect(value.right, greaterThan(name.right));
+    expect(slider.height, lessThanOrEqualTo(32));
   });
 
-  testWidgets('a phone stacks the behind view and the controls', (
+  testWidgets('a phone stacks the views, then the time under both', (
     tester,
   ) async {
     await pump(tester, width: 390);
     final side = tester.getRect(find.byType(TrimFigure));
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(behind.top, greaterThanOrEqualTo(side.bottom));
-    final gauges = tester.getRect(
-      find.ancestor(of: find.text('Trim'), matching: find.byType(Card)),
-    );
-    final arms = tester.getRect(find.byKey(TrimTryoutView.timeKey));
-    expect(arms.top, greaterThan(gauges.bottom));
+    final time = tester.getRect(find.byKey(TrimTryoutView.timeKey));
+    expect(time.top, greaterThanOrEqualTo(behind.bottom));
   });
 
   testWidgets('a wide window sets the views side by side', (tester) async {
@@ -252,30 +249,73 @@ void main() {
     expect(find.text('Reset'), findsNothing);
   });
 
-  testWidgets('arms and knees sit under the side view, in the diver card', (
+  Finder cardOf(String title) =>
+      find.ancestor(of: find.text(title), matching: find.byType(Card));
+
+  TrimScene withBackTank(int? t) {
+    final base = sceneAt(t);
+    return base.copyWith(
+      elements: [
+        ...base.elements,
+        const TrimElement(
+          id: 'tank',
+          label: 'AL80',
+          kind: TrimElementKind.tank,
+          sinkKg: -1,
+          spot: TrimSpot.backTank,
+        ),
+      ],
+    );
+  }
+
+  testWidgets('every slider sits in the diver card, none in the gear card', (
     tester,
   ) async {
-    await pump(tester, width: 390);
-    Finder cardOf(String title) =>
-        find.ancestor(of: find.text(title), matching: find.byType(Card));
-    for (final key in [TrimTryoutView.armsKey, TrimTryoutView.kneesKey]) {
+    await pump(tester, width: 390, at: withBackTank);
+    for (final key in [
+      TrimTryoutView.armsKey,
+      TrimTryoutView.kneesKey,
+      TrimTryoutView.tankKey,
+      TrimTryoutView.timeKey,
+    ]) {
       expect(
         find.descendant(of: cardOf('Your diver'), matching: find.byKey(key)),
         findsOneWidget,
+        reason: '$key',
       );
     }
     expect(
       find.descendant(
         of: cardOf('Gear on this rig'),
-        matching: find.byKey(TrimTryoutView.timeKey),
+        matching: find.byType(Slider),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     final side = tester.getRect(find.byType(TrimFigure));
     final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(arms.top, greaterThanOrEqualTo(side.bottom));
     expect(arms.bottom, lessThanOrEqualTo(behind.top));
+  });
+
+  testWidgets('wide: arms, knees and cylinder in a row, time under both', (
+    tester,
+  ) async {
+    await pump(tester, width: 1100, at: withBackTank);
+    final side = tester.getRect(find.byType(TrimFigure));
+    final behind = tester.getRect(find.byType(TrimBehindView));
+    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    final knees = tester.getRect(find.byKey(TrimTryoutView.kneesKey));
+    final tank = tester.getRect(find.byKey(TrimTryoutView.tankKey));
+    expect(knees.top, arms.top);
+    expect(tank.top, arms.top);
+    expect(arms.top, greaterThanOrEqualTo(side.bottom));
+    expect(tank.right, lessThanOrEqualTo(behind.left));
+    final time = tester.getRect(find.byKey(TrimTryoutView.timeKey));
+    expect(time.top, greaterThanOrEqualTo(behind.bottom));
+    expect(time.top, greaterThanOrEqualTo(arms.bottom));
+    expect(time.left, lessThanOrEqualTo(side.left + 1));
+    expect(time.right, greaterThanOrEqualTo(behind.right - 1));
   });
 
   testWidgets('the pitch gauge sits under the side view, the roll gauge '

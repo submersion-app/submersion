@@ -67,11 +67,7 @@ void main() {
       testApp(
         locale: const Locale('en'),
         child: SingleChildScrollView(
-          child: TrimGearCard(
-            controller: controller,
-            moments: const [],
-            units: metric,
-          ),
+          child: TrimGearCard(controller: controller, units: metric),
         ),
       ),
     );

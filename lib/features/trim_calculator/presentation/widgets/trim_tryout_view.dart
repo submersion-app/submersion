@@ -26,12 +26,13 @@ export 'package:submersion/features/trim_calculator/presentation/widgets/trim_tr
 
 /// The trim calculator's working area (issue #5028), four cards: Your lead
 /// (a row per weight); Your diver, the side view (drag a chip to move it,
-/// tap it to change its side) with the pitch gauge and the pose sliders,
+/// tap it to change its side) with the pitch gauge and the arms, knees and
+/// cylinder sliders,
 /// and the rear view (drag a weight across to change its side) with the
-/// roll gauge; Trim (the verdict, the moments and what would level you);
-/// and Gear on this rig (each item, the cylinder and time sliders, test
-/// items). A wide window sets the two views side by side. Nothing in it is
-/// saved.
+/// roll gauge, then the time slider across both; Trim (the verdict, the
+/// moments and what would level you); and Gear on this rig (each item and
+/// test items). A wide window sets the two views side by side. Nothing in
+/// it is saved.
 class TrimTryoutView extends StatefulWidget {
   const TrimTryoutView({
     super.key,
@@ -168,11 +169,7 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
                 const SizedBox(height: Spacing.s12),
                 _trimCard(context),
                 const SizedBox(height: Spacing.s12),
-                TrimGearCard(
-                  controller: _c,
-                  moments: widget.moments,
-                  units: widget.units,
-                ),
+                TrimGearCard(controller: _c, units: widget.units),
                 const SizedBox(height: Spacing.s16),
               ],
             );
@@ -203,12 +200,13 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
           controller: _c,
           moments: widget.moments,
           units: widget.units,
-          group: TrimSliderGroup.pose,
+          group: TrimSliderGroup.side,
         ),
       ],
     );
+    final Widget views;
     if (width >= TrimTryoutView.sideBySideWidth) {
-      return Row(
+      views = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: side),
@@ -219,18 +217,34 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
           ),
         ],
       );
+    } else {
+      views = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          side,
+          const SizedBox(height: Spacing.s12),
+          Center(
+            child: SizedBox(
+              width: width < _behindMaxWidth ? width : _behindMaxWidth,
+              child: behind,
+            ),
+          ),
+        ],
+      );
     }
+    // Time spans both views: moving through the dive changes pitch and roll.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        side,
+        views,
         const SizedBox(height: Spacing.s12),
-        Center(
-          child: SizedBox(
-            width: width < _behindMaxWidth ? width : _behindMaxWidth,
-            child: behind,
-          ),
+        TrimTryoutSliders(
+          controller: _c,
+          moments: widget.moments,
+          units: widget.units,
+          group: TrimSliderGroup.time,
         ),
       ],
     );

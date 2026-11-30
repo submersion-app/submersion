@@ -17,16 +17,18 @@ class TrimMoment {
 
 /// Which of the try-out's sliders a [TrimTryoutSliders] shows.
 enum TrimSliderGroup {
-  /// Arms and knees: under the side view, so the diver moves in sight.
-  pose,
+  /// Arms, knees and the cylinder's height: under the side view, whose pitch
+  /// they change, so the diver moves in sight.
+  side,
 
-  /// Cylinder height and time: with the rest of Try a change.
-  rig,
+  /// Time through the dive: under both views, as it moves pitch and roll.
+  time,
 }
 
-/// The try-out's sliders (issue #5028), one row each: name, slider and its
-/// value now. Arms and knees pose the diver, cylinder height slides a back
-/// cylinder on its band, and time moves through the dive.
+/// The try-out's sliders (issue #5028), each compact: its name and value
+/// on one line over a short slider. Arms and knees pose the diver, cylinder
+/// height slides a back cylinder on its band, and time moves through the
+/// dive. The side group sets its sliders in a row, two to a row on a phone.
 class TrimTryoutSliders extends StatelessWidget {
   const TrimTryoutSliders({
     super.key,
@@ -46,10 +48,8 @@ class TrimTryoutSliders extends StatelessWidget {
   static const timeKey = ValueKey('trim-time');
   static const tankKey = ValueKey('trim-tank-height');
 
-  /// The value column's width: fixed, so the slider does not change length
-  /// under the finger as its value's words change. Wide enough for "10 cm
-  /// down" or "45:00, 30.0 m"; a longer translation wraps.
-  static const double valueWidth = 104;
+  /// From this width the side group's sliders share one row.
+  static const double oneRowWidth = 480;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +61,7 @@ class TrimTryoutSliders extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
 
-    TableRow row({
+    Widget cell({
       required Key key,
       required String label,
       required String value,
@@ -70,94 +70,133 @@ class TrimTryoutSliders extends StatelessWidget {
       required ValueChanged<double> onChanged,
       double min = 0,
       int? divisions,
-    }) => TableRow(
+    }) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.only(end: Spacing.s8),
-          child: Text(label, style: theme.textTheme.labelLarge),
+        // The value at the end of the name's line, or under it when a long
+        // name or translation leaves no room.
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Spacing.s8,
+          children: [
+            Text(label, style: theme.textTheme.labelLarge),
+            Text(value, style: small),
+          ],
         ),
-        Slider(
-          key: key,
-          value: current,
-          min: min,
-          max: max,
-          divisions: divisions,
-          semanticFormatterCallback: (_) => value,
-          onChanged: onChanged,
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            trackHeight: _trackHeight,
+            padding: EdgeInsets.zero,
+            thumbShape: const RoundSliderThumbShape(
+              enabledThumbRadius: _thumbRadius,
+            ),
+            overlayShape: const RoundSliderOverlayShape(
+              overlayRadius: _overlayRadius,
+            ),
+          ),
+          child: SizedBox(
+            height: _sliderHeight,
+            child: Slider(
+              key: key,
+              value: current,
+              min: min,
+              max: max,
+              divisions: divisions,
+              semanticFormatterCallback: (_) => value,
+              onChanged: onChanged,
+            ),
+          ),
         ),
-        Text(value, style: small, textAlign: TextAlign.end),
       ],
     );
 
-    // The calculator opens at the rest anchor, the time its scene was built
-    // for.
-    final timeIndex = moments.isEmpty
-        ? 0
-        : _nearestIndex(moments, c.timestamp ?? c.scene.timestamp);
-    return Table(
-      columnWidths: const {
-        0: IntrinsicColumnWidth(),
-        1: FlexColumnWidth(),
-        2: FixedColumnWidth(valueWidth),
+    if (group == TrimSliderGroup.time) {
+      if (moments.length < 2) return const SizedBox.shrink();
+      // The calculator opens at the rest anchor, the time its scene was
+      // built for.
+      final timeIndex = _nearestIndex(
+        moments,
+        c.timestamp ?? c.scene.timestamp,
+      );
+      return cell(
+        key: timeKey,
+        label: l10n.trim_tryout_time,
+        value: l10n.trim_tryout_timeLabel(
+          _clock(moments[timeIndex].timestamp),
+          units.formatDepth(moments[timeIndex].depthM),
+        ),
+        current: timeIndex.toDouble(),
+        max: (moments.length - 1).toDouble(),
+        // No divisions: a long dive has thousands of samples, one tick
+        // each; the value snaps to the nearest sample instead.
+        onChanged: (v) {
+          final t = moments[v.round()].timestamp;
+          if (t != c.timestamp) c.setTimestamp(t);
+        },
+      );
+    }
+
+    final cells = [
+      cell(
+        key: armsKey,
+        label: l10n.trim_tryout_arms,
+        value: _arms(l10n, pose.armReach),
+        current: pose.armReach,
+        max: 1,
+        // The pose now, not the build's: a second slider moved before the
+        // rebuild must not undo the first.
+        onChanged: (v) => c.setPose(c.pose.copyWith(armReach: v)),
+      ),
+      cell(
+        key: kneesKey,
+        label: l10n.trim_tryout_knees,
+        value: _knees(l10n, pose.kneeBendDeg),
+        current: pose.kneeBendDeg,
+        max: 90,
+        onChanged: (v) => c.setPose(c.pose.copyWith(kneeBendDeg: v)),
+      ),
+      // Instructors move a back-mounted cylinder on its band before they
+      // move lead (spec section 14 C).
+      if (c.hasBackTank)
+        cell(
+          key: tankKey,
+          label: l10n.trim_tryout_tankHeight,
+          value: _tank(l10n, c.tankShiftM),
+          current: c.tankShiftM,
+          min: -kTrimTankShiftMaxM,
+          max: kTrimTankShiftMaxM,
+          // One centimetre a step.
+          divisions: (kTrimTankShiftMaxM * 200).round(),
+          onChanged: c.setTankShift,
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final perRow = width >= oneRowWidth ? 3 : 2;
+        final cellWidth = (width - (perRow - 1) * Spacing.s16) / perRow;
+        // Aligned at the foot, so the sliders in a row stay level when one
+        // value takes a second line.
+        return Wrap(
+          spacing: Spacing.s16,
+          runSpacing: Spacing.s8,
+          crossAxisAlignment: WrapCrossAlignment.end,
+          children: [
+            for (final c in cells) SizedBox(width: cellWidth, child: c),
+          ],
+        );
       },
-      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-      children: [
-        if (group == TrimSliderGroup.pose) ...[
-          row(
-            key: armsKey,
-            label: l10n.trim_tryout_arms,
-            value: _arms(l10n, pose.armReach),
-            current: pose.armReach,
-            max: 1,
-            // The pose now, not the build's: a second slider moved before the
-            // rebuild must not undo the first.
-            onChanged: (v) => c.setPose(c.pose.copyWith(armReach: v)),
-          ),
-          row(
-            key: kneesKey,
-            label: l10n.trim_tryout_knees,
-            value: _knees(l10n, pose.kneeBendDeg),
-            current: pose.kneeBendDeg,
-            max: 90,
-            onChanged: (v) => c.setPose(c.pose.copyWith(kneeBendDeg: v)),
-          ),
-        ],
-        if (group == TrimSliderGroup.rig) ...[
-          // Instructors move a back-mounted cylinder on its band before they
-          // move lead (spec section 14 C).
-          if (c.hasBackTank)
-            row(
-              key: tankKey,
-              label: l10n.trim_tryout_tankHeight,
-              value: _tank(l10n, c.tankShiftM),
-              current: c.tankShiftM,
-              min: -kTrimTankShiftMaxM,
-              max: kTrimTankShiftMaxM,
-              // One centimetre a step.
-              divisions: (kTrimTankShiftMaxM * 200).round(),
-              onChanged: c.setTankShift,
-            ),
-          if (moments.length > 1)
-            row(
-              key: timeKey,
-              label: l10n.trim_tryout_time,
-              value: l10n.trim_tryout_timeLabel(
-                _clock(moments[timeIndex].timestamp),
-                units.formatDepth(moments[timeIndex].depthM),
-              ),
-              current: timeIndex.toDouble(),
-              max: (moments.length - 1).toDouble(),
-              // No divisions: a long dive has thousands of samples, one tick
-              // each; the value snaps to the nearest sample instead.
-              onChanged: (v) {
-                final t = moments[v.round()].timestamp;
-                if (t != c.timestamp) c.setTimestamp(t);
-              },
-            ),
-        ],
-      ],
     );
   }
+
+  /// The compact slider: a thin track and a small thumb in a short row, so
+  /// four sliders take little more room than two did.
+  static const double _sliderHeight = 28;
+  static const double _trackHeight = 3;
+  static const double _thumbRadius = 7;
+  static const double _overlayRadius = 14;
 
   static String _arms(AppLocalizations l10n, double reach) {
     if (reach <= 0.005) return l10n.trim_tryout_armsSides;

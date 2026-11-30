@@ -10,24 +10,20 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_se
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_test_item_form.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_sliders.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Gear on this rig (issue #5028): every item that is not a lead row, as
 /// worn, saying whether it sinks or floats. Gear on a spot with sides swaps
 /// between Left and Right; cylinders and the rest show where they are.
-/// Test items, added at the foot, move like lead and can be removed. The
-/// cylinder height and time sliders sit here with the rig they change.
+/// Test items, added at the foot, move like lead and can be removed.
 class TrimGearCard extends StatelessWidget {
   const TrimGearCard({
     super.key,
     required this.controller,
-    required this.moments,
     required this.units,
   });
 
   final TrimTryoutController controller;
-  final List<TrimMoment> moments;
   final UnitFormatter units;
 
   static ValueKey<String> rowKey(String id) => ValueKey('trim-gear-$id');
@@ -92,13 +88,6 @@ class TrimGearCard extends StatelessWidget {
             },
           ),
           const SizedBox(height: Spacing.s16),
-          TrimTryoutSliders(
-            controller: controller,
-            moments: moments,
-            units: units,
-            group: TrimSliderGroup.rig,
-          ),
-          const SizedBox(height: Spacing.s8),
           TrimTestItemForm(units: units, onAdd: controller.addTestItem),
         ],
       ),
