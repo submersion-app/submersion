@@ -294,6 +294,16 @@ class LocalSiteCatalogue implements SiteCatalogue {
   });
 
   @override
+  Future<DateTime?> generatedAt() => _read(null, (db) async {
+    final row =
+        await (db.select(db.siteCatalogueMeta)
+              ..where((meta) => meta.key.equals(kSiteCatalogueMetaGeneratedAt)))
+            .getSingleOrNull();
+    final text = row?.value;
+    return text == null ? null : DateTime.tryParse(text)?.toUtc();
+  });
+
+  @override
   Future<CatalogueWithdrawal?> withdrawal(String id) => _read(null, (db) async {
     final row =
         await (db.select(db.siteCatalogueMeta)
