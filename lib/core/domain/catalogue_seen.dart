@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -111,3 +113,10 @@ Map<String, CatalogueSeen> catalogueSeenWith(
 bool catalogueMayUse(DateTime? catalogueDate, CatalogueSeen? entry) =>
     catalogueDate != null &&
     (entry == null || !catalogueDate.isBefore(entry.asOf));
+
+/// A review row's corrections as one key (issue #5218): each field and its
+/// new value, sorted by field and encoded as JSON, so no value can read as
+/// another field's entry and equal corrections always give the same key.
+String catalogueUpdatesKey(Map<String, Object?> newValues) => jsonEncode({
+  for (final field in newValues.keys.toList()..sort()) field: newValues[field],
+});

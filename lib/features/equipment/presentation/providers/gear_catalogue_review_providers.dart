@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -174,11 +175,10 @@ class GearCatalogueReviewNotifier
   Set<String> _seeded = const {};
 
   static String _seedKey(GearCataloguePair pair) {
-    final updates = [
-      for (final row in pair.offer.updates)
-        '${row.fieldName}=${row.recordValue}',
-    ]..sort();
-    return '${pair.item.id}|${pair.record.id}|${updates.join(',')}';
+    final updates = catalogueUpdatesKey({
+      for (final row in pair.offer.updates) row.fieldName: row.recordValue,
+    });
+    return '${pair.item.id}|${pair.record.id}|$updates';
   }
 
   void _take(AsyncValue<List<GearCataloguePair>> next) {

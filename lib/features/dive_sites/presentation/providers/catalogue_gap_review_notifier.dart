@@ -1,3 +1,4 @@
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_gap_service.dart';
@@ -102,11 +103,11 @@ class CatalogueGapReviewNotifier
   Map<String, String> _recordBySite = const {};
 
   static String _seedKey(CataloguePair pair) {
-    final updates = [
+    final updates = catalogueUpdatesKey({
       for (final MapEntry(:key, :value) in pair.updates.entries)
-        '${key.name}=${value.now}',
-    ]..sort();
-    return '${pair.site.id}|${pair.record.id}|${updates.join(',')}';
+        key.name: value.now,
+    });
+    return '${pair.site.id}|${pair.record.id}|$updates';
   }
 
   void _take(AsyncValue<List<CataloguePair>> next) {
