@@ -93,8 +93,12 @@ List<double> _steps(double stepKg, double upTo) => [
   for (var k = 1; k * stepKg <= upTo + 1e-9; k++) k * stepKg,
 ];
 
-Iterable<TrimElement> _lead(TrimScene s) =>
-    s.elements.where((e) => e.kind == TrimElementKind.lead && e.sinkKg > 0);
+/// The lead a fix may take from: the diver's own weights. Lead built into
+/// gear (a weighted backplate, a weight belt logged as gear, an item with
+/// an [TrimElement.itemId]) stays where it is, as it does in the calculator.
+Iterable<TrimElement> _lead(TrimScene s) => s.elements.where(
+  (e) => e.kind == TrimElementKind.lead && e.itemId == null && e.sinkKg > 0,
+);
 
 /// The lead in [s], grouped by spot, the spot furthest toward the feet
 /// first (toward the head first when [headFirst]).

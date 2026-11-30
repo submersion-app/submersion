@@ -16,6 +16,7 @@ import 'package:submersion/features/weight_planner/presentation/providers/plan_r
 import 'package:submersion/features/weight_planner/presentation/providers/weight_planner_providers.dart';
 import 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_sliders.dart';
 import 'package:submersion/features/weight_planner/presentation/widgets/rig_composer.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
 
 export 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_sliders.dart';
 
@@ -114,8 +115,7 @@ class _PlanRigEditorState extends ConsumerState<PlanRigEditor> {
       }
     }
     if (!rig.tanksSeeded && presets != null && presets.isNotEmpty) {
-      _rig.markSeeded(tanks: true);
-      if (rig.tanks.isEmpty) _rig.addTank(presets.first);
+      _rig.seedTanks(presets.first);
     }
   }
 
@@ -147,30 +147,50 @@ class _PlanRigEditorState extends ConsumerState<PlanRigEditor> {
       diverId: diverId,
     );
     if (!mounted) return;
-    _rig.setGear([...merged, ...expansion.newItems], expansion.provenance);
+    // The rig as it is now: gear removed while the parts were looked up
+    // stays removed.
+    final current = ref.read(planRigNotifierProvider).gear;
+    final ids = {for (final g in current) g.id};
+    final kept = [
+      ...current,
+      for (final item in [...items, ...expansion.newItems])
+        if (!ids.contains(item.id)) item,
+    ];
+    final keptIds = {for (final g in kept) g.id};
+    _rig.setGear(kept, [
+      for (final p in expansion.provenance)
+        if (keptIds.contains(p.equipmentId)) p,
+    ]);
   }
 
   Future<void> _saveBodyWeight(UnitFormatter units) async {
     final body = planRigBody(ref.read(planRigNotifierProvider), units);
     final kg = body.weightKg;
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (kg == null || diverId == null || !mounted) return;
-    final now = DateTime.now();
-    await ref
-        .read(diverWeightEntryRepositoryProvider)
-        .createEntry(
-          DiverWeightEntry(
-            id: '',
-            diverId: diverId,
-            measuredAt: now,
-            weightKg: kg,
-            heightCm: body.heightCm,
-            bodyFatPercent: body.bodyFatPercent,
-            createdAt: now,
-            updatedAt: now,
-          ),
-        );
-    ref.invalidate(diverWeightEntriesProvider);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.recordEdit_saveFailed;
+    try {
+      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      if (kg == null || diverId == null || !mounted) return;
+      final now = DateTime.now();
+      await ref
+          .read(diverWeightEntryRepositoryProvider)
+          .createEntry(
+            DiverWeightEntry(
+              id: '',
+              diverId: diverId,
+              measuredAt: now,
+              weightKg: kg,
+              heightCm: body.heightCm,
+              bodyFatPercent: body.bodyFatPercent,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      ref.invalidate(diverWeightEntriesProvider);
+    } catch (_) {
+      // The messenger was taken before the wait: the editor may be gone.
+      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 
   @override

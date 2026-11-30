@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
@@ -31,7 +32,7 @@ Future<String?> showTrimDivePicker(BuildContext context) => showDialog<String>(
   ];
   return parts.isEmpty
       ? (title: date, subtitle: null)
-      : (title: parts.join(' - '), subtitle: date);
+      : (title: parts.join(' · '), subtitle: date);
 }
 
 class _TrimDivePicker extends ConsumerStatefulWidget {
@@ -71,7 +72,7 @@ class _TrimDivePickerState extends ConsumerState<_TrimDivePicker> {
               ),
               onChanged: (value) => setState(() => _query = value),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Expanded(
               child: DebouncedSearchResults<DiveSummary>(
                 query: _query,
@@ -97,8 +98,8 @@ class _TrimDivePickerState extends ConsumerState<_TrimDivePicker> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                errorBuilder: (context, error) =>
-                    Center(child: Text(error.toString())),
+                errorBuilder: (context, _) =>
+                    Center(child: Text(l10n.common_error_tryAgain)),
               ),
             ),
           ],
@@ -123,7 +124,8 @@ class _RecentDives extends ConsumerWidget {
       .when(
         data: (dives) => _DiveList(dives: dives),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, _) => Center(child: Text(error.toString())),
+        error: (_, _) =>
+            Center(child: Text(context.l10n.common_error_tryAgain)),
       );
 }
 

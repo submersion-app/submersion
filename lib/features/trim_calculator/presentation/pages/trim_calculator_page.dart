@@ -101,14 +101,21 @@ class _TrimCalculatorPageState extends State<TrimCalculatorPage> {
             children: [
               for (final start in TrimStart.values)
                 if (_built.contains(start))
+                  // Kept alive while hidden, so its edits stay; out of
+                  // sight, it takes no keyboard focus either.
                   Offstage(
                     offstage: start != _start,
                     child: TickerMode(
                       enabled: start == _start,
-                      child: switch (start) {
-                        TrimStart.gear => const TrimGearStart(),
-                        TrimStart.dive => TrimDiveStart(diveId: widget.diveId),
-                      },
+                      child: ExcludeFocus(
+                        excluding: start != _start,
+                        child: switch (start) {
+                          TrimStart.gear => const TrimGearStart(),
+                          TrimStart.dive => TrimDiveStart(
+                            diveId: widget.diveId,
+                          ),
+                        },
+                      ),
                     ),
                   ),
             ],

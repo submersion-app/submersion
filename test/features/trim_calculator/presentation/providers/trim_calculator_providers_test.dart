@@ -69,4 +69,33 @@ void main() {
       ['logged'],
     );
   });
+
+  test('the picker pages past a run of plans to fill its list', () async {
+    final after = <String?>[];
+    final dives = await findRecentLoggedDives((cursor) async {
+      after.add(cursor?.id);
+      final page = after.length - 1;
+      if (page == 0) {
+        return [
+          for (var i = 0; i < kTrimLatestDiveScan; i++)
+            summary('plan-$i', planned: true),
+        ];
+      }
+      return [
+        for (var i = 0; i < kTrimLatestDiveScan; i++) summary('logged-$i'),
+      ];
+    }, want: 3);
+    expect(dives.map((d) => d.id), ['logged-0', 'logged-1', 'logged-2']);
+    expect(after, [null, 'plan-49']);
+  });
+
+  test('the picker stops at the end of a short log', () async {
+    final dives = await findRecentLoggedDives(
+      (cursor) async => cursor == null
+          ? [summary('plan', planned: true), summary('logged')]
+          : throw StateError('read past the end'),
+      want: 50,
+    );
+    expect(dives.map((d) => d.id), ['logged']);
+  });
 }

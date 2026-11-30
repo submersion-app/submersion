@@ -51,7 +51,11 @@ class _TrimGearStartState extends ConsumerState<TrimGearStart> {
     final c = _controller;
     if (c != null && setId == _setId) {
       if (!identical(source, _source) || body != _body) {
-        c.rebase(_sceneAt(source, body), modelLeadKg: source.seedLeadKg);
+        c.rebase(
+          _sceneAt(source, body),
+          modelLeadKg: source.seedLeadKg,
+          seedLeadRows: source.seedRows,
+        );
       }
     } else {
       // The old controller may still be listened to by the frame being
@@ -128,7 +132,7 @@ class _TrimGearStartState extends ConsumerState<TrimGearStart> {
     } else if (sourceAsync.hasError) {
       figure = Padding(
         padding: const EdgeInsets.all(Spacing.s16),
-        child: Text(sourceAsync.error.toString()),
+        child: Text(l10n.common_error_tryAgain),
       );
     } else {
       figure = Padding(

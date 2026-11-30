@@ -21,19 +21,23 @@ String? latestLoggedDiveId(List<DiveSummary> newestFirst) =>
 /// logged dive.
 const kTrimLatestDiveScan = 50;
 
-/// The latest logged dive, reading [page] (summaries newest first, after a
-/// cursor; null for the first page) a page at a time until one is found or
-/// the log ends, so any run of plans and drafts ahead of it is passed over.
-/// The date-sorted list pages by cursor: it ignores an offset.
-Future<String?> findLatestLoggedDiveId(
-  Future<List<DiveSummary>> Function(DiveSummaryCursor? after) page,
-) async {
+/// The newest [want] logged dives, reading [page] (summaries newest first,
+/// after a cursor; null for the first page) a page at a time until enough
+/// are found or the log ends, so any run of plans and drafts ahead of them
+/// is passed over. The date-sorted list pages by cursor: it ignores an
+/// offset.
+Future<List<DiveSummary>> findRecentLoggedDives(
+  Future<List<DiveSummary>> Function(DiveSummaryCursor? after) page, {
+  required int want,
+}) async {
+  var found = const <DiveSummary>[];
   DiveSummaryCursor? after;
   while (true) {
     final rows = await page(after);
-    final id = latestLoggedDiveId(rows);
-    if (id != null) return id;
-    if (rows.length < kTrimLatestDiveScan) return null;
+    found = [...found, ...loggedDives(rows)];
+    if (found.length >= want || rows.length < kTrimLatestDiveScan) {
+      return found.take(want).toList();
+    }
     final last = rows.last;
     after = DiveSummaryCursor(
       sortTimestamp: last.sortTimestamp,
@@ -42,6 +46,11 @@ Future<String?> findLatestLoggedDiveId(
     );
   }
 }
+
+/// The latest logged dive, reading [page] as [findRecentLoggedDives] does.
+Future<String?> findLatestLoggedDiveId(
+  Future<List<DiveSummary>> Function(DiveSummaryCursor? after) page,
+) async => (await findRecentLoggedDives(page, want: 1)).firstOrNull?.id;
 
 /// The diver's latest logged dive, which the trim calculator opens on when
 /// it is not handed one (issue #5028); null for a log with none.
@@ -65,17 +74,20 @@ final trimCalculatorLatestDiveIdProvider = FutureProvider.autoDispose<String?>((
 const kTrimDivePickerRecentCount = 50;
 
 /// The recent logged dives the trim calculator's dive picker offers as its
-/// default list: plans and open drafts have no logged model to weigh.
+/// default list, read past any run of plans and open drafts, which have no
+/// logged model to weigh.
 /// Summaries: the rows show only number, site and date.
 final trimCalculatorRecentDivesProvider =
     FutureProvider.autoDispose<List<DiveSummary>>((ref) async {
       final repository = ref.watch(diveRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchDivesChanges());
       final diverId = ref.watch(currentDiverIdProvider);
-      return loggedDives(
-        await repository.getDiveSummaries(
+      return findRecentLoggedDives(
+        (after) => repository.getDiveSummaries(
           diverId: diverId,
-          limit: kTrimDivePickerRecentCount,
+          cursor: after,
+          limit: kTrimLatestDiveScan,
         ),
+        want: kTrimDivePickerRecentCount,
       );
     });

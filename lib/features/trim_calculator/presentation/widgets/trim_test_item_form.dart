@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
@@ -89,7 +90,7 @@ class _TrimTestItemFormState extends State<TrimTestItemForm> {
                 },
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: Spacing.s12),
             Expanded(
               child: TextField(
                 key: TrimTestItemForm.weightKey,
@@ -115,7 +116,7 @@ class _TrimTestItemFormState extends State<TrimTestItemForm> {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: Spacing.s8),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: OutlinedButton.icon(

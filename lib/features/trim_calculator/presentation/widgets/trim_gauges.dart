@@ -77,6 +77,10 @@ class _Gauge extends StatelessWidget {
   final String end;
   final Color color;
 
+  /// The gauge's name column: one width for both gauges, so their bars line
+  /// up when the pitch and roll gauges sit one above the other.
+  static const double _labelWidth = 56;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -91,7 +95,10 @@ class _Gauge extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 56, child: Text(label, style: small)),
+          SizedBox(
+            width: _labelWidth,
+            child: Text(label, style: small),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -107,7 +114,7 @@ class _Gauge extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: Spacing.s2),
                 Row(
                   children: [
                     Expanded(child: Text(start, style: small)),
@@ -162,5 +169,8 @@ class _GaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GaugePainter old) =>
-      old.fraction != fraction || old.color != color || old.track != track;
+      old.fraction != fraction ||
+      old.color != color ||
+      old.track != track ||
+      old.centre != centre;
 }

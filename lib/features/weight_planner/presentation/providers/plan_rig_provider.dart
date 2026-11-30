@@ -1,8 +1,10 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/equipment/domain/services/gear_expander.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/weight_planner/domain/plan_rig.dart';
 
@@ -13,7 +15,28 @@ export 'package:submersion/features/weight_planner/domain/plan_rig.dart';
 /// saved.
 class PlanRigNotifier extends Notifier<PlanRig> {
   @override
-  PlanRig build() => const PlanRig();
+  PlanRig build() {
+    // Each diver plans their own rig: another diver starts a fresh one,
+    // with their own profile offered again.
+    ref.watch(currentDiverIdProvider);
+    // The body fields hold text as typed, read in the diver's units, so a
+    // unit change clears them and offers the profile again in the new one.
+    ref.listen(
+      settingsProvider.select((s) => s.weightUnit),
+      (_, _) =>
+          state = state.copyWith(bodyWeightText: '', bodyWeightSeeded: false),
+    );
+    ref.listen(
+      settingsProvider.select((s) => s.depthUnit),
+      (_, _) => state = state.copyWith(
+        heightCmText: '',
+        heightFeetText: '',
+        heightInchesText: '',
+        heightSeeded: false,
+      ),
+    );
+    return const PlanRig();
+  }
 
   /// The gear as expanded (assemblies into their parts), with where each
   /// item came from.
@@ -30,6 +53,16 @@ class PlanRigNotifier extends Notifier<PlanRig> {
           if (!gone.contains(g.id)) g,
       ],
       provenance: GearExpander.removeSubtree(state.provenance, item.id),
+    );
+  }
+
+  /// Offers [first] as the rig's cylinder once a run, in one change, so a
+  /// listener tells the seed from the diver adding one.
+  void seedTanks(TankPresetEntity first) {
+    if (state.tanksSeeded) return;
+    state = state.copyWith(
+      tanksSeeded: true,
+      tanks: state.tanks.isEmpty ? [first] : null,
     );
   }
 

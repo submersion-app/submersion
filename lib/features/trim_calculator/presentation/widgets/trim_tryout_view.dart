@@ -24,12 +24,13 @@ import 'package:submersion/l10n/l10n_extension.dart';
 export 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_sliders.dart'
     show TrimMoment;
 
-/// The trim calculator's working area (issue #5028): the side view (drag a
-/// chip to move it, tap it to change its side) and the behind view (drag a
-/// weight across to change its side), then the results (gauges, moments,
-/// what would level you) and the controls (sliders, a test item, the
-/// Weights and gear list, Reset). A wide window sets the two views side by
-/// side and the results and controls in two columns. Nothing in it is
+/// The trim calculator's working area (issue #5028), four cards: Your lead
+/// (a row per weight); Your diver, the side view (drag a chip to move it,
+/// tap it to change its side) with the pitch gauge and the pose sliders,
+/// and the rear view (drag a weight across to change its side) with the
+/// roll gauge; Trim (the verdict, the moments and what would level you);
+/// and Gear on this rig (each item, the cylinder and time sliders, test
+/// items). A wide window sets the two views side by side. Nothing in it is
 /// saved.
 class TrimTryoutView extends StatefulWidget {
   const TrimTryoutView({
@@ -59,9 +60,6 @@ class TrimTryoutView extends StatefulWidget {
 
   /// From this width the behind view sits beside the side view.
   static const double sideBySideWidth = 600;
-
-  /// From this width the results and the controls take a column each.
-  static const double twoColumnWidth = 840;
 
   @override
   State<TrimTryoutView> createState() => _TrimTryoutViewState();

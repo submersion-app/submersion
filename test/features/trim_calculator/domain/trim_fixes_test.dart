@@ -218,4 +218,33 @@ void main() {
       );
     }
   });
+
+  test('lead built into gear is never dropped or moved', () {
+    // A weight belt and a weighted pouch logged as gear: built in, so the
+    // calculator keeps them where they are, and so must the fixes.
+    const belt = TrimElement(
+      id: 'gear-lead:belt',
+      label: 'Weight belt',
+      kind: TrimElementKind.lead,
+      sinkKg: 8,
+      spot: TrimSpot.waist,
+      itemId: 'belt',
+    );
+    const pouch = TrimElement(
+      id: 'gear-lead:pouch',
+      label: 'Pouch',
+      kind: TrimElementKind.lead,
+      sinkKg: 2,
+      spot: TrimSpot.hipPockets,
+      lateral: TrimLateral.left,
+      itemId: 'pouch',
+    );
+    final s = scene([tank, belt, pouch], net: -3);
+    expect(s.trimIn(pose).pitch, isNot(TrimVerdict.level));
+    expect(s.trimIn(pose).roll, isNot(RollVerdict.level));
+    final kinds = fixes(s).map((f) => f.kind);
+    expect(kinds, isNot(contains(TrimFixKind.lessLead)));
+    expect(kinds, isNot(contains(TrimFixKind.moveLead)));
+    expect(kinds, isNot(contains(TrimFixKind.moveAcross)));
+  });
 }

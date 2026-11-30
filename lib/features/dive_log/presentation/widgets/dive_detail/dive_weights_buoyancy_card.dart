@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -91,14 +92,14 @@ class DiveWeightsBuoyancyCard extends ConsumerWidget {
               DiveWeightRows(dive: dive),
             ],
             if (outcome != null) ...[
-              SizedBox(height: showWeights ? 4 : 8),
+              SizedBox(height: showWeights ? Spacing.s4 : Spacing.s8),
               TextButton.icon(
                 key: trimLinkKey,
                 icon: const Icon(Icons.balance),
                 label: Text(context.l10n.trim_card_openCalculator),
                 onPressed: () => openTrimCalculator(context, diveId: stored.id),
               ),
-              const Divider(height: 16),
+              const Divider(height: Spacing.s16),
             ],
             BuoyancySection(diveId: stored.id, dive: stored, units: units),
           ],

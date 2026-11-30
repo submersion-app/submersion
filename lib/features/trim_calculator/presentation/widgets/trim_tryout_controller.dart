@@ -35,12 +35,14 @@ class TrimTryoutController extends ChangeNotifier {
   final int? openingTimestamp;
 
   /// The rows the try-out starts from, and Reset returns to: given (From
-  /// your gear) or the scene's logged weights (From a dive).
-  late final List<TrimLeadRow> _seed;
+  /// your gear, renewed with the rig) or the scene's logged weights (From a
+  /// dive).
+  late List<TrimLeadRow> _seed;
 
   /// The lead the buoyancy model already weighed: a change to the rows
   /// moves the model's net by the difference.
   late double _modelLeadKg;
+  double get modelLeadKg => _modelLeadKg;
   late List<TrimLeadRow> _rows;
   int _nextRow = 0;
   int _nextTest = 0;
@@ -325,11 +327,17 @@ class TrimTryoutController extends ChangeNotifier {
 
   /// Builds the scene from [sceneAt] now, whose model weighed
   /// [modelLeadKg] of the rows' lead, keeping every row, move, test item,
-  /// pose and time: From your gear's rig changed (a cylinder, the water, the
-  /// body), not the diver's try-out.
-  void rebase(TrimSceneAt sceneAt, {required double modelLeadKg}) {
+  /// pose and time: the rig changed (a cylinder, the water, the body, the
+  /// model), not the diver's try-out. [seedLeadRows], when given, is what
+  /// Reset returns to from now on: the lead the rig now suggests.
+  void rebase(
+    TrimSceneAt sceneAt, {
+    required double modelLeadKg,
+    List<TrimLeadRow>? seedLeadRows,
+  }) {
     _sceneAt = sceneAt;
     _modelLeadKg = modelLeadKg;
+    if (seedLeadRows != null) _seed = seedLeadRows;
     _changed();
   }
 

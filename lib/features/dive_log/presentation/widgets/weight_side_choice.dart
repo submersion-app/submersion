@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -22,7 +23,7 @@ class WeightSideChoice extends StatelessWidget {
     return Row(
       children: [
         Text(l10n.diveLog_weight_side_label),
-        const SizedBox(width: 12),
+        const SizedBox(width: Spacing.s12),
         Flexible(
           child: SegmentedButton<WeightSide?>(
             showSelectedIcon: false,

@@ -7,6 +7,7 @@ import 'package:submersion/core/buoyancy/weight_observation.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
@@ -95,6 +96,7 @@ void main() {
     DiverBodyProfile bodyProfile = (sex: null, ageYears: null),
     AppSettings? settings,
     bool settle = true,
+    Widget child = const WeightPlannerPage(),
   }) async {
     final base = await getBaseOverrides(
       tankPresets: [
@@ -132,7 +134,7 @@ void main() {
           diverBodyProfileProvider.overrideWith((ref) async => bodyProfile),
           ...extraOverrides,
         ],
-        child: const WeightPlannerPage(),
+        child: child,
       ),
     );
     if (settle) {
@@ -165,6 +167,26 @@ void main() {
     expect(predictedText(tester), isNotNull);
     expect(find.textContaining('Based on 12 logged dives'), findsOneWidget);
   });
+
+  testWidgets(
+    'opening on a warm model shows no change the diver did not make',
+    (tester) async {
+      // The model already fitted (the dive page's buoyancy card keeps it), so
+      // the first cylinder the editor seeds is weighed at once.
+      await pumpPage(
+        tester,
+        child: Consumer(
+          builder: (context, ref, _) =>
+              ref.watch(weightCalibrationProvider).hasValue
+              ? const WeightPlannerPage()
+              : const SizedBox.shrink(),
+        ),
+      );
+      expect(find.byType(WeightPlannerPage), findsOneWidget);
+      expect(find.textContaining('vs previous rig'), findsNothing);
+      await tester.pump(const Duration(seconds: 5));
+    },
+  );
 
   testWidgets('adding gear through the picker changes the prediction', (
     tester,
@@ -324,6 +346,28 @@ void main() {
       'diver-1',
     );
     expect(entries.single.weightKg, 85.0);
+  });
+
+  testWidgets('a failed save to the profile says so', (tester) async {
+    await pumpPage(
+      tester,
+      latestWeight: null,
+      extraOverrides: [
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'diver-1'),
+        diverWeightEntryRepositoryProvider.overrideWithValue(
+          _FailingWeightEntries(),
+        ),
+      ],
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Body Weight (optional)'),
+      '85',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save weight to profile'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining("Couldn't save"), findsOneWidget);
   });
 
   testWidgets('an unreadable body weight says why (#1900)', (tester) async {
@@ -691,4 +735,11 @@ void main() {
       expect(entries.single.heightCm, 170.0);
     });
   });
+}
+
+/// A profile store whose writes fail, as a locked database's do.
+class _FailingWeightEntries extends DiverWeightEntryRepository {
+  @override
+  Future<DiverWeightEntry> createEntry(DiverWeightEntry entry) async =>
+      throw StateError('database is locked');
 }

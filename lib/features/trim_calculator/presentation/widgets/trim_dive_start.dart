@@ -69,7 +69,7 @@ class _TrimDiveStartState extends ConsumerState<TrimDiveStart> {
                   onChangeDive: _changeDive,
                 ),
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, _) => _Message(text: error.toString()),
+          error: (_, _) => _Message(text: context.l10n.common_error_tryAgain),
         );
   }
 }
@@ -100,9 +100,10 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
     super.dispose();
   }
 
-  /// The controller for this dive, outcome and body. Rebuilt only when one
-  /// of them changes (a saved edit, a new body weight), which starts the
-  /// try-out over on the new rig.
+  /// The controller for this dive, outcome and body. The dive's own saved
+  /// edit or a new body starts the try-out over on the new rig; the same
+  /// dive read again (another dive saved, a sync applied) or the model
+  /// refitted keeps the diver's changes.
   TrimTryoutController _controllerFor(
     Dive dive,
     BuoyancyTwinOutcome outcome,
@@ -110,15 +111,14 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
   ) {
     final b = _base;
     final c = _controller;
-    if (b != null &&
+    final sameRig =
+        b != null &&
         c != null &&
-        identical(b.dive, dive) &&
-        identical(b.outcome, outcome) &&
+        b.dive == dive &&
         b.heightCm == body.height &&
         b.bodyMassKg == body.mass &&
-        b.sex == body.sex) {
-      return c;
-    }
+        b.sex == body.sex;
+    if (sameRig && identical(b.outcome, outcome)) return c;
     final base = _base = TrimSceneBase(
       dive: dive,
       outcome: outcome,
@@ -126,6 +126,10 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
       bodyMassKg: body.mass,
       sex: body.sex,
     );
+    if (sameRig) {
+      c.rebase(base.at, modelLeadKg: c.modelLeadKg);
+      return c;
+    }
     // The old controller may still be listened to by the frame being built
     // over; let it go once that frame is done.
     final old = _controller;
@@ -155,7 +159,7 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
       }
       if (diveAsync.hasError) {
         return _Message(
-          text: diveAsync.error.toString(),
+          text: l10n.common_error_tryAgain,
           onChangeDive: widget.onChangeDive,
         );
       }
@@ -187,17 +191,17 @@ class _DiveTrimState extends ConsumerState<_DiveTrim> {
       );
     } else if (outcomeAsync.isLoading) {
       body = const Padding(
-        padding: EdgeInsets.all(32),
+        padding: EdgeInsets.all(Spacing.s32),
         child: Center(child: CircularProgressIndicator()),
       );
     } else if (outcomeAsync.hasError) {
       body = Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(outcomeAsync.error.toString()),
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: Text(l10n.common_error_tryAgain),
       );
     } else {
       body = Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Text(l10n.trim_calculator_cannotModel),
       );
     }
@@ -250,7 +254,7 @@ class _DiveHeader extends StatelessWidget {
       if (dive.diveNumber != null) '#${dive.diveNumber}',
       if (site != null && site.name.trim().isNotEmpty) site.name.trim(),
     ];
-    final title = parts.isEmpty ? units.formatDate(when) : parts.join(' - ');
+    final title = parts.isEmpty ? units.formatDate(when) : parts.join(' · ');
     final place = site?.locationString ?? '';
     final small = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -339,13 +343,13 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(Spacing.s24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(text, textAlign: TextAlign.center),
           if (onChangeDive != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: Spacing.s12),
             TextButton(
               key: TrimDiveStart.changeDiveKey,
               onPressed: onChangeDive,

@@ -52,6 +52,8 @@ class _WeightPlannerPageState extends ConsumerState<WeightPlannerPage> {
   /// shared.
   void _onRigChanged(PlanRig? before, PlanRig after, UnitFormatter units) {
     if (before == null) return;
+    // The editor's first cylinder is a seed, not the diver's change.
+    if (!before.tanksSeeded && after.tanksSeeded) return;
     final rigChanged =
         !identical(before.gear, after.gear) ||
         !identical(before.tanks, after.tanks) ||
