@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/presentation/pages/dive_detail_page
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/list_profile_cursor_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_profile_overlay.dart';
@@ -177,6 +178,31 @@ void main() {
     await pumpPage(tester);
     await scrollPastProfile(tester);
     expect(find.byType(PinnedProfileStrip), findsOneWidget);
+  });
+
+  // The list's mini profile shares the cursor through the page, which must
+  // keep bridging after the chart has scrolled away behind the strip.
+  testWidgets('the list scrub and the page share the cursor with the card '
+      'scrolled away (#5223)', (tester) async {
+    await pumpPage(tester);
+    await scrollPastProfile(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveDetailPage)),
+    );
+
+    container.read(listProfileCursorProvider.notifier).state = (
+      diveId: diveA.id,
+      seconds: 600,
+    );
+    await tester.pump();
+    expect(container.read(profileTrackingIndexProvider(diveA.id)), 60);
+
+    container.read(profileTrackingIndexProvider(diveA.id).notifier).state = 30;
+    await tester.pump();
+    expect(container.read(listProfileCursorProvider), (
+      diveId: diveA.id,
+      seconds: 300,
+    ));
   });
 
   bool overlayEnabled(WidgetTester tester) => tester
