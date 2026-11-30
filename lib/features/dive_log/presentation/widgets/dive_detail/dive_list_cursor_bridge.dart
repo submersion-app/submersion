@@ -16,7 +16,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_trac
 /// both ways, as `PopOutCursorBridge` does for the pop-out. It sits above
 /// the sections rather than beside the chart, so it keeps working while the
 /// chart has scrolled away behind the pinned strip. Adds nothing to [child].
-class DiveListCursorBridge extends ConsumerWidget {
+class DiveListCursorBridge extends ConsumerStatefulWidget {
   const DiveListCursorBridge({
     super.key,
     required this.diveId,
@@ -31,7 +31,38 @@ class DiveListCursorBridge extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DiveListCursorBridge> createState() =>
+      _DiveListCursorBridgeState();
+}
+
+class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
+  @override
+  void initState() {
+    super.initState();
+    // A row hovered and then clicked opens this page with the list already
+    // on this dive; the listeners below hear only later changes, so apply
+    // it once. After the first frame: no provider may change mid-build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final seconds = listCursorSecondsFor(
+        ref.read(listProfileCursorProvider),
+        widget.diveId,
+      );
+      if (seconds != null) {
+        setProfileCursorSeconds(
+          ref,
+          widget.diveId,
+          widget.chartProfile,
+          seconds,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final diveId = widget.diveId;
+    final chartProfile = widget.chartProfile;
     ref.listen<ListProfileCursor?>(listProfileCursorProvider, (prev, next) {
       final seconds = listCursorSecondsFor(next, diveId);
       if (seconds == listCursorSecondsFor(prev, diveId)) return;
@@ -53,6 +84,6 @@ class DiveListCursorBridge extends ConsumerWidget {
       }
       cursor.state = (diveId: diveId, seconds: chartProfile[index].timestamp);
     });
-    return child;
+    return widget.child;
   }
 }

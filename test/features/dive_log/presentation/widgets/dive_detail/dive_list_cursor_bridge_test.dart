@@ -114,5 +114,29 @@ void main() {
         seconds: 50,
       ));
     });
+
+    testWidgets('a list scrub already on this dive applies when the page '
+        'opens', (tester) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(listProfileCursorProvider.notifier).state = (
+        diveId: 'd1',
+        seconds: 125,
+      );
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: DiveListCursorBridge(
+            diveId: 'd1',
+            chartProfile: _chartProfile,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(container.read(profileTrackingIndexProvider('d1')), 12);
+    });
   });
 }

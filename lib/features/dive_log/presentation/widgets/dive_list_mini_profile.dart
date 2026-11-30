@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/list_profile_cursor_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/mini_profile_geometry.dart';
@@ -176,7 +177,8 @@ class _CursorDot extends ConsumerWidget {
         painter: MiniProfileDotPainter(
           center: geometry.dotOffset(seconds, constraints.biggest),
           color: color,
-          outline: Theme.of(context).colorScheme.surface,
+          // The ring punches out of the row's own card fill.
+          outline: backdropColorOf(context),
         ),
       ),
     );

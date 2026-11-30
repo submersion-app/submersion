@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/view_config_providers.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_list_mini_profile.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -101,6 +102,19 @@ void main() {
       await tester.pump();
 
       expect(identical(card(tester), before), isFalse);
+    });
+
+    testWidgets('the row draws its profile scrubbable (#5223)', (tester) async {
+      await pumpTile(tester);
+
+      cache(tester).state = {'d1': _profile};
+      await tester.pump();
+
+      final mini = tester.widget<DiveListMiniProfile>(
+        find.byType(DiveListMiniProfile),
+      );
+      expect(mini.diveId, 'd1');
+      expect(mini.profile, _profile);
     });
   });
 }

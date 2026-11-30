@@ -213,5 +213,37 @@ void main() {
 
       expect(container.read(listProfileCursorProvider), isNull);
     });
+
+    testWidgets('the dot\'s ring matches the card it sits on', (tester) async {
+      const fill = Color(0xFF1A2230);
+      await tester.pumpWidget(
+        testApp(
+          child: const Card(
+            color: fill,
+            child: SizedBox(
+              width: 120,
+              height: 50,
+              child: DiveListMiniProfile(
+                diveId: 'd1',
+                profile: _profile,
+                height: 50,
+              ),
+            ),
+          ),
+        ),
+      );
+      ProviderScope.containerOf(
+        tester.element(find.byType(DiveListMiniProfile)),
+      ).read(listProfileCursorProvider.notifier).state = (
+        diveId: 'd1',
+        seconds: 180,
+      );
+      await tester.pump();
+
+      final painter =
+          tester.widget<CustomPaint>(find.byKey(_dotKey)).painter!
+              as MiniProfileDotPainter;
+      expect(painter.outline, fill);
+    });
   });
 }
