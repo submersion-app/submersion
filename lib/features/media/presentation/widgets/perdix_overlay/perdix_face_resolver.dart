@@ -69,12 +69,17 @@ class PerdixFaceData {
     cnsPercent,
     ppO2Bar,
     inDeco,
+    // Each cylinder's reading: a pressure or the cylinder breathed changing
+    // is a new image.
+    cylinders.length,
+    ...cylinders,
   ];
 
   @override
   bool operator ==(Object other) {
     if (other is! PerdixFaceData) return false;
     final a = _fields, b = other._fields;
+    if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {
       if (a[i] != b[i]) return false;
     }
@@ -117,6 +122,28 @@ class PerdixCylinderReading {
     this.pressureBar,
     this.isActive = false,
   });
+
+  List<Object?> get _fields => [
+    tankId,
+    kind,
+    gasLabel,
+    duplicateNumber,
+    pressureBar,
+    isActive,
+  ];
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! PerdixCylinderReading) return false;
+    final a = _fields, b = other._fields;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(_fields);
 }
 
 /// A cylinder row slot, fixed for the whole dive.

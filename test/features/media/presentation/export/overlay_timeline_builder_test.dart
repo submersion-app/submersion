@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -146,6 +147,27 @@ void main() {
       expect(placements, hasLength(6));
       // Both fish are the fixture's species: line, dot and pill share images.
       expect(placements.map((p) => p.spriteId).toSet(), hasLength(3));
+    });
+  });
+
+  testWidgets('a video\'s names are worked out off the UI isolate whatever '
+      'the caller\'s progress callback holds', (tester) async {
+    await tester.runAsync(() async {
+      // The app's callback reaches the progress dialog's notifier, and from
+      // there objects no isolate message can carry; a port stands for them.
+      final port = ReceivePort();
+      addTearDown(port.close);
+      final result = await buildOverlayTimeline(
+        OverlaySources(species: [track('a', confident: true)], units: units),
+        const OverlayExportChoices(face: false, profile: false),
+        outputSize: frame,
+        clipMs: 5000,
+        spriteDir: dir,
+        locale: const Locale('en'),
+        theme: ThemeData(),
+        onProgress: (_) => port.hashCode,
+      );
+      expect(result.timeline.placements, hasLength(3));
     });
   });
 

@@ -169,14 +169,12 @@ Future<OverlayBuild> buildOverlayTimeline(
       : clipMs > 0
       // Every track every 100 ms of a long clip: off the UI isolate, so
       // the app (and the dialog's Cancel) stays responsive.
-      ? await Isolate.run(
-          () => speciesLabelRuns(
-            shown: shown,
-            unconfirmedSpeciesIds: unconfirmed,
-            clipMs: clipMs,
-            frame: outputSize,
-            scale: scale,
-          ),
+      ? await _speciesLabelRunsOffThread(
+          shown: shown,
+          unconfirmedSpeciesIds: unconfirmed,
+          clipMs: clipMs,
+          frame: outputSize,
+          scale: scale,
         )
       : photoLabelRuns(
           shown: sources.species,
@@ -325,6 +323,29 @@ Future<OverlayBuild> buildOverlayTimeline(
     OverlayTimeline(sprites: sprites, placements: placements),
   );
 }
+
+/// [speciesLabelRuns] on another isolate.
+///
+/// A closure sent to an isolate carries every variable its scope shares
+/// with other closures, not only those it names. Built here, it holds just
+/// these parameters; built inside [buildOverlayTimeline] it would carry the
+/// caller's progress callback, which reaches widgets no isolate message can
+/// take.
+Future<List<LabelRun>> _speciesLabelRunsOffThread({
+  required List<MediaIdentification> shown,
+  required Set<String> unconfirmedSpeciesIds,
+  required int clipMs,
+  required Size frame,
+  required double scale,
+}) => Isolate.run(
+  () => speciesLabelRuns(
+    shown: shown,
+    unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+    clipMs: clipMs,
+    frame: frame,
+    scale: scale,
+  ),
+);
 
 /// The name on [label]'s pill: the tagged species' name as the viewer
 /// shows it, else the app's name for the animal. The preview and the export

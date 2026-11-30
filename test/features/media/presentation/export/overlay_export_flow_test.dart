@@ -249,6 +249,38 @@ void main() {
       expect(await tester.runAsync(written.exists), isFalse);
     });
 
+    testWidgets('are deleted when the save is called off', (tester) async {
+      final written = await copy(tester);
+      await run(
+        tester,
+        destination: OverlayExportDestination.save,
+        saveSucceeds: false,
+        outcome: OverlayExportReady(
+          files: [XFile(written.path)],
+          written: [written],
+          failed: 0,
+          skipped: 0,
+        ),
+      );
+      expect(await tester.runAsync(written.exists), isFalse);
+    });
+
+    testWidgets('are deleted when the save fails', (tester) async {
+      final written = await copy(tester);
+      await run(
+        tester,
+        destination: OverlayExportDestination.save,
+        saveThrows: true,
+        outcome: OverlayExportReady(
+          files: [XFile(written.path)],
+          written: [written],
+          failed: 0,
+          skipped: 0,
+        ),
+      );
+      expect(await tester.runAsync(written.exists), isFalse);
+    });
+
     testWidgets('are kept for the share sheet, which reads them later', (
       tester,
     ) async {

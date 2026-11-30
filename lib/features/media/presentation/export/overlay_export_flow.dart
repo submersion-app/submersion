@@ -141,10 +141,6 @@ Future<bool> exportWithOverlays(
         } else {
           try {
             delivered = await (save ?? saveExportedFiles)(files);
-            // In the library or the picked folder now: the copies in the
-            // temp folder (a 4K clip each) are not needed. Share keeps
-            // them, as the share sheet reads them after this returns.
-            if (delivered) await deleteShareCopies(written);
           } on Object catch (e, stackTrace) {
             // A refused photo library or an unwritable folder: said plainly,
             // the details only in the log.
@@ -155,6 +151,12 @@ Future<bool> exportWithOverlays(
             );
             tell(l10n.media_overlayExport_saveFailed);
             return false;
+          } finally {
+            // Saved, called off or failed, the copies in the temp folder (a
+            // 4K clip each) are not needed: a new Save writes them again.
+            // Share keeps them, as the share sheet reads them after this
+            // returns.
+            await deleteShareCopies(written);
           }
         }
         final lines = [
