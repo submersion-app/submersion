@@ -19,22 +19,24 @@ import 'package:xml/xml.dart';
 ///
 /// Only `<cns>` inside a `<waypoint>` is weighed: Submersion's own
 /// data-source extension has an element of the same name that always holds
-/// a percent. Readings that do not parse, or are not finite, are skipped.
+/// a percent. Readings [parseUddfCnsReading] rejects are skipped.
 double uddfCnsPercentPerUnit(XmlDocument document) {
   var sawFractionalReading = false;
   for (final cns in document.findAllElements('cns')) {
     if (cns.parentElement?.name.local != 'waypoint') continue;
     final value = parseUddfCnsReading(cns.innerText);
     if (value == null) continue;
-    if (value < 0 || value > 1) return 1;
+    if (value > 1) return 1;
     if (value != value.truncateToDouble()) sawFractionalReading = true;
   }
   return sawFractionalReading ? 100 : 1;
 }
 
 /// A waypoint `<cns>` text as a number in the file's own unit, or null when
-/// it does not parse or is not finite.
+/// it does not parse, is not finite or is negative. CNS is never below zero,
+/// so a negative value is a writer's "unknown" sentinel, and it must neither
+/// be stored as CNS nor decide the file's unit.
 double? parseUddfCnsReading(String text) {
   final value = double.tryParse(text.trim());
-  return value != null && value.isFinite ? value : null;
+  return value != null && value.isFinite && value >= 0 ? value : null;
 }

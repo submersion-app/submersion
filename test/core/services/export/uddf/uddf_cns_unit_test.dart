@@ -17,7 +17,10 @@ String _uddfWithCns(List<List<String>> dives) {
     buffer
       ..writeln('      <dive id="dive-$d">')
       ..writeln('        <informationbeforedive>')
-      ..writeln('          <datetime>2026-11-0${d + 1}T10:00:00Z</datetime>')
+      ..writeln(
+        '          <datetime>2026-11-${'${d + 1}'.padLeft(2, '0')}T10:00:00Z'
+        '</datetime>',
+      )
       ..writeln('        </informationbeforedive>')
       ..writeln('        <samples>');
     final readings = dives[d];
@@ -102,6 +105,15 @@ void main() {
       expect(uddfCnsPercentPerUnit(document), 100);
     });
 
+    test('skips a negative reading, so a sentinel cannot decide the unit', () {
+      expect(
+        scaleOf([
+          ['0.02', '-1', '0.1'],
+        ]),
+        100,
+      );
+    });
+
     test('skips unreadable and non-finite readings', () {
       expect(
         scaleOf([
@@ -164,6 +176,17 @@ void main() {
 
       expect(_profileCns(result.dives.single), [5.0, null, 12.0]);
       expect(result.dives.single['cnsEnd'], 12.0);
+    });
+
+    test('drops a negative CNS reading', () async {
+      final result = await service.importAllDataFromUddf(
+        _uddfWithCns([
+          ['0.02', '-1', '0.1'],
+        ]),
+      );
+
+      expect(_profileCns(result.dives.single), [2.0, null, 10.0]);
+      expect(result.dives.single['cnsEnd'], 10.0);
     });
 
     test(
