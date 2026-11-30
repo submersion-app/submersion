@@ -235,11 +235,17 @@ class FilesTab extends ConsumerWidget {
   /// Opened from a dive, the hand-picked files the matcher could not place
   /// count too: they go to the dive (issue #5063). In a sitting on that dive,
   /// files matched to another dive do not: [FilesTabNotifier.heldRows] leaves
-  /// them out.
+  /// them out. With no owner, the unmatched files count once the Unmatched
+  /// group's chips send them to a site or keep them with no place: commit
+  /// persists every one of them then (issue #5235).
   int _committableCount(BuildContext context, FilesTabState state) {
     if (_ownsEveryFile) return state.files.length;
     final diveId = _assignableDiveId;
-    final unplaced = diveId != null ? state.unmatchedForTarget.length : 0;
+    final unplaced = switch (target) {
+      DiveAttachTarget() => state.unmatchedForTarget.length,
+      null when state.unmatchedTarget != null => state.match.unmatched.length,
+      _ => 0,
+    };
     if (diveId != null && MediaHoldScope.maybeOf(context) != null) {
       return (state.match.matched[diveId]?.length ?? 0) + unplaced;
     }
