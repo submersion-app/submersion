@@ -22050,6 +22050,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_overlayExport_saved => 'تم الحفظ';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'تعذّر حفظ التصدير. حاول مرة أخرى.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'تعذّر التصدير: $count';
   }

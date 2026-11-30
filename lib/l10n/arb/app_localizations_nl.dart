@@ -21536,6 +21536,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_overlayExport_saved => 'Opgeslagen';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'De export kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'Exporteren mislukt: $count';
   }

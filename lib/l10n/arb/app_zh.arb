@@ -6381,6 +6381,7 @@
   "media_overlayExport_noVideoHere": "Linux 上不支持导出视频",
   "media_overlayExport_done": "已导出：{exported}。已跳过：{skipped}。",
   "media_overlayExport_saved": "已保存",
+  "media_overlayExport_saveFailed": "无法保存导出内容。请重试。",
   "media_overlayExport_failed": "导出失败：{count}",
   "media_overlayExport_dragHint": "拖动潜水电脑或潜水曲线以移动它",
   "media_overlayExport_previewPosition": "预览位置",

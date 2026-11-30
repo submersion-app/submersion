@@ -21644,6 +21644,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_overlayExport_saved => 'Gespeichert';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'Der Export konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'Export fehlgeschlagen: $count';
   }

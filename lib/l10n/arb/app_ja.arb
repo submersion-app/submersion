@@ -6219,6 +6219,7 @@
   "media_overlayExport_noVideoHere": "Linux では動画を書き出せません",
   "media_overlayExport_done": "書き出し: {exported}。スキップ: {skipped}。",
   "media_overlayExport_saved": "保存しました",
+  "media_overlayExport_saveFailed": "書き出しを保存できませんでした。もう一度お試しください。",
   "media_overlayExport_failed": "書き出せませんでした: {count}",
   "media_overlayExport_dragHint": "ダイブコンピューターまたはプロファイルをドラッグして移動",
   "media_overlayExport_previewPosition": "プレビュー位置",

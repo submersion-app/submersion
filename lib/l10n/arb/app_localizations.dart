@@ -34077,6 +34077,12 @@ abstract class AppLocalizations {
   /// **'Saved'**
   String get media_overlayExport_saved;
 
+  /// No description provided for @media_overlayExport_saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the export. Try again.'**
+  String get media_overlayExport_saveFailed;
+
   /// No description provided for @media_overlayExport_failed.
   ///
   /// In en, this message translates to:

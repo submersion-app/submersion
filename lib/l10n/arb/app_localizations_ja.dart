@@ -20885,6 +20885,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_overlayExport_saved => '保存しました';
 
   @override
+  String get media_overlayExport_saveFailed => '書き出しを保存できませんでした。もう一度お試しください。';
+
+  @override
   String media_overlayExport_failed(int count) {
     return '書き出せませんでした: $count';
   }

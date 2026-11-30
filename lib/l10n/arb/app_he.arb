@@ -6109,6 +6109,7 @@
   "media_overlayExport_noVideoHere": "ייצוא וידאו אינו זמין ב-Linux",
   "media_overlayExport_done": "יוצאו: {exported}. דולגו: {skipped}.",
   "media_overlayExport_saved": "נשמר",
+  "media_overlayExport_saveFailed": "לא ניתן היה לשמור את הייצוא. נסו שוב.",
   "media_overlayExport_failed": "הייצוא נכשל: {count}",
   "media_overlayExport_dragHint": "גררו את מחשב הצלילה או את הפרופיל כדי להזיז אותו",
   "media_overlayExport_previewPosition": "מיקום התצוגה המקדימה",

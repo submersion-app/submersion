@@ -21662,6 +21662,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_overlayExport_saved => 'Guardado';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'Não foi possível guardar a exportação. Tente novamente.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'Não foi possível exportar: $count';
   }

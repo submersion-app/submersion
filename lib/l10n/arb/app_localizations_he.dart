@@ -21199,6 +21199,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_overlayExport_saved => 'נשמר';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'לא ניתן היה לשמור את הייצוא. נסו שוב.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'הייצוא נכשל: $count';
   }

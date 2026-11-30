@@ -6236,6 +6236,7 @@
   "media_overlayExport_noVideoHere": "Video-export is niet beschikbaar op Linux",
   "media_overlayExport_done": "Geëxporteerd: {exported}. Overgeslagen: {skipped}.",
   "media_overlayExport_saved": "Opgeslagen",
+  "media_overlayExport_saveFailed": "De export kon niet worden opgeslagen. Probeer het opnieuw.",
   "media_overlayExport_failed": "Exporteren mislukt: {count}",
   "media_overlayExport_dragHint": "Sleep de duikcomputer of het profiel om het te verplaatsen",
   "media_overlayExport_previewPosition": "Voorbeeldpositie",

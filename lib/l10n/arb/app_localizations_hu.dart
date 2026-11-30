@@ -21573,6 +21573,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_overlayExport_saved => 'Mentve';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'Az exportálást nem sikerült menteni. Próbálja újra.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'Nem sikerült exportálni: $count';
   }

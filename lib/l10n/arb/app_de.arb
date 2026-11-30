@@ -6362,6 +6362,7 @@
   "media_overlayExport_noVideoHere": "Videoexport ist unter Linux nicht verfügbar",
   "media_overlayExport_done": "Exportiert: {exported}. Übersprungen: {skipped}.",
   "media_overlayExport_saved": "Gespeichert",
+  "media_overlayExport_saveFailed": "Der Export konnte nicht gespeichert werden. Versuche es erneut.",
   "media_overlayExport_failed": "Export fehlgeschlagen: {count}",
   "media_overlayExport_dragHint": "Tauchcomputer oder Profil ziehen, um sie zu verschieben",
   "media_overlayExport_previewPosition": "Vorschauposition",

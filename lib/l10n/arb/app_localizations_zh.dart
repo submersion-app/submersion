@@ -20584,6 +20584,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_overlayExport_saved => '已保存';
 
   @override
+  String get media_overlayExport_saveFailed => '无法保存导出内容。请重试。';
+
+  @override
   String media_overlayExport_failed(int count) {
     return '导出失败：$count';
   }

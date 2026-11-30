@@ -13113,6 +13113,7 @@
     }
   },
   "media_overlayExport_saved": "Saved",
+  "media_overlayExport_saveFailed": "Couldn't save the export. Try again.",
   "media_overlayExport_failed": "Couldn't export: {count}",
   "@media_overlayExport_failed": {
     "placeholders": {

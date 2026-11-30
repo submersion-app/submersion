@@ -6109,6 +6109,7 @@
   "media_overlayExport_noVideoHere": "A videoexportálás Linuxon nem érhető el",
   "media_overlayExport_done": "Exportálva: {exported}. Kihagyva: {skipped}.",
   "media_overlayExport_saved": "Mentve",
+  "media_overlayExport_saveFailed": "Az exportálást nem sikerült menteni. Próbálja újra.",
   "media_overlayExport_failed": "Nem sikerült exportálni: {count}",
   "media_overlayExport_dragHint": "Húzza a merülőkomputert vagy a profilt az áthelyezéshez",
   "media_overlayExport_previewPosition": "Előnézet helye",

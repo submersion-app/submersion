@@ -21710,6 +21710,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_overlayExport_saved => 'Enregistré';
 
   @override
+  String get media_overlayExport_saveFailed =>
+      'Impossible d’enregistrer l’export. Réessayez.';
+
+  @override
   String media_overlayExport_failed(int count) {
     return 'Échec de l’export : $count';
   }
