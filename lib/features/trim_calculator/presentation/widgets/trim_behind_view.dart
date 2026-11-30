@@ -9,6 +9,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_pan_recognizer.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -75,8 +76,6 @@ class _TrimBehindViewState extends State<TrimBehindView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final units = widget.units;
-    String weight(double kg) => units.formatWeight(trimShownKg(kg));
     final small = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
@@ -96,12 +95,10 @@ class _TrimBehindViewState extends State<TrimBehindView> {
         // Laid out once to learn the height its drawing needs, then in it.
         final fitted = layout(height).fittedHeight;
         final geometry = _geometry = layout(fitted);
-        final left = weight(geometry.leftKg);
-        final right = weight(geometry.rightKg);
-        final verdict = trimVerdictLine(_c.result, l10n);
+        final reading = _c.result.roll.reading(l10n);
         return Semantics(
           container: true,
-          label: '${l10n.trim_behind_summary(left, right)} $verdict',
+          label: l10n.trim_behind_semantics(reading),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -113,16 +110,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
                 ),
               ),
               ExcludeSemantics(child: _canvas(context, geometry, fitted)),
-              ExcludeSemantics(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(l10n.trim_behind_left(left), style: small),
-                    ),
-                    Text(l10n.trim_behind_right(right), style: small),
-                  ],
-                ),
-              ),
+              ExcludeSemantics(child: TrimGauge.roll(result: _c.result)),
               const SizedBox(height: Spacing.s4),
               Text(l10n.trim_behind_hint, style: small),
             ],

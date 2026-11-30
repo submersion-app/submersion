@@ -219,7 +219,9 @@ void main() {
     final side = tester.getRect(find.byType(TrimFigure));
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(behind.top, greaterThanOrEqualTo(side.bottom));
-    final gauges = tester.getRect(find.byType(TrimGauges));
+    final gauges = tester.getRect(
+      find.ancestor(of: find.text('Trim'), matching: find.byType(Card)),
+    );
     final arms = tester.getRect(find.byKey(TrimTryoutView.timeKey));
     expect(arms.top, greaterThan(gauges.bottom));
   });
@@ -231,7 +233,9 @@ void main() {
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(behind.left, greaterThanOrEqualTo(side.right));
     expect(behind.top, lessThan(side.bottom));
-    final gauges = tester.getRect(find.byType(TrimGauges));
+    final gauges = tester.getRect(
+      find.ancestor(of: find.text('Trim'), matching: find.byType(Card)),
+    );
     final arms = tester.getRect(find.byKey(TrimTryoutView.timeKey));
     expect(arms.left, greaterThanOrEqualTo(gauges.right));
     expect(arms.top, lessThan(gauges.bottom + 200));
@@ -278,6 +282,21 @@ void main() {
     final behind = tester.getRect(find.byType(TrimBehindView));
     expect(arms.top, greaterThanOrEqualTo(side.bottom));
     expect(arms.bottom, lessThanOrEqualTo(behind.top));
+  });
+
+  testWidgets('the pitch gauge sits under the side view, the roll gauge '
+      'under the rear view', (tester) async {
+    await pump(tester, width: 390);
+    final gauges = find.byType(TrimGauge);
+    expect(gauges, findsNWidgets(2));
+    final side = tester.getRect(find.byType(TrimFigure));
+    final behind = tester.getRect(find.byKey(TrimBehindView.canvasKey));
+    final pitch = tester.getRect(gauges.first);
+    final roll = tester.getRect(gauges.last);
+    final arms = tester.getRect(find.byKey(TrimTryoutView.armsKey));
+    expect(pitch.top, greaterThanOrEqualTo(side.bottom));
+    expect(arms.top, greaterThanOrEqualTo(pitch.bottom));
+    expect(roll.top, greaterThanOrEqualTo(behind.bottom));
   });
 
   testWidgets('a wide window keeps Weights and gear below both columns', (

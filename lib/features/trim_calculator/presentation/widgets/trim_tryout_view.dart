@@ -226,6 +226,8 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
       children: [
         _sideView(context),
         const SizedBox(height: Spacing.s8),
+        TrimGauge.pitch(result: _c.result),
+        const SizedBox(height: Spacing.s8),
         TrimTryoutSliders(
           controller: _c,
           moments: widget.moments,
@@ -314,7 +316,10 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          TrimGauges(result: result),
+          Text(
+            trimVerdictLine(result, context.l10n),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: Spacing.s4),
           Text(
             context.l10n.trim_tryout_moments(

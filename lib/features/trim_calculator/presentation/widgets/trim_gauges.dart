@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The trim verdict and its two gauges (issue #5028): pitch from head-heavy
-/// to feet-heavy and roll from left to right, each a bar from the centre.
-class TrimGauges extends StatelessWidget {
-  const TrimGauges({super.key, required this.result});
+/// One of the trim gauges (issue #5028), under the view it describes:
+/// [TrimGauge.pitch] under the side view, from head-heavy to feet-heavy;
+/// [TrimGauge.roll] under the rear view, from left to right. Each gives its
+/// reading above a bar from the centre.
+class TrimGauge extends StatelessWidget {
+  const TrimGauge.pitch({super.key, required this.result}) : _roll = false;
+  const TrimGauge.roll({super.key, required this.result}) : _roll = true;
 
   final TrimResult result;
+  final bool _roll;
 
-  /// The pull, in kg m, at which a bar reaches its end.
+  /// The pull, in kg m, at which the pitch bar reaches its end.
   static const double fullScaleKgM = kSlightBandKgM * 1.5;
 
   /// Roll's full scale, from its own tighter bands.
@@ -25,25 +30,29 @@ class TrimGauges extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(trimVerdictLine(result, l10n), style: theme.textTheme.titleSmall),
-        const SizedBox(height: 8),
-        _Gauge(
-          label: l10n.trim_gauge_pitch,
-          value: result.pitchKgM,
-          fullScale: fullScaleKgM,
-          start: l10n.trim_gauge_headHeavy,
-          end: l10n.trim_gauge_feetHeavy,
-          color: theme.colorScheme.primary,
+        Text(
+          _roll ? result.roll.reading(l10n) : result.pitch.label(l10n),
+          style: theme.textTheme.titleSmall,
         ),
-        const SizedBox(height: 6),
-        _Gauge(
-          label: l10n.trim_gauge_roll,
-          value: result.rollKgM,
-          fullScale: rollFullScaleKgM,
-          start: l10n.trim_gauge_left,
-          end: l10n.trim_gauge_right,
-          color: theme.colorScheme.tertiary,
-        ),
+        const SizedBox(height: Spacing.s4),
+        if (_roll)
+          _Gauge(
+            label: l10n.trim_gauge_roll,
+            value: result.rollKgM,
+            fullScale: rollFullScaleKgM,
+            start: l10n.trim_gauge_left,
+            end: l10n.trim_gauge_right,
+            color: theme.colorScheme.tertiary,
+          )
+        else
+          _Gauge(
+            label: l10n.trim_gauge_pitch,
+            value: result.pitchKgM,
+            fullScale: fullScaleKgM,
+            start: l10n.trim_gauge_headHeavy,
+            end: l10n.trim_gauge_feetHeavy,
+            color: theme.colorScheme.primary,
+          ),
       ],
     );
   }

@@ -65,8 +65,8 @@ class TrimBehindGeometry {
     // The drawing's half width and half depth in metres: the torso at
     // least, out to the furthest piece (a cylinder's whole round), grown to
     // hold it at the largest lean.
-    var halfW = torsoHalfWidthOfHeight * h;
-    var halfD = torsoHalfDepthOfHeight * h;
+    var halfW = _silhouetteHalfWidthOfHeight * h;
+    var halfD = _silhouetteHalfDepthOfHeight * h;
     for (final p in placed) {
       final r = p.element.kind == TrimElementKind.tank ? kCylinderRadiusM : 0;
       halfW = math.max(halfW, p.lateralM.abs() + r);
@@ -115,6 +115,7 @@ class TrimBehindGeometry {
       tiltDeg: result.rollTiltDeg,
       marks: [...tanks, ...pieces],
       fittedHeight: math.min(box.height, 2 * (leanD * scale + _padY)),
+      silhouette: TrimBehindSilhouette._at(centre, scale, h),
     );
   }
 
@@ -126,6 +127,7 @@ class TrimBehindGeometry {
     required this.tiltDeg,
     required this.marks,
     required this.fittedHeight,
+    required this.silhouette,
   });
 
   /// Each piece in metres off the spine, the diver's left negative and the
@@ -139,7 +141,11 @@ class TrimBehindGeometry {
       final z = e.spot.pointOn(scene.body, pose).z;
       final offset = e.spot.sided ? e.spot.lateralM(scene.body) : 0.0;
       final kg = e.totalSinkKg;
-      if (e.spot.sided && e.lateral == TrimLateral.centre) {
+      // Lead and test items carried on both sides are split evenly; a piece
+      // of gear logged with no side sits on the spine, as one.
+      final splits =
+          e.kind == TrimElementKind.lead || e.kind == TrimElementKind.test;
+      if (splits && e.spot.sided && e.lateral == TrimLateral.centre) {
         placed
           ..add(_Placed(e, TrimLateral.left, -offset, z, kg / 2, half: true))
           ..add(_Placed(e, TrimLateral.right, offset, z, kg / 2, half: true));
@@ -201,6 +207,14 @@ class TrimBehindGeometry {
 
   /// The height the drawing needs at this width: no more than the box.
   final double fittedHeight;
+
+  /// The diver as a buddy behind them sees them, before the lean.
+  final TrimBehindSilhouette silhouette;
+
+  /// The silhouette's half width (to a fin's tip) and half depth (to the
+  /// head and a raised fin), as fractions of height.
+  static const double _silhouetteHalfWidthOfHeight = 0.19;
+  static const double _silhouetteHalfDepthOfHeight = 0.13;
 
   /// The torso's outline before the lean.
   Rect get torso => Rect.fromCenter(
@@ -264,4 +278,56 @@ class _Placed {
   final double zM;
   final double kg;
   final bool half;
+}
+
+/// The diver from behind (issue #5028): legs bent in a frog kick, the fins
+/// raised to the sides, the head beyond the shoulders. Points are drawn
+/// before the lean, in the view's pixels; the back is up.
+class TrimBehindSilhouette {
+  TrimBehindSilhouette._({
+    required this.head,
+    required this.leftLeg,
+    required this.rightLeg,
+    required this.leftFin,
+    required this.rightFin,
+  });
+
+  factory TrimBehindSilhouette._at(Offset centre, double scale, double h) {
+    // Fractions of height, x to the diver's right, z toward the back.
+    Offset at(double x, double z) =>
+        centre + Offset(x * h * scale, -z * h * scale);
+    List<Offset> leg(double sign) => [
+      at(sign * 0.06, -0.03), // hip
+      at(sign * 0.14, -0.07), // knee
+      at(sign * 0.155, 0.03), // ankle
+    ];
+    List<Offset> fin(double sign) => [
+      at(sign * 0.155, 0.03), // the foot pocket, at the ankle
+      at(sign * 0.19, 0.12), // the blade's outer tip
+      at(sign * 0.125, 0.13), // the blade's inner tip
+    ];
+    return TrimBehindSilhouette._(
+      head: Rect.fromCircle(center: at(0, 0.085), radius: 0.045 * h * scale),
+      leftLeg: leg(-1),
+      rightLeg: leg(1),
+      leftFin: fin(-1),
+      rightFin: fin(1),
+    );
+  }
+
+  final Rect head;
+  final List<Offset> leftLeg;
+  final List<Offset> rightLeg;
+  final List<Offset> leftFin;
+  final List<Offset> rightFin;
+
+  /// Every point that bounds the silhouette.
+  List<Offset> get points => [
+    head.topLeft,
+    head.bottomRight,
+    ...leftLeg,
+    ...rightLeg,
+    ...leftFin,
+    ...rightFin,
+  ];
 }

@@ -11,6 +11,7 @@ class TrimBehindColors {
   const TrimBehindColors({
     required this.body,
     required this.bodyEdge,
+    required this.fin,
     required this.level,
     required this.lead,
     required this.leadEdge,
@@ -22,9 +23,13 @@ class TrimBehindColors {
     required this.label,
   });
 
+  /// The body, legs and fins are drawn in [ColorScheme.onSurface] at
+  /// reduced strength, so the diver reads on a light card and a dark one
+  /// alike (a container colour all but vanished on a dark card).
   factory TrimBehindColors.of(ColorScheme scheme) => TrimBehindColors(
-    body: scheme.surfaceContainerHighest,
-    bodyEdge: scheme.outline,
+    body: scheme.onSurface.withValues(alpha: 0.22),
+    bodyEdge: scheme.onSurface.withValues(alpha: 0.7),
+    fin: scheme.onSurface.withValues(alpha: 0.45),
     level: scheme.outlineVariant,
     lead: scheme.secondaryContainer,
     leadEdge: scheme.onSecondaryContainer,
@@ -38,6 +43,7 @@ class TrimBehindColors {
 
   final Color body;
   final Color bodyEdge;
+  final Color fin;
   final Color level;
   final Color lead;
   final Color leadEdge;
@@ -96,6 +102,7 @@ class TrimBehindPainter extends CustomPainter {
     canvas.translate(g.centre.dx, g.centre.dy);
     canvas.rotate(g.tiltDeg * math.pi / 180);
     canvas.translate(-g.centre.dx, -g.centre.dy);
+    _silhouette(canvas, g);
     canvas.drawOval(g.torso, Paint()..color = colors.body);
     canvas.drawOval(
       g.torso,
@@ -150,6 +157,35 @@ class TrimBehindPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );
+    }
+  }
+
+  /// The head beyond the shoulders, the legs bent in a frog kick and the
+  /// fins raised to the sides, under the torso and the marks.
+  void _silhouette(Canvas canvas, TrimBehindGeometry g) {
+    final s = g.silhouette;
+    final edge = Paint()
+      ..color = colors.bodyEdge
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawOval(s.head, Paint()..color = colors.body);
+    canvas.drawOval(s.head, edge);
+    final limb = Paint()
+      ..color = colors.body
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = g.torso.height * 0.45
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final leg in [s.leftLeg, s.rightLeg]) {
+      final path = Path()..addPolygon(leg, false);
+      canvas.drawPath(path, limb);
+      canvas.drawPath(path, edge);
+    }
+    for (final fin in [s.leftFin, s.rightFin]) {
+      final path = Path()..addPolygon(fin, true);
+      canvas.drawPath(path, Paint()..color = colors.fin);
+      canvas.drawPath(path, edge);
     }
   }
 

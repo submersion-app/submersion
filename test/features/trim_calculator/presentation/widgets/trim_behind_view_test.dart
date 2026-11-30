@@ -3,12 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
-import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_view.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -17,7 +17,6 @@ import '../../../../helpers/test_app.dart';
 /// roll; drag a piece across to change its side.
 void main() {
   const metric = UnitFormatter(AppSettings());
-  const imperial = UnitFormatter(AppSettings(weightUnit: WeightUnit.pounds));
 
   TrimScene sceneAt(int? t) => TrimScene(
     elements: const [
@@ -89,14 +88,24 @@ void main() {
   TrimLateral sideOf(String id) =>
       controller.scene.elements.singleWhere((e) => e.id == id).lateral;
 
-  testWidgets('says what each side carries, in the diver units', (
+  testWidgets('shows the roll gauge, and no weight totals', (tester) async {
+    await pump(tester);
+    expect(find.byType(TrimGauge), findsOneWidget);
+    expect(find.text('Rolls left'), findsOneWidget);
+    expect(find.textContaining('Left ${metric.formatWeight(3)}'), findsNothing);
+  });
+
+  testWidgets('the body is drawn in onSurface, not a container colour', (
     tester,
   ) async {
     await pump(tester);
-    expect(find.text('Left ${metric.formatWeight(3)}'), findsOneWidget);
-    expect(find.text('Right ${metric.formatWeight(1)}'), findsOneWidget);
-    await pump(tester, units: imperial);
-    expect(find.textContaining('lb'), findsNWidgets(2));
+    final scheme = Theme.of(
+      tester.element(find.byKey(TrimBehindView.canvasKey)),
+    ).colorScheme;
+    final colors = painter(tester).colors;
+    expect(colors.body, scheme.onSurface.withValues(alpha: 0.22));
+    expect(colors.bodyEdge, scheme.onSurface.withValues(alpha: 0.7));
+    expect(colors.fin, scheme.onSurface.withValues(alpha: 0.45));
   });
 
   testWidgets('leans toward the heavy side', (tester) async {
@@ -133,15 +142,10 @@ void main() {
     expect(sideOf('right'), TrimLateral.centre);
   });
 
-  testWidgets('reads out both sides to a screen reader', (tester) async {
+  testWidgets('reads out its roll to a screen reader', (tester) async {
     await pump(tester);
     expect(
-      find.bySemanticsLabel(
-        RegExp(
-          'Seen from behind: ${RegExp.escape(metric.formatWeight(3))} on '
-          'the left, ${RegExp.escape(metric.formatWeight(1))} on the right',
-        ),
-      ),
+      find.bySemanticsLabel(RegExp('From behind: Rolls left')),
       findsOneWidget,
     );
   });

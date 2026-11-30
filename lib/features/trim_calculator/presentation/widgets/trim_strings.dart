@@ -28,6 +28,17 @@ extension RollVerdictText on RollVerdict {
   };
 }
 
+extension RollVerdictReading on RollVerdict {
+  /// The roll gauge's reading, a phrase of its own.
+  String reading(AppLocalizations l10n) => switch (this) {
+    RollVerdict.level => l10n.trim_rollReading_level,
+    RollVerdict.slightlyLeft => l10n.trim_rollReading_slightlyLeft,
+    RollVerdict.left => l10n.trim_rollReading_left,
+    RollVerdict.slightlyRight => l10n.trim_rollReading_slightlyRight,
+    RollVerdict.right => l10n.trim_rollReading_right,
+  };
+}
+
 /// "Slightly feet-heavy, rolls right", or the pitch alone.
 String trimVerdictLine(TrimResult result, AppLocalizations l10n) {
   final pitch = result.pitch.label(l10n);

@@ -38145,6 +38145,42 @@ abstract class AppLocalizations {
   /// **'rolls right'**
   String get trim_roll_right;
 
+  /// No description provided for @trim_rollReading_level.
+  ///
+  /// In en, this message translates to:
+  /// **'No roll'**
+  String get trim_rollReading_level;
+
+  /// No description provided for @trim_rollReading_slightlyLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolls slightly left'**
+  String get trim_rollReading_slightlyLeft;
+
+  /// No description provided for @trim_rollReading_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolls left'**
+  String get trim_rollReading_left;
+
+  /// No description provided for @trim_rollReading_slightlyRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolls slightly right'**
+  String get trim_rollReading_slightlyRight;
+
+  /// No description provided for @trim_rollReading_right.
+  ///
+  /// In en, this message translates to:
+  /// **'Rolls right'**
+  String get trim_rollReading_right;
+
+  /// No description provided for @trim_behind_semantics.
+  ///
+  /// In en, this message translates to:
+  /// **'From behind: {reading}'**
+  String trim_behind_semantics(String reading);
+
   /// No description provided for @trim_gauge_pitch.
   ///
   /// In en, this message translates to:

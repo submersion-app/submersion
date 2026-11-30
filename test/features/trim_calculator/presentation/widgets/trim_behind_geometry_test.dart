@@ -171,7 +171,7 @@ void main() {
     ]);
     final l = g.marks.firstWhere((m) => m.elementId == 'l');
     final r = g.marks.firstWhere((m) => m.elementId == 'r');
-    expect(r.centre.dx - l.centre.dx, greaterThan(box.width * 0.3));
+    expect(r.centre.dx - l.centre.dx, greaterThan(box.width * 0.25));
   });
 
   test('it asks for only the height its drawing needs', () {

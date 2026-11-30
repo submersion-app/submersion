@@ -24263,6 +24263,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_roll_right => 'rola para a direita';
 
   @override
+  String get trim_rollReading_level => 'No roll';
+
+  @override
+  String get trim_rollReading_slightlyLeft => 'Rolls slightly left';
+
+  @override
+  String get trim_rollReading_left => 'Rolls left';
+
+  @override
+  String get trim_rollReading_slightlyRight => 'Rolls slightly right';
+
+  @override
+  String get trim_rollReading_right => 'Rolls right';
+
+  @override
+  String trim_behind_semantics(String reading) {
+    return 'From behind: $reading';
+  }
+
+  @override
   String get trim_gauge_pitch => 'Arfagem';
 
   @override
