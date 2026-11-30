@@ -20084,5 +20084,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} heures sous l'eau",
   "dashboard_hero_minutesUnderwater": "{minutes} minutes sous l'eau",
   "dashboard_semantics_greetingBanner": "Bannière d'accueil du tableau de bord",
-  "dashboard_hero_search": "Rechercher plongées, sites, binômes, équipement"
+  "dashboard_hero_search": "Rechercher plongées, sites, binômes, équipement",
+  "equipment_typeGroup_lifeSupport": "Respiration",
+  "equipment_typeGroup_buoyancyTrim": "Flottabilité & assiette",
+  "equipment_typeGroup_exposureProtection": "Protection thermique",
+  "equipment_typeGroup_visionPropulsion": "Vision et propulsion",
+  "equipment_typeGroup_instruments": "Instruments",
+  "equipment_typeGroup_accessories": "Accessoires",
+  "equipment_typeGroup_transport": "Transport",
+  "equipment_typeGroup_consumables": "Consommables & autres",
+  "equipment_typePicker_searchHint": "Rechercher par nom ou terme",
+  "equipment_typePicker_noMatches": "Aucun type ne correspond",
+  "equipment_typePicker_anyType": "Tous les types"
 }

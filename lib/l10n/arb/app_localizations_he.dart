@@ -67967,4 +67967,37 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'תמיכת חיים';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'ציפה ואיזון';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'הגנה תרמית';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'ראייה והנעה';
+
+  @override
+  String get equipment_typeGroup_instruments => 'מכשירים';
+
+  @override
+  String get equipment_typeGroup_accessories => 'אביזרים';
+
+  @override
+  String get equipment_typeGroup_transport => 'הובלה';
+
+  @override
+  String get equipment_typeGroup_consumables => 'מתכלים ואחר';
+
+  @override
+  String get equipment_typePicker_searchHint => 'חיפוש לפי שם או מונח';
+
+  @override
+  String get equipment_typePicker_noMatches => 'אין סוג תואם';
+
+  @override
+  String get equipment_typePicker_anyType => 'כל סוג';
 }

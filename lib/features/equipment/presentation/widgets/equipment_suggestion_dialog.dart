@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_suggestion.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Asks the diver for a new equipment category or subcategory (issue
@@ -88,7 +88,6 @@ class _EquipmentSuggestionDialogState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final types = EquipmentType.values.sortedByLocalizedName(l10n);
     return AlertDialog(
       title: Text(l10n.equipment_suggest_title),
       content: SizedBox(
@@ -137,36 +136,18 @@ class _EquipmentSuggestionDialogState
                 ),
               ),
               const SizedBox(height: 16),
-              // Rebuilt when the kind changes: a subcategory offers no None,
-              // so the field's items and value change with it.
-              KeyedSubtree(
-                key: ValueKey(_kind),
-                child: DropdownButtonFormField<EquipmentType?>(
-                  key: const ValueKey('equipment-suggest-parent'),
-                  initialValue: _parent,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: _isSubcategory
-                        ? l10n.equipment_suggest_parentSubcategoryLabel
-                        : l10n.equipment_suggest_parentCategoryLabel,
-                  ),
-                  items: [
-                    if (!_isSubcategory)
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.equipment_suggest_parentNone),
-                      ),
-                    for (final type in types)
-                      DropdownMenuItem(
-                        value: type,
-                        child: Text(
-                          type.localizedName(l10n),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (type) => setState(() => _parent = type),
-                ),
+              // A subcategory offers no None. The grouped picker (#5248)
+              // offers no Suggest link here: it would open this dialog again.
+              EquipmentTypeField(
+                key: const ValueKey('equipment-suggest-parent'),
+                label: _isSubcategory
+                    ? l10n.equipment_suggest_parentSubcategoryLabel
+                    : l10n.equipment_suggest_parentCategoryLabel,
+                value: _parent,
+                noneLabel: _isSubcategory
+                    ? null
+                    : l10n.equipment_suggest_parentNone,
+                onChanged: (type) => setState(() => _parent = type),
               ),
               const SizedBox(height: 16),
               TextField(

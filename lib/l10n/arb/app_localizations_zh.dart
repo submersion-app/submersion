@@ -65034,4 +65034,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => '生命支持';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => '浮力与配平';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => '保暖防护';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => '视野与推进';
+
+  @override
+  String get equipment_typeGroup_instruments => '仪器';
+
+  @override
+  String get equipment_typeGroup_accessories => '配件';
+
+  @override
+  String get equipment_typeGroup_transport => '运输';
+
+  @override
+  String get equipment_typeGroup_consumables => '耗材及其他';
+
+  @override
+  String get equipment_typePicker_searchHint => '按名称或术语搜索';
+
+  @override
+  String get equipment_typePicker_noMatches => '没有匹配的类型';
+
+  @override
+  String get equipment_typePicker_anyType => '任意类型';
 }

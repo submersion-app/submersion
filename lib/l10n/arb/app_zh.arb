@@ -20084,5 +20084,16 @@
   "dashboard_hero_hoursUnderwater": "水下 {hours} 小时",
   "dashboard_hero_minutesUnderwater": "水下 {minutes} 分钟",
   "dashboard_semantics_greetingBanner": "仪表盘问候横幅",
-  "dashboard_hero_search": "搜索潜水、潜水点、潜伴、装备"
+  "dashboard_hero_search": "搜索潜水、潜水点、潜伴、装备",
+  "equipment_typeGroup_lifeSupport": "生命支持",
+  "equipment_typeGroup_buoyancyTrim": "浮力与配平",
+  "equipment_typeGroup_exposureProtection": "保暖防护",
+  "equipment_typeGroup_visionPropulsion": "视野与推进",
+  "equipment_typeGroup_instruments": "仪器",
+  "equipment_typeGroup_accessories": "配件",
+  "equipment_typeGroup_transport": "运输",
+  "equipment_typeGroup_consumables": "耗材及其他",
+  "equipment_typePicker_searchHint": "按名称或术语搜索",
+  "equipment_typePicker_noMatches": "没有匹配的类型",
+  "equipment_typePicker_anyType": "任意类型"
 }

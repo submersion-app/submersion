@@ -108278,6 +108278,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search dives, sites, buddies, gear'**
   String get dashboard_hero_search;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Life support'**
+  String get equipment_typeGroup_lifeSupport;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Buoyancy & trim'**
+  String get equipment_typeGroup_buoyancyTrim;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get equipment_typeGroup_exposureProtection;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Vision & propulsion'**
+  String get equipment_typeGroup_visionPropulsion;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Instruments'**
+  String get equipment_typeGroup_instruments;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get equipment_typeGroup_accessories;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get equipment_typeGroup_transport;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Consumables & other'**
+  String get equipment_typeGroup_consumables;
+
+  /// Hint in the search field of the equipment type picker; it searches the localized name, the English name and common synonyms
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or term'**
+  String get equipment_typePicker_searchHint;
+
+  /// Shown in the equipment type picker when the search matches no type
+  ///
+  /// In en, this message translates to:
+  /// **'No type matches'**
+  String get equipment_typePicker_noMatches;
+
+  /// Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type
+  ///
+  /// In en, this message translates to:
+  /// **'Any type'**
+  String get equipment_typePicker_anyType;
 }
 
 class _AppLocalizationsDelegate

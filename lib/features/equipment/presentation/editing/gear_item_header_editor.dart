@@ -10,8 +10,8 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_car
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/helpers/equipment_suggestion_action.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tags_field.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -98,6 +98,16 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
       ..set(gearParentField, parent);
   }
 
+  /// Suggest a category (#5103), from the link below the type or from the
+  /// type picker when a search finds nothing (#5248).
+  Future<void> _suggest(EquipmentItem working) => suggestEquipmentCategory(
+    context,
+    ref,
+    currentType: working.type,
+    brand: working.brand,
+    model: working.model,
+  );
+
   /// Wishlist gear bought: Active, and dated today unless a purchase date
   /// is set, as the read page's action does (#2025). Nothing is asked:
   /// Cancel takes it back.
@@ -161,31 +171,22 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
               ),
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<EquipmentType>(
+            // Grouped and searchable (#5248): the flat list of every type
+            // was hard to scan.
+            EquipmentTypeField(
               key: const ValueKey('gear-edit-type'),
-              initialValue: working.type,
-              decoration: InputDecoration(
-                labelText: l10n.equipment_edit_typeLabel,
-                prefixIcon: const Icon(Icons.category),
-                helperText: typeLocked
-                    ? l10n.equipment_edit_typeLockedHelper
-                    : null,
-                helperMaxLines: 2,
-              ),
-              items: [
-                for (final type in EquipmentType.values.sortedByLocalizedName(
-                  l10n,
-                ))
-                  DropdownMenuItem(
-                    value: type,
-                    child: Text(type.localizedName(l10n)),
-                  ),
-              ],
+              label: l10n.equipment_edit_typeLabel,
+              icon: Icons.category,
+              value: working.type,
+              helperText: typeLocked
+                  ? l10n.equipment_edit_typeLockedHelper
+                  : null,
               onChanged: typeLocked || hostUnchecked
                   ? null
                   : (value) {
                       if (value != null) _pickType(value);
                     },
+              onSuggest: () => _suggest(working),
             ),
             // Offered even while the type is locked: a computer's item can
             // still be gear the list has no type for (issue #5103).
@@ -195,13 +196,7 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
                 key: const ValueKey('gear-edit-suggest-category'),
                 icon: const Icon(Icons.lightbulb_outline, size: 18),
                 label: Text(l10n.equipment_suggest_link),
-                onPressed: () => suggestEquipmentCategory(
-                  context,
-                  ref,
-                  currentType: working.type,
-                  brand: working.brand,
-                  model: working.model,
-                ),
+                onPressed: () => _suggest(working),
               ),
             ),
             const SizedBox(height: 8),

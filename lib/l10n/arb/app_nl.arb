@@ -20084,5 +20084,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} uur onder water",
   "dashboard_hero_minutesUnderwater": "{minutes} minuten onder water",
   "dashboard_semantics_greetingBanner": "Dashboard begroetingsbanner",
-  "dashboard_hero_search": "Zoek duiken, duikstekken, buddy's, uitrusting"
+  "dashboard_hero_search": "Zoek duiken, duikstekken, buddy's, uitrusting",
+  "equipment_typeGroup_lifeSupport": "Ademhaling",
+  "equipment_typeGroup_buoyancyTrim": "Trim en drijfvermogen",
+  "equipment_typeGroup_exposureProtection": "Thermische bescherming",
+  "equipment_typeGroup_visionPropulsion": "Zicht en voortstuwing",
+  "equipment_typeGroup_instruments": "Instrumenten",
+  "equipment_typeGroup_accessories": "Accessoires",
+  "equipment_typeGroup_transport": "Transport",
+  "equipment_typeGroup_consumables": "Verbruiksartikelen en overig",
+  "equipment_typePicker_searchHint": "Zoeken op naam of term",
+  "equipment_typePicker_noMatches": "Geen type gevonden",
+  "equipment_typePicker_anyType": "Elk type"
 }

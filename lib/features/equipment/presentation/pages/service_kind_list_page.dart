@@ -21,7 +21,8 @@ import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/helpers/equipment_suggestion_action.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/shared/widgets/built_in_show_column.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
@@ -561,29 +562,18 @@ class _ServiceKindEditDialogState extends State<_ServiceKindEditDialog> {
                       setState(() => _defaultCategory = value),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  l10n.equipment_serviceKinds_appliesTo,
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    for (final type
-                        in EquipmentType.values.sortedByLocalizedName(l10n))
-                      FilterChip(
-                        label: Text(type.localizedName(l10n)),
-                        selected: _types.contains(type),
-                        onSelected: (selected) => setState(() {
-                          if (selected) {
-                            _types.add(type);
-                          } else {
-                            _types.remove(type);
-                          }
-                        }),
-                      ),
-                  ],
+                // Picked in the grouped, searchable picker (#5248) rather
+                // than from a chip for every type.
+                EquipmentTypesField(
+                  key: const Key('service-kind-applies-to'),
+                  label: l10n.equipment_serviceKinds_appliesTo,
+                  value: _types,
+                  onChanged: (types) => setState(() => _types = types),
+                  onSuggest: () => suggestEquipmentCategory(
+                    context,
+                    widget.ref,
+                    currentType: EquipmentType.other,
+                  ),
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,

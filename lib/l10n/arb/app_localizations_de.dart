@@ -69247,4 +69247,37 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Atemversorgung';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Tarierung & Trimm';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Anzüge & Kälteschutz';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Sicht & Antrieb';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Instrumente';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Zubehör';
+
+  @override
+  String get equipment_typeGroup_transport => 'Transport';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Verbrauchsteile & Sonstiges';
+
+  @override
+  String get equipment_typePicker_searchHint => 'Nach Name oder Begriff suchen';
+
+  @override
+  String get equipment_typePicker_noMatches => 'Kein passender Typ';
+
+  @override
+  String get equipment_typePicker_anyType => 'Alle Typen';
 }

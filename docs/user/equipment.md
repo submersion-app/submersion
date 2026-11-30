@@ -23,7 +23,7 @@ moving it included, waits for that **Save** and adds one entry to its
 
 | Field | Notes |
 |-------|-------|
-| **Type** | The kind of item (see the list below). The type decides which other fields and service clocks the item gets. |
+| **Type** | The kind of item (see the list below). The type decides which other fields and service clocks the item gets. Tapping the field opens a picker with the types grouped by topic (life support, buoyancy and trim, exposure protection, and so on). Type in its search field to find a type by its name, its English name or a common term such as "SPG", "cam band" or "scooter". If nothing fits, the picker offers **Can't find a fit? Suggest a category**. |
 | **Status** | Where the item stands (see the statuses below) |
 | **Installed in** | For an O2 cell or a battery, the item it is fitted to |
 | **Name** | Your label, for example "My Primary Regulator" |
@@ -251,7 +251,9 @@ These intervals are starting points, not manufacturer figures; set your own per
 item with **Edit intervals**. To create your own service types, or change the
 defaults, go to **Settings > Manage > Service types**. A service type can have
 day, dive and hour intervals, a default price and category, the equipment types
-it **Applies to**, and whether to **Attach automatically to new gear**.
+it **Applies to**, and whether to **Attach automatically to new gear**. Tap
+**Applies to** to tick types in the same grouped, searchable picker; with none
+ticked, the service type applies to **Any type**.
 
 ### Logging a service
 

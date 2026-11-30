@@ -20084,5 +20084,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} horas bajo el agua",
   "dashboard_hero_minutesUnderwater": "{minutes} minutos bajo el agua",
   "dashboard_semantics_greetingBanner": "Banner de bienvenida del panel",
-  "dashboard_hero_search": "Buscar inmersiones, puntos de buceo, compañeros, equipo"
+  "dashboard_hero_search": "Buscar inmersiones, puntos de buceo, compañeros, equipo",
+  "equipment_typeGroup_lifeSupport": "Soporte vital",
+  "equipment_typeGroup_buoyancyTrim": "Flotabilidad y trimado",
+  "equipment_typeGroup_exposureProtection": "Protección térmica",
+  "equipment_typeGroup_visionPropulsion": "Visión y propulsión",
+  "equipment_typeGroup_instruments": "Instrumentos",
+  "equipment_typeGroup_accessories": "Accesorios",
+  "equipment_typeGroup_transport": "Transporte",
+  "equipment_typeGroup_consumables": "Consumibles y otros",
+  "equipment_typePicker_searchHint": "Buscar por nombre o término",
+  "equipment_typePicker_noMatches": "Ningún tipo coincide",
+  "equipment_typePicker_anyType": "Cualquier tipo"
 }

@@ -20083,5 +20083,16 @@
   "dashboard_hero_hoursUnderwater": "水中で{hours}時間",
   "dashboard_hero_minutesUnderwater": "水中で{minutes}分",
   "dashboard_semantics_greetingBanner": "ダッシュボードのあいさつバナー",
-  "dashboard_hero_search": "ダイブ、サイト、バディ、器材を検索"
+  "dashboard_hero_search": "ダイブ、サイト、バディ、器材を検索",
+  "equipment_typeGroup_lifeSupport": "生命維持",
+  "equipment_typeGroup_buoyancyTrim": "浮力・トリム",
+  "equipment_typeGroup_exposureProtection": "保温・保護",
+  "equipment_typeGroup_visionPropulsion": "視界・推進",
+  "equipment_typeGroup_instruments": "計器",
+  "equipment_typeGroup_accessories": "アクセサリー",
+  "equipment_typeGroup_transport": "運搬",
+  "equipment_typeGroup_consumables": "消耗品・その他",
+  "equipment_typePicker_searchHint": "名前や用語で検索",
+  "equipment_typePicker_noMatches": "一致する種類がありません",
+  "equipment_typePicker_anyType": "すべての種類"
 }
