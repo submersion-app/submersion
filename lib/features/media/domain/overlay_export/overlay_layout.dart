@@ -12,7 +12,7 @@ class OverlayLayout {
     : scale = frame.shortestSide / referenceShortSide * size.factor;
 
   /// The frame's short side in logical pixels at medium size: the face
-  /// (300 logical wide) then spans about two fifths of the short side, and
+  /// (248 logical wide) then spans about a third of the short side, and
   /// a species pill stays readable on a phone screen.
   static const double referenceShortSide = 720;
 

@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
 import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
+import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
@@ -82,7 +83,7 @@ void main() {
       );
       expect(rect.left, closeTo(want.left, 0.01));
       expect(rect.top, closeTo(want.top, 0.01));
-      expect(rect.width, closeTo(300 * layout.scale, 0.01));
+      expect(rect.width, closeTo(PerdixFace.defaultWidth * layout.scale, 0.01));
     });
   });
 
