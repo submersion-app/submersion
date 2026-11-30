@@ -984,8 +984,8 @@ class DiveListTile extends ConsumerWidget {
                           child: SizedBox(
                             width: chartWidth,
                             height: 50,
-                            // Scrubbable, and marks the profile cursor
-                            // (#5223).
+                            // Marks the profile cursor scrubbed in the
+                            // detail charts (#5223).
                             child: DiveListMiniProfile(
                               diveId: diveId,
                               profile: profile,

@@ -2,6 +2,13 @@
 
 Date: 2026-11-29. Release: v1.8.7.
 
+**Revised 2026-11-29, after review:** the mini profile is display-only. It
+shows the dot wherever the detail charts are scrubbed, but takes no input of
+its own: hovering or dragging it moves nothing. The sections below describe
+the original two-way design; where they disagree with this note, this note
+wins. The bridge is one-way (detail cursor to list dot) and clears the dot
+when the detail page goes away.
+
 ## Intent
 
 A convenience: the dive list's mini profile becomes one more place that shows,

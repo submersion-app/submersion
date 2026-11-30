@@ -49,14 +49,6 @@ class MiniProfileGeometry {
   /// The points the chart joins with straight segments.
   final List<DiveProfilePoint> _line;
 
-  /// The second of the dive under [dx] in a box [width] wide, clamped to the
-  /// time axis.
-  int secondsAtX(double dx, double width) {
-    if (width <= 0) return minX.round();
-    final fraction = (dx / width).clamp(0.0, 1.0);
-    return (minX + fraction * (maxX - minX)).round();
-  }
-
   /// Where the depth line sits at [seconds] in a box of [size], clamped to
   /// the ends of the line.
   Offset dotOffset(int seconds, Size size) {

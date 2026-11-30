@@ -180,22 +180,15 @@ void main() {
     expect(find.byType(PinnedProfileStrip), findsOneWidget);
   });
 
-  // The list's mini profile shares the cursor through the page, which must
+  // The list's mini profile shows the cursor through the page, which must
   // keep bridging after the chart has scrolled away behind the strip.
-  testWidgets('the list scrub and the page share the cursor with the card '
-      'scrolled away (#5223)', (tester) async {
+  testWidgets('a scrub shows on the list with the card scrolled away '
+      '(#5223)', (tester) async {
     await pumpPage(tester);
     await scrollPastProfile(tester);
     final container = ProviderScope.containerOf(
       tester.element(find.byType(DiveDetailPage)),
     );
-
-    container.read(listProfileCursorProvider.notifier).state = (
-      diveId: diveA.id,
-      seconds: 600,
-    );
-    await tester.pump();
-    expect(container.read(profileTrackingIndexProvider(diveA.id)), 60);
 
     container.read(profileTrackingIndexProvider(diveA.id).notifier).state = 30;
     await tester.pump();

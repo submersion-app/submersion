@@ -2,20 +2,20 @@ import 'package:flutter/widgets.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/domain/services/profile_position.dart';
 import 'package:submersion/features/dive_log/presentation/providers/list_profile_cursor_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 
-/// Shares [diveId]'s profile cursor with the dive list's mini profile
-/// (issue #5223).
+/// Shows [diveId]'s profile cursor on the dive list's mini profile (issue
+/// #5223).
 ///
-/// The list scrubs in seconds ([listProfileCursorProvider]) over its own
-/// downsampled series; the detail charts and cards follow a sample index
-/// into [chartProfile] ([profileTrackingIndexProvider]). This sits on the
-/// detail page, where [chartProfile] is known, and turns one into the other
-/// both ways, as `PopOutCursorBridge` does for the pop-out. It sits above
-/// the sections rather than beside the chart, so it keeps working while the
-/// chart has scrolled away behind the pinned strip. Adds nothing to [child].
+/// The detail charts and cards follow a sample index into [chartProfile]
+/// ([profileTrackingIndexProvider]); the list draws its own downsampled
+/// series, so it takes the cursor in seconds ([listProfileCursorProvider]).
+/// This sits on the detail page, where [chartProfile] is known, and turns
+/// each index into the second it stands for. It sits above the sections
+/// rather than beside the chart, so it keeps working while the chart has
+/// scrolled away behind the pinned strip. One way only: the mini profile is
+/// not scrubbable. Adds nothing to [child].
 class DiveListCursorBridge extends ConsumerStatefulWidget {
   const DiveListCursorBridge({
     super.key,
@@ -36,65 +36,43 @@ class DiveListCursorBridge extends ConsumerStatefulWidget {
 }
 
 class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
+  /// Kept from [initState]: [dispose] clears the mark after [ref] is gone.
+  late final ProviderContainer _container;
+
   @override
   void initState() {
     super.initState();
-    // A row hovered and then clicked opens this page with the list already
-    // on this dive; the listeners below hear only later changes.
-    _applyListCursorAfterFrame();
+    _container = ref.container;
   }
 
   @override
-  void didUpdateWidget(DiveListCursorBridge oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // A new series (another computer made active, or a source that has just
-    // loaded) indexes differently: land the list's seconds on it again.
-    if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
-      _applyListCursorAfterFrame();
-    }
-  }
-
-  /// Moves this dive's cursor to the list's seconds, if the list is on this
-  /// dive. After the frame: no provider may change mid-build.
-  void _applyListCursorAfterFrame() {
+  void dispose() {
+    // A page left mid-scrub (another dive opened, the page popped) may never
+    // see its cursor cleared, and the row would keep the dot. A provider
+    // cannot change while the tree is torn down, so clear after the frame.
+    final container = _container;
+    final diveId = widget.diveId;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final seconds = listCursorSecondsFor(
-        ref.read(listProfileCursorProvider),
-        widget.diveId,
-      );
-      if (seconds != null) {
-        setProfileCursorSeconds(
-          ref,
-          widget.diveId,
-          widget.chartProfile,
-          seconds,
-        );
+      try {
+        final cursor = container.read(listProfileCursorProvider.notifier);
+        if (cursor.state?.diveId == diveId) cursor.state = null;
+      } on StateError {
+        // The container went with the page (the app or a test tore the
+        // scope down): there is no mark left to clear.
       }
     });
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final diveId = widget.diveId;
     final chartProfile = widget.chartProfile;
-    ref.listen<ListProfileCursor?>(listProfileCursorProvider, (prev, next) {
-      final seconds = listCursorSecondsFor(next, diveId);
-      if (seconds == listCursorSecondsFor(prev, diveId)) return;
-      setProfileCursorSeconds(ref, diveId, chartProfile, seconds);
-    });
     ref.listen<int?>(profileTrackingIndexProvider(diveId), (_, index) {
       final cursor = ref.read(listProfileCursorProvider.notifier);
-      final listSeconds = listCursorSecondsFor(cursor.state, diveId);
       if (index == null || index < 0 || index >= chartProfile.length) {
-        // Clear only this dive's mark: the list may be scrubbing another.
-        if (listSeconds != null) cursor.state = null;
-        return;
-      }
-      // The list's seconds landed on this sample, which is rarely the exact
-      // second scrubbed; echoing the sample's time back would jump its dot.
-      if (listSeconds != null &&
-          indexForTimestamp(chartProfile, listSeconds) == index) {
+        // Clear only this dive's mark: another dive's may be showing.
+        if (cursor.state?.diveId == diveId) cursor.state = null;
         return;
       }
       cursor.state = (diveId: diveId, seconds: chartProfile[index].timestamp);

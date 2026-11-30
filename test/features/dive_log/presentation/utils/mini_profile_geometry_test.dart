@@ -13,16 +13,6 @@ const _profile = [
 
 void main() {
   group('MiniProfileGeometry', () {
-    test('secondsAtX maps the box width onto the time domain', () {
-      final geometry = MiniProfileGeometry.of(_profile);
-
-      expect(geometry.secondsAtX(0, 100), 0);
-      expect(geometry.secondsAtX(100, 100), 360);
-      expect(geometry.secondsAtX(50, 100), 180);
-      expect(geometry.secondsAtX(-5, 100), 0);
-      expect(geometry.secondsAtX(130, 100), 360);
-    });
-
     test('dotOffset interpolates the drawn segment', () {
       final dot = MiniProfileGeometry.of(
         _profile,

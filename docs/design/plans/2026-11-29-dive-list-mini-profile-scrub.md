@@ -8,6 +8,8 @@
 
 **Tech Stack:** Flutter, Riverpod (`core/providers/provider.dart` legacy `StateProvider`), fl_chart (existing `DiveProfileMiniChart`).
 
+**Revised after review (2026-11-29):** the mini profile became display-only, so the scrub input (Task 2's hover and drag, and its tests), `MiniProfileGeometry.secondsAtX`, and the bridge's list-to-detail direction were removed. What remains is the shared geometry, the dot, and a one-way bridge that also clears the dot when the detail page goes away.
+
 **Spec:** `docs/design/specs/2026-11-29-dive-list-mini-profile-scrub-design.md` (issue #5223)
 
 ## Global Constraints
