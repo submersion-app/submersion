@@ -24309,6 +24309,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_weights_title => 'Pesos y equipo';
 
   @override
+  String get trim_lead_title => 'Your lead';
+
+  @override
+  String trim_lead_total(String weight) {
+    return '$weight in all';
+  }
+
+  @override
+  String trim_lead_need(String weight) {
+    return 'You need about $weight.';
+  }
+
+  @override
+  String get trim_lead_weight => 'Weight';
+
+  @override
+  String get trim_lead_carriedIn => 'Carried in';
+
+  @override
+  String get trim_lead_side => 'Side';
+
+  @override
+  String get trim_lead_splitEvenly => 'Split evenly';
+
+  @override
+  String get trim_lead_add => 'Add a weight';
+
+  @override
+  String get trim_lead_remove => 'Remove this weight';
+
+  @override
   String get trim_start_gear => 'From your gear';
 
   @override

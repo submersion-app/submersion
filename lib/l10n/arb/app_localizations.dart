@@ -38217,6 +38217,60 @@ abstract class AppLocalizations {
   /// **'Weights and gear'**
   String get trim_weights_title;
 
+  /// No description provided for @trim_lead_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lead'**
+  String get trim_lead_title;
+
+  /// No description provided for @trim_lead_total.
+  ///
+  /// In en, this message translates to:
+  /// **'{weight} in all'**
+  String trim_lead_total(String weight);
+
+  /// No description provided for @trim_lead_need.
+  ///
+  /// In en, this message translates to:
+  /// **'You need about {weight}.'**
+  String trim_lead_need(String weight);
+
+  /// No description provided for @trim_lead_weight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get trim_lead_weight;
+
+  /// No description provided for @trim_lead_carriedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Carried in'**
+  String get trim_lead_carriedIn;
+
+  /// No description provided for @trim_lead_side.
+  ///
+  /// In en, this message translates to:
+  /// **'Side'**
+  String get trim_lead_side;
+
+  /// No description provided for @trim_lead_splitEvenly.
+  ///
+  /// In en, this message translates to:
+  /// **'Split evenly'**
+  String get trim_lead_splitEvenly;
+
+  /// No description provided for @trim_lead_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a weight'**
+  String get trim_lead_add;
+
+  /// No description provided for @trim_lead_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this weight'**
+  String get trim_lead_remove;
+
   /// No description provided for @trim_start_gear.
   ///
   /// In en, this message translates to:

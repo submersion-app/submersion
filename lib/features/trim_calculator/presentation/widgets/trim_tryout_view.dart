@@ -13,6 +13,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fi
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fixes_list.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_lead_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_test_item_form.dart';
@@ -168,6 +169,12 @@ class _TrimTryoutViewState extends State<TrimTryoutView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
+                TrimLeadCard(
+                  controller: _c,
+                  units: widget.units,
+                  suggestedKg: widget.suggestedLeadKg,
+                ),
+                const SizedBox(height: Spacing.s12),
                 TrimSectionCard(
                   icon: Icons.accessibility_new,
                   title: l10n.trim_section_diver,
