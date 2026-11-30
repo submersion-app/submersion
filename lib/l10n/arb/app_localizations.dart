@@ -106297,12 +106297,6 @@ abstract class AppLocalizations {
   /// **'RMV trend'**
   String get dashboard_panel_rmvTrend;
 
-  /// No description provided for @dashboard_panel_lastDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{last dive} other{last {count} dives}}'**
-  String dashboard_panel_lastDives(int count);
-
   /// No description provided for @dashboard_panel_noSac.
   ///
   /// In en, this message translates to:
@@ -106333,6 +106327,48 @@ abstract class AppLocalizations {
   /// **'Dive types'**
   String get dashboard_panel_diveTypes;
 
+  /// Home SAC or RMV trend panel header: the average of the dives shown, value with its unit, e.g. avg 15.2 L/min
+  ///
+  /// In en, this message translates to:
+  /// **'avg {value}'**
+  String dashboard_panel_avgValue(String value);
+
+  /// Home Activity panel header, after the dive and day counts: how many of the months shown had a dive
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {months} months'**
+  String dashboard_panel_monthsActive(int active, int months);
+
+  /// Home Gas mix and Dive types panels: the top segment's share rose this many percentage points over the last 12 months against the 12 before
+  ///
+  /// In en, this message translates to:
+  /// **'{label} up {points} points in the last 12 months'**
+  String dashboard_panel_shareShiftUp(String label, int points);
+
+  /// Home Gas mix and Dive types panels: the top segment's share fell this many percentage points over the last 12 months against the 12 before
+  ///
+  /// In en, this message translates to:
+  /// **'{label} down {points} points in the last 12 months'**
+  String dashboard_panel_shareShiftDown(String label, int points);
+
+  /// Home Depth mix panel header: the depth band with the most dives, e.g. Most: 10-20m
+  ///
+  /// In en, this message translates to:
+  /// **'Most: {band}'**
+  String dashboard_panel_depthMost(String band);
+
+  /// Home Dives per month panel header: dives in the last 12 months
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in the last 12 months'**
+  String dashboard_panel_monthsSummary(int count);
+
+  /// Home Dives per month panel header, after the total: the month with the most dives and its count, e.g. busiest Jul, 6
+  ///
+  /// In en, this message translates to:
+  /// **'busiest {month}, {count}'**
+  String dashboard_panel_busiest(String month, int count);
+
   /// No description provided for @dashboard_panel_topSites.
   ///
   /// In en, this message translates to:
@@ -106362,6 +106398,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add gear to track its service'**
   String get dashboard_panel_noGear;
+
+  /// Home: button on the empty Gear service panel that opens the new-gear form
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear'**
+  String get dashboard_panel_addGear;
+
+  /// Home: button on the empty Top buddies panel that opens the new-buddy form
+  ///
+  /// In en, this message translates to:
+  /// **'Add a buddy'**
+  String get dashboard_panel_addBuddy;
 
   /// No description provided for @dashboard_panel_overdue.
   ///
@@ -106609,71 +106657,11 @@ abstract class AppLocalizations {
   /// **'Choose the numbers shown at the top of Home. A number with nothing to show yet is left out.'**
   String get settings_homeKeyNumbers_description;
 
-  /// No description provided for @dashboard_greeting_morning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning'**
-  String get dashboard_greeting_morning;
-
-  /// No description provided for @dashboard_greeting_afternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon'**
-  String get dashboard_greeting_afternoon;
-
-  /// No description provided for @dashboard_greeting_evening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening'**
-  String get dashboard_greeting_evening;
-
-  /// No description provided for @dashboard_greeting_withName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}, {name}!'**
-  String dashboard_greeting_withName(Object greeting, Object name);
-
-  /// No description provided for @dashboard_greeting_withoutName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}!'**
-  String dashboard_greeting_withoutName(Object greeting);
-
-  /// No description provided for @dashboard_hero_divesLoggedOne.
-  ///
-  /// In en, this message translates to:
-  /// **'1 dive logged'**
-  String get dashboard_hero_divesLoggedOne;
-
-  /// No description provided for @dashboard_hero_divesLoggedOther.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dives logged'**
-  String dashboard_hero_divesLoggedOther(Object count);
-
-  /// No description provided for @dashboard_hero_divesTotalOne.
-  ///
-  /// In en, this message translates to:
-  /// **'1 dive'**
-  String get dashboard_hero_divesTotalOne;
-
-  /// No description provided for @dashboard_hero_divesTotalOther.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dives'**
-  String dashboard_hero_divesTotalOther(Object count);
-
   /// No description provided for @dashboard_hero_error.
   ///
   /// In en, this message translates to:
   /// **'Ready to explore the depths?'**
   String get dashboard_hero_error;
-
-  /// No description provided for @dashboard_hero_hoursUnderwater.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} hours underwater'**
-  String dashboard_hero_hoursUnderwater(Object hours);
 
   /// No description provided for @dashboard_hero_loading.
   ///
@@ -106681,23 +106669,11 @@ abstract class AppLocalizations {
   /// **'Loading your dive stats...'**
   String get dashboard_hero_loading;
 
-  /// No description provided for @dashboard_hero_minutesUnderwater.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} minutes underwater'**
-  String dashboard_hero_minutesUnderwater(Object minutes);
-
   /// No description provided for @dashboard_hero_noDives.
   ///
   /// In en, this message translates to:
   /// **'Ready to log your first dive?'**
   String get dashboard_hero_noDives;
-
-  /// No description provided for @dashboard_hero_diverFallbackName.
-  ///
-  /// In en, this message translates to:
-  /// **'Diver'**
-  String get dashboard_hero_diverFallbackName;
 
   /// No description provided for @dashboard_hero_statDives.
   ///
@@ -106723,12 +106699,6 @@ abstract class AppLocalizations {
   /// **'countries'**
   String get dashboard_hero_statCountries;
 
-  /// No description provided for @dashboard_semantics_greetingBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Dashboard greeting banner'**
-  String get dashboard_semantics_greetingBanner;
-
   /// No description provided for @dashboard_quickActions_sectionTitle.
   ///
   /// In en, this message translates to:
@@ -106740,42 +106710,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insights'**
   String get dashboard_quickActions_insights;
-
-  /// Settings > Home: heading of the choice between the compact header bar and the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Header'**
-  String get settings_homeHeader_sectionTitle;
-
-  /// Settings > Home: row label for the header used at phone width
-  ///
-  /// In en, this message translates to:
-  /// **'Phone width'**
-  String get settings_homeHeader_phone;
-
-  /// Settings > Home: row label for the header used on tablet and desktop widths
-  ///
-  /// In en, this message translates to:
-  /// **'Wider screens'**
-  String get settings_homeHeader_wide;
-
-  /// Option name: the slim header bar
-  ///
-  /// In en, this message translates to:
-  /// **'Compact'**
-  String get settings_homeHeader_compact;
-
-  /// Option name: the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Banner'**
-  String get settings_homeHeader_banner;
-
-  /// Settings > Home: explains the two header options
-  ///
-  /// In en, this message translates to:
-  /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
-  String get settings_homeHeader_description;
 
   /// No description provided for @equipment_catalogue_offerLine.
   ///
@@ -107286,6 +107220,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This window could not reach the logbook. Close it and try again.'**
   String get popOut_connectFailed;
+
+  /// No description provided for @dashboard_greeting_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get dashboard_greeting_afternoon;
+
+  /// No description provided for @dashboard_greeting_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get dashboard_greeting_evening;
+
+  /// No description provided for @dashboard_greeting_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get dashboard_greeting_morning;
+
+  /// No description provided for @dashboard_greeting_withName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}!'**
+  String dashboard_greeting_withName(Object greeting, Object name);
+
+  /// No description provided for @dashboard_greeting_withoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}!'**
+  String dashboard_greeting_withoutName(Object greeting);
+
+  /// No description provided for @dashboard_hero_diverFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get dashboard_hero_diverFallbackName;
+
+  /// No description provided for @dashboard_hero_divesLoggedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive logged'**
+  String get dashboard_hero_divesLoggedOne;
+
+  /// No description provided for @dashboard_hero_divesLoggedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives logged'**
+  String dashboard_hero_divesLoggedOther(Object count);
+
+  /// No description provided for @dashboard_hero_divesTotalOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive'**
+  String get dashboard_hero_divesTotalOne;
+
+  /// No description provided for @dashboard_hero_divesTotalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives'**
+  String dashboard_hero_divesTotalOther(Object count);
+
+  /// No description provided for @dashboard_hero_hoursUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours underwater'**
+  String dashboard_hero_hoursUnderwater(Object hours);
+
+  /// No description provided for @dashboard_hero_minutesUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes underwater'**
+  String dashboard_hero_minutesUnderwater(Object minutes);
+
+  /// No description provided for @dashboard_semantics_greetingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard greeting banner'**
+  String get dashboard_semantics_greetingBanner;
+
+  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  ///
+  /// In en, this message translates to:
+  /// **'Search dives, sites, buddies, gear'**
+  String get dashboard_hero_search;
 }
 
 class _AppLocalizationsDelegate

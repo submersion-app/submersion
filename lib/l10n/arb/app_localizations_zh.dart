@@ -63857,11 +63857,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV 趋势';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    return '最近 $count 次潜水';
-  }
-
-  @override
   String get dashboard_panel_noSac => '还没有带气体数据的潜水';
 
   @override
@@ -63877,6 +63872,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_diveTypes => '潜水类型';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$months 个月中的 $active 个月';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '过去 12 个月$label上升 $points 个百分点';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '过去 12 个月$label下降 $points 个百分点';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return '最多：$band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '过去 12 个月 $count';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return '最多 $month，$count';
+  }
+
+  @override
   String get dashboard_panel_topSites => '常去潜点';
 
   @override
@@ -63890,6 +63920,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => '添加装备以跟踪其保养';
+
+  @override
+  String get dashboard_panel_addGear => '添加装备';
+
+  @override
+  String get dashboard_panel_addBuddy => '添加潜伴';
 
   @override
   String get dashboard_panel_overdue => '已逾期';
@@ -64042,61 +64078,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '选择首页顶部显示的数字。尚无内容可显示的数字会被省略。';
 
   @override
-  String get dashboard_greeting_morning => '上午好';
-
-  @override
-  String get dashboard_greeting_afternoon => '下午好';
-
-  @override
-  String get dashboard_greeting_evening => '晚上好';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '已记录 1 次潜水';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '已记录 $count 次潜水';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 次潜水';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count 次潜水';
-  }
-
-  @override
   String get dashboard_hero_error => '准备好探索深海了吗？';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '水下 $hours 小时';
-  }
 
   @override
   String get dashboard_hero_loading => '正在加载您的潜水统计...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '水下 $minutes 分钟';
-  }
-
-  @override
   String get dashboard_hero_noDives => '准备好记录您的第一次潜水了吗？';
-
-  @override
-  String get dashboard_hero_diverFallbackName => '潜水员';
 
   @override
   String get dashboard_hero_statDives => '潜水';
@@ -64111,32 +64099,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_hero_statCountries => '国家';
 
   @override
-  String get dashboard_semantics_greetingBanner => '仪表盘问候横幅';
-
-  @override
   String get dashboard_quickActions_sectionTitle => '快捷操作';
 
   @override
   String get dashboard_quickActions_insights => '洞察';
-
-  @override
-  String get settings_homeHeader_sectionTitle => '页眉';
-
-  @override
-  String get settings_homeHeader_phone => '手机宽度';
-
-  @override
-  String get settings_homeHeader_wide => '更宽的屏幕';
-
-  @override
-  String get settings_homeHeader_compact => '紧凑';
-
-  @override
-  String get settings_homeHeader_banner => '横幅';
-
-  @override
-  String get settings_homeHeader_description =>
-      '紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。';
 
   @override
   String get equipment_catalogue_offerLine => '内置装备目录中有此型号的资料';
@@ -64445,4 +64411,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get popOut_connectFailed => '此窗口无法访问日志。请关闭后重试。';
+
+  @override
+  String get dashboard_greeting_afternoon => '下午好';
+
+  @override
+  String get dashboard_greeting_evening => '晚上好';
+
+  @override
+  String get dashboard_greeting_morning => '上午好';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => '潜水员';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '已记录 1 次潜水';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '已记录 $count 次潜水';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 次潜水';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count 次潜水';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '水下 $hours 小时';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '水下 $minutes 分钟';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => '仪表盘问候横幅';
+
+  @override
+  String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
 }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 
 /// The painter [chart] draws with, after pumping it at a fixed size.
 Future<CustomPainter> _paint(
@@ -101,6 +103,158 @@ void main() {
       );
       expect(after.shouldRepaint(before), isTrue);
     });
+  });
+
+  group('charts inside a panel paint in its accent', () {
+    Future<void> inPanel(WidgetTester tester, Widget chart) =>
+        tester.pumpWidget(
+          MaterialApp(
+            home: Center(
+              child: SizedBox(
+                width: 300,
+                height: 160,
+                child: HomePanel(
+                  title: 'Chart',
+                  icon: Icons.bar_chart,
+                  accentKey: HomeAccentKeys.equipment,
+                  semanticsValue: '',
+                  child: chart,
+                ),
+              ),
+            ),
+          ),
+        );
+
+    testWidgets('bars', (tester) async {
+      await inPanel(tester, const HomeBars([1, 2]));
+      final painter = tester
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byType(HomeBars),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .painter!;
+      final theme = Theme.of(tester.element(find.byType(HomeBars)));
+      expect(
+        (painter as dynamic).color,
+        homeAccent(theme, HomeAccentKeys.equipment),
+      );
+    });
+
+    testWidgets('a sparkline', (tester) async {
+      await inPanel(tester, const HomeSparkline([1, 2, 3]));
+      final painter = tester
+          .widget<CustomPaint>(
+            find.descendant(
+              of: find.byType(HomeSparkline),
+              matching: find.byType(CustomPaint),
+            ),
+          )
+          .painter!;
+      final theme = Theme.of(tester.element(find.byType(HomeSparkline)));
+      expect(
+        (painter as dynamic).color,
+        homeAccent(theme, HomeAccentKeys.equipment),
+      );
+    });
+  });
+
+  testWidgets('a bar row with a marker draws a tick, without none', (
+    tester,
+  ) async {
+    Future<void> row(double? marker) => tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 300,
+            child: HomeBarRow(
+              label: 'Depth',
+              value: '18m',
+              fraction: 0.4,
+              marker: marker,
+            ),
+          ),
+        ),
+      ),
+    );
+    await row(0.5);
+    expect(find.byKey(HomeBarRow.markerKey), findsOneWidget);
+    await row(null);
+    expect(find.byKey(HomeBarRow.markerKey), findsNothing);
+  });
+
+  testWidgets('a bar row without a marker keeps its plain height', (
+    tester,
+  ) async {
+    Future<double> rowHeight(double? marker) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: 300,
+                child: HomeBarRow(
+                  label: 'Depth',
+                  value: '18m',
+                  fraction: 0.4,
+                  marker: marker,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(HomeBarRow)).height;
+    }
+
+    final plain = await rowHeight(null);
+    final marked = await rowHeight(0.5);
+    expect(marked - plain, 4);
+  });
+
+  testWidgets('bars show a value over each bar', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 300,
+            height: 100,
+            child: HomeBars(
+              [3, 8],
+              labels: ['a', 'b'],
+              valueLabels: ['3', '8'],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+  });
+
+  testWidgets('counts too wide for their bars are left out, not cut', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 120,
+            height: 100,
+            child: HomeBars(
+              [4512, 3021, 2210, 1980, 873, 412, 37],
+              valueLabels: ['4512', '3021', '2210', '1980', '873', '412', '37'],
+            ),
+          ),
+        ),
+      ),
+    );
+    // A clipped "4512" would read as 45: no count is better than a wrong one.
+    expect(find.text('4512'), findsNothing);
+    expect(find.text('37'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('bars repaint when only their colours change', (tester) async {

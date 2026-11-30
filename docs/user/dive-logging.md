@@ -573,7 +573,8 @@ under the app bar, with that list's own query language. Equipment reads
 
 To search everything rather than one list, choose **Search** in the navigation
 (just above **Settings**; on a phone it starts under **More**, and you can move
-it to the bottom bar), press Cmd/Ctrl+K, or tap **Search everything for ...**
+it to the bottom bar), press Cmd/Ctrl+K, use the search field in Home's
+welcome banner on a wider screen, or tap **Search everything for ...**
 under any list's search field to take what you typed there to every record
 type. The field reads the same words and queries, with
 the same suggestions as you type, and the results are grouped by type: dives,

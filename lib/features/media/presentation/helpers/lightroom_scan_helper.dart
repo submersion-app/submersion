@@ -24,6 +24,8 @@ Future<void> runLightroomScan(
   final state = ref.read(lightroomConnectorStateProvider(account.id));
   final service = ref.read(lightroomScanServiceProvider);
   final messenger = ScaffoldMessenger.of(context);
+  // Outlives the page: the refresh below still lands if the diver has left.
+  final container = ProviderScope.containerOf(context, listen: false);
   final l10n = context.l10n;
 
   messenger.showSnackBar(
@@ -36,21 +38,17 @@ Future<void> runLightroomScan(
       state: state,
     );
     await state.setLastError(null);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n.settings_lightroom_scan_summary(
-            summary.attached,
-            summary.suggested,
-            summary.skippedExisting,
-          ),
-        ),
+    _replaceSnackBar(
+      messenger,
+      l10n.settings_lightroom_scan_summary(
+        summary.attached,
+        summary.suggested,
+        summary.skippedExisting,
       ),
     );
     for (final dive in dives) {
-      ref.invalidate(pendingSuggestionsForDiveProvider(dive.id));
-      ref.invalidate(mediaForDiveProvider(dive.id));
+      container.invalidate(pendingSuggestionsForDiveProvider(dive.id));
+      container.invalidate(mediaForDiveProvider(dive.id));
     }
     if (context.mounted) {
       await offerSiteReviewAfterImport(context, ref, dives.map((d) => d.id));
@@ -60,8 +58,7 @@ Future<void> runLightroomScan(
         ? e.displayMessage
         : e.toString();
     await state.setLastError(message);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    _replaceSnackBar(messenger, message);
   }
 }
 
@@ -95,13 +92,11 @@ Future<void> runLightroomScanForDivesInSitting<T>(
         )).rows,
     ];
     await state.setLastError(null);
-    messenger.hideCurrentSnackBar();
     if (rows.isEmpty) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.media_diveScan_noPhotosFound)),
-      );
+      _replaceSnackBar(messenger, l10n.media_diveScan_noPhotosFound);
       return;
     }
+    _replaceSnackBar(messenger, null);
     if (session.isDisposed || session.isFrozen) return;
     addMediaToSitting(session, [for (final r in rows) HeldMediaRow(r)]);
   } on Exception catch (e) {
@@ -109,8 +104,7 @@ Future<void> runLightroomScanForDivesInSitting<T>(
         ? e.displayMessage
         : e.toString();
     await state.setLastError(message);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    _replaceSnackBar(messenger, message);
   }
 }
 
@@ -125,3 +119,12 @@ Future<void> runLightroomScanInSitting(
   EditSession<Dive> session,
 ) =>
     runLightroomScanForDivesInSitting(context, ref, session, [session.working]);
+
+/// Takes down the running scan's snackbar and shows [text] in its place, or
+/// nothing when [text] is null. The scan outlives the page that started it,
+/// so a messenger that has gone since is left alone.
+void _replaceSnackBar(ScaffoldMessengerState messenger, String? text) {
+  if (!messenger.mounted) return;
+  messenger.hideCurrentSnackBar();
+  if (text != null) messenger.showSnackBar(SnackBar(content: Text(text)));
+}

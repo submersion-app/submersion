@@ -68121,17 +68121,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'Tendência de RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'últimos $count mergulhos',
-      one: 'último mergulho',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Ainda não há mergulhos com dados de gás';
 
   @override
@@ -68145,6 +68134,41 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboard_panel_diveTypes => 'Tipos de mergulho';
+
+  @override
+  String dashboard_panel_avgValue(String value) {
+    return 'média $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active de $months meses';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label subiu $points pontos nos últimos 12 meses';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label caiu $points pontos nos últimos 12 meses';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Mais: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count nos últimos 12 meses';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'mais em $month, $count';
+  }
 
   @override
   String get dashboard_panel_topSites => 'Locais principais';
@@ -68161,6 +68185,12 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get dashboard_panel_noGear =>
       'Adicione equipamento para acompanhar a manutenção';
+
+  @override
+  String get dashboard_panel_addGear => 'Adicionar equipamento';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Adicionar um parceiro';
 
   @override
   String get dashboard_panel_overdue => 'Atrasado';
@@ -68327,63 +68357,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Escolha os números exibidos no topo do Início. Um número que ainda não tem nada a mostrar é omitido.';
 
   @override
-  String get dashboard_greeting_morning => 'Bom dia';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Boa tarde';
-
-  @override
-  String get dashboard_greeting_evening => 'Boa noite';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 mergulho registrado';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count mergulhos registrados';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 mergulho';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count mergulhos';
-  }
-
-  @override
   String get dashboard_hero_error => 'Pronto para explorar as profundezas?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours horas submerso';
-  }
 
   @override
   String get dashboard_hero_loading =>
       'Carregando suas estatísticas de mergulho...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minutos submerso';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       'Pronto para registrar seu primeiro mergulho?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Mergulhador';
 
   @override
   String get dashboard_hero_statDives => 'mergulhos';
@@ -68398,33 +68380,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dashboard_hero_statCountries => 'países';
 
   @override
-  String get dashboard_semantics_greetingBanner =>
-      'Banner de saudação do painel';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'Ações Rápidas';
 
   @override
   String get dashboard_quickActions_insights => 'Análises';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'Cabeçalho';
-
-  @override
-  String get settings_homeHeader_phone => 'Largura de telefone';
-
-  @override
-  String get settings_homeHeader_wide => 'Telas mais largas';
-
-  @override
-  String get settings_homeHeader_compact => 'Compacto';
-
-  @override
-  String get settings_homeHeader_banner => 'Faixa';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compacto é uma barra estreita com luzes de status. Faixa é a faixa de boas-vindas com seus totais de mergulho. Salvo neste dispositivo.';
 
   @override
   String get equipment_catalogue_offerLine =>
@@ -68753,4 +68712,60 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Esta janela não conseguiu acessar o logbook. Feche-a e tente novamente.';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Boa tarde';
+
+  @override
+  String get dashboard_greeting_evening => 'Boa noite';
+
+  @override
+  String get dashboard_greeting_morning => 'Bom dia';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Mergulhador';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 mergulho registrado';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count mergulhos registrados';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 mergulho';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count mergulhos';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours horas submerso';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutos submerso';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Banner de saudação do painel';
+
+  @override
+  String get dashboard_hero_search =>
+      'Pesquisar mergulhos, pontos de mergulho, duplas, equipamentos';
 }
