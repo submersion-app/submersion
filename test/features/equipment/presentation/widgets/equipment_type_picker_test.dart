@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_type_groups.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_app.dart';
 
@@ -31,12 +34,13 @@ void main() {
     WidgetTester tester, {
     EquipmentType? selected,
     String? noneLabel,
-    VoidCallback? onSuggest,
+    ValueChanged<String>? onSuggest,
+    Locale locale = const Locale('en'),
   }) async {
     final answers = <EquipmentTypeChoice?>[];
     await tester.pumpWidget(
       testApp(
-        locale: const Locale('en'),
+        locale: locale,
         child: Builder(
           builder: (context) => TextButton(
             onPressed: () async => answers.add(
@@ -141,14 +145,15 @@ void main() {
 
     testWidgets('no match offers the suggest link', (tester) async {
       setWidth(tester, 1200);
-      var suggested = 0;
-      final answers = await openSingle(tester, onSuggest: () => suggested++);
-      await tester.enterText(search, 'xyzzy');
+      final suggested = <String>[];
+      final answers = await openSingle(tester, onSuggest: suggested.add);
+      await tester.enterText(search, ' xyzzy ');
       await tester.pumpAndSettle();
       expect(find.text('No type matches'), findsOneWidget);
       await tester.tap(find.text("Can't find a fit? Suggest a category"));
       await tester.pumpAndSettle();
-      expect(suggested, 1);
+      // The search text starts the suggestion.
+      expect(suggested, ['xyzzy']);
       expect(answers.single, isNull);
       expect(find.byType(Dialog), findsNothing);
     });
@@ -181,6 +186,34 @@ void main() {
       expect(answers.single!.type, isNull);
     });
 
+    for (final tag in const ['de', 'fr']) {
+      testWidgets('each group is alphabetical by its $tag labels', (
+        tester,
+      ) async {
+        setWidth(tester, 1200);
+        await openSingle(tester, locale: Locale(tag));
+        final l10n = lookupAppLocalizations(Locale(tag));
+        for (final group in EquipmentTypeGroup.values) {
+          final types = typesInGroup(group);
+          final shown = [...types]
+            ..sort(
+              (a, b) => tester
+                  .getTopLeft(row(a))
+                  .dy
+                  .compareTo(tester.getTopLeft(row(b)).dy),
+            );
+          expect(
+            [for (final t in shown) t.localizedName(l10n)],
+            [
+              for (final t in types.sortedByLocalizedName(l10n))
+                t.localizedName(l10n),
+            ],
+            reason: group.name,
+          );
+        }
+      });
+    }
+
     testWidgets('Cancel returns nothing', (tester) async {
       setWidth(tester, 400);
       final answers = await openSingle(tester);
@@ -193,8 +226,9 @@ void main() {
   group('multi picker', () {
     Future<List<Set<EquipmentType>?>> openMulti(
       WidgetTester tester,
-      Set<EquipmentType> selected,
-    ) async {
+      Set<EquipmentType> selected, {
+      ValueChanged<String>? onSuggest,
+    }) async {
       final answers = <Set<EquipmentType>?>[];
       await tester.pumpWidget(
         testApp(
@@ -206,6 +240,7 @@ void main() {
                   context,
                   title: 'Applies to',
                   selected: selected,
+                  onSuggest: onSuggest,
                 ),
               ),
               child: const Text('open'),
@@ -232,6 +267,27 @@ void main() {
       await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(answers.single, {EquipmentType.reel});
+    });
+
+    testWidgets('Suggest a category keeps the ticks made so far', (
+      tester,
+    ) async {
+      setWidth(tester, 1200);
+      final suggested = <String>[];
+      final answers = await openMulti(tester, {
+        EquipmentType.regulator,
+      }, onSuggest: suggested.add);
+      await tester.enterText(search, 'reel');
+      await tester.pumpAndSettle();
+      await tester.tap(row(EquipmentType.reel));
+      await tester.enterText(search, 'xyzzy');
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey('equipment-type-picker-suggest')),
+      );
+      await tester.pumpAndSettle();
+      expect(answers.single, {EquipmentType.regulator, EquipmentType.reel});
+      expect(suggested, ['xyzzy']);
     });
 
     testWidgets('Cancel keeps the old selection', (tester) async {
@@ -289,6 +345,36 @@ void main() {
         find.descendant(of: find.byType(Dialog), matching: find.text('Type')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a field disabled while its picker is open ignores the pick', (
+      tester,
+    ) async {
+      setWidth(tester, 1200);
+      final enabled = ValueNotifier(true);
+      addTearDown(enabled.dispose);
+      final picked = <EquipmentType?>[];
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: ValueListenableBuilder<bool>(
+            valueListenable: enabled,
+            builder: (context, on, _) => EquipmentTypeField(
+              key: const ValueKey('field'),
+              label: 'Type',
+              value: EquipmentType.tank,
+              onChanged: on ? picked.add : null,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('field')));
+      await tester.pumpAndSettle();
+      // A type lock or an unchecked host arrives while the picker is open.
+      enabled.value = false;
+      await tester.pump();
+      await tapRow(tester, row(EquipmentType.mask));
+      expect(picked, isEmpty);
     });
 
     testWidgets('a disabled EquipmentTypeField does not open', (tester) async {

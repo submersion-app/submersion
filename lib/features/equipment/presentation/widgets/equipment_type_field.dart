@@ -15,7 +15,7 @@ final RegExp _requiredMark = RegExp(r'\s*\*\s*$');
 /// A null [onChanged] disables it: it shows the type but does not open, and
 /// [helperText] can say why. A null [value] shows [noneLabel], which also
 /// adds the None entry to the picker.
-class EquipmentTypeField extends StatelessWidget {
+class EquipmentTypeField extends StatefulWidget {
   const EquipmentTypeField({
     super.key,
     required this.label,
@@ -34,36 +34,48 @@ class EquipmentTypeField extends StatelessWidget {
   final String? helperText;
   final String? noneLabel;
 
-  /// Offered by the picker when a search finds nothing.
-  final VoidCallback? onSuggest;
+  /// Offered by the picker when a search finds nothing; called with the
+  /// search text, so the suggestion can start from it.
+  final ValueChanged<String>? onSuggest;
 
-  Future<void> _open(BuildContext context) async {
+  @override
+  State<EquipmentTypeField> createState() => _EquipmentTypeFieldState();
+}
+
+class _EquipmentTypeFieldState extends State<EquipmentTypeField> {
+  Future<void> _open() async {
     final choice = await showEquipmentTypePicker(
       context,
       // "Type *" marks a required field; the picker's title is a heading.
-      title: label.replaceFirst(_requiredMark, ''),
-      selected: value,
-      noneLabel: noneLabel,
-      onSuggest: onSuggest,
+      title: widget.label.replaceFirst(_requiredMark, ''),
+      selected: widget.value,
+      noneLabel: widget.noneLabel,
+      onSuggest: widget.onSuggest,
     );
-    if (choice != null && choice.type != value) onChanged?.call(choice.type);
+    if (!mounted || choice == null || choice.type == widget.value) return;
+    // Read after the pick, not before: the field may have been disabled
+    // while the picker was open (a type lock, an unchecked host).
+    widget.onChanged?.call(choice.type);
   }
 
   @override
   Widget build(BuildContext context) {
-    final enabled = onChanged != null;
-    final type = value;
-    final shown = type == null ? noneLabel : type.localizedName(context.l10n);
+    final enabled = widget.onChanged != null;
+    final type = widget.value;
+    final shown = type == null
+        ? widget.noneLabel
+        : type.localizedName(context.l10n);
+    final icon = widget.icon;
     return Semantics(
       button: true,
       enabled: enabled,
       child: InkWell(
-        onTap: enabled ? () => _open(context) : null,
+        onTap: enabled ? _open : null,
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: label,
+            labelText: widget.label,
             prefixIcon: icon == null ? null : Icon(icon),
-            helperText: helperText,
+            helperText: widget.helperText,
             helperMaxLines: 2,
             suffixIcon: const Icon(Icons.arrow_drop_down),
             enabled: enabled,
@@ -95,7 +107,9 @@ class EquipmentTypesField extends StatelessWidget {
   final String label;
   final Set<EquipmentType> value;
   final ValueChanged<Set<EquipmentType>> onChanged;
-  final VoidCallback? onSuggest;
+
+  /// As [EquipmentTypeField.onSuggest]; the ticks made so far are kept.
+  final ValueChanged<String>? onSuggest;
 
   Future<void> _open(BuildContext context) async {
     final picked = await showEquipmentTypesPicker(

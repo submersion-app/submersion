@@ -569,10 +569,11 @@ class _ServiceKindEditDialogState extends State<_ServiceKindEditDialog> {
                   label: l10n.equipment_serviceKinds_appliesTo,
                   value: _types,
                   onChanged: (types) => setState(() => _types = types),
-                  onSuggest: () => suggestEquipmentCategory(
+                  onSuggest: (query) => suggestEquipmentCategory(
                     context,
                     widget.ref,
                     currentType: EquipmentType.other,
+                    name: query,
                   ),
                 ),
                 SwitchListTile(

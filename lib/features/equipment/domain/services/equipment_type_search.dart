@@ -15,7 +15,10 @@ String _fold(String text) => textSortKey(text).replaceAll(_spaces, ' ');
 /// [label], or starts a word of its [englishLabel] or one of its
 /// [kEquipmentTypeSynonyms], ignoring case and accents. The other-language
 /// terms only match at a word's start, so a German "lamp" does not find
-/// "Arm / Klemme" through "Clamp". Types where a word starts with the query
+/// "Arm / Klemme" through "Clamp". The label itself keeps inner matches, for
+/// compounds such as German "Videolampe", even where it is the English name,
+/// so in English "lamp" does list "Arm / Clamp", last. Types where a word
+/// starts with the query
 /// come first, then those whose label only contains it; each run is
 /// alphabetical by [label]. A blank query finds nothing: the picker browses
 /// by group then.

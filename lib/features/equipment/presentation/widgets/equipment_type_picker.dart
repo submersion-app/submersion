@@ -39,14 +39,14 @@ class EquipmentTypeChoice {
 /// A sheet below the desktop breakpoint, a dialog above it. With
 /// [noneLabel], an entry with that label leads the list and returns a choice
 /// with no type. With [onSuggest], a search that finds nothing offers the
-/// Suggest a category link, which closes the picker and calls it. Returns
-/// null when the picker is dismissed.
+/// Suggest a category link, which closes the picker and calls it with the
+/// search text. Returns null when the picker is dismissed.
 Future<EquipmentTypeChoice?> showEquipmentTypePicker(
   BuildContext context, {
   required String title,
   required EquipmentType? selected,
   String? noneLabel,
-  VoidCallback? onSuggest,
+  ValueChanged<String>? onSuggest,
 }) => _showAdaptive<EquipmentTypeChoice>(
   context,
   (asSheet) => _EquipmentTypePicker(
@@ -66,7 +66,7 @@ Future<Set<EquipmentType>?> showEquipmentTypesPicker(
   BuildContext context, {
   required String title,
   required Set<EquipmentType> selected,
-  VoidCallback? onSuggest,
+  ValueChanged<String>? onSuggest,
 }) => _showAdaptive<Set<EquipmentType>>(
   context,
   (asSheet) => _EquipmentTypePicker(
@@ -137,7 +137,7 @@ class _EquipmentTypePicker extends StatefulWidget {
   final String title;
   final EquipmentType? selected;
   final String? noneLabel;
-  final VoidCallback? onSuggest;
+  final ValueChanged<String>? onSuggest;
 
   /// The starting set when ticking several types; null for a single pick.
   final Set<EquipmentType>? multi;
@@ -327,8 +327,9 @@ class _EquipmentTypePickerState extends State<_EquipmentTypePicker> {
                   label: Text(l10n.equipment_suggest_link),
                   onPressed: () {
                     final suggest = widget.onSuggest!;
-                    Navigator.of(context).pop();
-                    suggest();
+                    // Ticks made so far are kept, as on Done.
+                    Navigator.of(context).pop(_isMulti ? _ticked : null);
+                    suggest(_query.trim());
                   },
                 ),
               ],
@@ -356,15 +357,19 @@ class _EquipmentTypePickerState extends State<_EquipmentTypePicker> {
     if (_isMulti) {
       final ticked = _ticked.contains(type);
       final scheme = Theme.of(context).colorScheme;
-      return CheckboxListTile(
-        key: key,
-        value: ticked,
-        selected: ticked,
-        selectedTileColor: scheme.secondaryContainer,
-        controlAffinity: ListTileControlAffinity.leading,
-        title: Text(title),
-        subtitle: subtitle == null ? null : Text(subtitle),
-        onChanged: (_) => _toggle(type),
+      // The fill's own foreground, as on a single pick's selected row.
+      return ListTileTheme.merge(
+        selectedColor: scheme.onSecondaryContainer,
+        child: CheckboxListTile(
+          key: key,
+          value: ticked,
+          selected: ticked,
+          selectedTileColor: scheme.secondaryContainer,
+          controlAffinity: ListTileControlAffinity.leading,
+          title: Text(title),
+          subtitle: subtitle == null ? null : Text(subtitle),
+          onChanged: (_) => _toggle(type),
+        ),
       );
     }
     final selected = type == widget.selected;

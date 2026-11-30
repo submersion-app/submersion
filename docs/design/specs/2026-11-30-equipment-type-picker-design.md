@@ -164,8 +164,18 @@ issue names the three places above.
    matching would surface noise on two or three letters. Testing in the
    browser showed that substring matching on the other-language terms is
    noisy too: a German "lamp" found "Arm / Klemme" through "Clamp". Those
-   terms therefore only match where a word starts. Rejected:
-   `diceCoefficient` ranking; substring matching on every term.
+   terms therefore only match where a word starts. The localized label keeps
+   inner matches for compounds ("Videolampe"), also in English, where it is
+   the English name: one rule for every locale, and inner matches rank last.
+   Rejected: `diceCoefficient` ranking; substring matching on every term.
+13. **Suggest a category starts from the search text and keeps ticks.** The
+    picker hands the search the diver gave up on to the suggestion, which
+    fills its name field. In the multi picker the link applies the ticks
+    made so far, as Done would, instead of discarding them like Cancel.
+14. **The single field reads its callback after the pick.** A lock or an
+    unchecked host that arrives while the picker is open disables the field;
+    the pick is then ignored, as the old dropdown did by reading its current
+    callback.
 5. **Sheet on phones, dialog on desktop, switched at
    `ResponsiveBreakpoints.desktop`.** Matches the issue and the app's 800 px
    desktop breakpoint. Rejected: one dialog everywhere (cramped on phones).

@@ -99,14 +99,17 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
   }
 
   /// Suggest a category (#5103), from the link below the type or from the
-  /// type picker when a search finds nothing (#5248).
-  Future<void> _suggest(EquipmentItem working) => suggestEquipmentCategory(
-    context,
-    ref,
-    currentType: working.type,
-    brand: working.brand,
-    model: working.model,
-  );
+  /// type picker when a search finds nothing (#5248), which passes the
+  /// search text as the suggestion's [name].
+  Future<void> _suggest(EquipmentItem working, {String? name}) =>
+      suggestEquipmentCategory(
+        context,
+        ref,
+        currentType: working.type,
+        brand: working.brand,
+        model: working.model,
+        name: name,
+      );
 
   /// Wishlist gear bought: Active, and dated today unless a purchase date
   /// is set, as the read page's action does (#2025). Nothing is asked:
@@ -186,7 +189,7 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
                   : (value) {
                       if (value != null) _pickType(value);
                     },
-              onSuggest: () => _suggest(working),
+              onSuggest: (query) => _suggest(working, name: query),
             ),
             // Offered even while the type is locked: a computer's item can
             // still be gear the list has no type for (issue #5103).

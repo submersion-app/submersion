@@ -12,15 +12,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// An item filed as Other has no fitting type, so it starts as a new
 /// category instead. [example] is the item's brand and model, offered
 /// behind an unticked checkbox and never sent unless the diver ticks it.
+/// [name] fills the name field, which the diver can still change.
 Future<EquipmentSuggestion?> showEquipmentSuggestionDialog(
   BuildContext context, {
   required EquipmentType currentType,
   String? example,
+  String? name,
 }) => showDialog<EquipmentSuggestion>(
   context: context,
   builder: (_) => _EquipmentSuggestionDialog(
     currentType: currentType,
     example: example?.trim() ?? '',
+    name: name?.trim() ?? '',
   ),
 );
 
@@ -28,10 +31,12 @@ class _EquipmentSuggestionDialog extends StatefulWidget {
   const _EquipmentSuggestionDialog({
     required this.currentType,
     required this.example,
+    required this.name,
   });
 
   final EquipmentType currentType;
   final String example;
+  final String name;
 
   @override
   State<_EquipmentSuggestionDialog> createState() =>
@@ -43,7 +48,7 @@ class _EquipmentSuggestionDialogState
   late EquipmentSuggestionKind _kind;
   EquipmentType? _parent;
   bool _includeExample = false;
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.name);
   final _reason = TextEditingController();
 
   @override
