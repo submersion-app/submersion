@@ -2,7 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/theme/app_theme_registry.dart';
+import 'package:submersion/core/theme/contrast_ratio.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
+import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/panels/activity_calendar_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/depth_mix_panel.dart';
 import 'package:submersion/features/dashboard/presentation/panels/distribution_panels.dart';
@@ -12,6 +19,7 @@ import 'package:submersion/features/dashboard/presentation/panels/sac_trend_pane
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_share_ring.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -55,7 +63,7 @@ void main() {
           ),
         ],
       );
-      expect(find.text('3 dives · 2 days'), findsOneWidget);
+      expect(find.text('3 dives · 2 days · 2 of 12 months'), findsOneWidget);
       await tester.tap(find.byType(ActivityCalendarPanel));
       await tester.pumpAndSettle();
       expect(nav.location, '/dives');
@@ -79,6 +87,35 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('never counts more active months than the window shows', (
+      tester,
+    ) async {
+      // A dive in every calendar month the window touches: the window
+      // starts the day after today a year back, so it spans 13 of them.
+      final now = DateTime.now();
+      await pumpPanel(
+        tester,
+        const ActivityCalendarPanel(),
+        width: 800,
+        overrides: [
+          homeActivityDaysProvider.overrideWith(
+            (ref) async => {
+              for (var m = 0; m <= 12; m++)
+                // The oldest on the last day of its month, inside the
+                // window whenever today is not the month's last day.
+                m == 12
+                        ? DateTime(now.year, now.month - 11, 0)
+                        : DateTime(now.year, now.month - m, 1):
+                    1,
+              DateTime(now.year, now.month, now.day): 1,
+            },
+          ),
+        ],
+      );
+      expect(find.textContaining('13 of 12'), findsNothing);
+      expect(find.textContaining('12 of 12 months'), findsOneWidget);
+    });
+
     testWidgets('a phone shows six months', (tester) async {
       await pumpPanel(
         tester,
@@ -86,7 +123,7 @@ void main() {
         width: 390,
         overrides: [homeActivityDaysProvider.overrideWith((ref) async => {})],
       );
-      expect(find.text('ACTIVITY, 6 MONTHS'), findsOneWidget);
+      expect(find.text('Activity, 6 months'), findsOneWidget);
     });
   });
 
@@ -103,8 +140,53 @@ void main() {
           ),
         ],
       );
-      expect(find.text('DIVES PER MONTH'), findsOneWidget);
+      expect(find.text('Dives per month'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('heads the bars with the total and the busiest month', (
+      tester,
+    ) async {
+      final counts = [3, 5, 2, 4, 1, 3, 6, 2, 4, 1, 0, 0];
+      await pumpPanel(
+        tester,
+        const DivesPerMonthPanel(),
+        width: 600,
+        overrides: [
+          homeMonthlyDivesProvider.overrideWith(
+            (ref) async => [
+              for (var m = 1; m <= 12; m++) MonthCount(2026, m, counts[m - 1]),
+            ],
+          ),
+        ],
+      );
+      expect(
+        find.text('31 in the last 12 months · busiest Jul, 6'),
+        findsOneWidget,
+      );
+      // Over the bars at the panel's full width, not squeezed beside the
+      // title.
+      expect(
+        tester
+            .getRect(find.text('31 in the last 12 months · busiest Jul, 6'))
+            .bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(HomeBars)).top),
+      );
+    });
+
+    testWidgets('one active month names no busiest month', (tester) async {
+      await pumpPanel(
+        tester,
+        const DivesPerMonthPanel(),
+        overrides: [
+          homeMonthlyDivesProvider.overrideWith(
+            (ref) async => [
+              for (var m = 1; m <= 12; m++) MonthCount(2026, m, m == 3 ? 4 : 0),
+            ],
+          ),
+        ],
+      );
+      expect(find.text('4 in the last 12 months'), findsOneWidget);
     });
 
     testWidgets('month labels stay distinct where names share a first '
@@ -173,8 +255,96 @@ void main() {
           ),
         ],
       );
-      expect(find.text('RMV TREND'), findsOneWidget);
+      expect(find.text('RMV trend'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('heads the line with its average and the change', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 10; i++)
+                TrendDataPoint(
+                  date: DateTime(2026, 1, 1 + i),
+                  value: i < 5 ? 16 : 14,
+                ),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^avg 15.* · -2')), findsOneWidget);
+    });
+
+    testWidgets('a screen reader hears the average in the header', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 10; i++)
+                TrendDataPoint(date: DateTime(2026, 1, 1 + i), value: 15),
+            ],
+          ),
+        ],
+      );
+      expect(find.bySemanticsLabel(RegExp(r'^avg 15')), findsOneWidget);
+      // The title is in the panel's own label, not spoken twice.
+      expect(find.bySemanticsLabel('RMV trend'), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('a change that rounds to nothing is left out', (tester) async {
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 10; i++)
+                TrendDataPoint(
+                  date: DateTime(2026, 1, 1 + i),
+                  value: i < 5 ? 15.0 : 15.01,
+                ),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^avg 15')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^avg 15.* · ')), findsNothing);
+    });
+
+    testWidgets('nine points give an average and no change', (tester) async {
+      await pumpPanel(
+        tester,
+        const SacTrendPanel(),
+        width: 500,
+        overrides: [
+          homeSacLaneProvider.overrideWithValue(GasConsumptionLane.rmv),
+          homeSacSeriesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 9; i++)
+                TrendDataPoint(date: DateTime(2026, 1, 1 + i), value: 15),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^avg 15')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^avg 15.* · ')), findsNothing);
     });
 
     testWidgets('no gas data says so', (tester) async {
@@ -217,8 +387,11 @@ void main() {
           ),
         ],
       );
-      expect(find.textContaining('20-30'), findsOneWidget);
+      expect(find.textContaining('20-30'), findsWidgets);
       expect(find.textContaining('40-50'), findsNothing);
+      // Each band carries its count, and the header names the busiest.
+      expect(find.text('8'), findsOneWidget);
+      expect(find.textContaining('Most: 10-20'), findsOneWidget);
       await tester.tap(find.byType(DepthMixPanel));
       await tester.pumpAndSettle();
       expect(nav.location, '/insights');
@@ -245,6 +418,32 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('a phone half-width panel with thousands of dives shows no '
+        'cut-off counts', (tester) async {
+      await pumpPanel(
+        tester,
+        const DepthMixPanel(),
+        width: 160,
+        overrides: [
+          diveStatisticsProvider.overrideWith(
+            (ref) async => _stats(
+              depths: [
+                for (var i = 0; i < 7; i++)
+                  DepthRangeStat(
+                    label: '${i * 10}-${i * 10 + 10}',
+                    minDepth: i * 10,
+                    maxDepth: i * 10 + 10,
+                    count: 4512 - i * 600,
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+      expect(find.text('4512'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('labels bands in feet for an imperial diver', (tester) async {
       await pumpPanel(
         tester,
@@ -257,6 +456,7 @@ void main() {
         ],
       );
       expect(find.textContaining('ft'), findsWidgets);
+      expect(find.textContaining(RegExp(r'^Most: .*ft')), findsOneWidget);
     });
 
     // Shallow to deep in the Insights depth chart's colours. On a dark
@@ -338,7 +538,99 @@ void main() {
         ],
       );
       expect(find.text('Nitrox'), findsOneWidget);
-      expect(find.text('61%'), findsOneWidget);
+      expect(find.text('61% · 6'), findsOneWidget);
+    });
+
+    testWidgets('gas mix says how the top share moved', (tester) async {
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        width: 420,
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Nitrox', count: 6, percentage: 61),
+              DistributionSegment(label: 'Air', count: 4, percentage: 39),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith(
+            (ref) async => const HomeShareShift(label: 'Nitrox', points: 9),
+          ),
+        ],
+      );
+      expect(
+        find.text('Nitrox up 9 points in the last 12 months'),
+        findsOneWidget,
+      );
+      expect(find.byType(HomeShareRing), findsOneWidget);
+    });
+
+    testWidgets('a shift names a gas outside the three shown', (tester) async {
+      // The last year's top share need not be among the whole log's top
+      // three: it is named all the same, in the diver's language.
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        width: 420,
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Air', count: 60, percentage: 60),
+              DistributionSegment(label: 'Nitrox', count: 40, percentage: 40),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith(
+            (ref) async => const HomeShareShift(label: 'Trimix', points: 12),
+          ),
+        ],
+      );
+      expect(
+        find.text('Trimix up 12 points in the last 12 months'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a fall in share reads as down, without a sign', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Air', count: 6, percentage: 61),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith(
+            (ref) async => const HomeShareShift(label: 'Air', points: -4),
+          ),
+        ],
+      );
+      expect(
+        find.text('Air down 4 points in the last 12 months'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no shift, no line, and no ring in a narrow panel', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const GasMixPanel(),
+        width: 240,
+        overrides: [
+          homeGasMixProvider.overrideWith(
+            (ref) async => [
+              DistributionSegment(label: 'Air', count: 6, percentage: 100),
+            ],
+          ),
+          homeGasMixShiftProvider.overrideWith((ref) async => null),
+        ],
+      );
+      expect(find.textContaining('last 12 months'), findsNothing);
+      expect(find.byType(HomeShareRing), findsNothing);
     });
 
     // The gas names are the app's own strings, not the query's English
@@ -407,9 +699,48 @@ void main() {
           ),
         ],
       );
-      expect(find.text('DIVE TYPES'), findsOneWidget);
-      expect(find.text('60%'), findsOneWidget);
+      expect(find.text('Dive types'), findsOneWidget);
+      expect(find.text('60% · 6'), findsOneWidget);
     });
+  });
+
+  testWidgets('every dive type colour stands at 3:1 on the panel in every '
+      'theme', (tester) async {
+    for (final preset in AppThemeRegistry.presets) {
+      for (final b in Brightness.values) {
+        final theme = AppThemeRegistry.resolveTheme(preset, b);
+        await pumpPanel(
+          tester,
+          const DiveTypesPanel(),
+          width: 420,
+          theme: theme,
+          overrides: [
+            homeDiveTypesProvider.overrideWith(
+              (ref) async => [
+                DistributionSegment(label: 'reef', count: 6, percentage: 60),
+                DistributionSegment(label: 'wreck', count: 3, percentage: 30),
+                DistributionSegment(label: 'night', count: 1, percentage: 10),
+              ],
+            ),
+            homeDiveTypesShiftProvider.overrideWith((ref) async => null),
+          ],
+        );
+        // MaterialApp animates from the previous theme: let it land.
+        await tester.pump(const Duration(seconds: 1));
+        final ring = tester.widget<HomeShareRing>(find.byType(HomeShareRing));
+        final fill = homePanelFill(
+          Theme.of(tester.element(find.byType(HomeShareRing))),
+        );
+        for (final c in ring.colors) {
+          // As painted: a translucent colour shows the panel through it.
+          expect(
+            contrastRatio(Color.alphaBlend(c, fill), fill),
+            greaterThanOrEqualTo(3.0),
+            reason: '${preset.id} ${b.name} $c',
+          );
+        }
+      }
+    }
   });
 
   group('rankings', () {
@@ -443,6 +774,51 @@ void main() {
       expect(nav.location, '/sites');
     });
 
+    testWidgets('top sites and buddies say when they were last dived', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const Column(
+          children: [
+            Expanded(child: TopSitesPanel()),
+            Expanded(child: TopBuddiesPanel()),
+          ],
+        ),
+        width: 500,
+        height: 400,
+        overrides: [
+          diveStatisticsProvider.overrideWith(
+            (ref) async => _stats(
+              sites: [
+                TopSiteStat(
+                  siteId: 's',
+                  siteName: 'Salt Pier',
+                  diveCount: 38,
+                  lastDiveDate: DateTime.utc(2026, 5, 9),
+                ),
+              ],
+            ),
+          ),
+          homeTopBuddiesProvider.overrideWith(
+            (ref) async => [
+              RankingItem(
+                id: 'b',
+                name: 'Sam',
+                count: 21,
+                date: DateTime.utc(2026, 4, 3),
+              ),
+              RankingItem(id: 'c', name: 'Jo', count: 4),
+            ],
+          ),
+        ],
+      );
+      expect(find.textContaining(RegExp(r'^38 · .*2026')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^21 · .*2026')), findsOneWidget);
+      // No date, just the count.
+      expect(find.text('4'), findsOneWidget);
+    });
+
     testWidgets('top buddies with none says so', (tester) async {
       await pumpPanel(
         tester,
@@ -450,6 +826,48 @@ void main() {
         overrides: [homeTopBuddiesProvider.overrideWith((ref) async => [])],
       );
       expect(find.text('No buddies logged yet'), findsOneWidget);
+    });
+
+    testWidgets('a diver with no buddies is offered to add one', (
+      tester,
+    ) async {
+      final nav = await pumpPanel(
+        tester,
+        const TopBuddiesPanel(),
+        overrides: [
+          homeTopBuddiesProvider.overrideWith((ref) async => []),
+          diveStatisticsProvider.overrideWith((ref) async => _stats()),
+          allBuddiesProvider.overrideWith((ref) async => <Buddy>[]),
+        ],
+      );
+      expect(find.widgetWithText(FilledButton, 'Add a buddy'), findsOneWidget);
+      await tester.tap(find.text('Add a buddy'));
+      await tester.pumpAndSettle();
+      expect(nav.location, '/buddies/new');
+    });
+
+    testWidgets('buddies on no dive yet are not told to add another', (
+      tester,
+    ) async {
+      await pumpPanel(
+        tester,
+        const TopBuddiesPanel(),
+        overrides: [
+          homeTopBuddiesProvider.overrideWith((ref) async => []),
+          diveStatisticsProvider.overrideWith((ref) async => _stats()),
+          allBuddiesProvider.overrideWith(
+            (ref) async => [
+              Buddy(
+                id: 'b',
+                name: 'Sam',
+                createdAt: DateTime(2026),
+                updatedAt: DateTime(2026),
+              ),
+            ],
+          ),
+        ],
+      );
+      expect(find.text('Add a buddy'), findsNothing);
     });
 
     testWidgets('top buddies opens the buddy list', (tester) async {

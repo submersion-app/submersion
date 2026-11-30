@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
 import 'package:submersion/features/equipment/presentation/equipment_service_navigation.dart';
@@ -45,6 +47,8 @@ class GearServicePanel extends ConsumerWidget {
         ? ServiceDueFilter.dueSoon
         : null;
     return HomePanel(
+      icon: Icons.build_outlined,
+      accentKey: HomeAccentKeys.equipment,
       title: l10n.dashboard_panel_gearService,
       // Nothing is said until the clocks have loaded: the empty text read
       // out while loading, or after a failed read, would be untrue.
@@ -73,6 +77,15 @@ class GearServicePanel extends ConsumerWidget {
         value: bars,
         isEmpty: (b) => b.isEmpty && updates.isEmpty,
         emptyText: emptyText,
+        emptyIcon: Icons.build_outlined,
+        // Only a diver with dives is asked to add gear here: on an empty
+        // log the first-dive panel holds the one action on the page.
+        emptyAction: !hasGear && homeLogHasDives(ref)
+            ? HomePanelEmptyAction(
+                label: l10n.dashboard_panel_addGear,
+                onTap: () => context.push('/equipment/new'),
+              )
+            : null,
         builder: (b) {
           // Due and overdue clocks first, then firmware updates (issue
           // #5104), then the clocks with time to spare, within one cap.

@@ -56701,6 +56701,26 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesReview_confirmAll => 'אישור הכול';
 
   @override
+  String get speciesReview_confirmAllDives => 'אישור כל הצלילות';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species מינים מתויגים',
+      one: 'מין מתויג אחד',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '־$dives צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0 ב$_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'הוספה';
 
   @override
@@ -56886,6 +56906,178 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'חיפוש מינים';
+
+  @override
+  String get speciesBatch_findInLogbook => 'חיפוש מינים בכל הצלילות';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'בודק את התמונות והסרטונים של כל צלילה';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'סופר תמונות וסרטונים: $done מתוך $total צלילות';
+  }
+
+  @override
+  String get speciesBatch_countFailed =>
+      'לא ניתן היה לספור את התמונות והסרטונים.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות וסרטונים',
+      one: 'תמונה או סרטון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives, $items לבדיקה.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'אין חדש לבדיקה. התאמות בטוחות שכבר נמצאו ב$dives יתויגו.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'כל התמונות והסרטונים של הצלילות האלה כבר נבדקו.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'לאף אחת מהצלילות האלה אין תמונה או סרטון.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מהם אינם במכשיר זה.',
+      one: 'אחד מהם אינו במכשיר זה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'הורדה ובדיקה';
+
+  @override
+  String get speciesBatch_downloadAndDiscard => 'להוריד, לבדוק ואז למחוק שוב';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'כל עותק שהורד נמחק ברגע שהתמונה או הסרטון שלו נבדקו. עותקים שכבר היו כאן נשארים. את המקורות בספריית התמונות מנהלת המערכת.';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'רק מה שנמצא במכשיר זה';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'זה עשוי להימשך זמן מה. יש להשאיר את האפליקציה פתוחה: החיפוש מושהה כשהאפליקציה ברקע.';
+
+  @override
+  String get speciesBatch_start => 'התחלה';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'חיפוש מינים כבר פועל. ההתקדמות נשארת גלויה בכל עמוד.';
+
+  @override
+  String get speciesBatch_progressTitle => 'מחפש מינים';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'צלילה $dive מתוך $dives · $done מתוך $total תמונות וסרטונים';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground => 'מושהה כשהאפליקציה ברקע';
+
+  @override
+  String get speciesBatch_stopped => 'חיפוש המינים נעצר.';
+
+  @override
+  String get speciesBatch_stopping => 'נעצר אחרי התמונה או הסרטון שבתהליך…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים שאינם במכשיר זה דולגו.',
+      one: 'פריט אחד שאינו במכשיר זה דולג.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'בדיקה';
+
+  @override
+  String get speciesBatch_recheck => 'לבדוק מחדש גם תמונות וסרטונים שכבר נבדקו';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'כל התמונות והסרטונים ינותחו מחדש. תגיות המינים שלך נשמרות. הצעות שדחית יחזרו, ושום דבר לא יתויג אוטומטית.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'מחפש מינים ב$dives. ההתקדמות נשארת גלויה בכל עמוד.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'החיפוש אחר מינים ממשיך מהמקום שבו נעצר, ב$dives. ההתקדמות נשארת גלויה בכל עמוד.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'תמונות וסרטונים חדשים';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives עם תמונות וסרטונים חדשים: $items עדיין לא נבדקו לזיהוי מינים.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'מציאת מינים';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'לא עכשיו';
 
   @override
   String media_species_confirmTag(String name) {
@@ -64152,6 +64344,37 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_undoEntry => 'ביטול השינוי הזה';
 
   @override
+  String get changeLog_undoByDive => 'ביטול עבור חלק מהצלילות…';
+
+  @override
+  String get changeLog_undoByDive_title => 'אילו צלילות לבטל?';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לבטל $count צלילות מהרשומה הזו?',
+      one: 'לבטל צלילה אחת מהרשומה הזו?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'ביטול';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שינויים',
+      one: 'שינוי אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'מסיר את מה שנוסף ומבטל את שאר השינויים. שואל קודם ומציג מה ערכתם מאז.';
 
@@ -66534,17 +66757,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'מגמת RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count הצלילות האחרונות',
-      one: 'הצלילה האחרונה',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'עדיין אין צלילות עם נתוני גז';
 
   @override
@@ -66560,6 +66772,41 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'סוגי צלילה';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'ממוצע $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active מתוך $months חודשים';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label עלה ב-$points נקודות ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label ירד ב-$points נקודות ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'הכי הרבה: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count ב-12 החודשים האחרונים';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'העמוס ביותר $month, $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'אתרים מובילים';
 
   @override
@@ -66573,6 +66820,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => 'הוסף ציוד כדי לעקוב אחר התחזוקה שלו';
+
+  @override
+  String get dashboard_panel_addGear => 'הוספת ציוד';
+
+  @override
+  String get dashboard_panel_addBuddy => 'הוספת שותף';
 
   @override
   String get dashboard_panel_overdue => 'באיחור';
@@ -66738,61 +66991,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'בחר את המספרים שיוצגו בראש מסך הבית. מספר שעדיין אין לו מה להציג מושמט.';
 
   @override
-  String get dashboard_greeting_morning => 'בוקר טוב';
-
-  @override
-  String get dashboard_greeting_afternoon => 'צהריים טובים';
-
-  @override
-  String get dashboard_greeting_evening => 'ערב טוב';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => 'צלילה אחת רשומה';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count צלילות רשומות';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => 'צלילה אחת';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count צלילות';
-  }
-
-  @override
   String get dashboard_hero_error => 'מוכן לחקור את המעמקים?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours שעות מתחת למים';
-  }
 
   @override
   String get dashboard_hero_loading => 'טוען את נתוני הצלילה שלך...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes דקות מתחת למים';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'מוכן לרשום את הצלילה הראשונה?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'צוללן';
 
   @override
   String get dashboard_hero_statDives => 'צלילות';
@@ -66807,32 +67012,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get dashboard_hero_statCountries => 'מדינות';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'באנר ברכה בלוח המחוונים';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'פעולות מהירות';
 
   @override
   String get dashboard_quickActions_insights => 'תובנות';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'כותרת';
-
-  @override
-  String get settings_homeHeader_phone => 'רוחב טלפון';
-
-  @override
-  String get settings_homeHeader_wide => 'מסכים רחבים יותר';
-
-  @override
-  String get settings_homeHeader_compact => 'דחוס';
-
-  @override
-  String get settings_homeHeader_banner => 'באנר';
-
-  @override
-  String get settings_homeHeader_description =>
-      'דחוס הוא סרגל צר עם נורות מצב. באנר הוא באנר הפתיחה עם סיכומי הצלילות שלך. נשמר במכשיר זה.';
 
   @override
   String get equipment_catalogue_offerLine =>
@@ -67219,4 +67402,58 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'סומן';
+
+  @override
+  String get dashboard_greeting_afternoon => 'צהריים טובים';
+
+  @override
+  String get dashboard_greeting_evening => 'ערב טוב';
+
+  @override
+  String get dashboard_greeting_morning => 'בוקר טוב';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'צוללן';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => 'צלילה אחת רשומה';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count צלילות רשומות';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => 'צלילה אחת';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count צלילות';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours שעות מתחת למים';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes דקות מתחת למים';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'באנר ברכה בלוח המחוונים';
+
+  @override
+  String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
 }

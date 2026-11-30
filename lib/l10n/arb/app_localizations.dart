@@ -90552,6 +90552,18 @@ abstract class AppLocalizations {
   /// **'Confirm all'**
   String get speciesReview_confirmAll;
 
+  /// No description provided for @speciesReview_confirmAllDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm all dives'**
+  String get speciesReview_confirmAllDives;
+
+  /// No description provided for @speciesReview_taggedInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  String speciesReview_taggedInDives(int species, int dives);
+
   /// No description provided for @speciesReview_add.
   ///
   /// In en, this message translates to:
@@ -90766,6 +90778,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 could not be opened.} other{{count} could not be opened.}}'**
   String speciesReview_summaryUnreadable(int count);
+
+  /// No description provided for @speciesBatch_findInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species'**
+  String get speciesBatch_findInDives;
+
+  /// No description provided for @speciesBatch_findInLogbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species in all dives'**
+  String get speciesBatch_findInLogbook;
+
+  /// No description provided for @speciesBatch_findInLogbookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks at the photos and videos of every dive'**
+  String get speciesBatch_findInLogbookSubtitle;
+
+  /// No description provided for @speciesBatch_counting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting photos and videos: {done} of {total} dives'**
+  String speciesBatch_counting(int done, int total);
+
+  /// No description provided for @speciesBatch_countFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos and videos could not be counted.'**
+  String get speciesBatch_countFailed;
+
+  /// No description provided for @speciesBatch_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
+  String speciesBatch_dives(int count);
+
+  /// No description provided for @speciesBatch_inDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
+  String speciesBatch_inDives(int count);
+
+  /// No description provided for @speciesBatch_items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video} other{{count} photos and videos}}'**
+  String speciesBatch_items(int count);
+
+  /// No description provided for @speciesBatch_toLookAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, {items} to look at.'**
+  String speciesBatch_toLookAt(String dives, String items);
+
+  /// No description provided for @speciesBatch_applyOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to look at. Confident matches already found in {dives} will be tagged.'**
+  String speciesBatch_applyOnly(String dives);
+
+  /// No description provided for @speciesBatch_nothingToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'All photos and videos of these dives are already checked.'**
+  String get speciesBatch_nothingToDo;
+
+  /// No description provided for @speciesBatch_noMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these dives has a photo or video.'**
+  String get speciesBatch_noMedia;
+
+  /// No description provided for @speciesBatch_notOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}'**
+  String speciesBatch_notOnDevice(int count);
+
+  /// No description provided for @speciesBatch_downloadThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and look at them'**
+  String get speciesBatch_downloadThem;
+
+  /// No description provided for @speciesBatch_downloadAndDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Download, check, then delete again'**
+  String get speciesBatch_downloadAndDiscard;
+
+  /// No description provided for @speciesBatch_downloadAndDiscardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.'**
+  String get speciesBatch_downloadAndDiscardNote;
+
+  /// No description provided for @speciesBatch_onDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what is on this device'**
+  String get speciesBatch_onDeviceOnly;
+
+  /// No description provided for @speciesBatch_takesAWhile.
+  ///
+  /// In en, this message translates to:
+  /// **'This can take a while. Keep the app open: the search pauses while the app is in the background.'**
+  String get speciesBatch_takesAWhile;
+
+  /// No description provided for @speciesBatch_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get speciesBatch_start;
+
+  /// No description provided for @speciesBatch_alreadyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'A search for species is already running. Its progress stays in view on every page.'**
+  String get speciesBatch_alreadyRunning;
+
+  /// No description provided for @speciesBatch_progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding species'**
+  String get speciesBatch_progressTitle;
+
+  /// No description provided for @speciesBatch_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {dive} of {dives} · {done} of {total} photos and videos'**
+  String speciesBatch_progress(int dive, int dives, int done, int total);
+
+  /// No description provided for @speciesBatch_pausedBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while the app is in the background'**
+  String get speciesBatch_pausedBackground;
+
+  /// No description provided for @speciesBatch_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Species search stopped.'**
+  String get speciesBatch_stopped;
+
+  /// No description provided for @speciesBatch_stopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping after the photo or video in progress…'**
+  String get speciesBatch_stopping;
+
+  /// No description provided for @speciesBatch_summaryNotOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 not on this device was left out.} other{{count} not on this device were left out.}}'**
+  String speciesBatch_summaryNotOnDevice(int count);
+
+  /// No description provided for @speciesBatch_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get speciesBatch_review;
+
+  /// No description provided for @speciesBatch_recheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Also look again at photos and videos already checked'**
+  String get speciesBatch_recheck;
+
+  /// No description provided for @speciesBatch_recheckNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every photo and video is analysed again. Your species tags stay. Suggestions you dismissed come back, and nothing is tagged automatically.'**
+  String get speciesBatch_recheckNote;
+
+  /// No description provided for @speciesBatch_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String speciesBatch_percent(int percent);
+
+  /// No description provided for @speciesBatch_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding species in {dives}. Its progress stays in view on every page.'**
+  String speciesBatch_started(String dives);
+
+  /// No description provided for @speciesBatch_resumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrying on the search for species where it stopped, in {dives}. Its progress stays in view on every page.'**
+  String speciesBatch_resumed(String dives);
+
+  /// No description provided for @speciesBatch_newMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New photos and videos'**
+  String get speciesBatch_newMediaTitle;
+
+  /// No description provided for @speciesBatch_newMediaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives} with new photos and videos: {items} not yet checked for species.'**
+  String speciesBatch_newMediaBody(String items, String dives);
+
+  /// No description provided for @speciesBatch_newMediaFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species'**
+  String get speciesBatch_newMediaFind;
+
+  /// No description provided for @speciesBatch_newMediaDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get speciesBatch_newMediaDismiss;
 
   /// No description provided for @media_species_confirmTag.
   ///
@@ -102323,6 +102551,36 @@ abstract class AppLocalizations {
   /// **'Undo this change'**
   String get changeLog_undoEntry;
 
+  /// No description provided for @changeLog_undoByDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo for some dives…'**
+  String get changeLog_undoByDive;
+
+  /// No description provided for @changeLog_undoByDive_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo which dives?'**
+  String get changeLog_undoByDive_title;
+
+  /// No description provided for @changeLog_undoByDive_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Undo 1 dive of this entry?} other{Undo {count} dives of this entry?}}'**
+  String changeLog_undoByDive_confirmTitle(int count);
+
+  /// No description provided for @changeLog_undoByDive_go.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get changeLog_undoByDive_go;
+
+  /// No description provided for @changeLog_undoByDive_records.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String changeLog_undoByDive_records(int count);
+
   /// No description provided for @changeLog_undo_explain.
   ///
   /// In en, this message translates to:
@@ -106039,12 +106297,6 @@ abstract class AppLocalizations {
   /// **'RMV trend'**
   String get dashboard_panel_rmvTrend;
 
-  /// No description provided for @dashboard_panel_lastDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{last dive} other{last {count} dives}}'**
-  String dashboard_panel_lastDives(int count);
-
   /// No description provided for @dashboard_panel_noSac.
   ///
   /// In en, this message translates to:
@@ -106075,6 +106327,48 @@ abstract class AppLocalizations {
   /// **'Dive types'**
   String get dashboard_panel_diveTypes;
 
+  /// Home SAC or RMV trend panel header: the average of the dives shown, value with its unit, e.g. avg 15.2 L/min
+  ///
+  /// In en, this message translates to:
+  /// **'avg {value}'**
+  String dashboard_panel_avgValue(String value);
+
+  /// Home Activity panel header, after the dive and day counts: how many of the months shown had a dive
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {months} months'**
+  String dashboard_panel_monthsActive(int active, int months);
+
+  /// Home Gas mix and Dive types panels: the top segment's share rose this many percentage points over the last 12 months against the 12 before
+  ///
+  /// In en, this message translates to:
+  /// **'{label} up {points} points in the last 12 months'**
+  String dashboard_panel_shareShiftUp(String label, int points);
+
+  /// Home Gas mix and Dive types panels: the top segment's share fell this many percentage points over the last 12 months against the 12 before
+  ///
+  /// In en, this message translates to:
+  /// **'{label} down {points} points in the last 12 months'**
+  String dashboard_panel_shareShiftDown(String label, int points);
+
+  /// Home Depth mix panel header: the depth band with the most dives, e.g. Most: 10-20m
+  ///
+  /// In en, this message translates to:
+  /// **'Most: {band}'**
+  String dashboard_panel_depthMost(String band);
+
+  /// Home Dives per month panel header: dives in the last 12 months
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in the last 12 months'**
+  String dashboard_panel_monthsSummary(int count);
+
+  /// Home Dives per month panel header, after the total: the month with the most dives and its count, e.g. busiest Jul, 6
+  ///
+  /// In en, this message translates to:
+  /// **'busiest {month}, {count}'**
+  String dashboard_panel_busiest(String month, int count);
+
   /// No description provided for @dashboard_panel_topSites.
   ///
   /// In en, this message translates to:
@@ -106104,6 +106398,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add gear to track its service'**
   String get dashboard_panel_noGear;
+
+  /// Home: button on the empty Gear service panel that opens the new-gear form
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear'**
+  String get dashboard_panel_addGear;
+
+  /// Home: button on the empty Top buddies panel that opens the new-buddy form
+  ///
+  /// In en, this message translates to:
+  /// **'Add a buddy'**
+  String get dashboard_panel_addBuddy;
 
   /// No description provided for @dashboard_panel_overdue.
   ///
@@ -106351,71 +106657,11 @@ abstract class AppLocalizations {
   /// **'Choose the numbers shown at the top of Home. A number with nothing to show yet is left out.'**
   String get settings_homeKeyNumbers_description;
 
-  /// No description provided for @dashboard_greeting_morning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning'**
-  String get dashboard_greeting_morning;
-
-  /// No description provided for @dashboard_greeting_afternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon'**
-  String get dashboard_greeting_afternoon;
-
-  /// No description provided for @dashboard_greeting_evening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening'**
-  String get dashboard_greeting_evening;
-
-  /// No description provided for @dashboard_greeting_withName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}, {name}!'**
-  String dashboard_greeting_withName(Object greeting, Object name);
-
-  /// No description provided for @dashboard_greeting_withoutName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}!'**
-  String dashboard_greeting_withoutName(Object greeting);
-
-  /// No description provided for @dashboard_hero_divesLoggedOne.
-  ///
-  /// In en, this message translates to:
-  /// **'1 dive logged'**
-  String get dashboard_hero_divesLoggedOne;
-
-  /// No description provided for @dashboard_hero_divesLoggedOther.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dives logged'**
-  String dashboard_hero_divesLoggedOther(Object count);
-
-  /// No description provided for @dashboard_hero_divesTotalOne.
-  ///
-  /// In en, this message translates to:
-  /// **'1 dive'**
-  String get dashboard_hero_divesTotalOne;
-
-  /// No description provided for @dashboard_hero_divesTotalOther.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dives'**
-  String dashboard_hero_divesTotalOther(Object count);
-
   /// No description provided for @dashboard_hero_error.
   ///
   /// In en, this message translates to:
   /// **'Ready to explore the depths?'**
   String get dashboard_hero_error;
-
-  /// No description provided for @dashboard_hero_hoursUnderwater.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} hours underwater'**
-  String dashboard_hero_hoursUnderwater(Object hours);
 
   /// No description provided for @dashboard_hero_loading.
   ///
@@ -106423,23 +106669,11 @@ abstract class AppLocalizations {
   /// **'Loading your dive stats...'**
   String get dashboard_hero_loading;
 
-  /// No description provided for @dashboard_hero_minutesUnderwater.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} minutes underwater'**
-  String dashboard_hero_minutesUnderwater(Object minutes);
-
   /// No description provided for @dashboard_hero_noDives.
   ///
   /// In en, this message translates to:
   /// **'Ready to log your first dive?'**
   String get dashboard_hero_noDives;
-
-  /// No description provided for @dashboard_hero_diverFallbackName.
-  ///
-  /// In en, this message translates to:
-  /// **'Diver'**
-  String get dashboard_hero_diverFallbackName;
 
   /// No description provided for @dashboard_hero_statDives.
   ///
@@ -106465,12 +106699,6 @@ abstract class AppLocalizations {
   /// **'countries'**
   String get dashboard_hero_statCountries;
 
-  /// No description provided for @dashboard_semantics_greetingBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Dashboard greeting banner'**
-  String get dashboard_semantics_greetingBanner;
-
   /// No description provided for @dashboard_quickActions_sectionTitle.
   ///
   /// In en, this message translates to:
@@ -106482,42 +106710,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Insights'**
   String get dashboard_quickActions_insights;
-
-  /// Settings > Home: heading of the choice between the compact header bar and the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Header'**
-  String get settings_homeHeader_sectionTitle;
-
-  /// Settings > Home: row label for the header used at phone width
-  ///
-  /// In en, this message translates to:
-  /// **'Phone width'**
-  String get settings_homeHeader_phone;
-
-  /// Settings > Home: row label for the header used on tablet and desktop widths
-  ///
-  /// In en, this message translates to:
-  /// **'Wider screens'**
-  String get settings_homeHeader_wide;
-
-  /// Option name: the slim header bar
-  ///
-  /// In en, this message translates to:
-  /// **'Compact'**
-  String get settings_homeHeader_compact;
-
-  /// Option name: the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Banner'**
-  String get settings_homeHeader_banner;
-
-  /// Settings > Home: explains the two header options
-  ///
-  /// In en, this message translates to:
-  /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
-  String get settings_homeHeader_description;
 
   /// No description provided for @equipment_catalogue_offerLine.
   ///
@@ -107136,6 +107328,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checked off'**
   String get settings_conflict_field_checkedOffAt;
+
+  /// No description provided for @dashboard_greeting_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get dashboard_greeting_afternoon;
+
+  /// No description provided for @dashboard_greeting_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get dashboard_greeting_evening;
+
+  /// No description provided for @dashboard_greeting_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get dashboard_greeting_morning;
+
+  /// No description provided for @dashboard_greeting_withName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}!'**
+  String dashboard_greeting_withName(Object greeting, Object name);
+
+  /// No description provided for @dashboard_greeting_withoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}!'**
+  String dashboard_greeting_withoutName(Object greeting);
+
+  /// No description provided for @dashboard_hero_diverFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get dashboard_hero_diverFallbackName;
+
+  /// No description provided for @dashboard_hero_divesLoggedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive logged'**
+  String get dashboard_hero_divesLoggedOne;
+
+  /// No description provided for @dashboard_hero_divesLoggedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives logged'**
+  String dashboard_hero_divesLoggedOther(Object count);
+
+  /// No description provided for @dashboard_hero_divesTotalOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive'**
+  String get dashboard_hero_divesTotalOne;
+
+  /// No description provided for @dashboard_hero_divesTotalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives'**
+  String dashboard_hero_divesTotalOther(Object count);
+
+  /// No description provided for @dashboard_hero_hoursUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours underwater'**
+  String dashboard_hero_hoursUnderwater(Object hours);
+
+  /// No description provided for @dashboard_hero_minutesUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes underwater'**
+  String dashboard_hero_minutesUnderwater(Object minutes);
+
+  /// No description provided for @dashboard_semantics_greetingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard greeting banner'**
+  String get dashboard_semantics_greetingBanner;
+
+  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  ///
+  /// In en, this message translates to:
+  /// **'Search dives, sites, buddies, gear'**
+  String get dashboard_hero_search;
 }
 
 class _AppLocalizationsDelegate

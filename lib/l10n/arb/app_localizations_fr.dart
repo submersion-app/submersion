@@ -58032,6 +58032,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesReview_confirmAll => 'Tout confirmer';
 
   @override
+  String get speciesReview_confirmAllDives => 'Confirmer toutes les plongées';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species espèces étiquetées',
+      one: '$species espèce étiquetée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives plongées',
+      one: '$dives plongée',
+    );
+    return '$_temp0 dans $_temp1';
+  }
+
+  @override
   String get speciesReview_add => 'Ajouter';
 
   @override
@@ -58222,6 +58242,184 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'Chercher les espèces';
+
+  @override
+  String get speciesBatch_findInLogbook =>
+      'Chercher les espèces dans toutes les plongées';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'Examine les photos et vidéos de chaque plongée';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'Comptage des photos et vidéos : $done sur $total plongées';
+  }
+
+  @override
+  String get speciesBatch_countFailed =>
+      'Les photos et vidéos n\'ont pas pu être comptées.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongées',
+      one: '$count plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos et vidéos',
+      one: '$count photo ou vidéo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives, $items à examiner.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'Rien de nouveau à examiner. Les correspondances sûres déjà trouvées dans $dives seront étiquetées.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'Toutes les photos et vidéos de ces plongées ont déjà été vérifiées.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'Aucune de ces plongées n\'a de photo ni de vidéo.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ne sont pas sur cet appareil.',
+      one: '$count n\'est pas sur cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'Télécharger et examiner';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'Télécharger, vérifier puis supprimer';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'Chaque copie téléchargée est supprimée dès que sa photo ou sa vidéo est vérifiée. Les copies déjà présentes restent. Le système gère les originaux de la photothèque.';
+
+  @override
+  String get speciesBatch_onDeviceOnly =>
+      'Uniquement ce qui est sur cet appareil';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'Cela peut prendre un moment. L\'application doit rester ouverte : la recherche se met en pause lorsqu\'elle est en arrière-plan.';
+
+  @override
+  String get speciesBatch_start => 'Démarrer';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'Une recherche d\'espèces est déjà en cours. La progression reste visible sur chaque page.';
+
+  @override
+  String get speciesBatch_progressTitle => 'Recherche des espèces';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'Plongée $dive sur $dives · $done sur $total photos et vidéos';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'En pause tant que l\'application est en arrière-plan';
+
+  @override
+  String get speciesBatch_stopped => 'Recherche d\'espèces arrêtée.';
+
+  @override
+  String get speciesBatch_stopping =>
+      'Arrêt après la photo ou la vidéo en cours…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments absents de cet appareil ont été ignorés.',
+      one: '$count élément absent de cet appareil a été ignoré.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'Vérifier';
+
+  @override
+  String get speciesBatch_recheck =>
+      'Vérifier aussi à nouveau les photos et vidéos déjà vérifiées';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'Toutes les photos et vidéos sont analysées à nouveau. Vos étiquettes d\'espèces sont conservées. Les suggestions que vous avez ignorées réapparaissent, et rien n\'est étiqueté automatiquement.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'Recherche des espèces dans $dives. La progression reste visible sur chaque page.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'La recherche des espèces reprend là où elle s’était arrêtée, dans $dives. La progression reste visible sur chaque page.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'Nouvelles photos et vidéos';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives avec de nouvelles photos et vidéos : $items pas encore vérifiées pour les espèces.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'Trouver les espèces';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'Plus tard';
 
   @override
   String media_species_confirmTag(String name) {
@@ -65648,6 +65846,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get changeLog_undoEntry => 'Annuler cette modification';
 
   @override
+  String get changeLog_undoByDive => 'Annuler pour certaines plongées…';
+
+  @override
+  String get changeLog_undoByDive_title => 'Quelles plongées annuler ?';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Annuler $count plongées de cette entrée ?',
+      one: 'Annuler $count plongée de cette entrée ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'Annuler';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modifications',
+      one: '$count modification',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'Supprime ce qui a été ajouté et annule les autres modifications. Demande d\'abord et liste ce que vous avez modifié depuis.';
 
@@ -68056,17 +68285,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'Évolution du RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count dernières plongées',
-      one: 'dernière plongée',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'Aucune plongée avec données de gaz';
 
   @override
@@ -68080,6 +68298,41 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboard_panel_diveTypes => 'Types de plongée';
+
+  @override
+  String dashboard_panel_avgValue(String value) {
+    return 'moy. $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active mois sur $months';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label en hausse de $points points sur les 12 derniers mois';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label en baisse de $points points sur les 12 derniers mois';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'Le plus : $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count sur les 12 derniers mois';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'record en $month, $count';
+  }
 
   @override
   String get dashboard_panel_topSites => 'Sites favoris';
@@ -68096,6 +68349,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get dashboard_panel_noGear =>
       'Ajoutez du matériel pour suivre son entretien';
+
+  @override
+  String get dashboard_panel_addGear => 'Ajouter un équipement';
+
+  @override
+  String get dashboard_panel_addBuddy => 'Ajouter un binôme';
 
   @override
   String get dashboard_panel_overdue => 'En retard';
@@ -68263,63 +68522,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez les chiffres affichés en haut de l\'accueil. Un chiffre qui n\'a encore rien à montrer est omis.';
 
   @override
-  String get dashboard_greeting_morning => 'Bonjour';
-
-  @override
-  String get dashboard_greeting_afternoon => 'Bon après-midi';
-
-  @override
-  String get dashboard_greeting_evening => 'Bonsoir';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name !';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting !';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1 plongée enregistrée';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count plongées enregistrées';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 plongée';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count plongées';
-  }
-
-  @override
   String get dashboard_hero_error => 'Prêt à explorer les profondeurs ?';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours heures sous l\'eau';
-  }
 
   @override
   String get dashboard_hero_loading =>
       'Chargement de tes statistiques de plongée...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes minutes sous l\'eau';
-  }
-
-  @override
   String get dashboard_hero_noDives =>
       'Prêt à enregistrer ta première plongée ?';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'Plongeur';
 
   @override
   String get dashboard_hero_statDives => 'plongées';
@@ -68334,33 +68545,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'pays';
 
   @override
-  String get dashboard_semantics_greetingBanner =>
-      'Bannière d\'accueil du tableau de bord';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'Actions rapides';
 
   @override
   String get dashboard_quickActions_insights => 'Analyses';
-
-  @override
-  String get settings_homeHeader_sectionTitle => 'En-tête';
-
-  @override
-  String get settings_homeHeader_phone => 'Largeur de téléphone';
-
-  @override
-  String get settings_homeHeader_wide => 'Écrans plus larges';
-
-  @override
-  String get settings_homeHeader_compact => 'Compact';
-
-  @override
-  String get settings_homeHeader_banner => 'Bannière';
-
-  @override
-  String get settings_homeHeader_description =>
-      'Compact est une barre fine avec des voyants d\'état. Bannière est la bannière d\'accueil avec vos totaux de plongée. Enregistré sur cet appareil.';
 
   @override
   String get equipment_catalogue_offerLine =>
@@ -68761,4 +68949,60 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Coché';
+
+  @override
+  String get dashboard_greeting_afternoon => 'Bon après-midi';
+
+  @override
+  String get dashboard_greeting_evening => 'Bonsoir';
+
+  @override
+  String get dashboard_greeting_morning => 'Bonjour';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name !';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting !';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'Plongeur';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1 plongée enregistrée';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count plongées enregistrées';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 plongée';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count plongées';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours heures sous l\'eau';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes minutes sous l\'eau';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner =>
+      'Bannière d\'accueil du tableau de bord';
+
+  @override
+  String get dashboard_hero_search =>
+      'Rechercher plongées, sites, binômes, équipement';
 }

@@ -65,11 +65,20 @@ class NetworkVideoCache {
   final _log = LoggerService.forClass(NetworkVideoCache);
   final Map<String, Future<String?>> _downloads = {};
 
+  /// Where [fileFor] keeps the video at [url], whether or not it is there:
+  /// downloads nothing. A Find species run that downloads only to look
+  /// notes it first and removes the file once done (issue #5127).
+  Future<File> cachedFileOf(Uri url) async =>
+      File(p.join((await _directory()).path, '${_keyOf(url)}.mp4'));
+
+  static String _keyOf(Uri url) =>
+      sha1.convert(utf8.encode(url.toString())).toString();
+
   /// A local file holding the video at [url], downloading it when it is not
   /// here yet; null when it could not be fetched (logged, never thrown: the
   /// viewer shows its own "not found" then).
   Future<String?> fileFor(Uri url) {
-    final key = sha1.convert(utf8.encode(url.toString())).toString();
+    final key = _keyOf(url);
     // The callback must return nothing: whenComplete waits for a Future it
     // returns, and Map.remove would return this very future, which then
     // waits on itself forever.

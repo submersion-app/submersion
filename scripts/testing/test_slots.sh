@@ -193,6 +193,16 @@ claim_test_slot() {
             fi
             return 0
         fi
+        # Said before the timeout is checked: the clock started before the
+        # queue was joined and counts whole seconds, so the first look can
+        # already be past TEST_SLOT_WAIT, and a push that runs anyway should
+        # still have said why it held.
+        if [ "$announced" = "0" ]; then
+            echo "Waiting for a test slot: ${TEST_SLOTS} other push(es) are running tests"
+            echo "   ($(_test_slot_runners "$TEST_SLOTS"))."
+            echo "   ${rank} push(es) ahead of this one. TEST_SLOTS=N changes how many run at once."
+            announced=1
+        fi
         now="$(date +%s)"
         waited=$((now - started))
         if [ "$waited" -ge "$TEST_SLOT_WAIT" ]; then
@@ -202,12 +212,6 @@ claim_test_slot() {
             # ahead are waiting too, and use no isolates.
             TEST_SLOT_AHEAD="$TEST_SLOTS"
             return 0
-        fi
-        if [ "$announced" = "0" ]; then
-            echo "Waiting for a test slot: ${TEST_SLOTS} other push(es) are running tests"
-            echo "   ($(_test_slot_runners "$TEST_SLOTS"))."
-            echo "   ${rank} push(es) ahead of this one. TEST_SLOTS=N changes how many run at once."
-            announced=1
         fi
         sleep "$poll"
     done

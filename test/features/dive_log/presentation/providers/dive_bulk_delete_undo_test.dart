@@ -513,5 +513,6 @@ class _FailingRevert extends ChangeLogRevertService {
   Future<ChangeLogRevertPlan> planOperation(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) => Future.error(StateError('the log is unreadable'));
 }

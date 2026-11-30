@@ -8,6 +8,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
+import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
@@ -135,6 +136,68 @@ final homeDiveTypesProvider = FutureProvider<List<DistributionSegment>>((
   ref.invalidateSelfWhen(repository.watchInsightsChanges());
   return repository.getDiveTypeDistribution(
     diverId: ref.watch(currentDiverIdProvider),
+  );
+});
+
+/// The rolling year [yearsBack] years back as a dive filter: calendar days,
+/// the last one inclusive, as [DiveFilterState] reads them.
+DiveFilterState _rollingYearFilter({int yearsBack = 0}) {
+  final y = homeRollingYear(clock.now(), yearsBack: yearsBack);
+  return DiveFilterState(
+    startDate: y.start,
+    endDate: DateTime(y.end.year, y.end.month, y.end.day - 1),
+  );
+}
+
+/// How the top share of [read] moved over the last 12 months against the
+/// 12 before, or null where [homeTopShareShift] says there is too little.
+/// With [diveCount], each period is gated on its dives rather than on the
+/// segments' counts, which overstate them where a dive falls in several.
+Future<HomeShareShift?> _shareShift(
+  Future<List<DistributionSegment>> Function(DiveFilterState filter) read, {
+  Future<int> Function(DiveFilterState filter)? diveCount,
+}) async {
+  final recentFilter = _rollingYearFilter();
+  final priorFilter = _rollingYearFilter(yearsBack: 1);
+  final recentF = read(recentFilter);
+  final priorF = read(priorFilter);
+  final recentDivesF = diveCount?.call(recentFilter);
+  final priorDivesF = diveCount?.call(priorFilter);
+  return homeTopShareShift(
+    await recentF,
+    await priorF,
+    recentDives: await recentDivesF,
+    priorDives: await priorDivesF,
+  );
+}
+
+final homeGasMixShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  // Rolling years count back from today, so a new day moves them.
+  ref.invalidateSelfWhen(localDayChanges());
+  final diverId = ref.watch(currentDiverIdProvider);
+  final dives = ref.watch(diveRepositoryProvider);
+  // A dive on two gases counts under both, so the gate counts dives.
+  return _shareShift(
+    (filter) =>
+        repository.getGasMixDistribution(diverId: diverId, filter: filter),
+    diveCount: (filter) async => (await dives.getStatistics(
+      diverId: diverId,
+      filter: filter,
+    )).totalDives,
+  );
+});
+
+final homeDiveTypesShiftProvider = FutureProvider<HomeShareShift?>((ref) async {
+  final repository = ref.watch(insightsRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchInsightsChanges());
+  // Rolling years count back from today, so a new day moves them.
+  ref.invalidateSelfWhen(localDayChanges());
+  final diverId = ref.watch(currentDiverIdProvider);
+  return _shareShift(
+    (filter) =>
+        repository.getDiveTypeDistribution(diverId: diverId, filter: filter),
   );
 });
 
@@ -368,6 +431,8 @@ final homeKeyNumbersProvider = FutureProvider<HomeKeyNumbers>((ref) async {
     lastDiveId: latest?.id,
     lastDiveSite: latest?.site?.name ?? latest?.name,
     lastDiveDate: latest?.effectiveEntryTime,
+    lastDiveMaxDepth: latest?.maxDepth,
+    lastDiveRuntime: latest?.measuredRuntime,
     avgSac: avgSac,
     avgSacChange: avgSac != null && prevSac != null ? avgSac - prevSac : null,
     sacSeries: sacValues,

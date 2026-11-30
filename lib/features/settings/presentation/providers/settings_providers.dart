@@ -203,8 +203,7 @@ class SettingsKeys {
   static const String homePanelOrder = 'home_panel_order';
   static const String hiddenHomePanels = 'hidden_home_panels';
   static const String hiddenHomeKeyNumbers = 'hidden_home_key_numbers';
-  static const String homeHeaderStylePhone = 'home_header_style_phone';
-  static const String homeHeaderStyleWide = 'home_header_style_wide';
+  static const String homeQuickActionsPlaced = 'home_quick_actions_placed';
 
   // Whether profile-chart metric overlays follow the visible depth window
   // when zoomed. Per-diver since v262; see [pscrRatio].
@@ -870,13 +869,11 @@ class AppSettings implements UnitFormatterSettings {
   /// the default set. Device-local, not per-diver.
   final Set<String>? hiddenHomeKeyNumbers;
 
-  /// Home's header at phone width (HomeHeaderStyle.name), or null when never
-  /// set, which reads as compact. Device-local, not per-diver.
-  final String? homeHeaderStylePhone;
-
-  /// Home's header on tablet and desktop widths (HomeHeaderStyle.name), or
-  /// null when never set, which reads as compact. Device-local, not per-diver.
-  final String? homeHeaderStyleWide;
+  /// Whether a saved Home layout already reflects Quick Actions being
+  /// Home's way to its actions (the + menu is gone). Until then Home shows
+  /// the card at the top right of a saved layout; saving any layout sets it,
+  /// so a diver who hides the card keeps it hidden. Device-local.
+  final bool homeQuickActionsPlaced;
 
   /// Whether the dive profile chart's secondary-axis metric overlays (NDL,
   /// ppO2, GF, ...) follow the visible depth window when zoomed instead of
@@ -1138,8 +1135,7 @@ class AppSettings implements UnitFormatterSettings {
     this.homePanelOrder,
     this.hiddenHomePanels,
     this.hiddenHomeKeyNumbers,
-    this.homeHeaderStylePhone,
-    this.homeHeaderStyleWide,
+    this.homeQuickActionsPlaced = false,
     this.profileMetricsFollowViewport = false,
     this.profileZoomTimeOnly = false,
     this.o2CellUnit = O2CellUnit.ppO2,
@@ -1400,8 +1396,7 @@ class AppSettings implements UnitFormatterSettings {
     List<String>? homePanelOrder,
     Set<String>? hiddenHomePanels,
     Set<String>? hiddenHomeKeyNumbers,
-    String? homeHeaderStylePhone,
-    String? homeHeaderStyleWide,
+    bool? homeQuickActionsPlaced,
     bool? profileMetricsFollowViewport,
     bool? profileZoomTimeOnly,
     O2CellUnit? o2CellUnit,
@@ -1700,8 +1695,8 @@ class AppSettings implements UnitFormatterSettings {
       homePanelOrder: homePanelOrder ?? this.homePanelOrder,
       hiddenHomePanels: hiddenHomePanels ?? this.hiddenHomePanels,
       hiddenHomeKeyNumbers: hiddenHomeKeyNumbers ?? this.hiddenHomeKeyNumbers,
-      homeHeaderStylePhone: homeHeaderStylePhone ?? this.homeHeaderStylePhone,
-      homeHeaderStyleWide: homeHeaderStyleWide ?? this.homeHeaderStyleWide,
+      homeQuickActionsPlaced:
+          homeQuickActionsPlaced ?? this.homeQuickActionsPlaced,
       profileMetricsFollowViewport:
           profileMetricsFollowViewport ?? this.profileMetricsFollowViewport,
       profileZoomTimeOnly: profileZoomTimeOnly ?? this.profileZoomTimeOnly,
@@ -2012,8 +2007,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     homePanelOrder: state.homePanelOrder,
     hiddenHomePanels: state.hiddenHomePanels,
     hiddenHomeKeyNumbers: state.hiddenHomeKeyNumbers,
-    homeHeaderStylePhone: state.homeHeaderStylePhone,
-    homeHeaderStyleWide: state.homeHeaderStyleWide,
+    homeQuickActionsPlaced: state.homeQuickActionsPlaced,
     o2CellUnit: state.o2CellUnit,
     counterdiffusionShowAll: state.counterdiffusionShowAll,
     perdixOverlayEnabled: state.perdixOverlayEnabled,
@@ -2083,16 +2077,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     final hiddenHomeKeyNumbers = readList(
       SettingsKeys.hiddenHomeKeyNumbers,
     )?.toSet();
-    String? readString(String key) {
-      try {
-        return prefs.getString(key);
-      } catch (_) {
-        return null;
-      }
-    }
-
-    final homeHeaderStylePhone = readString(SettingsKeys.homeHeaderStylePhone);
-    final homeHeaderStyleWide = readString(SettingsKeys.homeHeaderStyleWide);
+    final homeQuickActionsPlaced = switch (prefs.get(
+      SettingsKeys.homeQuickActionsPlaced,
+    )) {
+      final bool placed => placed,
+      _ => false,
+    };
     // Since v262 the pSCR ratio and "metrics follow viewport" are per-diver
     // (synced, issue #2948). These prefs are the store while no diver
     // exists, and the value a diver row that has never held one adopts.
@@ -2129,8 +2119,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         homePanelOrder: homePanelOrder,
         hiddenHomePanels: hiddenHomePanels,
         hiddenHomeKeyNumbers: hiddenHomeKeyNumbers,
-        homeHeaderStylePhone: homeHeaderStylePhone,
-        homeHeaderStyleWide: homeHeaderStyleWide,
+        homeQuickActionsPlaced: homeQuickActionsPlaced,
         pscrRatio: pscrRatioPref ?? 100.0,
         profileMetricsFollowViewport: followViewportPref ?? false,
         profileZoomTimeOnly: zoomTimeOnlyPref ?? false,
@@ -2159,8 +2148,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         homePanelOrder: homePanelOrder,
         hiddenHomePanels: hiddenHomePanels,
         hiddenHomeKeyNumbers: hiddenHomeKeyNumbers,
-        homeHeaderStylePhone: homeHeaderStylePhone,
-        homeHeaderStyleWide: homeHeaderStyleWide,
+        homeQuickActionsPlaced: homeQuickActionsPlaced,
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
         perdixOverlayEnabled: perdixOverlayEnabled,
@@ -2247,8 +2235,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       homePanelOrder: homePanelOrder,
       hiddenHomePanels: hiddenHomePanels,
       hiddenHomeKeyNumbers: hiddenHomeKeyNumbers,
-      homeHeaderStylePhone: homeHeaderStylePhone,
-      homeHeaderStyleWide: homeHeaderStyleWide,
+      homeQuickActionsPlaced: homeQuickActionsPlaced,
       o2CellUnit: o2CellUnit,
       counterdiffusionShowAll: counterdiffusionShowAll,
       perdixOverlayEnabled: perdixOverlayEnabled,
@@ -2339,20 +2326,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
             hiddenPanels.toList()..sort(),
           );
         }
+        await prefs.setBool(
+          SettingsKeys.homeQuickActionsPlaced,
+          state.homeQuickActionsPlaced,
+        );
         final hiddenTiles = state.hiddenHomeKeyNumbers;
         if (hiddenTiles != null) {
           await prefs.setStringList(
             SettingsKeys.hiddenHomeKeyNumbers,
             hiddenTiles.toList()..sort(),
           );
-        }
-        final headerPhone = state.homeHeaderStylePhone;
-        if (headerPhone != null) {
-          await prefs.setString(SettingsKeys.homeHeaderStylePhone, headerPhone);
-        }
-        final headerWide = state.homeHeaderStyleWide;
-        if (headerWide != null) {
-          await prefs.setString(SettingsKeys.homeHeaderStyleWide, headerWide);
         }
         for (final MapEntry(:key, :value) in profileDevicePrefs(
           state,
@@ -3035,22 +3018,16 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     // Copied now: the change may wait for the load.
     final orderCopy = List<String>.unmodifiable(order);
     final hiddenCopy = Set<String>.unmodifiable(hidden);
+    // A saved layout is the diver's own: Quick Actions is where they put
+    // it, so Home stops placing it for them.
     return _update(
-      (s) =>
-          s.copyWith(homePanelOrder: orderCopy, hiddenHomePanels: hiddenCopy),
+      (s) => s.copyWith(
+        homePanelOrder: orderCopy,
+        hiddenHomePanels: hiddenCopy,
+        homeQuickActionsPlaced: true,
+      ),
     );
   }
-
-  /// Persist Home's header style (HomeHeaderStyle.name) for phone width
-  /// when [phone], otherwise for tablet and desktop widths.
-  Future<void> setHomeHeaderStyle({
-    required bool phone,
-    required String style,
-  }) => _update(
-    (s) => phone
-        ? s.copyWith(homeHeaderStylePhone: style)
-        : s.copyWith(homeHeaderStyleWide: style),
-  );
 
   /// Persist the key number tiles switched off (HomeKeyNumber.name values).
   Future<void> setHiddenHomeKeyNumbers(Set<String> hidden) {
