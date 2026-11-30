@@ -48,7 +48,7 @@ OverlayCanvas::OverlayCanvas(OverlaySpec spec, uint32_t width, uint32_t height)
   }
   tx_ = -min_x;
   ty_ = -min_y;
-  canvas_.assign(static_cast<size_t>(width) * height * 4, 0);
+  canvas_.assign(static_cast<size_t>(width) * height * 4, uint8_t{0});
 }
 
 const uint8_t* OverlayCanvas::At(double ms) {
@@ -64,7 +64,7 @@ const uint8_t* OverlayCanvas::At(double ms) {
   for (auto it = loaded_.begin(); it != loaded_.end();) {
     it = used.count(it->first) ? std::next(it) : loaded_.erase(it);
   }
-  std::fill(canvas_.begin(), canvas_.end(), 0);
+  std::fill(canvas_.begin(), canvas_.end(), uint8_t{0});
   any_drawn_ = false;
   for (const auto& [id, rect] : active) {
     if (const Pixels* sprite = Load(id)) {

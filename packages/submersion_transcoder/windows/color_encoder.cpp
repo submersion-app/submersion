@@ -504,11 +504,12 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
     // 720p, 5 above), nor over the source's. Mirrors Apple's and Android's.
     const UINT64 out_pixels = static_cast<UINT64>(width) * height;
     if (out_pixels < source_pixels && source_pixels > 0) {
-      const UINT32 floor =
+      const UINT32 rate_floor =
           std::min(width, height) <= 720 ? 2'500'000u : 5'000'000u;
       const auto scaled = static_cast<UINT32>(
-          static_cast<double>(bitrate) * out_pixels / source_pixels);
-      bitrate = std::min(bitrate, std::max(scaled, floor));
+          static_cast<double>(bitrate) * static_cast<double>(out_pixels) /
+          static_cast<double>(source_pixels));
+      bitrate = std::min(bitrate, std::max(scaled, rate_floor));
     }
 
     PROPVARIANT duration_var;
