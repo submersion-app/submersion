@@ -2753,13 +2753,15 @@ class MediaRepository {
   }
 
   /// Moves each row of [fromDiveById] to [newDiveId] only while it is still
-  /// on the dive the map gives it (null: on none), checked in the same
-  /// transaction as the move.
+  /// on the dive the map gives it (null: on none) and carries no pinned
+  /// time, checked in the same transaction as the move.
   ///
   /// For a background move decided from rows read earlier (the
   /// subscription poll, after its network round-trip and dive lookups): a
-  /// row the user moved in between is left where the user put it. A check
-  /// before the call would leave a window the user's move could land in.
+  /// row the user moved in between is left where the user put it, and so
+  /// is one the user pinned in between (a pin means "here", whatever the
+  /// clock says). A check before the call would leave a window the user's
+  /// change could land in.
   Future<void> reassignMediaToDiveIfStillOn(
     Map<String, String?> fromDiveById,
     String newDiveId,
@@ -2774,7 +2776,10 @@ class MediaRepository {
           final rows =
               await (_db.selectOnly(_db.media)
                     ..addColumns([_db.media.id, _db.media.diveId])
-                    ..where(_db.media.id.isIn(chunk)))
+                    ..where(
+                      _db.media.id.isIn(chunk) &
+                          _db.media.manualElapsedSeconds.isNull(),
+                    ))
                   .get();
           for (final row in rows) {
             final id = row.read(_db.media.id)!;

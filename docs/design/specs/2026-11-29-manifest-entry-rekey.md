@@ -109,8 +109,9 @@ a photo off its dive.
 The moves are decided from the rows read at the start of the poll, so each
 is a compare-and-set (`reassignMediaToDiveIfStillOn`): the row moves only
 while it is still on the dive that read saw, checked in the same
-transaction as the move. A row whose dive changed meanwhile (the user moved
-it while the poll ran) is left alone.
+transaction as the move, and only while it carries no pinned time. A row
+whose dive changed meanwhile, or that the user pinned meanwhile, is left
+alone.
 
 The moves of one poll are filed as one automatic operation in the change
 log (`ChangeLogScope.automatic`, label "move media"), not as one manual

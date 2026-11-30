@@ -104,6 +104,17 @@ void main() {
       expect((await repo.getMediaById(row.id))!.diveId, 'd2');
     });
 
+    test('leaves a row the user pinned meanwhile', () async {
+      // A pinned time means "here", whatever the clock says, and the pin
+      // can land after the caller decided the move.
+      final row = await entryRow(diveId: 'd1');
+      await repo.setManualElapsedSeconds(row.id, 120);
+
+      await repo.reassignMediaToDiveIfStillOn({row.id: 'd1'}, 'd3');
+
+      expect((await repo.getMediaById(row.id))!.diveId, 'd1');
+    });
+
     test('a row the caller saw on no dive moves only from none', () async {
       final unlinked = await entryRow();
       final linked = await entryRow(diveId: 'd1');
