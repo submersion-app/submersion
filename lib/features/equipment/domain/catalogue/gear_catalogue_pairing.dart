@@ -71,7 +71,7 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
         !catalogueNamesRecord(item, record, catalogue)) {
       return null;
     }
-    final offer = offerFor(item, record);
+    final offer = offerFor(item, record, catalogueDate: catalogue.generatedAt);
     if (offer.tickedByDefault == 0) return null;
     return GearCataloguePair(
       item: item,
@@ -86,7 +86,7 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
     item: item,
     record: record,
     kind: kind,
-    offer: offerFor(item, record),
+    offer: offerFor(item, record, catalogueDate: catalogue.generatedAt),
   );
 }
 

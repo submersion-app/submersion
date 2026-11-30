@@ -35,7 +35,9 @@ class GearCatalogueOfferLine extends ConsumerWidget {
       working.brand,
       working.model,
     );
-    final offer = record == null ? null : offerFor(working, record);
+    final offer = record == null
+        ? null
+        : offerFor(working, record, catalogueDate: catalogue.generatedAt);
     final l10n = context.l10n;
     if (offer != null && showOfferLine(working, offer)) {
       return _Line(
