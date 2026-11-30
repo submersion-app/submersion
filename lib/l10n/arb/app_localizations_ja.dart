@@ -12791,6 +12791,25 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
+  }
+
+  @override
   String get diveSites_gapReview_empty => 'あなたのサイトには、組み込みカタログにある情報がすべて含まれています。';
 
   @override
@@ -12845,6 +12864,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'あなたのサイト';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => '組み込みの記録';
 
   @override
@@ -12885,6 +12909,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveSites_gapLine_linked => '組み込みカタログにこのサイトの詳細情報がさらにあります。';
+
+  @override
+  String get diveSites_gapLine_updated => '組み込みカタログにこのサイトの更新された情報があります。';
 
   @override
   String get diveSites_gapLine_unlinked => '組み込みカタログにこのサイトが含まれている可能性があります。';
@@ -65366,17 +65393,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMVの推移';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '直近$count本',
-      one: '最後のダイブ',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'ガスデータのあるダイブはまだありません';
 
   @override
@@ -65392,6 +65408,41 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'ダイブの種類';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$monthsか月中$activeか月';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '過去12か月で$labelが$pointsポイント増加';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '過去12か月で$labelが$pointsポイント減少';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return '最多: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '過去12か月で$count';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return '最多は$month（$count）';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'よく潜るサイト';
 
   @override
@@ -65405,6 +65456,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => '器材を追加するとメンテナンスを管理できます';
+
+  @override
+  String get dashboard_panel_addGear => '器材を追加';
+
+  @override
+  String get dashboard_panel_addBuddy => 'バディを追加';
 
   @override
   String get dashboard_panel_overdue => '期限切れ';
@@ -65569,61 +65626,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'ホームの上部に表示する数値を選択します。表示するデータがまだない数値は省略されます。';
 
   @override
-  String get dashboard_greeting_morning => 'おはようございます';
-
-  @override
-  String get dashboard_greeting_afternoon => 'こんにちは';
-
-  @override
-  String get dashboard_greeting_evening => 'こんばんは';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting、$nameさん！';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting！';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '1本のダイブを記録';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count本のダイブを記録';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1本のダイブ';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count本のダイブ';
-  }
-
-  @override
   String get dashboard_hero_error => '海の深みを探検する準備はできましたか？';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '水中で$hours時間';
-  }
 
   @override
   String get dashboard_hero_loading => 'ダイブ統計を読み込み中...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '水中で$minutes分';
-  }
-
-  @override
   String get dashboard_hero_noDives => '最初のダイブを記録しましょう';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'ダイバー';
 
   @override
   String get dashboard_hero_statDives => 'ダイブ';
@@ -65638,35 +65647,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dashboard_hero_statCountries => 'か国';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'ダッシュボードのあいさつバナー';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'クイックアクション';
 
   @override
   String get dashboard_quickActions_insights => 'インサイト';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'ヘッダー';
-
-  @override
-  String get settings_homeHeader_phone => 'スマートフォン幅';
-
-  @override
-  String get settings_homeHeader_wide => 'より広い画面';
-
-  @override
-  String get settings_homeHeader_compact => 'コンパクト';
-
-  @override
-  String get settings_homeHeader_banner => 'バナー';
-
-  @override
-  String get settings_homeHeader_description =>
-      'コンパクトはステータスランプ付きの細いバーです。バナーはダイブの合計を表示するウェルカムバナーです。この端末に保存されます。';
-
-  @override
   String get equipment_catalogue_offerLine => '内蔵の器材カタログにこのモデルの情報があります';
+
+  @override
+  String get equipment_catalogue_updatedLine => 'カタログにこのモデルの更新された情報があります';
 
   @override
   String get equipment_catalogue_review => '確認';
@@ -65698,6 +65688,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'カタログ';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return '以前は $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'なし';
 
   @override
@@ -65723,6 +65718,25 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String equipment_catalogueReview_sectionCheck(int count) {
     return '要確認（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'カタログで更新（$count）';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return '変更：$fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value（現在の値 $yours）';
   }
 
   @override
@@ -65975,4 +65989,58 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'このウィンドウからログブックにアクセスできませんでした。閉じてからもう一度お試しください。';
+
+  @override
+  String get dashboard_greeting_afternoon => 'こんにちは';
+
+  @override
+  String get dashboard_greeting_evening => 'こんばんは';
+
+  @override
+  String get dashboard_greeting_morning => 'おはようございます';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting、$nameさん！';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting！';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'ダイバー';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '1本のダイブを記録';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count本のダイブを記録';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1本のダイブ';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count本のダイブ';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '水中で$hours時間';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '水中で$minutes分';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'ダッシュボードのあいさつバナー';
+
+  @override
+  String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
 }

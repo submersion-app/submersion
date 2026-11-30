@@ -56,6 +56,46 @@ void main() {
     );
   });
 
+  test('a rename that drops the link forgets seen (issue #5218)', () {
+    final catalogue = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 11, 27),
+        records: const [
+          EquipmentCatalogueRecord(
+            id: 'shearwater-perdix-2',
+            manufacturer: 'Shearwater',
+            model: 'Perdix 2',
+            type: EquipmentType.computer,
+          ),
+        ],
+      ),
+    );
+    final linked = EquipmentItem(
+      id: 'e1',
+      name: 'Perdix',
+      type: EquipmentType.computer,
+      brand: 'Shearwater',
+      model: 'Perdix 2',
+      catalogueId: 'shearwater-perdix-2',
+      catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+        'shearwater-perdix-2',
+        DateTime.utc(2026, 5, 1),
+        {'model': 'Perdix 2'},
+      ),
+    );
+    expect(
+      gearItemCatalogueAtSave(linked, catalogue).catalogueAnswers.seen,
+      isNotEmpty,
+    );
+    final renamed = gearItemCatalogueAtSave(
+      gearModelField.write(linked, 'Teric'),
+      catalogue,
+    );
+    expect(renamed.catalogueId, isNull);
+    expect(renamed.catalogueAnswers.seen, isEmpty);
+  });
+
   test('a Save that leaves brand and model alone keeps the link', () {
     final catalogue = EquipmentCatalogue(
       EquipmentCatalogueFile(

@@ -264,4 +264,64 @@ void main() {
     ], _catalogue([_mtx]));
     expect(pairs.map((p) => p.item.name), ['alpha', 'Zeta']);
   });
+
+  group('updates (issue #5218)', () {
+    final weighed = _record(
+      'apeks-mtx-r',
+      'Apeks',
+      'MTX-R',
+      attributes: const {'dry_weight_kg': 0.25},
+    );
+    EquipmentItem linked(double weight, {double seen = 0.2}) => _item(
+      'e1',
+      link: weighed.id,
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'e1',
+          key: 'dry_weight_kg',
+          valueNum: weight,
+        ),
+      ],
+      answers: EquipmentCatalogueAnswers.empty.withSeen(
+        weighed.id,
+        DateTime.utc(2026, 5, 1),
+        {'brand': 'Apeks', 'model': 'MTX-R', 'dry_weight_kg': seen},
+      ),
+    );
+
+    test('a linked item with an update is listed as updated', () {
+      // Typed by the diver: the update starts unticked, and still lists.
+      final pair = findGearCataloguePairs([
+        linked(0.22),
+      ], _catalogue([weighed])).single;
+      expect(pair.kind, GearPairKind.updated);
+      expect(pair.offer.hasUpdates, isTrue);
+    });
+
+    test('a linked item with nothing changed is not listed', () {
+      expect(
+        findGearCataloguePairs([
+          linked(0.25, seen: 0.25),
+        ], _catalogue([weighed])),
+        isEmpty,
+      );
+    });
+
+    test('an update makes a new key', () {
+      final before = findGearCataloguePairs([
+        linked(0.22),
+      ], _catalogue([weighed])).single;
+      final moved = _record(
+        'apeks-mtx-r',
+        'Apeks',
+        'MTX-R',
+        attributes: const {'dry_weight_kg': 0.3},
+      );
+      final after = findGearCataloguePairs([
+        linked(0.22),
+      ], _catalogue([moved])).single;
+      expect(after.key, isNot(before.key));
+      expect(after.key, contains('dry_weight_kg=0.3'));
+    });
+  });
 }

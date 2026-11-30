@@ -520,7 +520,9 @@ class EquipmentRepository {
   /// Links item [id] to equipment catalogue record [catalogueId] (or
   /// unlinks it with null) and stores [answers] (issue #5118). The only
   /// write of either: [updateEquipment] never touches them, so a path that
-  /// rebuilds an item whole cannot drop its link.
+  /// rebuilds an item whole cannot drop its link. What [answers] remember
+  /// seeing of any record but [catalogueId] is dropped (issue #5218): only
+  /// the linked record has a remembered view.
   Future<void> setCatalogueLink(
     String id, {
     required String? catalogueId,
@@ -531,7 +533,7 @@ class EquipmentRepository {
     await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
       EquipmentCompanion(
         catalogueId: Value(catalogueId),
-        catalogueAnswers: Value(answers.encode()),
+        catalogueAnswers: Value(answers.withSeenOnlyFor(catalogueId).encode()),
         updatedAt: Value(now),
       ),
     );

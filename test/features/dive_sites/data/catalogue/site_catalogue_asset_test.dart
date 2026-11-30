@@ -421,7 +421,7 @@ void main() {
     // If this fails because sea_areas.json changed: raise
     // kSiteCatalogueImportRevision, then put the new revision and hash here.
     const pinned = (
-      revision: 6,
+      revision: 7,
       seaTable:
           '5e5735c5913719a81adfe98ce2bd7e0bfb4a8410f7af181cc00f85ced2289344',
     );

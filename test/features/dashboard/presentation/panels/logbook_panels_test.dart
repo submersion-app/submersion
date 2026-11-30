@@ -344,7 +344,7 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('RECENT MEDIA'));
+    await tester.tap(find.text('Recent media'));
     await tester.pumpAndSettle();
     expect(nav.location, '/media');
   });
@@ -484,6 +484,60 @@ void main() {
     expect(data.flagsCollection.isButton, isTrue);
     handle.dispose();
   });
+  testWidgets('five recent dives fit a medium panel without clipping', (
+    tester,
+  ) async {
+    final five = [
+      for (var i = 0; i < 5; i++)
+        Dive(
+          id: 'r$i',
+          dateTime: DateTime.utc(2026, 11, 8 - i, 10),
+          maxDepth: 18.0 + i,
+          runtime: const Duration(minutes: 50),
+          site: DiveSite(id: 's$i', name: 'Site $i'),
+        ),
+    ];
+    await pumpPanel(
+      tester,
+      const RecentDivesPanel(),
+      width: 600,
+      height: 180,
+      overrides: [recentDivesProvider.overrideWith((ref) async => five)],
+    );
+    final panel = tester.getRect(find.byType(RecentDivesPanel));
+    expect(tester.getRect(find.text('Site 4')).bottom, lessThan(panel.bottom));
+    // The title line is no taller than the old small capitals one, so a
+    // panel sized for five rows still has room for them with real fonts.
+    expect(
+      tester.getSize(find.text('Recent dives')).height,
+      lessThanOrEqualTo(17),
+    );
+  });
+
+  testWidgets('latest vs average marks the average on each bar', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const LatestVsAveragePanel(),
+      overrides: [
+        recentDivesProvider.overrideWith((ref) async => _dives),
+        homeAveragesProvider.overrideWith(
+          (ref) async => (
+            averages: const HomeAverages(
+              maxDepth: 20,
+              runtimeSeconds: 2800,
+              diveCount: 10,
+            ),
+            sac: null,
+          ),
+        ),
+        homeSacSeriesProvider.overrideWith((ref) async => []),
+      ],
+    );
+    expect(find.byKey(HomeBarRow.markerKey), findsNWidgets(2));
+  });
+
   testWidgets("latest vs average shows gas in the diver's unit", (
     tester,
   ) async {

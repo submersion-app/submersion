@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
@@ -21,8 +23,10 @@ import 'package:submersion/features/dashboard/presentation/providers/home_outing
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_banner_row.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_light_chip.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -30,6 +34,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -84,6 +89,10 @@ Future<void> pumpHome(
   bool demo = false,
   List<Dive> onThisDay = const [],
   List<Override> extra = const [],
+  DashboardGauges gauges = _gauges,
+  bool gaugesFail = false,
+  Diver? diver,
+  HomeKeyNumbers? keyNumbers,
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
@@ -108,9 +117,11 @@ Future<void> pumpHome(
         demoModeActiveProvider.overrideWithValue(demo),
         currentDiverProvider.overrideWith((ref) async => null),
         diverCountProvider.overrideWith((ref) async => 1),
-        dashboardDiverProvider.overrideWith((ref) async => null),
+        dashboardDiverProvider.overrideWith((ref) async => diver),
         dashboardGaugesProvider.overrideWith(
-          (ref) async => _count('gauges', _gauges),
+          (ref) async => gaugesFail
+              ? throw StateError('no gauges')
+              : _count('gauges', gauges),
         ),
         diveStatisticsProvider.overrideWith(
           (ref) async => _count('stats', _stats(dives)),
@@ -121,7 +132,11 @@ Future<void> pumpHome(
         homeKeyNumbersProvider.overrideWith(
           (ref) async => _count(
             'keyNumbers',
-            HomeKeyNumbers(careerDives: dives, careerTimeSeconds: dives * 3000),
+            keyNumbers ??
+                HomeKeyNumbers(
+                  careerDives: dives,
+                  careerTimeSeconds: dives * 3000,
+                ),
           ),
         ),
         homeActivityDaysProvider.overrideWith(
@@ -210,16 +225,292 @@ Future<void> pumpHome(
 }
 
 void main() {
+  // The Key numbers row is sized from the numbers as they stand each frame,
+  // the same value the panel draws from, so no tile count overflows it on a
+  // phone, while loading or after.
+  for (final width in [320.0, 390.0]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('three key numbers fit their row at $width, scale $scale', (
+        tester,
+      ) async {
+        await pumpHome(
+          tester,
+          width: width,
+          textScale: scale,
+          keyNumbers: const HomeKeyNumbers(
+            careerDives: 412,
+            careerTimeSeconds: 386 * 3600,
+            daysSinceLastDive: 12,
+            lastDiveId: 'd',
+            lastDiveSite: 'Salt Pier',
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Last dive', skipOffstage: false), findsOneWidget);
+      });
+    }
+  }
+
+  group('welcome banner', () {
+    Future<void> scrollDown(WidgetTester tester) async {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      // Long enough for the overscroll stretch to settle; the ocean never
+      // stops animating, so pumpAndSettle would not return.
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+
+    for (final width in [390.0, 1280.0]) {
+      testWidgets('the welcome banner and a lights row under it at $width', (
+        tester,
+      ) async {
+        await pumpHome(tester, width: width, height: 900);
+        expect(find.byType(HeroHeader), findsOneWidget);
+        expect(find.textContaining(RegExp('^Good ')), findsOneWidget);
+        // The lights sit in their own row, under the ocean.
+        final row = find.byType(HomeLightsRow);
+        expect(row, findsOneWidget);
+        expect(
+          find.descendant(of: row, matching: find.byType(HomeLightChip)),
+          findsWidgets,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(OceanBackground),
+            matching: find.byType(HomeLightChip),
+          ),
+          findsNothing,
+        );
+        // Straight under the banner, and the first panel straight under
+        // the lights: the lights' 44-point hit areas are the only gap.
+        final banner = tester.getRect(find.byType(OceanBackground));
+        final rowRect = tester.getRect(row);
+        expect(rowRect.top, moreOrLessEquals(banner.bottom));
+        final keys = tester.getRect(find.byType(KeyNumbersPanel));
+        expect(keys.top - rowRect.bottom, moreOrLessEquals(2));
+      });
+    }
+
+    for (final width in [390.0, 1280.0]) {
+      testWidgets('the banner has no + menu at $width', (tester) async {
+        await pumpHome(tester, width: width, height: 900);
+        expect(
+          find.descendant(
+            of: find.byType(HeroHeader),
+            matching: find.byIcon(Icons.add),
+          ),
+          findsNothing,
+        );
+        expect(find.byTooltip('Quick actions'), findsNothing);
+      });
+    }
+
+    for (final width in [390.0, 1280.0]) {
+      testWidgets('the lights start at the left edge at $width', (
+        tester,
+      ) async {
+        // One light, so the row has room to show where it starts.
+        await pumpHome(
+          tester,
+          width: width,
+          height: 900,
+          settings: AppSettings(
+            hiddenHomeChips: {
+              for (final t in HomeChipType.values)
+                if (t != HomeChipType.lastDive) t.name,
+            },
+          ),
+        );
+        final banner = tester.getRect(find.byType(OceanBackground));
+        final first = tester.getRect(
+          find
+              .descendant(
+                of: find.byType(HomeLightsRow),
+                matching: find.byType(HomeLightChip),
+              )
+              .first,
+        );
+        // Under the banner's left edge, not centred under it.
+        expect(first.left - banner.left, lessThan(12));
+      });
+    }
+
+    testWidgets('the Quick Actions card sits at the top right on desktop', (
+      tester,
+    ) async {
+      await pumpHome(tester, width: 1280, height: 1600);
+      final card = find.byType(QuickActionsCard, skipOffstage: false);
+      expect(card, findsOneWidget);
+      final keys = tester.getRect(find.byType(KeyNumbersPanel));
+      final rect = tester.getRect(card);
+      // The first row under the key numbers, at its right edge.
+      expect(rect.top, greaterThan(keys.bottom));
+      expect(rect.top - keys.bottom, lessThan(24));
+      expect(keys.right - rect.right, lessThan(4));
+      expect(rect.left, greaterThan(keys.center.dx));
+    });
+
+    testWidgets('with every light hidden and nothing loud, no empty row', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        width: 1280,
+        height: 900,
+        settings: AppSettings(
+          hiddenHomeChips: {for (final t in HomeChipType.values) t.name},
+        ),
+      );
+      expect(find.byType(HomeLightsRow), findsNothing);
+      // The panels keep their usual 12-point gap under the banner.
+      final banner = tester.getRect(find.byType(OceanBackground));
+      final keys = tester.getRect(find.byType(KeyNumbersPanel));
+      expect(keys.top - banner.bottom, moreOrLessEquals(12));
+    });
+
+    testWidgets('a screen reader names the welcome banner', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpHome(tester, width: 1280, height: 900);
+      expect(
+        find.bySemanticsLabel(RegExp('^Dashboard greeting banner')),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('the banner stays whole at the top when the page scrolls', (
+      tester,
+    ) async {
+      await pumpHome(tester, width: 1280, height: 700);
+      final before = tester.getRect(find.byType(HeroHeader));
+      await scrollDown(tester);
+      expect(tester.getRect(find.byType(HeroHeader)), before);
+      expect(find.byType(HomeLightChip).hitTestable(), findsWidgets);
+    });
+
+    for (final width in [320.0, 1280.0]) {
+      testWidgets('a hidden safety light stays tappable after scrolling at '
+          '$width', (tester) async {
+        await pumpHome(
+          tester,
+          width: width,
+          height: 700,
+          settings: AppSettings(
+            hiddenHomeChips: {for (final t in HomeChipType.values) t.name},
+          ),
+          gauges: DashboardGauges(
+            hasGear: true,
+            insurance: DiverInsurance(
+              provider: 'DAN',
+              expiryDate: DateTime(2020),
+            ),
+            noFlyStatus: null,
+            daysSinceLastDive: 12,
+          ),
+        );
+        await scrollDown(tester);
+        final insurance = find.byWidgetPredicate(
+          (w) => w is HomeLightChip && w.light.type == HomeChipType.insurance,
+        );
+        expect(insurance.hitTestable(), findsOneWidget);
+      });
+    }
+
+    testWidgets('the retry light shows when the lights fail to load', (
+      tester,
+    ) async {
+      await pumpHome(tester, width: 1280, height: 900, gaugesFail: true);
+      expect(find.text('Status unavailable - tap to retry'), findsOneWidget);
+    });
+
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets('banner fits a 320 pt phone at text scale $textScale', (
+        tester,
+      ) async {
+        await pumpHome(
+          tester,
+          width: 320,
+          height: 800,
+          textScale: textScale,
+          dives: 15000,
+          diver: Diver(
+            id: 'long',
+            name: 'Maximiliana-Alexandrina Wolfeschlegelstein',
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        await scrollDown(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('empty states', () {
+    Finder actionsOutsideFirstDive() => find.byWidgetPredicate(
+      (w) => w is FilledButton || w is ButtonStyleButton,
+      skipOffstage: false,
+    );
+
+    // A layout with both panels that can invite an action.
+    const withBuddies = AppSettings(
+      homePanelOrder: ['keyNumbers', 'gearService', 'topBuddies'],
+    );
+    final noGearNoBuddies = [
+      homeHasGearProvider.overrideWith((ref) async => false),
+      allBuddiesProvider.overrideWith((ref) async => <Buddy>[]),
+    ];
+
+    testWidgets('the layout offers both actions once there are dives', (
+      tester,
+    ) async {
+      await pumpHome(tester, settings: withBuddies, extra: noGearNoBuddies);
+      expect(find.text('Add gear', skipOffstage: false), findsOneWidget);
+      expect(find.text('Add a buddy', skipOffstage: false), findsOneWidget);
+    });
+
+    testWidgets('empty log shows no actions on dive-driven panels', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        dives: 0,
+        settings: withBuddies,
+        extra: noGearNoBuddies,
+      );
+      expect(find.text('Add gear', skipOffstage: false), findsNothing);
+      expect(find.text('Add a buddy', skipOffstage: false), findsNothing);
+      final buttons = actionsOutsideFirstDive().evaluate().where(
+        (e) =>
+            e.findAncestorWidgetOfExactType<FirstDivePanel>() == null &&
+            e.findAncestorWidgetOfExactType<HomePanel>() != null,
+      );
+      expect(buttons, isEmpty);
+    });
+
+    testWidgets('with dives, the gear panel invites the diver to add gear', (
+      tester,
+    ) async {
+      await pumpHome(
+        tester,
+        extra: [homeHasGearProvider.overrideWith((ref) async => false)],
+      );
+      expect(find.text('Add gear', skipOffstage: false), findsOneWidget);
+    });
+  });
+
   testWidgets('nothing stored shows the header and the Balanced panels', (
     tester,
   ) async {
     await pumpHome(tester);
-    expect(find.byType(HomeHeaderBar), findsOneWidget);
+    expect(find.byType(HeroHeader), findsOneWidget);
     expect(find.byType(KeyNumbersPanel, skipOffstage: false), findsOneWidget);
     expect(find.byType(RecentDivesPanel, skipOffstage: false), findsOneWidget);
-    expect(find.text('GAS MIX', skipOffstage: false), findsOneWidget);
+    expect(find.text('Gas mix', skipOffstage: false), findsOneWidget);
     // Not in Balanced.
-    expect(find.text('TOP BUDDIES', skipOffstage: false), findsNothing);
+    expect(find.text('Top buddies', skipOffstage: false), findsNothing);
   });
 
   testWidgets('a hidden panel is absent and its data is never read', (
@@ -232,7 +523,7 @@ void main() {
         hiddenHomePanels: {'onThisDay', 'gasMix'},
       ),
     );
-    expect(find.text('GAS MIX', skipOffstage: false), findsNothing);
+    expect(find.text('Gas mix', skipOffstage: false), findsNothing);
     expect(builds['gasMix'], isNull);
     expect(builds['onThisDay'], isNull);
     expect(find.byType(RecentDivesPanel, skipOffstage: false), findsOneWidget);
@@ -303,6 +594,8 @@ void main() {
       tester,
       dives: 0,
       settings: AppSettings(
+        // Saved after Quick Actions was placed, so what is hidden stays so.
+        homeQuickActionsPlaced: true,
         homePanelOrder: [for (final p in HomePanelType.values) p.name],
         hiddenHomePanels: {for (final p in HomePanelType.values) p.name},
       ),
@@ -330,7 +623,7 @@ void main() {
     );
     expect(first.top, lessThan(dives.top));
     expect(
-      tester.getRect(find.text('RECENT OUTINGS')).top,
+      tester.getRect(find.text('Recent outings')).top,
       greaterThan(first.top),
     );
   });
@@ -348,11 +641,13 @@ void main() {
     await pumpHome(
       tester,
       settings: AppSettings(
+        // Saved after Quick Actions was placed, so what is hidden stays so.
+        homeQuickActionsPlaced: true,
         homePanelOrder: [for (final p in HomePanelType.values) p.name],
         hiddenHomePanels: {for (final p in HomePanelType.values) p.name},
       ),
     );
-    expect(find.byType(HomeHeaderBar), findsOneWidget);
+    expect(find.byType(HeroHeader), findsOneWidget);
     final l10n = lookupAppLocalizations(const Locale('en'));
     expect(find.text(l10n.dashboard_allHidden_customize), findsOneWidget);
   });
@@ -364,6 +659,8 @@ void main() {
     await pumpHome(
       tester,
       settings: AppSettings(
+        // Saved after Quick Actions was placed, so what is hidden stays so.
+        homeQuickActionsPlaced: true,
         homePanelOrder: [for (final p in HomePanelType.values) p.name],
         hiddenHomePanels: {
           for (final p in HomePanelType.values)
@@ -454,148 +751,14 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  group('header style (issue #5003)', () {
-    const phoneBanner = AppSettings(
-      homeHeaderStylePhone: 'banner',
-      homeHeaderStyleWide: 'compact',
-    );
-
-    void expectBanner(bool banner) {
-      expect(find.byType(HeroHeader), banner ? findsOneWidget : findsNothing);
-      expect(
-        find.byType(HomeBannerRow),
-        banner ? findsOneWidget : findsNothing,
-      );
-      expect(
-        find.byType(HomeHeaderBar),
-        banner ? findsNothing : findsOneWidget,
-      );
-    }
-
-    testWidgets('compact by default', (tester) async {
-      await pumpHome(tester, width: 390);
-      expectBanner(false);
-      expect(find.byType(HomeStatusStrip), findsOneWidget);
-    });
-
-    testWidgets('banner on phone when the phone choice is banner', (
-      tester,
-    ) async {
-      await pumpHome(tester, width: 390, settings: phoneBanner);
-      expectBanner(true);
-      expect(find.byType(HomeStatusStrip), findsNothing);
-    });
-
-    testWidgets('desktop ignores the phone choice', (tester) async {
-      await pumpHome(tester, width: 1400, settings: phoneBanner);
-      expectBanner(false);
-    });
-
-    testWidgets('the wide choice drives desktop', (tester) async {
-      await pumpHome(
-        tester,
-        width: 1400,
-        settings: const AppSettings(homeHeaderStyleWide: 'banner'),
-      );
-      expectBanner(true);
-    });
-
-    testWidgets('switches header when resized across 800', (tester) async {
-      await pumpHome(tester, width: 390, settings: phoneBanner);
-      expectBanner(true);
-      tester.view.physicalSize = const Size(1000, 3000);
-      await tester.pump();
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expectBanner(false);
-      tester.view.physicalSize = const Size(390, 3000);
-      await tester.pump();
-      await tester.pump();
-      expect(tester.takeException(), isNull);
-      expectBanner(true);
-    });
-
-    testWidgets('the banner row stays pinned when the banner scrolls away', (
-      tester,
-    ) async {
-      await pumpHome(tester, width: 390, height: 800, settings: phoneBanner);
-      await tester.drag(
-        find.byType(CustomScrollView).first,
-        const Offset(0, -600),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      final row = tester.getRect(find.byType(HomeBannerRow));
-      expect(row.top, 0);
-      final banner = find.byType(HeroHeader);
-      expect(
-        banner.evaluate().isEmpty || tester.getRect(banner).bottom <= row.top,
-        isTrue,
-      );
-    });
-
-    for (final width in [320.0, 390.0, 1280.0]) {
-      testWidgets('banner mode: no overflow at text scale 2, $width wide', (
-        tester,
-      ) async {
-        await pumpHome(
-          tester,
-          width: width,
-          textScale: 2,
-          settings: const AppSettings(
-            homeHeaderStylePhone: 'banner',
-            homeHeaderStyleWide: 'banner',
-          ),
-        );
-        expect(tester.takeException(), isNull);
-        expect(find.byType(HeroHeader), findsOneWidget);
-      });
-    }
-
-    // The ocean animates on a 30 fps timer; scrolled away under the pinned
-    // row it would keep an idle Home producing frames for nothing.
-    testWidgets('the banner animation pauses while scrolled away', (
-      tester,
-    ) async {
-      await pumpHome(tester, width: 390, height: 800, settings: phoneBanner);
-      bool ticking() => TickerMode.valuesOf(
-        tester.element(find.byType(OceanBackground, skipOffstage: false)),
-      ).enabled;
-      expect(ticking(), isTrue);
-
-      await tester.drag(
-        find.byType(CustomScrollView).first,
-        const Offset(0, -600),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(ticking(), isFalse);
-
-      await tester.drag(
-        find.byType(CustomScrollView).first,
-        const Offset(0, 600),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(ticking(), isTrue);
-    });
-
-    testWidgets('banner page order: demo card, banner, row, panels', (
-      tester,
-    ) async {
-      await pumpHome(
-        tester,
-        width: 1280,
-        settings: const AppSettings(homeHeaderStyleWide: 'banner'),
-        demo: true,
-      );
-      final demo = tester.getRect(find.byType(DemoModeDashboardCard));
-      final banner = tester.getRect(find.byType(HeroHeader));
-      final row = tester.getRect(find.byType(HomeBannerRow));
-      final keys = tester.getRect(find.byType(KeyNumbersPanel));
-      expect(demo.bottom, lessThanOrEqualTo(banner.top));
-      expect(banner.bottom, lessThanOrEqualTo(row.top));
-      expect(row.bottom, lessThanOrEqualTo(keys.top));
-    });
+  testWidgets('page order: banner, demo card, panels', (tester) async {
+    await pumpHome(tester, width: 1280, height: 1600, demo: true);
+    final demo = tester.getRect(find.byType(DemoModeDashboardCard));
+    final banner = tester.getRect(find.byType(HeroHeader));
+    final keys = tester.getRect(find.byType(KeyNumbersPanel));
+    // The pinned banner heads the page; demo mode's way out heads the
+    // scrolling part under it.
+    expect(banner.bottom, lessThanOrEqualTo(demo.top));
+    expect(demo.bottom, lessThanOrEqualTo(keys.top));
   });
 }

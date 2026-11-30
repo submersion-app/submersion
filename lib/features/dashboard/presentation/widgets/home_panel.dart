@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel_empty.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A row's height in logical pixels: fixed per class, grown with the text
@@ -18,13 +20,21 @@ double homeRowHeight(HomePanelHeight height, BuildContext context) {
   return base * scale;
 }
 
-/// The frame every Home panel shares: a filled box with a small capitals
-/// title, optional trailing text, and content that fills the rest of the
-/// panel's fixed height. The whole box is one tap target, and it reads to
+/// The frame every Home panel shares: a lifted box with an accent icon and
+/// a sentence-case title, optional trailing text, and content that fills
+/// the rest of the panel's fixed height. The accent is the colour of the
+/// area the panel opens; charts and large numbers inside read it through
+/// [HomePanel.accentOf]. The whole box is one tap target, and it reads to
 /// assistive technology as its title and headline value, so a chart is
 /// never the only carrier of a number.
 class HomePanel extends StatelessWidget {
   final String title;
+
+  /// Drawn before the title, in the accent.
+  final IconData icon;
+
+  /// The [HomeAccentKeys] area this panel belongs to.
+  final String accentKey;
   final String? trailing;
 
   /// The panel's headline in words, for screen readers.
@@ -43,6 +53,8 @@ class HomePanel extends StatelessWidget {
 
   const HomePanel({
     required this.title,
+    required this.icon,
+    required this.accentKey,
     required this.semanticsValue,
     required this.child,
     this.trailing,
@@ -52,23 +64,36 @@ class HomePanel extends StatelessWidget {
     super.key,
   });
 
+  /// The accent of the panel [context] sits in, or null outside a panel.
+  static Color? accentOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_HomePanelScope>()?.accent;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final titleStyle = theme.textTheme.labelSmall?.copyWith(
-      color: scheme.onSurfaceVariant,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 0.8,
+    final accent = homeAccent(theme, accentKey);
+    // A tight line height keeps the title row as tall as the old small
+    // capitals one, so panels sized for it keep their content.
+    final titleStyle = theme.textTheme.titleSmall?.copyWith(
+      color: scheme.onSurface,
+      fontWeight: FontWeight.w500,
+      height: 1.15,
     );
     final header = Row(
       children: [
+        Icon(icon, size: 16, color: accent),
+        const SizedBox(width: 6),
         Flexible(
-          child: Text(
-            title.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: titleStyle,
+          // The panel's own label already says the title, so the drawn
+          // title is not read a second time; the trailing facts are.
+          child: ExcludeSemantics(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: titleStyle,
+            ),
           ),
         ),
         if (trailing != null) ...[
@@ -88,14 +113,15 @@ class HomePanel extends StatelessWidget {
         ],
       ],
     );
-    // A filled shape with no outline: the fill and the gaps between panels
-    // keep them apart without a page of boxes. surfaceContainer, not Low:
-    // it sits a steady 1.09 to 1.13 contrast from the page in every preset,
-    // light and dark, where Low drops to 1.04 in the light ones and would
-    // all but vanish without its border.
+    // Lifted off the page by a hairline as well as the fill: the low
+    // container colour alone drops to about 1.04 contrast from the page in
+    // the light presets, and the outline keeps each panel's edge.
     final box = Material(
-      color: scheme.surfaceContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      color: homePanelFill(theme),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -111,9 +137,12 @@ class HomePanel extends StatelessWidget {
               SizedBox(height: padding == EdgeInsets.zero ? 0 : 6),
               Expanded(
                 child: ClipRect(
-                  child: fit == HomePanelFit.clip
-                      ? _Overflowing(child: child)
-                      : child,
+                  child: _HomePanelScope(
+                    accent: accent,
+                    child: fit == HomePanelFit.clip
+                        ? _Overflowing(child: child)
+                        : child,
+                  ),
                 ),
               ),
             ],
@@ -133,6 +162,16 @@ class HomePanel extends StatelessWidget {
 }
 
 enum HomePanelFit { fill, clip }
+
+/// Hands a panel's accent to the charts and numbers inside it.
+class _HomePanelScope extends InheritedWidget {
+  final Color accent;
+
+  const _HomePanelScope({required this.accent, required super.child});
+
+  @override
+  bool updateShouldNotify(_HomePanelScope old) => old.accent != accent;
+}
 
 /// Lets content taller than the panel lay out at its own height and be
 /// clipped by the panel, instead of throwing an overflow.
@@ -154,11 +193,19 @@ class _Overflowing extends StatelessWidget {
 }
 
 /// An always-on panel's content for an [AsyncValue]: a quiet bar while
-/// loading, one line on error, [emptyText] when [isEmpty], else [builder].
+/// loading, one line on error, the empty invitation when [isEmpty], else
+/// [builder]. With an [emptyIcon] the invitation is a [HomePanelEmpty]
+/// (with [emptyAction]'s button where there is one); without, one line.
 class HomePanelAsync<T> extends StatelessWidget {
   final AsyncValue<T> value;
   final bool Function(T value) isEmpty;
   final String emptyText;
+
+  /// The empty invitation's icon, normally the panel's own.
+  final IconData? emptyIcon;
+
+  /// What the diver can do about the emptiness, if anything.
+  final HomePanelEmptyAction? emptyAction;
   final Widget Function(T value) builder;
 
   const HomePanelAsync({
@@ -166,6 +213,8 @@ class HomePanelAsync<T> extends StatelessWidget {
     required this.isEmpty,
     required this.emptyText,
     required this.builder,
+    this.emptyIcon,
+    this.emptyAction,
     super.key,
   });
 
@@ -176,12 +225,18 @@ class HomePanelAsync<T> extends StatelessWidget {
     );
     return value.when(
       skipLoadingOnReload: true,
-      data: (v) => isEmpty(v)
-          ? Align(
+      data: (v) => !isEmpty(v)
+          ? builder(v)
+          : emptyIcon != null
+          ? HomePanelEmpty(
+              icon: emptyIcon!,
+              text: emptyText,
+              action: emptyAction,
+            )
+          : Align(
               alignment: Alignment.centerLeft,
               child: Text(emptyText, style: muted, maxLines: 2),
-            )
-          : builder(v),
+            ),
       loading: () => const Align(
         alignment: Alignment.topCenter,
         child: LinearProgressIndicator(minHeight: 2),

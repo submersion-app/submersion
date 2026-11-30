@@ -240,7 +240,11 @@ class SiteRepository {
                 isShared: Value(site.isShared),
                 sharedLibraryId: Value(site.sharedLibraryId),
                 catalogueId: Value(site.catalogueId),
-                catalogueAnswers: Value(site.catalogueAnswers.encode()),
+                catalogueAnswers: Value(
+                  site.catalogueAnswers
+                      .withSeenOnlyFor(site.catalogueId)
+                      .encode(),
+                ),
                 createdAt: Value(now),
                 updatedAt: Value(now),
               ),
@@ -1414,7 +1418,11 @@ class SiteRepository {
                   exitMethod: Value(encodeEntryMethods(site.exitMethods)),
                   isShared: Value(site.isShared),
                   catalogueId: Value(site.catalogueId),
-                  catalogueAnswers: Value(site.catalogueAnswers.encode()),
+                  catalogueAnswers: Value(
+                    site.catalogueAnswers
+                        .withSeenOnlyFor(site.catalogueId)
+                        .encode(),
+                  ),
                   createdAt: Value(ts?.createdAt ?? now),
                   updatedAt: Value(ts?.updatedAt ?? now),
                 ),
@@ -1877,7 +1885,9 @@ class SiteRepository {
         isShared: Value(site.isShared),
         sharedLibraryId: Value(site.sharedLibraryId),
         catalogueId: Value(site.catalogueId),
-        catalogueAnswers: Value(site.catalogueAnswers.encode()),
+        catalogueAnswers: Value(
+          site.catalogueAnswers.withSeenOnlyFor(site.catalogueId).encode(),
+        ),
         updatedAt: Value(now),
       ),
     );
