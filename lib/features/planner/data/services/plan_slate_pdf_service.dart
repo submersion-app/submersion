@@ -12,6 +12,7 @@ import 'package:submersion/features/planner/domain/services/bailout_solver.dart'
 import 'package:submersion/features/planner/domain/services/contingency_service.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 
 /// Localized strings the slate needs (assembled from context.l10n at the
 /// call site so the service stays context-free).
@@ -121,7 +122,7 @@ String planSlateBailoutLine(
     );
   }
   final worst = bailout.worstCase;
-  return 'TTS ${planSlateMinutes(worst.ttsSeconds, labels)} @ ${units.formatDepth(worst.depthMeters)} '
+  return 'TTS ${labels.minutes('${bailoutScheduleMinutes(bailout).tts}')} @ ${units.formatDepth(worst.depthMeters)} '
       '(${units.formatVolume(worst.litersRequired)} / '
       '${units.formatVolume(bailout.availableLiters)})';
 }
@@ -148,7 +149,7 @@ String planSlateHeaderLine(
     '${units.formatDate(plan.updatedAt)}   ${plan.mode.name.toUpperCase()}   '
     'GF $gfLow/$gfHigh   '
     '${labels.maxPrefix} ${units.formatDepth(outcome.maxDepth)}   '
-    'RT ${planSlateMinutes(outcome.runtimeSeconds, labels)}   '
+    'RT ${labels.minutes('${planScheduleMinutes(outcome).runtime}')}   '
     'CNS ${outcome.cnsEnd.toStringAsFixed(0)}%';
 
 /// One line of the slate's runtime table, in column order: depth, duration,
@@ -160,10 +161,6 @@ List<String> planSlateRuntimeCells(ScheduleLine line, UnitFormatter units) => [
   '${line.runtimeMinutes}',
   GasMix(o2: line.row.gasFO2 * 100.0, he: line.row.gasFHe * 100.0).name,
 ];
-
-/// Whole minutes, rounded up, as the slate prints durations.
-String planSlateMinutes(int seconds, PlanSlateLabels labels) =>
-    labels.minutes('${(seconds / 60).ceil()}');
 
 /// Renders a plan as a high-contrast printable dive slate: runtime table,
 /// gas plan, contingency tables, bailout summary, and range table. Pure
@@ -484,7 +481,7 @@ class PlanSlatePdfService {
                   cell('--')
                 else
                   cell(
-                    '${(rangeCell.outcome.ttsAtBottom / 60).ceil()}',
+                    '${planScheduleMinutes(rangeCell.outcome).tts}',
                     flag: !rangeCell.outcome.isDiveable,
                   ),
             ],

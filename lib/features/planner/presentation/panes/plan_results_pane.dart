@@ -37,7 +37,8 @@ class PlanResultsPane extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final inDeco = figures.owesDecompression;
 
-    String minutes(int seconds) => "${(seconds / 60).round()}'";
+    // The runtime table's whole minutes, as the chips show them (#5038).
+    String minutes(int minutes) => "$minutes'";
     Widget dimmed(Widget child) =>
         figures.stale ? Opacity(opacity: 0.5, child: child) : child;
 
@@ -45,21 +46,23 @@ class PlanResultsPane extends ConsumerWidget {
       dimmed(
         PlanStatTile(
           label: context.l10n.divePlanner_label_runtime,
-          value: minutes(figures.runtimeSeconds),
+          value: minutes(figures.runtimeMinutes),
         ),
       ),
       if (inDeco)
         dimmed(
           PlanStatTile(
             label: context.l10n.divePlanner_label_tts,
-            value: minutes(figures.ttsSeconds),
+            value: minutes(figures.ttsMinutes),
           ),
         )
       else
         dimmed(
           PlanStatTile(
             label: context.l10n.divePlanner_label_ndl,
-            value: minutes(figures.ndlSeconds),
+            // -1 means in deco at the bottom; with no computed stops left it
+            // reads 0, as the chips show it.
+            value: minutes(figures.ndlMinutes.clamp(0, 1 << 30)),
           ),
         ),
       // CNS is an untranslatable acronym (same precedent as CCR).

@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/services/range_table_service.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_result_status.dart';
@@ -105,7 +106,7 @@ class _RangeGrid extends StatelessWidget {
                   cell('--')
                 else
                   cell(
-                    '${(rangeCell.outcome.ttsAtBottom / 60).ceil()}′',
+                    '${planScheduleMinutes(rangeCell.outcome).tts}′',
                     emphasized: rangeCell.isBase,
                     tint: rangeCell.outcome.isDiveable
                         ? null

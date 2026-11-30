@@ -305,10 +305,10 @@ List<String> worstCaseCardLines(
   final l10n = context.l10n;
   return [
     l10n.plannerCanvas_bailout_worstCase(
-      '${(worstCase.runtimeSeconds / 60).round()}',
+      '${worstCase.atMinutes}',
       units.formatDepth(worstCase.depthMeters, decimals: 0),
     ),
-    l10n.plannerCanvas_bailout_tts('${(worstCase.ttsSeconds / 60).ceil()}'),
+    l10n.plannerCanvas_bailout_tts('${worstCase.ttsMinutes}'),
     l10n.plannerCanvas_bailout_required(
       units.formatVolume(worstCase.litersRequired),
     ),

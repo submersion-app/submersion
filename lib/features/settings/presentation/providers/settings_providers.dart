@@ -229,6 +229,19 @@ class SettingsKeys {
   static const String perdixOverlayX = 'perdix_overlay_x';
   static const String perdixOverlayY = 'perdix_overlay_y';
 
+  // The Export with overlays sheet's choices (issue #5143), device-local
+  // like the Perdix keys. The face position is its own: the viewer's seeds
+  // it the first time only.
+  static const String overlayExportFace = 'overlay_export_face';
+  static const String overlayExportProfile = 'overlay_export_profile';
+  static const String overlayExportSpecies = 'overlay_export_species';
+  static const String overlayExportSize = 'overlay_export_size';
+  static const String overlayExportResolution = 'overlay_export_resolution';
+  static const String overlayExportFaceX = 'overlay_export_face_x';
+  static const String overlayExportFaceY = 'overlay_export_face_y';
+  static const String overlayExportProfileX = 'overlay_export_profile_x';
+  static const String overlayExportProfileY = 'overlay_export_profile_y';
+
   // Seascape terrain appearance as one JSON blob. Since v151 the diver's
   // settings row is the source of truth (so it syncs); this pref is only
   // the fallback store while no diver exists, adopted once into a row

@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
@@ -42,7 +43,12 @@ class HeroHeader extends ConsumerWidget {
         child: Padding(
           // Compact insets; tightest on the right so the logo sits close
           // to the banner edge.
-          padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
+          padding: const EdgeInsets.fromLTRB(
+            _leadingInset,
+            _verticalInset,
+            Spacing.s12,
+            _verticalInset,
+          ),
           child: LayoutBuilder(
             builder: (context, constraints) {
               // A wide desktop banner holds the search pill between the
@@ -189,6 +195,15 @@ class HeroHeader extends ConsumerWidget {
       ),
     );
   }
+
+  /// The inset before the avatar, wider than the right one, which is kept
+  /// tightest so the logo sits close to the banner edge.
+  static const double _leadingInset = 18;
+
+  /// Above and below the content. The banner stays pinned above the panels,
+  /// so every point here comes out of their room; kept just clear of the
+  /// logo and the text (issue #5243).
+  static const double _verticalInset = 10;
 
   /// The banner row's width from which the search pill shows. Desktop
   /// windows open 1280 wide, and with the sidebar extended Home's banner row
@@ -356,9 +371,14 @@ class _QuietStats extends ConsumerWidget {
 
 /// The app icon closing the banner: opens About Submersion, as the compact
 /// bar's logo does. One button node, named by its tooltip, with a tap target
-/// no smaller than the 64 point icon.
+/// no smaller than the icon.
 class _AboutLogo extends StatelessWidget {
   const _AboutLogo();
+
+  /// At the usual text size this sets the desktop banner's height (with the
+  /// vertical insets), since the greeting there is one line; a larger text
+  /// size or a wrapped greeting grows the banner past it (issue #5243).
+  static const double _size = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -369,7 +389,7 @@ class _AboutLogo extends StatelessWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Image.asset('assets/icon/icon.png', width: 64, height: 64),
+      icon: Image.asset('assets/icon/icon.png', width: _size, height: _size),
     );
   }
 }

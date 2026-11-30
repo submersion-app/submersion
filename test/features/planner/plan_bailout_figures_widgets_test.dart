@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 import 'package:submersion/features/planner/domain/services/plan_issue_grouping.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_headline_figures.dart';
@@ -105,7 +106,8 @@ Future<ProviderContainer> _mount(
   return container;
 }
 
-String _minutes(int seconds) => '${(seconds / 60).ceil()}′';
+/// A figure in the runtime table's whole minutes (#5038).
+String _minutes(int minutes) => '$minutes′';
 
 Widget get _readouts => Stack(
   children: [
@@ -122,9 +124,9 @@ void main() {
     expect(figures.isBailout, isTrue);
     expect(find.text('Runtime'), findsOneWidget);
     expect(find.text('Bailout runtime'), findsNothing);
-    expect(find.text(_minutes(figures.runtimeSeconds)), findsOneWidget);
-    expect(find.text(_minutes(figures.ttsSeconds)), findsOneWidget);
-    expect(find.text(_minutes(figures.decoSeconds)), findsOneWidget);
+    expect(find.text(_minutes(figures.runtimeMinutes)), findsOneWidget);
+    expect(find.text(_minutes(figures.ttsMinutes)), findsOneWidget);
+    expect(find.text(_minutes(figures.decoMinutes)), findsOneWidget);
     expect(
       find.text(
         _l10n.plannerCanvas_chip_cns(figures.cnsEnd.toStringAsFixed(0)),
@@ -147,9 +149,9 @@ void main() {
     PlanChip chip(String label) => tester.widget<PlanChip>(
       find.byWidgetPredicate((w) => w is PlanChip && w.label == label),
     );
-    expect(chip('Runtime').value, _minutes(figures.runtimeSeconds));
-    expect(chip('TTS').value, _minutes(figures.ttsSeconds));
-    expect(chip('DECO').value, _minutes(figures.decoSeconds));
+    expect(chip('Runtime').value, _minutes(figures.runtimeMinutes));
+    expect(chip('TTS').value, _minutes(figures.ttsMinutes));
+    expect(chip('DECO').value, _minutes(figures.decoMinutes));
     expect(
       find.text(
         _l10n.plannerCanvas_chip_cns(figures.cnsEnd.toStringAsFixed(0)),
@@ -165,12 +167,12 @@ void main() {
     );
 
     final figures = container.read(planHeadlineFiguresProvider);
-    String rounded(int seconds) => "${(seconds / 60).round()}'";
+    String minutes(int minutes) => "$minutes'";
     PlanStatTile tile(String label) => tester.widget<PlanStatTile>(
       find.byWidgetPredicate((w) => w is PlanStatTile && w.label == label),
     );
-    expect(tile('Runtime').value, rounded(figures.runtimeSeconds));
-    expect(tile('TTS').value, rounded(figures.ttsSeconds));
+    expect(tile('Runtime').value, minutes(figures.runtimeMinutes));
+    expect(tile('TTS').value, minutes(figures.ttsMinutes));
     expect(tile('CNS').value, '${figures.cnsEnd.round()}%');
     final issues = container.read(activePlanOutcomeProvider).issues;
     expect(tile('Warnings').value, '${groupPlanIssues(issues).length}');
@@ -184,8 +186,9 @@ void main() {
     );
 
     expect(container.read(planChartBailoutProvider).gasGap, isNotNull);
-    final outcome = container.read(activePlanOutcomeProvider);
-    expect(find.text(_minutes(outcome.runtimeSeconds)), findsOneWidget);
+    final figures = container.read(planHeadlineFiguresProvider);
+    expect(figures.isBailout, isFalse);
+    expect(find.text(_minutes(figures.runtimeMinutes)), findsOneWidget);
     expect(find.text('Runtime'), findsOneWidget);
   });
 
@@ -245,5 +248,72 @@ void main() {
       matching: find.byWidgetPredicate((w) => w is Opacity && w.opacity == 0.5),
     );
     expect(dimmed, findsOneWidget);
+  });
+
+  testWidgets('chips, readouts and tiles show the same runtime as the table', (
+    tester,
+  ) async {
+    final container = await _mount(
+      tester,
+      Column(
+        children: [
+          PlanStatusChips(onIssuesTap: () {}),
+          SizedBox(height: 300, child: _readouts),
+          Expanded(child: PlanResultsPane(controller: ScrollController())),
+        ],
+      ),
+    );
+
+    final figures = container.read(planHeadlineFiguresProvider);
+    final picture = container.read(planChartBailoutProvider).picture!;
+    final table = scheduleLines(picture.worstCaseRows).last.runtimeMinutes;
+    expect(figures.runtimeMinutes, table);
+    expect(
+      tester
+          .widget<PlanChip>(
+            find.byWidgetPredicate(
+              (w) => w is PlanChip && w.label == 'Runtime',
+            ),
+          )
+          .value,
+      '$table′',
+    );
+    expect(
+      tester
+          .widget<PlanStatTile>(
+            find.byWidgetPredicate(
+              (w) => w is PlanStatTile && w.label == 'Runtime',
+            ),
+          )
+          .value,
+      "$table'",
+    );
+  });
+
+  testWidgets('the NDL tile never reads below zero', (tester) async {
+    // Deep in deco at the bottom but no computed stops (the diver's own
+    // stops clear it): NDL is the -1 sentinel while nothing is owed.
+    const figures = PlanHeadlineFigures(
+      runtimeSeconds: 3600,
+      ndlSeconds: -1,
+      owesDecompression: false,
+      ttsSeconds: 120,
+      decoSeconds: 0,
+      cnsEnd: 10,
+      runtimeMinutes: 60,
+      ttsMinutes: 2,
+      decoMinutes: 0,
+      ndlMinutes: -1,
+    );
+    await _mount(
+      tester,
+      PlanResultsPane(controller: ScrollController()),
+      overrides: [planHeadlineFiguresProvider.overrideWithValue(figures)],
+    );
+
+    final tile = tester.widget<PlanStatTile>(
+      find.byWidgetPredicate((w) => w is PlanStatTile && w.label == 'NDL'),
+    );
+    expect(tile.value, "0'");
   });
 }

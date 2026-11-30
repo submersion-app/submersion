@@ -1,4 +1,5 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
@@ -13,6 +14,10 @@ class PlanHeadlineFigures {
     required this.ttsSeconds,
     required this.decoSeconds,
     required this.cnsEnd,
+    required this.runtimeMinutes,
+    required this.ttsMinutes,
+    required this.decoMinutes,
+    required this.ndlMinutes,
     this.isBailout = false,
     this.stale = false,
   });
@@ -29,6 +34,15 @@ class PlanHeadlineFigures {
   final int decoSeconds;
   final double cnsEnd;
 
+  /// The figures in the whole minutes the runtime table prints, so they add
+  /// up with it and with the stop tags (#5038).
+  final int runtimeMinutes;
+  final int ttsMinutes;
+  final int decoMinutes;
+
+  /// NDL in whole minutes, rounded down; -1 in deco.
+  final int ndlMinutes;
+
   /// Whether these are the worst-case bailout's figures.
   final bool isBailout;
 
@@ -42,6 +56,10 @@ class PlanHeadlineFigures {
     int? ttsSeconds,
     int? decoSeconds,
     double? cnsEnd,
+    int? runtimeMinutes,
+    int? ttsMinutes,
+    int? decoMinutes,
+    int? ndlMinutes,
     bool? isBailout,
     bool? stale,
   }) => PlanHeadlineFigures(
@@ -51,6 +69,10 @@ class PlanHeadlineFigures {
     ttsSeconds: ttsSeconds ?? this.ttsSeconds,
     decoSeconds: decoSeconds ?? this.decoSeconds,
     cnsEnd: cnsEnd ?? this.cnsEnd,
+    runtimeMinutes: runtimeMinutes ?? this.runtimeMinutes,
+    ttsMinutes: ttsMinutes ?? this.ttsMinutes,
+    decoMinutes: decoMinutes ?? this.decoMinutes,
+    ndlMinutes: ndlMinutes ?? this.ndlMinutes,
     isBailout: isBailout ?? this.isBailout,
     stale: stale ?? this.stale,
   );
@@ -64,6 +86,10 @@ class PlanHeadlineFigures {
       other.ttsSeconds == ttsSeconds &&
       other.decoSeconds == decoSeconds &&
       other.cnsEnd == cnsEnd &&
+      other.runtimeMinutes == runtimeMinutes &&
+      other.ttsMinutes == ttsMinutes &&
+      other.decoMinutes == decoMinutes &&
+      other.ndlMinutes == ndlMinutes &&
       other.isBailout == isBailout &&
       other.stale == stale;
 
@@ -75,6 +101,10 @@ class PlanHeadlineFigures {
     ttsSeconds,
     decoSeconds,
     cnsEnd,
+    runtimeMinutes,
+    ttsMinutes,
+    decoMinutes,
+    ndlMinutes,
     isBailout,
     stale,
   );
@@ -91,6 +121,7 @@ final planHeadlineFiguresProvider = Provider<PlanHeadlineFigures>((ref) {
   final picture = chart.picture;
   if (picture != null) {
     final worst = picture.worstCase;
+    final minutes = bailoutScheduleMinutes(picture);
     return PlanHeadlineFigures(
       runtimeSeconds: worst.runtimeSeconds + worst.ttsSeconds,
       ndlSeconds: -1,
@@ -100,6 +131,10 @@ final planHeadlineFiguresProvider = Provider<PlanHeadlineFigures>((ref) {
           .where((stop) => !stop.isGasSwitchOnly)
           .fold(0, (sum, stop) => sum + stop.durationSeconds),
       cnsEnd: picture.worstCaseCnsEnd,
+      runtimeMinutes: minutes.runtime,
+      ttsMinutes: minutes.tts,
+      decoMinutes: minutes.deco,
+      ndlMinutes: -1,
       isBailout: true,
       // A failed preview has nothing on its way: the figures shown are the
       // plan's, and current.
@@ -109,6 +144,7 @@ final planHeadlineFiguresProvider = Provider<PlanHeadlineFigures>((ref) {
     );
   }
   final outcome = ref.watch(activePlanOutcomeProvider);
+  final minutes = planScheduleMinutes(outcome);
   return PlanHeadlineFigures(
     runtimeSeconds: outcome.runtimeSeconds,
     ndlSeconds: outcome.ndlAtBottom,
@@ -116,5 +152,9 @@ final planHeadlineFiguresProvider = Provider<PlanHeadlineFigures>((ref) {
     ttsSeconds: outcome.ttsAtBottom,
     decoSeconds: outcome.totalDecoSeconds,
     cnsEnd: outcome.cnsEnd,
+    runtimeMinutes: minutes.runtime,
+    ttsMinutes: minutes.tts,
+    decoMinutes: minutes.deco,
+    ndlMinutes: ndlMinutes(outcome.ndlAtBottom),
   );
 });

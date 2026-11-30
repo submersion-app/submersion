@@ -2759,6 +2759,91 @@ class MediaRepository {
     SyncEventBus.notifyLocalChange();
   }
 
+  /// Moves each row of [fromDiveById] to [newDiveId] only while it is still
+  /// on the dive the map gives it (null: on none) and carries no pinned
+  /// time, checked in the same transaction as the move.
+  ///
+  /// For a background move decided from rows read earlier (the
+  /// subscription poll, after its network round-trip and dive lookups): a
+  /// row the user moved in between is left where the user put it, and so
+  /// is one the user pinned in between (a pin means "here", whatever the
+  /// clock says). A check before the call would leave a window the user's
+  /// change could land in.
+  Future<void> reassignMediaToDiveIfStillOn(
+    Map<String, String?> fromDiveById,
+    String newDiveId,
+  ) async {
+    if (fromDiveById.isEmpty) return;
+    await ChangeLogScope.bulk(
+      DatabaseService.instance.databaseOrNull,
+      label: ChangeLogLabels.moveMedia,
+      body: () => _db.transaction(() async {
+        final still = <String>[];
+        for (final chunk in seriesIdChunks([...fromDiveById.keys])) {
+          final rows =
+              await (_db.selectOnly(_db.media)
+                    ..addColumns([_db.media.id, _db.media.diveId])
+                    ..where(
+                      _db.media.id.isIn(chunk) &
+                          _db.media.manualElapsedSeconds.isNull(),
+                    ))
+                  .get();
+          for (final row in rows) {
+            final id = row.read(_db.media.id)!;
+            if (row.read(_db.media.diveId) == fromDiveById[id]) still.add(id);
+          }
+        }
+        if (still.isNotEmpty) await _reassign(still, newDiveId);
+      }),
+    );
+  }
+
+  /// Writes what a subscribed feed now says about an entry ([to]) over the
+  /// columns where it differs from the row the caller read ([from]), and
+  /// nothing else.
+  ///
+  /// Not [updateMedia], which writes every user column from the caller's
+  /// snapshot: a poll reads its rows before a network round-trip and a dive
+  /// lookup per entry, and a whole-row write would roll back a move, a
+  /// caption or a favourite the user made in between. Only the feed's
+  /// columns, and only those the feed changed, so a field it left alone
+  /// keeps whatever the row holds now.
+  Future<void> updateManifestFields(
+    domain.MediaItem from,
+    domain.MediaItem to,
+  ) async {
+    Value<T> changed<T>(T before, T after) =>
+        before == after ? Value<T>.absent() : Value(after);
+    final changes = MediaCompanion(
+      entryKey: changed(from.entryKey, to.entryKey),
+      url: changed(from.url, to.url),
+      takenAt: changed(
+        from.takenAt.millisecondsSinceEpoch,
+        to.takenAt.millisecondsSinceEpoch,
+      ),
+      caption: changed(from.caption, to.caption),
+      latitude: changed(from.latitude, to.latitude),
+      longitude: changed(from.longitude, to.longitude),
+      width: changed(from.width, to.width),
+      height: changed(from.height, to.height),
+      durationSeconds: changed(from.durationSeconds, to.durationSeconds),
+      originalFilename: changed(from.originalFilename, to.originalFilename),
+    );
+    if (changes.toColumns(false).isEmpty) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.transaction(() async {
+      await (_db.update(_db.media)..where((t) => t.id.equals(from.id))).write(
+        changes.copyWith(updatedAt: Value(now)),
+      );
+      await _syncRepository.markRecordPending(
+        entityType: 'media',
+        recordId: from.id,
+        localUpdatedAt: now,
+      );
+    });
+    SyncEventBus.notifyLocalChange();
+  }
+
   /// Clears the dive link and keeps the row. Reached from
   /// [MediaUnlinkService] for media a dive site still needs; media with no
   /// other attachment is deleted outright instead.

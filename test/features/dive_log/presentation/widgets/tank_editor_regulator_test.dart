@@ -73,6 +73,9 @@ Future<void> _pump(
         currentDiverIdProvider.overrideWith(
           (ref) => MockCurrentDiverIdNotifier(),
         ),
+        // The prefill reads the validated diver, which would otherwise reach
+        // for a database this harness never opens (issue #5233).
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => _diverId),
         tankPresetListNotifierProvider.overrideWith(
           (ref) => _PresetListNotifier(builtInPresets),
         ),
@@ -113,14 +116,36 @@ Future<void> _openRegulatorPicker(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+const _diverId = 'diver-1';
+
 class _LastRegulators extends EquipmentRepository {
   _LastRegulators(this.ids);
 
   final List<String> ids;
 
+  /// The diver each lookup was scoped to, in call order.
+  final diverIds = <String?>[];
+
   @override
-  Future<List<String>> getLastRegulatorsForPreset(String presetName) async =>
-      ids;
+  Future<List<String>> getLastRegulatorsForPreset(
+    String presetName, {
+    String? diverId,
+  }) async {
+    diverIds.add(diverId);
+    return ids;
+  }
+}
+
+/// Holds each preset's lookup open until the test completes it, so a
+/// lookup can land after the diver has moved on to another preset.
+class _HeldRegulators extends EquipmentRepository {
+  final lookups = <String, Completer<List<String>>>{};
+
+  @override
+  Future<List<String>> getLastRegulatorsForPreset(
+    String presetName, {
+    String? diverId,
+  }) => (lookups[presetName] = Completer<List<String>>()).future;
 }
 
 const _reg2 = EquipmentItem(
@@ -596,6 +621,49 @@ void main() {
 
       expect(find.text('Regulator 2'), findsOneWidget);
       expect(find.text('Regulator 3'), findsNothing);
+    });
+  });
+
+  group('preset prefill (#5233)', () {
+    Future<void> pickPreset(WidgetTester tester, String label) async {
+      final preset = find.byKey(const Key('tank-preset-dropdown'));
+      await tester.ensureVisible(preset);
+      await tester.tap(preset);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('looks up only the active diver\'s dives', (tester) async {
+      final repository = _LastRegulators(const ['reg-a']);
+      await _pump(tester, equipment: const [_apeks], repository: repository);
+
+      await pickPreset(tester, 'AL80');
+
+      expect(repository.diverIds, [_diverId]);
+    });
+
+    testWidgets('a lookup that lands after the preset changed does not '
+        'prefill', (tester) async {
+      final repository = _HeldRegulators();
+      DiveTank? changed;
+      await _pump(
+        tester,
+        equipment: const [_apeks, _reg2],
+        repository: repository,
+        onChanged: (t) => changed = t,
+      );
+
+      await pickPreset(tester, 'AL63');
+      await pickPreset(tester, 'AL40');
+      // AL63's regulator arrives first, for a tank that is now an AL40.
+      repository.lookups['al63']!.complete(const ['reg-b']);
+      await tester.pumpAndSettle();
+      expect(changed?.regulatorIds, isEmpty);
+
+      repository.lookups['al40']!.complete(const ['reg-a']);
+      await tester.pumpAndSettle();
+      expect(changed?.regulatorIds, ['reg-a']);
     });
   });
 }

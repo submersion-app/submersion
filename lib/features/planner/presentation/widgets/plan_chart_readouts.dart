@@ -49,7 +49,9 @@ class PlanChartReadouts extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
 
-    String minutes(int seconds) => '${(seconds / 60).ceil()}′';
+    // The runtime table's whole minutes, so the readouts add up with it
+    // (#5038).
+    String minutes(int minutes) => '$minutes′';
     final inDeco = figures.ndlSeconds < 0;
     final maxSeverity = outcome.issues.isEmpty
         ? null
@@ -108,7 +110,7 @@ class PlanChartReadouts extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              minutes(figures.runtimeSeconds),
+                              minutes(figures.runtimeMinutes),
                               style: theme.textTheme.titleLarge?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 fontFeatures: const [
@@ -157,13 +159,13 @@ class PlanChartReadouts extends ConsumerWidget {
                                       if (inDeco)
                                         row(
                                           context.l10n.divePlanner_label_tts,
-                                          minutes(figures.ttsSeconds),
+                                          minutes(figures.ttsMinutes),
                                         )
                                       else
                                         row(
                                           context.l10n.divePlanner_label_ndl,
                                           minutes(
-                                            figures.ndlSeconds.clamp(
+                                            figures.ndlMinutes.clamp(
                                               0,
                                               1 << 30,
                                             ),
@@ -172,7 +174,7 @@ class PlanChartReadouts extends ConsumerWidget {
                                       if (figures.decoSeconds > 0)
                                         row(
                                           context.l10n.divePlanner_label_deco,
-                                          minutes(figures.decoSeconds),
+                                          minutes(figures.decoMinutes),
                                         ),
                                       Text(
                                         context.l10n.plannerCanvas_chip_cns(

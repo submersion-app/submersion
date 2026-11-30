@@ -16,6 +16,8 @@
 // ignores nothing. This avoids a verbose field-by-field diff and lets the
 // row's `updatedAt` advance only on real changes.
 import 'package:drift/drift.dart' show Value;
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
@@ -24,11 +26,13 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/dive_link_matcher.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
+import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
 import 'package:submersion/features/media/data/services/manifest_fetch_service.dart';
 import 'package:submersion/features/media/data/services/network_fetch_pipeline.dart';
 import 'package:submersion/features/media/data/services/network_import_targets.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/dive_photo_matcher.dart';
 
 /// Drives one polling cycle across all active-due manifest subscriptions.
 ///
@@ -241,37 +245,59 @@ class SubscriptionPoller {
     DateTime now,
   ) async {
     final existing = await mediaRepo.getAllBySubscription(sub.id);
-    final byKey = <String, MediaItem>{
-      for (final m in existing)
-        if (m.entryKey != null) m.entryKey!: m,
-    };
-    final fetchedKeys = parsed.entries.map((e) => e.entryKey).toSet();
 
     // Walk the manifest. New entries -> pipeline ingest (which inserts +
     // fills metadata). Existing entries -> patch in place if any field
     // changed.
-    final newEntries = <ManifestEntry>[];
-    for (final entry in parsed.entries) {
-      final existingRow = byKey[entry.entryKey];
-      if (existingRow == null) {
-        newEntries.add(entry);
-        continue;
-      }
-      final patched = existingRow.copyWith(
-        url: entry.url,
-        takenAt: entry.takenAt ?? existingRow.takenAt,
-        caption: entry.caption ?? existingRow.caption,
-        latitude: entry.latitude ?? existingRow.latitude,
-        longitude: entry.longitude ?? existingRow.longitude,
-        width: entry.width ?? existingRow.width,
-        height: entry.height ?? existingRow.height,
-        durationSeconds: entry.durationSeconds ?? existingRow.durationSeconds,
-        // Filled in when the row has none (rows from before the feed sent
-        // one); a name the row already carries is left alone.
-        originalFilename: existingRow.originalFilename ?? entry.filename,
+    //
+    // An item whose key changed (a corrected capture time rewrites the
+    // file, and its key is built from time and size) keeps its row: the
+    // row takes the new key instead of being marked missing while the item
+    // is imported again without anything recorded on it (issue #5205). A
+    // key that passed to another item (a Synology collision suffix moves
+    // when a corrected time joins a group) is no match: its row goes stale
+    // and its entry is new, so the re-key pairs each row by item.
+    final match = matchManifestEntries(existing, parsed.entries);
+    final rekeys = match.rekeys;
+    final rekeyedIds = {for (final r in rekeys.rekeyed) r.row.id};
+    if (rekeys.rekeyed.isNotEmpty) {
+      _log.info(
+        'Polled ${sub.id}: ${rekeys.rekeyed.length} entries came back '
+        'under a new key and kept their rows',
       );
+    }
+
+    // A row whose key passed to another item gives it up before anything
+    // is written under it: the unique (subscription, entry key) index of a
+    // database upgraded through v95 refuses the row taking the key, or the
+    // entry imported under it, while the old holder still has it. In a
+    // swap the holder is itself re-keyed below, after the key it takes has
+    // been given up in turn.
+    for (final row in match.displaced) {
+      await mediaRepo.updateManifestFields(
+        row,
+        row.copyWith(entryKey: releasedEntryKey(row.id)),
+      );
+    }
+
+    final moves = <String, List<({String id, String? fromDiveId})>>{};
+    for (final (row: existingRow, :entry) in [
+      ...match.present,
+      ...rekeys.rekeyed,
+    ]) {
+      final patched = _patchedFrom(existingRow, entry);
       if (patched != existingRow) {
-        await mediaRepo.updateMedia(patched);
+        // Only the feed's columns, and only those it changed: the rows were
+        // read before this loop's lookups, and a whole-row write would roll
+        // back a move or an edit the user made meanwhile.
+        await mediaRepo.updateManifestFields(existingRow, patched);
+      }
+      final target = await _diveForNewTime(existingRow, patched);
+      if (target != null) {
+        moves.putIfAbsent(target, () => []).add((
+          id: existingRow.id,
+          fromDiveId: existingRow.diveId,
+        ));
       }
       // A row that was previously orphaned (because the manifest had dropped
       // it) is no longer orphaned now that it reappeared. Its own writer,
@@ -298,11 +324,32 @@ class SubscriptionPoller {
       }
     }
 
-    // Removed entries: present in DB, absent from the new manifest body.
+    // The poll's moves are one background operation in the change log, not
+    // a "Move media" per photo the diver never made.
+    //
+    // The moves were decided from the snapshot read before this poll's
+    // lookups, so each one is made only while the row is still on the dive
+    // that snapshot saw, checked in the write itself: a photo the user moved
+    // meanwhile keeps the user's choice.
+    if (moves.isNotEmpty) {
+      await ChangeLogScope.automatic(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.moveMedia,
+        body: () async {
+          for (final MapEntry(key: diveId, value: rows) in moves.entries) {
+            await mediaRepo.reassignMediaToDiveIfStillOn({
+              for (final r in rows) r.id: r.fromDiveId,
+            }, diveId);
+          }
+        },
+      );
+    }
+
+    // Removed entries: present in DB, absent from the new manifest body
+    // (or listed under a key that passed to another item) and not re-keyed.
     for (final m in existing) {
-      final key = m.entryKey;
-      if (key == null) continue;
-      if (!fetchedKeys.contains(key) && !m.isOrphaned) {
+      if (rekeyedIds.contains(m.id)) continue;
+      if (match.staleIds.contains(m.id) && !m.isOrphaned) {
         await mediaRepo.markOrphaned(m.id, true);
       }
     }
@@ -315,7 +362,7 @@ class SubscriptionPoller {
     // Rows a deleted subscription left at the same URLs are taken over first:
     // they already carry a dive, and importing them again would show every
     // photo twice.
-    final plan = await planManifestAdoption(mediaRepo, newEntries);
+    final plan = await planManifestAdoption(mediaRepo, rekeys.remaining);
     final adopted = await applyManifestAdoption(mediaRepo, plan, sub.id);
     if (adopted > 0) {
       _log.info('Polled ${sub.id}: took over $adopted detached entries');
@@ -336,6 +383,76 @@ class SubscriptionPoller {
         '${ids.length} new entries inserted, ${decided.skipped} skipped '
         '(no confident dive)',
       );
+    }
+  }
+
+  /// [row] with what [entry] says about it now, under [entry]'s key.
+  static MediaItem _patchedFrom(MediaItem row, ManifestEntry entry) =>
+      row.copyWith(
+        entryKey: entry.entryKey,
+        url: entry.url,
+        takenAt: entry.takenAt ?? row.takenAt,
+        caption: entry.caption ?? row.caption,
+        latitude: entry.latitude ?? row.latitude,
+        longitude: entry.longitude ?? row.longitude,
+        width: entry.width ?? row.width,
+        height: entry.height ?? row.height,
+        durationSeconds: entry.durationSeconds ?? row.durationSeconds,
+        // Filled in when the row has none (rows from before the feed sent
+        // one); a name the row already carries is left alone.
+        originalFilename: row.originalFilename ?? entry.filename,
+      );
+
+  /// The dive a photo whose capture time the feed corrected belongs on
+  /// now, or null to leave it where it is.
+  ///
+  /// A photo moves only while it sits where its old time put it: on a dive,
+  /// confidently matched by that time. Anything else is the user's choice
+  /// and stays: a photo moved to another dive by hand, one with a pinned
+  /// time (that means "here", whatever the clock says), a site's or an
+  /// item's photo. It moves only to a dive its new time matches confidently,
+  /// among the dives of the diver its dive belongs to, so a time shift never
+  /// hands one diver's photo to a buddy's overlapping dive.
+  ///
+  /// Its place on the dive's profile follows without help: the move drops
+  /// the enrichment of the dive it leaves, and DiveMediaEnricher recomputes
+  /// enrichment that disagrees with the capture time when the dive's media
+  /// renders.
+  Future<String?> _diveForNewTime(MediaItem before, MediaItem after) async {
+    final diveId = before.diveId;
+    if (diveId == null || before.manualElapsedSeconds != null) return null;
+    // Milliseconds: what the row stores. A feed time with microseconds
+    // would otherwise differ from its own stored value on every poll.
+    if (after.takenAt.millisecondsSinceEpoch ==
+        before.takenAt.millisecondsSinceEpoch) {
+      return null;
+    }
+    try {
+      final owner = await diveLinkMatcher.diverOf(diveId);
+      final diverId = owner ?? activeDiverId?.call();
+      final was = await diveLinkMatcher.match(before.takenAt, diverId: diverId);
+      if (was.kind != TimestampMatchKind.confident || was.diveId != diveId) {
+        return null;
+      }
+      final now = await diveLinkMatcher.match(after.takenAt, diverId: diverId);
+      final target = now.diveId;
+      if (now.kind != TimestampMatchKind.confident || target == null) {
+        return null;
+      }
+      if (target == diveId) return null;
+      // The target must belong to the same diver as the dive it leaves; a
+      // lookup that could not be scoped (no owner, no active diver) would
+      // otherwise reach a buddy's dive. Two dives without a diver (a
+      // logbook kept before divers were added) are the same diver.
+      if (await diveLinkMatcher.diverOf(target) != owner) return null;
+      return target;
+    } catch (e, st) {
+      _log.warning(
+        'Dive lookup for ${before.id} failed; it stays on its dive',
+        error: e,
+        stackTrace: st,
+      );
+      return null;
     }
   }
 }

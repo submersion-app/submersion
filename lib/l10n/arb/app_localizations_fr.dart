@@ -21693,6 +21693,97 @@ class AppLocalizationsFr extends AppLocalizations {
       'La préparation de la vidéo s\'est arrêtée lorsque Submersion est passé en arrière-plan. Partagez à nouveau pour recommencer.';
 
   @override
+  String get media_overlayExport_action => 'Exporter avec les superpositions';
+
+  @override
+  String get media_overlayExport_layers => 'Calques';
+
+  @override
+  String get media_overlayExport_layerFace => 'Ordinateur de plongée';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Profil de plongée';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Noms des espèces';
+
+  @override
+  String get media_overlayExport_size => 'Taille de la superposition';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Petite';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Moyenne';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Grande';
+
+  @override
+  String get media_overlayExport_resolution => 'Résolution';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Originale';
+
+  @override
+  String get media_overlayExport_save => 'Enregistrer';
+
+  @override
+  String get media_overlayExport_share => 'Partager';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'Aucune plongée liée';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Non associé au profil de plongée';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'Aucun profil de plongée';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => 'Espèces non analysées';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'Aucune espèce nommée';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'Analysé $done sur $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'L’export vidéo n’est pas disponible sous Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Exportés : $exported. Ignorés : $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Enregistré';
+
+  @override
+  String get media_overlayExport_saveFailed =>
+      'Impossible d’enregistrer l’export. Réessayez.';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'Échec de l’export : $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Faites glisser l’ordinateur de plongée ou le profil pour le déplacer';
+
+  @override
+  String get media_overlayExport_previewPosition => 'Position de l’aperçu';
+
+  @override
+  String get media_overlayExport_nothing => 'Rien ici ne peut être exporté';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Échec de l\'écriture des métadonnées';
 

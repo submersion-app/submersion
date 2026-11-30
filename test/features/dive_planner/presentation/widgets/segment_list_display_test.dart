@@ -241,6 +241,59 @@ void main() {
     );
   });
 
+  testWidgets(
+    'a leg under half a minute prints its minute, as the table does',
+    (tester) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      final tank = container.read(divePlanNotifierProvider).tanks.first;
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      // A 6 m reef dive: the descent takes 20 s, which the table prints at
+      // RT 1, not 0.
+      for (final (id, depth, seconds) in [
+        ('down', 6.0, 20),
+        ('reef', 6.0, 40 * 60),
+      ]) {
+        notifier.addSegment(
+          PlanSegment(
+            id: id,
+            targetDepth: depth,
+            durationSeconds: seconds,
+            tankId: tank.id,
+            gasMix: tank.gasMix,
+          ),
+        );
+      }
+      await tester.pumpAndSettle();
+
+      expect(subtitleAt(tester, 0), contains('RT 1′'));
+      expect(subtitleAt(tester, 1), contains('RT 40′'));
+    },
+  );
+
+  testWidgets('RT prints to the nearest minute, as the runtime table does', (
+    tester,
+  ) async {
+    await tester.pumpWidget(harness());
+    final container = containerOf(tester);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .addSegment(
+          PlanSegment(
+            id: 'odd',
+            targetDepth: 10,
+            durationSeconds: 10 * 60 + 13,
+            tankId: tank.id,
+            gasMix: tank.gasMix,
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    // 10′13″ is printed 10 in the table (#5038), not rounded up to 11.
+    expect(subtitleAt(tester, 0), contains('RT 10′'));
+  });
+
   group('subtitle', () {
     testWidgets(
       'a leg breathing a different tank is labelled as a gas switch',
