@@ -10,6 +10,7 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_adoption.dart';
 import 'package:submersion/features/media/data/services/manifest_url_identity.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 
 ManifestEntry _entry(String key, String url) =>
     ManifestEntry(entryKey: key, url: url);
@@ -235,5 +236,63 @@ void main() {
       _entry('kb', 'https://h/b.jpg'),
     ]);
     expect(left.map((e) => e.entryKey), ['kb']);
+  });
+
+  test('entriesNotYetIn drops an item the subscription holds under an old '
+      'key', () async {
+    // Its row takes the new key on the next poll (issue #5205); importing
+    // it here would show the item twice.
+    final sub = await subscriptions.createSubscription(
+      manifestUrl: 'https://feed.example.com/m.json',
+      format: ManifestFormat.json,
+    );
+    final link = SynologyShareLink.tryParseShareUrl(
+      'https://nas.example.com/mo/sharing/code1',
+    )!;
+    String item(int id, String cacheKey) =>
+        link.originalUri(id: id, cacheKey: cacheKey).toString();
+    await insertRow(
+      'a',
+      item(42, '42_1'),
+      subscriptionId: sub.id,
+      entryKey: 't1-s5',
+    );
+    final left = await entriesNotYetIn(mediaRepo, sub.id, [
+      _entry('t3601-s6', item(42, '42_2')),
+      _entry('t9-s9', item(43, '43_1')),
+    ]);
+    expect(left.map((e) => e.entryKey), ['t9-s9']);
+  });
+
+  test('entriesNotYetIn follows a key that passed to another item', () async {
+    // Item 43 held the plain key until item 42's corrected time joined its
+    // group: 42 takes the plain key and 43 gets its id appended. Both are
+    // held already; the next poll re-keys their rows.
+    final sub = await subscriptions.createSubscription(
+      manifestUrl: 'https://feed.example.com/m.json',
+      format: ManifestFormat.json,
+    );
+    final link = SynologyShareLink.tryParseShareUrl(
+      'https://nas.example.com/mo/sharing/code1',
+    )!;
+    String item(int id, String cacheKey) =>
+        link.originalUri(id: id, cacheKey: cacheKey).toString();
+    await insertRow(
+      'a',
+      item(42, '42_1'),
+      subscriptionId: sub.id,
+      entryKey: 't1-s6',
+    );
+    await insertRow(
+      'b',
+      item(43, '43_1'),
+      subscriptionId: sub.id,
+      entryKey: 't200-s6',
+    );
+    final left = await entriesNotYetIn(mediaRepo, sub.id, [
+      _entry('t200-s6', item(42, '42_2')),
+      _entry('t200-s6-i43', item(43, '43_1')),
+    ]);
+    expect(left, isEmpty);
   });
 }
