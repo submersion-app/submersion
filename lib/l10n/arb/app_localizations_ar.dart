@@ -24725,6 +24725,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_weights_title => 'الأوزان والمعدات';
 
   @override
+  String get trim_start_gear => 'From your gear';
+
+  @override
+  String get trim_start_dive => 'From a dive';
+
+  @override
+  String get trim_rig_title => 'Your rig';
+
+  @override
+  String trim_rig_checkedAt(String pressure) {
+    return 'Checked at the safety stop, cylinders at $pressure.';
+  }
+
+  @override
+  String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
+
+  @override
   String get trim_section_diver => 'غطاسك';
 
   @override

@@ -55,3 +55,36 @@ class TrimSectionCard extends StatelessWidget {
     );
   }
 }
+
+/// The Trim Calculator's widest content: wide windows use the room for the
+/// two views side by side and the results beside the controls, up to a
+/// width that keeps lines readable.
+const double kTrimCalculatorMaxContentWidth = 1200;
+
+/// A start's page of cards (issue #5028), scrolling, centred and no wider
+/// than [kTrimCalculatorMaxContentWidth]; it clears the keyboard while a
+/// field is typed in.
+class TrimStartScroll extends StatelessWidget {
+  const TrimStartScroll({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    padding: EdgeInsets.only(
+      top: Spacing.s8,
+      bottom: MediaQuery.viewInsetsOf(context).bottom + Spacing.s16,
+    ),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(
+          maxWidth: kTrimCalculatorMaxContentWidth,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        ),
+      ),
+    ),
+  );
+}

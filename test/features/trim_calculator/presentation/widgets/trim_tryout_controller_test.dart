@@ -322,4 +322,15 @@ void main() {
       );
     });
   });
+
+  test('rebasing on a changed rig keeps the rows and the edits', () {
+    final c = controller()
+      ..setLeadKg('lead', 8)
+      ..setPose(TrimPose.standard.copyWith(armReach: 0));
+    TrimScene heavier(int? t) => sceneAt(t).copyWith(modelNetKg: -3);
+    c.rebase(heavier, modelLeadKg: 6);
+    expect(c.leadRows.single.kg, 8);
+    expect(c.pose.armReach, 0);
+    expect(c.scene.modelNetKg, closeTo(-3 - 2, 1e-9));
+  });
 }

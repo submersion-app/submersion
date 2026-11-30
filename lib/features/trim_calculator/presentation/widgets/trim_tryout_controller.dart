@@ -19,28 +19,28 @@ typedef TrimSceneAt = TrimScene Function(int? timestamp);
 /// lives as long as the calculator shows one dive.
 class TrimTryoutController extends ChangeNotifier {
   TrimTryoutController({
-    required this.sceneAt,
+    required TrimSceneAt sceneAt,
     required this.openingTimestamp,
     List<TrimLeadRow>? seedLeadRows,
     double? modelLeadKg,
-  }) : _timestamp = openingTimestamp,
-       _seedRows = seedLeadRows {
+  }) : _sceneAt = sceneAt,
+       _timestamp = openingTimestamp {
+    _seed = seedLeadRows ?? TrimLeadRow.fromScene(sceneAt(openingTimestamp));
     _rows = [..._seed];
     _modelLeadKg = modelLeadKg ?? _total(_seed);
   }
 
-  final TrimSceneAt sceneAt;
+  TrimSceneAt _sceneAt;
+  TrimSceneAt get sceneAt => _sceneAt;
   final int? openingTimestamp;
 
   /// The rows the try-out starts from, and Reset returns to: given (From
   /// your gear) or the scene's logged weights (From a dive).
-  final List<TrimLeadRow>? _seedRows;
-  late final List<TrimLeadRow> _seed =
-      _seedRows ?? TrimLeadRow.fromScene(sceneAt(openingTimestamp));
+  late final List<TrimLeadRow> _seed;
 
   /// The lead the buoyancy model already weighed: a change to the rows
   /// moves the model's net by the difference.
-  late final double _modelLeadKg;
+  late double _modelLeadKg;
   late List<TrimLeadRow> _rows;
   int _nextRow = 0;
   int _nextTest = 0;
@@ -96,7 +96,7 @@ class TrimTryoutController extends ChangeNotifier {
   }
 
   TrimScene _build() {
-    final base = sceneAt(_timestamp);
+    final base = _sceneAt(_timestamp);
     final placed = [
       for (final e in base.elements)
         if (TrimLeadRow.standsFor(e))
@@ -320,6 +320,16 @@ class TrimTryoutController extends ChangeNotifier {
   /// positive), within [kTrimTankShiftMaxM].
   void setTankShift(double m) {
     _tankShiftM = m.clamp(-kTrimTankShiftMaxM, kTrimTankShiftMaxM);
+    _changed();
+  }
+
+  /// Builds the scene from [sceneAt] now, whose model weighed
+  /// [modelLeadKg] of the rows' lead, keeping every row, move, test item,
+  /// pose and time: From your gear's rig changed (a cylinder, the water, the
+  /// body), not the diver's try-out.
+  void rebase(TrimSceneAt sceneAt, {required double modelLeadKg}) {
+    _sceneAt = sceneAt;
+    _modelLeadKg = modelLeadKg;
     _changed();
   }
 

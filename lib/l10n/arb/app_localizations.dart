@@ -38217,6 +38217,36 @@ abstract class AppLocalizations {
   /// **'Weights and gear'**
   String get trim_weights_title;
 
+  /// No description provided for @trim_start_gear.
+  ///
+  /// In en, this message translates to:
+  /// **'From your gear'**
+  String get trim_start_gear;
+
+  /// No description provided for @trim_start_dive.
+  ///
+  /// In en, this message translates to:
+  /// **'From a dive'**
+  String get trim_start_dive;
+
+  /// No description provided for @trim_rig_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your rig'**
+  String get trim_rig_title;
+
+  /// No description provided for @trim_rig_checkedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked at the safety stop, cylinders at {pressure}.'**
+  String trim_rig_checkedAt(String pressure);
+
+  /// No description provided for @trim_rig_needCylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cylinder to see your trim.'**
+  String get trim_rig_needCylinder;
+
   /// No description provided for @trim_section_diver.
   ///
   /// In en, this message translates to:

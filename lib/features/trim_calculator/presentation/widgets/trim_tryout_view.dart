@@ -38,9 +38,14 @@ class TrimTryoutView extends StatefulWidget {
     required this.moments,
     required this.units,
     this.caption,
+    this.suggestedLeadKg,
   });
 
   final TrimTryoutController controller;
+
+  /// From your gear: the lead the diver's history suggests for the rig,
+  /// shown beside Your lead's total.
+  final double? suggestedLeadKg;
 
   /// What the verdict is for, shown under the diver card's title.
   final String? caption;

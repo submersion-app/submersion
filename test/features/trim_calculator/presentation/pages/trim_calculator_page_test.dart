@@ -11,7 +11,20 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
+import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/trim_calculator/domain/plan_trim_source.dart';
+import 'package:submersion/features/trim_calculator/domain/trim_lead_row.dart';
+import 'package:submersion/features/trim_calculator/presentation/providers/plan_trim_source_provider.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_start.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_start.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
+import 'package:submersion/features/weight_planner/presentation/providers/plan_rig_provider.dart';
+import 'package:submersion/features/weight_planner/presentation/providers/weight_planner_providers.dart';
 import 'package:submersion/features/trim_calculator/presentation/pages/trim_calculator_page.dart';
 import 'package:submersion/features/trim_calculator/presentation/providers/trim_calculator_providers.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_picker.dart';
@@ -38,15 +51,27 @@ void main() {
     DiverSex? sex,
     bool embedded = false,
     List<Object> overrides = const [],
+    PlanTrimSource? planSource,
+    bool withCylinderPreset = true,
   }) async {
     tester.view.physicalSize = const Size(800, 6000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
+    final base = await getBaseOverrides(
+      tankPresets: [
+        if (withCylinderPreset) TankPresetEntity.fromBuiltIn(TankPresets.al80),
+      ],
+    );
     await tester.pumpWidget(
       testApp(
         locale: const Locale('en'),
         overrides: [
-          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          ...base,
+          weightObservationsProvider.overrideWith((ref) async => const []),
+          allEquipmentProvider.overrideWith((ref) async => const []),
+          activeEquipmentProvider.overrideWith((ref) async => const []),
+          latestDiverBodyFatProvider.overrideWith((ref) async => null),
+          planTrimSourceProvider.overrideWith((ref) async => planSource),
           trimCalculatorLatestDiveIdProvider.overrideWith(
             (ref) async => latest,
           ),
@@ -88,12 +113,16 @@ void main() {
       outcomes: {'d2': buoyancyOutcome()},
       latest: 'd2',
     );
+    await tester.tap(find.text('From a dive'));
+    await tester.pumpAndSettle();
     expect(find.text('#40'), findsOneWidget);
     expect(find.byType(TrimTryoutView), findsOneWidget);
   });
 
   testWidgets('an empty log says to log a dive', (tester) async {
     await pump(tester);
+    await tester.tap(find.text('From a dive'));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Log a dive to check its trim'), findsOneWidget);
     expect(find.byType(TrimTryoutView), findsNothing);
   });
@@ -285,6 +314,81 @@ void main() {
     await tester.tap(find.byKey(TrimCalculatorPage.resetKey));
     await tester.pumpAndSettle();
     expect(c.pose.armReach, TrimPose.standard.armReach);
+  });
+
+  group('From your gear', () {
+    final source = PlanTrimSource(
+      dive: planTrimDive(const PlanRig()),
+      outcome: buoyancyOutcome(),
+      suggestedKg: 6,
+      seedRows: const [
+        TrimLeadRow(
+          id: 'weight:plan',
+          label: '',
+          kg: 6,
+          spot: TrimSpot.hipPockets,
+          lateral: TrimLateral.centre,
+        ),
+      ],
+    );
+    TrimTryoutController controllerOf(WidgetTester tester) =>
+        tester.widget<TrimTryoutView>(find.byType(TrimTryoutView)).controller;
+    ProviderContainer containerOf(WidgetTester tester) =>
+        ProviderScope.containerOf(
+          tester.element(find.byType(TrimCalculatorPage)),
+        );
+
+    testWidgets('opens on From your gear, at the safety stop', (tester) async {
+      await pump(tester, planSource: source);
+      expect(find.byType(TrimGearStart), findsOneWidget);
+      expect(find.byType(TrimDiveStart), findsNothing);
+      expect(controllerOf(tester).timestamp, isNull);
+      expect(controllerOf(tester).leadRows.single.kg, 6);
+    });
+
+    testWidgets('a rig with no cylinder asks for one', (tester) async {
+      await pump(tester, withCylinderPreset: false);
+      expect(find.textContaining('Add a cylinder'), findsOneWidget);
+      expect(find.byType(TrimTryoutView), findsNothing);
+    });
+
+    testWidgets("switching starts and back keeps each start's edits", (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        planSource: source,
+        dives: {'d2': dive('d2', 40)},
+        outcomes: {'d2': buoyancyOutcome()},
+        latest: 'd2',
+      );
+      controllerOf(tester).setLeadKg('weight:plan', 4);
+      await tester.tap(find.text('From a dive'));
+      await tester.pumpAndSettle();
+      expect(find.text('#40'), findsOneWidget);
+      await tester.tap(find.text('From your gear'));
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).leadRows.single.kg, 4);
+    });
+
+    testWidgets('Reset clears the try-out and leaves the shared rig', (
+      tester,
+    ) async {
+      await pump(tester, planSource: source);
+      containerOf(
+        tester,
+      ).read(planRigNotifierProvider.notifier).setWater(WaterType.fresh);
+      await tester.pumpAndSettle();
+      controllerOf(tester).setLeadKg('weight:plan', 2);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(TrimGearStart.resetKey));
+      await tester.pumpAndSettle();
+      expect(controllerOf(tester).leadRows.single.kg, 6);
+      expect(
+        containerOf(tester).read(planRigNotifierProvider).water,
+        WaterType.fresh,
+      );
+    });
   });
 
   group('trimDiveLabel', () {
