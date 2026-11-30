@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:submersion_transcoder/submersion_transcoder.dart';
+
+import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/share_anchor.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_prepare.dart';
+import 'package:submersion/features/media/presentation/export/overlay_export_save.dart';
+import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
+import 'package:submersion/features/media/presentation/widgets/video_share_progress_dialog.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// Where an export goes once written (issue #5143).
+enum OverlayExportDestination { share, save }
+
+typedef OverlayExportPrepare =
+    Future<OverlayExportPreparation> Function(
+      void Function(VideoShareProgress progress) onProgress,
+      ColorEncodeCancel cancel,
+      int Function() backgroundEntries,
+    );
+
+/// Exports [items] with the overlay [choices] asks for and sends the copies
+/// to [destination] (issue #5143): the share sheet, or where this device
+/// keeps photos. A spinner, or the video progress dialog with Cancel,
+/// shows while it works, as for Share; the app going into the background
+/// stops it the way it stops a shared video. Skipped and failed items are
+/// counted in the message after.
+///
+/// [anchor] is the iPad share popover's origin. [prepare], [share] and
+/// [save] are for tests.
+///
+/// Returns whether any copy reached its destination.
+Future<bool> exportWithOverlays(
+  BuildContext context,
+  WidgetRef ref,
+  List<MediaItem> items,
+  OverlayExportChoices choices,
+  OverlayExportDestination destination, {
+  Rect? anchor,
+  OverlayExportPrepare? prepare,
+  Future<void> Function(List<XFile> files, Rect? anchor)? share,
+  Future<bool> Function(List<XFile> files)? save,
+}) async {
+  if (!demoSealGuard(context, DemoSealedFeature.share)) return false;
+  final l10n = context.l10n;
+  final locale = Localizations.localeOf(context);
+  final theme = Theme.of(context);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final origin = anchor ?? shareAnchorFrom(context);
+  final cancel = ColorEncodeCancel();
+  final progress = ValueNotifier(const VideoShareProgress(index: 1, total: 1));
+  // Only phones stop an app's encoding when it leaves the screen.
+  final systemStopsEncodes = HostPlatform.isIOS || HostPlatform.isAndroid;
+  var backgroundEntries = 0;
+  final lifecycle = AppLifecycleListener(
+    onHide: () {
+      if (systemStopsEncodes) backgroundEntries++;
+    },
+  );
+
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => items.any((i) => i.isVideo)
+        ? VideoShareProgressDialog(progress: progress, onCancel: cancel.cancel)
+        : const Center(child: CircularProgressIndicator(color: Colors.white)),
+  );
+  var dialogVisible = true;
+  void dismissDialog() {
+    if (!dialogVisible || !context.mounted) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    dialogVisible = false;
+  }
+
+  void tell(String message) {
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  try {
+    final prepared =
+        await (prepare ??
+            (onProgress, cancel, entries) => prepareOverlayExport(
+              ref,
+              items,
+              choices,
+              l10n: l10n,
+              locale: locale,
+              theme: theme,
+              onProgress: onProgress,
+              cancel: cancel,
+              backgroundEntries: entries,
+            ))((p) => progress.value = p, cancel, () => backgroundEntries);
+    dismissDialog();
+    switch (prepared) {
+      case OverlayExportCancelled():
+        return false;
+      case OverlayExportInterrupted():
+        tell(l10n.media_share_videoInterrupted);
+        return false;
+      case OverlayExportReady(:final files, :final failed, :final skipped):
+        if (files.isEmpty) {
+          tell(
+            failed > 0
+                ? l10n.media_overlayExport_failed(failed)
+                : l10n.media_overlayExport_nothing,
+          );
+          return false;
+        }
+        var delivered = true;
+        if (destination == OverlayExportDestination.share) {
+          await (share ?? _shareFiles)(files, origin);
+        } else {
+          delivered = await (save ?? saveExportedFiles)(files);
+        }
+        final lines = [
+          if (delivered && destination == OverlayExportDestination.save)
+            l10n.media_overlayExport_saved,
+          if (skipped > 0) l10n.media_overlayExport_done(files.length, skipped),
+          if (failed > 0) l10n.media_overlayExport_failed(failed),
+        ];
+        if (lines.isNotEmpty) tell(lines.join('\n'));
+        return delivered;
+    }
+  } catch (e) {
+    dismissDialog();
+    tell(l10n.media_photoViewer_failedToShare(e.toString()));
+    return false;
+  } finally {
+    lifecycle.dispose();
+    progress.dispose();
+  }
+}
+
+Future<void> _shareFiles(List<XFile> files, Rect? origin) => SharePlus.instance
+    .share(ShareParams(files: files, sharePositionOrigin: origin));

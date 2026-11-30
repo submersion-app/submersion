@@ -328,6 +328,21 @@ void main() {
     expect(trackHeaderDate(bytes, 'mdhd'), date);
   });
 
+  group('duration', () {
+    test('reads the movie header duration, both versions', () async {
+      // The fixture's movie header: 1200 units at 600 a second.
+      expect(await readMp4DurationMs(await write(movie([mvhd(date)]))), 2000);
+      expect(
+        await readMp4DurationMs(await write(movie([mvhd(date, version: 1)]))),
+        2000,
+      );
+    });
+
+    test('a file with no movie header gives no duration', () async {
+      expect(await readMp4DurationMs(await write(movie([]))), isNull);
+    });
+  });
+
   group('video matrix', () {
     test('reads the video track matrix, not the sound one', () async {
       final f = await write(
