@@ -44,11 +44,16 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   /// Kept from [initState]: [dispose] clears the mark after [ref] is gone.
   late final ProviderContainer _container;
 
+  /// The dive this bridge is counted under in [_mountedPerDive]. The page
+  /// hands an unkeyed bridge another dive in place, so this can differ from
+  /// the old widget's id by the time [didUpdateWidget] or [dispose] runs.
+  late String _countedDiveId;
+
   @override
   void initState() {
     super.initState();
     _container = ref.container;
-    _mountedPerDive.update(widget.diveId, (n) => n + 1, ifAbsent: () => 1);
+    _count(widget.diveId);
     // The cursor outlives the page, so one reopened mid-scrub already has
     // an index the listener below will not hear.
     _forwardCurrentAfterFrame();
@@ -57,19 +62,47 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   @override
   void didUpdateWidget(DiveListCursorBridge oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Handed another dive (the detail pane following the list), the count
-    // moves with it: [dispose] takes one off the dive shown then.
-    if (oldWidget.diveId != widget.diveId) {
-      _release(oldWidget.diveId);
-      _mountedPerDive.update(widget.diveId, (n) => n + 1, ifAbsent: () => 1);
+    if (widget.diveId != _countedDiveId) {
+      // Handed another dive: the dive left behind loses its mark, and the
+      // new one may already have a cursor the listener will not hear.
+      _uncount(_countedDiveId);
+      _count(widget.diveId);
       _forwardCurrentAfterFrame();
-      return;
-    }
-    // A new series (another computer made active, or a source that has just
-    // loaded) puts the same index at another time.
-    if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
+    } else if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
+      // A new series (another computer made active, or a source that has
+      // just loaded) puts the same index at another time.
       _forwardCurrentAfterFrame();
     }
+  }
+
+  void _count(String diveId) {
+    _countedDiveId = diveId;
+    _mountedPerDive.update(diveId, (n) => n + 1, ifAbsent: () => 1);
+  }
+
+  /// Takes this bridge off [diveId]'s count and, once no bridge shows that
+  /// dive, clears its mark. A page left mid-scrub (another dive opened, the
+  /// page popped) may never see its cursor cleared, and the row would keep
+  /// the dot. A provider cannot change while the tree is built or torn down,
+  /// so clear after the frame.
+  void _uncount(String diveId) {
+    final container = _container;
+    final left = (_mountedPerDive[diveId] ?? 0) - 1;
+    if (left > 0) {
+      _mountedPerDive[diveId] = left;
+    } else {
+      _mountedPerDive.remove(diveId);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_mountedPerDive.containsKey(diveId)) return;
+      try {
+        final cursor = container.read(listProfileCursorProvider.notifier);
+        if (cursor.state?.diveId == diveId) cursor.state = null;
+      } on StateError {
+        // The container went with the page (the app or a test tore the
+        // scope down): there is no mark left to clear.
+      }
+    });
   }
 
   /// [_forward]s the dive's current index. After the frame: no provider may
@@ -98,33 +131,8 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
 
   @override
   void dispose() {
-    _release(widget.diveId);
+    _uncount(_countedDiveId);
     super.dispose();
-  }
-
-  /// This bridge no longer shows [diveId]: one fewer counted for it, and its
-  /// mark cleared once no other bridge shows it. A page left mid-scrub
-  /// (another dive opened, the page popped) may never see its cursor
-  /// cleared, and the row would keep the dot. A provider cannot change while
-  /// the tree is torn down, so clear after the frame.
-  void _release(String diveId) {
-    final container = _container;
-    final left = _mountedPerDive.update(
-      diveId,
-      (n) => n - 1,
-      ifAbsent: () => 0,
-    );
-    if (left <= 0) _mountedPerDive.remove(diveId);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_mountedPerDive.containsKey(diveId)) return;
-      try {
-        final cursor = container.read(listProfileCursorProvider.notifier);
-        if (cursor.state?.diveId == diveId) cursor.state = null;
-      } on StateError {
-        // The container went with the page (the app or a test tore the
-        // scope down): there is no mark left to clear.
-      }
-    });
   }
 
   @override

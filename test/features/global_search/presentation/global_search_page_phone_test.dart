@@ -103,7 +103,7 @@ void main() {
       expect(field(tester).focusNode!.hasFocus, isFalse);
     });
 
-    testWidgets('a focus request, from Ctrl+K, still brings the keyboard up', (
+    testWidgets('a focus request, from Ctrl+F, still brings the keyboard up', (
       tester,
     ) async {
       usePhone(tester);
@@ -140,7 +140,7 @@ void main() {
       expect(container.read(globalSearchFocusPendingProvider), isFalse);
     });
 
-    testWidgets('Ctrl+K from another page opens Search with the caret in', (
+    testWidgets('Ctrl+F from another page opens Search with the caret in', (
       tester,
     ) async {
       usePhone(tester);
@@ -155,7 +155,7 @@ void main() {
       expect(find.text('page /sites'), findsOneWidget);
 
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
 
@@ -179,7 +179,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('page /buddies/id0'), findsOneWidget);
 
-      // Ctrl+K over the record: the request is made, then the app walks back.
+      // Ctrl+F over the record: the request is made, then the app walks back.
       final container = ProviderScope.containerOf(
         tester.element(find.text('page /buddies/id0')),
       );

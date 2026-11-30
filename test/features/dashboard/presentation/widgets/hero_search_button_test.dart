@@ -122,12 +122,13 @@ void main() {
   ) async {
     await _pump(tester, slotWidth: 420);
     final expected = switch (debugDefaultTargetPlatformOverride) {
-      TargetPlatform.macOS => 'Cmd+K',
-      TargetPlatform.windows || TargetPlatform.linux => 'Ctrl+K',
+      // Global search's key, Cmd/Ctrl+F (#5230).
+      TargetPlatform.macOS => 'Cmd+F',
+      TargetPlatform.windows || TargetPlatform.linux => 'Ctrl+F',
       _ => null,
     };
     if (expected == null) {
-      expect(find.textContaining('+K'), findsNothing);
+      expect(find.textContaining('+F'), findsNothing);
     } else {
       expect(find.text(expected), findsOneWidget);
     }

@@ -18,6 +18,7 @@ void main() {
   late ValueNotifier<bool> shown;
   late ValueNotifier<List<DiveProfilePoint>> series;
   late ValueNotifier<int> generation;
+  late ValueNotifier<String> diveId;
 
   Future<void> pump(WidgetTester tester, {int? index}) async {
     container = ProviderContainer();
@@ -31,6 +32,8 @@ void main() {
     addTearDown(series.dispose);
     generation = ValueNotifier(0);
     addTearDown(generation.dispose);
+    diveId = ValueNotifier('d1');
+    addTearDown(diveId.dispose);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -38,10 +41,10 @@ void main() {
           valueListenable: shown,
           builder: (context, visible, _) => visible
               ? ListenableBuilder(
-                  listenable: Listenable.merge([series, generation]),
+                  listenable: Listenable.merge([series, generation, diveId]),
                   builder: (context, _) => DiveListCursorBridge(
                     key: ValueKey(generation.value),
-                    diveId: 'd1',
+                    diveId: diveId.value,
                     chartProfile: series.value,
                     child: const SizedBox.expand(),
                   ),
@@ -52,8 +55,12 @@ void main() {
     );
   }
 
-  Future<void> setIndex(WidgetTester tester, int? index) async {
-    container.read(profileTrackingIndexProvider('d1').notifier).state = index;
+  Future<void> setIndex(
+    WidgetTester tester,
+    int? index, {
+    String dive = 'd1',
+  }) async {
+    container.read(profileTrackingIndexProvider(dive).notifier).state = index;
     await tester.pump();
   }
 
@@ -153,46 +160,6 @@ void main() {
       expect(listCursor(), (diveId: 'd1', seconds: 600));
     });
 
-    testWidgets('a page handed another dive then left clears its mark', (
-      tester,
-    ) async {
-      container = ProviderContainer();
-      addTearDown(container.dispose);
-      final dive = ValueNotifier('d1');
-      addTearDown(dive.dispose);
-      final visible = ValueNotifier(true);
-      addTearDown(visible.dispose);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: ListenableBuilder(
-            listenable: Listenable.merge([dive, visible]),
-            builder: (context, _) => visible.value
-                ? DiveListCursorBridge(
-                    diveId: dive.value,
-                    chartProfile: _chartProfile,
-                    child: const SizedBox.expand(),
-                  )
-                : const SizedBox.expand(),
-          ),
-        ),
-      );
-      // The same bridge, now for another dive, as the detail pane is when
-      // the list selects another one.
-      dive.value = 'd2';
-      await tester.pump();
-      container.read(profileTrackingIndexProvider('d2').notifier).state = 30;
-      await tester.pump();
-      expect(listCursor(), (diveId: 'd2', seconds: 300));
-
-      visible.value = false;
-      await tester.pump();
-      await tester.pump();
-
-      expect(tester.takeException(), isNull);
-      expect(listCursor(), isNull);
-    });
-
     testWidgets('a page rebuilt for the same dive keeps its mark', (
       tester,
     ) async {
@@ -204,6 +171,62 @@ void main() {
       await tester.pump();
 
       expect(listCursor(), (diveId: 'd1', seconds: 300));
+    });
+
+    // The detail page hands its bridge another dive without a new key (the
+    // master-detail pane, or the arrow keys stepping between dives), so the
+    // same state carries on under the new id.
+    group('a page handed another dive', () {
+      testWidgets('then left, closes without an error', (tester) async {
+        await pump(tester);
+        diveId.value = 'd2';
+        await tester.pump();
+
+        shown.value = false;
+        await tester.pump();
+        await tester.pump();
+
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('clears the first dive\'s mark', (tester) async {
+        await pump(tester);
+        await setIndex(tester, 30);
+
+        diveId.value = 'd2';
+        await tester.pump();
+        await tester.pump();
+
+        expect(listCursor(), isNull);
+      });
+
+      testWidgets('shows the new dive\'s cursor', (tester) async {
+        await pump(tester);
+        diveId.value = 'd2';
+        await tester.pump();
+
+        await setIndex(tester, 30, dive: 'd2');
+
+        expect(listCursor(), (diveId: 'd2', seconds: 300));
+      });
+
+      testWidgets('then back, still clears the first dive\'s mark on leaving', (
+        tester,
+      ) async {
+        await pump(tester);
+        diveId.value = 'd2';
+        await tester.pump();
+        diveId.value = 'd1';
+        await tester.pump();
+        await tester.pump();
+        await setIndex(tester, 30);
+
+        shown.value = false;
+        await tester.pump();
+        await tester.pump();
+
+        expect(listCursor(), isNull);
+      });
     });
   });
 }
