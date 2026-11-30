@@ -136,6 +136,8 @@ class CanvasMarker {
   final bool isGasSwitchOnly;
 
   /// A stop's whole minutes as the runtime table prints its line (#5038).
+  /// The stop tags print this, so a stop held for any time must carry it: the
+  /// table prints such a line as at least one minute.
   final int minutes;
 
   const CanvasMarker(
@@ -145,7 +147,10 @@ class CanvasMarker {
     this.durationSeconds = 0,
     this.isGasSwitchOnly = false,
     this.minutes = 0,
-  });
+  }) : assert(
+         durationSeconds == 0 || minutes > 0,
+         'A stop held for any time needs the minutes its table line prints',
+       );
 }
 
 /// Everything the chart draws, precomputed from state + outcome.

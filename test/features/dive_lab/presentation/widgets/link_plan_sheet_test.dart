@@ -171,4 +171,13 @@ void main() {
     expect(find.textContaining('40′'), findsOneWidget);
     expect(find.textContaining('41′'), findsNothing);
   });
+
+  testWidgets('a plan of under a minute reads one minute, as its table does', (
+    tester,
+  ) async {
+    await pump(tester, [summary('a', DateTime(2026, 1), runtimeSeconds: 20)]);
+
+    expect(find.textContaining('1′'), findsOneWidget);
+    expect(find.textContaining('0′'), findsNothing);
+  });
 }

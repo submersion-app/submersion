@@ -148,4 +148,14 @@ void main() {
 
     expect(tags.first.label, '30ft 2′');
   });
+
+  test('a stop held for any time cannot leave out its table minutes', () {
+    // Not const: a const marker breaking the rule would not compile.
+    final heldSeconds = [120].first;
+    expect(
+      () => CanvasMarker(1800, 6, '', durationSeconds: heldSeconds),
+      throwsA(isA<AssertionError>()),
+    );
+    expect(const CanvasMarker(1800, 21, 'EAN50').minutes, 0);
+  });
 }

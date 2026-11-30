@@ -212,4 +212,36 @@ void main() {
     expect(subtitle, contains('40′'));
     expect(subtitle, isNot(contains('41′')));
   });
+
+  testWidgets('a dive of under a minute reads one minute, row and line', (
+    tester,
+  ) async {
+    late String subtitle;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Builder(
+          builder: (context) {
+            final plan = dive('a', runtimeSeconds: 20);
+            subtitle = savedPlanRowSubtitle(
+              context,
+              SavedPlanRow(plan: plan, dives: [plan]),
+              const UnitFormatter(AppSettings()),
+            );
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(subtitle, contains('1′'));
+    expect(subtitle, isNot(contains('0′')));
+
+    await pump(tester, [dive('a', runtimeSeconds: 20)]);
+
+    expect(find.text('1′'), findsOneWidget);
+    expect(find.text('0′'), findsNothing);
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 
 PlanScheduleRow _row(
@@ -195,5 +196,12 @@ void main() {
     );
 
     expect(bailoutScheduleMinutes(bailout).deco, 7);
+  });
+
+  test("a plan's total prints to the nearest minute, at least one", () {
+    expect(printedPlanRuntimeMinutes(0), 0);
+    expect(printedPlanRuntimeMinutes(20), 1);
+    expect(printedPlanRuntimeMinutes(40 * 60 + 13), 40);
+    expect(printedPlanRuntimeMinutes(40 * 60 + 30), 41);
   });
 }

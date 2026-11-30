@@ -26,7 +26,7 @@ String savedPlanRowSubtitle(
   final runtimes = [
     for (final dive in row.dives)
       if (dive.runtimeSeconds != null)
-        ScheduleLine.minutesOf(dive.runtimeSeconds!),
+        printedPlanRuntimeMinutes(dive.runtimeSeconds!),
   ];
   final runtime = runtimes.isEmpty
       ? null
@@ -96,7 +96,7 @@ class SavedSeriesDiveLines extends ConsumerWidget {
                       if (dive.maxDepth != null)
                         units.formatDepth(dive.maxDepth!),
                       if (dive.runtimeSeconds != null)
-                        '${ScheduleLine.minutesOf(dive.runtimeSeconds!)}′',
+                        '${printedPlanRuntimeMinutes(dive.runtimeSeconds!)}′',
                     ].join(' · '),
                   ),
                   if (planLinkBadge(context.l10n, dive, units)

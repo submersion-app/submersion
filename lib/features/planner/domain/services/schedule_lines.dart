@@ -81,6 +81,15 @@ int printedRuntimeMinutes({
       : minutes;
 }
 
+/// A whole plan of [runtimeSeconds] as its table's last line prints it when
+/// only the total is known: [printedRuntimeMinutes] of one line from the
+/// surface, so a plan of under a minute reads one minute, never none.
+int printedPlanRuntimeMinutes(int runtimeSeconds) => printedRuntimeMinutes(
+  previousMinutes: 0,
+  runtimeSeconds: runtimeSeconds,
+  durationSeconds: runtimeSeconds,
+);
+
 /// The direction glyph a slate prints in front of a line: descending,
 /// level, ascending, or holding a stop.
 String scheduleRowGlyph(PlanScheduleRowKind kind) => switch (kind) {

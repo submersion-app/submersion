@@ -87,7 +87,7 @@ class LinkPlanSheet extends ConsumerWidget {
       if (plan.maxDepth != null) units.formatDepth(plan.maxDepth!),
       // As the planner prints it (#5038).
       if (plan.runtimeSeconds != null)
-        '${ScheduleLine.minutesOf(plan.runtimeSeconds!)}′',
+        '${printedPlanRuntimeMinutes(plan.runtimeSeconds!)}′',
       if (elsewhere) ?planLinkBadge(context.l10n, plan, units),
     ];
     return ListTile(
