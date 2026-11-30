@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_sites/data/repositories/site_catalogue_
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
@@ -597,6 +598,189 @@ void main() {
       expect(site.catalogueId, isNull);
       expect(site.maxDepth, isNull);
       expect(stamper.stamped, isEmpty);
+    });
+  });
+
+  group('what the diver saw (issue #5218)', () {
+    final may = DateTime.utc(2026, 5, 1);
+    final june = DateTime.utc(2026, 6, 1);
+
+    /// Linked to the record, holding [maxDepth] and [types], having seen
+    /// the record when it said 16 to 30 m and only a reef.
+    Future<void> seedLinked({
+      double maxDepth = 30,
+      Set<String> types = const {},
+      DateTime? seenAt,
+    }) async {
+      await sites.createSite(
+        DiveSite(
+          id: 's1',
+          diverId: 'd1',
+          name: 'Thistlegorm',
+          location: _record.location,
+          minDepth: 16,
+          maxDepth: maxDepth,
+          catalogueId: 'r1',
+          catalogueAnswers: SiteCatalogueAnswers.empty.withSeen(
+            'r1',
+            seenAt ?? may,
+            {
+              'depth': [16.0, 30.0],
+              'siteTypes': ['reef'],
+            },
+          ),
+        ),
+      );
+      if (types.isNotEmpty) {
+        await SiteClassificationRepository().addTypesToSites({
+          's1': types.toList(),
+        });
+      }
+    }
+
+    Future<Map<String, Object>?> seen() async =>
+        (await stored()).catalogueAnswers.seen['r1']?.values;
+
+    Future<Map<CatalogueGapField, SiteFieldUpdate>> offered() async =>
+        catalogueUpdatesFor(
+          await stored(),
+          record: _record,
+          siteTypeIds: await typesOf(),
+          catalogueDate: june,
+        );
+
+    test('linking remembers every field', () async {
+      await seedBare();
+      await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      final site = await stored();
+      expect(site.catalogueAnswers.seen['r1']!.asOf, june);
+      expect(
+        site.catalogueAnswers.seen['r1']!.values,
+        siteCatalogueSeenValues(_record),
+      );
+    });
+
+    test('taking a depth update writes it and moves seen', () async {
+      await seedLinked();
+      final update = (await offered())[CatalogueGapField.depth]!;
+      final write = await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        take: {CatalogueGapField.depth: update},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      expect(write.updated, {CatalogueGapField.depth});
+      expect((await stored()).maxDepth, 32);
+      expect((await seen())!['depth'], [16.0, 32.0]);
+    });
+
+    test('a value changed since the offer is not overwritten', () async {
+      await seedLinked();
+      final update = (await offered())[CatalogueGapField.depth]!;
+      await sites.updateSite((await stored()).copyWith(maxDepth: 31));
+      await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        take: {CatalogueGapField.depth: update},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      expect((await stored()).maxDepth, 31);
+      // Not taken, not kept: it stays offered.
+      expect((await seen())!['depth'], [16.0, 30.0]);
+    });
+
+    test('keeping moves seen and leaves the value', () async {
+      await seedLinked();
+      await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        keep: {CatalogueGapField.depth},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      expect((await stored()).maxDepth, 30);
+      expect((await seen())!['depth'], [16.0, 32.0]);
+      expect(await offered(), isNot(contains(CatalogueGapField.depth)));
+    });
+
+    test('an update neither taken nor kept stays offered', () async {
+      await seedLinked();
+      await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      expect((await seen())!['depth'], [16.0, 30.0]);
+      expect(await offered(), contains(CatalogueGapField.depth));
+    });
+
+    test('a type the diver added stays', () async {
+      await seedLinked(types: {'reef', 'wall'});
+      final update = (await offered())[CatalogueGapField.siteTypes]!;
+      expect(update.startTicked, isTrue);
+      await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        take: {CatalogueGapField.siteTypes: update},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      expect(await typesOf(), {'wall', 'wreck'});
+      expect((await seen())!['siteTypes'], ['wreck']);
+    });
+
+    test('an older catalogue writes no seen', () async {
+      await seedLinked(seenAt: june);
+      final before = await seen();
+      await fills.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        keep: {CatalogueGapField.depth},
+        catalogueDate: may,
+        actingDiverId: 'd1',
+      );
+      expect(await seen(), before);
+    });
+
+    test('a site row written without its link keeps no seen', () async {
+      await seedLinked();
+      final site = await stored();
+      await sites.createSite(site.copyWith(id: 's9', clearCatalogueId: true));
+      final copy = (await sites.getSiteById('s9'))!;
+      expect(copy.catalogueId, isNull);
+      expect(copy.catalogueAnswers.seen, isEmpty);
+    });
+
+    test('a shared site the diver may not edit is not written', () async {
+      await seedLinked();
+      final locked = SiteCatalogueFillRepository(
+        stamper: _Stamper(allow: false),
+      );
+      final write = await locked.applyFill(
+        siteId: 's1',
+        record: _record,
+        fields: const {},
+        keep: {CatalogueGapField.depth},
+        catalogueDate: june,
+        actingDiverId: 'd1',
+      );
+      expect(write.outcome, CatalogueFillOutcome.notEditable);
+      expect((await seen())!['depth'], [16.0, 30.0]);
     });
   });
 }

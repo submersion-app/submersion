@@ -8,7 +8,10 @@ import 'package:submersion/features/site_types/presentation/providers/site_type_
 import 'package:submersion/core/geography/country_code.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_catalogue_fill_repository.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_pair.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_classification_sitting.dart';
@@ -47,6 +50,12 @@ bool siteCatalogueReviewed(EditSession<DiveSite> session) =>
 /// links and records the answers. Not the same, No thanks: only the
 /// answers are held.
 ///
+/// An update the diver ticked (issue #5218) is set on its card while the
+/// sitting still holds the value the comparison showed; one left unticked
+/// is the diver's to keep. Either way what the diver saw of the record is
+/// remembered at Save, dated [catalogueDate]; No thanks keeps every update
+/// and Not the same forgets what was seen.
+///
 /// A link or answer the repository refuses at Save (the record claimed by
 /// another site, the site linked elsewhere since) fails the whole Save.
 ///
@@ -61,6 +70,7 @@ bool holdCatalogueReview(
   String? bodyOfWater,
   Future<double?> Function(GeoPoint point)? fetchElevation,
   SiteCatalogueFillRepository? repository,
+  DateTime? catalogueDate,
 }) {
   if (session.isDisposed || session.isFrozen) return false;
   final fills = repository ?? SiteCatalogueFillRepository();
@@ -84,12 +94,25 @@ bool holdCatalogueReview(
         bodyOfWater: bodyOfWater,
         fetchElevation: fetchElevation,
       );
+      final take = _takeUpdates(
+        session,
+        pair,
+        fields.difference(unfillable),
+        allTypes: allTypes,
+        bodyOfWater: bodyOfWater,
+      );
       _hold(session, () async {
         final write = await fills.applyFill(
           siteId: siteId,
           record: record,
           fields: const {},
           declined: pair.fields.difference(chosen).difference(unfillable),
+          // The taken values are the sitting's own changes too; written
+          // here they settle what the diver saw, with the sea name shown.
+          take: take,
+          keep: pair.updates.keys.toSet().difference(take.keys.toSet()),
+          catalogueDate: catalogueDate,
+          bodyOfWater: bodyOfWater,
           actingDiverId: actingDiverId,
           stampLibrary: false,
         );
@@ -105,7 +128,7 @@ bool holdCatalogueReview(
         () => _answer(
           fills,
           siteId,
-          (answers) => answers.withNotSame(record.id),
+          (answers) => answers.withNotSame(record.id).withoutSeen(record.id),
           actingDiverId: actingDiverId,
         ),
       );
@@ -115,9 +138,14 @@ bool holdCatalogueReview(
         () => _answer(
           fills,
           siteId,
-          (answers) => answers.withDeclined(record.id, [
-            for (final field in pair.fields) field.name,
-          ]),
+          (answers) => siteAnswersSeeing(
+            answers.withDeclined(record.id, [
+              for (final field in pair.fields) field.name,
+            ]),
+            record,
+            linking: pair.addsLink,
+            catalogueDate: pair.addsLink ? null : catalogueDate,
+          ),
           actingDiverId: actingDiverId,
         ),
       );
@@ -182,6 +210,9 @@ Future<bool> _holdCatalogueReviewFrom(
     final diverId = await container.read(
       validatedCurrentDiverIdProvider.future,
     );
+    final catalogueDate = await container.read(
+      siteCatalogueDateProvider.future,
+    );
     return holdCatalogueReview(
       session,
       pair,
@@ -190,6 +221,7 @@ Future<bool> _holdCatalogueReviewFrom(
       actingDiverId: diverId,
       bodyOfWater: bodyOfWater,
       fetchElevation: (point) => fetchSiteElevation(container, point),
+      catalogueDate: catalogueDate,
     );
   } catch (error, stackTrace) {
     _log.error(
@@ -229,6 +261,90 @@ void _hold(EditSession<DiveSite> session, Future<void> Function() write) {
       write: write,
       beforeRecord: true,
     );
+}
+
+/// Sets each of [pair]'s updates in [fields] on its card, from the record,
+/// while the sitting still holds the value the comparison showed; returns
+/// the ones it set. A site type the diver added stays.
+Map<CatalogueGapField, SiteFieldUpdate> _takeUpdates(
+  EditSession<DiveSite> session,
+  CataloguePair pair,
+  Set<CatalogueGapField> fields, {
+  required List<SiteTypeEntity> allTypes,
+  String? bodyOfWater,
+}) {
+  final record = pair.record;
+  final types = [...?siteTypesList.current(session)];
+  final typeIds = {for (final t in types) t.id};
+  final taken = <CatalogueGapField, SiteFieldUpdate>{};
+  for (final MapEntry(key: field, value: update) in pair.updates.entries) {
+    if (!fields.contains(field)) continue;
+    final stated = field == CatalogueGapField.siteTypes
+        ? {
+            for (final id in [...update.was as List, ...update.now as List])
+              if (id is String && typeIds.contains(id)) id,
+          }
+        : typeIds;
+    final mine = siteCatalogueValue(
+      field,
+      site: session.working,
+      typeIds: stated,
+    );
+    if (!catalogueSeenEquals(mine, update.yours)) continue;
+    taken[field] = update;
+    switch (field) {
+      case CatalogueGapField.position:
+        break;
+      case CatalogueGapField.depth:
+        session
+          ..set(siteMinDepthField, record.minDepth)
+          ..set(siteMaxDepthField, record.maxDepth);
+      case CatalogueGapField.country:
+        session
+          ..set(siteCountryField, record.country?.trim())
+          ..set(
+            siteCountryCodeField,
+            record.countryCode ?? countryCodeFor(record.country),
+          );
+      case CatalogueGapField.region:
+        session.set(siteRegionField, record.region?.trim());
+      case CatalogueGapField.city:
+        session.set(siteCityField, record.locality?.trim());
+      case CatalogueGapField.island:
+        session.set(siteIslandField, record.island?.trim());
+      case CatalogueGapField.bodyOfWater:
+        session.set(
+          siteBodyOfWaterField,
+          bodyOfWater ?? record.bodyOfWater?.trim(),
+        );
+      case CatalogueGapField.waterType:
+        session.set(siteWaterTypeField, record.waterType);
+      case CatalogueGapField.entry:
+        session.set(siteEntryMethodsField, record.entryMethods);
+      case CatalogueGapField.difficulty:
+        session.set(siteDifficultyField, record.difficulty);
+      case CatalogueGapField.hazards:
+        session.set(siteHazardsField, record.hazards?.trim());
+      case CatalogueGapField.website:
+        session.set(siteWebsiteField, catalogueWebsiteText(record.website));
+      case CatalogueGapField.description:
+        session.set(siteDescriptionField, record.description?.trim() ?? '');
+      case CatalogueGapField.siteTypes:
+        final after = siteTypesAfterUpdate(
+          current: typeIds,
+          was: update.was as List<Object?>,
+          now: update.now as List<Object?>,
+        );
+        final byId = {for (final t in allTypes) t.id: t};
+        siteTypesList.set(session, [
+          for (final t in types)
+            if (after.contains(t.id)) t,
+          for (final id in after)
+            if (!typeIds.contains(id)) ?byId[id],
+        ]);
+    }
+  }
+  return taken;
 }
 
 void _fill(

@@ -13,6 +13,8 @@ import 'package:submersion/features/dive_sites/data/repositories/site_classifica
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_offer.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart'
     as domain;
@@ -45,6 +47,7 @@ class CatalogueFillWrite {
     this.outcome, {
     this.linked = false,
     this.filled = const {},
+    this.updated = const {},
   });
 
   final CatalogueFillOutcome outcome;
@@ -55,6 +58,10 @@ class CatalogueFillWrite {
   /// The fields this write filled: the chosen ones the site still had
   /// empty.
   final Set<CatalogueGapField> filled;
+
+  /// The updates this write took (issue #5218): those asked for that the
+  /// site still held the shown value for.
+  final Set<CatalogueGapField> updated;
 }
 
 /// Writes what a diver accepted from a built-in catalogue record onto one
@@ -89,6 +96,14 @@ class SiteCatalogueFillRepository {
   /// down for this record. [bodyOfWater] replaces the record's own sea
   /// name, which the catalogue holds in English.
   ///
+  /// [take] are updates to values the site holds (issue #5218): each is
+  /// written only while the site still holds the value the offer showed
+  /// ([SiteFieldUpdate.yours]) and the record still says what it showed. A
+  /// type the diver added is never removed. [keep] are updates the diver
+  /// answered by keeping their own value. What the diver saw of the record
+  /// is remembered ([siteAnswersSeeing]), dated [catalogueDate]; an update
+  /// neither taken nor kept stays offered.
+  ///
   /// The site is stamped and marked for sync once, and only when something
   /// changed. [stampLibrary] false leaves the library stamp and the sync
   /// nudge to the caller: an editing sitting writes inside its own
@@ -98,6 +113,9 @@ class SiteCatalogueFillRepository {
     required CatalogueSite record,
     required Set<CatalogueGapField> fields,
     Set<CatalogueGapField> declined = const {},
+    Map<CatalogueGapField, SiteFieldUpdate> take = const {},
+    Set<CatalogueGapField> keep = const {},
+    DateTime? catalogueDate,
     String? bodyOfWater,
     String? actingDiverId,
     bool stampLibrary = true,
@@ -139,30 +157,61 @@ class SiteCatalogueFillRepository {
           );
         }
 
-        final hasTypes =
-            (await _classification.getTypeIdsBySite([
-              siteId,
-            ]))[siteId]?.isNotEmpty ??
-            false;
+        final typeIds = {
+          ...?(await _classification.getTypeIdsBySite([siteId]))[siteId],
+        };
         final filled = catalogueOfferFor(
           site,
-          siteHasTypes: hasTypes,
+          siteHasTypes: typeIds.isNotEmpty,
           record: record,
         ).intersection(fields);
         final linking = site.catalogueId == null;
-        final answers = site.catalogueAnswers.withDeclined(record.id, [
-          for (final field in declined) field.name,
-        ]);
+        // The updates as the site is stored now: one asked for is taken
+        // only while it is still the one the diver was shown.
+        final current = linking
+            ? const <CatalogueGapField, SiteFieldUpdate>{}
+            : catalogueUpdatesFor(
+                site,
+                record: record,
+                siteTypeIds: typeIds,
+                catalogueDate: catalogueDate,
+              );
+        final taken = {
+          for (final MapEntry(key: field, value: asked) in take.entries)
+            if (current[field] case final now?)
+              if (catalogueSeenEquals(now.yours, asked.yours) &&
+                  catalogueSeenEquals(now.now, asked.now))
+                field: now,
+        };
+        final unsettled = current.keys
+            .where((f) => !taken.containsKey(f) && !keep.contains(f))
+            .toSet();
+        final writesSea =
+            filled.contains(CatalogueGapField.bodyOfWater) ||
+            taken.containsKey(CatalogueGapField.bodyOfWater);
+        final answers = siteAnswersSeeing(
+          site.catalogueAnswers.withDeclined(record.id, [
+            for (final field in declined) field.name,
+          ]),
+          record,
+          linking: linking,
+          catalogueDate: catalogueDate,
+          unsettled: unsettled,
+          bodyOfWaterShown: writesSea ? bodyOfWater : null,
+        );
         final answersChanged =
             answers.encode() != site.catalogueAnswers.encode();
-        if (filled.isEmpty && !linking && !answersChanged) {
+        if (filled.isEmpty && taken.isEmpty && !linking && !answersChanged) {
           return const CatalogueFillWrite(CatalogueFillOutcome.applied);
         }
 
         await (_db.update(
           _db.diveSites,
         )..where((t) => t.id.equals(siteId))).write(
-          _companion(record, filled, bodyOfWater: bodyOfWater).copyWith(
+          _companion(record, {
+            ...filled,
+            ...taken.keys,
+          }, bodyOfWater: bodyOfWater).copyWith(
             catalogueId: linking ? Value(record.id) : const Value.absent(),
             catalogueAnswers: answersChanged
                 ? Value(answers.encode())
@@ -173,6 +222,22 @@ class SiteCatalogueFillRepository {
         wrote = true;
         if (filled.contains(CatalogueGapField.siteTypes)) {
           await _classification.addTypesToSites({siteId: record.typeIds});
+          typesAdded = true;
+        }
+        if (taken[CatalogueGapField.siteTypes] case final types?) {
+          final after = siteTypesAfterUpdate(
+            current: typeIds,
+            was: types.was as List<Object?>,
+            now: types.now as List<Object?>,
+          );
+          final added = after.difference(typeIds).toList();
+          final dropped = typeIds.difference(after).toList();
+          if (added.isNotEmpty) {
+            await _classification.addTypesToSites({siteId: added});
+          }
+          if (dropped.isNotEmpty) {
+            await _classification.removeTypesFromSites([siteId], dropped);
+          }
           typesAdded = true;
         }
         await _syncRepository.markRecordPending(
@@ -195,6 +260,7 @@ class SiteCatalogueFillRepository {
           CatalogueFillOutcome.applied,
           linked: linking,
           filled: filled,
+          updated: taken.keys.toSet(),
         );
       });
 

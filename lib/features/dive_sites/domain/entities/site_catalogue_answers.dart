@@ -161,6 +161,19 @@ class SiteCatalogueAnswers extends Equatable {
     }),
   );
 
+  /// With what is remembered of any record but [recordId] forgotten (all of
+  /// it when [recordId] is null): only the linked record has a remembered
+  /// view, so an unlink or a relink drops the old one.
+  SiteCatalogueAnswers withSeenOnlyFor(String? recordId) {
+    if (seen.keys.every((id) => id == recordId)) return this;
+    return copyWith(
+      seen: {
+        for (final MapEntry(:key, :value) in seen.entries)
+          if (key == recordId) key: value,
+      },
+    );
+  }
+
   /// Without anything remembered of [recordId].
   SiteCatalogueAnswers withoutSeen(String recordId) {
     if (!seen.containsKey(recordId)) return this;

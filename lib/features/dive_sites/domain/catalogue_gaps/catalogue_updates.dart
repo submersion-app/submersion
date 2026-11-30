@@ -3,6 +3,7 @@ import 'package:submersion/core/utils/geo_math.dart';
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/entities/site_catalogue_answers.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_site_mapping.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_site_visibility.dart';
 
@@ -175,3 +176,55 @@ Set<String> siteTypesAfterUpdate({
     if (!was.contains(id) || now.contains(id)) id,
   ...now.whereType<String>(),
 };
+
+/// [answers] with what the diver saw of [record] (issue #5218), once they
+/// answered about it: every field it states, dated [catalogueDate].
+///
+/// The fields in [unsettled] keep what was remembered of them, so an update
+/// the diver has not answered stays offered. Linking ([linking]) starts
+/// afresh, and what was remembered of any other record is dropped. With
+/// [bodyOfWaterShown], the sea name the fill wrote in the diver's language
+/// is kept beside the record's. Nothing is written when [catalogueDate] is
+/// unknown or older than the one the diver last saw the record in.
+SiteCatalogueAnswers siteAnswersSeeing(
+  SiteCatalogueAnswers answers,
+  CatalogueSite record, {
+  required bool linking,
+  required DateTime? catalogueDate,
+  Set<CatalogueGapField> unsettled = const {},
+  String? bodyOfWaterShown,
+}) {
+  final base = answers.withSeenOnlyFor(linking ? null : record.id);
+  final before = base.seen[record.id];
+  if (catalogueDate == null || !catalogueMayUse(catalogueDate, before)) {
+    return base;
+  }
+  final skipped = linking
+      ? const <String>{}
+      : {for (final f in unsettled) f.name};
+  final now = siteCatalogueSeenValues(
+    record,
+    bodyOfWaterShown: bodyOfWaterShown,
+  );
+  final settlesSea = !skipped.contains(CatalogueGapField.bodyOfWater.name);
+  final values = <String, Object>{
+    for (final MapEntry(:key, :value) in (before?.values ?? const {}).entries)
+      // A sea name shown for an old value goes once the sea is settled.
+      if (!(settlesSea && key == kSeenBodyOfWaterShown)) key: value,
+    for (final MapEntry(:key, :value) in now.entries)
+      if (!skipped.contains(key) &&
+          !(key == kSeenBodyOfWaterShown && !settlesSea))
+        key: value,
+  };
+  return base.copyWith(
+    seen: {
+      ...base.seen,
+      record.id: CatalogueSeen(
+        asOf: before != null && before.asOf.isAfter(catalogueDate)
+            ? before.asOf
+            : catalogueDate.toUtc(),
+        values: values,
+      ),
+    },
+  );
+}
