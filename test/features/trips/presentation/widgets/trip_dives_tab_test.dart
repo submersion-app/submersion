@@ -1,14 +1,27 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_dives_tab.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/dive_number_badge_expectations.dart';
 import '../../../../helpers/mock_providers.dart';
+
+final _trip = Trip(
+  id: 't1',
+  name: 'Red Sea',
+  startDate: DateTime(2026, 3, 7),
+  endDate: DateTime(2026, 3, 14),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
 
 void main() {
   testWidgets('dives list in entry-time order, as the story numbers them', (
@@ -35,11 +48,11 @@ void main() {
             't1',
           ).overrideWith((ref) async => [afternoon, morning]),
         ],
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: TripDivesTab(tripId: 't1')),
+          home: Scaffold(body: TripDivesTab(trip: _trip)),
         ),
       ),
     );
@@ -71,11 +84,11 @@ void main() {
             't1',
           ).overrideWith((ref) async => [timed, logged]),
         ],
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: TripDivesTab(tripId: 't1')),
+          home: Scaffold(body: TripDivesTab(trip: _trip)),
         ),
       ),
     );
@@ -101,16 +114,115 @@ void main() {
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
           divesForTripProvider('t1').overrideWith((ref) async => [dive]),
         ],
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(body: TripDivesTab(tripId: 't1')),
+          home: Scaffold(body: TripDivesTab(trip: _trip)),
         ),
       ),
     );
     await tester.pumpAndSettle();
 
     expectDiveNumberOnOneLineInBadge(tester, '#12345');
+  });
+
+  group('Plan dive (issue #5245)', () {
+    /// The tab on a router, recording what `/dives/new` was opened with.
+    Future<List<GoRouterState>> pump(
+      WidgetTester tester,
+      List<Dive> dives,
+    ) async {
+      final opened = <GoRouterState>[];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (_, _) => Scaffold(body: TripDivesTab(trip: _trip)),
+          ),
+          GoRoute(
+            path: '/dives/new',
+            builder: (_, state) {
+              opened.add(state);
+              return const Scaffold(body: Text('new dive'));
+            },
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+            divesForTripProvider('t1').overrideWith((ref) async => dives),
+          ],
+          child: MaterialApp.router(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return opened;
+    }
+
+    testWidgets('an empty trip offers to plan its first dive', (tester) async {
+      await pump(tester, const []);
+      expect(find.text('No dives in this trip yet'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Plan dive'),
+          matching: find.byWidgetPredicate((w) => w is FilledButton),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a trip with dives offers it above them', (tester) async {
+      await pump(tester, [
+        Dive(id: 'd', diveNumber: 3, dateTime: DateTime(2026, 3, 8, 9)),
+      ]);
+      final plan = find.ancestor(
+        of: find.text('Plan dive'),
+        matching: find.byWidgetPredicate((w) => w is TextButton),
+      );
+      expect(plan, findsOneWidget);
+      expect(
+        tester.getTopLeft(plan).dy,
+        lessThan(tester.getTopLeft(find.text('#3')).dy),
+      );
+    });
+
+    testWidgets('opens a planned dive on the trip, dated today during it', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(DateTime(2026, 3, 10, 15)), () async {
+        final opened = await pump(tester, const []);
+        await tester.tap(find.text('Plan dive'));
+        await tester.pumpAndSettle();
+
+        expect(opened, hasLength(1));
+        expect(opened.single.uri.queryParameters['tripId'], 't1');
+        final prefill = opened.single.extra! as DivePrefill;
+        expect(prefill.isPlanned, isTrue);
+        expect(prefill.dateTime, DateTime(2026, 3, 10));
+        expect(prefill.hasTimeOfDay, isFalse);
+      });
+    });
+
+    testWidgets('dates it on the first day of a trip still ahead', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(DateTime(2026, 2, 1)), () async {
+        final opened = await pump(tester, const []);
+        await tester.tap(find.text('Plan dive'));
+        await tester.pumpAndSettle();
+
+        final prefill = opened.single.extra! as DivePrefill;
+        expect(prefill.dateTime, DateTime(2026, 3, 7));
+      });
+    });
   });
 }

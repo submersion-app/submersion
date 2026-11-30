@@ -59353,6 +59353,36 @@ abstract class AppLocalizations {
   /// **'Select Trip'**
   String get trips_picker_sheetTitle;
 
+  /// No description provided for @trips_detail_dives_planDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan dive'**
+  String get trips_detail_dives_planDive;
+
+  /// No description provided for @trips_picker_section_diveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On this dive\'s date'**
+  String get trips_picker_section_diveDate;
+
+  /// No description provided for @trips_picker_section_otherTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Other trips'**
+  String get trips_picker_section_otherTrips;
+
+  /// No description provided for @trips_picker_searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trips'**
+  String get trips_picker_searchHint;
+
+  /// No description provided for @trips_picker_noSearchMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips match your search'**
+  String get trips_picker_noSearchMatches;
+
   /// No description provided for @trips_picker_suggestedPrefix.
   ///
   /// In en, this message translates to:

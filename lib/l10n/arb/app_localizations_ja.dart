@@ -36040,6 +36040,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_picker_sheetTitle => 'トリップを選択';
 
   @override
+  String get trips_detail_dives_planDive => 'ダイブを計画';
+
+  @override
+  String get trips_picker_section_diveDate => 'このダイブの日付';
+
+  @override
+  String get trips_picker_section_otherTrips => 'その他のトリップ';
+
+  @override
+  String get trips_picker_searchHint => 'トリップを検索';
+
+  @override
+  String get trips_picker_noSearchMatches => '検索に一致するトリップはありません';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return '候補：$name';
   }

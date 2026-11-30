@@ -36784,6 +36784,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'בחר טיול';
 
   @override
+  String get trips_detail_dives_planDive => 'תכנון צלילה';
+
+  @override
+  String get trips_picker_section_diveDate => 'בתאריך הצלילה הזו';
+
+  @override
+  String get trips_picker_section_otherTrips => 'טיולים אחרים';
+
+  @override
+  String get trips_picker_searchHint => 'חיפוש טיולים';
+
+  @override
+  String get trips_picker_noSearchMatches => 'אין טיולים התואמים לחיפוש';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'מוצע: $name';
   }

@@ -37092,6 +37092,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Select Trip';
 
   @override
+  String get trips_detail_dives_planDive => 'Plan dive';
+
+  @override
+  String get trips_picker_section_diveDate => 'On this dive\'s date';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Other trips';
+
+  @override
+  String get trips_picker_searchHint => 'Search trips';
+
+  @override
+  String get trips_picker_noSearchMatches => 'No trips match your search';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Suggested: $name';
   }

@@ -38148,6 +38148,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'اختيار رحلة';
 
   @override
+  String get trips_detail_dives_planDive => 'التخطيط لغوصة';
+
+  @override
+  String get trips_picker_section_diveDate => 'في تاريخ هذه الغوصة';
+
+  @override
+  String get trips_picker_section_otherTrips => 'رحلات أخرى';
+
+  @override
+  String get trips_picker_searchHint => 'البحث في الرحلات';
+
+  @override
+  String get trips_picker_noSearchMatches => 'لا توجد رحلات مطابقة للبحث';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'مقترح: $name';
   }
