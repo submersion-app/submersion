@@ -30,19 +30,23 @@ source for a field.
 | Step | Products |
 |---|---|
 | Product URLs in the sitemap | 7598 |
-| Brand not recognised | 273 |
-| Accessory or not gear | 3193 |
-| No gear type in the name | 1435 |
-| Bundle of several types | 241 |
-| Already in the catalogue | 963 |
-| Missing, maker in the catalogue | 745 (671 after merging colours and sizes) |
-| Missing, maker not in the catalogue | 748 (679 after merging) |
+| Brand not recognised | 150 |
+| Accessory or not gear | 3270 |
+| No gear type in the name | 1408 |
+| Bundle of several types | 254 |
+| Already in the catalogue | 952 |
+| Missing, maker in the catalogue | 786 (708 after merging identical names) |
+| Missing, maker not in the catalogue | 778 (707 after merging identical names) |
 
 ## How far to trust it
 
-A spot-check of 14 random rows found about 10 real gaps. The rest were
-accessories the filters missed or names too vague to research (for
-example "freediving computer"). Retailer names also differ from
+A spot-check of 14 random rows of this list (makers in the
+catalogue) found 11 real gaps. The rest were accessories the
+filters missed (a light diffuser) or names the matcher read
+differently from the catalogue's ("X1 BladeFin" as "x1 blade fin",
+"3mm BARE Feet" as "3 mm feet"). Rows are not merged
+across sizes, so one model can appear once per size. Retailer names
+also differ from
 makers' names: Bigblue lights are listed by lumens, not model code, so
 a row may already be held under another name. Treat each row as a
 lead to check on the maker's site, not as a confirmed gap.
@@ -62,22 +66,22 @@ lead to check on the maker's site, not as a confirmed gap.
 ## Makers not in the catalogue
 
 Brands marked *not dive gear* sell surf, swim, paddle or boating products
-here. 57 of 83 brands are left after them.
+here. 58 of 84 brands are left after them.
 
 | Brand | Products | Types | Note |
 |---|---|---|---|
-| Akona | 62 | wetsuit 22, boots 10, gloves 10, mask 6, socks 4, hood 3, reel 3, fins 2, vest 2 |  |
+| Akona | 63 | wetsuit 22, boots 10, gloves 10, mask 6, socks 4, hood 3, reel 3, fins 2, vest 2, smb 1 |  |
 | Henderson | 59 | wetsuit 30, gloves 9, hood 9, boots 7, vest 3, socks 1 |  |
-| Blue Reef | 42 | mask 8, compass 4, hood 4, instrument 4, snorkel 4, boots 3, tank 3, wetsuit 3, fins 2, gloves 2, light 2, reel 2, housing 1 |  |
+| Blue Reef | 45 | mask 8, compass 4, hood 4, instrument 4, snorkel 4, boots 3, smb 3, tank 3, wetsuit 3, fins 2, gloves 2, light 2, reel 2, housing 1 |  |
+| Neosport by Henderson | 40 | wetsuit 13, boots 8, gloves 8, hood 5, socks 5, vest 1 |  |
 | XCEL | 31 | wetsuit 19, boots 9, gloves 3 | not dive gear |
-| Highland | 24 | harness 4, reel 4, firstStage 3, wing 3, backplate 2, boots 2, instrument 2, mask 2, secondStage 2 |  |
+| Highland | 25 | harness 4, reel 4, firstStage 3, wing 3, backplate 2, boots 2, instrument 2, mask 2, secondStage 2, smb 1 |  |
 | Spacefish Army | 24 | socks 19, rashGuard 5 |  |
 | Hyperflex | 22 | wetsuit 10, gloves 7, boots 5 |  |
 | Pinnacle | 22 | wetsuit 11, gloves 4, hood 4, drysuit 2, boots 1 |  |
 | Salvimar | 22 | mask 8, socks 3, fins 2, gloves 2, snorkel 2, wetsuit 2, computer 1, light 1, reel 1 |  |
 | Sealife | 21 | lens 8, housing 5, light 4, videoLight 4 |  |
 | Bonassi | 20 | mask 7, fins 5, snorkel 3, wetsuit 2, bcd 1, regulator 1, secondStage 1 |  |
-| Aqua | 19 | light 4, mask 4, tank 4, port 3, reel 1, regulator 1, secondStage 1, snorkel 1 |  |
 | Tektite | 19 | light 15, strobe 4 |  |
 | Sharkskin | 18 | vest 7, gloves 4, socks 3, hood 2, wetsuit 2 |  |
 | O'Neill | 17 | wetsuit 16, vest 1 | not dive gear |
@@ -100,14 +104,15 @@ here. 57 of 83 brands are left after them.
 | Omer | 5 | socks 4, fins 1 |  |
 | Trudive | 5 | wetsuit 5 |  |
 | TYR | 5 | fins 3, snorkel 2 | not dive gear |
-| Catalina | 4 | tank 4 |  |
 | Faber | 4 | tank 4 |  |
 | O'Brien | 4 | gloves 3, socks 1 | not dive gear |
 | Princeton Tec | 4 | light 4 |  |
 | Sea Vision | 4 | mask 4 |  |
 | Zoggs | 4 | fins 2, mask 2 | not dive gear |
 | 500 PSI | 3 | mask 2, drysuit 1 |  |
+| Aqua | 3 | light 1, reel 1, snorkel 1 |  |
 | Asiwo | 3 | dpv 3 |  |
+| Dive Alert | 3 | smb 3 |  |
 | Liquid Force | 3 | vest 2, socks 1 | not dive gear |
 | OTS | 3 | mask 3 |  |
 | Speedo | 3 | gloves 1, snorkel 1, tank 1 | not dive gear |
@@ -158,31 +163,32 @@ not a model name to copy.
 
 | Maker | Missing | Catalogue records |
 |---|---|---|
-| Seac | 149 | 5 |
-| Cressi | 77 | 216 |
-| XS Scuba | 67 | 42 |
-| Scubapro | 59 | 160 |
-| Mares | 48 | 274 |
+| Seac | 148 | 5 |
+| Cressi | 78 | 216 |
+| XS Scuba | 68 | 42 |
+| Scubapro | 62 | 160 |
+| Mares | 49 | 274 |
 | Tusa | 46 | 47 |
+| Sherwood | 43 | 13 |
 | Genesis | 33 | 3 |
 | Bigblue | 29 | 112 |
-| Sherwood | 24 | 13 |
-| Zeagle | 17 | 21 |
+| Zeagle | 18 | 21 |
+| Aqua Lung | 14 | 94 |
 | Dive Rite | 14 | 52 |
 | Beuchat | 13 | 3 |
-| Aqua Lung | 12 | 94 |
 | Atomic Aquatics | 9 | 32 |
-| BARE | 8 | 97 |
-| Oceanic | 8 | 71 |
-| Waterproof | 8 | 52 |
+| Fourth Element | 9 | 61 |
+| Oceanic | 9 | 71 |
+| Hollis | 8 | 41 |
+| BARE | 7 | 97 |
 | DUI | 7 | 38 |
-| Fourth Element | 7 | 61 |
 | Kraken Sports | 7 | 49 |
+| Waterproof | 7 | 52 |
 | Divevolk | 5 | 10 |
-| Hollis | 5 | 41 |
+| OMS | 5 | 25 |
 | OrcaTorch | 5 | 45 |
 | Apeks | 4 | 84 |
-| OMS | 3 | 25 |
+| Catalina Cylinders | 4 | 18 |
 | Poseidon | 3 | 35 |
 | XDEEP | 2 | 44 |
 | Garmin | 1 | 10 |
@@ -304,7 +310,6 @@ not a model name to copy.
 | snorkel | tribe snorkel | [link](https://www.scuba.com/seac-tribe-snorkel-kids/p/secsntrb) |
 | socks | 2 mm prime socks | [link](https://www.scuba.com/seac-2-mm-prime-socks/p/sec2mps) |
 | socks | 3 5 mm aantomic socks | [link](https://www.scuba.com/seac-3-5-mm-aantomic-socks/p/secba35) |
-| socks | 3 mm seal skin socks | [link](https://www.scuba.com/seac-3-mm-seal-skin-socks/p/secssks) |
 | socks | 5 mm aantomic socks | [link](https://www.scuba.com/seac-5-mm-aantomic-socks/p/secba5) |
 | socks | 5 mm standard hd socks | [link](https://www.scuba.com/seac-5-mm-standard-hd-socks/p/sec5ahs) |
 | vest | 2 5 mm hooded vest | [link](https://www.scuba.com/seac-2-5-mm-women-hooded-vest/p/sec2hvw) |
@@ -347,6 +352,7 @@ not a model name to copy.
 | Type | Retailer's name | Product page |
 |---|---|---|
 | bcd | aquapro bcd weight integrated | [link](https://www.scuba.com/cressi-aquapro-bcd-weight-integrated/p/csbapp) |
+| bcd | aquawing bcd | [link](https://www.scuba.com/cressi-aquawing-bcd/p/csbawxx) |
 | boots | 6 mm baleari phs boots | [link](https://www.scuba.com/cressi-6-mm-baleari-phs-boots/p/csbbp6b) |
 | computer | da vinci wrist dive computer | [link](https://www.scuba.com/cressi-da-vinci-wrist-dive-computer/p/csbdvwc) |
 | fins | carbon fiber fin spacer | [link](https://www.scuba.com/cressi-carbon-fiber-fin-spacer/p/csbcffsr) |
@@ -474,6 +480,8 @@ not a model name to copy.
 | mask | stalker spearfishing freediving mask | [link](https://www.scuba.com/xs-scuba-stalker-spearfishing-freediving-mask/p/xssma500) |
 | reel | finger spool | [link](https://www.scuba.com/xs-scuba-finger-spool/p/xssfr) |
 | secondStage | alt air octopus | [link](https://www.scuba.com/xs-scuba-alt-air-octopus/p/xssaao) |
+| smb | surface marker buoy 6 ft | [link](https://www.scuba.com/xs-scuba-surface-marker-buoy-6-ft/p/xsssmb6) |
+| smb | surface marker buoy smb | [link](https://www.scuba.com/xs-scuba-surface-marker-buoy-smb/p/xsssmb) |
 | snorkel | ambush freediving snorkel | [link](https://www.scuba.com/xs-scuba-ambush-freediving-snorkel/p/xssa) |
 | snorkel | flo snorkel | [link](https://www.scuba.com/xs-scuba-flo-snorkel/p/xsssf) |
 | snorkel | goby dry snorkel | [link](https://www.scuba.com/xs-scuba-goby-dry-snorkel-kids/p/xsssgd) |
@@ -487,7 +495,6 @@ not a model name to copy.
 | tank | faber high pressure steel tank | [link](https://www.scuba.com/xs-scuba-faber-high-pressure-steel-tank/p/xsshpt) |
 | tank | standard tank backpack | [link](https://www.scuba.com/xs-scuba-standard-tank-backpack/p/xsssb) |
 | tank | steel cylinder carry handle | [link](https://www.scuba.com/xs-scuba-steel-cylinder-carry-handle/p/xsssch) |
-| tank | tank banger | [link](https://www.scuba.com/xs-scuba-tank-banger/p/xsstkbg) |
 | tank | tank muffler | [link](https://www.scuba.com/xs-scuba-tank-muffler/p/xsstm) |
 | tank | thermo din valve aluminum cylinders 3000 psi | [link](https://www.scuba.com/xs-scuba-thermo-din-valve-aluminum-cylinders-3000-psi/p/xssvd30) |
 | tank | thermo din valve hp steel cylinders 3442 psi | [link](https://www.scuba.com/xs-scuba-thermo-din-valve-hp-steel-cylinders-3442-psi/p/xssvd34) |
@@ -517,6 +524,7 @@ not a model name to copy.
 | gloves | easy don dry glove | [link](https://www.scuba.com/scubapro-easy-don-dry-glove/p/scpged) |
 | gloves | easy don dry glove small | [link](https://www.scuba.com/scubapro-easy-don-dry-glove-small/p/scpgedsmob) |
 | hood | 3 2 mm everflex bibbed hood | [link](https://www.scuba.com/scubapro-3-2-mm-everflex-bibbed-hood/p/scpeh32) |
+| hood | 3 2 mm everflex hood | [link](https://www.scuba.com/scubapro-3-2-mm-everflex-hood/p/scpeh32m) |
 | hood | 3 mm everflex sar hood | [link](https://www.scuba.com/scubapro-3-mm-everflex-sar-hood/p/scp3ef) |
 | hood | 6 4 mm exodry trilame dry hood | [link](https://www.scuba.com/scubapro-6-4-mm-exodry-trilame-dry-hood/p/scpeh64) |
 | hood | 6 5 4 mm everflex bibbed hood | [link](https://www.scuba.com/scubapro-6-5-4-mm-everflex-bibbed-hood/p/scphbe64) |
@@ -534,6 +542,7 @@ not a model name to copy.
 | reel | s tek expedition reel 1110457 | [link](https://www.scuba.com/scubapro-s-tek-expedition-reel-1110457/p/scpser) |
 | reel | s tek spinner spool | [link](https://www.scuba.com/scubapro-s-tek-spinner-spool/p/scpsss) |
 | secondStage | c370 frame second stage regulator | [link](https://www.scuba.com/scubapro-c370-frame-second-stage-regulator/p/scpc37cf) |
+| secondStage | c370 second stage regulator | [link](https://www.scuba.com/scubapro-c370-second-stage-regulator/p/scpc370w) |
 | secondStage | r105 octo | [link](https://www.scuba.com/scubapro-r105-octo/p/scpor105) |
 | secondStage | r105 regulator second stage | [link](https://www.scuba.com/scubapro-r105-regulator-second-stage/p/scpr105r) |
 | snorkel | fusion dry snorkel | [link](https://www.scuba.com/scubapro-fusion-dry-snorkel/p/scpfds) |
@@ -547,6 +556,7 @@ not a model name to copy.
 | weightPocket | rebel weight pockets | [link](https://www.scuba.com/scubapro-rebel-weight-pockets/p/scprv2wp) |
 | wetsuit | 0 5 mm sport full wetsuit | [link](https://www.scuba.com/scubapro-0-5-mm-sport-men-full-wetsuit/p/scpsf05m) |
 | wetsuit | 1 mm definition full wetsuit | [link](https://www.scuba.com/scubapro-1-mm-definition-men-full-wetsuit/p/scpdfs1m) |
+| wetsuit | 2 5 mm definition shorty wetsuit | [link](https://www.scuba.com/scubapro-2-5-mm-definition-men-shorty-wetsuit/p/scpsd25m) |
 | wetsuit | 2 mm sport shorty wetsuit | [link](https://www.scuba.com/scubapro-2-mm-sport-men-shorty-wetsuit/p/scpsps2m) |
 | wetsuit | 3 2 mm everflex yulex full wetsuit | [link](https://www.scuba.com/scubapro-3-2-mm-everflex-yulex-men-full-wetsuit/p/scpey3m) |
 | wetsuit | 3 mm definition full wetsuit | [link](https://www.scuba.com/scubapro-3-mm-definition-women-full-wetsuit-open-box/p/scpds3wn2xso) |
@@ -595,6 +605,7 @@ not a model name to copy.
 | mask | x wire mask | [link](https://www.scuba.com/mares-x-wire-mask/p/mrsxwm) |
 | rashGuard | rash guard trilastic shorts | [link](https://www.scuba.com/mares-men-rash-guard-trilastic-shorts/p/mrsmrgts) |
 | secondStage | prestige octopus | [link](https://www.scuba.com/mares-prestige-octopus/p/mrspro) |
+| secondStage | rover octopus | [link](https://www.scuba.com/mares-rover-octopus/p/mrsro2) |
 | snorkel | dual snorkel freediving | [link](https://www.scuba.com/mares-dual-snorkel-freediving/p/mrsdcs) |
 | snorkel | element floating freediving snorkel | [link](https://www.scuba.com/mares-element-floating-freediving-snorkel/p/mrsefs) |
 | snorkel | element snorkel | [link](https://www.scuba.com/mares-element-snorkel/p/mrsefsgr) |
@@ -663,6 +674,54 @@ not a model name to copy.
 | wetsuit | 2 mm wetsuit top | [link](https://www.scuba.com/tusa-2-mm-wetsuit-top-women/p/tbtwtwbk) |
 | wetsuit | shorty wetsuit 2 mm | [link](https://www.scuba.com/tusa-kids-shorty-wetsuit-2-mm/p/tbtwkbk) |
 | wing | t wing bcd | [link](https://www.scuba.com/tusa-t-wing-bcd/p/tbttwng) |
+
+### Sherwood
+
+| Type | Retailer's name | Product page |
+|---|---|---|
+| bcd | avid cqr 3 bcd | [link](https://www.scuba.com/sherwood-avid-cqr-3-bcd/p/swdav7) |
+| compass | 2 inch brass pressure gauge compass | [link](https://www.scuba.com/sherwood-scuba-2-inch-brass-pressure-gauge-compass/p/swd2bsacc) |
+| compass | 3 analog console compass pressure depth gauge | [link](https://www.scuba.com/sherwood-scuba-3-analog-console-compass-pressure-depth-gauge/p/swd3gac) |
+| compass | analog console compass pressure gauge metric | [link](https://www.scuba.com/sherwood-scuba-analog-console-compass-pressure-gauge-metric/p/swd2gnc) |
+| compass | logic navigational console pressure gauge compass | [link](https://www.scuba.com/sherwood-logic-navigational-console-pressure-gauge-compass/p/swdsl3g) |
+| fins | elite fins | [link](https://www.scuba.com/sherwood-scuba-elite-fins/p/swdef) |
+| fins | elite full foot fins | [link](https://www.scuba.com/sherwood-scuba-elite-full-foot-fins/p/swdeff) |
+| fins | forge scuba fins | [link](https://www.scuba.com/sherwood-forge-scuba-fins/p/swdffr) |
+| fins | onyx freediving fins | [link](https://www.scuba.com/sherwood-onyx-freediving-fins/p/swdfo) |
+| fins | thresher freediving fins | [link](https://www.scuba.com/sherwood-thresher-freediving-fins/p/swdtff) |
+| fins | triton fins | [link](https://www.scuba.com/sherwood-scuba-triton-fins/p/swdftr) |
+| instrument | 2 inch brass pressure gauge | [link](https://www.scuba.com/sherwood-scuba-2-inch-brass-pressure-gauge/p/swd2bpga) |
+| instrument | 2 inch brass pressure gauge module | [link](https://www.scuba.com/sherwood-scuba-2-inch-brass-pressure-gauge-module/p/swd2bpg) |
+| instrument | analog console depth pressure gauge metric | [link](https://www.scuba.com/sherwood-analog-console-depth-pressure-gauge-metric/p/swd2gac) |
+| instrument | logic compact console pressure gauge | [link](https://www.scuba.com/sherwood-logic-compact-console-pressure-gauge/p/swdsltg) |
+| instrument | pressure gauge module imperial | [link](https://www.scuba.com/sherwood-scuba-pressure-gauge-module-imperial/p/swdpgo) |
+| instrument | wrist depth gauge | [link](https://www.scuba.com/sherwood-wrist-depth-gauge/p/swddgwm) |
+| lens | corrective lens negative diopter | [link](https://www.scuba.com/sherwood-corrective-lens-negative-diopter/p/swdmcl) |
+| light | st2800 2800 lumens dive light | [link](https://www.scuba.com/sherwood-st2800-2800-lumens-dive-light/p/swdldl) |
+| mask | ceto mask 1 window | [link](https://www.scuba.com/sherwood-scuba-ceto-mask-1-window/p/swdmc) |
+| mask | cruz mask | [link](https://www.scuba.com/sherwood-cruz-mask/p/swdcm) |
+| mask | macco frameless 1 window mask | [link](https://www.scuba.com/sherwood-scuba-macco-frameless-1-window-mask/p/swdmmk) |
+| mask | mimic frameless mask | [link](https://www.scuba.com/sherwood-scuba-mimic-frameless-mask/p/swdmms) |
+| mask | mimic slim frameless mask | [link](https://www.scuba.com/sherwood-scuba-mimic-slim-frameless-mask/p/swdmsms) |
+| mask | onyx arl mask | [link](https://www.scuba.com/sherwood-onyx-arl-mask/p/swdmona) |
+| mask | rona frameless mask | [link](https://www.scuba.com/sherwood-rona-frameless-mask/p/swdmrn) |
+| mask | scope mask low profile 1 window | [link](https://www.scuba.com/sherwood-scuba-scope-mask-low-profile-1-window/p/swdmsc) |
+| mask | scope slim mask | [link](https://www.scuba.com/sherwood-scuba-scope-slim-mask/p/swdssm) |
+| mask | spectrum mask | [link](https://www.scuba.com/sherwood-scuba-spectrum-mask/p/swdms) |
+| mask | targa mask | [link](https://www.scuba.com/sherwood-targa-mask/p/swdmt) |
+| mask | vantage mask low profile 2 window | [link](https://www.scuba.com/sherwood-scuba-vantage-mask-low-profile-2-window/p/swdvmrx) |
+| mask | vida mask | [link](https://www.scuba.com/sherwood-vida-mask/p/swdmv) |
+| regulator | blizzard pro regulator | [link](https://www.scuba.com/sherwood-blizzard-pro-regulator/p/swdbps) |
+| regulator | brut pro regulator | [link](https://www.scuba.com/sherwood-brut-pro-regulator/p/swdbrp) |
+| regulator | magnum pro regulator | [link](https://www.scuba.com/sherwood-scuba-magnum-pro-regulator/p/swdmps) |
+| regulator | oasis pro regulator | [link](https://www.scuba.com/sherwood-oasis-pro-regulator/p/swdops) |
+| regulator | sr3 yoke regulator | [link](https://www.scuba.com/sherwood-scuba-sr3-yoke-regulator/p/swdsr3y) |
+| secondStage | pro octopus | [link](https://www.scuba.com/sherwood-scuba-pro-octopus/p/swdpor) |
+| secondStage | sr3 octopus | [link](https://www.scuba.com/sherwood-scuba-sr3-octopus/p/swdsor) |
+| snorkel | onyx snorkel | [link](https://www.scuba.com/sherwood-scuba-onyx-snorkel/p/swdso) |
+| snorkel | suri snorkel open top | [link](https://www.scuba.com/sherwood-suri-snorkel-adult-open-top/p/swdssu) |
+| snorkel | tiga dry snorkel | [link](https://www.scuba.com/sherwood-scuba-tiga-dry-snorkel/p/swdst) |
+| wetsuit | 5 mm marine conservation full wetsuit | [link](https://www.scuba.com/sherwood-scuba-5-mm-marine-conservation-men-full-wetsuit/p/swds5sm) |
 
 ### Genesis
 
@@ -736,40 +795,12 @@ not a model name to copy.
 | videoLight | 4200 lumens video light | [link](https://www.scuba.com/bigblue-4200-lumens-video-light/p/bbl42lvlbk) |
 | videoLight | 6200 lumen video light | [link](https://www.scuba.com/bigblue-6200-lumen-video-light/p/bbl62lvl) |
 
-### Sherwood
-
-| Type | Retailer's name | Product page |
-|---|---|---|
-| compass | 2 inch brass pressure gauge compass | [link](https://www.scuba.com/sherwood-scuba-2-inch-brass-pressure-gauge-compass/p/swd2bsacc) |
-| compass | 3 analog console compass pressure depth gauge | [link](https://www.scuba.com/sherwood-scuba-3-analog-console-compass-pressure-depth-gauge/p/swd3gac) |
-| compass | analog console compass pressure gauge metric | [link](https://www.scuba.com/sherwood-scuba-analog-console-compass-pressure-gauge-metric/p/swd2gnc) |
-| fins | elite fins | [link](https://www.scuba.com/sherwood-scuba-elite-fins/p/swdef) |
-| fins | elite full foot fins | [link](https://www.scuba.com/sherwood-scuba-elite-full-foot-fins/p/swdeff) |
-| fins | triton fins | [link](https://www.scuba.com/sherwood-scuba-triton-fins/p/swdftr) |
-| instrument | 2 inch brass pressure gauge | [link](https://www.scuba.com/sherwood-scuba-2-inch-brass-pressure-gauge/p/swd2bpga) |
-| instrument | 2 inch brass pressure gauge module | [link](https://www.scuba.com/sherwood-scuba-2-inch-brass-pressure-gauge-module/p/swd2bpg) |
-| instrument | pressure gauge module imperial | [link](https://www.scuba.com/sherwood-scuba-pressure-gauge-module-imperial/p/swdpgo) |
-| mask | ceto mask 1 window | [link](https://www.scuba.com/sherwood-scuba-ceto-mask-1-window/p/swdmc) |
-| mask | macco frameless 1 window mask | [link](https://www.scuba.com/sherwood-scuba-macco-frameless-1-window-mask/p/swdmmk) |
-| mask | mimic frameless mask | [link](https://www.scuba.com/sherwood-scuba-mimic-frameless-mask/p/swdmms) |
-| mask | mimic slim frameless mask | [link](https://www.scuba.com/sherwood-scuba-mimic-slim-frameless-mask/p/swdmsms) |
-| mask | scope mask low profile 1 window | [link](https://www.scuba.com/sherwood-scuba-scope-mask-low-profile-1-window/p/swdmsc) |
-| mask | scope slim mask | [link](https://www.scuba.com/sherwood-scuba-scope-slim-mask/p/swdssm) |
-| mask | spectrum mask | [link](https://www.scuba.com/sherwood-scuba-spectrum-mask/p/swdms) |
-| mask | vantage mask low profile 2 window | [link](https://www.scuba.com/sherwood-scuba-vantage-mask-low-profile-2-window/p/swdvmrx) |
-| regulator | magnum pro regulator | [link](https://www.scuba.com/sherwood-scuba-magnum-pro-regulator/p/swdmps) |
-| regulator | sr3 yoke regulator | [link](https://www.scuba.com/sherwood-scuba-sr3-yoke-regulator/p/swdsr3y) |
-| secondStage | pro octopus | [link](https://www.scuba.com/sherwood-scuba-pro-octopus/p/swdpor) |
-| secondStage | sr3 octopus | [link](https://www.scuba.com/sherwood-scuba-sr3-octopus/p/swdsor) |
-| snorkel | onyx snorkel | [link](https://www.scuba.com/sherwood-scuba-onyx-snorkel/p/swdso) |
-| snorkel | tiga dry snorkel | [link](https://www.scuba.com/sherwood-scuba-tiga-dry-snorkel/p/swdst) |
-| wetsuit | 5 mm marine conservation full wetsuit | [link](https://www.scuba.com/sherwood-scuba-5-mm-marine-conservation-men-full-wetsuit/p/swds5sm) |
-
 ### Zeagle
 
 | Type | Retailer's name | Product page |
 |---|---|---|
 | backplate | back plates | [link](https://www.scuba.com/zeagle-back-plates/p/zglbp) |
+| backplate | deluxe harness backplate | [link](https://www.scuba.com/zeagle-deluxe-harness-backplate/p/zgldhbp) |
 | fins | recon fins | [link](https://www.scuba.com/zeagle-recon-fins/p/zglfr) |
 | firstStage | envoy ii yoke first stage | [link](https://www.scuba.com/zeagle-envoy-ii-yoke-first-stage/p/zgley) |
 | instrument | compact pony pressure gauge | [link](https://www.scuba.com/zeagle-compact-pony-pressure-gauge/p/zglcppg) |
@@ -786,6 +817,25 @@ not a model name to copy.
 | secondStage | f8 yoke regulator octopus | [link](https://www.scuba.com/zeagle-f8-yoke-regulator-octopus/p/zef8y) |
 | secondStage | octo z ii octopus | [link](https://www.scuba.com/zeagle-octo-z-ii-octopus/p/zgloz2) |
 | snorkel | tango snorkel | [link](https://www.scuba.com/zeagle-tango-snorkel/p/zglstng) |
+
+### Aqua Lung
+
+| Type | Retailer's name | Product page |
+|---|---|---|
+| fins | sea lion floating fins | [link](https://www.scuba.com/aqualung-adult-sea-lion-floating-fins/p/alsfsl) |
+| fins | sport amika fins | [link](https://www.scuba.com/aqualung-sport-amika-fins/p/alsfa) |
+| gloves | 5 mm heat gloves | [link](https://www.scuba.com/aqualung-5-mm-heat-gloves/p/udrghm5) |
+| hood | 7 4 mm seawave bibbed hood | [link](https://www.scuba.com/aqualung-7-4-mm-seawave-bibbed-hood/p/udrhswf7) |
+| instrument | 2 gauge console metric | [link](https://www.scuba.com/aqualung-2-gauge-console-metric/p/udr2gcm) |
+| instrument | i330r 2 gauge console | [link](https://www.scuba.com/aqualung-i330r-2-gauge-console/p/udrigsn) |
+| mask | cub snorkeling mask | [link](https://www.scuba.com/aqualung-cub-junior-snorkeling-mask/p/udrcjm) |
+| mask | plazma frameless mask | [link](https://www.scuba.com/aqualung-plazma-frameless-mask/p/udrpm) |
+| regulator | calypso regulator | [link](https://www.scuba.com/aqualung-calypso-regulator/p/udrclr) |
+| smb | pocket surface marker buoy | [link](https://www.scuba.com/aqualung-pocket-surface-marker-buoy/p/udrpsmb) |
+| snorkel | aquilon snorkel | [link](https://www.scuba.com/aqualung-aquilon-snorkel/p/udras) |
+| socks | 3 mm ergo socks | [link](https://www.scuba.com/aqualung-3-mm-ergo-socks/p/udrbenshtg) |
+| transmitter | transmitter | [link](https://www.scuba.com/aqualung-transmitter/p/udrt) |
+| vest | snorkeler vest | [link](https://www.scuba.com/aqualung-snorkeler-vest-adult/p/alssv) |
 
 ### Dive Rite
 
@@ -824,23 +874,6 @@ not a model name to copy.
 | wetsuit | 3 mm alzie full wetsuit | [link](https://www.scuba.com/beuchat-3-mm-alzie-women-full-wetsuit/p/bch3afww) |
 | wetsuit | alzie 5 mm full wetsuit | [link](https://www.scuba.com/beuchat-alzie-women-5-mm-full-wetsuit/p/bch5afww) |
 
-### Aqua Lung
-
-| Type | Retailer's name | Product page |
-|---|---|---|
-| fins | sea lion floating fins | [link](https://www.scuba.com/aqualung-adult-sea-lion-floating-fins/p/alsfsl) |
-| fins | sport amika fins | [link](https://www.scuba.com/aqualung-sport-amika-fins/p/alsfa) |
-| gloves | 5 mm heat gloves | [link](https://www.scuba.com/aqualung-5-mm-heat-gloves/p/udrghm5) |
-| hood | 7 4 mm seawave bibbed hood | [link](https://www.scuba.com/aqualung-7-4-mm-seawave-bibbed-hood/p/udrhswf7) |
-| instrument | 2 gauge console metric | [link](https://www.scuba.com/aqualung-2-gauge-console-metric/p/udr2gcm) |
-| instrument | i330r 2 gauge console | [link](https://www.scuba.com/aqualung-i330r-2-gauge-console/p/udrigsn) |
-| mask | cub snorkeling mask | [link](https://www.scuba.com/aqualung-cub-junior-snorkeling-mask/p/udrcjm) |
-| mask | plazma frameless mask | [link](https://www.scuba.com/aqualung-plazma-frameless-mask/p/udrpm) |
-| snorkel | aquilon snorkel | [link](https://www.scuba.com/aqualung-aquilon-snorkel/p/udras) |
-| socks | 3 mm ergo socks | [link](https://www.scuba.com/aqualung-3-mm-ergo-socks/p/udrbenshtg) |
-| transmitter | transmitter | [link](https://www.scuba.com/aqualung-transmitter/p/udrt) |
-| vest | snorkeler vest | [link](https://www.scuba.com/aqualung-snorkeler-vest-adult/p/alssv) |
-
 ### Atomic Aquatics
 
 | Type | Retailer's name | Product page |
@@ -855,18 +888,19 @@ not a model name to copy.
 | mask | sub frame anti reflective mask | [link](https://www.scuba.com/atomic-aquatics-sub-frame-anti-reflective-mask/p/atmmsfa) |
 | mask | sub frame mask | [link](https://www.scuba.com/atomic-aquatics-sub-frame-mask/p/atmmsf) |
 
-### BARE
+### Fourth Element
 
 | Type | Retailer's name | Product page |
 |---|---|---|
-| boots | 3 mm feet low boots | [link](https://www.scuba.com/bare-3-mm-feet-low-boots/p/bre3bf) |
-| boots | polar stretch mid layer boot liner | [link](https://www.scuba.com/bare-polar-stretch-mid-layer-boot-liner/p/brebb) |
-| drysuit | bottleneck latex dry suit wrist seals | [link](https://www.scuba.com/bare-bottleneck-latex-dry-suit-wrist-seals/p/bre088941) |
-| drysuit | dry suit gaitor system | [link](https://www.scuba.com/bare-dry-suit-gaitor-system/p/bredgs) |
-| socks | exowear socks 2 mm | [link](https://www.scuba.com/bare-exowear-socks-2-mm/p/brees) |
-| wetsuit | 3 2 mm nixie ultra full wetsuit | [link](https://www.scuba.com/bare-3-2-mm-nixie-ultra-women-full-wetsuit/p/bre3nuf) |
-| wetsuit | 5 mm nixie ultra full wetsuit | [link](https://www.scuba.com/bare-5-mm-nixie-ultra-women-full-wetsuit/p/bre5nuf) |
-| wetsuit | 7 mm nixie ultra full wetsuit | [link](https://www.scuba.com/bare-7-mm-nixie-ultra-women-full-wetsuit/p/bre7nuf) |
+| gloves | 5 mm hydrolock gloves | [link](https://www.scuba.com/fourth-element-5-mm-hydrolock-gloves/p/frtgl205) |
+| hood | 3 mm hood | [link](https://www.scuba.com/fourth-element-3-mm-hood/p/frth3) |
+| hood | 5 mm hood | [link](https://www.scuba.com/fourth-element-5-mm-hood/p/frth5) |
+| hood | 7 mm coldwater bibbed hood | [link](https://www.scuba.com/fourth-element-7-mm-coldwater-bibbed-hood/p/frt7cb) |
+| hood | 7 mm hood | [link](https://www.scuba.com/fourth-element-7-mm-hood/p/frth7) |
+| socks | arctic x socks | [link](https://www.scuba.com/fourth-element-arctic-x-socks/p/frtaxs) |
+| socks | xerotherm socks | [link](https://www.scuba.com/fourth-element-xerotherm-socks/p/frtxts) |
+| vest | x core vest | [link](https://www.scuba.com/fourth-element-x-core-men-vest/p/frtxc) |
+| wetsuit | 3 mm xenos shorty wetsuit | [link](https://www.scuba.com/fourth-element-3-mm-xenos-women-shorty-wetsuit/p/frtxw3s) |
 
 ### Oceanic
 
@@ -876,23 +910,36 @@ not a model name to copy.
 | bcd | excursion bc | [link](https://www.scuba.com/oceanic-excursion-bc/p/ocnen) |
 | fins | predator freediving fins | [link](https://www.scuba.com/oceanic-predator-freediving-fins/p/ocnpref) |
 | housing | smart housing iphone 196 ft | [link](https://www.scuba.com/oceanic-smart-housing-iphone-196-ft/p/ocnshi) |
+| instrument | console pressure gauge | [link](https://www.scuba.com/oceanic-console-pressure-gauge/p/ocncpg) |
 | instrument | submersible pressure gauge | [link](https://www.scuba.com/oceanic-submersible-pressure-gauge/p/ocnspg) |
 | snorkel | pocket snorkel | [link](https://www.scuba.com/oceanic-pocket-snorkel/p/ocnsp) |
 | transmitter | transmitter | [link](https://www.scuba.com/oceanic-transmitter/p/ocnat1t) |
 | weightPocket | pinch release weight pockets atmos ex100 | [link](https://www.scuba.com/oceanic-pinch-release-weight-pockets-atmos-ex100/p/ocnwpr) |
 
-### Waterproof
+### Hollis
 
 | Type | Retailer's name | Product page |
 |---|---|---|
-| drysuit | dry suit multi tool | [link](https://www.scuba.com/waterproof-dry-suit-multi-tool/p/wpgdsmt) |
-| drysuit | silicone dry suit neck seal | [link](https://www.scuba.com/waterproof-silicone-dry-suit-neck-seal/p/wpgsdns) |
-| drysuit | silicone dry suit wrist seals pair | [link](https://www.scuba.com/waterproof-silicone-dry-suit-wrist-seals-pair/p/wpgsdws) |
-| gloves | dry gloves liner | [link](https://www.scuba.com/waterproof-dry-gloves-liner/p/wpgdg) |
-| gloves | ultima dry glove ring system | [link](https://www.scuba.com/waterproof-ultima-dry-glove-ring-system/p/wpgudgr) |
-| vest | 5 mm 01 hooded vest | [link](https://www.scuba.com/waterproof-5-mm-01-women-hooded-vest/p/wpg5hvw) |
-| wetsuit | 2 5 mm w30 shorty wetsuit | [link](https://www.scuba.com/waterproof-2-5-mm-w30-women-shorty-wetsuit-open-box/p/wpgsdn7mob) |
-| wetsuit | 3 5 mm tropic full wetsuit | [link](https://www.scuba.com/waterproof-3-5-mm-tropic-men-full-wetsuit/p/wpgw35m) |
+| firstStage | over pressure relief valve first stage | [link](https://www.scuba.com/hollis-over-pressure-relief-valve-first-stage/p/hlsopfs) |
+| instrument | pressure gauge brass module | [link](https://www.scuba.com/hollis-pressure-gauge-brass-module/p/hlspgm) |
+| mask | mask pocket | [link](https://www.scuba.com/hollis-mask-pocket/p/hlsmp) |
+| reel | seeker reel | [link](https://www.scuba.com/hollis-seeker-reel/p/hlssr) |
+| smb | signal marker buoy smb | [link](https://www.scuba.com/hollis-signal-marker-buoy-smb/p/hlsmb) |
+| tank | single cylinder mounting plate bolts | [link](https://www.scuba.com/hollis-single-cylinder-mounting-plate-bolts/p/hlssta) |
+| wing | dt wings | [link](https://www.scuba.com/hollis-dt-wings/p/hlsdtw) |
+| wing | st wings | [link](https://www.scuba.com/hollis-st-wings/p/hlsstw) |
+
+### BARE
+
+| Type | Retailer's name | Product page |
+|---|---|---|
+| boots | 3 mm feet low boots | [link](https://www.scuba.com/bare-3-mm-feet-low-boots/p/bre3bf) |
+| boots | polar stretch mid layer boot liner | [link](https://www.scuba.com/bare-polar-stretch-mid-layer-boot-liner/p/brebb) |
+| drysuit | dry suit gaitor system | [link](https://www.scuba.com/bare-dry-suit-gaitor-system/p/bredgs) |
+| socks | exowear socks 2 mm | [link](https://www.scuba.com/bare-exowear-socks-2-mm/p/brees) |
+| wetsuit | 3 2 mm nixie ultra full wetsuit | [link](https://www.scuba.com/bare-3-2-mm-nixie-ultra-women-full-wetsuit/p/bre3nuf) |
+| wetsuit | 5 mm nixie ultra full wetsuit | [link](https://www.scuba.com/bare-5-mm-nixie-ultra-women-full-wetsuit/p/bre5nuf) |
+| wetsuit | 7 mm nixie ultra full wetsuit | [link](https://www.scuba.com/bare-7-mm-nixie-ultra-women-full-wetsuit/p/bre7nuf) |
 
 ### DUI
 
@@ -906,18 +953,6 @@ not a model name to copy.
 | wetsuit | duotherm ii 150 mid layer jumpsuit | [link](https://www.scuba.com/dui-duotherm-ii-150-mid-layer-jumpsuit/p/duid150j) |
 | wetsuit | xm450 jumpsuit | [link](https://www.scuba.com/dui-xm450-jumpsuit/p/duixm450) |
 
-### Fourth Element
-
-| Type | Retailer's name | Product page |
-|---|---|---|
-| hood | 3 mm hood | [link](https://www.scuba.com/fourth-element-3-mm-hood/p/frth3) |
-| hood | 5 mm hood | [link](https://www.scuba.com/fourth-element-5-mm-hood/p/frth5) |
-| hood | 7 mm coldwater bibbed hood | [link](https://www.scuba.com/fourth-element-7-mm-coldwater-bibbed-hood/p/frt7cb) |
-| hood | 7 mm hood | [link](https://www.scuba.com/fourth-element-7-mm-hood/p/frth7) |
-| socks | arctic x socks | [link](https://www.scuba.com/fourth-element-arctic-x-socks/p/frtaxs) |
-| socks | xerotherm socks | [link](https://www.scuba.com/fourth-element-xerotherm-socks/p/frtxts) |
-| vest | x core vest | [link](https://www.scuba.com/fourth-element-x-core-men-vest/p/frtxc) |
-
 ### Kraken Sports
 
 | Type | Retailer's name | Product page |
@@ -930,6 +965,18 @@ not a model name to copy.
 | light | lep01 2500 lumens dive light | [link](https://www.scuba.com/kraken-lep01-2500-lumens-dive-light/p/krklep01) |
 | light | zoomable 1800 lumens dive light | [link](https://www.scuba.com/kraken-zoomable-1800-lumens-dive-light/p/krknr1800z) |
 
+### Waterproof
+
+| Type | Retailer's name | Product page |
+|---|---|---|
+| drysuit | d3 dry suit | [link](https://www.scuba.com/waterproof-d3-women-dry-suit/p/wpgd3wd) |
+| drysuit | dry suit multi tool | [link](https://www.scuba.com/waterproof-dry-suit-multi-tool/p/wpgdsmt) |
+| gloves | dry gloves liner | [link](https://www.scuba.com/waterproof-dry-gloves-liner/p/wpgdg) |
+| gloves | ultima dry glove ring system | [link](https://www.scuba.com/waterproof-ultima-dry-glove-ring-system/p/wpgudgr) |
+| vest | 5 mm 01 hooded vest | [link](https://www.scuba.com/waterproof-5-mm-01-women-hooded-vest/p/wpg5hvw) |
+| wetsuit | 2 5 mm w30 shorty wetsuit | [link](https://www.scuba.com/waterproof-2-5-mm-w30-women-shorty-wetsuit-open-box/p/wpgsdn7mob) |
+| wetsuit | 3 5 mm tropic full wetsuit | [link](https://www.scuba.com/waterproof-3-5-mm-tropic-men-full-wetsuit/p/wpgw35m) |
+
 ### Divevolk
 
 | Type | Retailer's name | Product page |
@@ -940,15 +987,15 @@ not a model name to copy.
 | lens | multifunctional lens pocket | [link](https://www.scuba.com/divevolk-multifunctional-lens-pocket/p/dvklenpocket) |
 | transmitter | sealink underwater wifi transmitter | [link](https://www.scuba.com/divevolk-sealink-underwater-wifi-transmitter/p/dvksct) |
 
-### Hollis
+### OMS
 
 | Type | Retailer's name | Product page |
 |---|---|---|
-| firstStage | over pressure relief valve first stage | [link](https://www.scuba.com/hollis-over-pressure-relief-valve-first-stage/p/hlsopfs) |
-| instrument | pressure gauge brass module | [link](https://www.scuba.com/hollis-pressure-gauge-brass-module/p/hlspgm) |
-| mask | mask pocket | [link](https://www.scuba.com/hollis-mask-pocket/p/hlsmp) |
-| reel | seeker reel | [link](https://www.scuba.com/hollis-seeker-reel/p/hlssr) |
-| tank | single cylinder mounting plate bolts | [link](https://www.scuba.com/hollis-single-cylinder-mounting-plate-bolts/p/hlssta) |
+| drysuit | dui yukon ii dry suit | [link](https://www.scuba.com/oms-dui-yukon-ii-men-dry-suit/p/duidsym) |
+| reel | smart stream reel | [link](https://www.scuba.com/oms-smart-stream-reel/p/omsssr) |
+| smb | surface marker buoy 6 ft 183 cm open bottom | [link](https://www.scuba.com/oms-surface-marker-buoy-6-ft-183-cm-open-bottom/p/omssmb6ob) |
+| smb | surface marker buoy closed bottom | [link](https://www.scuba.com/oms-surface-marker-buoy-closed-bottom/p/omssmb) |
+| weightPocket | trim weight pocket 4 lbs 1 8 kg | [link](https://www.scuba.com/oms-trim-weight-pocket-4-lbs-1-8-kg/p/omscwp4) |
 
 ### OrcaTorch
 
@@ -969,13 +1016,14 @@ not a model name to copy.
 | secondStage | egress octopus | [link](https://www.scuba.com/apeks-egress-octopus/p/apxeo) |
 | transmitter | wireless transmitter | [link](https://www.scuba.com/apeks-wireless-transmitter-open-box/p/apxt2ckob) |
 
-### OMS
+### Catalina Cylinders
 
 | Type | Retailer's name | Product page |
 |---|---|---|
-| drysuit | dui yukon ii dry suit | [link](https://www.scuba.com/oms-dui-yukon-ii-men-dry-suit/p/duidsym) |
-| reel | smart stream reel | [link](https://www.scuba.com/oms-smart-stream-reel/p/omsssr) |
-| weightPocket | trim weight pocket 4 lbs 1 8 kg | [link](https://www.scuba.com/oms-trim-weight-pocket-4-lbs-1-8-kg/p/omscwp4) |
+| tank | 100 cubic aluminum tank pro valve | [link](https://www.scuba.com/catalina-100-cubic-aluminum-tank-pro-valve/p/aquta1) |
+| tank | 53 cubic foot aluminum tank pro valve | [link](https://www.scuba.com/catalina-53-cubic-foot-aluminum-tank-pro-valve/p/aquta53br) |
+| tank | 63 cubic foot aluminum tank pro valve | [link](https://www.scuba.com/catalina-63-cubic-foot-aluminum-tank-pro-valve/p/aquta63) |
+| tank | 80 cubic foot aluminum tank pro valve | [link](https://www.scuba.com/catalina-80-cubic-foot-aluminum-tank-pro-valve/p/aqutan) |
 
 ### Poseidon
 
