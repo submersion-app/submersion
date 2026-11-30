@@ -138,6 +138,44 @@ void main() {
     expect(links.support, 'https://maker.example.org/support');
   });
 
+  group('a source without a url (a printed catalogue or old manual)', () {
+    Map<String, Object?> source(Map<String, Object?> overrides) => {
+      'publisher': 'manufacturer',
+      'checked': '2026-11-29',
+      'fields': ['manufacturer', 'model', 'equipmentType'],
+      ...overrides,
+    };
+    List<EquipmentCatalogueSource> sourcesOf(Map<String, Object?> raw) =>
+        parseEquipmentCatalogue(
+          _file([
+            _record({
+              'sources': [raw],
+            }),
+          ]),
+        )!.records.single.sources;
+
+    test('is kept with its publisher, date and fields', () {
+      final kept = sourcesOf(source({})).single;
+      expect(kept.url, isNull);
+      expect(kept.publisher, CataloguePublisher.manufacturer);
+      expect(kept.checked, DateTime.utc(2026, 11, 29));
+      expect(kept.fields, {'manufacturer', 'model', 'equipmentType'});
+    });
+
+    test('a null url counts as no url', () {
+      expect(sourcesOf(source({'url': null})).single.url, isNull);
+    });
+
+    test('a url that is given must still be https', () {
+      expect(sourcesOf(source({'url': 'http://maker.example.org'})), isEmpty);
+      expect(sourcesOf(source({'url': ''})), isEmpty);
+    });
+
+    test('still needs a publisher the app knows', () {
+      expect(sourcesOf(source({'publisher': 'retailer'})), isEmpty);
+    });
+  });
+
   test('keeps the first of two records with one id', () {
     final file = parseEquipmentCatalogue(
       _file([

@@ -36,22 +36,22 @@ final _dive = createTestDiveWithBottomTime(
   id: 'dive-a',
 ).copyWith(profile: _profile);
 
-/// A photo taken 20 minutes into the dive.
-MediaItem _photo() {
+/// A photo taken [seconds] into the dive, 20 minutes unless given.
+MediaItem _photo({int seconds = 1200}) {
   final now = DateTime.utc(2026, 1, 1);
   return MediaItem(
-    id: 'm1',
+    id: 'm$seconds',
     diveId: _dive.id,
-    originalFilename: 'm1.jpg',
+    originalFilename: 'm$seconds.jpg',
     mediaType: MediaType.photo,
     takenAt: now,
     createdAt: now,
     updatedAt: now,
     enrichment: MediaEnrichment(
-      id: 'e1',
-      mediaId: 'm1',
+      id: 'e$seconds',
+      mediaId: 'm$seconds',
       diveId: _dive.id,
-      elapsedSeconds: 1200,
+      elapsedSeconds: seconds,
       depthMeters: 27,
       matchConfidence: MatchConfidence.exact,
       createdAt: now,
@@ -60,8 +60,12 @@ MediaItem _photo() {
 }
 
 void main() {
-  Future<void> pumpPage(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(900, 900);
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Size size = const Size(900, 900),
+    int photoSeconds = 1200,
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final base = await getBaseOverrides();
@@ -98,7 +102,9 @@ void main() {
               timestamps: [for (final p in _profile) p.timestamp],
             ),
           ),
-          mediaForDiveProvider(_dive.id).overrideWith((ref) => [_photo()]),
+          mediaForDiveProvider(
+            _dive.id,
+          ).overrideWith((ref) => [_photo(seconds: photoSeconds)]),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -155,5 +161,97 @@ void main() {
 
     expect(container.read(profileTrackingIndexProvider(_dive.id)), isNull);
     expect(find.byType(PinnedStripTooltip), findsNothing);
+  });
+
+  // Issue #5217: touch has no hover, so a long press on the thumbnail stands
+  // in for it and marks the same moment on the pinned strip.
+  testWidgets('a touch long press on a thumbnail puts the pinned strip\'s '
+      'cursor and tooltip on its moment, and lifting clears them', (
+    tester,
+  ) async {
+    await pumpPage(tester);
+    final thumbnail = find.descendant(
+      of: find.byType(DiveMediaSection),
+      matching: find.byType(MediaHoverRegion),
+    );
+    await tester.scrollUntilVisible(
+      thumbnail,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    expect(find.byType(PinnedProfileStrip), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveMediaSection)),
+    );
+
+    final finger = await tester.startGesture(tester.getCenter(thumbnail));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+    await tester.pump();
+
+    // 1200 s on a 10 s series.
+    expect(container.read(profileTrackingIndexProvider(_dive.id)), 120);
+    expect(find.byType(PinnedStripTooltip), findsOneWidget);
+
+    await finger.up();
+    await tester.pump();
+    await tester.pump();
+
+    expect(container.read(profileTrackingIndexProvider(_dive.id)), isNull);
+    expect(find.byType(PinnedStripTooltip), findsNothing);
+  });
+
+  // Issue #5217: the Deco Status card above the media follows the cursor,
+  // and it used to grow a row of stop chips at a deco moment, moving the
+  // thumbnails under the finger that marked it.
+  testWidgets('marking a deco moment from a thumbnail leaves the thumbnails '
+      'where they were', (tester) async {
+    // Phone width, where the stop chips wrap onto more lines.
+    // A photo five minutes in, before any stop is owed.
+    await pumpPage(tester, size: const Size(400, 900), photoSeconds: 300);
+    final thumbnail = find.descendant(
+      of: find.byType(DiveMediaSection),
+      matching: find.byType(MediaHoverRegion),
+    );
+    await tester.scrollUntilVisible(
+      thumbnail,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    // Off the end of the page: there a shorter page clamps the offset and
+    // pins what is below, hiding the movement a diver sees mid-page.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 250));
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    expect(position.pixels, lessThan(position.maxScrollExtent - 100));
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(DiveMediaSection)),
+    );
+    final before = tester.getTopLeft(thumbnail);
+
+    final finger = await tester.startGesture(tester.getCenter(thumbnail));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 100));
+    await tester.pump();
+
+    // The photo's moment owes no stop; the end of the dive, which the card
+    // shows with no cursor, owes several.
+    final analysis = container
+        .read(sourceProfileAnalysisProvider((diveId: _dive.id, sourceId: null)))
+        .value!;
+    expect(container.read(profileTrackingIndexProvider(_dive.id)), 30);
+    expect(analysis.decoStatuses[30].decoStops, isEmpty);
+    expect(analysis.decoStatuses.last.decoStops, isNotEmpty);
+    expect(tester.getTopLeft(thumbnail), before);
+    await finger.up();
+    await tester.pump();
   });
 }

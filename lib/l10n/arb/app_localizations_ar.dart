@@ -21844,6 +21844,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'الأسطوانات';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'يسار';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'يمين';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'الحرارة';
 
   @override

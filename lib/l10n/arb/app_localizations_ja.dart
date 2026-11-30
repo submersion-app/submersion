@@ -20690,6 +20690,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'タンク';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'シリンダー';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => '左';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => '右';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => '水温';
 
   @override
