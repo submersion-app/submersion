@@ -5,6 +5,7 @@ import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/trim_calculator/domain/trim_fixes.dart';
+import 'package:submersion/features/trim_calculator/domain/trim_lead_row.dart';
 
 export 'package:submersion/features/trim_calculator/domain/trim_fixes.dart'
     show kTrimTankShiftMaxM;
@@ -17,11 +18,32 @@ typedef TrimSceneAt = TrimScene Function(int? timestamp);
 /// and the moment of the dive. Nothing here is ever written anywhere; it
 /// lives as long as the calculator shows one dive.
 class TrimTryoutController extends ChangeNotifier {
-  TrimTryoutController({required this.sceneAt, required this.openingTimestamp})
-    : _timestamp = openingTimestamp;
+  TrimTryoutController({
+    required this.sceneAt,
+    required this.openingTimestamp,
+    List<TrimLeadRow>? seedLeadRows,
+    double? modelLeadKg,
+  }) : _timestamp = openingTimestamp,
+       _seedRows = seedLeadRows {
+    _rows = [..._seed];
+    _modelLeadKg = modelLeadKg ?? _total(_seed);
+  }
 
   final TrimSceneAt sceneAt;
   final int? openingTimestamp;
+
+  /// The rows the try-out starts from, and Reset returns to: given (From
+  /// your gear) or the scene's logged weights (From a dive).
+  final List<TrimLeadRow>? _seedRows;
+  late final List<TrimLeadRow> _seed =
+      _seedRows ?? TrimLeadRow.fromScene(sceneAt(openingTimestamp));
+
+  /// The lead the buoyancy model already weighed: a change to the rows
+  /// moves the model's net by the difference.
+  late final double _modelLeadKg;
+  late List<TrimLeadRow> _rows;
+  int _nextRow = 0;
+  int _nextTest = 0;
 
   int? _timestamp;
   TrimPose _pose = TrimPose.standard;
@@ -52,6 +74,13 @@ class TrimTryoutController extends ChangeNotifier {
   static bool _slides(TrimElement e) =>
       e.kind == TrimElementKind.tank && e.spot == TrimSpot.backTank;
 
+  /// Your lead, in order.
+  List<TrimLeadRow> get leadRows => _rows;
+  double get leadTotalKg => _total(_rows);
+
+  static double _total(List<TrimLeadRow> rows) =>
+      rows.fold(0.0, (sum, r) => sum + r.kg);
+
   /// The logged scene at [timestamp] with every move and test item applied.
   TrimScene get scene => _scene ??= _build();
   TrimResult get result => _result ??= scene.trimIn(_pose);
@@ -70,7 +99,9 @@ class TrimTryoutController extends ChangeNotifier {
     final base = sceneAt(_timestamp);
     final placed = [
       for (final e in base.elements)
-        if (_moves[e.id] case final m?)
+        if (TrimLeadRow.standsFor(e))
+          ...const <TrimElement>[]
+        else if (_moves[e.id] case final m?)
           // Its drawing belongs where it was; moved, it shows as its chip.
           TrimElement(
             id: e.id,
@@ -87,9 +118,12 @@ class TrimTryoutController extends ChangeNotifier {
           )
         else
           e,
+      for (final r in _rows)
+        if (r.kg > 0) r.toElement(),
       ..._tests,
     ];
     return base.copyWith(
+      modelNetKg: base.modelNetKg - (leadTotalKg - _modelLeadKg),
       elements: _tankShiftM == 0
           ? placed
           : [
@@ -116,8 +150,9 @@ class TrimTryoutController extends ChangeNotifier {
   /// be split between two pockets; a piece of gear is on one side.
   bool canSplit(TrimElement e) => _isWeight(e);
 
+  /// Lead rows and test items: lead built into gear follows the gear.
   static bool _isWeight(TrimElement e) =>
-      e.kind == TrimElementKind.lead || e.kind == TrimElementKind.test;
+      TrimLeadRow.standsFor(e) || e.kind == TrimElementKind.test;
 
   /// The spots [e] may be dropped on: a tank's, gear's own (as the gear
   /// figure offers them), anywhere on the body for lead and test items.
@@ -169,6 +204,20 @@ class TrimTryoutController extends ChangeNotifier {
   }
 
   void _set(TrimElement e, TrimSpot spot, TrimLateral lateral) {
+    if (TrimLeadRow.standsFor(e)) {
+      // Moved, it shows as its chip, not the drawing it was logged with.
+      _setRow(
+        e.id,
+        (r) => r.copyWith(
+          spot: spot,
+          lateral: lateral,
+          pieceIds: spot == r.spot && lateral == r.lateral
+              ? r.pieceIds
+              : const [],
+        ),
+      );
+      return;
+    }
     if (e.kind == TrimElementKind.test) {
       _tests = [
         for (final t in _tests)
@@ -180,12 +229,77 @@ class TrimTryoutController extends ChangeNotifier {
     _changed();
   }
 
+  void _setRow(String id, TrimLeadRow Function(TrimLeadRow) change) {
+    _rows = [
+      for (final r in _rows)
+        if (r.id == id) change(r) else r,
+    ];
+    _changed();
+  }
+
+  /// [id]'s weight, never below 0.
+  void setLeadKg(String id, double kg) =>
+      _setRow(id, (r) => r.copyWith(kg: kg < 0 ? 0 : kg));
+
+  /// Moves [id] to [spot]; a spot with no sides carries it in the middle.
+  /// Moved, it shows as its chip, not the drawing it was logged with.
+  void setLeadSpot(String id, TrimSpot spot) => _setRow(
+    id,
+    (r) => r.copyWith(
+      spot: spot,
+      lateral: spot.sided ? r.lateral : TrimLateral.centre,
+      pieceIds: spot == r.spot ? r.pieceIds : const [],
+    ),
+  );
+
+  /// Puts [id] on [lateral]; centre splits it evenly on a sided spot.
+  void setLeadSide(String id, TrimLateral lateral) => _setRow(
+    id,
+    (r) => r.copyWith(
+      lateral: r.spot.sided ? lateral : TrimLateral.centre,
+      pieceIds: lateral == r.lateral ? r.pieceIds : const [],
+    ),
+  );
+
+  /// A new weight of 0, split between the hip pockets; its id.
+  String addLeadRow() {
+    final id = 'weight:new-${_nextRow++}';
+    _rows = [
+      ..._rows,
+      TrimLeadRow(
+        id: id,
+        label: '',
+        kg: 0,
+        spot: TrimSpot.hipPockets,
+        lateral: TrimLateral.centre,
+      ),
+    ];
+    _changed();
+    return id;
+  }
+
+  void removeLeadRow(String id) {
+    _rows = [
+      for (final r in _rows)
+        if (r.id != id) r,
+    ];
+    _changed();
+  }
+
+  void removeTestItem(String id) {
+    _tests = [
+      for (final t in _tests)
+        if (t.id != id) t,
+    ];
+    _changed();
+  }
+
   /// A test item of [kg] named [name], at the waist.
   void addTestItem(String name, double kg) {
     _tests = [
       ..._tests,
       TrimElement(
-        id: 'test:${_tests.length}:$name',
+        id: 'test:${_nextTest++}:$name',
         label: name,
         kind: TrimElementKind.test,
         sinkKg: kg,
@@ -215,6 +329,7 @@ class TrimTryoutController extends ChangeNotifier {
   }
 
   void reset() {
+    _rows = [..._seed];
     _moves = const {};
     _tests = const [];
     _tankShiftM = 0;

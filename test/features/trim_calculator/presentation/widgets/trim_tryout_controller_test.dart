@@ -4,6 +4,7 @@ import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
+import 'package:submersion/features/trim_calculator/domain/trim_lead_row.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 
 /// The try-out sheet's state (issue #5028): moves, sides, test items, pose
@@ -25,6 +26,14 @@ void main() {
         kind: TrimElementKind.gear,
         sinkKg: 0,
         spot: TrimSpot.floatPoint,
+      ),
+      const TrimElement(
+        id: 'gear-lead:bp',
+        label: 'Weighted backplate',
+        kind: TrimElementKind.lead,
+        sinkKg: 1,
+        spot: TrimSpot.backplate,
+        itemId: 'bp',
       ),
       const TrimElement(
         id: 'light',
@@ -214,5 +223,103 @@ void main() {
     expect(identical(c.fixes(0.5), first), isTrue);
     c.move('lead', TrimSpot.trimPockets);
     expect(identical(c.fixes(0.5), first), isFalse);
+  });
+
+  group('lead rows', () {
+    test('start as the logged weights, not the built-in ballast', () {
+      final c = controller();
+      expect(c.leadRows.map((r) => r.id), ['lead']);
+      expect(c.leadRows.single.kg, 6);
+      expect(c.leadTotalKg, 6);
+      expect(c.canMove(el(c, 'gear-lead:bp')), isFalse);
+      expect(c.canSplit(el(c, 'gear-lead:bp')), isFalse);
+    });
+
+    test('seed rows replace the logged lead', () {
+      final c = TrimTryoutController(
+        sceneAt: sceneAt,
+        openingTimestamp: 60,
+        seedLeadRows: const [
+          TrimLeadRow(
+            id: 'seed',
+            label: '',
+            kg: 4,
+            spot: TrimSpot.hipPockets,
+            lateral: TrimLateral.left,
+          ),
+        ],
+        modelLeadKg: 4,
+      );
+      expect(c.leadRows.map((r) => r.id), ['seed']);
+      expect(c.scene.elements.where((e) => e.id == 'lead'), isEmpty);
+      expect(el(c, 'seed').lateral, TrimLateral.left);
+    });
+
+    test('adding 1 kg makes the diver 1 kg heavier', () {
+      final c = controller();
+      final before = c.scene.modelNetKg;
+      c.setLeadKg('lead', 7);
+      expect(c.scene.modelNetKg, closeTo(before - 1, 1e-9));
+      expect(c.leadTotalKg, 7);
+    });
+
+    test('every row at 0 still gives a verdict', () {
+      final c = controller()..setLeadKg('lead', 0);
+      expect(c.result.pitchKgM.isFinite, isTrue);
+      expect(c.result.rollKgM.isFinite, isTrue);
+    });
+
+    test('a row cannot go below 0', () {
+      final c = controller()..setLeadKg('lead', -2);
+      expect(c.leadRows.single.kg, 0);
+    });
+
+    test('moving a row to an unsided spot centres it', () {
+      final c = controller()
+        ..setLeadSpot('lead', TrimSpot.hipPockets)
+        ..setLeadSide('lead', TrimLateral.right)
+        ..setLeadSpot('lead', TrimSpot.backplate);
+      expect(c.leadRows.single.lateral, TrimLateral.centre);
+    });
+
+    test("dragging a row's chip moves the row", () {
+      final c = controller()..move('lead', TrimSpot.trimPockets);
+      expect(c.leadRows.single.spot, TrimSpot.trimPockets);
+    });
+
+    test('a row can be added and removed', () {
+      final c = controller();
+      final id = c.addLeadRow();
+      expect(c.leadRows, hasLength(2));
+      expect(c.leadRows.last.kg, 0);
+      expect(c.leadRows.last.spot, TrimSpot.hipPockets);
+      c.removeLeadRow(id);
+      expect(c.leadRows, hasLength(1));
+    });
+
+    test('built-in ballast swaps sides only', () {
+      final c = controller()..move('gear-lead:bp', TrimSpot.hipPockets);
+      expect(el(c, 'gear-lead:bp').spot, TrimSpot.backplate);
+    });
+
+    test('reset restores the rows', () {
+      final c = controller()
+        ..setLeadKg('lead', 9)
+        ..addLeadRow()
+        ..reset();
+      expect(c.leadRows.map((r) => r.kg), [6]);
+    });
+
+    test('a test item can be removed', () {
+      final c = controller()..addTestItem('Canister', 2);
+      final test = c.scene.elements.singleWhere(
+        (e) => e.kind == TrimElementKind.test,
+      );
+      c.removeTestItem(test.id);
+      expect(
+        c.scene.elements.where((e) => e.kind == TrimElementKind.test),
+        isEmpty,
+      );
+    });
   });
 }
