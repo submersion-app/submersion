@@ -22,6 +22,8 @@ import 'package:submersion/features/media/domain/overlay_export/layer_availabili
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
+import 'package:submersion/features/media/presentation/providers/color_correction_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 
 final _log = LoggerService.forClass(OverlaySources);
 
@@ -45,7 +47,16 @@ Future<OverlaySources> readOverlaySources(
 }) async {
   final units = ref.read(unitFormatterProvider).settings;
   final diveId = item.diveId;
-  final enrichment = item.enrichment;
+  // A library row comes without its enrichment; the viewer reads the
+  // stored one, or works it out for the dive, and so does the export.
+  final enrichment = await resolveEnrichment(
+    own: item.enrichment,
+    diveId: diveId,
+    stored: () =>
+        ref.read(mediaColorAdjustmentRepositoryProvider).enrichmentFor(item.id),
+    enrich: () =>
+        ref.read(diveMediaEnricherProvider).enrichMissingForDive(diveId!),
+  );
 
   // The face and the profile.
   var profile = <DiveProfilePoint>[];
@@ -81,6 +92,7 @@ Future<OverlaySources> readOverlaySources(
   var unconfirmed = const <String>{};
   var names = const <String, String>{};
   int? scannedMs, videoMs;
+  var analysed = false;
   if (marineLifeLabelsShown) {
     final found = item.isVideo
         ? await _readOnce(ref, videoTracksProvider(item.id).future)
@@ -114,24 +126,30 @@ Future<OverlaySources> readOverlaySources(
                 ),
       };
     }
-    if (item.isVideo) {
-      try {
-        final run = await ref
-            .read(mediaIdentificationRepositoryProvider)
-            .runFor(item.id);
+    try {
+      final run = await ref
+          .read(mediaIdentificationRepositoryProvider)
+          .runFor(item.id);
+      // An item analysed with nothing found is not one never analysed.
+      analysed = speciesWereLookedFor(
+        found: found?.length ?? 0,
+        hasRun: run != null,
+      );
+      if (item.isVideo) {
         final scanned = run?.scannedMs;
         final total = run?.videoDurationMs;
         if (scanned != null && total != null && scanned < total) {
           scannedMs = scanned;
           videoMs = total;
         }
-      } on Object catch (e, stackTrace) {
-        _log.warning(
-          'Reading a video\'s scan failed',
-          error: e,
-          stackTrace: stackTrace,
-        );
       }
+    } on Object catch (e, stackTrace) {
+      analysed = species.isNotEmpty;
+      _log.warning(
+        'Reading an item\'s analysis failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
     }
   }
 
@@ -146,7 +164,7 @@ Future<OverlaySources> readOverlaySources(
     diveReason: diveReason,
     speciesReason: marineLifeLabelsShown
         ? speciesLayerReason(
-            analysed: species.isNotEmpty,
+            analysed: analysed,
             hasNames: hasExportableNames(species, video: item.isVideo),
           )
         : LayerUnavailable.notAnalysed,
@@ -154,6 +172,36 @@ Future<OverlaySources> readOverlaySources(
     videoMs: videoMs,
   );
 }
+
+/// [own] when the item carries its enrichment; else the [stored] one; else,
+/// for an item on a dive ([diveId]), the one [enrich] works out for the
+/// dive's media, as the viewer's backfill does. Null when none can be had.
+Future<MediaEnrichment?> resolveEnrichment({
+  required MediaEnrichment? own,
+  required String? diveId,
+  required Future<MediaEnrichment?> Function() stored,
+  required Future<void> Function() enrich,
+}) async {
+  if (own != null) return own;
+  try {
+    final found = await stored();
+    if (found != null || diveId == null) return found;
+    await enrich();
+    return await stored();
+  } on Object catch (e, stackTrace) {
+    _log.warning(
+      'Reading an item\'s place in its dive failed',
+      error: e,
+      stackTrace: stackTrace,
+    );
+    return null;
+  }
+}
+
+/// Whether an item was looked at for animals: some were [found], or an
+/// analysis run is stored for it (one that found none).
+bool speciesWereLookedFor({required int found, required bool hasRun}) =>
+    found > 0 || hasRun;
 
 /// Whether any of [shown] has a name an export carries: a tag, or the
 /// app's confident name.

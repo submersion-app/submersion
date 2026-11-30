@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 /// The overlay a video export draws over its frames (issue #5143).
@@ -45,10 +48,9 @@ void main() {
   });
 
   test('toChannel carries the sprites and the placements', () {
+    final sprite = p.join(Directory.systemTemp.path, 's', '3.png');
     final timeline = OverlayTimeline(
-      sprites: const [
-        OverlaySprite(id: 3, path: '/tmp/s/3.png', width: 64, height: 32),
-      ],
+      sprites: [OverlaySprite(id: 3, path: sprite, width: 64, height: 32)],
       placements: [
         OverlayPlacement(
           spriteId: 3,
@@ -63,7 +65,7 @@ void main() {
     );
     expect(timeline.toChannel(), {
       'sprites': [
-        {'id': 3, 'path': '/tmp/s/3.png', 'w': 64, 'h': 32},
+        {'id': 3, 'path': sprite, 'w': 64, 'h': 32},
       ],
       'placements': [
         {

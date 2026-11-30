@@ -255,7 +255,11 @@ class ChannelTranscodeEngine implements TranscodeEngine, ColorEncoder {
       // An encoder that turned a rotated clip's frames upright (Media
       // Foundation) leaves the copy's matrix plain; give it the source's.
       // Done before the location is added: that rewrites the moov.
-      final sourceMatrix = recording.videoMatrix;
+      final sourceMatrix = _scaledTranslation(
+        recording.videoMatrix,
+        await readMp4DisplaySize(source),
+        outputShortSide,
+      );
       final copyMatrix = copy.videoMatrix;
       if (sourceMatrix != null &&
           copyMatrix != null &&
@@ -308,3 +312,27 @@ List<double> _turnOf(List<int>? m) => m == null || m.length < 5
     : [
         for (final i in const [0, 1, 3, 4]) m[i] / 65536,
       ];
+
+/// [matrix] (nine 16.16 values) with its translation brought down as a copy
+/// of a [display]-sized source is to [shortSide] (issue #5143): the
+/// translation is in stored pixels, so a turned clip made smaller must move
+/// by its own size. Unchanged when nothing is brought down.
+List<int>? _scaledTranslation(
+  List<int>? matrix,
+  ({int width, int height})? display,
+  int? shortSide,
+) {
+  if (matrix == null || display == null || shortSide == null) return matrix;
+  final out = scaledOutputSize(
+    width: display.width,
+    height: display.height,
+    shortSide: shortSide,
+  );
+  final from = display.width < display.height ? display.width : display.height;
+  final to = out.width < out.height ? out.width : out.height;
+  if (to == from) return matrix;
+  return [
+    for (var i = 0; i < 9; i++)
+      i == 6 || i == 7 ? (matrix[i] * to / from).round() : matrix[i],
+  ];
+}

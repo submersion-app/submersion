@@ -105,7 +105,13 @@ final class ColorEncoder {
       mediaType: .video,
       outputSettings: traits.writerSettings(width: outSize.width, height: outSize.height))
     videoIn.expectsMediaDataInRealTime = false
-    videoIn.transform = videoTrack.preferredTransform
+    // The transform's translation is in stored pixels (an iPhone portrait
+    // clip moves by its height): a copy brought down moves by its own.
+    let turn = videoTrack.preferredTransform
+    let shrink = CGFloat(outSize.height) / CGFloat(max(1, traits.height))
+    videoIn.transform = CGAffineTransform(
+      a: turn.a, b: turn.b, c: turn.c, d: turn.d,
+      tx: turn.tx * shrink, ty: turn.ty * shrink)
     guard writer.canAdd(videoIn) else {
       throw ColorEncodeError.unsupported(
         "cannot encode \(traits.codec.rawValue) at \(outSize.width)x\(outSize.height)")

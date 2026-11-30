@@ -131,6 +131,44 @@ void main() {
     expect(args!['turn'], [0.0, 1.0, -1.0, 0.0]);
   });
 
+  test(
+    'a turned clip brought down keeps its matrix moving by its new size',
+    () async {
+      // An iPhone portrait clip: stored 1920x1080, turned a quarter, moved by
+      // its stored height. An engine that writes a plain matrix (Media
+      // Foundation) has the source's copied in, its move brought down too.
+      final dir = await Directory.systemTemp.createTemp('turn_scale');
+      addTearDown(() => dir.delete(recursive: true));
+      final source = File(p.join(dir.path, 'in.mov'));
+      const iphone = [0, 0x10000, 0, -0x10000, 0, 0, 1080 << 16, 0, 0x40000000];
+      await source.writeAsBytes(
+        movie([
+          mvhd(DateTime.utc(2026)),
+          trak(iphone, width: 1920, height: 1080),
+        ], moovLast: true),
+      );
+      final output = File(p.join(dir.path, 'out.mp4'));
+      messenger.setMockMethodCallHandler(methods, (call) async {
+        await output.writeAsBytes(
+          movie([
+            mvhd(DateTime.utc(2026)),
+            trak(identityMatrix, width: 1280, height: 720),
+          ], moovLast: true),
+        );
+        return null;
+      });
+      await ChannelTranscodeEngine().encodeWithColor(
+        source: source,
+        output: output,
+        timeline: timeline,
+        outputShortSide: 720,
+      );
+      final matrix = await readMp4VideoMatrix(output);
+      expect(matrix![6], 720 << 16);
+      expect(matrix.sublist(0, 6), iphone.sublist(0, 6));
+    },
+  );
+
   test('without an overlay none goes over the channel', () async {
     Map<Object?, Object?>? args;
     messenger.setMockMethodCallHandler(methods, (call) async {
