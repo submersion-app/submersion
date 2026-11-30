@@ -55,6 +55,7 @@ void main() {
     PlanTrimSource? planSource,
     PlanTrimSource? Function()? planSourceOf,
     bool withCylinderPreset = true,
+    Widget Function(Widget page)? host,
   }) async {
     tester.view.physicalSize = const Size(800, 6000);
     tester.view.devicePixelRatio = 2;
@@ -93,7 +94,9 @@ void main() {
             buoyancyTwinProvider(e.key).overrideWith((ref) async => e.value),
           ...overrides,
         ],
-        child: TrimCalculatorPage(diveId: diveId, embedded: embedded),
+        child: (host ?? (page) => page)(
+          TrimCalculatorPage(diveId: diveId, embedded: embedded),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -293,6 +296,29 @@ void main() {
       recent: recent,
     );
     expect(find.text('#55'), findsOneWidget);
+  });
+
+  testWidgets('a route without a dive goes back to From your gear', (
+    tester,
+  ) async {
+    Widget page(String? diveId) => TrimCalculatorPage(diveId: diveId);
+    final host = ValueNotifier<String?>('d1');
+    addTearDown(host.dispose);
+    await pump(
+      tester,
+      diveId: 'd1',
+      dives: {'d1': dive('d1', 12)},
+      outcomes: {'d1': buoyancyOutcome()},
+      host: (child) => ValueListenableBuilder<String?>(
+        valueListenable: host,
+        builder: (context, id, _) => page(id),
+      ),
+    );
+    expect(find.byType(TrimDiveStart), findsOneWidget);
+    host.value = null;
+    await tester.pumpAndSettle();
+    expect(find.byType(TrimGearStart), findsOneWidget);
+    expect(find.byType(TrimDiveStart), findsNothing);
   });
 
   testWidgets('the header names the site, where it is, and when', (

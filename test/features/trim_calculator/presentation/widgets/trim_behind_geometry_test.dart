@@ -139,6 +139,25 @@ void main() {
     },
   );
 
+  test('a drop on a leaning diver is read along the leaning spine', () {
+    final g = layout([
+      el('l', 6, TrimSpot.hipPockets, lateral: TrimLateral.left),
+    ]);
+    expect(g.tiltDeg, lessThan(-10));
+    // Far up the leaning spine the drawn spine sits well off the upright
+    // one; a drop on it is still the spine.
+    final up = g.toScreen(g.centre + Offset(0, -box.height));
+    expect((up.dx - g.centre.dx).abs(), greaterThan(40));
+    expect(g.sideAt(up), TrimLateral.centre);
+    final down = g.toScreen(g.centre + Offset(0, box.height));
+    expect(g.sideAt(down), TrimLateral.centre);
+    // And each side of it is that side, as drawn.
+    final left = g.toScreen(g.centre + Offset(-box.width / 3, -box.height));
+    expect(g.sideAt(left), TrimLateral.left);
+    final right = g.toScreen(g.centre + Offset(box.width / 3, box.height));
+    expect(g.sideAt(right), TrimLateral.right);
+  });
+
   test('a sidemount rig fits inside the box', () {
     final g = layout([
       el(

@@ -241,10 +241,22 @@ class TrimBehindGeometry {
         );
   }
 
+  /// [p] on screen back where it was before the lean: [toScreen] undone.
+  Offset fromScreen(Offset p) {
+    final a = -tiltDeg * math.pi / 180;
+    final d = p - centre;
+    return centre +
+        Offset(
+          d.dx * math.cos(a) - d.dy * math.sin(a),
+          d.dx * math.sin(a) + d.dy * math.cos(a),
+        );
+  }
+
   /// The side a piece dropped at [p] goes to: the side of the spine it is
-  /// on, or both sides close to the spine.
+  /// on, or both sides close to the spine, read along the spine as drawn,
+  /// leaning with the diver.
   TrimLateral sideAt(Offset p) {
-    final dx = p.dx - centre.dx;
+    final dx = fromScreen(p).dx - centre.dx;
     if (dx.abs() < _bothBandOfHeight * heightM * scale) {
       return TrimLateral.centre;
     }

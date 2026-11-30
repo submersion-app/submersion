@@ -51,8 +51,10 @@ class _TrimCalculatorPageState extends State<TrimCalculatorPage> {
   @override
   void didUpdateWidget(TrimCalculatorPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.diveId != null && widget.diveId != oldWidget.diveId) {
-      _choose(TrimStart.dive);
+    // A link to a dive opens From a dive; the bare route opens From your
+    // gear, as the page always opens without one.
+    if (widget.diveId != oldWidget.diveId) {
+      _choose(widget.diveId == null ? TrimStart.gear : TrimStart.dive);
     }
   }
 
