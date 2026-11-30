@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_gap_field.dart';
+import 'package:submersion/features/dive_sites/domain/catalogue_gaps/catalogue_updates.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 
@@ -28,6 +29,7 @@ class CataloguePair extends Equatable {
     required this.kind,
     required this.fields,
     this.distanceMeters,
+    this.updates = const {},
   });
 
   final DiveSite site;
@@ -40,6 +42,12 @@ class CataloguePair extends Equatable {
   /// How far apart the two are; null when either has no position.
   final double? distanceMeters;
 
+  /// For a linked site, the record's changes to values the site holds
+  /// since the diver last saw them (issue #5218), in the order shown.
+  final Map<CatalogueGapField, SiteFieldUpdate> updates;
+
+  bool get hasUpdates => updates.isNotEmpty;
+
   /// Whether applying the pair links the site: true unless it is linked
   /// already.
   bool get addsLink => site.catalogueId == null;
@@ -47,20 +55,44 @@ class CataloguePair extends Equatable {
   /// Whether the pair is listed ticked. Only a pair the app is sure of,
   /// and never one that would give the site a position or whose record
   /// has not been checked against a traceable source: those the diver
-  /// ticks themselves.
+  /// ticks themselves. A pair with nothing to fill and only updates that
+  /// start unticked has nothing a tick would apply.
   bool get preTicked =>
       (kind == CataloguePairKind.linked || kind == CataloguePairKind.sure) &&
       !fields.contains(CatalogueGapField.position) &&
-      record.trust == CatalogueTrust.verified;
+      record.trust == CatalogueTrust.verified &&
+      (fields.isNotEmpty || updates.values.any((u) => u.startTicked));
 
-  /// The site, the record and the fields on offer. The notice on the
-  /// Sites page remembers these, so a pair whose offer has grown counts as
-  /// new.
+  /// The updates a tick on the list applies: those that start ticked. An
+  /// update that starts unticked stays offered until answered in the
+  /// comparison (issue #5218).
+  Map<CatalogueGapField, SiteFieldUpdate> get tickedUpdates => {
+    for (final MapEntry(:key, :value) in updates.entries)
+      if (value.startTicked) key: value,
+  };
+
+  /// The site, the record, the fields on offer and each update with its
+  /// new value. The notice on the Sites page remembers these, so a pair
+  /// whose offer has grown, or whose record changed a value again, counts
+  /// as new.
   String get key {
     final names = [for (final field in fields) field.name]..sort();
-    return '${site.id}|${record.id}|${names.join(',')}';
+    final base = '${site.id}|${record.id}|${names.join(',')}';
+    if (updates.isEmpty) return base;
+    final changed = [
+      for (final MapEntry(:key, :value) in updates.entries)
+        '${key.name}=${value.now}',
+    ]..sort();
+    return '$base|${changed.join(',')}';
   }
 
   @override
-  List<Object?> get props => [site, record, kind, fields, distanceMeters];
+  List<Object?> get props => [
+    site,
+    record,
+    kind,
+    fields,
+    distanceMeters,
+    updates,
+  ];
 }

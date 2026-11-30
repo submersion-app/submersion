@@ -184,6 +184,10 @@ class CatalogueGapService {
         for (final entry in typeIds.entries)
           if (entry.value.isNotEmpty) entry.key,
       },
+      siteTypeIds: {
+        for (final entry in typeIds.entries) entry.key: entry.value.toSet(),
+      },
+      catalogueDate: await _catalogue.generatedAt(),
       claimed: linkedCatalogueIds(all),
       candidates: PairingCandidates(
         linkedRecords: linked,
