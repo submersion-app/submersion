@@ -1743,6 +1743,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get o2Toxicity_daily => 'Quotidien';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Jours consécutifs : $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1782,9 +1787,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Dernière plongée : +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Hebdomadaire';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -67585,11 +67587,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Départ est le CNS% hérité des plongées précédentes, déjà réduit par le temps écoulé. Cette plongée est ce que la plongée elle-même a ajouté.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU quotidien et hebdomadaire';
+  String get info_term_otuWindows_label =>
+      'OTU sur des jours de plongée consécutifs';
 
   @override
   String get info_term_otuWindows_body =>
-      'L\'OTU quotidien compte chaque plongée depuis minuit et l\'OTU hebdomadaire est un total glissant des sept derniers jours. Chacun est affiché face à la limite de l\'application pour cette période.';
+      'Les OTU s\'additionnent sur des jours de plongée consécutifs et sont comparées à la limite REPEX pour ce nombre de jours : 850 pour un jour, 1400 pour deux, 2660 pour sept, 4500 pour quinze ou plus. La barre du jour montre ce qu\'il en reste pour la journée, 850 au plus ; un jour civil sans plongée relance le décompte.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 maximale';
@@ -68004,7 +68007,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'Le CNS% suit les limites d\'exposition à la ppO2 de la NOAA et diminue avec une demi-vie de 90 minutes après la plongée. L\'OTU quotidien repart à minuit et l\'OTU hebdomadaire couvre les sept derniers jours.';
+      'Le CNS% suit les limites d\'exposition à la ppO2 de la NOAA et diminue avec une demi-vie de 90 minutes après la plongée. L\'OTU s\'additionne sur des jours de plongée consécutifs face aux limites REPEX et repart après un jour sans plongée.';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

@@ -993,6 +993,15 @@
     }
   },
   "o2Toxicity_daily": "Daily",
+  "o2Toxicity_otuRun": "Days in a row: {days}",
+  "@o2Toxicity_otuRun": {
+    "description": "Label of the OTU bar for a run of consecutive diving days; days is e.g. 3 or 15+",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "o2Toxicity_otuSemantics": "{label}: {value} of {limit} OTU, {percent} percent",
   "@o2Toxicity_otuSemantics": {
     "placeholders": {
@@ -1055,7 +1064,6 @@
       }
     }
   },
-  "o2Toxicity_weekly": "Weekly",
   "trips_story_dayLabel": "Day {number}",
   "@trips_story_dayLabel": {
     "placeholders": {
@@ -39443,8 +39451,8 @@
   "info_term_decoStatus_body": "NO DECO means a direct ascent fits the model at that moment. DECO means at least one stop is required before surfacing.",
   "info_term_cnsStartAdded_label": "Start and this dive",
   "info_term_cnsStartAdded_body": "Start is the CNS% carried in from earlier dives, already reduced by the time since. This dive is what the dive itself added on top.",
-  "info_term_otuWindows_label": "Daily and weekly OTU",
-  "info_term_otuWindows_body": "Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app's limit for that period.",
+  "info_term_otuWindows_label": "OTU over consecutive diving days",
+  "info_term_otuWindows_body": "OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.",
   "info_term_maxPpO2_label": "Max ppO2",
   "info_term_maxPpO2_body": "The highest oxygen partial pressure breathed during the dive.",
   "info_term_timeAboveLimit_label": "Time above the ppO2 limit",
@@ -39574,7 +39582,7 @@
   "info_diveLog_decoStatus_summary": "What the decompression model reports at the cursor time: whether stops are needed, and how much time or depth remains.",
   "info_diveLog_decoStatus_background": "The app runs the Buhlmann ZHL-16C model with the gradient factors on the GF chip. A dive computer with another model or settings can show different numbers.",
   "info_diveLog_o2Toxicity_summary": "How much oxygen exposure the dive added, on the short-term CNS clock and the slower OTU dose.",
-  "info_diveLog_o2Toxicity_background": "CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.",
+  "info_diveLog_o2Toxicity_background": "CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving.",
   "info_diveLog_gasSwitches_summary": "How each gas switch compared with the deepest point where that gas was within its ppO2 limit.",
   "info_diveLog_tissueLoading_summary": "How loaded each of the model's 16 compartments is with inert gas at the cursor time.",
   "info_diveLog_tissueLoading_background": "The model is Buhlmann ZHL-16C, which tracks nitrogen and helium separately in each compartment. Load counts only what sits above the surface level, so fully off-gassed bars never read zero.",

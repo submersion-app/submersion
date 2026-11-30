@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -139,12 +140,6 @@ class CnsOtuStatusCard extends StatelessWidget {
   /// residual fraction too small to act on.
   static const double _loadEpsilon = 1.0;
 
-  /// How long a profile-less last dive keeps the readout in its warning
-  /// state: as long as the dive can still be inside the rolling 7-day OTU
-  /// window. Its CNS% has long decayed by then, so after it the unknown
-  /// exposure can no longer matter.
-  static const Duration _unknownExposureSpan = Duration(days: 7);
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -156,14 +151,15 @@ class CnsOtuStatusCard extends StatelessWidget {
     }
 
     // True instants: CNS%, tissues and the "ended ... ago" line all measure
-    // elapsed time. Only daily OTU stays on clock digits, because it belongs
-    // to a calendar day rather than a span.
+    // elapsed time. Only the OTU run stays on clock digits, because it is
+    // counted in calendar days rather than a span.
     final now = clock.now().toUtc();
     final elapsed = now.isAfter(snap.lastDiveEnd)
         ? now.difference(snap.lastDiveEnd)
         : Duration.zero;
-    final dailyOtu = CnsOtuLiveService.currentOtuDaily(
-      dailyOtu: snap.dailyOtu,
+    final otuRun = CnsOtuLiveService.currentOtuRun(
+      otuRun: snap.otuRun,
+      lastDay: snap.otuRunLastDay,
       computedAt: snap.computedAt,
       now: NoFlyService.wallClockNowUtc(),
     );
@@ -224,9 +220,10 @@ class CnsOtuStatusCard extends StatelessWidget {
 
     final exposure = snap.exposure;
     if (exposure == null) {
-      // The unknown exposure no longer matters, but "no active load" still
-      // waits for the tissues, the same classification as below.
-      if (elapsed >= _unknownExposureSpan &&
+      // Once the run it belongs to has ended (at least a day after it, so its
+      // CNS% has decayed too), the unknown exposure no longer matters, but
+      // "no active load" still waits for the tissues.
+      if (otuRun == null &&
           (tissueState == null || tissueState == TissueLoadState.settled)) {
         return _withLastDiveHeader(snap, elapsed, l10n, theme, [
           _clearCard(l10n, theme),
@@ -236,8 +233,10 @@ class CnsOtuStatusCard extends StatelessWidget {
       }
       return _withLastDiveHeader(snap, elapsed, l10n, theme, [
         const _NoProfileWarningCard(),
-        const SizedBox(height: 8),
-        _OtuTotalsCard(dailyOtu: dailyOtu, weeklyOtu: snap.weeklyOtu),
+        if (otuRun != null) ...[
+          const SizedBox(height: 8),
+          _OtuTotalsCard(otuRun: otuRun),
+        ],
         // Without a profile there is no tissue data either; the warning
         // above already says why, so no second "not available" note.
         if (currentTissue != null) ...[
@@ -263,16 +262,15 @@ class CnsOtuStatusCard extends StatelessWidget {
         unknownDiveAge + elapsed < CnsTable.cnsRecoveryWindow;
 
     // Tissues that have not settled count as active too. Without this,
-    // CNS/OTU decaying below their own epsilons (CNS within ~15h, daily OTU
-    // at midnight) would read as "no active load" while the tissues are
+    // CNS/OTU decaying below their own epsilons (CNS within ~15h, the OTU
+    // run a day after it) would read as "no active load" while the tissues are
     // still loaded, or still visibly moving (refilling with nitrogen after
     // oxygen deco). "No active load" and the "no residual tissue load" note
     // read the same classification, so they appear together.
     final hasActiveLoad =
         liveCns >= _loadEpsilon ||
         cnsMayBeHigher ||
-        dailyOtu >= _loadEpsilon ||
-        snap.weeklyOtu >= _loadEpsilon ||
+        (otuRun?.otu ?? 0) >= _loadEpsilon ||
         (tissueState != null && tissueState != TissueLoadState.settled);
     if (!hasActiveLoad) {
       return _withLastDiveHeader(snap, elapsed, l10n, theme, [
@@ -290,8 +288,7 @@ class CnsOtuStatusCard extends StatelessWidget {
         // last dive itself, not the live readout this page is for.
         showDetails: false,
         liveCns: liveCns,
-        dailyOtu: dailyOtu,
-        weeklyOtu: snap.weeklyOtu,
+        otuRun: otuRun,
         showCnsMinimumNote: cnsMayBeHigher,
       ),
       const SizedBox(height: 8),
@@ -452,13 +449,12 @@ class _NoProfileWarningCard extends StatelessWidget {
   }
 }
 
-/// The OTU totals that are still known when the last dive has no profile:
-/// today's and the rolling week's, from the dives that do have one.
+/// The OTU still known when the last dive has no profile: the run's total
+/// from the dives that do have one.
 class _OtuTotalsCard extends StatelessWidget {
-  final double dailyOtu;
-  final double weeklyOtu;
+  final OtuRun otuRun;
 
-  const _OtuTotalsCard({required this.dailyOtu, required this.weeklyOtu});
+  const _OtuTotalsCard({required this.otuRun});
 
   @override
   Widget build(BuildContext context) {
@@ -476,14 +472,14 @@ class _OtuTotalsCard extends StatelessWidget {
             const SizedBox(height: 8),
             OtuLimitProgressRow(
               label: l10n.o2Toxicity_daily,
-              value: dailyOtu,
-              limit: O2Exposure.dailyOtuLimit,
+              value: otuRun.dayOtu,
+              limit: otuRun.dayLimit,
             ),
             const SizedBox(height: 6),
             OtuLimitProgressRow(
-              label: l10n.o2Toxicity_weekly,
-              value: weeklyOtu,
-              limit: O2Exposure.weeklyOtuLimit,
+              label: otuRunLabel(l10n, otuRun),
+              value: otuRun.otu,
+              limit: otuRun.runLimit,
             ),
           ],
         ),

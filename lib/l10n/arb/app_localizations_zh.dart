@@ -1669,6 +1669,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get o2Toxicity_daily => '每日';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return '连续天数：$days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1708,9 +1713,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return '上次潜水：+$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => '每周';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -63305,11 +63307,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '起始值是之前潜水留下、并已随时间下降的 CNS%。本次潜水是这次潜水本身新增的部分。';
 
   @override
-  String get info_term_otuWindows_label => '每日与每周 OTU';
+  String get info_term_otuWindows_label => '连续潜水日的OTU';
 
   @override
   String get info_term_otuWindows_body =>
-      '每日 OTU 统计午夜以来的所有潜水，每周 OTU 是最近七天的滚动总和。两者都与应用对应时段的限值并列显示。';
+      'OTU在连续潜水日中累计，并与该天数对应的REPEX限值比较：1天850，2天1400，7天2660，15天及以上4500。当日条显示当天剩余的额度，最多850；没有潜水的一个日历日会重新开始计数。';
 
   @override
   String get info_term_maxPpO2_label => '最大 ppO2';
@@ -63687,7 +63689,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。每日 OTU 在午夜重置，每周 OTU 覆盖最近七天。';
+      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。OTU 在连续潜水日中按 REPEX 限值累计，在一天不潜水后重新开始。';
 
   @override
   String get info_diveLog_gasSwitches_summary => '每次换气与该气体处于 ppO2 限值内的最深点相比如何。';

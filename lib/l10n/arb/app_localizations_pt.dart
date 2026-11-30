@@ -1741,6 +1741,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get o2Toxicity_daily => 'Diário';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Dias seguidos: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1780,9 +1785,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Último mergulho: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Semanal';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -67422,11 +67424,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Início é o CNS% herdado de mergulhos anteriores, já reduzido pelo tempo decorrido. Este mergulho é o que o próprio mergulho acrescentou.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU diário e semanal';
+  String get info_term_otuWindows_label =>
+      'OTU em dias de mergulho consecutivos';
 
   @override
   String get info_term_otuWindows_body =>
-      'O OTU diário conta cada mergulho desde a meia-noite e o semanal é um total móvel dos últimos sete dias. Cada um é mostrado face ao limite da aplicação para esse período.';
+      'As OTU somam-se ao longo de dias de mergulho consecutivos e são comparadas com o limite REPEX para esse número de dias: 850 para um dia, 1400 para dois, 2660 para sete, 4500 para quinze ou mais. A barra do dia mostra o que resta disso para o dia, no máximo 850; um dia de calendário sem mergulho inicia uma nova contagem.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 máxima';
@@ -67841,7 +67844,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'O CNS% segue os limites de exposição à ppO2 da NOAA e desce com uma semivida de 90 minutos após o mergulho. O OTU diário reinicia à meia-noite e o semanal cobre os últimos sete dias.';
+      'O CNS% segue os limites de exposição à ppO2 da NOAA e desce com uma semivida de 90 minutos após o mergulho. O OTU soma-se ao longo de dias de mergulho consecutivos face aos limites REPEX e recomeça após um dia sem mergulho.';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

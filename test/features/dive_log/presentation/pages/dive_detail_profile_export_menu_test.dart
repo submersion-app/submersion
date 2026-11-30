@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
@@ -78,7 +79,9 @@ void main() {
           sourceProfilesProvider(
             dive.id,
           ).overrideWith((ref) async => <String, SourceProfile>{}),
-          weeklyOtuProvider(dive.id).overrideWith((ref) async => 0.0),
+          otuRunProvider(
+            dive.id,
+          ).overrideWith((ref) async => const OtuRun.singleDay(0)),
         ],
         child: MaterialApp(
           // Pinned: the finders below are English, and the host machine's

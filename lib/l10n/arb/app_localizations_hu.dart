@@ -1739,6 +1739,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get o2Toxicity_daily => 'Napi';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Egymást követő napok: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1778,9 +1783,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Utolsó merülés: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Heti';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -67051,11 +67053,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kezdet a korábbi merülésekből áthozott CNS%, az azóta eltelt idővel már csökkentve. Ez a merülés az, amit maga a merülés hozzáadott.';
 
   @override
-  String get info_term_otuWindows_label => 'Napi és heti OTU';
+  String get info_term_otuWindows_label => 'OTU egymást követő merülőnapokon';
 
   @override
   String get info_term_otuWindows_body =>
-      'A napi OTU az éjfél óta tett merüléseket számolja, a heti OTU az utolsó hét nap gördülő összege. Mindkettő az alkalmazás adott időszakra vonatkozó határa mellett látható.';
+      'Az OTU az egymást követő merülőnapokon összeadódik, és az adott napszámra vonatkozó REPEX-határértékhez mérjük: egy napra 850, kettőre 1400, hétre 2660, tizenöt vagy több napra 4500. A napi sáv azt mutatja, mennyi marad ebből az adott napra, legfeljebb 850; egy merülés nélküli naptári nap új számlálást indít.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';
@@ -67467,7 +67469,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'A CNS% a NOAA ppO2-terhelési határait követi, és a merülés után 90 perces felezési idővel csökken. A napi OTU éjfélkor nullázódik, a heti OTU az utolsó hét napot fedi le.';
+      'A CNS% a NOAA ppO2-terhelési határait követi, és a merülés után 90 perces felezési idővel csökken. Az OTU az egymást követő merülőnapokon összeadódik a REPEX-határértékekhez mérve, és egy merülés nélküli nap után újraindul.';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

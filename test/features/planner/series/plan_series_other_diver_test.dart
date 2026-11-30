@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/database/database.dart' as db;
 import 'package:submersion/core/providers/provider.dart';
@@ -85,6 +86,36 @@ void main() {
 
     expect(follow?.followed.id, 'theirs');
     expect(follow?.followed.diveNumber, 7);
+  });
+
+  test('the follow carries the followed dive\'s OTU run (#5215)', () async {
+    final follow = await c.read(seriesFollowProvider('theirs').future);
+
+    // No analysis in this setup, so a one-day run with no OTU.
+    expect(follow?.otuRun, const OtuRun.singleDay(0));
+  });
+
+  test('a failed OTU run lookup leaves the run to the logged dives (#5215 '
+      'review)', () async {
+    final failing = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        divesProvider.overrideWith((ref) async => <Dive>[]),
+        profileAnalysisProvider.overrideWith((ref, id) async => null),
+        currentDiverIdProvider.overrideWith(
+          (ref) => MockCurrentDiverIdNotifier(),
+        ),
+        otuRunProvider.overrideWith(
+          (ref, id) async => throw StateError('run lookup failed'),
+        ),
+      ],
+    );
+    addTearDown(failing.dispose);
+
+    final follow = await failing.read(seriesFollowProvider('theirs').future);
+
+    expect(follow?.followed.id, 'theirs');
+    expect(follow?.otuRun, isNull);
   });
 
   test('a dive that is gone is still no follow', () async {

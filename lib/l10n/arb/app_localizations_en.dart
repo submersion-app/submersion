@@ -1726,6 +1726,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get o2Toxicity_daily => 'Daily';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Days in a row: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1765,9 +1770,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Last dive: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Weekly';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -66423,11 +66425,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start is the CNS% carried in from earlier dives, already reduced by the time since. This dive is what the dive itself added on top.';
 
   @override
-  String get info_term_otuWindows_label => 'Daily and weekly OTU';
+  String get info_term_otuWindows_label => 'OTU over consecutive diving days';
 
   @override
   String get info_term_otuWindows_body =>
-      'Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app\'s limit for that period.';
+      'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.';
 
   @override
   String get info_term_maxPpO2_label => 'Max ppO2';
@@ -66840,7 +66842,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.';
+      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving.';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

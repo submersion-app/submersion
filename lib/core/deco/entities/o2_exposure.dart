@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 
 /// Represents oxygen toxicity exposure during a dive.
 ///
@@ -87,20 +88,12 @@ class O2Exposure extends Equatable {
   /// Whether ppO2 exceeded the diver's maximum deco limit ([criticalThreshold])
   bool get ppO2Critical => maxPpO2 > criticalThreshold;
 
-  /// Daily OTU limit (typically 300 for single day, 850 cumulative)
-  static const double dailyOtuLimit = 300.0;
-
-  /// OTU as percentage of daily limit
-  double get otuPercentOfDaily => (otu / dailyOtuLimit) * 100;
-
   /// Total OTU for the day (prior dives + this dive)
   double get otuDaily => otuStart + otu;
 
-  /// Weekly OTU limit (REPEX guidelines)
-  static const double weeklyOtuLimit = 850.0;
-
-  /// Daily OTU as percentage of daily limit (using cumulative daily total)
-  double get otuDailyPercentOfLimit => (otuDaily / dailyOtuLimit) * 100;
+  /// The dive's own day as a one-day run, for showing before the real run
+  /// (which can reach back over earlier days) has loaded.
+  OtuRun get ownDayOtuRun => OtuRun.singleDay(otuDaily);
 
   /// CNS formatted as percentage string
   String get cnsFormatted => '${cnsEnd.toStringAsFixed(0)}%';

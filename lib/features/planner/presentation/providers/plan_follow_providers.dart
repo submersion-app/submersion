@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -67,7 +68,15 @@ final seriesFollowProvider = FutureProvider.autoDispose
       }
 
       final statuses = analysis?.decoStatuses;
+      // Without it the series counts the run from the dives above alone.
+      OtuRun? otuRun;
+      try {
+        otuRun = await ref.watch(otuRunProvider(diveId).future);
+      } catch (_) {
+        otuRun = null;
+      }
       return SeriesFollow(
+        otuRun: otuRun,
         loggedDives: logged,
         endTissues: statuses == null || statuses.isEmpty
             ? null

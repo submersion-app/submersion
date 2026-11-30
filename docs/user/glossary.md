@@ -42,7 +42,7 @@ Common diving and app terms used throughout this guide, in alphabetical order.
 
 **OC (open circuit):** Standard scuba: you breathe from a cylinder through a regulator and exhale each breath into the water. This is Submersion's default dive mode; the others are CCR, SCR and Gauge. See [Logging Dives](dive-logging.md).
 
-**OTU (oxygen tolerance unit):** A measure of total lung (pulmonary) oxygen exposure, from the formula OTU = t × ((ppO₂ − 0.5) / 0.5)^0.833, where t is time in minutes. Submersion shows OTU as a profile overlay, and **Current CNS/OTU load** compares it with a daily limit of 300 and a weekly limit of 850. See [Dive Profiles & Deco](dive-profiles.md).
+**OTU (oxygen tolerance unit):** A measure of total lung (pulmonary) oxygen exposure, from the formula OTU = t × ((ppO₂ − 0.5) / 0.5)^0.833, where t is time in minutes. Submersion shows OTU as a profile overlay and adds it up over consecutive diving days, comparing the total with the REPEX limit for that many days (850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen) and each day with 850. A calendar day without a dive starts a new count. See [Dive Profiles & Deco](dive-profiles.md).
 
 **ppO₂ / ppN₂ / ppHe (partial pressures):** The pressure from one gas in a mix, in bar: the ambient pressure times that gas's fraction (ppO₂ = ambient pressure × O₂ fraction). Submersion plots all three as profile overlays; ppHe only on trimix dives. Your open-circuit ppO₂ limits are 1.4 bar working and 1.6 bar maximum by default, set in [Settings](settings.md#oxygen-toxicity). See [Dive Profiles & Deco](dive-profiles.md).
 

@@ -559,6 +559,18 @@ class DivePlanState extends Equatable {
   /// #3565). Null = none carried.
   final double? initialOtu;
 
+  /// Days in the run of consecutive diving days this dive joins, its own day
+  /// included (#5215). Null = one.
+  final int? initialOtuRunDays;
+
+  /// OTU from that run's earlier dives not already in [initialOtu]. Null =
+  /// none.
+  final double? initialOtuRunPrior;
+
+  /// The part of [initialOtu] from earlier calendar days than this dive's.
+  /// Null = none.
+  final double? initialOtuEarlierDays;
+
   /// Logged dive this plan follows (tissue seeding source).
   final String? sourceDiveId;
 
@@ -749,6 +761,9 @@ class DivePlanState extends Equatable {
     this.initialTissueEnvironment,
     this.initialCns,
     this.initialOtu,
+    this.initialOtuRunDays,
+    this.initialOtuRunPrior,
+    this.initialOtuEarlierDays,
     this.sourceDiveId,
     this.linkedDiveId,
     this.siteId,
@@ -861,6 +876,9 @@ class DivePlanState extends Equatable {
     DiveEnvironment? initialTissueEnvironment,
     double? initialCns,
     double? initialOtu,
+    int? initialOtuRunDays,
+    double? initialOtuRunPrior,
+    double? initialOtuEarlierDays,
     String? sourceDiveId,
     String? linkedDiveId,
     String? siteId,
@@ -982,6 +1000,15 @@ class DivePlanState extends Equatable {
           : (initialTissueEnvironment ?? this.initialTissueEnvironment),
       initialCns: clearInitialExposure ? null : (initialCns ?? this.initialCns),
       initialOtu: clearInitialExposure ? null : (initialOtu ?? this.initialOtu),
+      initialOtuRunDays: clearInitialExposure
+          ? null
+          : (initialOtuRunDays ?? this.initialOtuRunDays),
+      initialOtuRunPrior: clearInitialExposure
+          ? null
+          : (initialOtuRunPrior ?? this.initialOtuRunPrior),
+      initialOtuEarlierDays: clearInitialExposure
+          ? null
+          : (initialOtuEarlierDays ?? this.initialOtuEarlierDays),
       sourceDiveId: clearSourceDiveId
           ? null
           : (sourceDiveId ?? this.sourceDiveId),
@@ -1103,6 +1130,9 @@ class DivePlanState extends Equatable {
     initialTissueEnvironment,
     initialCns,
     initialOtu,
+    initialOtuRunDays,
+    initialOtuRunPrior,
+    initialOtuEarlierDays,
     sourceDiveId,
     linkedDiveId,
     siteId,
