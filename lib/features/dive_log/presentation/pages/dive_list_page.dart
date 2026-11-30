@@ -41,9 +41,9 @@ import 'package:submersion/features/dive_log/presentation/providers/view_config_
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_add_fab.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_content.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_list_mini_profile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_map_content.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_numbering_dialog.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/estimated_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_panel.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_summary_widget.dart';
@@ -984,7 +984,10 @@ class DiveListTile extends ConsumerWidget {
                           child: SizedBox(
                             width: chartWidth,
                             height: 50,
-                            child: DiveProfileMiniChart(
+                            // Scrubbable, and marks the profile cursor
+                            // (#5223).
+                            child: DiveListMiniProfile(
+                              diveId: diveId,
                               profile: profile,
                               height: 50,
                               color: accentColor,
