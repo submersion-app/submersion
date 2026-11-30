@@ -24078,9 +24078,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_tryout_reset => 'Visszaállítás';
 
   @override
-  String get trim_tryout_moveTo => 'Áthelyezés ide';
-
-  @override
   String trim_tryout_testWeight(String unit) {
     return 'Súly ($unit)';
   }
@@ -24174,23 +24171,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_roll_right => 'jobbra dől';
 
   @override
-  String get trim_rollReading_level => 'No roll';
+  String get trim_rollReading_level => 'Nincs dőlés';
 
   @override
-  String get trim_rollReading_slightlyLeft => 'Rolls slightly left';
+  String get trim_rollReading_slightlyLeft => 'Kissé balra dől';
 
   @override
-  String get trim_rollReading_left => 'Rolls left';
+  String get trim_rollReading_left => 'Balra dől';
 
   @override
-  String get trim_rollReading_slightlyRight => 'Rolls slightly right';
+  String get trim_rollReading_slightlyRight => 'Kissé jobbra dől';
 
   @override
-  String get trim_rollReading_right => 'Rolls right';
+  String get trim_rollReading_right => 'Jobbra dől';
 
   @override
   String trim_behind_semantics(String reading) {
-    return 'From behind: $reading';
+    return 'Hátulról: $reading';
   }
 
   @override
@@ -24219,85 +24216,65 @@ class AppLocalizationsHu extends AppLocalizations {
       'Húzz át egy súlyt a másik oldalra, hogy oldalt válts.';
 
   @override
-  String trim_behind_left(String weight) {
-    return 'Bal $weight';
-  }
+  String get trim_gear_title => 'A felszerelés ezen a szetten';
 
   @override
-  String trim_behind_right(String weight) {
-    return 'Jobb $weight';
-  }
+  String get trim_gear_removeTest => 'Elem eltávolítása';
 
   @override
-  String trim_behind_summary(String left, String right) {
-    return 'Hátulról: bal oldalon $left, jobb oldalon $right.';
-  }
-
-  @override
-  String get trim_weights_title => 'Súlyok és felszerelés';
-
-  @override
-  String get trim_gear_title => 'Gear on this rig';
-
-  @override
-  String get trim_gear_removeTest => 'Remove this item';
-
-  @override
-  String get trim_lead_title => 'Your lead';
+  String get trim_lead_title => 'Az ólmod';
 
   @override
   String trim_lead_total(String weight) {
-    return '$weight in all';
+    return 'Összesen $weight';
   }
 
   @override
   String trim_lead_need(String weight) {
-    return 'You need about $weight.';
+    return 'Körülbelül $weight kell.';
   }
 
   @override
-  String get trim_lead_weight => 'Weight';
+  String get trim_lead_weight => 'Súly';
 
   @override
-  String get trim_lead_carriedIn => 'Carried in';
+  String get trim_lead_carriedIn => 'Hol van';
 
   @override
-  String get trim_lead_side => 'Side';
+  String get trim_lead_side => 'Oldal';
 
   @override
-  String get trim_lead_splitEvenly => 'Split evenly';
+  String get trim_lead_splitEvenly => 'Egyenlően elosztva';
 
   @override
-  String get trim_lead_add => 'Add a weight';
+  String get trim_lead_add => 'Súly hozzáadása';
 
   @override
-  String get trim_lead_remove => 'Remove this weight';
+  String get trim_lead_remove => 'Súly eltávolítása';
 
   @override
-  String get trim_start_gear => 'From your gear';
+  String get trim_start_gear => 'A felszerelésedből';
 
   @override
-  String get trim_start_dive => 'From a dive';
+  String get trim_start_dive => 'Egy merülésből';
 
   @override
-  String get trim_rig_title => 'Your rig';
+  String get trim_rig_title => 'A szetted';
 
   @override
   String trim_rig_checkedAt(String pressure) {
-    return 'Checked at the safety stop, cylinders at $pressure.';
+    return 'A biztonsági megállónál ellenőrizve, a palackok $pressure nyomáson.';
   }
 
   @override
-  String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
+  String get trim_rig_needCylinder =>
+      'Adj hozzá egy palackot, hogy lásd a trimmedet.';
 
   @override
   String get trim_section_diver => 'A búvárod';
 
   @override
   String get trim_section_trim => 'Trimm';
-
-  @override
-  String get trim_section_tryChange => 'Próbálj ki egy változtatást';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -24308,12 +24285,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String trim_weights_floats(String weight) {
     return 'Felhajt $weight';
   }
-
-  @override
-  String get trim_weights_side => 'Oldal';
-
-  @override
-  String get trim_side_split => 'Split';
 
   @override
   String trim_tryout_armsForward(String percent) {

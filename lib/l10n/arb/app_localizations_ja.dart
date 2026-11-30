@@ -23289,9 +23289,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_tryout_reset => 'リセット';
 
   @override
-  String get trim_tryout_moveTo => '移動先';
-
-  @override
   String trim_tryout_testWeight(String unit) {
     return '重さ（$unit）';
   }
@@ -23385,23 +23382,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_roll_right => '右に傾く';
 
   @override
-  String get trim_rollReading_level => 'No roll';
+  String get trim_rollReading_level => '横傾きなし';
 
   @override
-  String get trim_rollReading_slightlyLeft => 'Rolls slightly left';
+  String get trim_rollReading_slightlyLeft => 'わずかに左へ傾く';
 
   @override
-  String get trim_rollReading_left => 'Rolls left';
+  String get trim_rollReading_left => '左へ傾く';
 
   @override
-  String get trim_rollReading_slightlyRight => 'Rolls slightly right';
+  String get trim_rollReading_slightlyRight => 'わずかに右へ傾く';
 
   @override
-  String get trim_rollReading_right => 'Rolls right';
+  String get trim_rollReading_right => '右へ傾く';
 
   @override
   String trim_behind_semantics(String reading) {
-    return 'From behind: $reading';
+    return '後ろから：$reading';
   }
 
   @override
@@ -23429,85 +23426,64 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
 
   @override
-  String trim_behind_left(String weight) {
-    return '左 $weight';
-  }
+  String get trim_gear_title => 'この器材構成のギア';
 
   @override
-  String trim_behind_right(String weight) {
-    return '右 $weight';
-  }
+  String get trim_gear_removeTest => 'この品目を削除';
 
   @override
-  String trim_behind_summary(String left, String right) {
-    return '後ろから見て左に$left、右に$right。';
-  }
-
-  @override
-  String get trim_weights_title => 'ウェイトと器材';
-
-  @override
-  String get trim_gear_title => 'Gear on this rig';
-
-  @override
-  String get trim_gear_removeTest => 'Remove this item';
-
-  @override
-  String get trim_lead_title => 'Your lead';
+  String get trim_lead_title => 'あなたのウェイト';
 
   @override
   String trim_lead_total(String weight) {
-    return '$weight in all';
+    return '合計 $weight';
   }
 
   @override
   String trim_lead_need(String weight) {
-    return 'You need about $weight.';
+    return '約 $weight が必要です。';
   }
 
   @override
-  String get trim_lead_weight => 'Weight';
+  String get trim_lead_weight => '重さ';
 
   @override
-  String get trim_lead_carriedIn => 'Carried in';
+  String get trim_lead_carriedIn => '携行場所';
 
   @override
-  String get trim_lead_side => 'Side';
+  String get trim_lead_side => '左右';
 
   @override
-  String get trim_lead_splitEvenly => 'Split evenly';
+  String get trim_lead_splitEvenly => '均等に分ける';
 
   @override
-  String get trim_lead_add => 'Add a weight';
+  String get trim_lead_add => 'ウェイトを追加';
 
   @override
-  String get trim_lead_remove => 'Remove this weight';
+  String get trim_lead_remove => 'このウェイトを削除';
 
   @override
-  String get trim_start_gear => 'From your gear';
+  String get trim_start_gear => '器材から';
 
   @override
-  String get trim_start_dive => 'From a dive';
+  String get trim_start_dive => 'ダイブから';
 
   @override
-  String get trim_rig_title => 'Your rig';
+  String get trim_rig_title => 'あなたの器材構成';
 
   @override
   String trim_rig_checkedAt(String pressure) {
-    return 'Checked at the safety stop, cylinders at $pressure.';
+    return '安全停止で確認、シリンダーは $pressure。';
   }
 
   @override
-  String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
+  String get trim_rig_needCylinder => 'シリンダーを追加するとトリムが表示されます。';
 
   @override
   String get trim_section_diver => 'あなたのダイバー';
 
   @override
   String get trim_section_trim => 'トリム';
-
-  @override
-  String get trim_section_tryChange => '変更を試す';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -23518,12 +23494,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String trim_weights_floats(String weight) {
     return '浮く $weight';
   }
-
-  @override
-  String get trim_weights_side => '左右';
-
-  @override
-  String get trim_side_split => 'Split';
 
   @override
   String trim_tryout_armsForward(String percent) {

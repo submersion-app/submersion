@@ -38001,12 +38001,6 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get trim_tryout_reset;
 
-  /// No description provided for @trim_tryout_moveTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Move to'**
-  String get trim_tryout_moveTo;
-
   /// No description provided for @trim_tryout_testWeight.
   ///
   /// In en, this message translates to:
@@ -38229,30 +38223,6 @@ abstract class AppLocalizations {
   /// **'Drag a weight across to change its side.'**
   String get trim_behind_hint;
 
-  /// No description provided for @trim_behind_left.
-  ///
-  /// In en, this message translates to:
-  /// **'Left {weight}'**
-  String trim_behind_left(String weight);
-
-  /// No description provided for @trim_behind_right.
-  ///
-  /// In en, this message translates to:
-  /// **'Right {weight}'**
-  String trim_behind_right(String weight);
-
-  /// No description provided for @trim_behind_summary.
-  ///
-  /// In en, this message translates to:
-  /// **'Seen from behind: {left} on the left, {right} on the right.'**
-  String trim_behind_summary(String left, String right);
-
-  /// No description provided for @trim_weights_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Weights and gear'**
-  String get trim_weights_title;
-
   /// No description provided for @trim_gear_title.
   ///
   /// In en, this message translates to:
@@ -38361,12 +38331,6 @@ abstract class AppLocalizations {
   /// **'Trim'**
   String get trim_section_trim;
 
-  /// No description provided for @trim_section_tryChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Try a change'**
-  String get trim_section_tryChange;
-
   /// No description provided for @trim_weights_sinks.
   ///
   /// In en, this message translates to:
@@ -38378,18 +38342,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Floats {weight}'**
   String trim_weights_floats(String weight);
-
-  /// No description provided for @trim_weights_side.
-  ///
-  /// In en, this message translates to:
-  /// **'Side'**
-  String get trim_weights_side;
-
-  /// No description provided for @trim_side_split.
-  ///
-  /// In en, this message translates to:
-  /// **'Split'**
-  String get trim_side_split;
 
   /// No description provided for @trim_tryout_armsForward.
   ///

@@ -24587,9 +24587,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_tryout_reset => 'إعادة تعيين';
 
   @override
-  String get trim_tryout_moveTo => 'انقل إلى';
-
-  @override
   String trim_tryout_testWeight(String unit) {
     return 'الوزن ($unit)';
   }
@@ -24683,23 +24680,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_roll_right => 'يميل لليمين';
 
   @override
-  String get trim_rollReading_level => 'No roll';
+  String get trim_rollReading_level => 'لا ميلان جانبي';
 
   @override
-  String get trim_rollReading_slightlyLeft => 'Rolls slightly left';
+  String get trim_rollReading_slightlyLeft => 'يميل قليلاً إلى اليسار';
 
   @override
-  String get trim_rollReading_left => 'Rolls left';
+  String get trim_rollReading_left => 'يميل إلى اليسار';
 
   @override
-  String get trim_rollReading_slightlyRight => 'Rolls slightly right';
+  String get trim_rollReading_slightlyRight => 'يميل قليلاً إلى اليمين';
 
   @override
-  String get trim_rollReading_right => 'Rolls right';
+  String get trim_rollReading_right => 'يميل إلى اليمين';
 
   @override
   String trim_behind_semantics(String reading) {
-    return 'From behind: $reading';
+    return 'من الخلف: $reading';
   }
 
   @override
@@ -24727,85 +24724,64 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_behind_hint => 'اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.';
 
   @override
-  String trim_behind_left(String weight) {
-    return 'يسار $weight';
-  }
+  String get trim_gear_title => 'معدات هذا التجهيز';
 
   @override
-  String trim_behind_right(String weight) {
-    return 'يمين $weight';
-  }
+  String get trim_gear_removeTest => 'إزالة هذا العنصر';
 
   @override
-  String trim_behind_summary(String left, String right) {
-    return 'من الخلف: $left على اليسار، $right على اليمين.';
-  }
-
-  @override
-  String get trim_weights_title => 'الأوزان والمعدات';
-
-  @override
-  String get trim_gear_title => 'Gear on this rig';
-
-  @override
-  String get trim_gear_removeTest => 'Remove this item';
-
-  @override
-  String get trim_lead_title => 'Your lead';
+  String get trim_lead_title => 'أثقالك';
 
   @override
   String trim_lead_total(String weight) {
-    return '$weight in all';
+    return '$weight إجمالاً';
   }
 
   @override
   String trim_lead_need(String weight) {
-    return 'You need about $weight.';
+    return 'تحتاج إلى نحو $weight.';
   }
 
   @override
-  String get trim_lead_weight => 'Weight';
+  String get trim_lead_weight => 'الوزن';
 
   @override
-  String get trim_lead_carriedIn => 'Carried in';
+  String get trim_lead_carriedIn => 'محمول في';
 
   @override
-  String get trim_lead_side => 'Side';
+  String get trim_lead_side => 'الجانب';
 
   @override
-  String get trim_lead_splitEvenly => 'Split evenly';
+  String get trim_lead_splitEvenly => 'مقسّم بالتساوي';
 
   @override
-  String get trim_lead_add => 'Add a weight';
+  String get trim_lead_add => 'إضافة وزن';
 
   @override
-  String get trim_lead_remove => 'Remove this weight';
+  String get trim_lead_remove => 'إزالة هذا الوزن';
 
   @override
-  String get trim_start_gear => 'From your gear';
+  String get trim_start_gear => 'من معداتك';
 
   @override
-  String get trim_start_dive => 'From a dive';
+  String get trim_start_dive => 'من غطسة';
 
   @override
-  String get trim_rig_title => 'Your rig';
+  String get trim_rig_title => 'تجهيزك';
 
   @override
   String trim_rig_checkedAt(String pressure) {
-    return 'Checked at the safety stop, cylinders at $pressure.';
+    return 'تم الفحص عند توقف الأمان، والأسطوانات عند $pressure.';
   }
 
   @override
-  String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
+  String get trim_rig_needCylinder => 'أضف أسطوانة لرؤية توازنك.';
 
   @override
   String get trim_section_diver => 'غطاسك';
 
   @override
   String get trim_section_trim => 'التوازن';
-
-  @override
-  String get trim_section_tryChange => 'جرّب تغييرًا';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -24816,12 +24792,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String trim_weights_floats(String weight) {
     return 'يطفو $weight';
   }
-
-  @override
-  String get trim_weights_side => 'الجانب';
-
-  @override
-  String get trim_side_split => 'Split';
 
   @override
   String trim_tryout_armsForward(String percent) {
