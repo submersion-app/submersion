@@ -31,6 +31,9 @@ PlanChartWorstCase _worstCase({
   runtimeSeconds: runtimeSeconds,
   depthMeters: depthMeters,
   ttsSeconds: 840,
+  // What the bailout's runtime table prints, not the seconds rounded (#5038).
+  ttsMinutes: 13,
+  atMinutes: 11,
   litersRequired: 1500,
   availableLiters: 2000,
   sufficient: sufficient,
@@ -316,8 +319,8 @@ void main() {
     ) async {
       await pumpLayer(tester, worstCase: _worstCase(), active: true);
       expect(find.byKey(const Key('planChartWorstCaseCard')), findsOneWidget);
-      expect(find.textContaining('Worst case at 10′'), findsOneWidget);
-      expect(find.text('Bailout TTS 14′'), findsOneWidget);
+      expect(find.textContaining('Worst case at 11′'), findsOneWidget);
+      expect(find.text('Bailout TTS 13′'), findsOneWidget);
       expect(find.textContaining('Required'), findsOneWidget);
       expect(find.textContaining('Available'), findsOneWidget);
       expect(
@@ -409,8 +412,8 @@ void main() {
           isButton: true,
           hasTapAction: true,
           label:
-              'Worst case at 10′ · ${units.formatDepth(40, decimals: 0)}\n'
-              'Bailout TTS 14′\n'
+              'Worst case at 11′ · ${units.formatDepth(40, decimals: 0)}\n'
+              'Bailout TTS 13′\n'
               'Required ${units.formatVolume(1500)}\n'
               'Available ${units.formatVolume(2000)}',
         ),

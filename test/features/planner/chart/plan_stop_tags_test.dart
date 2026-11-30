@@ -2,8 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 
+/// Stops at (depth, the minutes the runtime table prints for them).
 PlanCanvasSeries _series(
-  List<(double depth, int seconds)> stops, {
+  List<(double depth, int minutes)> stops, {
   Set<int> switchOnly = const {},
 }) {
   var t = 1800.0;
@@ -13,13 +14,14 @@ PlanCanvasSeries _series(
     ceiling: const [],
     gasSwitches: const [],
     stopLabels: [
-      for (final (depth, seconds) in stops)
+      for (final (depth, minutes) in stops)
         CanvasMarker(
           t += 120,
           depth,
           '',
-          durationSeconds: seconds,
+          durationSeconds: minutes * 60,
           isGasSwitchOnly: switchOnly.contains(i++),
+          minutes: minutes,
         ),
     ],
     maxTimeSeconds: 3000,
@@ -30,7 +32,7 @@ PlanCanvasSeries _series(
 String _metres(double m) => '${m.round()}m';
 
 void main() {
-  final base = _series([(9, 120), (6, 60), (3, 180)]);
+  final base = _series([(9, 2), (6, 1), (3, 3)]);
 
   test('without a preview the base stops are tagged as they are', () {
     final tags = planStopTags(series: base, formatDepth: _metres);
@@ -41,7 +43,7 @@ void main() {
   });
 
   test('a preview tags its own stops with the change against the base', () {
-    final preview = _series([(12, 120), (9, 120), (6, 240), (3, 300)]);
+    final preview = _series([(12, 2), (9, 2), (6, 4), (3, 5)]);
 
     final tags = planStopTags(
       series: base,
@@ -56,7 +58,7 @@ void main() {
   });
 
   test('a stop the preview no longer has gets no tag', () {
-    final preview = _series([(6, 60), (3, 180)]);
+    final preview = _series([(6, 1), (3, 3)]);
 
     final tags = planStopTags(
       series: base,
@@ -68,10 +70,9 @@ void main() {
   });
 
   test('the change is taken from the whole minutes the tags show', () {
-    // 1:59 shows as 1′, 4:01 as 4′: the tags read +3, not the +2 that the
-    // seconds would round to.
-    final before = _series([(6, 119)]);
-    final after = _series([(6, 241)]);
+    // The printed minutes, not the stop's own seconds: 1′ and 4′ read +3.
+    final before = _series([(6, 1)]);
+    final after = _series([(6, 4)]);
 
     final tags = planStopTags(
       series: before,
@@ -85,8 +86,8 @@ void main() {
 
   test('a shorter stop shows a negative change', () {
     final tags = planStopTags(
-      series: _series([(3, 300)]),
-      preview: _series([(3, 180)]),
+      series: _series([(3, 5)]),
+      preview: _series([(3, 3)]),
       formatDepth: _metres,
     );
 
@@ -96,8 +97,8 @@ void main() {
   test('stops sharing a depth are compared in order', () {
     // A gas-switch-only stop and the stop after it can share a depth.
     final tags = planStopTags(
-      series: _series([(21, 60), (21, 120)]),
-      preview: _series([(21, 60), (21, 300), (21, 60)]),
+      series: _series([(21, 1), (21, 2)]),
+      preview: _series([(21, 1), (21, 5), (21, 1)]),
       formatDepth: _metres,
     );
 
@@ -106,12 +107,12 @@ void main() {
   });
 
   test('a switch stop is compared with the switch stop, not the deco stop', () {
-    // The base holds 21 m for a 30 s switch, then 2' of deco; with that gas
+    // The base holds 21 m for a 1' switch, then 2' of deco; with that gas
     // lost the preview holds 21 m once, 3' of deco. Matched in order it would
     // read +2 against the switch stop; against the deco stop it is +1.
     final tags = planStopTags(
-      series: _series([(21, 30), (21, 120)], switchOnly: {0}),
-      preview: _series([(21, 180)]),
+      series: _series([(21, 1), (21, 2)], switchOnly: {0}),
+      preview: _series([(21, 3)]),
       formatDepth: _metres,
     );
 
@@ -121,8 +122,8 @@ void main() {
 
   test('a switch stop only the preview holds is new', () {
     final tags = planStopTags(
-      series: _series([(21, 120)]),
-      preview: _series([(21, 30), (21, 120)], switchOnly: {0}),
+      series: _series([(21, 2)]),
+      preview: _series([(21, 1), (21, 2)], switchOnly: {0}),
       formatDepth: _metres,
     );
 
@@ -130,15 +131,13 @@ void main() {
     expect(tags.map((t) => t.change), [null, null]);
   });
 
-  test('a stop shorter than a minute shows as one, never as zero', () {
+  test("a tag prints its stop's table minutes", () {
     final tags = planStopTags(
-      series: _series([(21, 30), (6, 60)]),
+      series: _series([(21, 1), (6, 12)]),
       formatDepth: _metres,
     );
 
-    expect(tags.map((t) => t.label), ['21m 1′', '6m 1′']);
-    expect(planStopDurationText(59), '1′');
-    expect(planStopDurationText(119), '1′');
+    expect(tags.map((t) => t.label), ['21m 1′', '6m 12′']);
   });
 
   test('depths are formatted with the given unit', () {
@@ -148,5 +147,15 @@ void main() {
     );
 
     expect(tags.first.label, '30ft 2′');
+  });
+
+  test('a stop held for any time cannot leave out its table minutes', () {
+    // Not const: a const marker breaking the rule would not compile.
+    final heldSeconds = [120].first;
+    expect(
+      () => CanvasMarker(1800, 6, '', durationSeconds: heldSeconds),
+      throwsA(isA<AssertionError>()),
+    );
+    expect(const CanvasMarker(1800, 21, 'EAN50').minutes, 0);
   });
 }

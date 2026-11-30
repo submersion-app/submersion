@@ -1,6 +1,7 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_background_results.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
@@ -13,6 +14,8 @@ class PlanChartWorstCase {
     required this.runtimeSeconds,
     required this.depthMeters,
     required this.ttsSeconds,
+    required this.ttsMinutes,
+    required this.atMinutes,
     required this.litersRequired,
     required this.availableLiters,
     required this.sufficient,
@@ -25,6 +28,13 @@ class PlanChartWorstCase {
 
   /// Time to surface from this instant on the bailout gases.
   final int ttsSeconds;
+
+  /// [ttsSeconds] in the whole minutes the bailout's runtime table prints
+  /// (#5038).
+  final int ttsMinutes;
+
+  /// [runtimeSeconds] as the bailout's runtime table prints it.
+  final int atMinutes;
   final double litersRequired;
   final double availableLiters;
 
@@ -43,6 +53,8 @@ class PlanChartWorstCase {
     int? runtimeSeconds,
     double? depthMeters,
     int? ttsSeconds,
+    int? ttsMinutes,
+    int? atMinutes,
     double? litersRequired,
     double? availableLiters,
     bool? sufficient,
@@ -52,6 +64,8 @@ class PlanChartWorstCase {
     runtimeSeconds: runtimeSeconds ?? this.runtimeSeconds,
     depthMeters: depthMeters ?? this.depthMeters,
     ttsSeconds: ttsSeconds ?? this.ttsSeconds,
+    ttsMinutes: ttsMinutes ?? this.ttsMinutes,
+    atMinutes: atMinutes ?? this.atMinutes,
     litersRequired: litersRequired ?? this.litersRequired,
     availableLiters: availableLiters ?? this.availableLiters,
     sufficient: sufficient ?? this.sufficient,
@@ -65,6 +79,8 @@ class PlanChartWorstCase {
       other.runtimeSeconds == runtimeSeconds &&
       other.depthMeters == depthMeters &&
       other.ttsSeconds == ttsSeconds &&
+      other.ttsMinutes == ttsMinutes &&
+      other.atMinutes == atMinutes &&
       other.litersRequired == litersRequired &&
       other.availableLiters == availableLiters &&
       other.sufficient == sufficient &&
@@ -76,6 +92,8 @@ class PlanChartWorstCase {
     runtimeSeconds,
     depthMeters,
     ttsSeconds,
+    ttsMinutes,
+    atMinutes,
     litersRequired,
     availableLiters,
     sufficient,
@@ -93,10 +111,13 @@ PlanChartWorstCase? chartWorstCaseFrom(PlanResultView<BailoutOutcome?> view) {
   final outcome = view.value;
   if (outcome == null || outcome.gasGap != null) return null;
   final worst = outcome.worstCase;
+  final minutes = bailoutScheduleMinutes(outcome);
   return PlanChartWorstCase(
     runtimeSeconds: worst.runtimeSeconds,
     depthMeters: worst.depthMeters,
     ttsSeconds: worst.ttsSeconds,
+    ttsMinutes: minutes.tts,
+    atMinutes: minutes.ascentStart,
     litersRequired: worst.litersRequired,
     availableLiters: outcome.availableLiters,
     sufficient: outcome.sufficient,
