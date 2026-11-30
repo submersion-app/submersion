@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!--
         Cloud sync, media upload, and the GitHub update check (#1258).
         Release builds already carry this permission: the manifest merger
@@ -21,8 +22,13 @@
     <uses-permission android:name="android.permission.ACCESS_MEDIA_LOCATION" />
     <!-- Saving an export with overlays to the gallery (issue #5143): Android 10
          and older need write access to add a photo or video to an album;
-         Android 11+ adds it through MediaStore with no permission. -->
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+         Android 11+ adds it through MediaStore with no permission.
+         camera_android_camerax declares it up to API 28 only, which would
+         leave Android 10 out: this declaration replaces that cap. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29"
+        tools:replace="android:maxSdkVersion" />
 
     <!-- Address book access for importing dive buddies and their photos.
          flutter_contacts ships an Android manifest with no uses-permission

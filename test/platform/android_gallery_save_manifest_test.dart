@@ -11,8 +11,11 @@ void main() {
   // of scoped storage. Without them Save fails on those phones while it
   // works on newer ones. The permission is capped at API 29: Android 11 and
   // later save through MediaStore, and a broader write grant there would
-  // only add a permission prompt nothing needs.
+  // only add a permission prompt nothing needs. camera_android_camerax
+  // declares the same permission capped at API 28, so the app's cap must
+  // replace the plugin's or the manifest merge fails the build.
   const android = 'http://schemas.android.com/apk/res/android';
+  const tools = 'http://schemas.android.com/tools';
   late XmlElement manifest;
 
   setUpAll(() {
@@ -36,6 +39,10 @@ void main() {
     expect(
       write.single.getAttribute('maxSdkVersion', namespaceUri: android),
       '29',
+    );
+    expect(
+      write.single.getAttribute('replace', namespaceUri: tools),
+      'android:maxSdkVersion',
     );
   });
 
