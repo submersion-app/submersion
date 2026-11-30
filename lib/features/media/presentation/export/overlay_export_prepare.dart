@@ -225,7 +225,7 @@ Future<OverlayExportPreparation> prepareOverlayExport(
         files.add(XFile(output.path, mimeType: 'video/mp4', name: filename));
       } on TranscodeCancelledException {
         await deleteShareCopies([output]);
-        return abandon(
+        return await abandon(
           cancel.isCancelled
               ? const OverlayExportCancelled()
               : const OverlayExportInterrupted(),
@@ -233,7 +233,7 @@ Future<OverlayExportPreparation> prepareOverlayExport(
       } on Object catch (e, stackTrace) {
         await deleteShareCopies([output]);
         if ((backgroundEntries?.call() ?? 0) != backgroundBefore) {
-          return abandon(const OverlayExportInterrupted());
+          return await abandon(const OverlayExportInterrupted());
         }
         _log.warning(
           'Exporting a video with overlays failed',
