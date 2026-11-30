@@ -1,13 +1,18 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_apply_service.dart';
+import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_seen_catch_up.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_success_provider.dart';
 
 /// Writes the review list's answers to the diver's gear (issue #5196).
 // no-tick: a service; it holds no data.
@@ -28,6 +33,43 @@ final gearCataloguePairsProvider = FutureProvider<List<GearCataloguePair>>((
   final catalogue = await ref.watch(equipmentCatalogueProvider.future);
   return findGearCataloguePairs(items, catalogue);
 });
+
+/// The one-time catch-up of what the diver saw of their gear's records
+/// (issue #5218), started once after launch: it seeds each link from the
+/// catalogue when it is read, and with sync set up only once a pull has
+/// completed in this session, and again after each later pull, so links
+/// that arrive by sync are seeded too. The gate is returned for tests.
+// no-tick: starts work; it holds no data.
+final gearCatalogueSeenCatchUpProvider =
+    Provider<CatalogueSeenCatchUpGate<EquipmentCatalogue>>((ref) {
+      final catchUp = GearCatalogueSeenCatchUp(
+        repository: ref.watch(equipmentRepositoryProvider),
+      );
+      final container = ref.container;
+      final gate = CatalogueSeenCatchUpGate<EquipmentCatalogue>((
+        catalogue,
+      ) async {
+        final written = await catchUp.run(catalogue);
+        if (written > 0) gearCatalogueWritten(container);
+        return written;
+      });
+      ref
+        ..listen<bool>(
+          isSyncEnabledProvider,
+          (_, enabled) => gate.syncEnabled(enabled),
+          fireImmediately: true,
+        )
+        ..listen<bool>(syncSucceededProvider, (before, now) {
+          if (now && before != true) gate.pullCompleted();
+        }, fireImmediately: true)
+        ..listen<AsyncValue<EquipmentCatalogue>>(equipmentCatalogueProvider, (
+          _,
+          next,
+        ) {
+          if (next.value case final catalogue?) gate.catalogueRead(catalogue);
+        }, fireImmediately: true);
+      return gate;
+    });
 
 /// What follows every write from the review list: the pairs are found
 /// again, and the gear lists some screens hold in memory are told.
