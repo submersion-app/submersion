@@ -145,22 +145,42 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
     if (widget.startInSelectionMode != oldWidget.startInSelectionMode) {
       _isSelectionMode = widget.startInSelectionMode;
     }
-    // The pressed item stops listening for the press (selection mode, no
-    // callback, or its cell is gone with the item), so its lift will never
-    // arrive; or another item took its cell, so the press no longer names
-    // what is under the finger. End it now, telling the callback that heard
-    // it start. A move after that reports afresh.
+    _pressSurvivesUpdate(oldWidget);
+  }
+
+  /// Squares a press in progress with a new widget.
+  ///
+  /// When the cell that holds the press stops listening (selection mode, no
+  /// callback, or its item is gone), its lift will never arrive, so the press
+  /// ends now, told to the callback that heard it start. When only the item
+  /// under the finger is gone, that report ends but the press goes on, and
+  /// its next move reports afresh. When another item, or the same item with
+  /// new data, sits at the reported index, the index is reported again, so
+  /// the surface marks what is under the finger now.
+  void _pressSurvivesUpdate(DragSelectGridView<T> oldWidget) {
+    final pressCell = _pressCell;
     final pressIndex = _pressIndex;
-    if (!_pressHoverActive ||
-        (pressIndex != null &&
-            (pressIndex >= widget.items.length ||
-                widget.items[pressIndex] != oldWidget.items[pressIndex]))) {
+    if (pressCell == null) return;
+    if (!_pressHoverActive || pressCell >= widget.items.length) {
+      _pressCell = null;
       _endPressAfterFrame(oldWidget.onItemPressHover);
+    } else if (pressIndex == null) {
+      return;
+    } else if (pressIndex >= widget.items.length) {
+      _endPressAfterFrame(oldWidget.onItemPressHover);
+    } else if (widget.items[pressIndex] != oldWidget.items[pressIndex]) {
+      final onItemPressHover = widget.onItemPressHover;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pressIndex == pressIndex) {
+          onItemPressHover?.call(pressIndex);
+        }
+      });
     }
   }
 
   @override
   void dispose() {
+    _pressCell = null;
     _endPressAfterFrame(widget.onItemPressHover);
     _autoScrollTimer?.cancel();
     _scrollController.dispose();
@@ -170,6 +190,18 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
   /// The item a touch press last reported through
   /// [DragSelectGridView.onItemPressHover], while the finger is down.
   int? _pressIndex;
+
+  /// The cell whose recognizer holds the press: only its finger moves,
+  /// lifts or cancels the press, so a second finger elsewhere neither ends
+  /// it nor starts another.
+  int? _pressCell;
+
+  /// Starts a press from [cell], unless another finger already holds one.
+  void _pressStarted(int cell) {
+    if (_pressCell != null) return;
+    _pressCell = cell;
+    _pressMovedTo(cell);
+  }
 
   /// Reports [index] as the pressed item, unless it is no item (a gap, off
   /// the grid) or the one already reported.
@@ -207,6 +239,7 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
 
   /// Ends the press, if one was reported.
   void _pressEnded() {
+    _pressCell = null;
     if (_pressIndex == null) return;
     _pressIndex = null;
     widget.onItemPressHover?.call(null);
@@ -391,15 +424,26 @@ class _DragSelectGridViewState<T> extends State<DragSelectGridView<T>> {
             // A pointer affordance: a screen reader's long press would mark
             // and clear in one moment, showing nothing.
             excludeFromSemantics: true,
-            onLongPressStart: pressHover ? (_) => _pressMovedTo(index) : null,
+            onLongPressStart: pressHover ? (_) => _pressStarted(index) : null,
             onLongPressMoveUpdate: pressHover
-                ? (details) =>
-                      _pressMovedTo(_indexAtPosition(details.globalPosition))
+                ? (details) {
+                    if (_pressCell != index) return;
+                    _pressMovedTo(_indexAtPosition(details.globalPosition));
+                  }
                 : null,
-            onLongPressEnd: pressHover ? (_) => _pressEnded() : null,
+            onLongPressEnd: pressHover
+                ? (_) {
+                    if (_pressCell == index) _pressEnded();
+                  }
+                : null,
             // Also called for a pointer cancelled after the press was
-            // accepted.
-            onLongPressCancel: pressHover ? _pressEnded : null,
+            // accepted, and for a long press that never started (a drag, a
+            // tap), which holds no press and so ends none.
+            onLongPressCancel: pressHover
+                ? () {
+                    if (_pressCell == index) _pressEnded();
+                  }
+                : null,
             child: item,
           ),
         );

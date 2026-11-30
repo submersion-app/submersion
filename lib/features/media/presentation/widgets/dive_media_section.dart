@@ -128,7 +128,7 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
   /// The item last reported through [DiveMediaSection.onHoverMedia], and the
   /// callback it was reported to. Not build state: nothing here draws
   /// differently for them, nor for the two owners below.
-  String? _hoveredMediaId;
+  MediaItem? _reportedItem;
   void Function(MediaItem? item)? _hoverReportedTo;
 
   /// The thumbnail under the mouse, and the one under a touch press (issue
@@ -158,11 +158,17 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
   /// ends). The pressed item is held, so its lift ends that item even if the
   /// list changed under the finger.
   void _onPressHover(List<MediaItem> media, int? index) {
-    _pressedItem = index != null && index < media.length ? media[index] : null;
+    final pressed = index != null && index < media.length ? media[index] : null;
+    _pressedItem = pressed;
+    // The press may bring the newer copy of the item the mouse rests on;
+    // keep that one, or a lift would report the older copy again.
+    if (pressed != null && _mouseItem?.id == pressed.id) _mouseItem = pressed;
     _reportMarked();
   }
 
-  /// Reports what is marked now, a press over the mouse, if it changed.
+  /// Reports what is marked now, a press over the mouse, if it changed:
+  /// another item, or the same item with new data (its enrichment arrived),
+  /// which the listener reads afresh.
   ///
   /// The item before it is ended with null first, and that null goes to the
   /// callback that was told about the item. By the time a late leave
@@ -171,15 +177,15 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
   /// the first dive marked for good.
   void _reportMarked() {
     final marked = _pressedItem ?? _mouseItem;
-    if (marked?.id == _hoveredMediaId) return;
-    if (_hoveredMediaId != null) {
+    if (marked == _reportedItem) return;
+    if (_reportedItem != null) {
       final reportedTo = _hoverReportedTo;
-      _hoveredMediaId = null;
+      _reportedItem = null;
       _hoverReportedTo = null;
       reportedTo?.call(null);
     }
     if (marked != null) {
-      _hoveredMediaId = marked.id;
+      _reportedItem = marked;
       _hoverReportedTo = widget.onHoverMedia;
       _hoverReportedTo?.call(marked);
     }

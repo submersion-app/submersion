@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
@@ -14,24 +16,54 @@ import 'package:submersion/features/dive_log/presentation/info/deco_status_info.
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_reserve.dart';
 
-/// The least height of the card's stop row for each width it has been laid
-/// out at, kept per dive (its statuses list) and per look (unit, text scale,
-/// labels and styles): the card rebuilds on every cursor move, and the
-/// answer for a width does not change between moments.
-final _reservedHeights = Expando<Map<String, Map<double, double>>>(
-  'decoStopRowHeights',
+/// Everything that sizes the stop row's text, as [Text] applies it: the
+/// depth unit, the device's text settings, and the labels' effective
+/// styles. A record, so it compares by value: a [TextStyle]'s `toString`
+/// is only its type name outside debug builds.
+typedef _RowLook = ({
+  DepthUnit depthUnit,
+  TextScaler scaler,
+  TextDirection direction,
+  Locale? locale,
+  TextHeightBehavior? heightBehavior,
+  TextWidthBasis widthBasis,
+  bool softWrap,
+  int? maxLines,
+  String gfLabel,
+  TextStyle gfStyle,
+  String stopsLabel,
+  TextStyle stopsStyle,
+  TextStyle chipStyle,
+});
+
+/// What one look has measured: each label's one-line size, and the row's
+/// least height at each width it has been laid out at.
+class _RowSizes {
+  final Map<String, Size> natural = {};
+  final Map<double, double> heights = {};
+}
+
+/// The stop row's sizes, kept per dive (its statuses list) and per look:
+/// the card rebuilds on every cursor move, and nothing measured changes
+/// between moments.
+final _rowSizes = Expando<Map<_RowLook, _RowSizes>>('decoStopRowSizes');
+
+/// The gap between the stop row's chips, along a line and between lines.
+const double _rowGap = Spacing.s4;
+
+/// A chip's border width: off the spacing scale, as a hairline is.
+const double _chipBorderWidth = 0.5;
+
+/// A stop chip's and the gradient factor chip's padding.
+const EdgeInsets _chipPadding = EdgeInsets.symmetric(
+  horizontal: Spacing.s6,
+  vertical: Spacing.s2,
 );
 
-/// A stop chip's and the gradient factor chip's padding, plus their 0.5
-/// border on each side, which a [Container]'s decoration adds to its size.
-const EdgeInsets _chipPadding = EdgeInsets.symmetric(
-  horizontal: 6,
-  vertical: 2,
-);
-const EdgeInsets _chipInset = EdgeInsets.symmetric(
-  horizontal: 6.5,
-  vertical: 2.5,
-);
+/// What a chip adds around its text: its padding, and the border its
+/// decoration adds to a [Container]'s size.
+final EdgeInsets _chipInset =
+    _chipPadding + const EdgeInsets.all(_chipBorderWidth);
 
 /// A stop chip's text, its depth in the diver's unit.
 String _stopLabel(DecoStop stop, UnitFormatter units) =>
@@ -315,10 +347,10 @@ class CompactDecoStatusCard extends ConsumerWidget {
       padding: _chipPadding,
       decoration: BoxDecoration(
         color: colorScheme.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Radii.r4),
         border: Border.all(
           color: colorScheme.primary.withValues(alpha: 0.3),
-          width: 0.5,
+          width: _chipBorderWidth,
         ),
       ),
       child: Text(gfLabel, style: gfStyle),
@@ -326,8 +358,8 @@ class CompactDecoStatusCard extends ConsumerWidget {
 
     final stops = status.decoStops;
     final shown = Wrap(
-      spacing: 4,
-      runSpacing: 4,
+      spacing: _rowGap,
+      runSpacing: _rowGap,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (gfTooltip != null)
@@ -341,10 +373,10 @@ class CompactDecoStatusCard extends ConsumerWidget {
               padding: _chipPadding,
               decoration: BoxDecoration(
                 color: Colors.orange.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(Radii.r4),
                 border: Border.all(
                   color: Colors.orange.withValues(alpha: 0.3),
-                  width: 0.5,
+                  width: _chipBorderWidth,
                 ),
               ),
               child: Text(_stopLabel(stop, units), style: chipStyle),
@@ -381,7 +413,8 @@ class CompactDecoStatusCard extends ConsumerWidget {
 
   /// How tall the stop row gets at a width, over every stop list of the
   /// dive: each list laid out as the row's [Wrap] lays it, from the chips'
-  /// measured sizes in this card's text style, scale and depth unit.
+  /// sizes measured as [Text] renders them here (style, Bold Text, spacing
+  /// overrides, scale, locale), wrapping inside a chip wider than the line.
   double Function(double width) _stopRowHeights(
     BuildContext context,
     UnitFormatter units, {
@@ -391,57 +424,104 @@ class CompactDecoStatusCard extends ConsumerWidget {
   }) {
     final lists = distinctDecoStopLists(diveStatuses);
     if (lists.isEmpty) return (_) => 0;
-    final base = DefaultTextStyle.of(context).style;
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    final look = [
-      units.settings.depthUnit,
-      scaler,
-      direction,
-      gf.$1,
-      base.merge(gf.$2),
-      stopsLabel.$1,
-      base.merge(stopsLabel.$2),
-      base.merge(chipStyle),
-    ].join('|');
-    final byWidth = (_reservedHeights[diveStatuses] ??= {})[look] ??= {};
 
-    Size measure(String text, TextStyle? style, EdgeInsets inset) {
+    final defaults = DefaultTextStyle.of(context);
+    final bold = MediaQuery.boldTextOf(context);
+    final lineHeight = MediaQuery.maybeLineHeightScaleFactorOverrideOf(context);
+    final letterSpacing = MediaQuery.maybeLetterSpacingOverrideOf(context);
+    final wordSpacing = MediaQuery.maybeWordSpacingOverrideOf(context);
+    // As Text.build makes its style.
+    TextStyle effective(TextStyle? style) {
+      var result = defaults.style.merge(style);
+      if (bold) {
+        result = result.merge(const TextStyle(fontWeight: FontWeight.bold));
+      }
+      if (lineHeight != null || letterSpacing != null || wordSpacing != null) {
+        result = result.merge(
+          TextStyle(
+            height: lineHeight,
+            letterSpacing: letterSpacing,
+            wordSpacing: wordSpacing,
+          ),
+        );
+      }
+      return result;
+    }
+
+    final _RowLook look = (
+      depthUnit: units.settings.depthUnit,
+      scaler: MediaQuery.textScalerOf(context),
+      direction: Directionality.of(context),
+      locale: Localizations.maybeLocaleOf(context),
+      heightBehavior:
+          defaults.textHeightBehavior ??
+          DefaultTextHeightBehavior.maybeOf(context),
+      widthBasis: defaults.textWidthBasis,
+      softWrap: defaults.softWrap,
+      maxLines: defaults.maxLines,
+      gfLabel: gf.$1,
+      gfStyle: effective(gf.$2),
+      stopsLabel: stopsLabel.$1,
+      stopsStyle: effective(stopsLabel.$2),
+      chipStyle: effective(chipStyle),
+    );
+    final sizes = (_rowSizes[diveStatuses] ??= {})[look] ??= _RowSizes();
+
+    Size measure(String text, TextStyle style, double maxWidth) {
       final painter = TextPainter(
-        text: TextSpan(text: text, style: base.merge(style)),
-        textDirection: direction,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final size = Size(
-        painter.width + inset.horizontal,
-        painter.height + inset.vertical,
-      );
+        text: TextSpan(text: text, style: style),
+        textDirection: look.direction,
+        textScaler: look.scaler,
+        locale: look.locale,
+        textHeightBehavior: look.heightBehavior,
+        textWidthBasis: look.widthBasis,
+        maxLines: look.maxLines,
+      )..layout(maxWidth: look.softWrap ? maxWidth : double.infinity);
+      final size = painter.size;
       painter.dispose();
       return size;
     }
 
-    return (width) => byWidth[width] ??= () {
+    return (width) => sizes.heights[width] ??= () {
+      // A child at a line of [width]: its one-line size, measured once per
+      // look, unless that overruns the line, when its text wraps inside it
+      // as Text's does.
+      Size sized(String kind, String text, TextStyle style, EdgeInsets inset) {
+        final natural = sizes.natural['$kind:$text'] ??= measure(
+          text,
+          style,
+          double.infinity,
+        );
+        final room = math.max(0.0, width - inset.horizontal);
+        final laid = natural.width <= room
+            ? natural
+            : measure(text, style, room);
+        return Size(
+          math.min(laid.width, room) + inset.horizontal,
+          laid.height + inset.vertical,
+        );
+      }
+
       final lead = [
-        measure(gf.$1, gf.$2, _chipInset),
-        measure(stopsLabel.$1, stopsLabel.$2, EdgeInsets.zero),
+        sized('gf', look.gfLabel, look.gfStyle, _chipInset),
+        sized('label', look.stopsLabel, look.stopsStyle, EdgeInsets.zero),
       ];
-      final chips = <String, Size>{};
       var tallest = 0.0;
       for (final stops in lists) {
         final height = wrapHeight(
           [
             ...lead,
             for (final stop in stops)
-              chips[_stopLabel(stop, units)] ??= measure(
+              sized(
+                'chip',
                 _stopLabel(stop, units),
-                chipStyle,
+                look.chipStyle,
                 _chipInset,
               ),
           ],
           maxWidth: width,
-          spacing: 4,
-          runSpacing: 4,
+          spacing: _rowGap,
+          runSpacing: _rowGap,
         );
         tallest = math.max(tallest, height);
       }

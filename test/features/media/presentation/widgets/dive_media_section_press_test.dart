@@ -128,6 +128,31 @@ void main() {
       expect(ids(reported).skipWhile((id) => id != 'b'), isNot(contains('a')));
     });
 
+    testWidgets('a pressed item whose data changes is reported again', (
+      tester,
+    ) async {
+      final a = _item('a');
+      final reported = <MediaItem?>[];
+      await tester.pumpWidget(host([a], onHoverMedia: reported.add));
+      await tester.pumpAndSettle();
+
+      final finger = await press(tester, 0);
+      // Its enrichment arrives, say: same item, new data.
+      final updated = a.copyWith(originalFilename: 'a-renamed.jpg');
+      ProviderScope.containerOf(
+        tester.element(find.byType(DiveMediaSection)),
+      ).read(_mediaProvider.notifier).state = [
+        updated,
+      ];
+      await tester.pump();
+      await tester.pump();
+
+      expect(reported, [a, null, updated]);
+      await finger.up();
+      await tester.pump();
+      expect(reported.last, isNull);
+    });
+
     testWidgets('without the callback a hold registers no press', (
       tester,
     ) async {

@@ -350,8 +350,8 @@ void main() {
       await finger.up();
     });
 
-    testWidgets('removing an item before the pressed one ends the press '
-        'with null', (tester) async {
+    testWidgets('removing an item before the pressed one reports the index '
+        'again, for the item now under the finger', (tester) async {
       final reported = <int?>[];
       await tester.pumpWidget(
         buildTestGrid(items: [0, 1, 2], onItemPressHover: reported.add),
@@ -364,9 +364,60 @@ void main() {
         buildTestGrid(items: [1, 2], onItemPressHover: reported.add),
       );
       await tester.pump();
+      expect(reported, [1, 1]);
 
-      expect(reported, [1, null]);
       await finger.up();
+      await tester.pump();
+      expect(reported, [1, 1, null]);
+    });
+
+    testWidgets('a new value at the pressed index keeps the press and '
+        'reports the index again', (tester) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(
+        buildTestGrid(items: [0, 1, 2], onItemPressHover: reported.add),
+      );
+
+      final finger = await tester.startGesture(centerOf(tester, 1));
+      await hold(tester);
+      await tester.pumpWidget(
+        buildTestGrid(items: [0, 7, 2], onItemPressHover: reported.add),
+      );
+      await tester.pump();
+      expect(reported, [1, 1], reason: 'no null: the finger never lifted');
+
+      await finger.up();
+      await tester.pump();
+      expect(reported, [1, 1, null]);
+    });
+
+    testWidgets('a second finger neither ends nor takes over the press', (
+      tester,
+    ) async {
+      final reported = <int?>[];
+      await tester.pumpWidget(buildTestGrid(onItemPressHover: reported.add));
+
+      final first = await tester.startGesture(centerOf(tester, 1), pointer: 1);
+      await hold(tester);
+      expect(reported, [1]);
+
+      // A brush that drags at once: its long press is cancelled.
+      final brush = await tester.startGesture(centerOf(tester, 6), pointer: 2);
+      await brush.moveBy(const Offset(0, 40));
+      await hold(tester);
+      // A hold of its own on another item.
+      final other = await tester.startGesture(centerOf(tester, 8), pointer: 3);
+      await hold(tester);
+      await other.up();
+      await brush.up();
+      await tester.pump();
+      expect(reported, [1], reason: 'the first finger is still down');
+
+      await first.moveTo(centerOf(tester, 2));
+      await tester.pump();
+      await first.up();
+      await tester.pump();
+      expect(reported, [1, 2, null]);
     });
 
     testWidgets('entering selection mode keeps every item mounted', (

@@ -49,6 +49,8 @@ Widget _card(
   DecoStatus status, {
   List<DecoStatus> diveStatuses = const [],
   AppSettings settings = const AppSettings(),
+  MediaQueryData Function(MediaQueryData media)? media,
+  double? labelSize,
 }) {
   return ProviderScope(
     overrides: [
@@ -58,6 +60,15 @@ Widget _card(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      theme: labelSize == null
+          ? null
+          : ThemeData(
+              textTheme: TextTheme(labelSmall: TextStyle(fontSize: labelSize)),
+            ),
+      builder: media == null
+          ? null
+          : (context, child) =>
+                MediaQuery(data: media(MediaQuery.of(context)), child: child!),
       home: Scaffold(
         // Unbounded height, as on the detail page, so the card is as tall
         // as its content.
@@ -80,6 +91,30 @@ void main() {
   Future<double> cardHeight(WidgetTester tester, Widget card) async {
     await tester.pumpWidget(card);
     return tester.getSize(find.byType(CompactDecoStatusCard)).height;
+  }
+
+  /// The card's height at each moment of a dive with no stops, four short
+  /// chips and three long ones, built by [card]. One value: it never moved.
+  Future<Set<double>> heightsAcross(
+    WidgetTester tester,
+    Widget Function(DecoStatus status, List<DecoStatus> statuses) card,
+  ) async {
+    const short = [
+      DecoStop(depthMeters: 6, durationSeconds: 60),
+      DecoStop(depthMeters: 5, durationSeconds: 60),
+      DecoStop(depthMeters: 4, durationSeconds: 60),
+      DecoStop(depthMeters: 3, durationSeconds: 60),
+    ];
+    const long = [
+      DecoStop(depthMeters: 21, durationSeconds: 1020),
+      DecoStop(depthMeters: 18, durationSeconds: 1080),
+      DecoStop(depthMeters: 15, durationSeconds: 1140),
+    ];
+    final statuses = [_status(const []), _status(short), _status(long)];
+    return {
+      for (final status in statuses)
+        await cardHeight(tester, card(status, statuses)),
+    };
   }
 
   group('distinctDecoStopLists', () {
@@ -183,23 +218,67 @@ void main() {
     ) async {
       // Four short chips pack two to a line; three long ones take a line
       // each. More characters is not more lines.
-      const short = [
-        DecoStop(depthMeters: 6, durationSeconds: 60),
-        DecoStop(depthMeters: 5, durationSeconds: 60),
-        DecoStop(depthMeters: 4, durationSeconds: 60),
-        DecoStop(depthMeters: 3, durationSeconds: 60),
-      ];
-      const long = [
-        DecoStop(depthMeters: 21, durationSeconds: 1020),
-        DecoStop(depthMeters: 18, durationSeconds: 1080),
-        DecoStop(depthMeters: 15, durationSeconds: 1140),
-      ];
-      final statuses = [_status(const []), _status(short), _status(long)];
-      final heights = <double>[
-        for (final status in statuses)
-          await cardHeight(tester, _card(status, diveStatuses: statuses)),
-      ];
-      expect(heights.toSet(), hasLength(1), reason: '$heights');
+      final heights = await heightsAcross(tester, (status, statuses) {
+        return _card(status, diveStatuses: statuses);
+      });
+      expect(heights, hasLength(1), reason: '$heights');
+    });
+
+    // Text renders with what the device asks for, so the reserve has to be
+    // measured the same way or the deco moment outgrows it.
+    testWidgets('every moment is as tall with Bold Text and wider letter '
+        'spacing', (tester) async {
+      final heights = await heightsAcross(tester, (status, statuses) {
+        return _card(
+          status,
+          diveStatuses: statuses,
+          // copyWith does not carry the spacing overrides.
+          media: (media) => MediaQueryData(
+            size: media.size,
+            devicePixelRatio: media.devicePixelRatio,
+            boldText: true,
+            letterSpacingOverride: 3,
+          ),
+        );
+      });
+      expect(heights, hasLength(1), reason: '$heights');
+    });
+
+    testWidgets('every moment is as tall when a chip wraps inside itself', (
+      tester,
+    ) async {
+      // At triple size the gradient factor chip is wider than the row, so
+      // its text wraps onto two lines inside the chip at every moment. The
+      // header row overflows at this size in the wide test font; that is
+      // not what this measures.
+      final original = FlutterError.onError;
+      addTearDown(() => FlutterError.onError = original);
+      FlutterError.onError = (details) {
+        if (details.toString().contains('overflowed')) return;
+        original?.call(details);
+      };
+      final heights = await heightsAcross(tester, (status, statuses) {
+        return _card(
+          status,
+          diveStatuses: statuses,
+          media: (media) =>
+              media.copyWith(textScaler: const TextScaler.linear(3)),
+        );
+      });
+      expect(heights, hasLength(1), reason: '$heights');
+    });
+
+    testWidgets('every moment is as tall again after the text style changes', (
+      tester,
+    ) async {
+      // A theme with another font or size must not reuse the heights the
+      // card measured for the last one.
+      for (final size in [10.0, 14.0]) {
+        final heights = await heightsAcross(tester, (status, statuses) {
+          return _card(status, diveStatuses: statuses, labelSize: size);
+        });
+        expect(heights, hasLength(1), reason: 'labelSmall $size: $heights');
+      }
     });
 
     testWidgets('keeps its height in a row of cards that shares heights', (
