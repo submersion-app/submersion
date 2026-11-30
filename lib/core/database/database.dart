@@ -347,7 +347,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 407;
+  static const int currentSchemaVersion = 408;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1927,6 +1927,11 @@ class AppDatabase extends _$AppDatabase {
     // weight is carried on, for the trim figure's roll (issue #5028).
     // Nullable, null meaning both sides; no backfill, the floor does not move.
     407,
+    // v408: diver_settings.equipment_detail_sections, the gear item page's
+    // card order and visibility (issue #4975). Additive nullable column, no
+    // backfill; the floor does not move. Numbered 408: main holds up to 406
+    // and open work claims 407.
+    408,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
