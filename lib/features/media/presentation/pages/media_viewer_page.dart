@@ -666,6 +666,16 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                               photoDepthMeters: enrichment.depthMeters,
                               settings: units.settings,
                               visible: _showOverlay || photoUnlocked,
+                              // A video's marker follows the clip, as an
+                              // exported one draws it (issue #5143).
+                              playback: currentItem.isVideo
+                                  ? _videoControllers[currentItem.id]
+                                  : null,
+                              positionGetter: () =>
+                                  _videoControllers[currentItem.id]
+                                      ?.value
+                                      .position ??
+                                  Duration.zero,
                             ),
 
                           // Bottom metadata

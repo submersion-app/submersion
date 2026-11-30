@@ -299,6 +299,14 @@ class PositionedMiniProfileOverlay extends StatelessWidget {
   final bool visible;
   final VoidCallback? onTap;
 
+  /// Ticks with a video's playback (issue #5143): the marker then follows
+  /// the clip, at [photoElapsedSeconds] plus the playback position, as an
+  /// exported video draws it. Null for a photo, which keeps its moment.
+  final Listenable? playback;
+
+  /// The playback position; read on each [playback] tick.
+  final Duration Function()? positionGetter;
+
   /// How far in from the viewer's bottom right corner the chart sits.
   static const double margin = 16;
 
@@ -316,10 +324,16 @@ class PositionedMiniProfileOverlay extends StatelessWidget {
     required this.settings,
     this.visible = true,
     this.onTap,
-  });
+    this.playback,
+    this.positionGetter,
+  }) : assert(
+         playback == null || positionGetter != null,
+         'positionGetter is required with playback',
+       );
 
   @override
   Widget build(BuildContext context) {
+    final ticks = playback;
     return Positioned(
       right: margin,
       bottom: margin, // Lower right corner
@@ -329,15 +343,89 @@ class PositionedMiniProfileOverlay extends StatelessWidget {
         child: AnimatedScale(
           scale: visible ? 1.0 : 0.8,
           duration: const Duration(milliseconds: 200),
-          child: MiniDiveProfileOverlay(
-            profile: profile,
-            photoElapsedSeconds: photoElapsedSeconds,
-            photoDepthMeters: photoDepthMeters,
-            settings: settings,
-            onTap: onTap,
-          ),
+          child: ticks == null
+              ? _chart(photoElapsedSeconds, photoDepthMeters)
+              // Rebuilt only when the playback second changes: the marker
+              // steps once a second, as the dive computer face does.
+              : _FollowingChart(
+                  playback: ticks,
+                  secondAt: () =>
+                      photoElapsedSeconds +
+                      positionGetter!().inMilliseconds ~/ 1000,
+                  profile: profile,
+                  build: _chart,
+                ),
         ),
       ),
     );
   }
+
+  Widget _chart(int seconds, double? depth) => MiniDiveProfileOverlay(
+    profile: profile,
+    photoElapsedSeconds: seconds,
+    photoDepthMeters: depth,
+    settings: settings,
+    onTap: onTap,
+  );
+}
+
+/// Rebuilds [build] with the dive second [secondAt] reads, each time
+/// [playback] ticks into a new second.
+class _FollowingChart extends StatefulWidget {
+  const _FollowingChart({
+    required this.playback,
+    required this.secondAt,
+    required this.profile,
+    required this.build,
+  });
+
+  final Listenable playback;
+  final int Function() secondAt;
+  final List<DiveProfilePoint> profile;
+  final Widget Function(int second, double? depth) build;
+
+  @override
+  State<_FollowingChart> createState() => _FollowingChartState();
+}
+
+class _FollowingChartState extends State<_FollowingChart> {
+  late int _second = widget.secondAt();
+  late List<DiveProfilePoint> _sorted = _sort(widget.profile);
+
+  static List<DiveProfilePoint> _sort(List<DiveProfilePoint> profile) =>
+      [...profile]..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+
+  @override
+  void initState() {
+    super.initState();
+    widget.playback.addListener(_tick);
+  }
+
+  @override
+  void didUpdateWidget(_FollowingChart old) {
+    super.didUpdateWidget(old);
+    if (old.playback != widget.playback) {
+      old.playback.removeListener(_tick);
+      widget.playback.addListener(_tick);
+    }
+    if (!identical(old.profile, widget.profile)) {
+      _sorted = _sort(widget.profile);
+    }
+    _second = widget.secondAt();
+  }
+
+  @override
+  void dispose() {
+    widget.playback.removeListener(_tick);
+    super.dispose();
+  }
+
+  void _tick() {
+    final second = widget.secondAt();
+    if (second != _second) setState(() => _second = second);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.build(_second, MiniDiveProfileOverlay.depthAt(_sorted, _second));
 }
