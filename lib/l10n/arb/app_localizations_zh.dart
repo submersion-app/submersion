@@ -23198,6 +23198,97 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_notes_description => '你对潜水点的备注';
 
   @override
+  String get equipmentDetailSection_manufacturer_description =>
+      '目录中的产品、说明书和支持页面';
+
+  @override
+  String get equipmentDetailSection_firmware_description => '装备运行的固件及更新版本';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description => '拍到该装备的潜水照片和视频';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name => '使用与共享';
+
+  @override
+  String get settings_equipmentDetailSections_title => '装备详情分区';
+
+  @override
+  String get settings_appearance_header_equipmentDetails => '装备详情';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections => '装备详情分区';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => '发射器';
+
+  @override
+  String get equipmentDetailSection_passport_name => '护照';
+
+  @override
+  String get equipmentDetailSection_condition_name => '状况';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description => '下载潜水并管理电脑的连接';
+
+  @override
+  String get equipmentDetailSection_details_description => '品牌、型号、序列号、购买信息和尺寸';
+
+  @override
+  String get equipmentDetailSection_transmitter_description => '序列号、频道及其对应的气瓶';
+
+  @override
+  String get equipmentDetailSection_location_description => '装备的存放位置及最近的移动';
+
+  @override
+  String get equipmentDetailSection_passport_description => '气瓶的充气和检验，或装备标签';
+
+  @override
+  String get equipmentDetailSection_twinSet_description => '与此气瓶配对的气瓶';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description => '下次保养的到期时间';
+
+  @override
+  String get equipmentDetailSection_exposure_description => '装备在你的潜水中经历了什么';
+
+  @override
+  String get equipmentDetailSection_condition_description => '状况发现与趋势';
+
+  @override
+  String get equipmentDetailSection_childItems_description => '装在装备中的电池芯和电池';
+
+  @override
+  String get equipmentDetailSection_photos_description => '装备的参考照片';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      '附带状况备注和照片的检查记录';
+
+  @override
+  String get equipmentDetailSection_components_description => '组成该装备的部件';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      '循环呼吸器的已保存配置';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description => '在文档功能之前链接的文件';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      '谁使用过该装备，以及每次共享';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description => '以往的保养和维修';
+
+  @override
+  String get equipmentDetailSection_notes_description => '你对该装备的备注';
+
+  @override
+  String get equipmentDetailSection_documents_description => '说明书、发票和证书';
+
+  @override
   String get settings_siteDetailSections_title => '潜水点详情区块';
 
   @override
@@ -54207,6 +54298,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_confirmAll => '全部确认';
 
   @override
+  String get speciesReview_confirmAllDives => '确认所有潜水';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives 次潜水',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: ' $species 个已标记物种',
+    );
+    return '$_temp0中有$_temp1';
+  }
+
+  @override
   String get speciesReview_add => '添加';
 
   @override
@@ -54392,6 +54501,172 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => '查找物种';
+
+  @override
+  String get speciesBatch_findInLogbook => '在所有潜水中查找物种';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle => '检查每次潜水的照片和视频';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return '正在统计照片和视频：$done/$total 次潜水';
+  }
+
+  @override
+  String get speciesBatch_countFailed => '无法统计照片和视频。';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+      one: '1 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次潜水',
+      one: '1 次潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片和视频',
+      one: '1 张照片或视频',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives，$items待检查。';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return '没有需要检查的新内容。$dives中已找到的高置信度匹配将被标记。';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo => '这些潜水的所有照片和视频都已检查过。';
+
+  @override
+  String get speciesBatch_noMedia => '这些潜水都没有照片或视频。';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中 $count 个不在此设备上。',
+      one: '其中 1 个不在此设备上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => '下载并检查';
+
+  @override
+  String get speciesBatch_downloadAndDiscard => '下载、检查后再删除';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      '每个下载的副本会在其照片或视频检查完后立即删除。原本已有的副本会保留。照片图库中的原件由系统管理。';
+
+  @override
+  String get speciesBatch_onDeviceOnly => '仅限此设备上已有的';
+
+  @override
+  String get speciesBatch_takesAWhile => '这可能需要一些时间。请保持应用打开：应用在后台时查找会暂停。';
+
+  @override
+  String get speciesBatch_start => '开始';
+
+  @override
+  String get speciesBatch_alreadyRunning => '已有一项物种查找正在运行。进度在每个页面上都会显示。';
+
+  @override
+  String get speciesBatch_progressTitle => '正在查找物种';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return '第 $dive/$dives 次潜水 · 已处理 $done/$total 张照片和视频';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground => '应用在后台时已暂停';
+
+  @override
+  String get speciesBatch_stopped => '物种查找已停止。';
+
+  @override
+  String get speciesBatch_stopping => '将在当前照片或视频完成后停止…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已跳过 $count 个不在此设备上的项目。',
+      one: '已跳过 1 个不在此设备上的项目。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => '审核';
+
+  @override
+  String get speciesBatch_recheck => '同时重新检查已检查过的照片和视频';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      '所有照片和视频将重新分析。你的物种标签会保留。你忽略的建议将重新出现，且不会自动添加标签。';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return '正在$dives中查找物种。进度在每个页面上都会显示。';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return '从中断处继续在$dives中查找物种。进度在每个页面上都会显示。';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => '新的照片和视频';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '有新照片和视频的$dives：$items尚未检查物种。';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => '查找物种';
+
+  @override
+  String get speciesBatch_newMediaDismiss => '暂不';
 
   @override
   String media_species_confirmTag(String name) {
@@ -61412,6 +61687,35 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_undoEntry => '撤销此更改';
 
   @override
+  String get changeLog_undoByDive => '仅撤销部分潜水…';
+
+  @override
+  String get changeLog_undoByDive_title => '撤销哪些潜水？';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '撤销此条目中的 $count 次潜水？',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => '撤销';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项更改',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain => '移除此操作添加的内容并撤销其他更改。会先询问，并列出您之后编辑过的内容。';
 
   @override
@@ -63580,11 +63884,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'RMV 趋势';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    return '最近 $count 次潜水';
-  }
-
-  @override
   String get dashboard_panel_noSac => '还没有带气体数据的潜水';
 
   @override
@@ -63600,6 +63899,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_panel_diveTypes => '潜水类型';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$months 个月中的 $active 个月';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '过去 12 个月$label上升 $points 个百分点';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '过去 12 个月$label下降 $points 个百分点';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return '最多：$band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '过去 12 个月 $count';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return '最多 $month，$count';
+  }
+
+  @override
   String get dashboard_panel_topSites => '常去潜点';
 
   @override
@@ -63613,6 +63947,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => '添加装备以跟踪其保养';
+
+  @override
+  String get dashboard_panel_addGear => '添加装备';
+
+  @override
+  String get dashboard_panel_addBuddy => '添加潜伴';
 
   @override
   String get dashboard_panel_overdue => '已逾期';
@@ -63765,61 +64105,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '选择首页顶部显示的数字。尚无内容可显示的数字会被省略。';
 
   @override
-  String get dashboard_greeting_morning => '上午好';
-
-  @override
-  String get dashboard_greeting_afternoon => '下午好';
-
-  @override
-  String get dashboard_greeting_evening => '晚上好';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting, $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => '已记录 1 次潜水';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '已记录 $count 次潜水';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => '1 次潜水';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count 次潜水';
-  }
-
-  @override
   String get dashboard_hero_error => '准备好探索深海了吗？';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '水下 $hours 小时';
-  }
 
   @override
   String get dashboard_hero_loading => '正在加载您的潜水统计...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '水下 $minutes 分钟';
-  }
-
-  @override
   String get dashboard_hero_noDives => '准备好记录您的第一次潜水了吗？';
-
-  @override
-  String get dashboard_hero_diverFallbackName => '潜水员';
 
   @override
   String get dashboard_hero_statDives => '潜水';
@@ -63834,32 +64126,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dashboard_hero_statCountries => '国家';
 
   @override
-  String get dashboard_semantics_greetingBanner => '仪表盘问候横幅';
-
-  @override
   String get dashboard_quickActions_sectionTitle => '快捷操作';
 
   @override
   String get dashboard_quickActions_insights => '洞察';
-
-  @override
-  String get settings_homeHeader_sectionTitle => '页眉';
-
-  @override
-  String get settings_homeHeader_phone => '手机宽度';
-
-  @override
-  String get settings_homeHeader_wide => '更宽的屏幕';
-
-  @override
-  String get settings_homeHeader_compact => '紧凑';
-
-  @override
-  String get settings_homeHeader_banner => '横幅';
-
-  @override
-  String get settings_homeHeader_description =>
-      '紧凑是带状态灯的窄栏。横幅是显示潜水总计的欢迎横幅。保存在此设备上。';
 
   @override
   String get equipment_catalogue_offerLine => '内置装备目录中有此型号的资料';
@@ -64195,4 +64465,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get popOut_connectFailed => '此窗口无法访问日志。请关闭后重试。';
+
+  @override
+  String get dashboard_greeting_afternoon => '下午好';
+
+  @override
+  String get dashboard_greeting_evening => '晚上好';
+
+  @override
+  String get dashboard_greeting_morning => '上午好';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting, $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => '潜水员';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => '已记录 1 次潜水';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '已记录 $count 次潜水';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => '1 次潜水';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count 次潜水';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '水下 $hours 小时';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '水下 $minutes 分钟';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => '仪表盘问候横幅';
+
+  @override
+  String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
 }

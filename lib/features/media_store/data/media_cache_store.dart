@@ -145,6 +145,16 @@ class MediaCacheStore {
     });
   }
 
+  /// Whether an entry for [contentHash] is indexed and its file is still
+  /// here: the system can evict files without the index knowing, as [get]
+  /// allows for. Unlike [get], it leaves the entry's LRU timestamp and a
+  /// stale row alone: asking is not using it.
+  Future<bool> contains(String contentHash, MediaCacheKind kind) async {
+    final relative = await _relativePathOf(contentHash, kind);
+    return relative != null &&
+        await File(p.join(_root.path, relative)).exists();
+  }
+
   /// Removes the entry for [contentHash], file and index row. A no-op when
   /// there is none.
   Future<void> remove(String contentHash, MediaCacheKind kind) async {

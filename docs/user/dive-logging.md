@@ -538,9 +538,9 @@ filtered to.
 
 ### Search
 
-Tap **Search dives** to search your log. Type what you remember about a dive,
-in any order, for example `ressel in october 2018 with mike` or
-`shearwater nitrox shore`. Words reach sites, countries, buddies, boats, operators,
+Tap **Search dives** (or press Cmd/Ctrl+K) to search your log. Type what you
+remember about a dive, in any order, for example `ressel in october 2018 with
+mike` or `shearwater nitrox shore`. Words reach sites, countries, buddies, boats, operators,
 notes, tags, dive types, gear, trips, species, courses and dive computers.
 
 Dates work as you would say them: `14 october 2018`, `october 14, 2018`,
@@ -573,7 +573,8 @@ under the app bar, with that list's own query language. Equipment reads
 
 To search everything rather than one list, choose **Search** in the navigation
 (just above **Settings**; on a phone it starts under **More**, and you can move
-it to the bottom bar), press Cmd/Ctrl+K, or tap **Search everything for ...**
+it to the bottom bar), press Cmd/Ctrl+F, use the search field in Home's
+welcome banner on a wider screen, or tap **Search everything for ...**
 under any list's search field to take what you typed there to every record
 type. The field reads the same words and queries, with
 the same suggestions as you type, and the results are grouped by type: dives,

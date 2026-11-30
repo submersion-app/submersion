@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -30,6 +31,8 @@ class LatestProfilePanel extends ConsumerWidget {
             dive.site?.name ?? dive.name ?? '',
           ].where((part) => part.isNotEmpty).join(' · ');
     return HomePanel(
+      icon: Icons.show_chart,
+      accentKey: HomeAccentKeys.dives,
       title: l10n.dashboard_panel_latestProfile,
       trailing: summary,
       semanticsValue: summary ?? '',
@@ -38,6 +41,7 @@ class LatestProfilePanel extends ConsumerWidget {
         value: latest,
         isEmpty: (v) => v == null || v.points.length < 2,
         emptyText: l10n.dashboard_recentDives_noProfileData,
+        emptyIcon: Icons.show_chart,
         // Against the sample times: a profile whose samples are unevenly
         // spaced keeps its true shape.
         builder: (v) => HomeSparkline(

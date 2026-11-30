@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -85,7 +86,7 @@ void main() {
     ) async {
       final router = await pumpShortcutHost(tester, initialLocation: '/sites');
 
-      await pressControl(tester, LogicalKeyboardKey.keyK);
+      await pressControl(tester, LogicalKeyboardKey.keyF);
 
       expect(find.text('Global search'), findsOneWidget);
       expect(router.routerDelegate.canPop(), isTrue);
@@ -94,12 +95,63 @@ void main() {
       expect(container.read(globalSearchFocusPendingProvider), isTrue);
     });
 
+    // The customary find key is pressed with the caret in a search field
+    // as often as not; the field must not swallow it (#5230).
+    testWidgets(
+      'the global search shortcut works from a focused text field',
+      (tester) async {
+        addTearDown(AppShortcuts.debugReset);
+        final router = GoRouter(
+          initialLocation: '/sites',
+          routes: [
+            GoRoute(
+              path: '/sites',
+              builder: (context, state) => CallbackShortcuts(
+                bindings: AppShortcuts.globalBindings(context),
+                child: const Material(child: TextField(autofocus: true)),
+              ),
+            ),
+            GoRoute(path: '/search', builder: (_, _) => const Text('Search')),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          ProviderScope(child: MaterialApp.router(routerConfig: router)),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<EditableText>(find.byType(EditableText))
+              .focusNode
+              .hasFocus,
+          isTrue,
+        );
+
+        // Cmd on macOS, whose text fields carry their own key map; Ctrl
+        // elsewhere.
+        final modifier = defaultTargetPlatform == TargetPlatform.macOS
+            ? LogicalKeyboardKey.metaLeft
+            : LogicalKeyboardKey.controlLeft;
+        await tester.sendKeyDownEvent(modifier);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
+        await tester.sendKeyUpEvent(modifier);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Search'), findsOneWidget);
+        expect(router.routerDelegate.canPop(), isTrue);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.macOS,
+      }),
+    );
+
     testWidgets('on the search page the global shortcut asks for the field', (
       tester,
     ) async {
       final router = await pumpShortcutHost(tester, initialLocation: '/search');
 
-      await pressControl(tester, LogicalKeyboardKey.keyK);
+      await pressControl(tester, LogicalKeyboardKey.keyF);
 
       expect(router.routerDelegate.canPop(), isFalse);
       expect(container.read(globalSearchFocusPendingProvider), isTrue);
@@ -112,7 +164,7 @@ void main() {
       await pressControl(tester, LogicalKeyboardKey.digit2);
       expect(locationOf(router), '/sites');
 
-      await pressControl(tester, LogicalKeyboardKey.keyF);
+      await pressControl(tester, LogicalKeyboardKey.keyK);
 
       expect(locationOf(router), '/dives');
       expect(container.read(diveSearchBarOpenProvider), isTrue);
@@ -128,7 +180,7 @@ void main() {
         tester,
         initialLocation: '/dives?view=map',
       );
-      await pressControl(tester, LogicalKeyboardKey.keyF);
+      await pressControl(tester, LogicalKeyboardKey.keyK);
       expect(locationOf(router), '/dives');
       expect(container.read(diveSearchFocusPendingProvider), isTrue);
     });
@@ -137,7 +189,7 @@ void main() {
       tester,
     ) async {
       final router = await pumpShortcutHost(tester);
-      await pressControl(tester, LogicalKeyboardKey.keyF);
+      await pressControl(tester, LogicalKeyboardKey.keyK);
       expect(locationOf(router), '/dives');
       expect(router.routerDelegate.canPop(), isFalse);
       expect(container.read(diveSearchBarOpenProvider), isTrue);
@@ -152,11 +204,24 @@ void main() {
       router.push('/dives');
       await tester.pumpAndSettle();
 
-      await pressControl(tester, LogicalKeyboardKey.keyF);
+      await pressControl(tester, LogicalKeyboardKey.keyK);
 
       expect(router.routerDelegate.canPop(), isTrue);
       expect(find.text('Dive list'), findsOneWidget);
       expect(container.read(diveSearchBarOpenProvider), isTrue);
+    });
+
+    // Cmd/Ctrl+K from global search switches to Dives like from any
+    // other section (#5230).
+    testWidgets('on the search page the dive search shortcut switches to '
+        'Dives', (tester) async {
+      final router = await pumpShortcutHost(tester, initialLocation: '/search');
+
+      await pressControl(tester, LogicalKeyboardKey.keyK);
+
+      expect(locationOf(router), '/dives');
+      expect(container.read(diveSearchBarOpenProvider), isTrue);
+      expect(container.read(diveSearchFocusPendingProvider), isTrue);
     });
 
     testWidgets('tab shortcuts still replace rather than stack', (

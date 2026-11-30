@@ -65,6 +65,9 @@ import 'package:submersion/features/import_wizard/presentation/suunto_file_impor
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_app_notices.dart';
 import 'package:submersion/features/agent_access/presentation/providers/agent_access_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/nearby_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -169,6 +172,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   final _staleDrafts = StaleOpenDraftPrompter();
   final _healthImports = HealthAutoImportThrottle();
 
+  /// Find species over many dives, told whatever screen is up (#5127).
+  late final _speciesBatchNotices = SpeciesBatchAppNotices(
+    ref: ref,
+    messenger: _scaffoldMessengerKey,
+    openReview: () => _linkRouter.push('/species/review'),
+  );
+
   /// Tells a click into the profile pop-out apart from leaving the app
   /// (issue #5078); with no pop-out open it passes every change through.
   late final WindowFocusArbiter _focusArbiter = WindowFocusArbiter(
@@ -264,6 +274,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _startCatalogueSeenCatchUps();
       _refreshFirmwareCatalogue();
       unawaited(runIdentificationLaunchSteps(ref.container));
+      unawaited(_speciesBatchNotices.resume());
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
@@ -895,6 +906,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     ref.listen<ImportJobOutcome?>(
       importJobProvider.select((job) => job.backgroundOutcome),
       _onBackgroundImportEnded,
+    );
+
+    // Find species over many dives (#5127) runs on whatever screen the
+    // diver moved to, so its end is told here too.
+    ref.listen<SpeciesBatchRunState?>(
+      speciesBatchRunProvider,
+      _speciesBatchNotices.onChanged,
     );
 
     return MaterialApp.router(

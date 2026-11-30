@@ -94,6 +94,8 @@ class _StubResolver implements NetworkUrlResolver {
   Future<NetworkBytesResult> fetch(
     Uri uri, {
     Map<String, String>? extraHeaders,
+    int? maxBytes,
+    Duration? timeout,
   }) async {
     return _result;
   }

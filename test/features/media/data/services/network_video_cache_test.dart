@@ -51,6 +51,21 @@ void main() {
     expect(requests.single.headers['Cookie'], 'sid=1');
   });
 
+  test(
+    'names where a video is kept without downloading it (issue #5127)',
+    () async {
+      final c = cache((_) async => video(10));
+      final url = Uri.parse('https://h.example/clip.mp4');
+
+      final where = await c.cachedFileOf(url);
+      expect(await where.exists(), isFalse);
+      expect(requests, isEmpty);
+
+      expect(await c.fileFor(url), where.path);
+      expect(await where.exists(), isTrue);
+    },
+  );
+
   test('a second open reuses the file', () async {
     final c = cache((_) async => video(10));
     final first = await c.fileFor(url);
