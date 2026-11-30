@@ -104,17 +104,20 @@ void main() {
       expect(identical(card(tester), before), isFalse);
     });
 
-    testWidgets('the row draws its profile scrubbable (#5223)', (tester) async {
-      await pumpTile(tester);
+    testWidgets(
+      'the row draws the display-only mini profile that marks the cursor (#5223)',
+      (tester) async {
+        await pumpTile(tester);
 
-      cache(tester).state = {'d1': _profile};
-      await tester.pump();
+        cache(tester).state = {'d1': _profile};
+        await tester.pump();
 
-      final mini = tester.widget<DiveListMiniProfile>(
-        find.byType(DiveListMiniProfile),
-      );
-      expect(mini.diveId, 'd1');
-      expect(mini.profile, _profile);
-    });
+        final mini = tester.widget<DiveListMiniProfile>(
+          find.byType(DiveListMiniProfile),
+        );
+        expect(mini.diveId, 'd1');
+        expect(mini.profile, _profile);
+      },
+    );
   });
 }

@@ -43,6 +43,28 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   void initState() {
     super.initState();
     _container = ref.container;
+    // The cursor outlives the page, so one reopened mid-scrub already has
+    // an index the listener below will not hear. After the first frame: no
+    // provider may change mid-build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _forward(ref.read(profileTrackingIndexProvider(widget.diveId)));
+    });
+  }
+
+  /// Shows [index] of the chart's series as this dive's mark on the list,
+  /// or clears the mark when there is no sample there.
+  void _forward(int? index) {
+    final diveId = widget.diveId;
+    final chartProfile = widget.chartProfile;
+    final cursor = ref.read(listProfileCursorProvider.notifier);
+    if (index == null || index < 0 || index >= chartProfile.length) {
+      // Clear only this dive's mark: another dive's may be showing.
+      if (cursor.state?.diveId == diveId) cursor.state = null;
+      return;
+    }
+    final next = (diveId: diveId, seconds: chartProfile[index].timestamp);
+    if (cursor.state != next) cursor.state = next;
   }
 
   @override
@@ -66,17 +88,10 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
 
   @override
   Widget build(BuildContext context) {
-    final diveId = widget.diveId;
-    final chartProfile = widget.chartProfile;
-    ref.listen<int?>(profileTrackingIndexProvider(diveId), (_, index) {
-      final cursor = ref.read(listProfileCursorProvider.notifier);
-      if (index == null || index < 0 || index >= chartProfile.length) {
-        // Clear only this dive's mark: another dive's may be showing.
-        if (cursor.state?.diveId == diveId) cursor.state = null;
-        return;
-      }
-      cursor.state = (diveId: diveId, seconds: chartProfile[index].timestamp);
-    });
+    ref.listen<int?>(
+      profileTrackingIndexProvider(widget.diveId),
+      (_, index) => _forward(index),
+    );
     return widget.child;
   }
 }

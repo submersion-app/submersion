@@ -17,9 +17,12 @@ void main() {
   late ProviderContainer container;
   late ValueNotifier<bool> shown;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {int? index}) async {
     container = ProviderContainer();
     addTearDown(container.dispose);
+    if (index != null) {
+      container.read(profileTrackingIndexProvider('d1').notifier).state = index;
+    }
     shown = ValueNotifier(true);
     addTearDown(shown.dispose);
     await tester.pumpWidget(
@@ -111,6 +114,15 @@ void main() {
       await tester.pump();
 
       expect(listCursor(), (diveId: 'd2', seconds: 50));
+    });
+
+    testWidgets('a cursor already set when the page opens shows on the list', (
+      tester,
+    ) async {
+      await pump(tester, index: 30);
+      await tester.pump();
+
+      expect(listCursor(), (diveId: 'd1', seconds: 300));
     });
   });
 }
