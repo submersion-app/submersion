@@ -12,7 +12,7 @@ The Dashboard is your home screen: a dense, at-a-glance view of your diving, the
 Home opens on the welcome banner: an animated ocean with a greeting for the time of day, your name, and your dive and hour totals. On a wider screen it also shows your dives, hours, sites and countries. It holds:
 
 - your [diver profile](diver-profile.md) avatar at the left end. Tap it to switch diver or add another,
-- on a wider screen, a search field (Cmd+K on a Mac, Ctrl+K on Windows and Linux) that opens [Search](dive-logging.md#search) to find dives, sites, buddies, gear and more. Where the screen is too narrow for the field, a search button sits beside the logo instead,
+- on a wider screen, a search field (Cmd+F on a Mac, Ctrl+F on Windows and Linux) that opens [Search](dive-logging.md#search) to find dives, sites, buddies, gear and more. Where the screen is too narrow for the field, a search button sits beside the logo instead,
 - and the Submersion logo at the right end. Tap it for **About Submersion**: the version you are running and when it was built.
 
 The **status lights** (see below) sit in a row under the banner: every light on a wider screen, the short form on a phone. The banner and the lights stay at the top while the panels scroll under them, so a safety warning is always in view. When no light has anything to show, the row is left out.
