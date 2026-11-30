@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -25,7 +26,7 @@ void main() {
   setUp(setUpTestDatabase);
   tearDown(tearDownTestDatabase);
 
-  testWidgets('the selection can be exported with overlays', (tester) async {
+  Future<bool> offered(WidgetTester tester, {bool browser = false}) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -38,7 +39,13 @@ void main() {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [...overrides.cast<Override>()],
+        overrides: [
+          ...overrides.cast<Override>(),
+          if (browser)
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+        ],
         child: MaterialApp(
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -65,6 +72,14 @@ void main() {
       await tester.pumpAndSettle();
       offered = find.text('Export with overlays').evaluate().isNotEmpty;
     }
-    expect(offered, isTrue);
+    return offered;
+  }
+
+  testWidgets('the selection can be exported with overlays', (tester) async {
+    expect(await offered(tester), isTrue);
+  });
+
+  testWidgets('not in a browser, which has no files to write', (tester) async {
+    expect(await offered(tester, browser: true), isFalse);
   });
 }

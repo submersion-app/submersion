@@ -78,7 +78,7 @@ extension _ViewerChrome on _MediaViewerPageState {
           onAdjustColor: scratch ? null : () => openColorPanel(),
           // Not in a browser, which has no files to write the copies to.
           onExportOverlays:
-              !HostPlatform.isWeb &&
+              !ref.watch(deviceCapabilitiesProvider).isBrowser &&
                   !scratch &&
                   canExportWithOverlays(
                     currentItem,
