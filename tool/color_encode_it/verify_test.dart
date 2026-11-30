@@ -176,7 +176,14 @@ void main() {
         SignalTransfer.hlg => 721,
       };
       final tolerance = tenBit ? 8 : 3;
-      expect(await luma(64, 64), closeTo(white, tolerance), reason: 'white');
+      // The white sprite spans 32 to 96, its left half white and its right
+      // half black: drawn turned or mirrored, these swap or smear.
+      expect(await luma(44, 64), closeTo(white, tolerance), reason: 'white');
+      expect(
+        await luma(84, 64),
+        lessThan(white - 150),
+        reason: 'black half on the right',
+      );
       // The red sprite's left edge is at 150 at 1 s, its right at 214.
       // Each point is compared with the same column lower down, below every
       // sprite and in the same band of the clip (rotated, the bands run

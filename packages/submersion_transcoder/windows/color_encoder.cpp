@@ -448,6 +448,7 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
     // Foundation's own sits between the decoder, the formula and the encoder.
     // The copy's size: the source's, or its short side brought down to
     // short_side, both sides even, as the Dart scaledOutputSize does.
+    const UINT64 source_pixels = static_cast<UINT64>(width) * height;
     if (short_side > 0 &&
         std::min(width, height) > static_cast<UINT32>(short_side)) {
       const double scale =
@@ -498,6 +499,17 @@ ColorEncodeResult EncodeWithColor(const std::wstring& source,
     // Bitrate from the source, between 4 and 100 Mbit/s.
     UINT32 bitrate = MFGetAttributeUINT32(native.Get(), MF_MT_AVG_BITRATE, 0);
     bitrate = std::clamp<UINT32>(bitrate, 4'000'000u, 100'000'000u);
+    // A copy brought down (issue #5143) gets a bitrate in proportion to its
+    // pixels, not under what keeps its short side clean (2.5 Mbit/s to
+    // 720p, 5 above), nor over the source's. Mirrors Apple's and Android's.
+    const UINT64 out_pixels = static_cast<UINT64>(width) * height;
+    if (out_pixels < source_pixels && source_pixels > 0) {
+      const UINT32 floor =
+          std::min(width, height) <= 720 ? 2'500'000u : 5'000'000u;
+      const auto scaled = static_cast<UINT32>(
+          static_cast<double>(bitrate) * out_pixels / source_pixels);
+      bitrate = std::min(bitrate, std::max(scaled, floor));
+    }
 
     PROPVARIANT duration_var;
     PropVariantInit(&duration_var);

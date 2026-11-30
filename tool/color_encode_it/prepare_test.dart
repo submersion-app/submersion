@@ -29,7 +29,12 @@ void main() {
         height: c.height,
       );
     }
-    await solidPng(ffmpeg!, File(p.join(inputs.path, whiteSprite)), 'white');
+    await solidPng(
+      ffmpeg!,
+      File(p.join(inputs.path, whiteSprite)),
+      'white',
+      rightHalf: 'black',
+    );
     await solidPng(ffmpeg, File(p.join(inputs.path, redSprite)), 'red');
     await synthesize(
       ffmpeg,

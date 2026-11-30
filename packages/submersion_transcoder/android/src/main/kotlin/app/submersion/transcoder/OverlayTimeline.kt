@@ -77,6 +77,18 @@ class OverlayTimeline(val sprites: Map<Int, OverlaySprite>, val placements: List
         }
 
         /**
+         * [rate] (bit/s) for a copy of [to] pixels from a source of [from]:
+         * in proportion, but not under what keeps [shortSide] clean (2.5
+         * Mbit/s to 720p, 5 above), nor over the source's. Mirrors Apple's.
+         */
+        fun scaledBitrate(rate: Int, from: Int, to: Int, shortSide: Int): Int {
+            if (from <= 0 || to >= from) return rate
+            val floor = if (shortSide <= 720) 2_500_000 else 5_000_000
+            val scaled = (rate.toDouble() * to / from).toInt()
+            return minOf(rate, maxOf(scaled, floor))
+        }
+
+        /**
          * [width] by [height] with the short side brought down to [shortSide],
          * the aspect kept and both sides even; never larger. Mirrors the Dart
          * `scaledOutputSize`.

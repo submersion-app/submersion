@@ -1,3 +1,4 @@
+import 'package:path/path.dart' as p;
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 /// The colour-encode integration cases (issue #3521), shared by the in-app
@@ -127,6 +128,16 @@ const overlayCases = [
     ),
   ),
   OverlayCase(
+    ColorCase(
+      'hevc pq 1080 to 720 overlay',
+      codec: 'hevc',
+      transfer: SignalTransfer.pq,
+    ),
+    shortSide: 720,
+    width: 1920,
+    height: 1080,
+  ),
+  OverlayCase(
     ColorCase('h264 sdr 720p', codec: 'h264', transfer: SignalTransfer.sdr),
     overlay: false,
     shortSide: 720,
@@ -135,7 +146,9 @@ const overlayCases = [
   ),
 ];
 
-/// The sprites the overlay cases draw, written beside the input clips.
+/// The sprites the overlay cases draw, written beside the input clips. The
+/// white one's right half is black, so a sprite drawn turned or mirrored in
+/// its rect shows as black where white belongs.
 const whiteSprite = 'sprite_white.png';
 const redSprite = 'sprite_red.png';
 const spriteSize = 64;
@@ -152,13 +165,13 @@ OverlayTimeline overlayTimeline(String spriteDir) => OverlayTimeline(
   sprites: [
     OverlaySprite(
       id: 1,
-      path: '$spriteDir/$whiteSprite',
+      path: p.join(spriteDir, whiteSprite),
       width: spriteSize,
       height: spriteSize,
     ),
     OverlaySprite(
       id: 2,
-      path: '$spriteDir/$redSprite',
+      path: p.join(spriteDir, redSprite),
       width: spriteSize,
       height: spriteSize,
     ),

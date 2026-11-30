@@ -108,7 +108,7 @@ final class ColorEncoder {
     videoIn.transform = videoTrack.preferredTransform
     guard writer.canAdd(videoIn) else {
       throw ColorEncodeError.unsupported(
-        "cannot encode \(traits.codec.rawValue) at \(traits.width)x\(traits.height)")
+        "cannot encode \(traits.codec.rawValue) at \(outSize.width)x\(outSize.height)")
     }
     writer.add(videoIn)
     let adaptor = AVAssetWriterInputPixelBufferAdaptor(
@@ -254,6 +254,16 @@ final class ColorEncoder {
     }
   }
 
+  /// [rate] (bit/s) for a copy of [to] pixels from a source of [from]: in
+  /// proportion, but not under what keeps [shortSide] clean (2.5 Mbit/s to
+  /// 720p, 5 above), nor over the source's. Mirrored on every platform.
+  static func scaledBitrate(_ rate: Int, from: Int, to: Int, shortSide: Int) -> Int {
+    guard from > 0, to < from else { return rate }
+    let floor = shortSide <= 720 ? 2_500_000 : 5_000_000
+    let scaled = Int(Double(rate) * Double(to) / Double(from))
+    return min(rate, max(scaled, floor))
+  }
+
   /// [width] by [height] with the short side brought down to [shortSide],
   /// the aspect kept and both sides even; never larger than it was.
   static func scaledSize(width: Int, height: Int, shortSide: Int?) -> (width: Int, height: Int) {
@@ -371,9 +381,19 @@ private struct SourceTraits {
   private let colour: [String: Any]
   private let compression: [String: Any]
 
-  /// The writer's settings for a copy [width] by [height] (stored).
+  /// The writer's settings for a copy [width] by [height] (stored). A copy
+  /// brought down (issue #5143) gets a bitrate in proportion to its pixels:
+  /// one chosen to post somewhere small must not keep a 4K clip's size.
   func writerSettings(width: Int, height: Int) -> [String: Any] {
-    [
+    var compression = self.compression
+    if width * height < self.width * self.height,
+      let rate = compression[AVVideoAverageBitRateKey] as? Int
+    {
+      compression[AVVideoAverageBitRateKey] = ColorEncoder.scaledBitrate(
+        rate, from: self.width * self.height, to: width * height,
+        shortSide: min(width, height))
+    }
+    return [
       AVVideoCodecKey: codec,
       AVVideoWidthKey: width,
       AVVideoHeightKey: height,
@@ -658,6 +678,14 @@ private final class ColorKernel {
     guard let dst = out else { throw ColorEncodeError.failed("no output buffer") }
     CVBufferPropagateAttachments(src, dst)
     let extent = CGRect(origin: .zero, size: outSize)
+    let scaling =
+      CGFloat(CVPixelBufferGetWidth(src)) != outSize.width
+      || CGFloat(CVPixelBufferGetHeight(src)) != outSize.height
+    if scaling {
+      // Sized for the source's frame, not this one.
+      CVBufferRemoveAttachment(dst, kCVImageBufferCleanApertureKey)
+      CVBufferRemoveAttachment(dst, kCVImageBufferPixelAspectRatioKey)
+    }
     var image = CIImage(cvPixelBuffer: src, options: [.colorSpace: NSNull()])
     if image.extent.size != outSize {
       let scale = outSize.height / image.extent.height

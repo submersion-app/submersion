@@ -269,10 +269,43 @@ object Media3ColorEncoder {
             return
         }
         try {
+            // Brought down first (issue #5143), so the colour and overlay
+            // pass works on frames of the output size the app laid out for.
+            // A size asked for that cannot be worked out fails the encode:
+            // the app laid the overlay out for it.
+            if (shortSide != null && (info.displayWidth <= 0 || info.displayHeight <= 0)) {
+                done.call("transcode_failed", "the video's size could not be read")
+                return
+            }
+            val scaled = if (shortSide != null) {
+                OverlayTimeline.scaledSize(info.displayWidth, info.displayHeight, shortSide)
+            } else {
+                null
+            }
+            val resize = scaled?.takeIf {
+                it.first != info.displayWidth || it.second != info.displayHeight
+            }?.let {
+                // Stretched: an even-rounded size is a hair off the source's
+                // aspect, which fitting would edge with black.
+                Presentation.createForWidthAndHeight(
+                    it.first, it.second, Presentation.LAYOUT_STRETCH_TO_FIT,
+                )
+            }
+            // A copy brought down gets a bitrate in proportion to its pixels.
+            val bitrate = if (resize != null && scaled != null) {
+                OverlayTimeline.scaledBitrate(
+                    info.bitrate,
+                    from = info.displayWidth * info.displayHeight,
+                    to = scaled.first * scaled.second,
+                    shortSide = minOf(scaled.first, scaled.second),
+                )
+            } else {
+                info.bitrate
+            }
             val encoderFactory = DefaultEncoderFactory.Builder(context)
                 .setEnableFallback(false)
                 .setRequestedVideoEncoderSettings(
-                    VideoEncoderSettings.Builder().setBitrate(info.bitrate).build(),
+                    VideoEncoderSettings.Builder().setBitrate(bitrate).build(),
                 )
                 .build()
             // The matrix works on gamma-encoded SDR values, as the app's
@@ -283,20 +316,6 @@ object Media3ColorEncoder {
             val place = parseIso6709(location)
             val muxerFactory = InAppMp4Muxer.Factory { entries ->
                 if (place != null) entries.add(Mp4LocationData(place.first, place.second))
-            }
-            // Brought down first (issue #5143), so the colour and overlay
-            // pass works on frames of the output size the app laid out for.
-            val scaled = if (shortSide != null && info.displayWidth > 0 && info.displayHeight > 0) {
-                OverlayTimeline.scaledSize(info.displayWidth, info.displayHeight, shortSide)
-            } else {
-                null
-            }
-            val resize = scaled?.takeIf {
-                it.first != info.displayWidth || it.second != info.displayHeight
-            }?.let {
-                Presentation.createForWidthAndHeight(
-                    it.first, it.second, Presentation.LAYOUT_SCALE_TO_FIT,
-                )
             }
             val edited = EditedMediaItem.Builder(MediaItem.fromUri(Uri.fromFile(File(source))))
                 .setEffects(

@@ -313,8 +313,14 @@ Future<List<List<double>>> bandColors(
 }
 
 /// Writes a [spriteSize]-square PNG of one [colour] (an overlay sprite,
-/// issue #5143).
-Future<void> solidPng(String ffmpeg, File target, String colour) async {
+/// issue #5143), its right half [rightHalf] when given.
+Future<void> solidPng(
+  String ffmpeg,
+  File target,
+  String colour, {
+  String? rightHalf,
+}) async {
+  const half = spriteSize ~/ 2;
   final gen = await Process.run(ffmpeg, [
     '-y',
     '-v',
@@ -323,6 +329,10 @@ Future<void> solidPng(String ffmpeg, File target, String colour) async {
     'lavfi',
     '-i',
     'color=c=$colour:s=${spriteSize}x$spriteSize',
+    if (rightHalf != null) ...[
+      '-vf',
+      'drawbox=x=$half:y=0:w=$half:h=$spriteSize:color=$rightHalf:t=fill',
+    ],
     '-frames:v',
     '1',
     target.path,
