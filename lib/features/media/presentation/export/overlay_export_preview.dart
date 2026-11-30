@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -14,9 +15,7 @@ import 'package:submersion/features/media/presentation/providers/video_color_tra
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face.dart';
-import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
-import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The export sheet's preview (issue #5143): [item] as it is shared, with
@@ -232,9 +231,12 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
           top: key.pillBelow
               ? key.dot.dy
               : key.pillCentre.dy + TrackLabelGeometry.pillHeight * scale / 2,
-          height:
-              (key.dot.dy - key.pillCentre.dy).abs() -
-              TrackLabelGeometry.pillHeight * scale / 2,
+          // None when the pill sits over its dot (held at the frame's edge).
+          height: math.max(
+            0,
+            (key.dot.dy - key.pillCentre.dy).abs() -
+                TrackLabelGeometry.pillHeight * scale / 2,
+          ),
           width: 1.5 * scale,
           child: const TrackLine(),
         ),
@@ -254,9 +256,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
             child: Transform.scale(
               scale: scale,
               child: TrackPill(
-                name: label.kind == TrackLabelKind.accepted
-                    ? sources.speciesNames[label.speciesId] ?? ''
-                    : candidateDisplayName(l10n, label.candidate!.candidate),
+                name: exportPillName(l10n, label, sources.speciesNames),
                 kind: label.kind,
               ),
             ),

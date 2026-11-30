@@ -189,12 +189,7 @@ Future<OverlayBuild> buildOverlayTimeline(
     final pills = <String, (OverlaySprite, Size)>{};
     for (final run in labelRuns) {
       final label = run.label;
-      final name = label.kind == TrackLabelKind.accepted
-          ? sources.speciesNames[label.speciesId] ??
-                (label.candidate == null
-                    ? ''
-                    : candidateDisplayName(l10n, label.candidate!.candidate))
-          : candidateDisplayName(l10n, label.candidate!.candidate);
+      final name = exportPillName(l10n, label, sources.speciesNames);
       final key = '${label.kind.name}:$name';
       final pill = pills[key] ??= await draw(
         TrackPill(name: name, kind: label.kind),
@@ -307,6 +302,24 @@ Future<OverlayBuild> buildOverlayTimeline(
   return OverlayBuild(
     OverlayTimeline(sprites: sprites, placements: placements),
   );
+}
+
+/// The name on [label]'s pill: the tagged species' name as the viewer
+/// shows it, else the app's name for the animal. The preview and the export
+/// both use this, so the preview shows what is written.
+String exportPillName(
+  AppLocalizations l10n,
+  TrackLabel label,
+  Map<String, String> speciesNames,
+) {
+  final tagged = label.kind == TrackLabelKind.accepted
+      ? speciesNames[label.speciesId]
+      : null;
+  if (tagged != null) return tagged;
+  final candidate = label.candidate;
+  return candidate == null
+      ? ''
+      : candidateDisplayName(l10n, candidate.candidate);
 }
 
 /// [r] moved in, as the viewer's pill layout does, to stay inside [frame].
