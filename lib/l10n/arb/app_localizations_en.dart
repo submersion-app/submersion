@@ -21281,6 +21281,94 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preparing the video stopped when Submersion went into the background. Share again to start over.';
 
   @override
+  String get media_overlayExport_action => 'Export with overlays';
+
+  @override
+  String get media_overlayExport_layers => 'Layers';
+
+  @override
+  String get media_overlayExport_layerFace => 'Dive computer';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Dive profile';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Species names';
+
+  @override
+  String get media_overlayExport_size => 'Overlay size';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Small';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Medium';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Large';
+
+  @override
+  String get media_overlayExport_resolution => 'Resolution';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Original';
+
+  @override
+  String get media_overlayExport_save => 'Save';
+
+  @override
+  String get media_overlayExport_share => 'Share';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'No dive linked';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Not matched to the dive profile';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'No dive profile';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed =>
+      'Not analysed for species';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'No species named';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'Scanned $done of $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'Video export isn\'t available on Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Exported: $exported. Skipped: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Saved';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'Couldn\'t export: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Drag the dive computer or the profile to move it';
+
+  @override
+  String get media_overlayExport_previewPosition => 'Preview position';
+
+  @override
+  String get media_overlayExport_nothing => 'Nothing here can be exported';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Failed to write metadata';
 

@@ -21586,6 +21586,96 @@ class AppLocalizationsEs extends AppLocalizations {
       'La preparación del vídeo se detuvo cuando Submersion pasó a segundo plano. Vuelve a compartir para empezar de nuevo.';
 
   @override
+  String get media_overlayExport_action => 'Exportar con superposiciones';
+
+  @override
+  String get media_overlayExport_layers => 'Capas';
+
+  @override
+  String get media_overlayExport_layerFace => 'Ordenador de buceo';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Perfil de inmersión';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Nombres de especies';
+
+  @override
+  String get media_overlayExport_size => 'Tamaño de la superposición';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Pequeño';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Mediano';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Grande';
+
+  @override
+  String get media_overlayExport_resolution => 'Resolución';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Original';
+
+  @override
+  String get media_overlayExport_save => 'Guardar';
+
+  @override
+  String get media_overlayExport_share => 'Compartir';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'Sin inmersión vinculada';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Sin coincidencia con el perfil de inmersión';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'Sin perfil de inmersión';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed =>
+      'Sin análisis de especies';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'Ninguna especie nombrada';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'Analizado $done de $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'La exportación de vídeo no está disponible en Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Exportados: $exported. Omitidos: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Guardado';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'No se pudieron exportar: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Arrastra el ordenador de buceo o el perfil para moverlo';
+
+  @override
+  String get media_overlayExport_previewPosition =>
+      'Posición de la vista previa';
+
+  @override
+  String get media_overlayExport_nothing =>
+      'Aquí no hay nada que se pueda exportar';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Error al escribir los metadatos';
 

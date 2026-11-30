@@ -21571,6 +21571,95 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Videovorbereitung wurde angehalten, als Submersion in den Hintergrund wechselte. Teile erneut, um neu zu beginnen.';
 
   @override
+  String get media_overlayExport_action => 'Mit Overlays exportieren';
+
+  @override
+  String get media_overlayExport_layers => 'Ebenen';
+
+  @override
+  String get media_overlayExport_layerFace => 'Tauchcomputer';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Tauchprofil';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Artnamen';
+
+  @override
+  String get media_overlayExport_size => 'Overlay-Größe';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Klein';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Mittel';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Groß';
+
+  @override
+  String get media_overlayExport_resolution => 'Auflösung';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Original';
+
+  @override
+  String get media_overlayExport_save => 'Speichern';
+
+  @override
+  String get media_overlayExport_share => 'Teilen';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'Kein Tauchgang verknüpft';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Nicht dem Tauchprofil zugeordnet';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'Kein Tauchprofil';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed =>
+      'Nicht auf Arten analysiert';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'Keine Art benannt';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return '$done von $total durchsucht';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'Videoexport ist unter Linux nicht verfügbar';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Exportiert: $exported. Übersprungen: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Gespeichert';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'Export fehlgeschlagen: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Tauchcomputer oder Profil ziehen, um sie zu verschieben';
+
+  @override
+  String get media_overlayExport_previewPosition => 'Vorschauposition';
+
+  @override
+  String get media_overlayExport_nothing =>
+      'Hier lässt sich nichts exportieren';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Metadaten konnten nicht geschrieben werden';
 

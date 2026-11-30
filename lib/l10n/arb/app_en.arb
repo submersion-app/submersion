@@ -13071,6 +13071,59 @@
   "@media_share_correctionFailedBody": {"placeholders": {"count": {"type": "int"}}},
   "media_share_shareOriginal": "Share original",
   "media_share_videoInterrupted": "Preparing the video stopped when Submersion went into the background. Share again to start over.",
+  "media_overlayExport_action": "Export with overlays",
+  "media_overlayExport_layers": "Layers",
+  "media_overlayExport_layerFace": "Dive computer",
+  "media_overlayExport_layerProfile": "Dive profile",
+  "media_overlayExport_layerSpecies": "Species names",
+  "media_overlayExport_size": "Overlay size",
+  "media_overlayExport_sizeSmall": "Small",
+  "media_overlayExport_sizeMedium": "Medium",
+  "media_overlayExport_sizeLarge": "Large",
+  "media_overlayExport_resolution": "Resolution",
+  "media_overlayExport_resolutionOriginal": "Original",
+  "media_overlayExport_save": "Save",
+  "media_overlayExport_share": "Share",
+  "media_overlayExport_reasonNoDive": "No dive linked",
+  "media_overlayExport_reasonNotPositioned": "Not matched to the dive profile",
+  "media_overlayExport_reasonNoProfile": "No dive profile",
+  "media_overlayExport_reasonNotAnalysed": "Not analysed for species",
+  "media_overlayExport_reasonNoNames": "No species named",
+  "media_overlayExport_scanned": "Scanned {done} of {total}",
+  "@media_overlayExport_scanned": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "media_overlayExport_noVideoHere": "Video export isn't available on Linux",
+  "media_overlayExport_done": "Exported: {exported}. Skipped: {skipped}.",
+  "@media_overlayExport_done": {
+    "placeholders": {
+      "exported": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "media_overlayExport_saved": "Saved",
+  "media_overlayExport_failed": "Couldn't export: {count}",
+  "@media_overlayExport_failed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "media_overlayExport_dragHint": "Drag the dive computer or the profile to move it",
+  "media_overlayExport_previewPosition": "Preview position",
+  "media_overlayExport_nothing": "Nothing here can be exported",
   "media_photoViewer_failedToWriteMetadata": "Failed to write metadata",
   "media_photoViewer_failedToWriteMetadataError": "Failed to write metadata: {error}",
   "media_photoViewer_nextTooltip": "Next media",

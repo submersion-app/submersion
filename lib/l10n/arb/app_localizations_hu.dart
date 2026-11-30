@@ -21501,6 +21501,93 @@ class AppLocalizationsHu extends AppLocalizations {
       'A videó előkészítése leállt, amikor a Submersion a háttérbe került. Oszd meg újra az újrakezdéshez.';
 
   @override
+  String get media_overlayExport_action => 'Exportálás rárétegekkel';
+
+  @override
+  String get media_overlayExport_layers => 'Rétegek';
+
+  @override
+  String get media_overlayExport_layerFace => 'Merülőkomputer';
+
+  @override
+  String get media_overlayExport_layerProfile => 'Merülési profil';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'Fajnevek';
+
+  @override
+  String get media_overlayExport_size => 'Rárétegek mérete';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'Kicsi';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'Közepes';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'Nagy';
+
+  @override
+  String get media_overlayExport_resolution => 'Felbontás';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'Eredeti';
+
+  @override
+  String get media_overlayExport_save => 'Mentés';
+
+  @override
+  String get media_overlayExport_share => 'Megosztás';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'Nincs hozzárendelt merülés';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'Nincs a merülési profilhoz illesztve';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'Nincs merülési profil';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => 'Fajokra nincs elemezve';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'Nincs megnevezett faj';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'Átvizsgálva: $done / $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'A videoexportálás Linuxon nem érhető el';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'Exportálva: $exported. Kihagyva: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'Mentve';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'Nem sikerült exportálni: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'Húzza a merülőkomputert vagy a profilt az áthelyezéshez';
+
+  @override
+  String get media_overlayExport_previewPosition => 'Előnézet helye';
+
+  @override
+  String get media_overlayExport_nothing => 'Itt semmi sem exportálható';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'Nem sikerült a metaadat írása';
 

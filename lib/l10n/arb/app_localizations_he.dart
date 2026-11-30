@@ -21128,6 +21128,92 @@ class AppLocalizationsHe extends AppLocalizations {
       'הכנת הסרטון נעצרה כאשר Submersion עבר לרקע. שתף שוב כדי להתחיל מחדש.';
 
   @override
+  String get media_overlayExport_action => 'ייצוא עם שכבות';
+
+  @override
+  String get media_overlayExport_layers => 'שכבות';
+
+  @override
+  String get media_overlayExport_layerFace => 'מחשב צלילה';
+
+  @override
+  String get media_overlayExport_layerProfile => 'פרופיל צלילה';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'שמות מינים';
+
+  @override
+  String get media_overlayExport_size => 'גודל השכבות';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'קטן';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'בינוני';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'גדול';
+
+  @override
+  String get media_overlayExport_resolution => 'רזולוציה';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'מקורית';
+
+  @override
+  String get media_overlayExport_save => 'שמירה';
+
+  @override
+  String get media_overlayExport_share => 'שיתוף';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'לא מקושרת צלילה';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned =>
+      'לא הותאם לפרופיל הצלילה';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'אין פרופיל צלילה';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => 'לא נותח למינים';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'לא זוהה אף מין';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'נסרקו $done מתוך $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere => 'ייצוא וידאו אינו זמין ב-Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'יוצאו: $exported. דולגו: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'נשמר';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'הייצוא נכשל: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'גררו את מחשב הצלילה או את הפרופיל כדי להזיז אותו';
+
+  @override
+  String get media_overlayExport_previewPosition => 'מיקום התצוגה המקדימה';
+
+  @override
+  String get media_overlayExport_nothing => 'אין כאן שום דבר לייצוא';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata =>
       'כתיבת המטא-נתונים נכשלה';
 

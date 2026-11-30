@@ -20815,6 +20815,90 @@ class AppLocalizationsJa extends AppLocalizations {
       'Submersionがバックグラウンドに移ったため、動画の準備が中断されました。もう一度共有してやり直してください。';
 
   @override
+  String get media_overlayExport_action => 'オーバーレイ付きで書き出す';
+
+  @override
+  String get media_overlayExport_layers => 'レイヤー';
+
+  @override
+  String get media_overlayExport_layerFace => 'ダイブコンピューター';
+
+  @override
+  String get media_overlayExport_layerProfile => 'ダイブプロファイル';
+
+  @override
+  String get media_overlayExport_layerSpecies => '種名';
+
+  @override
+  String get media_overlayExport_size => 'オーバーレイのサイズ';
+
+  @override
+  String get media_overlayExport_sizeSmall => '小';
+
+  @override
+  String get media_overlayExport_sizeMedium => '中';
+
+  @override
+  String get media_overlayExport_sizeLarge => '大';
+
+  @override
+  String get media_overlayExport_resolution => '解像度';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'オリジナル';
+
+  @override
+  String get media_overlayExport_save => '保存';
+
+  @override
+  String get media_overlayExport_share => '共有';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'ダイブがリンクされていません';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned => 'ダイブプロファイルと一致していません';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'ダイブプロファイルがありません';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => '種の分析がされていません';
+
+  @override
+  String get media_overlayExport_reasonNoNames => '名前の付いた種がありません';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return '$total 中 $done をスキャン済み';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere => 'Linux では動画を書き出せません';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return '書き出し: $exported。スキップ: $skipped。';
+  }
+
+  @override
+  String get media_overlayExport_saved => '保存しました';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return '書き出せませんでした: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint => 'ダイブコンピューターまたはプロファイルをドラッグして移動';
+
+  @override
+  String get media_overlayExport_previewPosition => 'プレビュー位置';
+
+  @override
+  String get media_overlayExport_nothing => '書き出せるものがありません';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata => 'メタデータの書き込みに失敗しました';
 
   @override

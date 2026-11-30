@@ -20514,6 +20514,90 @@ class AppLocalizationsZh extends AppLocalizations {
       'Submersion 转入后台时视频准备已停止。请重新分享以重新开始。';
 
   @override
+  String get media_overlayExport_action => '带叠加层导出';
+
+  @override
+  String get media_overlayExport_layers => '图层';
+
+  @override
+  String get media_overlayExport_layerFace => '潜水电脑';
+
+  @override
+  String get media_overlayExport_layerProfile => '潜水曲线';
+
+  @override
+  String get media_overlayExport_layerSpecies => '物种名称';
+
+  @override
+  String get media_overlayExport_size => '叠加层大小';
+
+  @override
+  String get media_overlayExport_sizeSmall => '小';
+
+  @override
+  String get media_overlayExport_sizeMedium => '中';
+
+  @override
+  String get media_overlayExport_sizeLarge => '大';
+
+  @override
+  String get media_overlayExport_resolution => '分辨率';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => '原始';
+
+  @override
+  String get media_overlayExport_save => '保存';
+
+  @override
+  String get media_overlayExport_share => '分享';
+
+  @override
+  String get media_overlayExport_reasonNoDive => '未关联潜水';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned => '未与潜水曲线匹配';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => '无潜水曲线';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => '未进行物种分析';
+
+  @override
+  String get media_overlayExport_reasonNoNames => '未识别出物种';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return '已扫描 $done / $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere => 'Linux 上不支持导出视频';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return '已导出：$exported。已跳过：$skipped。';
+  }
+
+  @override
+  String get media_overlayExport_saved => '已保存';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return '导出失败：$count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint => '拖动潜水电脑或潜水曲线以移动它';
+
+  @override
+  String get media_overlayExport_previewPosition => '预览位置';
+
+  @override
+  String get media_overlayExport_nothing => '这里没有可导出的内容';
+
+  @override
   String get media_photoViewer_failedToWriteMetadata => '写入元数据失败';
 
   @override

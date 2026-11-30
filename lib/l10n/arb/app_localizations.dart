@@ -33945,6 +33945,162 @@ abstract class AppLocalizations {
   /// **'Preparing the video stopped when Submersion went into the background. Share again to start over.'**
   String get media_share_videoInterrupted;
 
+  /// No description provided for @media_overlayExport_action.
+  ///
+  /// In en, this message translates to:
+  /// **'Export with overlays'**
+  String get media_overlayExport_action;
+
+  /// No description provided for @media_overlayExport_layers.
+  ///
+  /// In en, this message translates to:
+  /// **'Layers'**
+  String get media_overlayExport_layers;
+
+  /// No description provided for @media_overlayExport_layerFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive computer'**
+  String get media_overlayExport_layerFace;
+
+  /// No description provided for @media_overlayExport_layerProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive profile'**
+  String get media_overlayExport_layerProfile;
+
+  /// No description provided for @media_overlayExport_layerSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Species names'**
+  String get media_overlayExport_layerSpecies;
+
+  /// No description provided for @media_overlayExport_size.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay size'**
+  String get media_overlayExport_size;
+
+  /// No description provided for @media_overlayExport_sizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get media_overlayExport_sizeSmall;
+
+  /// No description provided for @media_overlayExport_sizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get media_overlayExport_sizeMedium;
+
+  /// No description provided for @media_overlayExport_sizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get media_overlayExport_sizeLarge;
+
+  /// No description provided for @media_overlayExport_resolution.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolution'**
+  String get media_overlayExport_resolution;
+
+  /// No description provided for @media_overlayExport_resolutionOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get media_overlayExport_resolutionOriginal;
+
+  /// No description provided for @media_overlayExport_save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get media_overlayExport_save;
+
+  /// No description provided for @media_overlayExport_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get media_overlayExport_share;
+
+  /// No description provided for @media_overlayExport_reasonNoDive.
+  ///
+  /// In en, this message translates to:
+  /// **'No dive linked'**
+  String get media_overlayExport_reasonNoDive;
+
+  /// No description provided for @media_overlayExport_reasonNotPositioned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not matched to the dive profile'**
+  String get media_overlayExport_reasonNotPositioned;
+
+  /// No description provided for @media_overlayExport_reasonNoProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'No dive profile'**
+  String get media_overlayExport_reasonNoProfile;
+
+  /// No description provided for @media_overlayExport_reasonNotAnalysed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not analysed for species'**
+  String get media_overlayExport_reasonNotAnalysed;
+
+  /// No description provided for @media_overlayExport_reasonNoNames.
+  ///
+  /// In en, this message translates to:
+  /// **'No species named'**
+  String get media_overlayExport_reasonNoNames;
+
+  /// No description provided for @media_overlayExport_scanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned {done} of {total}'**
+  String media_overlayExport_scanned(String done, String total);
+
+  /// No description provided for @media_overlayExport_noVideoHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Video export isn\'t available on Linux'**
+  String get media_overlayExport_noVideoHere;
+
+  /// No description provided for @media_overlayExport_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Exported: {exported}. Skipped: {skipped}.'**
+  String media_overlayExport_done(int exported, int skipped);
+
+  /// No description provided for @media_overlayExport_saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get media_overlayExport_saved;
+
+  /// No description provided for @media_overlayExport_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t export: {count}'**
+  String media_overlayExport_failed(int count);
+
+  /// No description provided for @media_overlayExport_dragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the dive computer or the profile to move it'**
+  String get media_overlayExport_dragHint;
+
+  /// No description provided for @media_overlayExport_previewPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview position'**
+  String get media_overlayExport_previewPosition;
+
+  /// No description provided for @media_overlayExport_nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here can be exported'**
+  String get media_overlayExport_nothing;
+
   /// No description provided for @media_photoViewer_failedToWriteMetadata.
   ///
   /// In en, this message translates to:
