@@ -40,6 +40,11 @@ class AppShortcuts {
 
   static bool _registered = false;
 
+  /// Global search's key, with Cmd on macOS and Ctrl elsewhere: the
+  /// customary find key (#5230). Anything that names the shortcut, such as
+  /// Home's search pill, reads it here so the hint and the binding agree.
+  static const globalSearchKey = LogicalKeyboardKey.keyF;
+
   /// Forget that the shortcuts were registered, so the next
   /// [ensureRegistered] fills the catalog again.
   ///
@@ -117,7 +122,7 @@ class AppShortcuts {
       ShortcutEntry(
         label: 'Search everything',
         category: 'Search',
-        activator: platformShortcut(LogicalKeyboardKey.keyF),
+        activator: platformShortcut(globalSearchKey),
         isGlobal: true,
       ),
       ShortcutEntry(
@@ -257,7 +262,7 @@ class AppShortcuts {
       // Global search (#3882) on the customary find key, Cmd/Ctrl+F (#5230),
       // over whatever page is up, so Back returns to it. Pressed on the
       // search page it puts the caret back in the field.
-      platformShortcut(LogicalKeyboardKey.keyF): () {
+      platformShortcut(globalSearchKey): () {
         final container = ProviderScope.containerOf(context, listen: false);
         container.read(globalSearchFocusPendingProvider.notifier).state = true;
         context.pushOrReturnTo(kGlobalSearchLocation);
