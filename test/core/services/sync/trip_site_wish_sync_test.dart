@@ -94,6 +94,53 @@ void main() {
     expect(await changesetCount('2026-11-30T00:00:00.000-0000'), 1);
   });
 
+  group('two devices that wish for the same site', () {
+    Future<List<String>> wishIds() async => [
+      for (final r in await db.select(db.tripSiteWishes).get()) r.id,
+    ];
+
+    Map<String, dynamic> peerCopy(String id, {int? checkedOffAt}) => {
+      'id': id,
+      'tripId': 'trip-1',
+      'siteId': 'site-1',
+      'checkedOffAt': checkedOffAt,
+      'createdAt': 2,
+      'updatedAt': 2,
+      'hlc': null,
+    };
+
+    test('settle on the peer copy when its id is lower', () async {
+      await serializer.upsertRecord(
+        'tripSiteWishes',
+        peerCopy('wish-0', checkedOffAt: 7),
+      );
+      expect(await wishIds(), ['wish-0']);
+      final kept = await serializer.fetchRecord('tripSiteWishes', 'wish-0');
+      expect(kept!['checkedOffAt'], 7);
+    });
+
+    test('keep the local copy when its id is lower', () async {
+      await serializer.upsertRecord('tripSiteWishes', peerCopy('wish-9'));
+      expect(await wishIds(), ['wish-1']);
+    });
+
+    test('settle on the lowest id within one batch too', () async {
+      await serializer.upsertRecords('tripSiteWishes', [
+        peerCopy('wish-5'),
+        peerCopy('wish-0', checkedOffAt: 7),
+      ]);
+      expect(await wishIds(), ['wish-0']);
+    });
+
+    test('still update a copy arriving again under its own id', () async {
+      await serializer.upsertRecords('tripSiteWishes', [
+        {...peerCopy('wish-1'), 'checkedOffAt': 9, 'updatedAt': 3},
+      ]);
+      final row = await serializer.fetchRecord('tripSiteWishes', 'wish-1');
+      expect(row!['checkedOffAt'], 9);
+    });
+  });
+
   test('the payload carries the list under its key', () {
     final data = SyncData.fromJson({
       'tripSiteWishes': [

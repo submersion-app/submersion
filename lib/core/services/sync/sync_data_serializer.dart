@@ -5620,6 +5620,62 @@ class SyncDataSerializer {
     }
   }
 
+  /// Applies incoming `trip_site_wishes` rows.
+  ///
+  /// A wish has its own uuid and a unique (trip, site) pair, so two devices
+  /// that each wish for the same site on a trip while apart mint two ids for
+  /// one pair. As in [_applySetBundleListRows], the pair is first settled on
+  /// the lowest id; the insert then updates a row arriving again under its
+  /// own id, which is how a check-off travels, and does nothing for a pair
+  /// this device still holds under a lower id: the peer drops its copy when
+  /// this device's row reaches it.
+  Future<void> _applyTripSiteWishRows(
+    List<Map<String, dynamic>> records,
+  ) async {
+    final rows = _lowestIdPerPair([
+      for (final r in records) TripSiteWishRow.fromJson(r),
+    ], (r) => (parent: r.tripId, child: r.siteId, id: r.id));
+    await _reconcileJunctionIds(
+      'trip_site_wishes',
+      parentColumn: 'trip_id',
+      childColumn: 'site_id',
+      pairs: [
+        for (final r in rows) (parent: r.tripId, child: r.siteId, id: r.id),
+      ],
+    );
+    await _db.batch((batch) {
+      for (final r in rows) {
+        batch.customStatement(
+          'INSERT INTO trip_site_wishes '
+          '(id, trip_id, site_id, checked_off_at, created_at, updated_at, '
+          'hlc) VALUES (?, ?, ?, ?, ?, ?, ?) '
+          'ON CONFLICT(id) DO UPDATE SET '
+          'trip_id = excluded.trip_id, '
+          'site_id = excluded.site_id, '
+          'checked_off_at = excluded.checked_off_at, '
+          'created_at = excluded.created_at, '
+          'updated_at = excluded.updated_at, '
+          'hlc = excluded.hlc '
+          'ON CONFLICT DO NOTHING',
+          [
+            r.id,
+            r.tripId,
+            r.siteId,
+            r.checkedOffAt,
+            r.createdAt,
+            r.updatedAt,
+            r.hlc,
+          ],
+        );
+      }
+    });
+    // A raw statement tells no watcher; the trip's Dives tab refreshes from
+    // these.
+    if (rows.isNotEmpty) {
+      _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});
+    }
+  }
+
   /// [rows] reduced to one entry per natural pair, the LOWEST id winning.
   ///
   /// One payload can carry two rows that mean the same pair: [_withTagAlias]
@@ -6491,11 +6547,7 @@ class SyncDataSerializer {
             );
         return;
       case 'tripSiteWishes':
-        await _db
-            .into(_db.tripSiteWishes)
-            .insertOnConflictUpdate(
-              TripSiteWishRow.fromJson(data).toCompanion(false),
-            );
+        await _applyTripSiteWishRows([data]);
         return;
       case 'tripCylinders':
         await _db
@@ -7790,14 +7842,7 @@ class SyncDataSerializer {
         );
         return;
       case 'tripSiteWishes':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.tripSiteWishes,
-            records
-                .map((r) => TripSiteWishRow.fromJson(r).toCompanion(false))
-                .toList(),
-          ),
-        );
+        await _applyTripSiteWishRows(records);
         return;
       case 'tripCylinders':
         await _db.batch(

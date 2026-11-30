@@ -13,7 +13,7 @@ void main() {
     expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(409));
   });
 
-  test('a fresh database has the table, its columns and its index', () async {
+  test('a fresh database has the table, its columns and its indexes', () async {
     final db = AppDatabase(
       NativeDatabase.memory(setup: registerAppSqlFunctions),
     );
@@ -35,14 +35,14 @@ void main() {
       },
     );
 
-    // The rung's helper also serves the beforeOpen backstop, so the index
-    // is there whichever ran.
+    // The rung's helper also serves the beforeOpen backstop, so the indexes
+    // are there whichever ran.
     final indexes = await db
         .customSelect("PRAGMA index_list('trip_site_wishes')")
         .get();
     expect(
       indexes.map((r) => r.read<String>('name')),
-      contains('idx_trip_site_wishes_trip'),
+      containsAll(['idx_trip_site_wishes_trip', 'idx_trip_site_wishes_pair']),
     );
 
     final keys = await db
@@ -55,5 +55,26 @@ void main() {
       },
       {'trips': 'CASCADE', 'dive_sites': 'CASCADE'},
     );
+  });
+
+  test('one wish per site on a trip', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    addTearDown(db.close);
+    await db.customStatement(
+      "INSERT INTO trips (id, name, start_date, end_date, created_at, "
+      "updated_at) VALUES ('t', 'Trip', 0, 0, 0, 0)",
+    );
+    await db.customStatement(
+      "INSERT INTO dive_sites (id, name, created_at, updated_at) "
+      "VALUES ('s', 'Site', 0, 0)",
+    );
+    Future<void> wish(String id) => db.customStatement(
+      'INSERT INTO trip_site_wishes (id, trip_id, site_id, created_at, '
+      "updated_at) VALUES ('$id', 't', 's', 0, 0)",
+    );
+    await wish('a');
+    await expectLater(wish('b'), throwsA(anything));
   });
 }

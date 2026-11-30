@@ -41,10 +41,18 @@ there is logged.
 
 `trip_site_wishes` (v409): `id`, `trip_id` and `site_id` (both cascade),
 `checked_off_at` (nullable epoch ms), `created_at`, `updated_at`, `hlc`, and
-an index on `trip_id`. A full synced entity (`tripSiteWishes`) with its own
-clock and `updated_at`, tracked by the change log under its trip, and
-tombstoned by diver deletion. It is additive, so the compatibility floor does
-not move.
+an index on `trip_id`. A site is wished for once per trip: a unique
+(`trip_id`, `site_id`) index holds that. A full synced entity
+(`tripSiteWishes`) with its own clock and `updated_at`, tracked by the change
+log under its trip, and tombstoned by diver deletion. It is additive, so the
+compatibility floor does not move.
+
+Two devices that wish for the same site on a trip while apart mint two ids
+for one pair. Sync settles them on the lowest id, as it does for the other
+junctions with a unique pair (`_reconcileJunctionIds`): a local copy under a
+higher id gives way to the incoming row, and an incoming row whose pair is
+held here under a lower id is skipped, since the peer drops its own copy when
+this device's row reaches it.
 
 Planned and dived are not stored. They are read from the trip's dives at the
 site (its side trips' included), using the same "undived plan" query as the
@@ -76,7 +84,8 @@ added a second time.
 - The sitting list helpers.
 - The repository: add, tick, untick, remove with a tombstone, the duplicate
   guard, and the cascades from trip and site.
-- The v409 migration, the sync round trip, and the agent read and write
+- The v409 migration and its unique pair, the sync round trip and the
+  settling of two devices' copies of one pair, and the agent read and write
   family.
 - The section widget: empty state, every state's icon and word, done wishes
   after open ones, read-only outside a trip page, and a long list of a site
