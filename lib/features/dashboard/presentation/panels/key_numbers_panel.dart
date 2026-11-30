@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:clock/clock.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
+import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
+import 'package:submersion/features/dashboard/presentation/home_trend_rules.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_data.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_panel_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -87,6 +90,9 @@ class KeyNumbersPanel extends ConsumerWidget {
         for (final _ in enabled)
           _Tile(
             title: '',
+            // A tile still loading belongs to no area yet.
+            icon: Icons.more_horiz,
+            accentKey: HomeAccentKeys.dashboard,
             value: '',
             unit: '',
             semantics: '',
@@ -170,6 +176,8 @@ class KeyNumbersPanel extends ConsumerWidget {
       case HomeKeyNumber.dives:
         return _Tile(
           title: l10n.dashboard_key_dives,
+          icon: Icons.scuba_diving_outlined,
+          accentKey: HomeAccentKeys.dives,
           value: '${n.careerDives}',
           unit: '',
           // Nothing logged yet this year says nothing, as with species: a
@@ -178,7 +186,8 @@ class KeyNumbersPanel extends ConsumerWidget {
               ? null
               : l10n.dashboard_key_countThisYear(n.divesThisYear!),
           highlight: true,
-          series: n.monthlySeries,
+          // No line until it has three months of dives to show.
+          series: homeSparklineMonths(n.monthlySeries) ? n.monthlySeries : null,
           semantics: '${n.careerDives}',
           onTap: () => context.push('/dives'),
         );
@@ -187,6 +196,8 @@ class KeyNumbersPanel extends ConsumerWidget {
         final yearSeconds = n.timeThisYearSeconds;
         return _Tile(
           title: l10n.dashboard_key_timeUnder,
+          icon: Icons.timer_outlined,
+          accentKey: HomeAccentKeys.dives,
           value: hours,
           highlight: true,
           unit: l10n.dashboard_key_hoursUnit,
@@ -206,9 +217,17 @@ class KeyNumbersPanel extends ConsumerWidget {
         ].where((part) => part.isNotEmpty).join(' · ');
         return _Tile(
           title: l10n.dashboard_key_lastDive,
+          icon: Icons.event_available_outlined,
+          accentKey: HomeAccentKeys.dives,
           value: '$days',
           unit: l10n.dashboard_key_daysUnit(days),
           comparison: where.isEmpty ? null : where,
+          // Its depth and runtime join the line only where they fit: the
+          // site and date matter more.
+          comparisonExtra: [
+            if (n.lastDiveMaxDepth case final d?) units.formatDepth(d),
+            if (n.lastDiveRuntime case final r?) "${r.inMinutes}'",
+          ].join(' · '),
           semantics: '$days ${l10n.dashboard_key_daysUnit(days)}',
           onTap: () => context.push('/dives/${n.lastDiveId}'),
         );
@@ -237,6 +256,8 @@ class KeyNumbersPanel extends ConsumerWidget {
         final unit = sac ? units.sacSymbol : units.rmvSymbol;
         return _Tile(
           title: sac ? l10n.dashboard_key_avgSac : l10n.dashboard_key_avgRmv,
+          icon: Icons.air,
+          accentKey: HomeAccentKeys.insights,
           value: value,
           unit: unit,
           comparison: changeText == null
@@ -250,6 +271,8 @@ class KeyNumbersPanel extends ConsumerWidget {
         final deepestId = n.deepestDiveId;
         return _Tile(
           title: l10n.dashboard_key_deepestThisYear,
+          icon: Icons.arrow_downward,
+          accentKey: HomeAccentKeys.insights,
           value: depth(n.deepestThisYear!),
           unit: units.depthSymbol,
           // The dive's site; last year's deepest when it has neither a site
@@ -271,6 +294,8 @@ class KeyNumbersPanel extends ConsumerWidget {
         final tripDays = trip.daysUntilStart;
         return _Tile(
           title: l10n.dashboard_key_nextTrip,
+          icon: Icons.flight_outlined,
+          accentKey: HomeAccentKeys.trips,
           value: '$tripDays',
           unit: l10n.dashboard_key_daysUnit(tripDays),
           comparison: n.tripChecklistTotal == null
@@ -287,6 +312,8 @@ class KeyNumbersPanel extends ConsumerWidget {
       case HomeKeyNumber.avgDepth:
         return _Tile(
           title: l10n.dashboard_key_avgDepth,
+          icon: Icons.vertical_align_bottom,
+          accentKey: HomeAccentKeys.insights,
           value: depth(n.avgDepthThisYear!),
           unit: units.depthSymbol,
           comparison: n.avgDepthLastYear == null
@@ -300,6 +327,8 @@ class KeyNumbersPanel extends ConsumerWidget {
       case HomeKeyNumber.species:
         return _Tile(
           title: l10n.dashboard_key_species,
+          icon: MdiIcons.fish,
+          accentKey: HomeAccentKeys.species,
           value: '${n.species}',
           unit: '',
           comparison: (n.newSpeciesThisYear ?? 0) == 0
@@ -332,9 +361,17 @@ String formatHomeHours(int seconds) {
 /// small trend line when there is a series.
 class _Tile extends StatelessWidget {
   final String title;
+  final IconData icon;
+
+  /// The [HomeAccentKeys] area the tile belongs to.
+  final String accentKey;
   final String value;
   final String unit;
   final String? comparison;
+
+  /// More for the comparison line, shown after it only when the whole line
+  /// fits the tile's width; dropped otherwise.
+  final String? comparisonExtra;
   final List<double>? series;
   final String semantics;
 
@@ -352,10 +389,13 @@ class _Tile extends StatelessWidget {
 
   const _Tile({
     required this.title,
+    required this.icon,
+    required this.accentKey,
     required this.value,
     required this.unit,
     required this.semantics,
     this.comparison,
+    this.comparisonExtra,
     this.series,
     this.onTap,
     this.child,
@@ -366,10 +406,13 @@ class _Tile extends StatelessWidget {
 
   _Tile headlined({String? lineStart}) => _Tile(
     title: title,
+    icon: icon,
+    accentKey: accentKey,
     value: value,
     unit: unit,
     semantics: semantics,
     comparison: comparison,
+    comparisonExtra: comparisonExtra,
     series: series,
     onTap: onTap,
     highlight: highlight,
@@ -407,14 +450,19 @@ class _Tile extends StatelessWidget {
                   ?.copyWith(
                     fontWeight: FontWeight.w600,
                     height: 1.1,
+                    // A large number, so the accent clears the 3:1 that
+                    // large text needs; the small lines under it do not
+                    // take it.
+                    color: homeAccent(theme, accentKey),
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
         ),
         if (comparison != null)
-          Text(
-            comparison!,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          _FitOrDrop(
+            short: comparison!,
+            full: (comparisonExtra ?? '').isEmpty
+                ? null
+                : '${comparison!} · ${comparisonExtra!}',
             style: theme.textTheme.labelSmall?.copyWith(
               color: highlight ? theme.colorScheme.primary : muted,
             ),
@@ -424,6 +472,8 @@ class _Tile extends StatelessWidget {
     final hasLine = child == null && series != null && series!.length > 1;
 
     return HomePanel(
+      icon: icon,
+      accentKey: accentKey,
       title: title,
       semanticsValue: semantics,
       onTap: onTap,
@@ -576,3 +626,37 @@ String homeKeyNumberLabel(
   HomeKeyNumber.avgDepth => l10n.dashboard_key_avgDepth,
   HomeKeyNumber.species => l10n.dashboard_key_species,
 };
+
+/// One line of text: [full] where it fits the width on one line, else
+/// [short] (elided if even that is too long).
+class _FitOrDrop extends StatelessWidget {
+  final String short;
+  final String? full;
+  final TextStyle? style;
+
+  const _FitOrDrop({required this.short, required this.full, this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    Text line(String text) =>
+        Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
+    final full = this.full;
+    if (full == null) return line(short);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: full,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          ),
+          maxLines: 1,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: box.maxWidth);
+        final fits = !painter.didExceedMaxLines;
+        painter.dispose();
+        return line(fits ? full : short);
+      },
+    );
+  }
+}

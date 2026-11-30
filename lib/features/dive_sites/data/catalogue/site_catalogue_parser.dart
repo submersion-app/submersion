@@ -17,11 +17,16 @@ class ParsedSiteCatalogue {
   /// The researched records this catalogue no longer ships, and why.
   final List<CatalogueWithdrawal> withdrawn;
 
+  /// When the file was generated (`metadata.generated_at`), in UTC; null
+  /// when it does not say (issue #5218).
+  final DateTime? generatedAt;
+
   const ParsedSiteCatalogue({
     required this.format,
     required this.sites,
     required this.sources,
     this.withdrawn = const [],
+    this.generatedAt,
   });
 }
 
@@ -97,8 +102,12 @@ ParsedSiteCatalogue parseSiteCatalogue(String json, {SeaNamer? seaAt}) {
       ? metadata
       : const <String, dynamic>{};
 
+  final generatedAt = meta['generated_at'];
   return ParsedSiteCatalogue(
     format: _int(meta['format']) ?? 0,
+    generatedAt: generatedAt is String
+        ? DateTime.tryParse(generatedAt)?.toUtc()
+        : null,
     sites: [
       for (final raw in rawSites)
         if (raw is Map<String, dynamic>) ?_site(raw, seaAt),

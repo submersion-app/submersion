@@ -235,10 +235,13 @@ case "$output" in
 esac
 rm -rf "$TEST_SLOT_DIR"
 
-# --- A push that runs anyway always says it waited first ----------------------
+# --- A push whose wait is already up still says it is waiting ----------------
 
-# With no wait allowed, the first pass is already past TEST_SLOT_WAIT: the
-# same state a slow runner reaches when that pass crosses the deadline.
+# The clock starts before the queue is joined and counts whole seconds, so on
+# a slow machine the first look can already be past TEST_SLOT_WAIT. A wait of
+# zero is that case every time: the push must still say why it held before it
+# says it ran anyway. The announcement must open the output, and the push must
+# still count the wedged runner ahead of it.
 new_queue
 TEST_SLOTS=1
 TEST_SLOT_WAIT=0
@@ -247,10 +250,11 @@ add_ticket "$live" 'wedged-worktree'
 output="$(claim_test_slot; printf 'ahead=%s' "$TEST_SLOT_AHEAD")"
 case "$output" in
     'Waiting for a test slot'*'wedged-worktree'*'running anyway'*'ahead=1')
-        pass 'a push past TEST_SLOT_WAIT on its first check announces the wait before running anyway'
+        pass 'a wait already up still announces itself before running anyway'
         ;;
     *)
-        fail 'a push past TEST_SLOT_WAIT on its first check announces the wait before running anyway' "$output"
+        fail 'a wait already up still announces itself before running anyway' \
+            "$output"
         ;;
 esac
 rm -rf "$TEST_SLOT_DIR"

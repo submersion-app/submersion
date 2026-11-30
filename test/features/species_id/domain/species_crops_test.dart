@@ -99,6 +99,46 @@ void main() {
     expect(ids(cropsOfSpecies(all, 'sp_grunt')), ['a', 'b']);
   });
 
+  group('cropsOfSuggestion', () {
+    test('keeps only the identifications the suggestion groups', () {
+      final all = [
+        ruleId('mine', box: at(0.1, 0.1)),
+        ruleId('other', box: at(0.2, 0.1)),
+        ruleId('also_mine', box: at(0.3, 0.1)),
+      ];
+      expect(ids(cropsOfSuggestion(all, const ['also_mine', 'mine'])), [
+        'mine',
+        'also_mine',
+      ]);
+    });
+
+    test('drops a pending track', () {
+      final all = [
+        ruleId('pending').copyWith(startMs: () => 1000, endMs: () => 2000),
+        ruleId(
+          'named',
+        ).copyWith(startMs: () => 3000, endMs: () => 4000, bestMs: () => 3500),
+      ];
+      expect(ids(cropsOfSuggestion(all, const ['pending', 'named'])), [
+        'named',
+      ]);
+    });
+
+    test("orders a video's crops by when the animal first appears", () {
+      MediaIdentification track(String id, int startMs, double x) =>
+          ruleId(id, box: at(x, 0.1)).copyWith(
+            startMs: () => startMs,
+            endMs: () => startMs + 500,
+            bestMs: () => startMs,
+          );
+      final all = [track('late', 9000, 0.1), track('early', 1000, 0.9)];
+      expect(ids(cropsOfSuggestion(all, const ['late', 'early'])), [
+        'early',
+        'late',
+      ]);
+    });
+  });
+
   group('videoStretches (issue #5032)', () {
     MediaIdentification seen(String id, int start, int end) => ruleId(
       id,

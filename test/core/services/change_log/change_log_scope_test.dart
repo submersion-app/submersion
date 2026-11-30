@@ -236,6 +236,20 @@ void main() {
     expect((await _context(db))['suppressed_until'], isNull);
   });
 
+  test('a suppression without a summary logs nothing at all', () async {
+    await ChangeLogScope.suppressed(
+      db,
+      label: 'catalogue_seen',
+      source: ChangeLogSource.system,
+      recordSummary: false,
+      body: () => _edit(db, 'Quiet'),
+    );
+
+    expect(await logEvents(db), isEmpty);
+    expect(await _operations(db), isEmpty);
+    expect((await _context(db))['suppressed_until'], isNull);
+  });
+
   test('a summary takes the newest event id, so it sorts first', () async {
     await _edit(db, 'Before');
     final newest = (await logEvents(db)).last['id'];

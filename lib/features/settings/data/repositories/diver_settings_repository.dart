@@ -24,6 +24,7 @@ import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/site_detail_sections.dart';
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/first_day_of_week.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -448,6 +449,7 @@ class DiverSettingsRepository {
                   s.defaultShowAveloGasRemaining,
                 ),
                 defaultShowComputerRmv: Value(s.defaultShowComputerRmv),
+                defaultShowTrim: Value(s.defaultShowTrim),
                 favouriteDiveTypeIds: Value(
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
@@ -527,6 +529,11 @@ class DiverSettingsRepository {
                   SiteDetailSectionConfig.sectionsToJson(s.siteDetailSections),
                 ),
                 siteDetailLayout: Value(s.siteDetailLayout.name),
+                equipmentDetailSections: Value(
+                  EquipmentDetailSectionConfig.sectionsToJson(
+                    s.equipmentDetailSections,
+                  ),
+                ),
                 hasAcceptedPlanningDisclaimer: Value(
                   s.hasAcceptedPlanningDisclaimer,
                 ),
@@ -865,6 +872,7 @@ class DiverSettingsRepository {
         settings.defaultShowAveloGasRemaining,
       ),
       defaultShowComputerRmv: Value(settings.defaultShowComputerRmv),
+      defaultShowTrim: Value(settings.defaultShowTrim),
       favouriteDiveTypeIds: Value(
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
@@ -934,6 +942,11 @@ class DiverSettingsRepository {
         SiteDetailSectionConfig.sectionsToJson(settings.siteDetailSections),
       ),
       siteDetailLayout: Value(settings.siteDetailLayout.name),
+      equipmentDetailSections: Value(
+        EquipmentDetailSectionConfig.sectionsToJson(
+          settings.equipmentDetailSections,
+        ),
+      ),
       hasAcceptedPlanningDisclaimer: Value(
         settings.hasAcceptedPlanningDisclaimer,
       ),
@@ -1165,6 +1178,7 @@ class DiverSettingsRepository {
       defaultShowAveloBuoyancy: row.defaultShowAveloBuoyancy,
       defaultShowAveloGasRemaining: row.defaultShowAveloGasRemaining,
       defaultShowComputerRmv: row.defaultShowComputerRmv,
+      defaultShowTrim: row.defaultShowTrim,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,
@@ -1225,6 +1239,9 @@ class DiverSettingsRepository {
         row.siteDetailSections,
       ),
       siteDetailLayout: DiveDetailLayout.fromName(row.siteDetailLayout),
+      equipmentDetailSections: EquipmentDetailSectionConfig.sectionsFromJson(
+        row.equipmentDetailSections,
+      ),
       hasAcceptedPlanningDisclaimer: row.hasAcceptedPlanningDisclaimer,
     );
   }

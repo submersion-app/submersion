@@ -1,7 +1,6 @@
 import AppKit
 import FlutterMacOS
 import Foundation
-import QuickLookThumbnailing
 
 /// Handles security-scoped bookmark creation and resolution for the
 /// Media Source Extension feature.
@@ -155,8 +154,9 @@ class LocalMediaHandler: NSObject {
         }
     }
 
-    /// Generates a poster frame via QuickLook. On the sandbox, resolves the
-    /// security-scoped bookmark and brackets access; falls back to the raw
+    /// Generates a poster frame via QuickLook, or a frame grabbed in-process
+    /// when QuickLook has none (see `VideoPoster`). On the sandbox, resolves
+    /// the security-scoped bookmark and brackets access; falls back to the raw
     /// path when no bookmark is supplied (unsandboxed dev builds). Returns nil
     /// on any failure so the Dart side keeps the placeholder.
     private func generateVideoThumbnail(
@@ -185,15 +185,11 @@ class LocalMediaHandler: NSObject {
                 return
             }
 
-            let size = CGSize(width: maxDimension, height: maxDimension)
-            let request = QLThumbnailGenerator.Request(
-                fileAt: fileURL, size: size, scale: 1.0,
-                representationTypes: .thumbnail)
-
-            QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
-                rep, _ in
+            // Access stays open until the poster is made: the in-process
+            // fallback reads the file after QuickLook has given up on it.
+            VideoPoster.make(fileURL: fileURL, maxDimension: maxDimension) { image in
                 defer { if scoped { fileURL.stopAccessingSecurityScopedResource() } }
-                guard let cg = rep?.cgImage else {
+                guard let cg = image else {
                     DispatchQueue.main.async { result(nil) }
                     return
                 }

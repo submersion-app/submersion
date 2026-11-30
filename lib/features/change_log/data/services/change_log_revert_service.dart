@@ -119,15 +119,32 @@ class ChangeLogRevertService {
 
   /// Undoing the entry [operationId], or as a diver who sees only
   /// [onlyRoots] of it ([ChangeLogOperation.shownRoots]) the rows about
-  /// those. Only a revert of every row marks the entry reverted.
+  /// those, or only the dives chosen (issue #5127). Only a revert of every
+  /// row marks the entry reverted, counting what earlier undos of some of
+  /// it took back already.
+  ///
+  /// [leaveOutUndone] leaves out the records an undo of some dives of a
+  /// bulk entry took back whole. Not for one record's entry: there an undo
+  /// of one field takes back only that field, and the record's other
+  /// fields stay to undo.
   Future<ChangeLogRevertPlan> planOperation(
     String operationId, {
     Set<ChangeLogRoot>? onlyRoots,
+    bool leaveOutUndone = false,
   }) async {
+    // Roots are filled in when events settle: an entry just written is
+    // settled first, so a choice of dives sees all of their records. Only
+    // then: the entry page plans a shared entry's rows on every rebuild,
+    // and a settle pass is a write.
+    if (onlyRoots != null && leaveOutUndone) await _repository.settleAll();
+    // Noted before the events are read: whatever comes after it was not
+    // planned, so the entry is not marked reverted over it.
+    final newest = await _repository.newestEventId(operationId);
     final events = await _repository.getEvents(
       operationId,
       includeMachineRows: true,
       onlyRoots: onlyRoots,
+      leaveOutUndone: leaveOutUndone,
     );
     return ChangeLogRevertPlan(
       operationId: operationId,
@@ -135,7 +152,9 @@ class ChangeLogRevertService {
       wholeOperation:
           onlyRoots == null ||
           (await _repository.getOperation(operationId))?.eventCount ==
-              events.length,
+              events.length ||
+          !await _repository.hasOpenEventsOutside(operationId, onlyRoots),
+      newestEventId: newest,
     );
   }
 
@@ -689,19 +708,48 @@ class ChangeLogRevertService {
     });
     SyncEventBus.notifyLocalChange();
     if (!plan.wholeOperation || kept.isNotEmpty || operationId == null) return;
-    await _db.customUpdate(
-      'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
-      variables: [
-        Variable<String>(operationId),
-        Variable<String>(plan.operationId),
-      ],
-      updates: {_db.changeLogOperations},
-    );
-    await _db.customUpdate(
-      'UPDATE change_log_operations SET reverted_by_id = NULL WHERE id = '
-      '(SELECT revert_of_id FROM change_log_operations WHERE id = ?)',
-      variables: [Variable<String>(plan.operationId)],
-      updates: {_db.changeLogOperations},
-    );
+    // One transaction, as ChangeLogScope checks and reopens an entry in
+    // one: a reopen lands wholly before this or wholly after it.
+    await _db.transaction(() async {
+      // Filed under since it was planned, or being filed under now (a run
+      // over many dives reopens its entry dive by dive, issue #5127): that
+      // is still there to undo.
+      final planned = plan.newestEventId;
+      if (planned != null &&
+          (await _repository.newestEventId(plan.operationId) ?? 0) > planned) {
+        return;
+      }
+      if (await _isLiveScope(plan.operationId)) return;
+      await _db.customUpdate(
+        'UPDATE change_log_operations SET reverted_by_id = ? WHERE id = ?',
+        variables: [
+          Variable<String>(operationId),
+          Variable<String>(plan.operationId),
+        ],
+        updates: {_db.changeLogOperations},
+      );
+      await _db.customUpdate(
+        'UPDATE change_log_operations SET reverted_by_id = NULL WHERE id = '
+        '(SELECT revert_of_id FROM change_log_operations WHERE id = ?)',
+        variables: [Variable<String>(plan.operationId)],
+        updates: {_db.changeLogOperations},
+      );
+    });
+  }
+
+  /// Whether a scope that has not lapsed is filing under [operationId]
+  /// now: what it writes next would land in an entry shown as undone.
+  Future<bool> _isLiveScope(String operationId) async {
+    final row = await _db
+        .customSelect(
+          'SELECT 1 AS live FROM change_log_context WHERE id = 1 '
+          'AND operation_id = ? AND scope_expires_at > ?',
+          variables: [
+            Variable<String>(operationId),
+            Variable<int>(DateTime.now().millisecondsSinceEpoch),
+          ],
+        )
+        .getSingleOrNull();
+    return row != null;
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -35,6 +36,8 @@ void main() {
       await _pump(
         tester,
         HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Dives',
           semanticsValue: '412 dives',
           onTap: () {},
@@ -45,28 +48,90 @@ void main() {
       handle.dispose();
     });
 
-    // No outline: the fill alone sets a panel off the page, one step of the
-    // theme's tonal surfaces from it, so a page of panels is not a wall of
-    // boxes.
-    testWidgets('is a filled shape with no border', (tester) async {
+    testWidgets(
+      'frame uses the low container fill, an outline and 12 pt corners',
+      (tester) async {
+        await _pump(
+          tester,
+          const HomePanel(
+            title: 'Dives',
+            icon: Icons.scuba_diving,
+            accentKey: HomeAccentKeys.dives,
+            semanticsValue: '',
+            child: Text('412'),
+          ),
+        );
+        final material = tester.widget<Material>(
+          find
+              .descendant(
+                of: find.byType(HomePanel),
+                matching: find.byType(Material),
+              )
+              .first,
+        );
+        final scheme = Theme.of(
+          tester.element(find.byType(HomePanel)),
+        ).colorScheme;
+        final shape = material.shape! as RoundedRectangleBorder;
+        expect(shape.side.color, scheme.outlineVariant);
+        expect(shape.borderRadius, BorderRadius.circular(12));
+        expect(material.color, scheme.surfaceContainerLow);
+      },
+    );
+
+    testWidgets('title is shown in sentence case with its accent icon', (
+      tester,
+    ) async {
       await _pump(
         tester,
-        const HomePanel(title: 'Dives', semanticsValue: '', child: Text('412')),
+        const HomePanel(
+          title: 'Gas mix',
+          icon: Icons.science_outlined,
+          accentKey: HomeAccentKeys.insights,
+          semanticsValue: '',
+          child: SizedBox.expand(),
+        ),
       );
-      final material = tester.widget<Material>(
-        find
-            .descendant(
-              of: find.byType(HomePanel),
-              matching: find.byType(Material),
-            )
-            .first,
+      expect(find.text('Gas mix'), findsOneWidget);
+      expect(find.text('GAS MIX'), findsNothing);
+      final theme = Theme.of(tester.element(find.byType(HomePanel)));
+      final icon = tester.widget<Icon>(find.byIcon(Icons.science_outlined));
+      expect(icon.color, homeAccent(theme, HomeAccentKeys.insights));
+    });
+
+    testWidgets('content reads the panel accent', (tester) async {
+      Color? seen;
+      await _pump(
+        tester,
+        HomePanel(
+          title: 'Gas mix',
+          icon: Icons.science_outlined,
+          accentKey: HomeAccentKeys.equipment,
+          semanticsValue: '',
+          child: Builder(
+            builder: (context) {
+              seen = HomePanel.accentOf(context);
+              return const SizedBox.expand();
+            },
+          ),
+        ),
       );
-      final shape = material.shape! as RoundedRectangleBorder;
-      expect(shape.side, BorderSide.none);
-      final scheme = Theme.of(
-        tester.element(find.byType(HomePanel)),
-      ).colorScheme;
-      expect(material.color, scheme.surfaceContainer);
+      final theme = Theme.of(tester.element(find.byType(HomePanel)));
+      expect(seen, homeAccent(theme, HomeAccentKeys.equipment));
+    });
+
+    testWidgets('outside a panel there is no accent', (tester) async {
+      Color? seen = Colors.black;
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) {
+            seen = HomePanel.accentOf(context);
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(seen, isNull);
     });
 
     testWidgets('a tap anywhere runs its action', (tester) async {
@@ -74,6 +139,8 @@ void main() {
       await _pump(
         tester,
         HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Dives',
           semanticsValue: '',
           onTap: () => taps++,
@@ -88,6 +155,8 @@ void main() {
       await _pump(
         tester,
         const HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Latest profile',
           trailing:
               'Something Special, Kralendijk, Bonaire · 18.4 m · 52 min · 27°C',
@@ -103,6 +172,8 @@ void main() {
       await _pump(
         tester,
         const HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Recent dives',
           semanticsValue: '',
           fit: HomePanelFit.clip,

@@ -5,7 +5,6 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
-import 'package:submersion/features/dashboard/presentation/home_header_style.dart';
 import 'package:submersion/features/dashboard/presentation/home_layout.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/home_presets.dart';
@@ -32,10 +31,8 @@ import 'package:submersion/features/dashboard/presentation/providers/home_panel_
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/dashboard_grid.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_header.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_banner_row.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/home_header_bar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_lights.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
-import 'package:submersion/features/dashboard/presentation/widgets/pause_when_scrolled_away.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/quick_actions_card.dart';
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_exit_entries.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
@@ -45,10 +42,14 @@ import 'package:submersion/features/insights/presentation/providers/career_total
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/home_species_banner.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_progress_card.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_new_media_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
-/// Home as a technical dashboard (issue #4824): a slim header with the
-/// status lights over a grid of panels whose rows always run edge to edge.
+/// Home as a technical dashboard (issue #4824): the welcome banner and the
+/// status lights, pinned above a grid of panels whose rows always run edge
+/// to edge.
 /// Which panels show, and in what order, comes from the diver's layout
 /// (a preset they may have customised).
 class DashboardPage extends ConsumerWidget {
@@ -63,6 +64,9 @@ class DashboardPage extends ConsumerWidget {
       ),
       legacyHiddenCards: ref.watch(
         settingsProvider.select((s) => s.hiddenHomeCards),
+      ),
+      quickActionsPlaced: ref.watch(
+        settingsProvider.select((s) => s.homeQuickActionsPlaced),
       ),
     );
     final hiddenTiles = ref.watch(
@@ -139,15 +143,10 @@ class DashboardPage extends ConsumerWidget {
     ];
     final tier = homeWidthTierOf(context);
     final rows = packHomeRows(visible, tier);
-    // The header the diver chose for this width (issue #5003), saved on the
-    // device: the welcome banner scrolls with the page above a pinned row of
-    // quick actions and lights; the compact bar stays above the scroll view.
-    final banner =
-        ref.watch(
-          settingsProvider.select((s) => homeHeaderStyleFor(s, tier)),
-        ) ==
-        HomeHeaderStyle.banner;
     final noDives = ref.watch(diveStatisticsProvider).value?.totalDives == 0;
+    // The status lights' row under the banner, left out when it would be
+    // empty.
+    final lights = homeHasLights(context, ref);
 
     double rowHeight(HomeRow row) =>
         row.panels.first == HomePanelType.keyNumbers
@@ -161,8 +160,15 @@ class DashboardPage extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (!banner) ...[const HomeHeaderBar(), const HomeStatusStrip()],
+            // The welcome banner and the lights stay above the scroll view,
+            // so they hold their place while the panels scroll.
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: HeroHeader(),
+            ),
+            if (lights) const HomeLightsRow(),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () async => _refresh(ref),
@@ -170,27 +176,37 @@ class DashboardPage extends ConsumerWidget {
                   slivers: [
                     // Demo mode's way out heads the page (issue #4436).
                     const SliverToBoxAdapter(child: DemoModeDashboardCard()),
-                    if (banner) ...[
-                      // Its ocean stops animating once it has scrolled
-                      // away under the pinned row.
-                      const SliverToBoxAdapter(
-                        child: PauseWhenScrolledAway(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
-                            child: HeroHeader(),
-                          ),
-                        ),
-                      ),
-                      const SliverPersistentHeader(
-                        pinned: true,
-                        delegate: HomeBannerRowDelegate(),
-                      ),
-                    ],
                     // The species model offer, for a diver who would
                     // otherwise never hear of it (issue #4881).
                     const SliverToBoxAdapter(child: HomeSpeciesBanner()),
+                    // New photos and videos not yet checked for species
+                    // (issue #5127): an offer, never a run of its own.
+                    const SliverToBoxAdapter(
+                      child: SpeciesNewMediaCard(
+                        margin: EdgeInsets.fromLTRB(
+                          Spacing.s12,
+                          Spacing.s12,
+                          Spacing.s12,
+                          0,
+                        ),
+                      ),
+                    ),
+                    // Find species over many dives, while it runs (issue
+                    // #5127): draws nothing otherwise.
+                    const SliverToBoxAdapter(
+                      child: SpeciesBatchProgressCard(
+                        margin: EdgeInsets.fromLTRB(
+                          Spacing.s12,
+                          Spacing.s12,
+                          Spacing.s12,
+                          0,
+                        ),
+                      ),
+                    ),
                     SliverPadding(
-                      padding: const EdgeInsets.all(12),
+                      // The lights' hit areas already leave a gap above the
+                      // first panel; the full 12 would double it.
+                      padding: EdgeInsets.fromLTRB(12, lights ? 2 : 12, 12, 12),
                       // The first-dive panel cannot be hidden, so an empty
                       // log keeps the grid even with every panel off. With
                       // dives, no panel to show (all off, or the ones on

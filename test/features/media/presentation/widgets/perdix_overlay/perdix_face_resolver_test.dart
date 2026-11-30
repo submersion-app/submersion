@@ -447,6 +447,19 @@ void main() {
       expect(r.resolve(950).tankPressureBar, 200);
     });
 
+    test('the cylinder row names the source\'s cylinders and marks its own '
+        'breathed one (#5142)', () {
+      final r = resolverFor('computer-a');
+      final before = r.resolve(750).cylinders;
+      expect(before.map((c) => c.kind), [
+        PerdixCylinderKind.gas,
+        PerdixCylinderKind.gas,
+      ]);
+      expect(before.map((c) => c.gasLabel), ['Air', 'EAN50']);
+      expect(before.map((c) => c.isActive), [true, false]);
+      expect(r.resolve(950).cylinders.map((c) => c.isActive), [false, true]);
+    });
+
     test('the other computer reads its own schedule', () {
       final face = resolverFor('computer-b').resolve(750);
       expect(face.gasLabel, 'EAN50');
@@ -547,6 +560,222 @@ void main() {
       expect(face.gasLabel, 'Air');
       // The back gas's reading (held from 0 s), not the diluent's 190 bar.
       expect(face.tankPressureBar, 210);
+    });
+  });
+
+  group('cylinder readings (#5142)', () {
+    TankPressurePoint at(String tankId, int t, double bar) =>
+        TankPressurePoint(tankId: tankId, timestamp: t, pressure: bar);
+
+    final airAndEan50 = [
+      const DiveTank(
+        id: 'tank-air',
+        gasMix: GasMix(o2: 21.0, he: 0.0),
+        order: 0,
+      ),
+      const DiveTank(
+        id: 'tank-ean50',
+        gasMix: GasMix(o2: 50.0, he: 0.0),
+        order: 1,
+      ),
+    ];
+    final switchToEan50 = [
+      GasSwitchWithTank(
+        gasSwitch: GasSwitch(
+          id: 'gs1',
+          diveId: 'd1',
+          timestamp: 30,
+          tankId: 'tank-ean50',
+          createdAt: DateTime(2026, 1, 1),
+        ),
+        tankName: 'Deco',
+        gasMix: 'EAN50',
+        o2Fraction: 0.50,
+        heFraction: 0.0,
+      ),
+    ];
+    final bothFromStart = {
+      'tank-ean50': [at('tank-ean50', 0, 210), at('tank-ean50', 40, 190)],
+      'tank-air': [at('tank-air', 0, 200), at('tank-air', 40, 120)],
+    };
+
+    test('single cylinder with data gives no cylinder readings', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: airAndEan50,
+        tankPressures: {
+          'tank-air': [at('tank-air', 0, 150), at('tank-air', 40, 150)],
+        },
+      );
+      final face = r.resolve(10);
+      expect(face.cylinders, isEmpty);
+      expect(face.tankPressureBar, 150);
+    });
+
+    test('two cylinders give one reading each, in tank order', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: airAndEan50,
+        tankPressures: bothFromStart,
+      );
+      final cylinders = r.resolve(10).cylinders;
+      expect(cylinders.map((c) => c.tankId), ['tank-air', 'tank-ean50']);
+      expect(cylinders.map((c) => c.kind), [
+        PerdixCylinderKind.gas,
+        PerdixCylinderKind.gas,
+      ]);
+      expect(cylinders.map((c) => c.gasLabel), ['Air', 'EAN50']);
+      expect(cylinders.map((c) => c.pressureBar), [200, 210]);
+    });
+
+    test('breathed cylinder is marked active', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: airAndEan50,
+        gasSwitches: switchToEan50,
+        tankPressures: bothFromStart,
+      );
+      expect(r.resolve(10).cylinders.map((c) => c.isActive), [true, false]);
+      expect(r.resolve(35).cylinders.map((c) => c.isActive), [false, true]);
+    });
+
+    // pressureAtTimestamp holds a series' first reading back to the start of
+    // the dive, as the profile readout does: a stage whose transmitter first
+    // reports at 30 s reads that pressure before it.
+    test(
+      'cylinder whose series starts later keeps its slot from the start',
+      () {
+        final r = PerdixFaceResolver(
+          profile: profile,
+          tanks: airAndEan50,
+          gasSwitches: switchToEan50,
+          tankPressures: {
+            'tank-air': [at('tank-air', 0, 200), at('tank-air', 40, 120)],
+            'tank-ean50': [at('tank-ean50', 30, 180)],
+          },
+        );
+        final cylinders = r.resolve(10).cylinders;
+        expect(cylinders, hasLength(2));
+        expect(cylinders.last.tankId, 'tank-ean50');
+        expect(cylinders.last.pressureBar, 180);
+      },
+    );
+
+    test('sidemount and CCR roles map to kinds', () {
+      DiveTank tank(String id, TankRole role, int order) =>
+          DiveTank(id: id, role: role, order: order);
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: [
+          tank('l', TankRole.sidemountLeft, 0),
+          tank('r', TankRole.sidemountRight, 1),
+          tank('o2', TankRole.oxygenSupply, 2),
+          tank('dil', TankRole.diluent, 3),
+        ],
+        tankPressures: {
+          for (final id in ['l', 'r', 'o2', 'dil'])
+            id: [at(id, 0, 200), at(id, 40, 150)],
+        },
+      );
+      expect(r.resolve(10).cylinders.map((c) => c.kind), [
+        PerdixCylinderKind.left,
+        PerdixCylinderKind.right,
+        PerdixCylinderKind.oxygen,
+        PerdixCylinderKind.diluent,
+      ]);
+    });
+
+    test('same label twice is numbered in tank order', () {
+      const ean32 = GasMix(o2: 32.0, he: 0.0);
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: const [
+          DiveTank(id: 'a', gasMix: ean32, order: 0),
+          DiveTank(id: 'b', gasMix: ean32, order: 1),
+          DiveTank(id: 'c', gasMix: GasMix(o2: 50.0, he: 0.0), order: 2),
+        ],
+        tankPressures: {
+          for (final id in ['c', 'b', 'a'])
+            id: [at(id, 0, 200), at(id, 40, 150)],
+        },
+      );
+      final cylinders = r.resolve(10).cylinders;
+      expect(cylinders.map((c) => c.gasLabel), ['EAN32', 'EAN32', 'EAN50']);
+      expect(cylinders.map((c) => c.duplicateNumber), [1, 2, null]);
+    });
+
+    test('a shown label shared across gases or kinds is numbered', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tanks: const [
+          DiveTank(
+            id: 'l1',
+            role: TankRole.sidemountLeft,
+            gasMix: GasMix(o2: 32.0, he: 0.0),
+            order: 0,
+          ),
+          DiveTank(
+            id: 'l2',
+            role: TankRole.sidemountLeft,
+            gasMix: GasMix(o2: 50.0, he: 0.0),
+            order: 1,
+          ),
+          DiveTank(
+            id: 'o2',
+            role: TankRole.oxygenSupply,
+            gasMix: GasMix(o2: 100.0, he: 0.0),
+            order: 2,
+          ),
+          DiveTank(
+            id: 'deco',
+            role: TankRole.bailout,
+            gasMix: GasMix(o2: 100.0, he: 0.0),
+            order: 3,
+          ),
+        ],
+        tankPressures: {
+          for (final id in ['l1', 'l2', 'o2', 'deco'])
+            id: [at(id, 0, 200), at(id, 40, 150)],
+        },
+      );
+      expect(r.resolve(10).cylinders.map((c) => c.duplicateNumber), [
+        1,
+        2,
+        1,
+        2,
+      ]);
+    });
+
+    test(
+      'pressure for an unknown tank id is labelled unknown and sorts last',
+      () {
+        final r = PerdixFaceResolver(
+          profile: profile,
+          tanks: airAndEan50,
+          tankPressures: {
+            'ghost': [at('ghost', 0, 100), at('ghost', 40, 90)],
+            ...bothFromStart,
+          },
+        );
+        final cylinders = r.resolve(10).cylinders;
+        expect(cylinders.map((c) => c.tankId), [
+          'tank-air',
+          'tank-ean50',
+          'ghost',
+        ]);
+        expect(cylinders.last.kind, PerdixCylinderKind.unknown);
+        expect(cylinders.last.gasLabel, isNull);
+      },
+    );
+
+    test('no tanks: nothing is active', () {
+      final r = PerdixFaceResolver(
+        profile: profile,
+        tankPressures: bothFromStart,
+      );
+      final cylinders = r.resolve(10).cylinders;
+      expect(cylinders, hasLength(2));
+      expect(cylinders.every((c) => !c.isActive), isTrue);
     });
   });
 }

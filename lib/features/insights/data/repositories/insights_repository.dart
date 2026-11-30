@@ -1804,7 +1804,8 @@ class InsightsRepository with InsightsChartDives {
         SELECT
           b.id,
           b.name,
-          COUNT(DISTINCT db.dive_id) AS dive_count
+          COUNT(DISTINCT db.dive_id) AS dive_count,
+          MAX(d.dive_date_time) AS last_dive_date
         FROM buddies b
         JOIN dive_buddies db ON db.buddy_id = b.id
         JOIN dives d ON d.id = db.dive_id
@@ -1815,10 +1816,14 @@ class InsightsRepository with InsightsChartDives {
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       return results.map((row) {
+        final last = row.readNullable<int>('last_dive_date');
         return RankingItem(
           id: row.read<String>('id'),
           name: row.read<String>('name'),
           count: row.read<int>('dive_count'),
+          date: last == null
+              ? null
+              : DateTime.fromMillisecondsSinceEpoch(last, isUtc: true),
         );
       }).toList();
     } catch (e, stackTrace) {

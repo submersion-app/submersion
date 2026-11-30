@@ -154,11 +154,13 @@ class ObservedEngine implements VisionEngine, HardwareEngineSource {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    void Function(int ms)? onFrame,
   }) => engine.detectVideo(
     path: path,
     startMs: startMs,
     endMs: endMs,
     sampleIntervalMs: sampleIntervalMs,
+    onFrame: onFrame,
   );
 
   @override

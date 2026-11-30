@@ -133,12 +133,14 @@ Future<GearPageHarness> pumpGearPage(
   List<EquipmentItem> children = const [],
   List<EquipmentFinding> findings = const [],
   List<Object> extraOverrides = const [],
+  MockSettingsNotifier? settingsNotifier,
+  Locale? locale,
 }) async {
   final shown = item ?? apex;
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await getBaseOverrides();
+  final overrides = await getBaseOverrides(settingsNotifier: settingsNotifier);
   late GearPageHarness harness;
   final serviceRecords = CountingServiceRecords();
   final page = EquipmentDetailPage(
@@ -150,6 +152,7 @@ Future<GearPageHarness> pumpGearPage(
   );
   await tester.pumpWidget(
     testApp(
+      locale: locale,
       overrides: [
         ...overrides,
         validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
@@ -235,11 +238,12 @@ Future<NewGearItemHarness> pumpNewGearItemPage(
   bool embedded = false,
   Size size = const Size(700, 1600),
   List<Object> extraOverrides = const [],
+  MockSettingsNotifier? settingsNotifier,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final overrides = await getBaseOverrides();
+  final overrides = await getBaseOverrides(settingsNotifier: settingsNotifier);
   final harness = NewGearItemHarness();
   harness.router = GoRouter(
     routes: [

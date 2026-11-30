@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 
 // Small charts for the Home panels. Plain painters rather than a charting
 // package: at this size a chart needs no axes, legends or touch handling,
@@ -60,7 +61,8 @@ class HomeSparkline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
+    final color =
+        HomePanel.accentOf(context) ?? Theme.of(context).colorScheme.primary;
     return CustomPaint(
       size: Size.infinite,
       painter: _SparklinePainter(
@@ -136,7 +138,16 @@ class HomeBars extends StatelessWidget {
   /// shade). Null draws every bar in the theme's primary colour.
   final List<Color>? colors;
 
-  const HomeBars(this.values, {this.labels = const [], this.colors, super.key});
+  /// Small text over each bar, such as its count. Empty draws none.
+  final List<String> valueLabels;
+
+  const HomeBars(
+    this.values, {
+    this.labels = const [],
+    this.colors,
+    this.valueLabels = const [],
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -145,15 +156,78 @@ class HomeBars extends StatelessWidget {
       color: theme.colorScheme.onSurfaceVariant,
       fontSize: 9,
     );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final showValues =
+            valueLabels.isNotEmpty &&
+            _valuesFit(context, labelStyle, box.maxWidth);
+        return _column(context, labelStyle, showValues: showValues);
+      },
+    );
+  }
+
+  /// Whether every value label fits its bar's column: a clipped count
+  /// ("4512" cut to "45") reads as a different number, so where one does
+  /// not fit, none are drawn.
+  bool _valuesFit(BuildContext context, TextStyle? style, double width) {
+    if (values.isEmpty || !width.isFinite) return true;
+    final column = width / values.length;
+    final painter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    );
+    try {
+      for (final v in valueLabels) {
+        painter
+          ..text = TextSpan(
+            text: v,
+            style: DefaultTextStyle.of(context).style.merge(style),
+          )
+          ..layout();
+        if (painter.width > column) return false;
+      }
+      return true;
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  Widget _column(
+    BuildContext context,
+    TextStyle? labelStyle, {
+    required bool showValues,
+  }) {
+    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (showValues) ...[
+          Row(
+            textDirection: TextDirection.ltr,
+            children: [
+              for (final v in valueLabels)
+                Expanded(
+                  child: Text(
+                    v,
+                    maxLines: 1,
+                    overflow: TextOverflow.clip,
+                    textAlign: TextAlign.center,
+                    style: labelStyle?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+        ],
         Expanded(
           child: CustomPaint(
             size: Size.infinite,
             painter: _BarsPainter(
               values,
-              theme.colorScheme.primary,
+              HomePanel.accentOf(context) ?? theme.colorScheme.primary,
               colors: colors,
             ),
           ),
@@ -235,12 +309,19 @@ class HomeBarRow extends StatelessWidget {
   /// replaces [tone]'s.
   final Color? color;
 
+  /// A tick across the track at this fraction (0 to 1), such as where the
+  /// average sits. Null draws none.
+  final double? marker;
+
+  static const Key markerKey = ValueKey('home-bar-marker');
+
   const HomeBarRow({
     required this.label,
     required this.value,
     required this.fraction,
     this.tone = HomeBarTone.accent,
     this.color,
+    this.marker,
     super.key,
   });
 
@@ -252,7 +333,7 @@ class HomeBarRow extends StatelessWidget {
     final barColor =
         color ??
         switch (tone) {
-          HomeBarTone.accent => scheme.primary,
+          HomeBarTone.accent => HomePanel.accentOf(context) ?? scheme.primary,
           HomeBarTone.ok => status.ok.outline,
           HomeBarTone.warn => status.warn.outline,
           HomeBarTone.alert => status.alert.outline,
@@ -296,20 +377,49 @@ class HomeBarRow extends StatelessWidget {
           ),
           if (fraction case final f?) ...[
             const SizedBox(height: 3),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: f.isNaN ? 0 : f.clamp(0.0, 1.0),
-                minHeight: 4,
-                color: barColor,
-                backgroundColor: scheme.outlineVariant.withValues(alpha: 0.5),
-              ),
-            ),
+            // Only a row with a marker takes the taller track it needs, so
+            // panels sized for plain rows keep every row in view.
+            if (marker case final m?)
+              SizedBox(
+                height: 8,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    _track(f, barColor, scheme),
+                    Align(
+                      // Bars fill from the start, so the tick follows the
+                      // reading direction too.
+                      alignment: AlignmentDirectional(
+                        m.clamp(0.0, 1.0) * 2 - 1,
+                        0,
+                      ),
+                      child: Container(
+                        key: markerKey,
+                        width: 2,
+                        height: 8,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              _track(f, barColor, scheme),
           ],
         ],
       ),
     );
   }
+
+  Widget _track(double f, Color color, ColorScheme scheme) => ClipRRect(
+    borderRadius: BorderRadius.circular(3),
+    child: LinearProgressIndicator(
+      value: f.isNaN ? 0 : f.clamp(0.0, 1.0),
+      minHeight: 4,
+      color: color,
+      backgroundColor: scheme.outlineVariant.withValues(alpha: 0.5),
+    ),
+  );
 }
 
 /// One cell per day from [from] to [to], weeks as columns (Monday on top),
@@ -357,7 +467,7 @@ class HomeDayGrid extends StatelessWidget {
             from: from,
             weeks: weeks,
             empty: scheme.outlineVariant.withValues(alpha: 0.5),
-            filled: scheme.primary,
+            filled: HomePanel.accentOf(context) ?? scheme.primary,
           ),
         );
       },

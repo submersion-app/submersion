@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/domain/catalogue_seen.dart';
+
 /// An estimated gear value: the catalogue record it came from and the
 /// figure, in canonical units (issue #5145).
 typedef GearValueEstimateMark = ({String from, double value});
@@ -19,6 +21,7 @@ class EquipmentCatalogueAnswers extends Equatable {
     this.notSame = const {},
     this.declined = const {},
     this.estimates = const {},
+    this.seen = const {},
     this.unknown = const {},
   });
 
@@ -27,6 +30,7 @@ class EquipmentCatalogueAnswers extends Equatable {
   static const _notKey = 'not';
   static const _declinedKey = 'declined';
   static const _estimatesKey = 'est';
+  static const _seenKey = 'seen';
   static const _fromKey = 'from';
   static const _valueKey = 'v';
 
@@ -45,6 +49,12 @@ class EquipmentCatalogueAnswers extends Equatable {
   /// as the diver's own.
   final Map<String, GearValueEstimateMark> estimates;
 
+  /// For a record id, what the diver last saw of it (issue #5218): the
+  /// catalogue's date and the record's value of each field, in the form the
+  /// offer compares. A later catalogue that moves away from a remembered
+  /// value offers the change as an update.
+  final Map<String, CatalogueSeen> seen;
+
   /// Keys a newer build wrote that this one does not know. Kept as read, so
   /// rewriting the value here does not drop them.
   final Map<String, Object?> unknown;
@@ -53,6 +63,7 @@ class EquipmentCatalogueAnswers extends Equatable {
       notSame.isEmpty &&
       declined.values.every((fields) => fields.isEmpty) &&
       estimates.isEmpty &&
+      seen.isEmpty &&
       unknown.isEmpty;
 
   /// Reads the stored text. Never throws: text that is missing, is not
@@ -90,12 +101,14 @@ class EquipmentCatalogueAnswers extends Equatable {
       notSame: _strings(json[_notKey]),
       declined: declined,
       estimates: estimates,
+      seen: decodeCatalogueSeen(json[_seenKey]),
       unknown: {
         for (final MapEntry(:key, :value) in json.entries)
           if (key is String &&
               key != _notKey &&
               key != _declinedKey &&
-              key != _estimatesKey)
+              key != _estimatesKey &&
+              key != _seenKey)
             key: value,
       },
     );
@@ -127,6 +140,7 @@ class EquipmentCatalogueAnswers extends Equatable {
             },
         },
       if (notSame.isNotEmpty) _notKey: notSame.toList()..sort(),
+      if (seen.isNotEmpty) _seenKey: encodeCatalogueSeen(seen),
       for (final key in unknown.keys.toList()..sort()) key: unknown[key],
     });
   }
@@ -135,11 +149,13 @@ class EquipmentCatalogueAnswers extends Equatable {
     Set<String>? notSame,
     Map<String, Set<String>>? declined,
     Map<String, GearValueEstimateMark>? estimates,
+    Map<String, CatalogueSeen>? seen,
     Map<String, Object?>? unknown,
   }) => EquipmentCatalogueAnswers(
     notSame: notSame ?? this.notSame,
     declined: declined ?? this.declined,
     estimates: estimates ?? this.estimates,
+    seen: seen ?? this.seen,
     unknown: unknown ?? this.unknown,
   );
 
@@ -170,6 +186,33 @@ class EquipmentCatalogueAnswers extends Equatable {
     return copyWith(estimates: {...estimates}..remove(key));
   }
 
+  /// With [values] remembered as seen of [recordId] in a catalogue dated
+  /// [asOf], merged into any remembered before field by field.
+  EquipmentCatalogueAnswers withSeen(
+    String recordId,
+    DateTime asOf,
+    Map<String, Object> values,
+  ) => copyWith(seen: catalogueSeenWith(seen, recordId, asOf, values));
+
+  /// Without anything remembered of [recordId].
+  EquipmentCatalogueAnswers withoutSeen(String recordId) {
+    if (!seen.containsKey(recordId)) return this;
+    return copyWith(seen: {...seen}..remove(recordId));
+  }
+
+  /// With what is remembered of any record but [recordId] forgotten (all of
+  /// it when [recordId] is null): only the record an item is linked to has
+  /// a remembered view, so an unlink or a relink drops the old one.
+  EquipmentCatalogueAnswers withSeenOnlyFor(String? recordId) {
+    if (seen.keys.every((id) => id == recordId)) return this;
+    return copyWith(
+      seen: {
+        for (final MapEntry(:key, :value) in seen.entries)
+          if (key == recordId) key: value,
+      },
+    );
+  }
+
   /// The estimate for [key] while the item's value [current] still equals
   /// it; null once the value differs or is gone.
   GearValueEstimateMark? estimateFor(String key, double? current) {
@@ -179,5 +222,5 @@ class EquipmentCatalogueAnswers extends Equatable {
   }
 
   @override
-  List<Object?> get props => [notSame, declined, estimates, unknown];
+  List<Object?> get props => [notSame, declined, estimates, seen, unknown];
 }

@@ -14652,6 +14652,12 @@ abstract class AppLocalizations {
   /// **'RMV (computer)'**
   String get diveLog_legend_label_computerRmv;
 
+  /// No description provided for @diveLog_legend_label_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get diveLog_legend_label_trim;
+
   /// No description provided for @diveLog_legend_source_dc.
   ///
   /// In en, this message translates to:
@@ -20399,6 +20405,12 @@ abstract class AppLocalizations {
   /// **'Maldives'**
   String get diveSites_import_quickSearch_maldives;
 
+  /// No description provided for @diveSites_import_quickSearch_mediterranean.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean'**
+  String get diveSites_import_quickSearch_mediterranean;
+
   /// No description provided for @diveSites_import_quickSearch_philippines.
   ///
   /// In en, this message translates to:
@@ -20925,6 +20937,28 @@ abstract class AppLocalizations {
   /// **'Check these ({count})'**
   String diveSites_gapReview_sectionCheck(Object count);
 
+  /// No description provided for @diveSites_gapReview_sectionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated in the catalogue ({count})'**
+  String diveSites_gapReview_sectionUpdated(int count);
+
+  /// No description provided for @diveSites_gapReview_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {fields}'**
+  String diveSites_gapReview_changed(String fields);
+
+  /// No description provided for @diveSites_gapReview_changedField.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} {value} (yours {yours})'**
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  );
+
   /// No description provided for @diveSites_gapReview_empty.
   ///
   /// In en, this message translates to:
@@ -21001,6 +21035,12 @@ abstract class AppLocalizations {
   /// **'Your site'**
   String get diveSites_gapCompare_yours;
 
+  /// No description provided for @diveSites_gapCompare_was.
+  ///
+  /// In en, this message translates to:
+  /// **'was {value}'**
+  String diveSites_gapCompare_was(String value);
+
   /// No description provided for @diveSites_gapCompare_record.
   ///
   /// In en, this message translates to:
@@ -21072,6 +21112,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The built-in catalogue has more details for this site.'**
   String get diveSites_gapLine_linked;
+
+  /// No description provided for @diveSites_gapLine_updated.
+  ///
+  /// In en, this message translates to:
+  /// **'The built-in catalogue has updated details for this site.'**
+  String get diveSites_gapLine_updated;
 
   /// No description provided for @diveSites_gapLine_unlinked.
   ///
@@ -32852,10 +32898,10 @@ abstract class AppLocalizations {
   /// **'They leave your library, along with their cloud copies and thumbnails. Your original files are not affected. This cannot be undone.'**
   String get media_library_unlinkConfirmBody;
 
-  /// Extra line naming the captions and favorites an unlink discards
+  /// Extra line warning that an unlink discards details saved only in Submersion: captions, favorites, tags, species, people and gear
   ///
   /// In en, this message translates to:
-  /// **'{count,plural, =1{1 of these has a caption or favorite saved in Submersion, and those details are lost.} other{{count} of these have a caption or favorite saved in Submersion, and those details are lost.}}'**
+  /// **'{count,plural, =1{1 of these has details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.} other{{count} of these have details saved only in Submersion (a caption, favorite, tags, species, people or gear), and those details are lost.}}'**
   String media_library_unlinkMetadataNote(int count);
 
   /// No description provided for @media_siteMediaSection_title.
@@ -33696,8 +33742,38 @@ abstract class AppLocalizations {
   /// No description provided for @media_perdixOverlay_labelTank.
   ///
   /// In en, this message translates to:
-  /// **'TANK'**
+  /// **'CYL'**
   String get media_perdixOverlay_labelTank;
+
+  /// No description provided for @media_perdixOverlay_labelCylinders.
+  ///
+  /// In en, this message translates to:
+  /// **'CYLINDERS'**
+  String get media_perdixOverlay_labelCylinders;
+
+  /// No description provided for @media_perdixOverlay_cylinderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'LEFT'**
+  String get media_perdixOverlay_cylinderLeft;
+
+  /// No description provided for @media_perdixOverlay_cylinderRight.
+  ///
+  /// In en, this message translates to:
+  /// **'RIGHT'**
+  String get media_perdixOverlay_cylinderRight;
+
+  /// No description provided for @media_perdixOverlay_cylinderOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'O2'**
+  String get media_perdixOverlay_cylinderOxygen;
+
+  /// No description provided for @media_perdixOverlay_cylinderDiluent.
+  ///
+  /// In en, this message translates to:
+  /// **'DIL'**
+  String get media_perdixOverlay_cylinderDiluent;
 
   /// No description provided for @media_perdixOverlay_labelTemp.
   ///
@@ -36915,6 +36991,12 @@ abstract class AppLocalizations {
   /// **'Profile shows buoyancy'**
   String get settings_conflict_field_defaultShowBuoyancy;
 
+  /// No description provided for @settings_conflict_field_defaultShowTrim.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile shows trim'**
+  String get settings_conflict_field_defaultShowTrim;
+
   /// No description provided for @settings_conflict_field_defaultShowAveloBuoyancy.
   ///
   /// In en, this message translates to:
@@ -38331,6 +38413,180 @@ abstract class AppLocalizations {
   /// **'Your notes about the site'**
   String get siteDetailSection_notes_description;
 
+  /// No description provided for @equipmentDetailSection_manufacturer_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Product, manual and support pages from the catalogue'**
+  String get equipmentDetailSection_manufacturer_description;
+
+  /// No description provided for @equipmentDetailSection_firmware_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The firmware the item runs, and newer releases'**
+  String get equipmentDetailSection_firmware_description;
+
+  /// No description provided for @equipmentDetailSection_divePhotos_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive photos and videos that show the item'**
+  String get equipmentDetailSection_divePhotos_description;
+
+  /// No description provided for @equipmentDetailSection_sharingHistory_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage and sharing'**
+  String get equipmentDetailSection_sharingHistory_name;
+
+  /// No description provided for @settings_equipmentDetailSections_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment Detail Sections'**
+  String get settings_equipmentDetailSections_title;
+
+  /// No description provided for @settings_appearance_header_equipmentDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment Details'**
+  String get settings_appearance_header_equipmentDetails;
+
+  /// No description provided for @settings_conflict_field_equipmentDetailSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Equipment detail sections'**
+  String get settings_conflict_field_equipmentDetailSections;
+
+  /// No description provided for @equipmentDetailSection_transmitter_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter'**
+  String get equipmentDetailSection_transmitter_name;
+
+  /// No description provided for @equipmentDetailSection_passport_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get equipmentDetailSection_passport_name;
+
+  /// No description provided for @equipmentDetailSection_condition_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get equipmentDetailSection_condition_name;
+
+  /// No description provided for @equipmentDetailSection_diveComputer_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Download dives and manage the computer\'s connection'**
+  String get equipmentDetailSection_diveComputer_description;
+
+  /// No description provided for @equipmentDetailSection_details_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand, model, serial number, purchase and size'**
+  String get equipmentDetailSection_details_description;
+
+  /// No description provided for @equipmentDetailSection_transmitter_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial, channel and the cylinder it reports for'**
+  String get equipmentDetailSection_transmitter_description;
+
+  /// No description provided for @equipmentDetailSection_location_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the item is kept, and its recent moves'**
+  String get equipmentDetailSection_location_description;
+
+  /// No description provided for @equipmentDetailSection_passport_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder fills and inspections, or the gear tag'**
+  String get equipmentDetailSection_passport_description;
+
+  /// No description provided for @equipmentDetailSection_twinSet_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The cylinder this one is paired with'**
+  String get equipmentDetailSection_twinSet_description;
+
+  /// No description provided for @equipmentDetailSection_serviceClocks_description.
+  ///
+  /// In en, this message translates to:
+  /// **'When the next service is due'**
+  String get equipmentDetailSection_serviceClocks_description;
+
+  /// No description provided for @equipmentDetailSection_exposure_description.
+  ///
+  /// In en, this message translates to:
+  /// **'What the item has been through on your dives'**
+  String get equipmentDetailSection_exposure_description;
+
+  /// No description provided for @equipmentDetailSection_condition_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition findings and trends'**
+  String get equipmentDetailSection_condition_description;
+
+  /// No description provided for @equipmentDetailSection_childItems_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Cells and batteries installed in the item'**
+  String get equipmentDetailSection_childItems_description;
+
+  /// No description provided for @equipmentDetailSection_photos_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference photos of the item'**
+  String get equipmentDetailSection_photos_description;
+
+  /// No description provided for @equipmentDetailSection_observations_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-ins with condition notes and photos'**
+  String get equipmentDetailSection_observations_description;
+
+  /// No description provided for @equipmentDetailSection_components_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The parts the item is assembled from'**
+  String get equipmentDetailSection_components_description;
+
+  /// No description provided for @equipmentDetailSection_unitConfigurations_description.
+  ///
+  /// In en, this message translates to:
+  /// **'The rebreather\'s saved configurations'**
+  String get equipmentDetailSection_unitConfigurations_description;
+
+  /// No description provided for @equipmentDetailSection_linkedFiles_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Files linked before Documents existed'**
+  String get equipmentDetailSection_linkedFiles_description;
+
+  /// No description provided for @equipmentDetailSection_sharingHistory_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Who used the item, and every share'**
+  String get equipmentDetailSection_sharingHistory_description;
+
+  /// No description provided for @equipmentDetailSection_serviceHistory_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Past services and repairs'**
+  String get equipmentDetailSection_serviceHistory_description;
+
+  /// No description provided for @equipmentDetailSection_notes_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Your notes about the item'**
+  String get equipmentDetailSection_notes_description;
+
+  /// No description provided for @equipmentDetailSection_documents_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Manuals, invoices and certificates'**
+  String get equipmentDetailSection_documents_description;
+
   /// No description provided for @settings_siteDetailSections_title.
   ///
   /// In en, this message translates to:
@@ -38504,6 +38760,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV (computer)'**
   String get settings_appearance_metric_computerRmv;
+
+  /// No description provided for @settings_appearance_metric_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get settings_appearance_metric_trim;
 
   /// No description provided for @settings_appearance_metric_events.
   ///
@@ -69943,6 +70205,306 @@ abstract class AppLocalizations {
   /// **'No diver profile data. Add emergency contacts, medical and insurance details in Diver Profile settings.'**
   String get emergencyCard_noDiverData;
 
+  /// No description provided for @emergencyTag_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency tag'**
+  String get emergencyTag_title;
+
+  /// No description provided for @emergencyTag_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your emergency details on an NFC tag or a printed card for your gear. Whoever helps you can read them with their own phone, without Submersion.'**
+  String get emergencyTag_intro;
+
+  /// No description provided for @emergencyTag_warning.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone who taps the tag can read everything on it, at any time, until you rewrite or remove it.'**
+  String get emergencyTag_warning;
+
+  /// No description provided for @emergencyTag_tap_title.
+  ///
+  /// In en, this message translates to:
+  /// **'When someone taps the tag'**
+  String get emergencyTag_tap_title;
+
+  /// No description provided for @emergencyTag_tap_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a web page'**
+  String get emergencyTag_tap_link;
+
+  /// No description provided for @emergencyTag_tap_linkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows your details on any phone with a signal.'**
+  String get emergencyTag_tap_linkHint;
+
+  /// No description provided for @emergencyTag_tap_call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call a number'**
+  String get emergencyTag_tap_call;
+
+  /// No description provided for @emergencyTag_tap_callHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Any phone offers to call it, even with no signal.'**
+  String get emergencyTag_tap_callHint;
+
+  /// No description provided for @emergencyTag_tap_textNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The tag also carries your details as plain text, which NFC reader apps show without a signal.'**
+  String get emergencyTag_tap_textNote;
+
+  /// No description provided for @emergencyTag_includeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Also write the details as plain text'**
+  String get emergencyTag_includeText;
+
+  /// No description provided for @emergencyTag_includeText_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC reader apps show it with no signal. Turn it off to fit more details in the link.'**
+  String get emergencyTag_includeText_hint;
+
+  /// No description provided for @emergencyTag_callTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Number to call'**
+  String get emergencyTag_callTarget;
+
+  /// No description provided for @emergencyTag_callTarget_contact1.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 1'**
+  String get emergencyTag_callTarget_contact1;
+
+  /// No description provided for @emergencyTag_callTarget_contact2.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 2'**
+  String get emergencyTag_callTarget_contact2;
+
+  /// No description provided for @emergencyTag_callTarget_insurer.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurer\'s 24-hour line'**
+  String get emergencyTag_callTarget_insurer;
+
+  /// No description provided for @emergencyTag_noCallNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phone number to an emergency contact, or your insurer\'s 24-hour line, to use this.'**
+  String get emergencyTag_noCallNumber;
+
+  /// No description provided for @emergencyTag_include_title.
+  ///
+  /// In en, this message translates to:
+  /// **'What to include'**
+  String get emergencyTag_include_title;
+
+  /// No description provided for @emergencyTag_include_nameAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name is always included.'**
+  String get emergencyTag_include_nameAlways;
+
+  /// No description provided for @emergencyTag_field_birthYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year of birth'**
+  String get emergencyTag_field_birthYear;
+
+  /// No description provided for @emergencyTag_field_allergies.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get emergencyTag_field_allergies;
+
+  /// No description provided for @emergencyTag_field_medications.
+  ///
+  /// In en, this message translates to:
+  /// **'Medications'**
+  String get emergencyTag_field_medications;
+
+  /// No description provided for @emergencyTag_field_bloodType.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood type'**
+  String get emergencyTag_field_bloodType;
+
+  /// No description provided for @emergencyTag_field_medicalNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical notes'**
+  String get emergencyTag_field_medicalNotes;
+
+  /// No description provided for @emergencyTag_field_contact1.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 1'**
+  String get emergencyTag_field_contact1;
+
+  /// No description provided for @emergencyTag_field_contact2.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact 2'**
+  String get emergencyTag_field_contact2;
+
+  /// No description provided for @emergencyTag_field_insurance.
+  ///
+  /// In en, this message translates to:
+  /// **'Insurance'**
+  String get emergencyTag_field_insurance;
+
+  /// No description provided for @emergencyTag_field_policy.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy number'**
+  String get emergencyTag_field_policy;
+
+  /// No description provided for @emergencyTag_notRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recorded'**
+  String get emergencyTag_notRecorded;
+
+  /// No description provided for @emergencyTag_preview_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get emergencyTag_preview_title;
+
+  /// How many bytes the emergency tag takes
+  ///
+  /// In en, this message translates to:
+  /// **'About {bytes} bytes on the tag.'**
+  String emergencyTag_size(int bytes);
+
+  /// The smallest common NFC tag model that holds it, e.g. NTAG215
+  ///
+  /// In en, this message translates to:
+  /// **'Fits an {tag} tag or larger.'**
+  String emergencyTag_size_fits(String tag);
+
+  /// No description provided for @emergencyTag_size_tooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Too big for common tags. Some details will be left off to fit.'**
+  String get emergencyTag_size_tooBig;
+
+  /// No description provided for @emergencyTag_write.
+  ///
+  /// In en, this message translates to:
+  /// **'Write NFC tag'**
+  String get emergencyTag_write;
+
+  /// No description provided for @emergencyTag_print.
+  ///
+  /// In en, this message translates to:
+  /// **'Print card'**
+  String get emergencyTag_print;
+
+  /// Shown when a change to the emergency tag choices could not be stored
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save your emergency tag choices. Please try again.'**
+  String get emergencyTag_saveFailed;
+
+  /// No description provided for @emergencyTag_open.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency tag'**
+  String get emergencyTag_open;
+
+  /// First line of the emergency tag text, in capitals so a responder sees it at once
+  ///
+  /// In en, this message translates to:
+  /// **'EMERGENCY INFO'**
+  String get emergencyTag_text_header;
+
+  /// No description provided for @emergencyTag_text_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get emergencyTag_text_name;
+
+  /// Written on the tag after the name; lower case as it sits in parentheses
+  ///
+  /// In en, this message translates to:
+  /// **'born {year}'**
+  String emergencyTag_text_born(String year);
+
+  /// No description provided for @emergencyTag_text_contact.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency contact'**
+  String get emergencyTag_text_contact;
+
+  /// Insurance policy number on the tag
+  ///
+  /// In en, this message translates to:
+  /// **'policy {number}'**
+  String emergencyTag_text_policy(String number);
+
+  /// Insurer's 24-hour assistance phone line on the tag
+  ///
+  /// In en, this message translates to:
+  /// **'24h line {number}'**
+  String emergencyTag_text_assistanceLine(String number);
+
+  /// Last line of the tag text
+  ///
+  /// In en, this message translates to:
+  /// **'Written {date} with Submersion'**
+  String emergencyTag_text_written(String date);
+
+  /// No description provided for @emergencyTag_text_someLeftOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details were left off to fit the tag.'**
+  String get emergencyTag_text_someLeftOff;
+
+  /// No description provided for @emergencyTag_card_qrLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for these details on a phone.'**
+  String get emergencyTag_card_qrLink;
+
+  /// No description provided for @emergencyTag_card_qrCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to call.'**
+  String get emergencyTag_card_qrCall;
+
+  /// No description provided for @emergencyTag_preview_linkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This tag holds only the link. Its web page shows these details:'**
+  String get emergencyTag_preview_linkOnly;
+
+  /// No description provided for @emergencyTag_printFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The card could not be made. Please try again.'**
+  String get emergencyTag_printFailed;
+
+  /// The NFC write sheet, when even the name and the first record (the link or the number to call) do not fit the tag
+  ///
+  /// In en, this message translates to:
+  /// **'This tag is too small ({capacity} bytes) to hold even your name and the link or number.'**
+  String emergencyTag_tooSmall(int capacity);
+
+  /// No description provided for @settings_conflict_field_emergencyTagShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Emergency tag choices'**
+  String get settings_conflict_field_emergencyTagShare;
+
   /// No description provided for @addChamber_title.
   ///
   /// In en, this message translates to:
@@ -89952,6 +90514,12 @@ abstract class AppLocalizations {
   /// **'Species page'**
   String get media_species_openSpeciesPage;
 
+  /// Under the name on a suggested species' crop sheet, opened from a suggestion on a locked photo or video: says the app guessed this species and the diver has not tagged it.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested, not tagged'**
+  String get media_species_cropSuggested;
+
   /// Screen reader label of one thumbnail on a species' crop sheet (issue #5024).
   ///
   /// In en, this message translates to:
@@ -90017,6 +90585,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm all'**
   String get speciesReview_confirmAll;
+
+  /// No description provided for @speciesReview_confirmAllDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm all dives'**
+  String get speciesReview_confirmAllDives;
+
+  /// No description provided for @speciesReview_taggedInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
+  String speciesReview_taggedInDives(int species, int dives);
 
   /// No description provided for @speciesReview_add.
   ///
@@ -90232,6 +90812,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 could not be opened.} other{{count} could not be opened.}}'**
   String speciesReview_summaryUnreadable(int count);
+
+  /// No description provided for @speciesBatch_findInDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species'**
+  String get speciesBatch_findInDives;
+
+  /// No description provided for @speciesBatch_findInLogbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species in all dives'**
+  String get speciesBatch_findInLogbook;
+
+  /// No description provided for @speciesBatch_findInLogbookSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks at the photos and videos of every dive'**
+  String get speciesBatch_findInLogbookSubtitle;
+
+  /// No description provided for @speciesBatch_counting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting photos and videos: {done} of {total} dives'**
+  String speciesBatch_counting(int done, int total);
+
+  /// No description provided for @speciesBatch_countFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photos and videos could not be counted.'**
+  String get speciesBatch_countFailed;
+
+  /// No description provided for @speciesBatch_dives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
+  String speciesBatch_dives(int count);
+
+  /// No description provided for @speciesBatch_inDives.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive} other{{count} dives}}'**
+  String speciesBatch_inDives(int count);
+
+  /// No description provided for @speciesBatch_items.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo or video} other{{count} photos and videos}}'**
+  String speciesBatch_items(int count);
+
+  /// No description provided for @speciesBatch_toLookAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives}, {items} to look at.'**
+  String speciesBatch_toLookAt(String dives, String items);
+
+  /// No description provided for @speciesBatch_applyOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to look at. Confident matches already found in {dives} will be tagged.'**
+  String speciesBatch_applyOnly(String dives);
+
+  /// No description provided for @speciesBatch_nothingToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'All photos and videos of these dives are already checked.'**
+  String get speciesBatch_nothingToDo;
+
+  /// No description provided for @speciesBatch_noMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'None of these dives has a photo or video.'**
+  String get speciesBatch_noMedia;
+
+  /// No description provided for @speciesBatch_notOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}'**
+  String speciesBatch_notOnDevice(int count);
+
+  /// No description provided for @speciesBatch_downloadThem.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and look at them'**
+  String get speciesBatch_downloadThem;
+
+  /// No description provided for @speciesBatch_downloadAndDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Download, check, then delete again'**
+  String get speciesBatch_downloadAndDiscard;
+
+  /// No description provided for @speciesBatch_downloadAndDiscardNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.'**
+  String get speciesBatch_downloadAndDiscardNote;
+
+  /// No description provided for @speciesBatch_onDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Only what is on this device'**
+  String get speciesBatch_onDeviceOnly;
+
+  /// No description provided for @speciesBatch_takesAWhile.
+  ///
+  /// In en, this message translates to:
+  /// **'This can take a while. Keep the app open: the search pauses while the app is in the background.'**
+  String get speciesBatch_takesAWhile;
+
+  /// No description provided for @speciesBatch_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get speciesBatch_start;
+
+  /// No description provided for @speciesBatch_alreadyRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'A search for species is already running. Its progress stays in view on every page.'**
+  String get speciesBatch_alreadyRunning;
+
+  /// No description provided for @speciesBatch_progressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding species'**
+  String get speciesBatch_progressTitle;
+
+  /// No description provided for @speciesBatch_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {dive} of {dives} · {done} of {total} photos and videos'**
+  String speciesBatch_progress(int dive, int dives, int done, int total);
+
+  /// No description provided for @speciesBatch_pausedBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while the app is in the background'**
+  String get speciesBatch_pausedBackground;
+
+  /// No description provided for @speciesBatch_stopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Species search stopped.'**
+  String get speciesBatch_stopped;
+
+  /// No description provided for @speciesBatch_stopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping after the photo or video in progress…'**
+  String get speciesBatch_stopping;
+
+  /// No description provided for @speciesBatch_summaryNotOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 not on this device was left out.} other{{count} not on this device were left out.}}'**
+  String speciesBatch_summaryNotOnDevice(int count);
+
+  /// No description provided for @speciesBatch_review.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get speciesBatch_review;
+
+  /// No description provided for @speciesBatch_recheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Also look again at photos and videos already checked'**
+  String get speciesBatch_recheck;
+
+  /// No description provided for @speciesBatch_recheckNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every photo and video is analysed again. Your species tags stay. Suggestions you dismissed come back, and nothing is tagged automatically.'**
+  String get speciesBatch_recheckNote;
+
+  /// No description provided for @speciesBatch_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String speciesBatch_percent(int percent);
+
+  /// No description provided for @speciesBatch_started.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding species in {dives}. Its progress stays in view on every page.'**
+  String speciesBatch_started(String dives);
+
+  /// No description provided for @speciesBatch_resumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrying on the search for species where it stopped, in {dives}. Its progress stays in view on every page.'**
+  String speciesBatch_resumed(String dives);
+
+  /// No description provided for @speciesBatch_newMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New photos and videos'**
+  String get speciesBatch_newMediaTitle;
+
+  /// No description provided for @speciesBatch_newMediaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{dives} with new photos and videos: {items} not yet checked for species.'**
+  String speciesBatch_newMediaBody(String items, String dives);
+
+  /// No description provided for @speciesBatch_newMediaFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find species'**
+  String get speciesBatch_newMediaFind;
+
+  /// No description provided for @speciesBatch_newMediaDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get speciesBatch_newMediaDismiss;
 
   /// No description provided for @media_species_confirmTag.
   ///
@@ -90917,6 +91713,12 @@ abstract class AppLocalizations {
   /// **'RMV (computer)'**
   String get enum_profileMetric_computerRmv;
 
+  /// No description provided for @enum_profileMetric_trim.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get enum_profileMetric_trim;
+
   /// No description provided for @enum_profileMetric_o2CellMv_short.
   ///
   /// In en, this message translates to:
@@ -90946,6 +91748,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV'**
   String get enum_profileMetric_computerRmv_short;
+
+  /// No description provided for @enum_profileMetric_trim_short.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get enum_profileMetric_trim_short;
 
   /// No description provided for @diveLog_o2CellSpread_label.
   ///
@@ -101777,6 +102585,36 @@ abstract class AppLocalizations {
   /// **'Undo this change'**
   String get changeLog_undoEntry;
 
+  /// No description provided for @changeLog_undoByDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo for some dives…'**
+  String get changeLog_undoByDive;
+
+  /// No description provided for @changeLog_undoByDive_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo which dives?'**
+  String get changeLog_undoByDive_title;
+
+  /// No description provided for @changeLog_undoByDive_confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Undo 1 dive of this entry?} other{Undo {count} dives of this entry?}}'**
+  String changeLog_undoByDive_confirmTitle(int count);
+
+  /// No description provided for @changeLog_undoByDive_go.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get changeLog_undoByDive_go;
+
+  /// No description provided for @changeLog_undoByDive_records.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change} other{{count} changes}}'**
+  String changeLog_undoByDive_records(int count);
+
   /// No description provided for @changeLog_undo_explain.
   ///
   /// In en, this message translates to:
@@ -103242,6 +104080,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shearwater\'s Avelo mode logs these as the dive computer recorded them: Avelo buoyancy (negative is heavy), the gas left in the Hydrotank as a percentage, and the computer\'s own RMV. They are not calculated by the app, and the buoyancy is not the modelled buoyancy of the Buoyancy card.'**
   String get info_term_aveloProfile_body;
+
+  /// No description provided for @info_term_trimProfile_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Trim'**
+  String get info_term_trimProfile_label;
+
+  /// No description provided for @info_term_trimProfile_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The angle the dive computer logged for its own tilt: positive is head up, negative head down and 0 is flat. On a wrist-worn computer it follows the forearm as well as the body.'**
+  String get info_term_trimProfile_body;
 
   /// No description provided for @info_term_hypercapnia_label.
   ///
@@ -105481,12 +106331,6 @@ abstract class AppLocalizations {
   /// **'RMV trend'**
   String get dashboard_panel_rmvTrend;
 
-  /// No description provided for @dashboard_panel_lastDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{last dive} other{last {count} dives}}'**
-  String dashboard_panel_lastDives(int count);
-
   /// No description provided for @dashboard_panel_noSac.
   ///
   /// In en, this message translates to:
@@ -105517,6 +106361,48 @@ abstract class AppLocalizations {
   /// **'Dive types'**
   String get dashboard_panel_diveTypes;
 
+  /// Home SAC or RMV trend panel header: the average of the dives shown, value with its unit, e.g. avg 15.2 L/min
+  ///
+  /// In en, this message translates to:
+  /// **'avg {value}'**
+  String dashboard_panel_avgValue(String value);
+
+  /// Home Activity panel header, after the dive and day counts: how many of the months shown had a dive
+  ///
+  /// In en, this message translates to:
+  /// **'{active} of {months} months'**
+  String dashboard_panel_monthsActive(int active, int months);
+
+  /// Home Gas mix and Dive types panels: the top segment's share rose this many percentage points over the last 12 months against the 12 before
+  ///
+  /// In en, this message translates to:
+  /// **'{label} up {points} points in the last 12 months'**
+  String dashboard_panel_shareShiftUp(String label, int points);
+
+  /// Home Gas mix and Dive types panels: the top segment's share fell this many percentage points over the last 12 months against the 12 before
+  ///
+  /// In en, this message translates to:
+  /// **'{label} down {points} points in the last 12 months'**
+  String dashboard_panel_shareShiftDown(String label, int points);
+
+  /// Home Depth mix panel header: the depth band with the most dives, e.g. Most: 10-20m
+  ///
+  /// In en, this message translates to:
+  /// **'Most: {band}'**
+  String dashboard_panel_depthMost(String band);
+
+  /// Home Dives per month panel header: dives in the last 12 months
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in the last 12 months'**
+  String dashboard_panel_monthsSummary(int count);
+
+  /// Home Dives per month panel header, after the total: the month with the most dives and its count, e.g. busiest Jul, 6
+  ///
+  /// In en, this message translates to:
+  /// **'busiest {month}, {count}'**
+  String dashboard_panel_busiest(String month, int count);
+
   /// No description provided for @dashboard_panel_topSites.
   ///
   /// In en, this message translates to:
@@ -105546,6 +106432,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add gear to track its service'**
   String get dashboard_panel_noGear;
+
+  /// Home: button on the empty Gear service panel that opens the new-gear form
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear'**
+  String get dashboard_panel_addGear;
+
+  /// Home: button on the empty Top buddies panel that opens the new-buddy form
+  ///
+  /// In en, this message translates to:
+  /// **'Add a buddy'**
+  String get dashboard_panel_addBuddy;
 
   /// No description provided for @dashboard_panel_overdue.
   ///
@@ -105793,71 +106691,11 @@ abstract class AppLocalizations {
   /// **'Choose the numbers shown at the top of Home. A number with nothing to show yet is left out.'**
   String get settings_homeKeyNumbers_description;
 
-  /// No description provided for @dashboard_greeting_morning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning'**
-  String get dashboard_greeting_morning;
-
-  /// No description provided for @dashboard_greeting_afternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon'**
-  String get dashboard_greeting_afternoon;
-
-  /// No description provided for @dashboard_greeting_evening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening'**
-  String get dashboard_greeting_evening;
-
-  /// No description provided for @dashboard_greeting_withName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}, {name}!'**
-  String dashboard_greeting_withName(Object greeting, Object name);
-
-  /// No description provided for @dashboard_greeting_withoutName.
-  ///
-  /// In en, this message translates to:
-  /// **'{greeting}!'**
-  String dashboard_greeting_withoutName(Object greeting);
-
-  /// No description provided for @dashboard_hero_divesLoggedOne.
-  ///
-  /// In en, this message translates to:
-  /// **'1 dive logged'**
-  String get dashboard_hero_divesLoggedOne;
-
-  /// No description provided for @dashboard_hero_divesLoggedOther.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dives logged'**
-  String dashboard_hero_divesLoggedOther(Object count);
-
-  /// No description provided for @dashboard_hero_divesTotalOne.
-  ///
-  /// In en, this message translates to:
-  /// **'1 dive'**
-  String get dashboard_hero_divesTotalOne;
-
-  /// No description provided for @dashboard_hero_divesTotalOther.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} dives'**
-  String dashboard_hero_divesTotalOther(Object count);
-
   /// No description provided for @dashboard_hero_error.
   ///
   /// In en, this message translates to:
   /// **'Ready to explore the depths?'**
   String get dashboard_hero_error;
-
-  /// No description provided for @dashboard_hero_hoursUnderwater.
-  ///
-  /// In en, this message translates to:
-  /// **'{hours} hours underwater'**
-  String dashboard_hero_hoursUnderwater(Object hours);
 
   /// No description provided for @dashboard_hero_loading.
   ///
@@ -105865,23 +106703,11 @@ abstract class AppLocalizations {
   /// **'Loading your dive stats...'**
   String get dashboard_hero_loading;
 
-  /// No description provided for @dashboard_hero_minutesUnderwater.
-  ///
-  /// In en, this message translates to:
-  /// **'{minutes} minutes underwater'**
-  String dashboard_hero_minutesUnderwater(Object minutes);
-
   /// No description provided for @dashboard_hero_noDives.
   ///
   /// In en, this message translates to:
   /// **'Ready to log your first dive?'**
   String get dashboard_hero_noDives;
-
-  /// No description provided for @dashboard_hero_diverFallbackName.
-  ///
-  /// In en, this message translates to:
-  /// **'Diver'**
-  String get dashboard_hero_diverFallbackName;
 
   /// No description provided for @dashboard_hero_statDives.
   ///
@@ -105907,12 +106733,6 @@ abstract class AppLocalizations {
   /// **'countries'**
   String get dashboard_hero_statCountries;
 
-  /// No description provided for @dashboard_semantics_greetingBanner.
-  ///
-  /// In en, this message translates to:
-  /// **'Dashboard greeting banner'**
-  String get dashboard_semantics_greetingBanner;
-
   /// No description provided for @dashboard_quickActions_sectionTitle.
   ///
   /// In en, this message translates to:
@@ -105925,47 +106745,17 @@ abstract class AppLocalizations {
   /// **'Insights'**
   String get dashboard_quickActions_insights;
 
-  /// Settings > Home: heading of the choice between the compact header bar and the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Header'**
-  String get settings_homeHeader_sectionTitle;
-
-  /// Settings > Home: row label for the header used at phone width
-  ///
-  /// In en, this message translates to:
-  /// **'Phone width'**
-  String get settings_homeHeader_phone;
-
-  /// Settings > Home: row label for the header used on tablet and desktop widths
-  ///
-  /// In en, this message translates to:
-  /// **'Wider screens'**
-  String get settings_homeHeader_wide;
-
-  /// Option name: the slim header bar
-  ///
-  /// In en, this message translates to:
-  /// **'Compact'**
-  String get settings_homeHeader_compact;
-
-  /// Option name: the welcome banner
-  ///
-  /// In en, this message translates to:
-  /// **'Banner'**
-  String get settings_homeHeader_banner;
-
-  /// Settings > Home: explains the two header options
-  ///
-  /// In en, this message translates to:
-  /// **'Compact is a slim bar with status lights. Banner is the welcome banner with your dive totals. Saved on this device.'**
-  String get settings_homeHeader_description;
-
   /// No description provided for @equipment_catalogue_offerLine.
   ///
   /// In en, this message translates to:
   /// **'Built-in equipment catalogue has details for this model'**
   String get equipment_catalogue_offerLine;
+
+  /// No description provided for @equipment_catalogue_updatedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue has updated details for this model'**
+  String get equipment_catalogue_updatedLine;
 
   /// No description provided for @equipment_catalogue_review.
   ///
@@ -106021,6 +106811,12 @@ abstract class AppLocalizations {
   /// **'Catalogue'**
   String get equipment_catalogue_col_catalogue;
 
+  /// No description provided for @equipment_catalogue_was.
+  ///
+  /// In en, this message translates to:
+  /// **'was {value}'**
+  String equipment_catalogue_was(String value);
+
   /// No description provided for @equipment_catalogue_none.
   ///
   /// In en, this message translates to:
@@ -106038,6 +106834,130 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not this model'**
   String get equipment_catalogue_notThisModel;
+
+  /// No description provided for @equipment_catalogue_noThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get equipment_catalogue_noThanks;
+
+  /// No description provided for @equipment_catalogueReview_menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Check gear against equipment catalogue'**
+  String get equipment_catalogueReview_menu;
+
+  /// No description provided for @equipment_catalogueReview_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue details for your gear'**
+  String get equipment_catalogueReview_title;
+
+  /// No description provided for @equipment_catalogueReview_sectionSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same model ({count})'**
+  String equipment_catalogueReview_sectionSame(int count);
+
+  /// No description provided for @equipment_catalogueReview_sectionCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these ({count})'**
+  String equipment_catalogueReview_sectionCheck(int count);
+
+  /// No description provided for @equipment_catalogueReview_sectionUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated in the catalogue ({count})'**
+  String equipment_catalogueReview_sectionUpdated(int count);
+
+  /// No description provided for @equipment_catalogueReview_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed: {fields}'**
+  String equipment_catalogueReview_changed(String fields);
+
+  /// No description provided for @equipment_catalogueReview_changedField.
+  ///
+  /// In en, this message translates to:
+  /// **'{field} {value} (yours {yours})'**
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  );
+
+  /// No description provided for @equipment_catalogueReview_adds.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds: {fields}'**
+  String equipment_catalogueReview_adds(String fields);
+
+  /// No description provided for @equipment_catalogueReview_addsLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'manufacturer links'**
+  String get equipment_catalogueReview_addsLinks;
+
+  /// No description provided for @equipment_catalogueReview_linkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Links it to this model'**
+  String get equipment_catalogueReview_linkOnly;
+
+  /// No description provided for @equipment_catalogueReview_record.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue: {model}'**
+  String equipment_catalogueReview_record(String model);
+
+  /// No description provided for @equipment_catalogueReview_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply ({count})'**
+  String equipment_catalogueReview_apply(int count);
+
+  /// No description provided for @equipment_catalogueReview_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in the catalogue matches your gear yet. New models arrive with catalogue updates.'**
+  String get equipment_catalogueReview_empty;
+
+  /// No description provided for @equipment_catalogueReview_applied.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Updated {count} item} other{Updated {count} items}}'**
+  String equipment_catalogueReview_applied(int count);
+
+  /// No description provided for @equipment_catalogueReview_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not apply the changes'**
+  String get equipment_catalogueReview_error;
+
+  /// No description provided for @equipment_catalogueReview_nothingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was updated. The gear changed since this list was made, or needs its brand and model.'**
+  String get equipment_catalogueReview_nothingApplied;
+
+  /// No description provided for @equipment_catalogueReview_loadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read your gear or the catalogue'**
+  String get equipment_catalogueReview_loadError;
+
+  /// No description provided for @equipment_catalogueReview_notice.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue details are available for your gear'**
+  String get equipment_catalogueReview_notice;
+
+  /// No description provided for @equipment_catalogueReview_noticeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get equipment_catalogueReview_noticeReview;
 
   /// No description provided for @equipment_catalogue_apply.
   ///
@@ -106368,6 +107288,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This window could not reach the logbook. Close it and try again.'**
   String get popOut_connectFailed;
+
+  /// No description provided for @dashboard_greeting_afternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get dashboard_greeting_afternoon;
+
+  /// No description provided for @dashboard_greeting_evening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get dashboard_greeting_evening;
+
+  /// No description provided for @dashboard_greeting_morning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get dashboard_greeting_morning;
+
+  /// No description provided for @dashboard_greeting_withName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}!'**
+  String dashboard_greeting_withName(Object greeting, Object name);
+
+  /// No description provided for @dashboard_greeting_withoutName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}!'**
+  String dashboard_greeting_withoutName(Object greeting);
+
+  /// No description provided for @dashboard_hero_diverFallbackName.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver'**
+  String get dashboard_hero_diverFallbackName;
+
+  /// No description provided for @dashboard_hero_divesLoggedOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive logged'**
+  String get dashboard_hero_divesLoggedOne;
+
+  /// No description provided for @dashboard_hero_divesLoggedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives logged'**
+  String dashboard_hero_divesLoggedOther(Object count);
+
+  /// No description provided for @dashboard_hero_divesTotalOne.
+  ///
+  /// In en, this message translates to:
+  /// **'1 dive'**
+  String get dashboard_hero_divesTotalOne;
+
+  /// No description provided for @dashboard_hero_divesTotalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dives'**
+  String dashboard_hero_divesTotalOther(Object count);
+
+  /// No description provided for @dashboard_hero_hoursUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours underwater'**
+  String dashboard_hero_hoursUnderwater(Object hours);
+
+  /// No description provided for @dashboard_hero_minutesUnderwater.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} minutes underwater'**
+  String dashboard_hero_minutesUnderwater(Object minutes);
+
+  /// No description provided for @dashboard_semantics_greetingBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard greeting banner'**
+  String get dashboard_semantics_greetingBanner;
+
+  /// Home welcome banner on desktop: the search field that opens global search; names what it finds, short
+  ///
+  /// In en, this message translates to:
+  /// **'Search dives, sites, buddies, gear'**
+  String get dashboard_hero_search;
 }
 
 class _AppLocalizationsDelegate

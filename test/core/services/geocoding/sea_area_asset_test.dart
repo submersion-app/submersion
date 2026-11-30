@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/geography/sea_names.dart';
 import 'package:submersion/core/services/geocoding/sea_area_index.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
 
@@ -252,6 +253,48 @@ void main() {
           expect(entry.value.trim(), entry.value);
         }
       }
+    });
+  });
+
+  group('searching for a sea by name (#4990)', () {
+    test('every sea listed inside another is one the table names', () {
+      final names = {for (final area in index.areas) area.name};
+      for (final MapEntry(:key, :value) in marginalSeas.entries) {
+        expect(names, contains(key));
+        for (final sea in value) {
+          expect(names, contains(sea), reason: 'inside $key');
+        }
+      }
+    });
+
+    test('finds the Mediterranean by the name each language gives it', () {
+      for (final query in [
+        'Mediterranean',
+        'Méditerranée',
+        'Mittelmeer',
+        'Mediterráneo',
+        'Mediterraneo',
+        'Middellandse Zee',
+        '地中海',
+      ]) {
+        expect(
+          seaNamesMatching(query, index.areas),
+          containsAll(['Mediterranean Sea', 'Adriatic Sea', 'Aegean Sea']),
+          reason: query,
+        );
+      }
+    });
+
+    test('a word for sea alone names no sea', () {
+      for (final query in ['sea', 'mer', 'Meer', 'mar', 'zee', 'gulf']) {
+        expect(seaNamesMatching(query, index.areas), isEmpty, reason: query);
+      }
+    });
+
+    test('a sea named by one word of its name still resolves', () {
+      expect(seaNamesMatching('Adriatique', index.areas), {'Adriatic Sea'});
+      expect(seaNamesMatching('Aqaba', index.areas), {'Gulf of Aqaba'});
+      expect(seaNamesMatching('Caribbean', index.areas), {'Caribbean Sea'});
     });
   });
 

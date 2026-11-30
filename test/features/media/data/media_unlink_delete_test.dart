@@ -269,6 +269,26 @@ void main() {
       });
     });
 
+    test('reports a row whose only detail is a tag (issue #5139)', () async {
+      // A Library unlink deletes the row and its media_tags links with it,
+      // so a tag the diver gave the photo is user metadata worth a warning.
+      await insertDive('d1');
+      await db.customStatement(
+        'INSERT INTO tags (id, name, created_at, updated_at) '
+        "VALUES ('night', 'Night', 1, 1)",
+      );
+      final plain = await repo.createMedia(item('m1', diveId: 'd1'));
+      final tagged = await repo.createMedia(item('m2', diveId: 'd1'));
+      await db.customStatement(
+        'INSERT INTO media_tags (id, media_id, tag_id, created_at) '
+        "VALUES ('mt1', '${tagged.id}', 'night', 1)",
+      );
+
+      expect(await repo.idsWithUserMetadata([plain.id, tagged.id]), {
+        tagged.id,
+      });
+    });
+
     test('treats an empty caption as nothing to lose', () async {
       await insertDive('d1');
       final blank = await repo.createMedia(

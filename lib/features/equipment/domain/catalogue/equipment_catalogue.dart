@@ -77,6 +77,21 @@ class EquipmentCatalogue {
     return keys;
   }
 
+  /// The records of [type], of any maker, whose model or an alias is
+  /// [model], in catalogue order. Compares the keys normalised when the
+  /// copy was indexed.
+  List<EquipmentCatalogueRecord> recordsNamed(
+    EquipmentType type,
+    String model,
+  ) {
+    final key = catalogueNameKey(model);
+    if (key.isEmpty) return const [];
+    return [
+      for (final entry in _of(type))
+        if (entry.modelKeys.contains(key)) entry.record,
+    ];
+  }
+
   /// The records of [type] whose maker is [brand] (by name or alias),
   /// sorted by model.
   List<EquipmentCatalogueRecord> models(EquipmentType type, String brand) {

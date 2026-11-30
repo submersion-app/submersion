@@ -347,7 +347,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 405;
+  static const int currentSchemaVersion = 408;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1912,11 +1912,22 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 403 because main and open work hold 388
     // to 402.
     403,
+    // v404: divers.emergency_tag_share, the diver's emergency tag choices
+    // as JSON (issue #5060). Nullable, no backfill; the floor does not move.
+    404,
     // v405: equipment.catalogue_id and equipment.catalogue_answers, an
     // item's equipment catalogue link and answers (issue #5118). Nullable,
     // no backfill; the floor does not move. Numbered 405: main holds 399 to
     // 403 and open work claims 402 and 404.
     405,
+    // v406: diver_settings visibility and colour of the trim profile line
+    // (issue #5098). Additive and defaulted; the floor does not move.
+    406,
+    // v408: diver_settings.equipment_detail_sections, the gear item page's
+    // card order and visibility (issue #4975). Additive nullable column, no
+    // backfill; the floor does not move. Numbered 408: main holds up to 406
+    // and open work claims 407.
+    408,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

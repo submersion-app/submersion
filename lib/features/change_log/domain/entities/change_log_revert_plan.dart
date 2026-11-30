@@ -106,6 +106,7 @@ class ChangeLogRevertPlan extends Equatable {
     required this.operationId,
     required this.items,
     this.wholeOperation = false,
+    this.newestEventId,
   });
 
   final String operationId;
@@ -113,6 +114,13 @@ class ChangeLogRevertPlan extends Equatable {
 
   /// Whether this covers the whole entry, so the entry can show as reverted.
   final bool wholeOperation;
+
+  /// The newest event the entry held when this was planned, or null when
+  /// not noted. An entry can still grow after it is planned (a Find species
+  /// run over many dives reopens it for each dive, issue #5127): one that
+  /// holds a newer event when the revert finishes is not marked reverted,
+  /// since what was filed meanwhile is still there to undo.
+  final int? newestEventId;
 
   bool get hasChangedSince =>
       items.any((item) => item.changedSince && !item.isBlocked);
@@ -130,10 +138,16 @@ class ChangeLogRevertPlan extends Equatable {
     operationId: operationId,
     items: items ?? this.items,
     wholeOperation: wholeOperation ?? this.wholeOperation,
+    newestEventId: newestEventId,
   );
 
   @override
-  List<Object?> get props => [operationId, items, wholeOperation];
+  List<Object?> get props => [
+    operationId,
+    items,
+    wholeOperation,
+    newestEventId,
+  ];
 }
 
 /// What a revert did.

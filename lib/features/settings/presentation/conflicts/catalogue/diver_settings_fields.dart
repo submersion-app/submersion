@@ -236,6 +236,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_defaultShowComputerRmv,
     FieldKind.boolean,
   ),
+  'defaultShowTrim': ConflictField(
+    (l) => l.settings_conflict_field_defaultShowTrim,
+    FieldKind.boolean,
+  ),
   'defaultShowO2CellMv': ConflictField(
     (l) => l.settings_conflict_field_defaultShowO2CellMv,
     FieldKind.boolean,
@@ -341,6 +345,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_equipmentDefaultStatuses,
     FieldKind.enumValue,
     enumLabel: equipmentDefaultStatusesLabeler,
+  ),
+  'equipmentDetailSections': ConflictField(
+    (l) => l.settings_conflict_field_equipmentDetailSections,
+    FieldKind.opaque,
   ),
   'equipmentListViewMode': ConflictField(
     (l) => l.settings_conflict_field_equipmentListViewMode,

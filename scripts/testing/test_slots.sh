@@ -193,8 +193,10 @@ claim_test_slot() {
             fi
             return 0
         fi
-        # Announced before the deadline is checked, so a push that runs
-        # anyway has always said it waited, however slow its first pass.
+        # Said before the timeout is checked: the clock started before the
+        # queue was joined and counts whole seconds, so the first look can
+        # already be past TEST_SLOT_WAIT, and a push that runs anyway should
+        # still have said why it held.
         if [ "$announced" = "0" ]; then
             echo "Waiting for a test slot: ${TEST_SLOTS} other push(es) are running tests"
             echo "   ($(_test_slot_runners "$TEST_SLOTS"))."
