@@ -245,5 +245,84 @@ void main() {
               as MiniProfileDotPainter;
       expect(painter.outline, fill);
     });
+
+    testWidgets('a mouse drag scrubs, and the hover keeps it on release', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final rect = box(tester);
+      final mouse = await mouseAt(
+        tester,
+        rect.centerLeft + const Offset(10, 0),
+      );
+
+      await mouse.down(rect.centerLeft + const Offset(10, 0));
+      await mouse.moveBy(const Offset(20, 0));
+      await mouse.moveBy(const Offset(20, 0));
+      await tester.pump();
+      expect(container.read(listProfileCursorProvider), (
+        diveId: 'd1',
+        seconds: 150,
+      ));
+
+      await mouse.up();
+      await tester.pump();
+      expect(container.read(listProfileCursorProvider)?.diveId, 'd1');
+    });
+
+    testWidgets('a mouse drag released off the profile clears it', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      final rect = box(tester);
+      final mouse = await mouseAt(tester, rect.center);
+
+      await mouse.down(rect.center);
+      await mouse.moveBy(const Offset(40, 0));
+      await mouse.moveBy(const Offset(200, 0));
+      await tester.pump();
+      await mouse.up();
+      await tester.pump();
+
+      expect(container.read(listProfileCursorProvider), isNull);
+    });
+
+    testWidgets('a row remounted under a still mouse keeps the hover', (
+      tester,
+    ) async {
+      final generation = ValueNotifier(0);
+      addTearDown(generation.dispose);
+      await tester.pumpWidget(
+        testApp(
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 120,
+              height: 50,
+              child: ValueListenableBuilder<int>(
+                valueListenable: generation,
+                builder: (context, value, _) => DiveListMiniProfile(
+                  key: ValueKey(value),
+                  diveId: 'd1',
+                  profile: _profile,
+                  height: 50,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DiveListMiniProfile)),
+      );
+      await mouseAt(tester, box(tester).center);
+      expect(container.read(listProfileCursorProvider), isNotNull);
+
+      generation.value++;
+      await tester.pump();
+      await tester.pump();
+
+      expect(container.read(listProfileCursorProvider)?.diveId, 'd1');
+    });
   });
 }

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -12,8 +10,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_c
 
 /// The dive list's mini profile, scrubbable (issue #5223).
 ///
-/// Hovering it with a mouse, or dragging sideways across it with a finger,
-/// moves [listProfileCursorProvider] to that moment of the dive; the dive
+/// Hovering it with a mouse, or dragging sideways across it with a finger
+/// or a pressed mouse, moves [listProfileCursorProvider] to that moment of the dive; the dive
 /// detail page passes it on to its charts and cards. Wherever that cursor
 /// is on this dive, from here or from the detail page, a dot marks it on
 /// the curve. A tap still reaches the row, and a vertical drag or a
@@ -50,6 +48,9 @@ class _DiveListMiniProfileState extends ConsumerState<DiveListMiniProfile> {
   late final ProviderContainer _container;
   late MiniProfileGeometry _geometry;
 
+  /// The device of the drag under way, if any.
+  PointerDeviceKind? _dragKind;
+
   @override
   void initState() {
     super.initState();
@@ -84,15 +85,30 @@ class _DiveListMiniProfileState extends ConsumerState<DiveListMiniProfile> {
     }
   }
 
+  /// A finger's lift clears the cursor. A mouse released over the profile
+  /// is still hovering it, so the hover keeps the cursor; one released off
+  /// it already had its exit, which the drag's last moves wrote over.
+  void _endDrag(DragEndDetails details) {
+    final kind = _dragKind;
+    _dragKind = null;
+    final inside = (Offset.zero & (context.size ?? Size.zero)).contains(
+      details.localPosition,
+    );
+    if (kind == PointerDeviceKind.mouse && inside) return;
+    _release();
+  }
+
   @override
   void dispose() {
     // A row scrolled out of the list mid-hover gets no exit, and would leave
     // the detail pane's cursor stuck. A provider cannot change while the
-    // tree is being torn down, so the clear waits for a microtask.
+    // tree is being torn down, so the clear waits for a post-frame callback:
+    // one added now runs before the mouse tracker's, so a row remounted
+    // under a still mouse re-enters after the clear, not before it.
     if (_ownsCursor) {
       final container = _container;
       final diveId = widget.diveId;
-      scheduleMicrotask(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         try {
           final cursor = container.read(listProfileCursorProvider.notifier);
           if (cursor.state?.diveId == diveId) cursor.state = null;
@@ -113,17 +129,24 @@ class _DiveListMiniProfileState extends ConsumerState<DiveListMiniProfile> {
       onHover: (event) => _scrubTo(event.localPosition),
       onExit: (_) => _release(),
       child: GestureDetector(
-        // A mouse scrubs by hovering, and a trackpad's two-finger pan must
-        // keep scrolling the list, so only a finger or a stylus drags.
+        // A pressed mouse sends no hover, so it drags as a finger does. A
+        // trackpad's two-finger pan must keep scrolling the list.
         supportedDevices: const {
           PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
           PointerDeviceKind.stylus,
           PointerDeviceKind.invertedStylus,
         },
-        onHorizontalDragStart: (details) => _scrubTo(details.localPosition),
+        onHorizontalDragStart: (details) {
+          _dragKind = details.kind;
+          _scrubTo(details.localPosition);
+        },
         onHorizontalDragUpdate: (details) => _scrubTo(details.localPosition),
-        onHorizontalDragEnd: (_) => _release(),
-        onHorizontalDragCancel: _release,
+        onHorizontalDragEnd: _endDrag,
+        onHorizontalDragCancel: () {
+          _dragKind = null;
+          _release();
+        },
         child: Stack(
           fit: StackFit.passthrough,
           children: [
