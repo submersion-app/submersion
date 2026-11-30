@@ -40,8 +40,23 @@ class _DiveListCursorBridgeState extends ConsumerState<DiveListCursorBridge> {
   void initState() {
     super.initState();
     // A row hovered and then clicked opens this page with the list already
-    // on this dive; the listeners below hear only later changes, so apply
-    // it once. After the first frame: no provider may change mid-build.
+    // on this dive; the listeners below hear only later changes.
+    _applyListCursorAfterFrame();
+  }
+
+  @override
+  void didUpdateWidget(DiveListCursorBridge oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // A new series (another computer made active, or a source that has just
+    // loaded) indexes differently: land the list's seconds on it again.
+    if (!identical(oldWidget.chartProfile, widget.chartProfile)) {
+      _applyListCursorAfterFrame();
+    }
+  }
+
+  /// Moves this dive's cursor to the list's seconds, if the list is on this
+  /// dive. After the frame: no provider may change mid-build.
+  void _applyListCursorAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final seconds = listCursorSecondsFor(

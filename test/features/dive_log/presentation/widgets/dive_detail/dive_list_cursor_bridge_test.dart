@@ -138,5 +138,64 @@ void main() {
 
       expect(container.read(profileTrackingIndexProvider('d1')), 12);
     });
+
+    Future<ProviderContainer> pumpWith(
+      WidgetTester tester,
+      ProviderContainer container,
+      List<DiveProfilePoint> chartProfile,
+    ) async {
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: DiveListCursorBridge(
+            diveId: 'd1',
+            chartProfile: chartProfile,
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+      await tester.pump();
+      return container;
+    }
+
+    testWidgets('a new chart series re-maps the list scrub onto it', (
+      tester,
+    ) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await pumpWith(tester, container, _chartProfile);
+      container.read(listProfileCursorProvider.notifier).state = (
+        diveId: 'd1',
+        seconds: 125,
+      );
+      await tester.pump();
+      expect(container.read(profileTrackingIndexProvider('d1')), 12);
+
+      // Another computer's series: a sample every 20 s.
+      await pumpWith(tester, container, [
+        for (var t = 0; t <= 600; t += 20)
+          DiveProfilePoint(timestamp: t, depth: t / 30),
+      ]);
+
+      expect(container.read(profileTrackingIndexProvider('d1')), 6);
+    });
+
+    testWidgets('a series that finishes loading picks up the list scrub', (
+      tester,
+    ) async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      await pumpWith(tester, container, const []);
+      container.read(listProfileCursorProvider.notifier).state = (
+        diveId: 'd1',
+        seconds: 125,
+      );
+      await tester.pump();
+      expect(container.read(profileTrackingIndexProvider('d1')), isNull);
+
+      await pumpWith(tester, container, _chartProfile);
+
+      expect(container.read(profileTrackingIndexProvider('d1')), 12);
+    });
   });
 }
