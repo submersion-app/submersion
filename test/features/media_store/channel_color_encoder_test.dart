@@ -5,8 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
-import 'mp4_recording_info_test.dart' show movie, rotate90Matrix, trak;
-
 import 'package:path/path.dart' as p;
 
 import 'color_timeline_test.dart' show gains20, identity20;
