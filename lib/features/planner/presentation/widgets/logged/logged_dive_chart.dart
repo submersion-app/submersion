@@ -86,6 +86,9 @@ class LoggedDiveChart extends ConsumerWidget {
                         title: l10n.diveLog_detail_section_diveProfile,
                         height: 40,
                         width: 40,
+                        // It leads the legend: the icon stays in the middle
+                        // of its slot, clear of the first legend chip.
+                        centred: true,
                         content: diveProfileInfoFor,
                       ),
                     ),
