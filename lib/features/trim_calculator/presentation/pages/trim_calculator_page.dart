@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/router/pushed_back_button.dart';
+
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_start.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_start.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -104,7 +106,9 @@ class _TrimCalculatorPageState extends State<TrimCalculatorPage> {
       ],
     );
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      // Pushed from a dive's Check trim, the page is alone in the planning
+      // shell's Navigator, so AppBar would draw no arrow on its own.
+      appBar: AppBar(leading: pushedBackButton(context), title: Text(title)),
       body: content,
     );
   }

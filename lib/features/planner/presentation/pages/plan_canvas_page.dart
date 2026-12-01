@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/router/pushed_back_button.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -162,11 +163,7 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
   @override
   Widget build(BuildContext context) {
     if (_opening) {
-      return Scaffold(
-        appBar: AppBar(
-          leading: Navigator.of(context).canPop() ? const BackButton() : null,
-        ),
-      );
+      return Scaffold(appBar: AppBar(leading: pushedBackButton(context)));
     }
     final planState = ref.watch(divePlanNotifierProvider);
     // An ordinary plan: one dive that follows nothing, saved as a plan row
@@ -221,9 +218,10 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
 
     return Scaffold(
       appBar: AppBar(
-        // Opened as a nav shortcut (#2936) the planner is the only page, and
-        // an inert back arrow reads as broken; AppBar makes the same test.
-        leading: Navigator.of(context).canPop() ? const BackButton() : null,
+        // Opened as a nav shortcut (#2936) the planner is the only page, so
+        // no arrow; pushed from a dive, it is alone in the planning shell's
+        // Navigator, and Back still returns to the dive.
+        leading: pushedBackButton(context),
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
