@@ -25047,6 +25047,41 @@
   "settings_appleHealth_autoImport_subtitle": "New dives from your watch appear when you open the app.",
   "settings_appleHealth_metrics_title": "Heart rate, recovery and sleep",
   "settings_appleHealth_metrics_subtitle": "Adds heart rate during and after each dive, overnight HRV and the sleep before it.",
+  "settings_appleHealth_export_title": "Save dives to Apple Health",
+  "settings_appleHealth_export_subtitle": "New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.",
+  "settings_appleHealth_export_since": "Dives from {date}",
+  "@settings_appleHealth_export_since": {
+    "description": "Under the Save dives to Apple Health switch: the first date saved",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_title": "Also save earlier dives",
+  "settings_appleHealth_backfill_subtitle": "Choose the first date to save dives from",
+  "settings_appleHealth_backfill_progress": "Saving dives to Apple Health: {done} of {total}",
+  "@settings_appleHealth_backfill_progress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_appleHealth_backfill_done": "Saved: {saved}. Skipped: {skipped}.",
+  "@settings_appleHealth_backfill_done": {
+    "placeholders": {
+      "saved": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "settings_appleHealth_boundDiver": "For: {name}",
   "@settings_appleHealth_boundDiver": {
     "description": "Under an Apple Health switch: the diver whose dives it writes to",

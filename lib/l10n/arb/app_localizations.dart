@@ -64772,6 +64772,48 @@ abstract class AppLocalizations {
   /// **'Adds heart rate during and after each dive, overnight HRV and the sleep before it.'**
   String get settings_appleHealth_metrics_subtitle;
 
+  /// No description provided for @settings_appleHealth_export_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Save dives to Apple Health'**
+  String get settings_appleHealth_export_title;
+
+  /// No description provided for @settings_appleHealth_export_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New and edited dives become Underwater Diving workouts in Apple Health and Fitness. No energy burned is saved, so they add little to the Move ring.'**
+  String get settings_appleHealth_export_subtitle;
+
+  /// Under the Save dives to Apple Health switch: the first date saved
+  ///
+  /// In en, this message translates to:
+  /// **'Dives from {date}'**
+  String settings_appleHealth_export_since(String date);
+
+  /// No description provided for @settings_appleHealth_backfill_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Also save earlier dives'**
+  String get settings_appleHealth_backfill_title;
+
+  /// No description provided for @settings_appleHealth_backfill_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the first date to save dives from'**
+  String get settings_appleHealth_backfill_subtitle;
+
+  /// No description provided for @settings_appleHealth_backfill_progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving dives to Apple Health: {done} of {total}'**
+  String settings_appleHealth_backfill_progress(int done, int total);
+
+  /// No description provided for @settings_appleHealth_backfill_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved: {saved}. Skipped: {skipped}.'**
+  String settings_appleHealth_backfill_done(int saved, int skipped);
+
   /// Under an Apple Health switch: the diver whose dives it writes to
   ///
   /// In en, this message translates to:

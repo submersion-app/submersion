@@ -83,6 +83,10 @@ class SettingsKeys {
   static const String healthMetricsDiver = 'health_metrics_diver';
   static const String healthImportWatermark = 'health_import_watermark_ms';
   static const String healthReviewAnnounced = 'health_review_announced';
+  // Save dives to Apple Health (issue #2931), device-local: the diver the
+  // switch is bound to, and the first day it saves, as wall-clock-UTC millis.
+  static const String healthExportDiver = 'health_export_diver';
+  static const String healthExportSince = 'health_export_since_ms';
   // Which dives this device saved to Apple Health (issue #2931): a JSON map
   // of dive id to workout and sync version.
   static const String healthExportRecords = 'health_export_records';

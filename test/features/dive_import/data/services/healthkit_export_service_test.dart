@@ -59,6 +59,16 @@ void main() {
     );
   });
 
+  test('checks whether it may save without asking', () async {
+    handle((_) async => true);
+
+    expect(
+      await HealthKitExportService(isPlatformSupported: true).canSave(),
+      isTrue,
+    );
+    expect(calls.single.method, 'canSave');
+  });
+
   test('deletes by dive id', () async {
     handle((_) async => true);
 

@@ -41392,6 +41392,37 @@ class AppLocalizationsPt extends AppLocalizations {
       'Adiciona a frequência cardíaca durante e após cada mergulho, a VFC noturna e o sono anterior.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Salvar mergulhos no Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Mergulhos novos e editados viram treinos de mergulho no Apple Health e no Fitness. Nenhuma energia gasta é salva, então eles contam pouco para o anel Movimento.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Mergulhos desde $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Salvar também mergulhos anteriores';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Escolha a primeira data a partir da qual salvar mergulhos';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Salvando mergulhos no Apple Health: $done de $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Salvos: $saved. Ignorados: $skipped.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Para: $name';
   }

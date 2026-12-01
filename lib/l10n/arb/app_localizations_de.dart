@@ -41336,6 +41336,37 @@ class AppLocalizationsDe extends AppLocalizations {
       'Fügt die Herzfrequenz während und nach jedem Tauchgang, die nächtliche HRV und den Schlaf davor hinzu.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Tauchgänge in Apple Health sichern';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Neue und geänderte Tauchgänge werden zu Tauch-Trainings in Apple Health und Fitness. Es wird kein Energieverbrauch gesichert, daher tragen sie kaum zum Bewegungsring bei.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Tauchgänge ab $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Auch frühere Tauchgänge sichern';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Wähle das erste Datum, ab dem Tauchgänge gesichert werden';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Tauchgänge werden in Apple Health gesichert: $done von $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Gesichert: $saved. Übersprungen: $skipped.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Für: $name';
   }

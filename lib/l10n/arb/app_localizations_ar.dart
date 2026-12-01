@@ -41963,6 +41963,35 @@ class AppLocalizationsAr extends AppLocalizations {
       'يضيف معدل ضربات القلب أثناء كل غوصة وبعدها، وتقلب معدل ضربات القلب الليلي، والنوم الذي يسبقها.';
 
   @override
+  String get settings_appleHealth_export_title => 'حفظ الغطسات في Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. لا تُحفظ الطاقة المحروقة، لذا تضيف القليل إلى حلقة الحركة.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'الغطسات منذ $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'حفظ الغطسات الأقدم أيضًا';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'اختر أول تاريخ تُحفظ منه الغطسات';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'جارٍ الحفظ في Apple Health: $done من $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'المحفوظة: $saved. المتخطاة: $skipped.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'لـ: $name';
   }

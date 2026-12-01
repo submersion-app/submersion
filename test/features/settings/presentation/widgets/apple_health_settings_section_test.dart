@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -11,6 +13,7 @@ import 'package:submersion/features/settings/presentation/widgets/apple_health_s
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../dive_import/fakes/fake_health_export_service.dart';
 
 class _Health extends Fake implements HealthImportService {
   _Health({this.completes = true});
@@ -34,7 +37,11 @@ class _Health extends Fake implements HealthImportService {
 /// The Apple Health switches (issue #637): iOS only, each asks Health for
 /// what it reads, and names the diver it belongs to.
 void main() {
-  Future<_Health> pump(WidgetTester tester, {bool completes = true}) async {
+  Future<_Health> pump(
+    WidgetTester tester, {
+    bool completes = true,
+    FakeHealthExportService? export,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final health = _Health(completes: completes);
@@ -49,6 +56,8 @@ void main() {
         overrides: [
           ...await getBaseOverrides(),
           healthImportServiceProvider.overrideWithValue(health),
+          healthExportServiceProvider.overrideWithValue(export),
+          healthExportSweepProvider.overrideWithValue(null),
           healthSettingsProvider.overrideWith(
             (ref) =>
                 HealthSettingsNotifier(prefs, diverExists: (_) async => true),
@@ -112,5 +121,41 @@ void main() {
       find.byType(SwitchListTile).first,
     );
     expect(tile.value, isFalse);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('saving to Apple Health is offered only where Health is', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    expect(find.text('Save dives to Apple Health'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('turning on saving asks Health, binds the diver from today', (
+    tester,
+  ) async {
+    final export = FakeHealthExportService();
+    await pump(tester, export: export);
+
+    await tester.tap(find.text('Save dives to Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(export.authorizationRequests, 1);
+    expect(find.text('For: Alex'), findsOneWidget);
+    expect(find.textContaining('Dives from'), findsOneWidget);
+    expect(find.text('Also save earlier dives'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('a refused permission leaves saving off and says why', (
+    tester,
+  ) async {
+    final export = FakeHealthExportService()..authorized = false;
+    await pump(tester, export: export);
+
+    await tester.tap(find.text('Save dives to Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Also save earlier dives'), findsNothing);
+    expect(find.textContaining('Privacy & Security'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

@@ -41189,6 +41189,37 @@ class AppLocalizationsHu extends AppLocalizations {
       'Hozzáadja a szívfrekvenciát minden merülés alatt és után, az éjszakai HRV-t és az előtte lévő alvást.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Merülések mentése az Apple Healthbe';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Elégetett energia nem kerül mentésre, így alig számítanak bele a Mozgás körbe.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Merülések ettől: $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Korábbi merülések mentése is';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Válaszd ki az első dátumot, amelytől merüléseket mentsünk';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Merülések mentése az Apple Healthbe: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Mentve: $saved. Kihagyva: $skipped.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Kinek: $name';
   }

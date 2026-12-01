@@ -41429,6 +41429,37 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiunge la frequenza cardiaca durante e dopo ogni immersione, l\'HRV notturna e il sonno precedente.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Salva le immersioni in Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Le immersioni nuove e modificate diventano allenamenti di immersione in Apple Health e Fitness. Non viene salvata l\'energia bruciata, quindi contano poco per l\'anello Movimento.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Immersioni dal $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Salva anche le immersioni precedenti';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Scegli la prima data da cui salvare le immersioni';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Salvataggio in Apple Health: $done di $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Salvate: $saved. Saltate: $skipped.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Per: $name';
   }

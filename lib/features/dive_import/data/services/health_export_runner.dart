@@ -56,10 +56,13 @@ class HealthExportRunner {
 
   /// Saves the dive [diveId]. A dive already saved at its current version is
   /// left alone unless [force]: the diver asking again may have deleted the
-  /// workout in Health, and only a save puts it back.
+  /// workout in Health, and only a save puts it back. Without [prompt] the
+  /// permission is checked, never asked for: a background save must not
+  /// put a sheet in front of the diver.
   Future<HealthExportOutcome> exportDive(
     String diveId, {
     bool force = false,
+    bool prompt = true,
   }) async {
     try {
       if (!await _service.isAvailable()) return HealthExportOutcome.unavailable;
@@ -77,7 +80,10 @@ class HealthExportRunner {
         recordedByAppleWatch: facts.recordedByAppleWatch,
       );
       if (payload == null) return HealthExportOutcome.notExportable;
-      if (!await _service.requestAuthorization()) {
+      final allowed = prompt
+          ? await _service.requestAuthorization()
+          : await _service.canSave();
+      if (!allowed) {
         return HealthExportOutcome.denied;
       }
       final uuid = await _service.saveWorkout(payload);

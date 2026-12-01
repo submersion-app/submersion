@@ -24,6 +24,9 @@ class FakeHealthExportService implements HealthExportService {
   }
 
   @override
+  Future<bool> canSave() async => available && authorized;
+
+  @override
   Future<String> saveWorkout(WorkoutPayload payload) async {
     saveCalls.add(payload.diveId);
     final failure = failures[payload.diveId];

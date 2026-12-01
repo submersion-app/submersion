@@ -41449,6 +41449,37 @@ class AppLocalizationsEs extends AppLocalizations {
       'Agrega la frecuencia cardíaca durante y después de cada inmersión, la VFC nocturna y el sueño previo.';
 
   @override
+  String get settings_appleHealth_export_title =>
+      'Guardar inmersiones en Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Las inmersiones nuevas y editadas se convierten en entrenamientos de buceo en Apple Health y Fitness. No se guarda energía quemada, así que apenas suman al anillo de Moverse.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Inmersiones desde el $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Guardar también inmersiones anteriores';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Elige la primera fecha desde la que guardar inmersiones';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Guardando inmersiones en Apple Health: $done de $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Guardadas: $saved. Omitidas: $skipped.';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return 'Para: $name';
   }

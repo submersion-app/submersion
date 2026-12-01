@@ -39637,6 +39637,34 @@ class AppLocalizationsJa extends AppLocalizations {
       '各ダイブ中とダイブ後の心拍数、夜間のHRV、前夜の睡眠を追加します。';
 
   @override
+  String get settings_appleHealth_export_title => 'ダイビングをApple Healthに保存';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      '新規・編集したダイビングは、Apple Healthとフィットネスで水中ダイビングのワークアウトになります。消費エネルギーは保存しないため、ムーブリングへの寄与はわずかです。';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return '$date以降のダイビング';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => '以前のダイビングも保存';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle => '保存を開始する日付を選んでください';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Apple Healthに保存中: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return '保存: $saved。スキップ: $skipped。';
+  }
+
+  @override
   String settings_appleHealth_boundDiver(String name) {
     return '対象：$name';
   }
