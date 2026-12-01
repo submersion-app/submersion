@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch Dive Computer Sketches (2026-11-30)</title>
+<style>
+  :root {
+    --page: #111418; --card: #1a1e24; --text: #e6ebf0; --muted: #9fb0c0;
+    /* Watch palette: one meaning per colour. */
+    --w-bg: #000; --w-text: #fff; --w-dim: #8a96a3; --w-line: #2a3038;
+    --ok: #00b4d8;      /* Submersion primaryLight: normal, informative */
+    --nitrox: #22c55e;  /* Submersion nitrox colour */
+    --air: #9ca3af;     /* Submersion air colour, lightened for black */
+    --caution: #f59e0b; /* Submersion warning */
+    --danger: #ef4444;  /* Submersion error */
+    --safety: #fde047;  /* safety stop: positive, but must be noticed */
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--page); color: var(--text); font: 14px/1.45 system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 28px 0 4px; }
+  p { margin: 4px 0 8px; max-width: 900px; }
+  .subtitle { color: var(--muted); }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; }
+  .card { background: var(--card); border-radius: 12px; padding: 12px; width: 260px; }
+  .card h3 { font-size: 14px; margin: 10px 0 4px; }
+  .card p { font-size: 12px; color: var(--muted); margin: 0; }
+  ul.rules { max-width: 900px; padding-left: 20px; }
+  ul.rules li { margin: 2px 0; }
+
+  /* Apple Watch Ultra 49 mm, 205 x 251 pt, drawn 1:1 in CSS px. */
+  .watch { width: 236px; height: 282px; margin: 0 auto; border-radius: 58px; background: #3d4148; padding: 15px; position: relative; }
+  .watch::after { content: ""; position: absolute; right: -7px; top: 70px; width: 9px; height: 44px; border-radius: 4px; background: #8d8f94; }
+  .screen { width: 206px; height: 252px; border-radius: 44px; background: var(--w-bg); color: var(--w-text); overflow: hidden; position: relative; padding: 14px 16px 10px 18px; font-variant-numeric: tabular-nums; }
+
+  /* Pieces */
+  .hdr { display: flex; justify-content: space-between; align-items: center; font-size: 12px; height: 18px; }
+  .chip { border-radius: 6px; padding: 0 6px; font-weight: 700; font-size: 11px; line-height: 16px; color: #000; }
+  .chip.nx { background: var(--nitrox); } .chip.air { background: var(--air); } .chip.gauge { background: var(--caution); }
+  .clock { color: var(--w-dim); font-weight: 600; }
+  .row { display: flex; justify-content: space-between; align-items: flex-end; }
+  .big { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -1px; }
+  .med { font-size: 30px; font-weight: 700; line-height: 1; }
+  .time { font-size: 26px; font-weight: 700; line-height: 1; }
+  .sm { font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .u { font-size: 13px; font-weight: 600; color: var(--w-dim); margin-left: 2px; }
+  .lbl { font-size: 10px; font-weight: 600; color: var(--w-dim); text-transform: uppercase; letter-spacing: .4px; }
+  .rt { text-align: right; }
+  .panel { border-radius: 12px; padding: 6px 8px; margin-top: 8px; border: 2px solid var(--w-line); }
+  .panel.ok { border-color: var(--ok); } .panel.caution { border-color: var(--caution); } .panel.safety { border-color: var(--safety); }
+  .ok-t { color: var(--ok); } .caution-t { color: var(--caution); } .danger-t { color: var(--danger); } .safety-t { color: var(--safety); } .nx-t { color: var(--nitrox); }
+  .tissue { display: flex; gap: 2px; margin-top: 5px; height: 6px; }
+  .tissue i { flex: 1; border-radius: 1px; background: #23303a; }
+  .tissue i.l1 { background: #0b5f73; } .tissue i.l2 { background: var(--ok); } .tissue i.l3 { background: var(--caution); } .tissue i.l4 { background: var(--danger); }
+  .foot { position: absolute; left: 18px; right: 14px; bottom: 10px; display: flex; justify-content: space-between; font-size: 11px; color: var(--w-dim); font-weight: 600; }
+  .foot b { color: var(--w-text); }
+  /* Ascent rate rail on the left edge: fills from the middle, up = ascending. */
+  .rail { position: absolute; left: 6px; top: 46px; width: 6px; height: 150px; display: flex; flex-direction: column; gap: 3px; }
+  .rail i { flex: 1; border-radius: 2px; background: #1c2228; }
+  .rail i.on { background: var(--ok); } .rail i.warn { background: var(--caution); } .rail i.bad { background: var(--danger); }
+  .pager { position: absolute; right: 4px; top: 96px; display: flex; flex-direction: column; gap: 4px; }
+  .pager i { width: 4px; height: 4px; border-radius: 2px; background: #444; } .pager i.on { background: #ddd; height: 10px; }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 8px; }
+  .full { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 18px; }
+  .full.danger { background: var(--danger); color: #fff; }
+  .full.caution { background: var(--caution); color: #000; }
+  .full .huge { font-size: 34px; font-weight: 800; line-height: 1.05; }
+  .btn { border-radius: 22px; padding: 8px 0; text-align: center; font-weight: 700; font-size: 14px; margin-top: 6px; }
+  .btn.primary { background: var(--ok); color: #000; } .btn.secondary { background: #262b31; color: #fff; }
+  .list div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--w-line); font-size: 13px; }
+  .note { font-size: 11px; color: var(--w-dim); margin-top: 6px; line-height: 1.3; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+
+<h1>Apple Watch Ultra dive computer: screen sketches</h1>
+<p class="subtitle">Companion to <code>docs/design/specs/2026-11-30-apple-watch-dive-computer-design.md</code> (#5256). Low-fidelity sketches to agree the layout and the information on each screen, not final visuals. Drawn at the 49 mm Ultra's 205 x 251 pt screen. Values are metric; every value follows the diver's unit settings.</p>
+
+<h2>What we took from existing watch dive computers</h2>
+<p>From Oceanic+: very few, very large numbers on the main screen; a full-screen takeover for anything the diver must act on now; a dedicated safety stop state. From DIVEROUT: a dense secondary page with ppO2, MOD, CNS, OTU and TTS together, and a persistent status footer (temperature, battery). Where Submersion differs: one meaning per colour taken from the app's own palette, an ascent rate rail instead of an arrow stack, a tissue bar under the NDL that becomes the deco panel in place, a live profile page with the ceiling drawn in, and an explicit gauge mode when tissue state is unknown.</p>
+
+<h2>Layout rules</h2>
+<ul class="rules">
+  <li><b>Three tiers on every dive screen.</b> Header: active gas and clock. Hero: depth (left) and dive time (right). Decision panel: NDL, or the stop and time to surface once in deco. Everything else lives on other Digital Crown pages.</li>
+  <li><b>The decision panel never moves.</b> It changes content and border colour (blue no-stop, yellow safety stop, amber deco) so the diver's eye goes to the same place.</li>
+  <li><b>Colour carries meaning, never decoration.</b> Blue: normal. Green and grey: gas (nitrox, air), as in the app. Yellow: safety stop. Amber: caution or obligation. Red: violation, always with a full-screen takeover and a haptic.</li>
+  <li><b>Ascent rate rail</b> on the left edge: segments fill upward while ascending, amber above the warning rate, red above the critical rate (the diver's settings).</li>
+  <li><b>Full-screen alarms</b> say what is wrong and what to do, in two lines at most. They clear on their own when resolved; a Crown press dismisses a caution, never a violation.</li>
+  <li>Minimum hero size 44 pt, no value below 13 pt on dive screens, nothing important in the corners the bezel curve clips.</li>
+</ul>
+
+<h2>Before the dive</h2>
+<div class="grid">
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">09:41</span></div>
+      <div class="lbl" style="margin-top:8px">Ready to dive</div>
+      <div class="list" style="margin-top:4px">
+        <div><span>Gas</span><b class="nx-t">EAN32 · MOD 33 m</b></div>
+        <div><span>Conservatism</span><b>GF 50/85</b></div>
+        <div><span>Tissues</span><b class="ok-t">Clean</b></div>
+        <div><span>Settings</span><b>Synced 2 h ago</b></div>
+        <div><span>Battery</span><b>86%</b></div>
+      </div>
+      <div class="note">Starts on its own below 1 m.</div>
+    </div></div>
+    <h3>1. Pre-dive check</h3>
+    <p>Shown when the app opens or auto-launch arms it. Each line is one check from the design's pre-dive list. Crown scrolls to gas setup.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="hdr"><span class="chip gauge">CHECK</span><span class="clock">09:41</span></div>
+      <div class="sm caution-t" style="margin-top:10px">Tissue state unknown</div>
+      <div class="note" style="font-size:12px;color:#cfd6dd">The app was not running for part of the last 48 h. No decompression information until 09:12 tomorrow.</div>
+      <div class="btn primary" style="margin-top:12px">Dive as gauge</div>
+      <div class="btn secondary">Details</div>
+    </div></div>
+    <h3>2. Failed check</h3>
+    <p>Any failed check is shown and must be acknowledged. Unknown tissues offer only gauge mode; missing settings or low battery are cautions with the same pattern.</p>
+  </div>
+
+</div>
+
+<h2>During the dive</h2>
+<div class="grid">
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:09</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="big">18.4<span class="u">m</span></div></div>
+        <div class="rt"><div class="time">24:17</div><div class="lbl">dive time</div></div>
+      </div>
+      <div class="panel ok">
+        <div class="row"><span class="lbl">No-stop limit</span><span class="med ok-t">31<span class="u">min</span></span></div>
+        <div class="tissue"><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="foot"><span><b>26°</b> C</span><span>max <b>21.0</b></span><span><b>78</b>%</span></div>
+    </div></div>
+    <h3>3. Main, no-stop dive</h3>
+    <p>Depth, time, NDL. The bar under the NDL is the 16 tissue compartments' loading against their GF high limit, fast tissues on the left, so the diver sees which ones are filling.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="rail"><i class="warn"></i><i class="warn"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="caution-t" style="font-weight:700">11 m/min</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="big">12.1<span class="u">m</span></div></div>
+        <div class="rt"><div class="time">39:02</div><div class="lbl">dive time</div></div>
+      </div>
+      <div class="panel ok">
+        <div class="row"><span class="lbl">No-stop limit</span><span class="med ok-t">44<span class="u">min</span></span></div>
+        <div class="tissue"><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="foot"><span><b>25°</b> C</span><span>max <b>24.0</b></span><span><b>74</b>%</span></div>
+    </div></div>
+    <h3>4. Ascending a little fast</h3>
+    <p>Above the warning rate the rail turns amber and the rate replaces the clock in the header, with a short haptic. No takeover: this is a caution.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="rail"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:31</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="big">4.8<span class="u">m</span></div></div>
+        <div class="rt"><div class="time">46:40</div><div class="lbl">dive time</div></div>
+      </div>
+      <div class="panel safety">
+        <div class="row"><span class="lbl safety-t">Safety stop · 3-6 m</span></div>
+        <div class="row"><span class="big safety-t" style="font-size:40px">2:41</span><span class="lbl rt">hold<br>here</span></div>
+      </div>
+      <div class="foot"><span><b>27°</b> C</span><span>max <b>24.0</b></span><span><b>71</b>%</span></div>
+    </div></div>
+    <h3>5. Safety stop</h3>
+    <p>The decision panel turns yellow and counts down. Leaving the 3-6 m band pauses the count and says so; finishing it is a single long haptic.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="rail"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:22</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="big">7.2<span class="u">m</span></div></div>
+        <div class="rt"><div class="time">41:55</div><div class="lbl">dive time</div></div>
+      </div>
+      <div class="panel caution">
+        <div class="row"><span class="lbl caution-t">Deco stop</span><span class="lbl">TTS <b style="color:#fff;font-size:13px;text-transform:none">9 min</b></span></div>
+        <div class="row" style="margin-top:2px"><span class="med caution-t">6<span class="u">m</span></span><span class="med caution-t">3<span class="u">min</span></span></div>
+        <div class="note" style="margin-top:3px">Ceiling 4.6 m · then 3 m 4 min</div>
+      </div>
+      <div class="foot"><span><b>26°</b> C</span><span>max <b>32.5</b></span><span><b>70</b>%</span></div>
+    </div></div>
+    <h3>6. Decompression</h3>
+    <p>Same panel, amber: next stop depth and time, time to surface, the ceiling and the following stop. Going above the ceiling becomes a red takeover (screen 11).</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="pager"><i></i><i class="on"></i><i></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:09</span></div>
+      <div class="kv">
+        <div><div class="lbl">ppO2</div><div class="med">1.18</div></div>
+        <div><div class="lbl">MOD 1.4</div><div class="med">33<span class="u">m</span></div></div>
+        <div><div class="lbl">CNS</div><div class="sm">14<span class="u">%</span></div></div>
+        <div><div class="lbl">OTU</div><div class="sm">22</div></div>
+        <div><div class="lbl">TTS</div><div class="sm">2<span class="u">min</span></div></div>
+        <div><div class="lbl">Avg depth</div><div class="sm">15.9<span class="u">m</span></div></div>
+      </div>
+      <div class="list" style="margin-top:8px">
+        <div><span class="nx-t">● EAN32</span><span>active</span></div>
+        <div><span style="color:var(--w-dim)">○ EAN50</span><span style="color:var(--w-dim)">below 21 m</span></div>
+      </div>
+    </div></div>
+    <h3>7. Crown page 2: gas and oxygen</h3>
+    <p>The dense page. Gases come from Submersion; a gas that cannot be breathed here says why. Tapping a gas opens the switch confirmation.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="pager"><i></i><i></i><i class="on"></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:22</span></div>
+      <svg width="176" height="128" viewBox="0 0 176 128" style="margin-top:8px">
+        <line x1="0" y1="10" x2="176" y2="10" stroke="#2a3038"/>
+        <line x1="0" y1="60" x2="176" y2="60" stroke="#2a3038"/>
+        <line x1="0" y1="110" x2="176" y2="110" stroke="#2a3038"/>
+        <text x="174" y="22" fill="#8a96a3" font-size="9" text-anchor="end">0 m</text>
+        <text x="174" y="72" fill="#8a96a3" font-size="9" text-anchor="end">16</text>
+        <text x="174" y="122" fill="#8a96a3" font-size="9" text-anchor="end">32</text>
+        <path d="M0,10 L0,10 L120,10 L135,16 L150,22 L176,22 L176,10 Z" fill="#f59e0b" opacity=".35"/>
+        <path d="M0,10 L12,60 L30,95 L60,110 L85,104 L110,90 L130,60 L150,32 L170,32" fill="none" stroke="#00b4d8" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="170" cy="32" r="4" fill="#fff"/>
+      </svg>
+      <div class="row" style="margin-top:4px"><span class="lbl">Max</span><span class="sm">32.5<span class="u">m</span></span><span class="lbl">Ceiling</span><span class="sm caution-t">4.6<span class="u">m</span></span></div>
+    </div></div>
+    <h3>8. Crown page 3: live profile</h3>
+    <p>The dive so far with the ceiling shaded in amber, the way Submersion draws it on the phone. Answers "how did I get here" without numbers.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:18</span></div>
+      <div class="lbl" style="margin-top:12px">Switch gas</div>
+      <div class="big nx-t" style="font-size:40px;margin-top:2px">EAN50</div>
+      <div class="note" style="font-size:12px;color:#cfd6dd">MOD 21 m. You are at 20.8 m.<br>ppO2 after switch: 1.54</div>
+      <div class="btn primary" style="margin-top:10px">Switch</div>
+      <div class="btn secondary">Cancel</div>
+    </div></div>
+    <h3>9. Gas switch</h3>
+    <p>Always confirmed, always showing the MOD and the ppO2 the switch would give. Offered automatically when a better gas becomes breathable; never switched without the diver.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen" style="padding:0">
+      <div class="full danger">
+        <svg width="54" height="54" viewBox="0 0 54 54"><path d="M27 6 L46 30 H34 V48 H20 V30 H8 Z" fill="#fff"/></svg>
+        <div class="huge" style="margin-top:8px">Too fast</div>
+        <div style="font-size:15px;font-weight:600;margin-top:6px">16 m/min<br>Stop ascending</div>
+      </div>
+    </div></div>
+    <h3>10. Violation: ascent rate</h3>
+    <p>Red takeover with a strong repeating haptic above the critical rate. Clears by itself when the rate drops; the Crown cannot dismiss it.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen" style="padding:0">
+      <div class="full danger">
+        <div class="lbl" style="color:#fff">Above ceiling</div>
+        <div class="huge" style="margin-top:4px">Go down<br>to 6 m</div>
+        <div style="font-size:15px;font-weight:600;margin-top:6px">Ceiling 4.6 m<br>You are at 3.1 m</div>
+      </div>
+    </div></div>
+    <h3>11. Violation: ceiling</h3>
+    <p>Same pattern for the ceiling, MOD and ppO2 above the working limit: what is wrong, then what to do. One takeover at a time, the most urgent first.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="hdr"><span class="chip gauge">GAUGE</span><span class="clock">10:09</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="big">18.4<span class="u">m</span></div></div>
+        <div class="rt"><div class="time">24:17</div><div class="lbl">dive time</div></div>
+      </div>
+      <div class="panel caution">
+        <div class="lbl caution-t">No decompression information</div>
+        <div class="note" style="margin-top:2px">Tissue state unknown. Dive the plan or follow a buddy's computer.</div>
+      </div>
+      <div class="foot"><span><b>26°</b> C</span><span>max <b>21.0</b></span><span><b>78</b>%</span></div>
+    </div></div>
+    <h3>12. Gauge mode</h3>
+    <p>The anti-goal made visible: the decision panel says plainly that there is no NDL, rather than showing a number the watch cannot stand behind. Ascent rate and depth alarms still work.</p>
+  </div>
+
+</div>
+
+<h2>After the dive</h2>
+<div class="grid">
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="hdr"><span class="lbl">Surface</span><span class="clock">11:24</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="lbl">Surface interval</div><div class="med">0:42</div></div>
+        <div class="rt"><div class="lbl">No fly</div><div class="med caution-t">17:18</div></div>
+      </div>
+      <div class="lbl" style="margin-top:10px">Tissues</div>
+      <div class="tissue" style="height:22px;align-items:flex-end">
+        <i class="l1" style="height:20%"></i><i class="l1" style="height:30%"></i><i class="l2" style="height:45%"></i><i class="l2" style="height:60%"></i><i class="l2" style="height:70%"></i><i class="l2" style="height:72%"></i><i class="l2" style="height:68%"></i><i class="l2" style="height:60%"></i><i class="l1" style="height:52%"></i><i class="l1" style="height:44%"></i><i class="l1" style="height:38%"></i><i class="l1" style="height:32%"></i><i class="l1" style="height:28%"></i><i class="l1" style="height:24%"></i><i class="l1" style="height:20%"></i><i class="l1" style="height:18%"></i>
+      </div>
+      <div class="list" style="margin-top:8px">
+        <div><span>Last dive</span><b>24.0 m · 48 min</b></div>
+        <div><span>iPhone</span><b class="ok-t">Dive saved</b></div>
+      </div>
+    </div></div>
+    <h3>13. Surface interval</h3>
+    <p>Surface interval up, no-fly down, the same 16-compartment bars as the app's tissue loading card, and whether the dive reached the phone. The #5255 Lock Screen widget shows the same two numbers.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="hdr"><span class="lbl">Dive 214</span><span class="clock">10:38</span></div>
+      <div class="kv" style="margin-top:6px">
+        <div><div class="lbl">Max</div><div class="med">24.0<span class="u">m</span></div></div>
+        <div><div class="lbl">Time</div><div class="med">48<span class="u">min</span></div></div>
+        <div><div class="lbl">Avg</div><div class="sm">14.2<span class="u">m</span></div></div>
+        <div><div class="lbl">Water</div><div class="sm">25<span class="u">°C</span></div></div>
+        <div><div class="lbl">CNS</div><div class="sm">19<span class="u">%</span></div></div>
+        <div><div class="lbl">Gas</div><div class="sm nx-t">EAN32</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">No alarms. Safety stop done.<br>Waiting for iPhone to save it.</div>
+    </div></div>
+    <h3>14. Dive summary</h3>
+    <p>Shown once on surfacing for good. The dive number comes from Submersion's numbering; the transfer status updates when the phone acknowledges the record.</p>
+  </div>
+
+</div>
+
+<h2>Open points for these screens</h2>
+<ul class="rules">
+  <li>Whether the Action button should mark a safety stop, switch gas or start a dive manually; the sketches assume Crown and touch only.</li>
+  <li>How the screens change at depth with Night Mode (red only) on the Ultra, and whether the colour meanings survive it.</li>
+  <li>Imperial layouts: feet need one more digit in the hero; check that 3-digit depth still fits beside the time at 44 pt.</li>
+  <li>Compass page (not drawn): left for later, as in the design.</li>
+</ul>
+
+</body>
+</html>

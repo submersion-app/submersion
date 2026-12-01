@@ -3,6 +3,7 @@
 Date: 2026-11-30
 Issue: #5256
 Related: #2931 (sync dives to Apple Fitness), #5255 (surface interval and no-fly time on the Lock Screen and Apple Watch)
+Mockup: [assets/2026-11-30-apple-watch-dive-computer-mockup.html](assets/2026-11-30-apple-watch-dive-computer-mockup.html) (screen sketches)
 
 Status: proposal. Nothing here is built. The decisions below are the ones this document asks reviewers to agree or argue with before any code is written.
 
@@ -94,7 +95,7 @@ Alternatives considered:
 
 ### 3. Display and controls
 
-- Few screens, large digits, high contrast. Primary screen: depth, time, NDL or ceiling/TTS, ascent rate. Secondary screens via the Digital Crown: temperature, gas and ppO2, CNS, max depth, and in deco the stop schedule.
+- Few screens, large digits, high contrast. Primary screen: depth, time, NDL or ceiling/TTS, ascent rate. Secondary screens via the Digital Crown: gas and oxygen (ppO2, MOD, CNS, OTU, TTS, gas list) and a live profile with the ceiling drawn in. The mockup sketches fourteen screens and the layout rules behind them: a fixed decision panel that changes content and colour (no-stop, safety stop, deco), one meaning per colour from the app's palette, an ascent rate rail, full-screen takeovers only for violations, and an explicit gauge mode.
 - Alarms by haptic pattern plus colour and text. Alarm set: ascent rate (warning and critical), ppO2 above working limit, MOD exceeded, NDL low, deco entered, missed stop, CNS threshold, max depth (diver setting and the 40 m rating), low battery.
 - Gas switching on the watch from the gases sent from the phone, with confirmation; the Action button is a candidate shortcut.
 - Strings localized with a String Catalog in the watch target. How to keep them in step with the app's ARB files is an open question.
