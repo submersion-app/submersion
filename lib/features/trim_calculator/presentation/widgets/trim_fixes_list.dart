@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/domain/trim_fixes.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -15,7 +14,6 @@ class TrimFixesList extends StatelessWidget {
     super.key,
     required this.fixes,
     required this.units,
-    this.framed = true,
     this.onApply,
   });
 
@@ -29,23 +27,18 @@ class TrimFixesList extends StatelessWidget {
   static ValueKey<String> applyKey(int index) =>
       ValueKey('trim-fix-apply-$index');
 
-  /// In a card of its own; false sets it under a title inside another card
-  /// (the Trim card).
-  final bool framed;
-
   @override
   Widget build(BuildContext context) {
     if (fixes.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final list = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!framed)
-          Text(
-            l10n.trim_fixes_title,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+        Text(
+          l10n.trim_fixes_title,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         for (final (i, fix) in fixes.indexed)
           ListTile(
             dense: true,
@@ -64,12 +57,6 @@ class TrimFixesList extends StatelessWidget {
                 : null,
           ),
       ],
-    );
-    if (!framed) return list;
-    return TrimSectionCard(
-      icon: Icons.tips_and_updates_outlined,
-      title: l10n.trim_fixes_title,
-      child: list,
     );
   }
 

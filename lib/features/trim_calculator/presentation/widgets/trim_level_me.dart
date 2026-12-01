@@ -167,7 +167,6 @@ class TrimFixesPanel extends StatelessWidget {
             TrimFixesList(
               fixes: fixes,
               units: units,
-              framed: false,
               onApply: controller.applyFix,
             ),
         ],

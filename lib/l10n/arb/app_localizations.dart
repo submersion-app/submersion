@@ -38485,12 +38485,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 light item not shown} other{{count} light items not shown}}'**
   String trim_behind_lightHidden(int count);
 
-  /// No description provided for @trim_gear_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Gear on this rig'**
-  String get trim_gear_title;
-
   /// No description provided for @trim_gear_try.
   ///
   /// In en, this message translates to:
@@ -38514,12 +38508,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this item'**
   String get trim_gear_removeTest;
-
-  /// No description provided for @trim_lead_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Your lead'**
-  String get trim_lead_title;
 
   /// No description provided for @trim_weights_none.
   ///
@@ -38569,12 +38557,6 @@ abstract class AppLocalizations {
   /// **'Split'**
   String get trim_side_split;
 
-  /// No description provided for @trim_lead_splitEvenly.
-  ///
-  /// In en, this message translates to:
-  /// **'Split evenly'**
-  String get trim_lead_splitEvenly;
-
   /// No description provided for @trim_lead_add.
   ///
   /// In en, this message translates to:
@@ -38599,12 +38581,6 @@ abstract class AppLocalizations {
   /// **'From a dive'**
   String get trim_start_dive;
 
-  /// No description provided for @trim_rig_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Your rig'**
-  String get trim_rig_title;
-
   /// No description provided for @trim_rig_heading.
   ///
   /// In en, this message translates to:
@@ -38622,18 +38598,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a cylinder to see your trim.'**
   String get trim_rig_needCylinder;
-
-  /// No description provided for @trim_section_diver.
-  ///
-  /// In en, this message translates to:
-  /// **'Your diver'**
-  String get trim_section_diver;
-
-  /// No description provided for @trim_section_trim.
-  ///
-  /// In en, this message translates to:
-  /// **'Trim'**
-  String get trim_section_trim;
 
   /// No description provided for @trim_weights_sinks.
   ///

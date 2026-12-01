@@ -24480,9 +24480,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Attrezzatura di questa configurazione';
-
-  @override
   String get trim_gear_try => 'Prova un elemento';
 
   @override
@@ -24501,9 +24498,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Rimuovi questo elemento';
-
-  @override
-  String get trim_lead_title => 'La tua zavorra';
 
   @override
   String get trim_weights_none => 'Ancora nessuna zavorra.';
@@ -24534,9 +24528,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_side_split => 'Diviso';
 
   @override
-  String get trim_lead_splitEvenly => 'Diviso in parti uguali';
-
-  @override
   String get trim_lead_add => 'Aggiungi un peso';
 
   @override
@@ -24549,9 +24540,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_start_dive => 'Da un\'immersione';
 
   @override
-  String get trim_rig_title => 'La tua configurazione';
-
-  @override
   String get trim_rig_heading => 'Configurazione';
 
   @override
@@ -24562,12 +24550,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get trim_rig_needCylinder =>
       'Aggiungi una bombola per vedere il tuo assetto.';
-
-  @override
-  String get trim_section_diver => 'Il tuo subacqueo';
-
-  @override
-  String get trim_section_trim => 'Assetto';
 
   @override
   String trim_weights_sinks(String weight) {

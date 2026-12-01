@@ -24128,9 +24128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Gear on this rig';
-
-  @override
   String get trim_gear_try => 'Try an item';
 
   @override
@@ -24149,9 +24146,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Remove this item';
-
-  @override
-  String get trim_lead_title => 'Your lead';
 
   @override
   String get trim_weights_none => 'No weights yet.';
@@ -24182,9 +24176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_side_split => 'Split';
 
   @override
-  String get trim_lead_splitEvenly => 'Split evenly';
-
-  @override
   String get trim_lead_add => 'Add a weight';
 
   @override
@@ -24197,9 +24188,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_start_dive => 'From a dive';
 
   @override
-  String get trim_rig_title => 'Your rig';
-
-  @override
   String get trim_rig_heading => 'Rig';
 
   @override
@@ -24209,12 +24197,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
-
-  @override
-  String get trim_section_diver => 'Your diver';
-
-  @override
-  String get trim_section_trim => 'Trim';
 
   @override
   String trim_weights_sinks(String weight) {

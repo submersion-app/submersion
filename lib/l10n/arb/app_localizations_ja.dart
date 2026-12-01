@@ -23586,9 +23586,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'この器材構成のギア';
-
-  @override
   String get trim_gear_try => 'アイテムを試す';
 
   @override
@@ -23606,9 +23603,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'この品目を削除';
-
-  @override
-  String get trim_lead_title => 'あなたのウェイト';
 
   @override
   String get trim_weights_none => 'ウェイトはまだありません。';
@@ -23639,9 +23633,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_side_split => '均等';
 
   @override
-  String get trim_lead_splitEvenly => '均等に分ける';
-
-  @override
   String get trim_lead_add => 'ウェイトを追加';
 
   @override
@@ -23654,9 +23645,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_start_dive => 'ダイブから';
 
   @override
-  String get trim_rig_title => 'あなたの器材構成';
-
-  @override
   String get trim_rig_heading => '器材構成';
 
   @override
@@ -23666,12 +23654,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'シリンダーを追加するとトリムが表示されます。';
-
-  @override
-  String get trim_section_diver => 'あなたのダイバー';
-
-  @override
-  String get trim_section_trim => 'トリム';
 
   @override
   String trim_weights_sinks(String weight) {

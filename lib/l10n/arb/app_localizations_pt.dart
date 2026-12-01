@@ -24476,9 +24476,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Equipamento desta configuração';
-
-  @override
   String get trim_gear_try => 'Experimentar um item';
 
   @override
@@ -24497,9 +24494,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Remover este item';
-
-  @override
-  String get trim_lead_title => 'Seu lastro';
 
   @override
   String get trim_weights_none => 'Ainda sem lastro.';
@@ -24530,9 +24524,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_side_split => 'Dividido';
 
   @override
-  String get trim_lead_splitEvenly => 'Dividido igualmente';
-
-  @override
   String get trim_lead_add => 'Adicionar um peso';
 
   @override
@@ -24545,9 +24536,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_start_dive => 'A partir de um mergulho';
 
   @override
-  String get trim_rig_title => 'Sua configuração';
-
-  @override
   String get trim_rig_heading => 'Configuração';
 
   @override
@@ -24557,12 +24545,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Adicione um cilindro para ver seu trim.';
-
-  @override
-  String get trim_section_diver => 'Seu mergulhador';
-
-  @override
-  String get trim_section_trim => 'Trim';
 
   @override
   String trim_weights_sinks(String weight) {

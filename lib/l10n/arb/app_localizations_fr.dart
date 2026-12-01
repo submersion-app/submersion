@@ -24532,9 +24532,6 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Équipement de cette configuration';
-
-  @override
   String get trim_gear_try => 'Essayer un élément';
 
   @override
@@ -24553,9 +24550,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Retirer cet élément';
-
-  @override
-  String get trim_lead_title => 'Votre lest';
 
   @override
   String get trim_weights_none => 'Pas encore de lest.';
@@ -24586,9 +24580,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_side_split => 'Réparti';
 
   @override
-  String get trim_lead_splitEvenly => 'Réparti également';
-
-  @override
   String get trim_lead_add => 'Ajouter un poids';
 
   @override
@@ -24601,9 +24592,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_start_dive => 'À partir d\'une plongée';
 
   @override
-  String get trim_rig_title => 'Votre configuration';
-
-  @override
   String get trim_rig_heading => 'Configuration';
 
   @override
@@ -24614,12 +24602,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trim_rig_needCylinder =>
       'Ajoutez une bouteille pour voir votre assiette.';
-
-  @override
-  String get trim_section_diver => 'Votre plongeur';
-
-  @override
-  String get trim_section_trim => 'Assiette';
 
   @override
   String trim_weights_sinks(String weight) {

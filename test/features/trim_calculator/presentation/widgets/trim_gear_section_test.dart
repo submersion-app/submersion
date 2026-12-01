@@ -266,4 +266,21 @@ void main() {
       expect(find.byType(TrimSideSwitch), findsNWidgets(10));
     },
   );
+
+  testWidgets('a cylinder is weighed whole, valve included', (tester) async {
+    await pump(
+      tester,
+      rig: const [
+        TrimElement(
+          id: 'steel',
+          label: 'Steel 12',
+          kind: TrimElementKind.tank,
+          sinkKg: 1.0,
+          spot: TrimSpot.backTank,
+          valveSinkKg: 0.7,
+        ),
+      ],
+    );
+    expect(inRow('steel', find.text('Sinks 1.7 kg')), findsOneWidget);
+  });
 }

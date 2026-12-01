@@ -23954,9 +23954,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'הציוד בתצורה הזו';
-
-  @override
   String get trim_gear_try => 'נסו פריט';
 
   @override
@@ -23975,9 +23972,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'הסר פריט זה';
-
-  @override
-  String get trim_lead_title => 'המשקולות שלך';
 
   @override
   String get trim_weights_none => 'אין עדיין משקולות.';
@@ -24008,9 +24002,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_side_split => 'מחולק';
 
   @override
-  String get trim_lead_splitEvenly => 'מחולק שווה';
-
-  @override
   String get trim_lead_add => 'הוסף משקולת';
 
   @override
@@ -24023,9 +24014,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_start_dive => 'מצלילה';
 
   @override
-  String get trim_rig_title => 'התצורה שלך';
-
-  @override
   String get trim_rig_heading => 'התצורה';
 
   @override
@@ -24035,12 +24023,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'הוסף בלון כדי לראות את האיזון שלך.';
-
-  @override
-  String get trim_section_diver => 'הצולל שלך';
-
-  @override
-  String get trim_section_trim => 'איזון';
 
   @override
   String trim_weights_sinks(String weight) {

@@ -24452,9 +24452,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Ausrüstung an diesem Rig';
-
-  @override
   String get trim_gear_try => 'Teil ausprobieren';
 
   @override
@@ -24473,9 +24470,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Dieses Teil entfernen';
-
-  @override
-  String get trim_lead_title => 'Dein Blei';
 
   @override
   String get trim_weights_none => 'Noch keine Gewichte.';
@@ -24506,9 +24500,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_side_split => 'Geteilt';
 
   @override
-  String get trim_lead_splitEvenly => 'Gleichmäßig verteilt';
-
-  @override
   String get trim_lead_add => 'Gewicht hinzufügen';
 
   @override
@@ -24521,9 +24512,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_start_dive => 'Aus einem Tauchgang';
 
   @override
-  String get trim_rig_title => 'Dein Rig';
-
-  @override
   String get trim_rig_heading => 'Rig';
 
   @override
@@ -24534,12 +24522,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get trim_rig_needCylinder =>
       'Füge eine Flasche hinzu, um deinen Trimm zu sehen.';
-
-  @override
-  String get trim_section_diver => 'Dein Taucher';
-
-  @override
-  String get trim_section_trim => 'Trimm';
 
   @override
   String trim_weights_sinks(String weight) {

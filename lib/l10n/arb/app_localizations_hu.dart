@@ -24382,9 +24382,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'A felszerelés ezen a szetten';
-
-  @override
   String get trim_gear_try => 'Tétel kipróbálása';
 
   @override
@@ -24403,9 +24400,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Elem eltávolítása';
-
-  @override
-  String get trim_lead_title => 'Az ólmod';
 
   @override
   String get trim_weights_none => 'Még nincs súly.';
@@ -24436,9 +24430,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_side_split => 'Megosztva';
 
   @override
-  String get trim_lead_splitEvenly => 'Egyenlően elosztva';
-
-  @override
   String get trim_lead_add => 'Súly hozzáadása';
 
   @override
@@ -24451,9 +24442,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_start_dive => 'Egy merülésből';
 
   @override
-  String get trim_rig_title => 'A szetted';
-
-  @override
   String get trim_rig_heading => 'Szett';
 
   @override
@@ -24464,12 +24452,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trim_rig_needCylinder =>
       'Adj hozzá egy palackot, hogy lásd a trimmedet.';
-
-  @override
-  String get trim_section_diver => 'A búvárod';
-
-  @override
-  String get trim_section_trim => 'Trimm';
 
   @override
   String trim_weights_sinks(String weight) {

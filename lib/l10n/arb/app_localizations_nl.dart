@@ -24337,9 +24337,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Uitrusting op deze set';
-
-  @override
   String get trim_gear_try => 'Onderdeel proberen';
 
   @override
@@ -24358,9 +24355,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Dit item verwijderen';
-
-  @override
-  String get trim_lead_title => 'Je lood';
 
   @override
   String get trim_weights_none => 'Nog geen gewichten.';
@@ -24391,9 +24385,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_side_split => 'Verdeeld';
 
   @override
-  String get trim_lead_splitEvenly => 'Gelijk verdeeld';
-
-  @override
   String get trim_lead_add => 'Gewicht toevoegen';
 
   @override
@@ -24406,9 +24397,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_start_dive => 'Vanuit een duik';
 
   @override
-  String get trim_rig_title => 'Je set';
-
-  @override
   String get trim_rig_heading => 'Set';
 
   @override
@@ -24418,12 +24406,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Voeg een fles toe om je trim te zien.';
-
-  @override
-  String get trim_section_diver => 'Je duiker';
-
-  @override
-  String get trim_section_trim => 'Trim';
 
   @override
   String trim_weights_sinks(String weight) {

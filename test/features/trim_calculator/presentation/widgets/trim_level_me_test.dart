@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
@@ -221,5 +222,18 @@ void main() {
     await open(tester);
     expect(find.byType(BottomSheet), findsNothing);
     expect(find.byType(Dialog), findsOneWidget);
+  });
+
+  testWidgets('a metric diver reads the moments in kg m, with the locale '
+      'decimal mark', (tester) async {
+    final previous = Intl.defaultLocale;
+    addTearDown(() => Intl.defaultLocale = previous);
+    Intl.defaultLocale = 'de';
+    await pump(tester, feetHeavy);
+    await open(tester);
+    final pitch = controller.result.pitchKgM
+        .toStringAsFixed(2)
+        .replaceFirst('.', ',');
+    expect(find.textContaining('$pitch kg·m'), findsOneWidget);
   });
 }

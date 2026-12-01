@@ -23244,9 +23244,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => '此配置中的装备';
-
-  @override
   String get trim_gear_try => '试加物品';
 
   @override
@@ -23264,9 +23261,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => '移除此物品';
-
-  @override
-  String get trim_lead_title => '你的配重';
 
   @override
   String get trim_weights_none => '尚无配重。';
@@ -23297,9 +23291,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_side_split => '均分';
 
   @override
-  String get trim_lead_splitEvenly => '平均分配';
-
-  @override
   String get trim_lead_add => '添加配重';
 
   @override
@@ -23312,9 +23303,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_start_dive => '从一次潜水';
 
   @override
-  String get trim_rig_title => '你的配置';
-
-  @override
   String get trim_rig_heading => '配置';
 
   @override
@@ -23324,12 +23312,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => '添加一个气瓶即可查看你的纵横平衡。';
-
-  @override
-  String get trim_section_diver => '你的潜水员';
-
-  @override
-  String get trim_section_trim => '纵横平衡';
 
   @override
   String trim_weights_sinks(String weight) {

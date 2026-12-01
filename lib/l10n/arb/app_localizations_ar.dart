@@ -24890,9 +24890,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'معدات هذا التجهيز';
-
-  @override
   String get trim_gear_try => 'جرّب عنصرًا';
 
   @override
@@ -24911,9 +24908,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'إزالة هذا العنصر';
-
-  @override
-  String get trim_lead_title => 'أثقالك';
 
   @override
   String get trim_weights_none => 'لا توجد أثقال بعد.';
@@ -24944,9 +24938,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_side_split => 'مقسّم';
 
   @override
-  String get trim_lead_splitEvenly => 'مقسّم بالتساوي';
-
-  @override
   String get trim_lead_add => 'إضافة وزن';
 
   @override
@@ -24959,9 +24950,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_start_dive => 'من غطسة';
 
   @override
-  String get trim_rig_title => 'تجهيزك';
-
-  @override
   String get trim_rig_heading => 'التجهيز';
 
   @override
@@ -24971,12 +24959,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'أضف أسطوانة لرؤية توازنك.';
-
-  @override
-  String get trim_section_diver => 'غطاسك';
-
-  @override
-  String get trim_section_trim => 'التوازن';
 
   @override
   String trim_weights_sinks(String weight) {

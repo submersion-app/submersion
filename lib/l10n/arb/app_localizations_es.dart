@@ -24479,9 +24479,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get trim_gear_title => 'Equipo de este montaje';
-
-  @override
   String get trim_gear_try => 'Probar un elemento';
 
   @override
@@ -24500,9 +24497,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_gear_removeTest => 'Quitar este elemento';
-
-  @override
-  String get trim_lead_title => 'Tu lastre';
 
   @override
   String get trim_weights_none => 'Aún no hay lastre.';
@@ -24533,9 +24527,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_side_split => 'Dividido';
 
   @override
-  String get trim_lead_splitEvenly => 'Repartido por igual';
-
-  @override
   String get trim_lead_add => 'Añadir un peso';
 
   @override
@@ -24548,9 +24539,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_start_dive => 'Desde una inmersión';
 
   @override
-  String get trim_rig_title => 'Tu montaje';
-
-  @override
   String get trim_rig_heading => 'Montaje';
 
   @override
@@ -24560,12 +24548,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Añade una botella para ver tu trimado.';
-
-  @override
-  String get trim_section_diver => 'Tu buceador';
-
-  @override
-  String get trim_section_trim => 'Trimado';
 
   @override
   String trim_weights_sinks(String weight) {
