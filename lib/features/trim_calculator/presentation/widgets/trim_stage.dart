@@ -29,7 +29,6 @@ class TrimStage extends StatefulWidget {
     required this.moments,
     required this.units,
     this.stacked = false,
-    this.showSliders = true,
     this.maxTileHeight = 520,
   });
 
@@ -40,10 +39,6 @@ class TrimStage extends StatefulWidget {
   /// A phone's order: the side view, Arms and Knees, the rear view, then
   /// Cylinder height and Time, so the diver posed is the one in sight.
   final bool stacked;
-
-  /// False leaves the sliders and the try-out line to the host, which
-  /// scrolls them apart from the pinned divers ([TrimStageSliders]).
-  final bool showSliders;
 
   /// The tallest a diver is drawn.
   final double maxTileHeight;
@@ -147,13 +142,13 @@ class _TrimStageState extends State<TrimStage> {
     final sideTile = _Tile(
       key: TrimStage.sideTileKey,
       caption: l10n.trim_stage_side,
-      gauge: TrimGauge.pitch(result: _c.result),
+      gauge: TrimGauge.pitch(result: _c.result, units: widget.units),
       child: _sideView(),
     );
     final rearTile = _Tile(
       key: TrimStage.rearTileKey,
       caption: l10n.trim_behind_title,
-      gauge: TrimGauge.roll(result: _c.result),
+      gauge: TrimGauge.roll(result: _c.result, units: widget.units),
       child: TrimBehindView(
         controller: _c,
         units: widget.units,
@@ -217,14 +212,12 @@ class _TrimStageState extends State<TrimStage> {
             ],
           ),
         ),
-        if (widget.showSliders) ...[
-          const SizedBox(height: Spacing.s8),
-          TrimStageSliders(
-            controller: _c,
-            moments: widget.moments,
-            units: widget.units,
-          ),
-        ],
+        const SizedBox(height: Spacing.s8),
+        TrimStageSliders(
+          controller: _c,
+          moments: widget.moments,
+          units: widget.units,
+        ),
       ],
     );
   }
@@ -281,7 +274,6 @@ class _Tile extends StatelessWidget {
     required this.gauge,
     required this.child,
   });
-
   final String caption;
   final Widget gauge;
   final Widget child;

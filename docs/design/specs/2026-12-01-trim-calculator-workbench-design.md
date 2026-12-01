@@ -216,6 +216,10 @@ two; under them one strip of sliders and the try-out line.
   gear: "nothing is saved.")
 - Dragging works as today: lead and test items to another pocket on the
   side view, across the spine on the rear view.
+- **Each gauge shows its force** after its reading: "Slightly feet-heavy
+  0.74 kg·m" under the side view, "Rolls left 0.18 kg·m" under the
+  rear view, in lb·ft for a diver who weighs in pounds (Eric,
+  2026-12-01: the forces were only in the Level me list).
 
 ### Chips and rear labels
 
@@ -344,11 +348,13 @@ Long names end in an ellipsis with the full name as a tooltip.
 
 ### Narrower layouts
 
-- **Medium, 600 to 1099:** the bar and the two tiles side by side stay
-  pinned; under them the slider strip and the panel's sections scroll,
-  full width, Weights and Gear side by side from 640. The diver
-  therefore stays in sight while a weight is typed. The pinned tiles take
-  at most about two fifths of the window's height.
+- **Medium, 600 to 1099:** one scroll: the bar pinned, then the two
+  divers side by side at their full size with their gauges and sliders,
+  then the sections, Weights and Gear side by side from 640. Nothing
+  scrolls inside the divers. (First built with the divers pinned in a
+  share of the height; on a real rig at a laptop's width that box cut the
+  divers off and scrolled inside itself, so Eric saw half a diver and no
+  pitch gauge. 2026-12-01.)
 - **Phone, under 600:** the bar (pinned); the side view; Arms and Knees;
   the rear view; Cylinder height and Time; then Rig, Weights, Gear. The
   page scrolls as one.

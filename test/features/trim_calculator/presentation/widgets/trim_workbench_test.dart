@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_placement.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_section.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_level_me.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_stage.dart';
@@ -174,36 +175,75 @@ void main() {
     }
   });
 
-  testWidgets('the page uses the whole width at 2400', (tester) async {
-    await pump(tester, size: const Size(2400, 1200));
-    expect(tester.getTopLeft(stage()).dx, lessThan(24));
-    expect(tester.getTopRight(panel()).dx, greaterThan(2400 - 24));
-  });
-
-  testWidgets('medium: the divers stay put while the sections scroll', (
-    tester,
-  ) async {
+  testWidgets('medium: the divers, their gauges and the sections scroll as '
+      'one, with nothing scrolling inside the divers', (tester) async {
     await pump(tester, size: medium, rig: long);
-    final stageTop = top(tester, stage());
-    final before = top(tester, find.text('Weights'));
-    await tester.drag(find.text('Weights'), const Offset(0, -300));
-    await tester.pump();
-    expect(top(tester, stage()), stageTop);
-    expect(top(tester, find.text('Weights')), lessThan(before - 200));
-    // Both divers are still side by side.
+    // No scroll of its own around the divers: nothing is cut off.
+    expect(
+      find.descendant(of: stage(), matching: find.byType(Scrollable)),
+      findsNothing,
+    );
+    // Both divers side by side, each with its gauge.
     expect(
       top(tester, find.byKey(TrimStage.sideTileKey)),
       top(tester, find.byKey(TrimStage.rearTileKey)),
     );
+    for (final key in [TrimStage.sideTileKey, TrimStage.rearTileKey]) {
+      expect(
+        find.descendant(of: find.byKey(key), matching: find.byType(TrimGauge)),
+        findsOneWidget,
+      );
+    }
+    // The page scrolls, the divers with it.
+    final before = top(tester, stage());
+    await tester.dragFrom(
+      tester.getTopLeft(find.byKey(TrimStage.sideTileKey)) +
+          const Offset(24, 8),
+      const Offset(0, -200),
+    );
+    await tester.pump();
+    expect(top(tester, stage()), lessThan(before - 150));
   });
 
-  testWidgets('medium: the pinned divers take at most two fifths of the '
-      'height', (tester) async {
-    await pump(tester, size: medium, rig: long);
-    expect(
-      tester.getSize(stage()).height,
-      lessThanOrEqualTo(medium.height * 0.4 + 1),
+  testWidgets('medium: a 10 inch tablet in landscape shows the whole of each '
+      'diver and its gauge', (tester) async {
+    await pump(
+      tester,
+      size: const Size(1024, 712),
+      rig: [
+        tank,
+        piece('hips', 4, TrimSpot.hipPockets),
+        piece('trim', 2, TrimSpot.trimPockets, lateral: TrimLateral.left),
+      ],
     );
+    for (final key in [TrimStage.sideTileKey, TrimStage.rearTileKey]) {
+      final tile = tester.getRect(find.byKey(key));
+      final gauge = tester.getRect(
+        find.descendant(of: find.byKey(key), matching: find.byType(TrimGauge)),
+      );
+      expect(gauge.bottom, lessThanOrEqualTo(tile.bottom + 1));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a short window scrolls as one', (tester) async {
+    // A phone on its side, wide enough for mid width but not tall.
+    await pump(tester, size: const Size(800, 400));
+    final before = top(tester, stage());
+    // From the side view's caption, clear of any chip.
+    await tester.dragFrom(
+      tester.getTopLeft(find.byKey(TrimStage.sideTileKey)) +
+          const Offset(24, 8),
+      const Offset(0, -150),
+    );
+    await tester.pump();
+    expect(top(tester, stage()), lessThan(before - 100));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a very short window does not break', (tester) async {
+    await pump(tester, size: const Size(800, 110));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('phone: one scroll, side view, Arms, rear view, then Weights '

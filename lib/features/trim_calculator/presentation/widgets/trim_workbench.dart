@@ -19,8 +19,9 @@ export 'package:submersion/features/trim_calculator/presentation/widgets/trim_tr
 /// - From [wideFrom]: the stage, with the sections in a panel beside it
 ///   that scrolls on its own, so a weight is typed with the diver in
 ///   sight.
-/// - From [mediumFrom]: the two divers pinned under the bar, the sliders
-///   and the sections scrolling under them.
+/// - From [mediumFrom]: one scroll, the two divers side by side at their
+///   full size, then the sections. Nothing scrolls inside the divers, so
+///   nothing in them is cut off (issue #5249).
 /// - Narrower (a phone): one scroll, the side view, Arms and Knees, the
 ///   rear view, then the sections.
 ///
@@ -65,9 +66,6 @@ class TrimWorkbench extends StatefulWidget {
   static const double wideFrom = 1100;
   static const double mediumFrom = 600;
   static const double panelWidth = 360;
-
-  /// The share of the height the pinned divers take at most, mid width.
-  static const double pinnedShare = 0.4;
 
   static const panelKey = ValueKey('trim-workbench-panel');
   static const stageKey = ValueKey('trim-workbench-stage');
@@ -173,10 +171,10 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
             final width = constraints.maxWidth;
             _wide = width >= TrimWorkbench.wideFrom;
             if (_wide) return _wideLayout(context);
-            if (width >= TrimWorkbench.mediumFrom) {
-              return _mediumLayout(context, constraints.maxHeight);
-            }
-            return _phoneLayout(context);
+            return _scrollingLayout(
+              context,
+              sideBySide: width >= TrimWorkbench.mediumFrom,
+            );
           },
         ),
       ),
@@ -275,67 +273,51 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
     );
   }
 
-  Widget _mediumLayout(BuildContext context, double height) {
+  /// Narrower than [TrimWorkbench.wideFrom]: one scroll, the divers at
+  /// their full size with their gauges and sliders, then the sections.
+  /// With [sideBySide] the two divers stand side by side and Weights and
+  /// Gear share a row from [_sideBySideFrom]; without (a phone) the divers
+  /// are stacked, the side view's sliders right under it.
+  Widget _scrollingLayout(BuildContext context, {required bool sideBySide}) {
     final c = widget.controller;
-    final pinned = height * TrimWorkbench.pinnedShare;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (c != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.s16,
-              Spacing.s8,
-              Spacing.s16,
-              0,
-            ),
-            child: ConstrainedBox(
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        Spacing.s16,
+        Spacing.s8,
+        Spacing.s16,
+        // Clear of the keyboard while a weight is typed.
+        MediaQuery.viewInsetsOf(context).bottom + Spacing.s16,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (c == null)
+            _waiting()
+          else ...[
+            KeyedSubtree(
               key: TrimWorkbench.stageKey,
-              constraints: BoxConstraints(maxHeight: pinned - Spacing.s8),
-              // A long column of rear labels scrolls inside its share.
-              child: SingleChildScrollView(
-                child: TrimStage(
-                  controller: c,
-                  moments: widget.moments,
-                  units: widget.units,
-                  showSliders: false,
-                  maxTileHeight: (pinned - _tileChrome).clamp(
-                    _leastDiver,
-                    double.infinity,
-                  ),
-                ),
+              child: TrimStage(
+                controller: c,
+                moments: widget.moments,
+                units: widget.units,
+                stacked: !sideBySide,
               ),
             ),
-          ),
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Spacing.s16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (c == null)
-                  _waiting()
-                else ...[
-                  TrimStageSliders(
-                    controller: c,
-                    moments: widget.moments,
-                    units: widget.units,
-                  ),
-                  ?_caption(context),
-                  const Divider(height: Spacing.s32),
-                ],
-                ..._mediumSections(context),
-              ],
-            ),
-          ),
-        ),
-      ],
+            ?_caption(context),
+            const Divider(height: Spacing.s32),
+          ],
+          if (sideBySide)
+            ..._pairedSections(context)
+          else
+            ..._sections(context),
+        ],
+      ),
     );
   }
 
-  /// From 640, Weights and Gear side by side under the rig.
-  List<Widget> _mediumSections(BuildContext context) {
+  /// The rig, then Weights and Gear side by side once there is room.
+  List<Widget> _pairedSections(BuildContext context) {
     final c = widget.controller;
     if (c == null) return [?widget.rig];
     return [
@@ -374,47 +356,6 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
       ),
     ];
   }
-
-  Widget _phoneLayout(BuildContext context) {
-    final c = widget.controller;
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        Spacing.s16,
-        Spacing.s8,
-        Spacing.s16,
-        // Clear of the keyboard while a weight is typed.
-        MediaQuery.viewInsetsOf(context).bottom + Spacing.s16,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (c == null)
-            _waiting()
-          else ...[
-            KeyedSubtree(
-              key: TrimWorkbench.stageKey,
-              child: TrimStage(
-                controller: c,
-                moments: widget.moments,
-                units: widget.units,
-                stacked: true,
-              ),
-            ),
-            ?_caption(context),
-            const Divider(height: Spacing.s32),
-          ],
-          ..._sections(context),
-        ],
-      ),
-    );
-  }
-
-  /// What a tile carries besides its diver: caption, gauge and padding.
-  static const double _tileChrome = 130;
-
-  /// The least a pinned diver is drawn, however short the window.
-  static const double _leastDiver = 100;
 
   /// From this width Weights and Gear sit side by side, mid width.
   static const double _sideBySideFrom = 640;

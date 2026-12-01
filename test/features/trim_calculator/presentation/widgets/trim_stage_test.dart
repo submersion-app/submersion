@@ -17,6 +17,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fi
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_space.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_stage.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_sliders.dart';
 
@@ -367,5 +368,25 @@ void main() {
     expect(box.right, greaterThanOrEqualTo(reach.right));
     // And not so much room that the diver is drawn small for nothing.
     expect(reach.width / box.width, greaterThan(0.85));
+  });
+
+  testWidgets('each gauge shows its turning force in the diver unit', (
+    tester,
+  ) async {
+    await pump(tester);
+    final result = controller.result;
+    for (final (key, kgM) in [
+      (TrimStage.sideTileKey, result.pitchKgM),
+      (TrimStage.rearTileKey, result.rollKgM),
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byKey(key),
+          matching: find.textContaining(formatTrimMoment(metric, kgM)),
+        ),
+        findsOneWidget,
+        reason: '$key',
+      );
+    }
   });
 }
