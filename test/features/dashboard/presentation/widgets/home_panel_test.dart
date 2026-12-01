@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
@@ -6,6 +9,8 @@ import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/keyboard_navigation_contract.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -51,6 +56,85 @@ void main() {
     // Issue #5258: every panel looks like Quick Actions, a plain Card, so
     // each theme's card colour, edge, corners and shadow apply and no panel
     // draws an outline of its own.
+    // Issue #5258: a postcard holding focus (where focus comes back after its
+    // trip page closes) greyed the whole Recent outings panel, because an
+    // InkWell shows its focus wash while any descendant has focus.
+    group('focus wash', () {
+      const boundary = Key('panel-boundary');
+
+      Future<void> pumpFocusable(WidgetTester tester) => _pump(
+        tester,
+        RepaintBoundary(
+          key: boundary,
+          child: HomePanel(
+            title: 'Dives',
+            icon: Icons.scuba_diving,
+            accentKey: HomeAccentKeys.dives,
+            semanticsValue: '',
+            onTap: () {},
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: InkWell(onTap: () {}, child: const Text('Inner')),
+            ),
+          ),
+        ),
+      );
+
+      /// The panel's colour just inside its left edge, in its padding.
+      Future<Color> panelEdge(WidgetTester tester) async {
+        final render =
+            tester.renderObject(find.byKey(boundary)) as RenderRepaintBoundary;
+        final image = (await tester.runAsync(() => render.toImage()))!;
+        final bytes = (await tester.runAsync(
+          () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+        ))!;
+        final y = image.height ~/ 2;
+        final i = (y * image.width + 4) * 4;
+        return Color.fromARGB(
+          255,
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      Future<void> settle(WidgetTester tester) async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      testWidgets('focus inside a panel leaves the panel its colour', (
+        tester,
+      ) async {
+        useDesktopFocusHighlighting();
+        await pumpFocusable(tester);
+        final fill = homePanelFill(
+          Theme.of(tester.element(find.byType(HomePanel))),
+        );
+        Focus.of(tester.element(find.text('Inner'))).requestFocus();
+        await settle(tester);
+        expect(await panelEdge(tester), fill);
+      });
+
+      testWidgets('a panel that holds focus itself still shows it', (
+        tester,
+      ) async {
+        useDesktopFocusHighlighting();
+        await pumpFocusable(tester);
+        final fill = homePanelFill(
+          Theme.of(tester.element(find.byType(HomePanel))),
+        );
+        Focus.of(tester.element(find.text('Dives'))).requestFocus();
+        await settle(tester);
+        expect(await panelEdge(tester), isNot(fill));
+        // Focus moving on into the panel's content clears the panel's wash.
+        Focus.of(tester.element(find.text('Inner'))).requestFocus();
+        await settle(tester);
+        expect(await panelEdge(tester), fill);
+      });
+    });
+
     testWidgets('frame is the theme card, with no outline of its own', (
       tester,
     ) async {
