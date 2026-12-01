@@ -280,17 +280,39 @@ void main() {
     await pump(tester, size: const Size(1400, 500), rig: long);
     final row = find.byKey(TrimGearSection.rowKey('g24'), skipOffstage: false);
     expect(tester.getRect(row).top, greaterThan(500));
-    controller!.select('g24');
+    controller!.select('g24', fromStage: true);
     await tester.pumpAndSettle();
     final shown = tester.getRect(row);
     expect(shown.top, greaterThanOrEqualTo(0));
     expect(shown.bottom, lessThanOrEqualTo(500 + 1));
   });
 
+  testWidgets('tapping a row in the wide panel leaves it where it is', (
+    tester,
+  ) async {
+    await pump(tester, size: wide, rig: long);
+    final row = find.byKey(TrimWeightsSection.rowKey('w2'));
+    final before = tester.getRect(row);
+    await tester.tap(find.text('Integrated weight pouch number 2'));
+    await tester.pumpAndSettle();
+    expect(controller!.selectedId, 'w2');
+    expect(tester.getRect(row), before);
+  });
+
+  testWidgets('a piece picked on a diver whose row is in view does not move '
+      'the panel', (tester) async {
+    await pump(tester, size: wide, rig: long);
+    final row = find.byKey(TrimWeightsSection.rowKey('w1'));
+    final before = tester.getRect(row);
+    controller!.select('w1', fromStage: true);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(row), before);
+  });
+
   testWidgets('on a phone picking a piece scrolls nothing', (tester) async {
     await pump(tester, size: phone, rig: long);
     final before = top(tester, stage());
-    controller!.select('g24');
+    controller!.select('g24', fromStage: true);
     await tester.pumpAndSettle();
     expect(top(tester, stage()), before);
   });

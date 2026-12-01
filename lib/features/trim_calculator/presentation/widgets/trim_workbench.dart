@@ -107,12 +107,15 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
     super.dispose();
   }
 
-  /// A piece picked on a diver is brought into sight in the wide panel.
+  /// A piece picked on a diver is brought into sight in the wide panel,
+  /// unless its row is already in view. A row picked in the panel stays
+  /// where it is, under the pointer.
   void _onController() {
-    final id = widget.controller?.selectedId;
+    final c = widget.controller;
+    final id = c?.selectedId;
     if (id == _shownSelection) return;
     _shownSelection = id;
-    if (id == null || !_wide) return;
+    if (id == null || !_wide || c == null || !c.selectedOnStage) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final panel = _panelKey.currentContext;
@@ -121,6 +124,14 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
           _find(panel as Element, TrimWeightsSection.rowKey(id)) ??
           _find(panel, TrimGearSection.rowKey(id));
       if (row == null) return;
+      final rowBox = row.renderObject as RenderBox?;
+      final viewport = panel.findRenderObject() as RenderBox?;
+      if (rowBox != null && viewport != null) {
+        final top = rowBox.localToGlobal(Offset.zero, ancestor: viewport).dy;
+        if (top >= 0 && top + rowBox.size.height <= viewport.size.height) {
+          return;
+        }
+      }
       Scrollable.ensureVisible(
         row,
         alignment: 0.5,

@@ -126,7 +126,7 @@ class _TrimStageState extends State<TrimStage> {
     if (cancelled) return;
     if (id == null || at == null || down == null || geometry == null) return;
     if ((at - down).distance < kTouchSlop) {
-      _c.select(id);
+      _c.select(id, fromStage: true);
       return;
     }
     final e = _c.scene.elements.where((x) => x.id == id).firstOrNull;
@@ -159,7 +159,7 @@ class _TrimStageState extends State<TrimStage> {
         units: widget.units,
         maxHeight: widget.maxTileHeight,
         selectedElementId: _c.selectedId,
-        onSelect: _c.select,
+        onSelect: (id) => _c.select(id, fromStage: true),
       ),
     );
     Widget surface(Widget child) => GestureDetector(

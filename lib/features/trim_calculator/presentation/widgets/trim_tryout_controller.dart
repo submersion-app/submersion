@@ -147,13 +147,20 @@ class TrimTryoutController extends ChangeNotifier {
   String? get selectedId => _selectedId;
   String? _selectedId;
 
-  /// Picks [id]; the same id again, or null, clears the pick.
-  void select(String? id) {
+  /// Picks [id]; the same id again, or null, clears the pick. [fromStage]
+  /// says the pick was made on a diver, so the panel brings its row into
+  /// sight; a pick made on the row itself leaves the panel alone.
+  void select(String? id, {bool fromStage = false}) {
     final next = id == _selectedId ? null : id;
     if (next == _selectedId) return;
     _selectedId = next;
+    _selectedOnStage = fromStage && next != null;
     notifyListeners();
   }
+
+  /// Whether the current pick was made on a diver.
+  bool get selectedOnStage => _selectedOnStage;
+  bool _selectedOnStage = false;
 
   /// Whether anything differs from where the try-out started, for Reset
   /// to have something to undo.
