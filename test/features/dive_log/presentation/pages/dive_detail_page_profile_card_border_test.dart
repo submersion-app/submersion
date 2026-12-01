@@ -47,7 +47,6 @@ void main() {
       size: const Size(700, 1400),
     );
     await settleLong(tester);
-    tester.takeException();
 
     final card = find
         .descendant(

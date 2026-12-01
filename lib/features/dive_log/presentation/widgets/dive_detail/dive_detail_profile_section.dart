@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:equatable/equatable.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -291,7 +292,10 @@ class DiveDetailProfileSection extends ConsumerWidget {
         ? child
         : Card(
             borderOnForeground: false,
-            child: Padding(padding: const EdgeInsets.all(12), child: child),
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s12),
+              child: child,
+            ),
           );
     return ProfileLegendSnapshotScope(
       child: card(
