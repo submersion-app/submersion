@@ -20,6 +20,8 @@ Future<void> _pump(
   double textScale = 1,
 }) => tester.pumpWidget(
   MaterialApp(
+    // Pinned, so the expected strings never follow the machine's locale.
+    locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: MediaQuery(
