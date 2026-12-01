@@ -1744,6 +1744,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get o2Toxicity_daily => 'Giornaliero';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Giorni consecutivi: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1783,9 +1788,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Ultima immersione: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Settimanale';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -66989,7 +66991,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Una dose di ossigeno più lenta, per tutto il corpo, che si somma in più giorni di immersioni. Una OTU è un minuto di ossigeno puro a 1 bar.';
+      'Una dose di ossigeno più lenta, per tutto il corpo, che si somma in più giorni di immersioni. Una OTU è un minuto di ossigeno puro a 1 bar; ogni minuto sopra una ppO2 di 0,5 bar aggiunge ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (pressione parziale di ossigeno)';
@@ -67454,11 +67456,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inizio è il CNS% ereditato dalle immersioni precedenti, già ridotto dal tempo trascorso. Questa immersione è quanto l\'immersione stessa ha aggiunto.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU giornaliero e settimanale';
+  String get info_term_otuWindows_label =>
+      'OTU su giorni di immersione consecutivi';
 
   @override
   String get info_term_otuWindows_body =>
-      'L\'OTU giornaliero conta ogni immersione dalla mezzanotte e quello settimanale è un totale mobile degli ultimi sette giorni. Ciascuno è mostrato rispetto al limite dell\'app per quel periodo.';
+      'Gli OTU si sommano su giorni di immersione consecutivi e sono confrontati con il limite REPEX per quel numero di giorni: 850 per un giorno, 1400 per due, 2660 per sette, 4500 per quindici o più. La barra del giorno mostra quanto ne resta per il giorno, al massimo 850; un giorno di calendario senza immersioni avvia un nuovo conteggio.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 massima';
@@ -67874,7 +67877,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'Il CNS% segue i limiti di esposizione alla ppO2 della NOAA e cala con un\'emivita di 90 minuti dopo l\'immersione. L\'OTU giornaliero si azzera a mezzanotte e quello settimanale copre gli ultimi sette giorni.';
+      'Il CNS% segue i limiti di esposizione alla ppO2 della NOAA e cala con un\'emivita di 90 minuti dopo l\'immersione. L\'OTU si somma su giorni di immersione consecutivi rispetto ai limiti REPEX e riparte dopo un giorno senza immersioni. Alcuni computer subacquei avvisano prima, a 300 OTU al giorno; i limiti qui seguono le tabelle REPEX pubblicate (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

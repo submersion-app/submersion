@@ -1732,6 +1732,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get o2Toxicity_daily => 'Dagelijks';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Dagen op rij: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1771,9 +1776,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Laatste duik: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Wekelijks';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -66583,7 +66585,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Een tragere zuurstofdosis voor het hele lichaam die zich over meerdere duikdagen optelt. Eén OTU is één minuut zuivere zuurstof bij 1 bar.';
+      'Een tragere zuurstofdosis voor het hele lichaam die zich over meerdere duikdagen optelt. Eén OTU is één minuut zuivere zuurstof bij 1 bar; elke minuut boven een ppO2 van 0,5 bar telt ((ppO2 − 0,5) / 0,5)^0,83 OTU op.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (zuurstofpartiaaldruk)';
@@ -67047,11 +67049,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Start is de CNS% uit eerdere duiken, al verminderd door de tijd sindsdien. Deze duik is wat de duik zelf daarbovenop toevoegde.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU per dag en per week';
+  String get info_term_otuWindows_label => 'OTU over opeenvolgende duikdagen';
 
   @override
   String get info_term_otuWindows_body =>
-      'Dag-OTU telt elke duik sinds middernacht en week-OTU is een lopend totaal van de laatste zeven dagen. Elk staat naast de limiet van de app voor die periode.';
+      'OTU tellen op over opeenvolgende duikdagen en worden vergeleken met de REPEX-limiet voor dat aantal dagen: 850 voor één dag, 1400 voor twee, 2660 voor zeven, 4500 voor vijftien of meer. De dagbalk toont wat daarvan voor de dag overblijft, hoogstens 850; een kalenderdag zonder duik begint een nieuwe telling.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';
@@ -67464,7 +67466,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% volgt de ppO2-blootstellingsgrenzen van NOAA en daalt na de duik met een halfwaardetijd van 90 minuten. Dag-OTU begint om middernacht opnieuw en week-OTU beslaat de laatste zeven dagen.';
+      'CNS% volgt de ppO2-blootstellingsgrenzen van NOAA en daalt na de duik met een halfwaardetijd van 90 minuten. OTU telt op over opeenvolgende duikdagen tegen de REPEX-limieten en begint opnieuw na een dag zonder duik. Sommige duikcomputers waarschuwen eerder, bij 300 OTU per dag; de limieten hier volgen de gepubliceerde REPEX-tabellen (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

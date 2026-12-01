@@ -1695,6 +1695,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get o2Toxicity_daily => '1日';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return '連続日数: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1734,9 +1739,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return '前回のダイブ：+$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => '1週間';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -64248,7 +64250,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      '数日間のダイビングで蓄積する、全身への緩やかな酸素量です。1 OTUは1 barの純酸素を1分間吸った量です。';
+      '数日間のダイビングで蓄積する、全身への緩やかな酸素量です。1 OTUは1 barの純酸素を1分間吸った量で、ppO2が0.5 barを超える1分ごとに((ppO2 − 0.5) / 0.5)^0.83 OTUが加わります。';
 
   @override
   String get info_term_ppO2_label => 'ppO2（酸素分圧）';
@@ -64700,11 +64702,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '開始時は、それまでのダイブから持ち越したCNS% で、経過時間の分だけすでに減少しています。このダイブは、このダイブ自体で加算された分です。';
 
   @override
-  String get info_term_otuWindows_label => '1日と1週間のOTU';
+  String get info_term_otuWindows_label => '連続潜水日のOTU';
 
   @override
   String get info_term_otuWindows_body =>
-      '1日のOTUは午前0時以降のすべてのダイブを、1週間のOTUは直近7日間の移動合計を数えます。それぞれその期間のアプリの上限と比べて表示します。';
+      'OTUは連続した潜水日にわたって積算され、その日数に対するREPEXの上限（1日850、2日1400、7日2660、15日以上4500）と比較されます。日のバーはその日に残る量を最大850まで示し、潜水のない暦日があるとカウントは新しく始まります。';
 
   @override
   String get info_term_maxPpO2_label => '最大ppO2';
@@ -65104,7 +65106,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% はNOAAのppO2曝露限界に従い、ダイブ後は90分の半減期で下がります。1日のOTUは午前0時にリセットされ、1週間のOTUは直近7日間を対象とします。';
+      'CNS% はNOAAのppO2曝露限界に従い、ダイブ後は90分の半減期で下がります。OTUは連続した潜水日にわたってREPEXの上限に対して積算され、潜水のない日の後に新しく始まります。一部のダイブコンピューターは1日300 OTUでより早く警告しますが、ここでの上限は公表されたREPEXの表（Hamilton, 1997）に従います。';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

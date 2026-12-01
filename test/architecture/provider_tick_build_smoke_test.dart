@@ -518,10 +518,7 @@ void main() {
       name: 'diveComputerEventsProvider',
       read: (c) => c.read(diveComputerEventsProvider(_id).future),
     ),
-    (
-      name: 'weeklyOtuProvider',
-      read: (c) => c.read(weeklyOtuProvider(_id).future),
-    ),
+    (name: 'otuRunProvider', read: (c) => c.read(otuRunProvider(_id).future)),
     (
       name: 'residualOtuProvider',
       read: (c) => c.read(residualOtuProvider(_id).future),

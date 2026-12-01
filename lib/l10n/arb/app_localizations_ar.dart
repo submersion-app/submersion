@@ -1784,6 +1784,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get o2Toxicity_daily => 'يومي';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'أيام متتالية: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1823,9 +1828,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'الغطسة الأخيرة: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'أسبوعي';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -68045,7 +68047,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار.';
+      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار؛ وتضيف كل دقيقة فوق ضغط جزئي للأكسجين ppO2 قدره 0.5 بار مقدار ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (الضغط الجزئي للأكسجين)';
@@ -68508,11 +68510,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'البداية هي نسبة CNS المنقولة من الغطسات السابقة بعد انخفاضها بمرور الوقت. وهذه الغطسة هي ما أضافته الغطسة نفسها فوق ذلك.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU اليومي والأسبوعي';
+  String get info_term_otuWindows_label => 'OTU على أيام الغوص المتتالية';
 
   @override
   String get info_term_otuWindows_body =>
-      'يحسب OTU اليومي كل الغطسات منذ منتصف الليل، وOTU الأسبوعي مجموع متحرك لآخر سبعة أيام. ويُعرض كل منهما مقابل حد التطبيق لتلك الفترة.';
+      'تتراكم وحدات OTU عبر أيام الغوص المتتالية وتُقارن بحد REPEX لهذا العدد من الأيام: 850 ليوم واحد، و1400 ليومين، و2660 لسبعة أيام، و4500 لخمسة عشر يومًا أو أكثر. يُظهر شريط اليوم ما تبقى من ذلك لهذا اليوم، بحد أقصى 850؛ ويبدأ يوم تقويمي بلا غوص عدًّا جديدًا.';
 
   @override
   String get info_term_maxPpO2_label => 'أقصى ppO2';
@@ -68923,7 +68925,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يُعاد ضبط OTU اليومي عند منتصف الليل ويغطي OTU الأسبوعي آخر سبعة أيام.';
+      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يتراكم OTU عبر أيام الغوص المتتالية مقابل حدود REPEX، ويبدأ من جديد بعد يوم بلا غوص. تُنبّه بعض حواسيب الغوص في وقت أبكر، عند 300 OTU في اليوم؛ أما الحدود هنا فتتبع جداول REPEX المنشورة (Hamilton، 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

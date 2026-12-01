@@ -1718,6 +1718,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get o2Toxicity_daily => 'יומי';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'ימים ברצף: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1757,9 +1762,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'צלילה אחרונה: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'שבועי';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -65598,7 +65600,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'מנת חמצן איטית יותר לכל הגוף שמצטברת לאורך כמה ימי צלילה. OTU אחת היא דקה של חמצן טהור ב-1 בר.';
+      'מנת חמצן איטית יותר לכל הגוף שמצטברת לאורך כמה ימי צלילה. OTU אחת היא דקה של חמצן טהור ב-1 בר; כל דקה מעל ppO2 של 0.5 בר מוסיפה ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (לחץ חלקי של חמצן)';
@@ -66059,11 +66061,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'התחלה הוא ה-CNS% שנותר מצלילות קודמות, אחרי שכבר ירד עם הזמן שעבר. הצלילה הזו היא מה שהצלילה עצמה הוסיפה מעליו.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU יומי ושבועי';
+  String get info_term_otuWindows_label => 'OTU לאורך ימי צלילה רצופים';
 
   @override
   String get info_term_otuWindows_body =>
-      'OTU יומי סופר כל צלילה מאז חצות, ו-OTU שבועי הוא סכום מתגלגל של שבעת הימים האחרונים. כל אחד מוצג מול הגבול של האפליקציה לאותה תקופה.';
+      'יחידות OTU מצטברות לאורך ימי צלילה רצופים ומושוות למגבלת REPEX עבור מספר ימים זה: 850 ליום אחד, 1400 לשניים, 2660 לשבעה, 4500 לחמישה עשר ומעלה. פס היום מציג מה שנותר מכך ליום, לכל היותר 850; יום קלנדרי ללא צלילה מתחיל ספירה חדשה.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 מרבי';
@@ -66475,7 +66477,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'ה-CNS% עוקב אחר גבולות החשיפה ל-ppO2 של NOAA ויורד בזמן מחצית של 90 דקות אחרי הצלילה. ה-OTU היומי מתאפס בחצות וה-OTU השבועי מכסה את שבעת הימים האחרונים.';
+      'ה-CNS% עוקב אחר גבולות החשיפה ל-ppO2 של NOAA ויורד בזמן מחצית של 90 דקות אחרי הצלילה. ה-OTU מצטבר לאורך ימי צלילה רצופים מול מגבלות REPEX ומתחיל מחדש אחרי יום ללא צלילה. חלק ממחשבי הצלילה מזהירים מוקדם יותר, ב-300 OTU ליום; המגבלות כאן עוקבות אחר טבלאות REPEX שפורסמו (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

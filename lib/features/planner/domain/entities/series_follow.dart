@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -115,6 +116,10 @@ class SeriesFollow extends Equatable {
   /// since, or one that had no pressure, has no entry.
   final Map<String, double> ownStartPressures;
 
+  /// OTU over the run of consecutive diving days the followed dive ends, on
+  /// the calendar day [followed] ended (#5215); null when not known.
+  final OtuRun? otuRun;
+
   SeriesFollow({
     required this.loggedDives,
     this.endTissues,
@@ -122,6 +127,7 @@ class SeriesFollow extends Equatable {
     this.endCns,
     this.endTanks = const [],
     this.ownStartPressures = const {},
+    this.otuRun,
   }) : assert(loggedDives.isNotEmpty);
 
   SeriesLoggedDive get followed => loggedDives.last;
@@ -134,6 +140,7 @@ class SeriesFollow extends Equatable {
     double? endCns,
     List<DiveTank>? endTanks,
     Map<String, double>? ownStartPressures,
+    OtuRun? otuRun,
   }) {
     return SeriesFollow(
       loggedDives: loggedDives ?? this.loggedDives,
@@ -142,6 +149,7 @@ class SeriesFollow extends Equatable {
       endCns: endCns ?? this.endCns,
       endTanks: endTanks ?? this.endTanks,
       ownStartPressures: ownStartPressures ?? this.ownStartPressures,
+      otuRun: otuRun ?? this.otuRun,
     );
   }
 
@@ -153,6 +161,7 @@ class SeriesFollow extends Equatable {
     endCns,
     endTanks,
     ownStartPressures,
+    otuRun,
   ];
 }
 
