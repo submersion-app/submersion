@@ -67930,6 +67930,75 @@ class AppLocalizationsHe extends AppLocalizations {
       'החלון הזה לא הצליח לגשת ליומן. סגרו אותו ונסו שוב.';
 
   @override
+  String get trips_siteWishes_title => 'אתרים לצלילה';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done מתוך $total בוצעו';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'הוסף אתר';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'הוסף את האתרים שאתה מקווה לצלול בהם בטיול הזה. תכנן צלילה מכל אחד מהם; הוא מסומן ברגע שתתעד צלילה שם.';
+
+  @override
+  String get trips_siteWishes_errorLoading => 'לא ניתן לטעון את האתרים לצלילה';
+
+  @override
+  String get trips_siteWishes_state_wished => 'טרם תוכנן';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'מתוכנן ל-$date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'סומן';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'נצלל ב-$date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נצלל $count פעמים',
+      one: 'נצלל פעם אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip => 'צלילה שתועדה כאן מסמנת זאת';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'אפשרויות אתר';
+
+  @override
+  String get trips_siteWishes_planDive => 'תכנן צלילה כאן';
+
+  @override
+  String get trips_siteWishes_openDive => 'פתח צלילה';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'פתח צלילה מתוכננת';
+
+  @override
+  String get trips_siteWishes_openSite => 'פתח אתר';
+
+  @override
+  String get trips_siteWishes_remove => 'הסר מהרשימה';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'סומן';
+
+  @override
   String get dashboard_greeting_afternoon => 'צהריים טובים';
 
   @override

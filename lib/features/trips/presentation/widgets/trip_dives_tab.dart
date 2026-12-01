@@ -16,6 +16,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/side_trip_tag.dart';
+import 'package:submersion/features/trips/presentation/widgets/site_wishes/trip_site_wish_section.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The Dives tab: every dive on the trip in time order, each opening its
 /// dive (#2845 put it on every trip; it was the liveaboard layout's).
@@ -85,11 +87,16 @@ class TripDivesTab extends ConsumerWidget {
       final label = Text(context.l10n.trips_detail_dives_planDive);
       void plan() => planDiveForTrip(context, trip);
       return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Spacing.s16,
+          Spacing.s12,
+          Spacing.s16,
+          0,
+        ),
         child: Wrap(
           alignment: empty ? WrapAlignment.center : WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
           children: [
             if (empty)
               FilledButton.icon(
@@ -111,41 +118,47 @@ class TripDivesTab extends ConsumerWidget {
       );
     }
 
+    final wishes = TripSiteWishSection(tripId: tripId);
     return divesAsync.when(
       data: (stored) {
         final dives = [...stored, ...held];
-        if (dives.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    context.l10n.trips_detail_dives_empty,
-                    textAlign: TextAlign.center,
-                  ),
-                  actions(empty: true),
-                ],
-              ),
-            ),
-          );
-        }
         // Entry-time order, as the story and the dive list order them.
         final sortedDives = List.of(
           dives,
         )..sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
+        // The site wish list heads the tab, with or without dives: before a
+        // trip it is most of what there is to see.
+        const lead = 2;
         return ListView.builder(
           padding: const EdgeInsets.only(bottom: 16),
-          itemCount: sortedDives.length + 1,
+          itemCount: lead + (sortedDives.isEmpty ? 1 : sortedDives.length),
           itemBuilder: (context, index) {
-            if (index == 0) {
+            if (index == 0) return wishes;
+            if (index == 1) {
+              // With no dives the actions sit under the empty message.
+              if (sortedDives.isEmpty) {
+                return const SizedBox(height: Spacing.s16);
+              }
               return Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: actions(empty: false),
               );
             }
-            final dive = sortedDives[index - 1];
+            if (sortedDives.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(Spacing.s16),
+                child: Column(
+                  children: [
+                    Text(
+                      context.l10n.trips_detail_dives_empty,
+                      textAlign: TextAlign.center,
+                    ),
+                    actions(empty: true),
+                  ],
+                ),
+              );
+            }
+            final dive = sortedDives[index - lead];
             final isHeld = heldIds.contains(dive.id);
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

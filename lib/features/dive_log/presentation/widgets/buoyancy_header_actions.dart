@@ -27,8 +27,10 @@ class BuoyancyHeaderActions extends StatelessWidget {
   final UnitFormatter units;
   final bool compact;
 
-  /// The info icon's slot.
-  static const double _infoSlotWidth = 48;
+  /// The info icon's slot: its icon ends the row at the card's content edge,
+  /// as far from the button before it as a centred icon in a 48 px slot was
+  /// (issue #5242).
+  static final double _infoSlotWidth = HeaderInfoButton.endAlignedWidth(48);
 
   /// The text button's icon, gap and padding at standard density. Compact
   /// density trims the padding, so this errs toward collapsing a few pixels

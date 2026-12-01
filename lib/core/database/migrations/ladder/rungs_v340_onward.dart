@@ -475,10 +475,17 @@ extension RungsFromV340 on AppDatabase {
     // The floor does not move.
     if (from < 407) await _assertWeightSideColumns();
     if (from < 407) await reportProgress();
+
     // v408 (issue #4975): diver_settings.equipment_detail_sections, the gear
     // item page's card order and visibility. Nullable column, no backfill;
     // re-asserted in beforeOpen. The floor does not move.
     if (from < 408) await _assertEquipmentDetailSectionsColumn();
     if (from < 408) await reportProgress();
+
+    // v409: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced table, re-asserted in beforeOpen; the floor does
+    // not move.
+    if (from < 409) await _assertTripSiteWishesTable();
+    if (from < 409) await reportProgress();
   }
 }

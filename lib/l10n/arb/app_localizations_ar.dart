@@ -70414,6 +70414,78 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر على هذه النافذة الوصول إلى السجل. أغلقها وحاول مرة أخرى.';
 
   @override
+  String get trips_siteWishes_title => 'مواقع للغوص';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done من $total تم';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'إضافة موقع';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
+
+  @override
+  String get trips_siteWishes_errorLoading => 'تعذر تحميل مواقع الغوص';
+
+  @override
+  String get trips_siteWishes_state_wished => 'لم يُخطط بعد';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'مخطط في $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'مؤشَّر عليه';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'غُطس فيه في $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غُطس فيه $count مرة',
+      many: 'غُطس فيه $count مرة',
+      few: 'غُطس فيه $count مرات',
+      two: 'غُطس فيه مرتين',
+      one: 'غُطس فيه مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip => 'غطسة مسجلة هنا تؤشر عليه';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'خيارات الموقع';
+
+  @override
+  String get trips_siteWishes_planDive => 'خطط لغطسة هنا';
+
+  @override
+  String get trips_siteWishes_openDive => 'فتح الغطسة';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'فتح الغطسة المخططة';
+
+  @override
+  String get trips_siteWishes_openSite => 'فتح الموقع';
+
+  @override
+  String get trips_siteWishes_remove => 'إزالة من القائمة';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
+
+  @override
   String get dashboard_greeting_afternoon => 'مساء الخير';
 
   @override

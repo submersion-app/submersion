@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -567,7 +568,10 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     if (!useCard) return content;
 
     return Card(
-      child: Padding(padding: const EdgeInsets.all(12), child: content),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: content,
+      ),
     );
   }
 

@@ -576,4 +576,8 @@ final Map<String, ConflictField> siteTripOverrides = {
     (l) => l.settings_conflict_field_date,
     FieldKind.utcDate,
   ),
+  'tripSiteWishes.checkedOffAt': ConflictField(
+    (l) => l.settings_conflict_field_checkedOffAt,
+    FieldKind.dateTime,
+  ),
 };

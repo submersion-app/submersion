@@ -147,6 +147,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'trip_hides': ChangeLogClass.tracked,
   'trip_itinerary_days': ChangeLogClass.tracked,
   'trip_shares': ChangeLogClass.tracked,
+  'trip_site_wishes': ChangeLogClass.tracked,
   'trips': ChangeLogClass.tracked,
   'weight_preset_entries': ChangeLogClass.tracked,
   'weight_presets': ChangeLogClass.tracked,
@@ -444,6 +445,7 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'trip_hides': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_itinerary_days': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_shares': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
+  'trip_site_wishes': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'weight_preset_entries': ChangeLogParent(
     rootTable: 'weight_presets',
     column: 'preset_id',

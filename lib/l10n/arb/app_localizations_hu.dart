@@ -68941,6 +68941,77 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez az ablak nem érte el a merülési naplót. Zárd be, és próbáld újra.';
 
   @override
+  String get trips_siteWishes_title => 'Merülni kívánt helyek';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done/$total kész';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Hely hozzáadása';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Add hozzá azokat a helyeket, ahol ezen az úton merülni szeretnél. Bármelyikből tervezhetsz merülést; kipipálódik, amint ott merülést rögzítesz.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'A merülni kívánt helyek nem tölthetők be';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Még nincs tervezve';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Tervezve: $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Kipipálva';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Merülve: $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alkalommal merülve',
+      one: 'Egyszer merülve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Egy itt rögzített merülés kipipálja';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Hely beállításai';
+
+  @override
+  String get trips_siteWishes_planDive => 'Merülés tervezése itt';
+
+  @override
+  String get trips_siteWishes_openDive => 'Merülés megnyitása';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Tervezett merülés megnyitása';
+
+  @override
+  String get trips_siteWishes_openSite => 'Hely megnyitása';
+
+  @override
+  String get trips_siteWishes_remove => 'Eltávolítás a listáról';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Kipipálva';
+
+  @override
   String get dashboard_greeting_afternoon => 'Jó délutánt';
 
   @override
