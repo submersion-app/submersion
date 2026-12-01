@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -171,4 +175,66 @@ void main() {
     );
     expect(find.text('Weight'), findsOneWidget);
   });
+
+  group('at large text (issue #5249)', () {
+    // A real font, so a width is a width; named for this file alone, as the
+    // engine cannot unload a font.
+    const family = 'TrimWeightFieldTestRoboto';
+    setUpAll(() async {
+      final bytes = ByteData.sublistView(
+        await File(
+          p.join(_materialFontsDir(), 'Roboto-Regular.ttf'),
+        ).readAsBytes(),
+      );
+      await (FontLoader(family)..addFont(Future.value(bytes))).load();
+    });
+
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets('a 10.4 lbs weight shows whole at ${scale}x', (tester) async {
+        reported = [];
+        await tester.pumpWidget(
+          testApp(
+            locale: const Locale('en'),
+            child: Theme(
+              data: ThemeData(fontFamily: family),
+              child: MediaQuery.withClampedTextScaling(
+                minScaleFactor: scale,
+                maxScaleFactor: scale,
+                child: Center(
+                  child: TrimWeightField(
+                    kg: 10.4 / 2.20462262,
+                    units: imperial,
+                    onChanged: reported.add,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(text(tester), '10.4');
+        final inner = tester.state<ScrollableState>(
+          find.descendant(
+            of: find.byType(TrimWeightField),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        expect(inner.position.maxScrollExtent, 0, reason: '${scale}x');
+      });
+    }
+  });
+}
+
+/// The Flutter SDK's bundled Material fonts.
+String _materialFontsDir() {
+  String fontsUnder(String root) =>
+      p.join(root, 'bin', 'cache', 'artifacts', 'material_fonts');
+  final root = Platform.environment['FLUTTER_ROOT'];
+  if (root != null) return fontsUnder(root);
+  var dir = p.dirname(Platform.resolvedExecutable);
+  while (p.dirname(dir) != dir) {
+    if (Directory(fontsUnder(dir)).existsSync()) return fontsUnder(dir);
+    dir = p.dirname(dir);
+  }
+  throw StateError('No Flutter SDK above ${Platform.resolvedExecutable}');
 }

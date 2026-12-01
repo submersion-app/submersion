@@ -31,7 +31,11 @@ class TrimWeightField extends StatefulWidget {
 
   /// The most one weight may be: more than any diver carries in one place.
   static const double maxKg = 50;
+
+  /// The field's width at the normal text size; it widens with larger
+  /// text, up to twice this, so the weight it holds always shows whole.
   static const double width = 96;
+  static const double _maxWidthFactor = 2;
 
   @override
   State<TrimWeightField> createState() => _TrimWeightFieldState();
@@ -104,7 +108,11 @@ class _TrimWeightFieldState extends State<TrimWeightField> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: TrimWeightField.width,
+    width:
+        TrimWeightField.width *
+        MediaQuery.textScalerOf(
+          context,
+        ).scale(1).clamp(1.0, TrimWeightField._maxWidthFactor),
     child: NumberField(
       controller: _controller,
       focusNode: _focus,
