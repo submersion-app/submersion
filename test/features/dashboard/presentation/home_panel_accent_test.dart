@@ -43,12 +43,24 @@ void main() {
     expect(homeAccent(theme, 'no-such-area'), theme.colorScheme.primary);
   });
 
-  test('the panel fill is the low container colour', () {
-    final theme = AppThemeRegistry.resolveTheme(
-      AppThemeRegistry.presets.first,
-      Brightness.light,
-    );
-    expect(homePanelFill(theme), theme.colorScheme.surfaceContainerLow);
+  // Panels are the theme's cards (issue #5258): the fill is the card colour,
+  // or Material's low container default, over the page.
+  test('the panel fill is the theme card colour over the page', () {
+    for (final preset in AppThemeRegistry.presets) {
+      for (final b in Brightness.values) {
+        final theme = AppThemeRegistry.resolveTheme(preset, b);
+        final scheme = theme.colorScheme;
+        expect(
+          homePanelFill(theme),
+          Color.alphaBlend(
+            theme.cardTheme.color ?? scheme.surfaceContainerLow,
+            scheme.surface,
+          ),
+          reason: '${preset.id} ${b.name}',
+        );
+        expect(homePanelFill(theme).a, 1, reason: '${preset.id} ${b.name}');
+      }
+    }
   });
 
   test('every key is listed once', () {

@@ -528,7 +528,7 @@ class _MediaGalleryPager extends StatelessWidget {
             fit: BoxFit.contain,
             showAccessActions: true,
             thumbnail: video,
-            targetSize: video ? View.of(context).display.size : null,
+            targetSize: video ? displaySizeInPointsOf(context) : null,
           ),
         );
       },

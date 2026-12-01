@@ -20,14 +20,14 @@ double homeRowHeight(HomePanelHeight height, BuildContext context) {
   return base * scale;
 }
 
-/// The frame every Home panel shares: a lifted box with an accent icon and
+/// The frame every Home panel shares: the theme's card with an accent icon and
 /// a sentence-case title, optional trailing text, and content that fills
 /// the rest of the panel's fixed height. The accent is the colour of the
 /// area the panel opens; charts and large numbers inside read it through
 /// [HomePanel.accentOf]. The whole box is one tap target, and it reads to
 /// assistive technology as its title and headline value, so a chart is
 /// never the only carrier of a number.
-class HomePanel extends StatelessWidget {
+class HomePanel extends StatefulWidget {
   final String title;
 
   /// Drawn before the title, in the accent.
@@ -69,10 +69,35 @@ class HomePanel extends StatelessWidget {
       context.dependOnInheritedWidgetOfExactType<_HomePanelScope>()?.accent;
 
   @override
+  State<HomePanel> createState() => _HomePanelState();
+}
+
+class _HomePanelState extends State<HomePanel> {
+  /// The panel's own focus, watched so the panel rebuilds as focus moves
+  /// onto it, into its content, or away.
+  final FocusNode _focus = FocusNode(debugLabel: 'HomePanel');
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focus
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final accent = homeAccent(theme, accentKey);
+    final accent = homeAccent(theme, widget.accentKey);
     // A tight line height keeps the title row as tall as the old small
     // capitals one, so panels sized for it keep their content.
     final titleStyle = theme.textTheme.titleSmall?.copyWith(
@@ -82,25 +107,25 @@ class HomePanel extends StatelessWidget {
     );
     final header = Row(
       children: [
-        Icon(icon, size: 16, color: accent),
+        Icon(widget.icon, size: 16, color: accent),
         const SizedBox(width: 6),
         Flexible(
           // The panel's own label already says the title, so the drawn
           // title is not read a second time; the trailing facts are.
           child: ExcludeSemantics(
             child: Text(
-              title,
+              widget.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: titleStyle,
             ),
           ),
         ),
-        if (trailing != null) ...[
+        if (widget.trailing != null) ...[
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              trailing!,
+              widget.trailing!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.end,
@@ -113,35 +138,49 @@ class HomePanel extends StatelessWidget {
         ],
       ],
     );
-    // Lifted off the page by a hairline as well as the fill: the low
-    // container colour alone drops to about 1.04 contrast from the page in
-    // the light presets, and the outline keeps each panel's edge.
-    final box = Material(
-      color: homePanelFill(theme),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+    // A plain Card, as Quick Actions is (issue #5258), so every panel takes
+    // the theme's own card: its colour, corners and shadow, and an edge only
+    // where the theme gives its cards one. The panel's own Semantics below
+    // is the node a screen reader hears, so the card adds none.
+    // The panel draws its own focus wash, only while it holds focus itself.
+    // An InkWell counts a focused descendant as its own focus, so a postcard
+    // or row focused inside it (where focus comes back after the page it
+    // opened closes) greyed the whole panel (issue #5258). The InkWell's
+    // wash cannot be switched off later: its fade is fixed when it appears.
+    final focused =
+        _focus.hasPrimaryFocus &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    final box = Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      semanticContainer: false,
+      color: focused
+          ? Color.alphaBlend(
+              theme.focusColor,
+              theme.cardTheme.color ?? scheme.surfaceContainerLow,
+            )
+          : null,
       child: InkWell(
-        onTap: onTap,
+        focusNode: _focus,
+        focusColor: Colors.transparent,
+        onTap: widget.onTap,
         child: Padding(
-          padding: padding,
+          padding: widget.padding,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (padding == EdgeInsets.zero)
+              if (widget.padding == EdgeInsets.zero)
                 Padding(padding: const EdgeInsets.all(8), child: header)
               else
                 header,
-              SizedBox(height: padding == EdgeInsets.zero ? 0 : 6),
+              SizedBox(height: widget.padding == EdgeInsets.zero ? 0 : 6),
               Expanded(
                 child: ClipRect(
                   child: _HomePanelScope(
                     accent: accent,
-                    child: fit == HomePanelFit.clip
-                        ? _Overflowing(child: child)
-                        : child,
+                    child: widget.fit == HomePanelFit.clip
+                        ? _Overflowing(child: widget.child)
+                        : widget.child,
                   ),
                 ),
               ),
@@ -155,7 +194,9 @@ class HomePanel extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      label: semanticsValue.isEmpty ? title : '$title, $semanticsValue',
+      label: widget.semanticsValue.isEmpty
+          ? widget.title
+          : '${widget.title}, ${widget.semanticsValue}',
       child: box,
     );
   }

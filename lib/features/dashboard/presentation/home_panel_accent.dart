@@ -42,5 +42,10 @@ abstract final class HomeAccentKeys {
 Color homeAccent(ThemeData theme, String key) =>
     FeatureAccentColors.resolve(theme).of(key) ?? theme.colorScheme.primary;
 
-/// The fill every Home panel is drawn in.
-Color homePanelFill(ThemeData theme) => theme.colorScheme.surfaceContainerLow;
+/// The colour a Home panel shows: the theme's card colour, as [Card]
+/// resolves it, composited over the page for a translucent one (Deep dark).
+/// Panels are cards (issue #5258), so this is what sits behind their content.
+Color homePanelFill(ThemeData theme) => Color.alphaBlend(
+  theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow,
+  theme.colorScheme.surface,
+);

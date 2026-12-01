@@ -73,7 +73,8 @@ class TripDayPhotoStrip extends StatelessWidget {
                   child: MediaItemView(
                     item: media[index],
                     thumbnail: true,
-                    targetSize: const Size(128, 128),
+                    // The tile's size in points.
+                    targetSize: const Size(64, 64),
                     fit: BoxFit.cover,
                   ),
                 ),

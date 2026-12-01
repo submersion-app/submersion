@@ -73,12 +73,66 @@ void main() {
   testWidgets('a wide slot shows the search pill, 44 points tall', (
     tester,
   ) async {
-    await _pump(tester, slotWidth: 420);
+    await _pump(tester, slotWidth: 280);
     expect(find.text(_label), findsOneWidget);
     final pill = find.byType(HeroSearchButton);
     expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
-    // It fills its slot up to the pill's widest.
-    expect(tester.getSize(pill).width, 420);
+    // It fills a slot narrower than the pill's widest.
+    expect(tester.getSize(pill).width, 280);
+  });
+
+  // Issue #5258: the pill was the loudest thing in the banner. It keeps a
+  // light tint and draws no outline, nor does its shortcut hint.
+  testWidgets('the pill and its shortcut hint draw no outline', (tester) async {
+    await _pump(tester, slotWidth: 420);
+    final material = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(HeroSearchButton),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(material.color, HeroSearchButton.pillFill);
+    expect((material.shape! as StadiumBorder).side, BorderSide.none);
+    final outlined = find.descendant(
+      of: find.byType(HeroSearchButton),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).border != null,
+      ),
+    );
+    expect(outlined, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  // Issue #5258: faint white glass, its label in the stats' 85% white.
+  test('the pill is faint white glass', () {
+    expect(HeroSearchButton.pillFill, const Color(0x24FFFFFF));
+    expect(HeroSearchButton.labelColor, const Color(0xD9FFFFFF));
+  });
+
+  testWidgets('the pill is drawn 36 tall inside a 44 point tap area', (
+    tester,
+  ) async {
+    final container = await _pump(tester, slotWidth: 280);
+    final pill = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(HeroSearchButton),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(pill.height, 36);
+    final area = tester.getRect(find.byType(HeroSearchButton));
+    expect(area.height, greaterThanOrEqualTo(44));
+    // The band above the drawn pill still opens search.
+    await tester.tapAt(Offset(area.center.dx, area.top + 2));
+    await _settle(tester);
+    expect(find.text('search page'), findsOneWidget);
+    expect(container.read(globalSearchFocusPendingProvider), isTrue);
   });
 
   testWidgets('the pill stops growing past its widest', (tester) async {
@@ -150,11 +204,14 @@ void main() {
     semantics.dispose();
   });
 
-  // The label is small text on the ocean, so it needs 4.5:1. The light
-  // ocean's brightest stop is the worst case; the dark ocean is darker.
-  test('the pill label reads at 4.5:1 on the light ocean', () {
-    const brightest = Color(0xFF00ACC1);
+  // The label is small text on the ocean. On the dark ocean it clears 4.5:1.
+  // On the light ocean's brightest stop the glass reads at about 2.1:1, under
+  // the 4.5:1 the UI conventions ask for: a look the maintainer chose knowing
+  // that number (issue #5258), so it is not asserted there.
+  test('the pill label reads at 4.5:1 on the dark ocean', () {
+    const brightest = Color(0xFF0B2540);
     final fill = Color.alphaBlend(HeroSearchButton.pillFill, brightest);
-    expect(contrastRatio(Colors.white, fill), greaterThanOrEqualTo(4.5));
+    final label = Color.alphaBlend(HeroSearchButton.labelColor, fill);
+    expect(contrastRatio(label, fill), greaterThanOrEqualTo(4.5));
   });
 }

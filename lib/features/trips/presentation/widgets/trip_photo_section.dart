@@ -266,7 +266,8 @@ class _PhotoThumbnail extends StatelessWidget {
                 MediaItemView(
                   item: item,
                   thumbnail: true,
-                  targetSize: const Size(160, 160),
+                  // The tile's size in points; the view asks in pixels.
+                  targetSize: const Size(80, 80),
                   fit: BoxFit.cover,
                 ),
 

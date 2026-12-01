@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
@@ -335,7 +336,7 @@ void main() {
               id: 'p1',
               mediaType: MediaType.photo,
               sourceType: MediaSourceType.platformGallery,
-              filePath: '/tmp/p1.jpg',
+              filePath: 'p1.jpg',
               takenAt: DateTime(2026, 7, 1),
               createdAt: DateTime(2026, 7, 1),
               updatedAt: DateTime(2026, 7, 1),
@@ -349,8 +350,9 @@ void main() {
     expect(nav.location, '/media');
   });
 
-  // Home shows a grid of small tiles: each decodes a thumbnail sized to its
-  // tile, never the full-resolution original.
+  // Home shows small tiles: each asks for a thumbnail at the library's size
+  // step for its tile, in points (the view turns them into pixels), never
+  // the full-resolution original.
   testWidgets('recent media decodes thumbnails sized to their tiles', (
     tester,
   ) async {
@@ -366,7 +368,7 @@ void main() {
                 diveId: 'd1',
                 mediaType: MediaType.photo,
                 sourceType: MediaSourceType.platformGallery,
-                filePath: '/tmp/p$i.jpg',
+                filePath: 'p$i.jpg',
                 takenAt: DateTime(2026, 7, 1),
                 createdAt: DateTime(2026, 7, 1),
                 updatedAt: DateTime(2026, 7, 1),
@@ -377,15 +379,54 @@ void main() {
     );
     final views = find.byType(MediaItemView);
     expect(views, findsWidgets);
-    final dpr = tester.view.devicePixelRatio;
     for (final e in views.evaluate()) {
       final view = e.widget as MediaItemView;
       final tile = tester.getSize(find.byWidget(view));
       expect(view.thumbnail, isTrue);
-      expect(view.targetSize, isNotNull);
+      expect(view.targetSize, mediaThumbnailDecodeTarget(tile));
+    }
+  });
+
+  // Issue #5258: each tile is its photo's shape, so nothing is cropped.
+  testWidgets('recent media tiles keep each photo and video at its shape', (
+    tester,
+  ) async {
+    MediaItem item(String id, MediaType type, int width, int height) =>
+        MediaItem(
+          id: id,
+          diveId: 'd1',
+          mediaType: type,
+          sourceType: MediaSourceType.platformGallery,
+          filePath: '$id.jpg',
+          width: width,
+          height: height,
+          takenAt: DateTime(2026, 7, 1),
+          createdAt: DateTime(2026, 7, 1),
+          updatedAt: DateTime(2026, 7, 1),
+        );
+    final media = [
+      item('landscape', MediaType.photo, 3000, 2000),
+      item('portrait', MediaType.photo, 2000, 3000),
+      item('video', MediaType.video, 1920, 1080),
+      item('square', MediaType.photo, 1000, 1000),
+    ];
+    await pumpPanel(
+      tester,
+      const PhotosPanel(),
+      // Tall enough for two rows, so all four show.
+      width: 500,
+      height: 300,
+      overrides: [recentMediaProvider.overrideWith((ref) async => media)],
+    );
+    final views = find.byType(MediaItemView);
+    expect(views, findsNWidgets(media.length));
+    for (final e in views.evaluate()) {
+      final view = e.widget as MediaItemView;
+      final tile = tester.getSize(find.byWidget(view));
       expect(
-        view.targetSize!.longestSide,
-        lessThanOrEqualTo(tile.longestSide * dpr + 0.5),
+        tile.width / tile.height,
+        moreOrLessEquals(view.item.width! / view.item.height!, epsilon: 0.02),
+        reason: view.item.id,
       );
     }
   });

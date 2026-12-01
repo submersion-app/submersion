@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/outing_sites_map.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -54,6 +56,9 @@ class _OutingCardState extends ConsumerState<OutingCard> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
+    // The panel's own colour (issue #5258): the page colour read as a grey
+    // patch on the light themes' white cards.
+    final fill = backdropColorOf(context);
     final units = ref.watch(unitFormatterProvider);
     final outing = widget.outing.outing;
     final cover = widget.outing.cover;
@@ -76,8 +81,13 @@ class _OutingCardState extends ConsumerState<OutingCard> {
       // excludeSemantics drops the InkWell's own action; put it back.
       onTap: widget.onTap,
       child: Material(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(10),
+        color: fill,
+        // A hairline marks the postcard off from the panel it shares a
+        // colour with; Material paints it over the cover.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
@@ -102,7 +112,7 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                         if (cover == null || _coverFailed || !_coverReady)
                           if (outing.sites.isNotEmpty)
                             _MapCover(
-                              fadeColor: scheme.surface,
+                              fadeColor: fill,
                               // A map places its camera once; a new key
                               // places it again when the sites change.
                               child: OutingSitesMap(
@@ -122,9 +132,10 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               item: cover,
                               thumbnail: true,
                               fit: BoxFit.cover,
-                              targetSize:
-                                  box.biggest *
-                                  MediaQuery.devicePixelRatioOf(context),
+                              // In points, at the library's size steps.
+                              targetSize: mediaThumbnailDecodeTarget(
+                                box.biggest,
+                              ),
                               onImageReady: (_, _) {
                                 if (mounted && !_coverReady) {
                                   setState(() => _coverReady = true);
