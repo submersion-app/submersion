@@ -8,6 +8,8 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
+import 'package:submersion/features/equipment/figure/domain/figure_role.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_artwork.gen.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_layout.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
@@ -570,4 +572,90 @@ void main() {
     );
     expect(chipTexts(tester).single, contains('-0.8 kg'));
   });
+
+  group('gear that blends into the tile is edged (issue #5249)', () {
+    // A piece of torso gear with a fixed dark fill.
+    final darkPiece = trimArtwork.values.firstWhere(
+      (p) =>
+          p.segment == TrimSegment.torso &&
+          p.paths.any((x) => x.role == FigureRole.gearDark),
+    );
+    TrimScene withDarkGear() => scene([
+      TrimElement(
+        id: 'gear',
+        label: 'Gear',
+        kind: TrimElementKind.gear,
+        sinkKg: 1,
+        spot: TrimSpot.backplate,
+        pieceIds: [darkPiece.id],
+      ),
+    ]);
+
+    Future<_RecordingCanvas> paintIn(
+      WidgetTester tester,
+      TrimScene s,
+      Brightness brightness,
+    ) async {
+      await pump(tester, s, brightness: brightness);
+      final canvas = _RecordingCanvas();
+      painterOf(tester).paint(canvas, const Size(400, 204));
+      return canvas;
+    }
+
+    testWidgets('dark gear on a dark tile gets the rim', (tester) async {
+      final canvas = await paintIn(tester, withDarkGear(), Brightness.dark);
+      final palette = painterOf(tester).palette;
+      expect(palette.needsRim(palette.gearDark), isTrue);
+      expect(canvas.strokes.where((c) => c == palette.rim), isNotEmpty);
+    });
+
+    testWidgets('a path is edged exactly when its fill blends in', (
+      tester,
+    ) async {
+      for (final brightness in Brightness.values) {
+        final canvas = await paintIn(tester, withDarkGear(), brightness);
+        final palette = painterOf(tester).palette;
+        // The body, near or far (the far limbs are shaded), is not gear.
+        final body = {
+          for (final c in [Color(palette.body), Color(palette.bodyShade)]) ...[
+            c.toARGB32(),
+            Color.lerp(c, Colors.black, 0.28)!.toARGB32(),
+          ],
+        };
+        final blending = canvas.fills
+            .where(palette.needsRim)
+            .where((c) => !body.contains(c))
+            .length;
+        expect(
+          canvas.strokes.where((c) => c == palette.rim).length,
+          blending,
+          reason: '$brightness',
+        );
+      }
+    });
+
+    testWidgets('the body is never edged', (tester) async {
+      for (final brightness in Brightness.values) {
+        final canvas = await paintIn(tester, scene(const []), brightness);
+        expect(canvas.strokes, isEmpty, reason: '$brightness');
+      }
+    });
+  });
+}
+
+/// Records the colour (as ARGB, since a paint hands back a colour that is
+/// not equal to the one it was given) of every path drawn, filled or
+/// stroked.
+class _RecordingCanvas implements Canvas {
+  final List<int> fills = [];
+  final List<int> strokes = [];
+
+  @override
+  void drawPath(Path path, Paint paint) =>
+      (paint.style == PaintingStyle.stroke ? strokes : fills).add(
+        paint.color.toARGB32(),
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
