@@ -1,4 +1,5 @@
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 
 /// Projects the CNS% at the end of the diver's last dive forward to the
 /// current moment.
@@ -8,10 +9,10 @@ import 'package:submersion/core/deco/entities/o2_exposure.dart';
 /// UI tick (see `CnsOtuPage`'s minute timer) rather than caching a stale
 /// result from the moment the data was fetched.
 ///
-/// OTU has no equivalent decay: it is tracked as daily and weekly totals
-/// against NOAA/REPEX limits, summed by `sumOtuInWindow` when the snapshot
-/// is fetched. This service only keeps the daily total from outliving its
-/// calendar day.
+/// OTU has no equivalent decay: it is tracked over the run of consecutive
+/// diving days against the REPEX limit for that run, summed by `sumOtuRun`
+/// when the snapshot is fetched. This service only ends the run once a whole
+/// day without a dive has passed.
 class CnsOtuLiveService {
   const CnsOtuLiveService._();
 
@@ -38,26 +39,31 @@ class CnsOtuLiveService {
     return CnsTable.cnsAfterSurfaceInterval(cnsAtDiveEnd, elapsed.inMinutes);
   }
 
-  /// [dailyOtu] while [now] is still the calendar day it was computed on
-  /// ([computedAt]), else 0.
+  /// [otuRun], counted up to [computedAt]'s day, as it stands at [now]: null
+  /// once a whole day has passed since its last day with a dive ([lastDay]),
+  /// and carried on into the day after [computedAt] when [now] has reached it
+  /// with no refetch yet.
   ///
-  /// Unlike CNS, OTU does not decay, but a daily total belongs to one
-  /// calendar day. The snapshot refetches itself at midnight; this keeps the
-  /// readout from showing yesterday's total as today's in the moments before
-  /// that refetch lands (or while a suspended app catches up).
+  /// The snapshot refetches itself at midnight; this keeps the readout from
+  /// showing a run that has ended in the moments before that refetch lands
+  /// (or while a suspended app catches up).
   ///
-  /// Both [computedAt] and [now] are wall-clock-as-UTC (the dive-time frame;
-  /// see `NoFlyService.wallClockNowUtc`), so comparing their calendar
-  /// components directly is correct.
-  static double currentOtuDaily({
-    required double dailyOtu,
+  /// [lastDay] and [now] are wall-clock-as-UTC (the dive-time frame; see
+  /// `NoFlyService.wallClockNowUtc`), so their calendar days compare
+  /// directly.
+  static OtuRun? currentOtuRun({
+    required OtuRun? otuRun,
+    required DateTime? lastDay,
     required DateTime computedAt,
     required DateTime now,
   }) {
-    final sameDay =
-        now.year == computedAt.year &&
-        now.month == computedAt.month &&
-        now.day == computedAt.day;
-    return sameDay ? dailyOtu : 0.0;
+    if (otuRun == null || lastDay == null) return null;
+    DateTime day(DateTime t) => DateTime.utc(t.year, t.month, t.day);
+    final today = day(now);
+    final last = day(lastDay);
+    if (today.isAfter(DateTime.utc(last.year, last.month, last.day + 1))) {
+      return null;
+    }
+    return today.isAfter(day(computedAt)) ? otuRun.nextDay : otuRun;
   }
 }

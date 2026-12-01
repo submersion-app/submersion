@@ -7,6 +7,7 @@ import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -197,12 +198,12 @@ void main() {
   }, skip: zoneHasNoDst);
 
   test('builds a snapshot from the most recent dive\'s analysis and sums OTU '
-      'across the dives in the rolling weekly window', () async {
+      'across the run of diving days it ends (#5215)', () async {
     final yesterday = today.subtract(const Duration(days: 1));
     final lastDiveEnd = yesterday.add(const Duration(hours: 12));
-    final earlierThisWeek = DiveTimes(
+    final dayBefore = DiveTimes(
       id: 'dive-0',
-      dateTime: today.subtract(const Duration(days: 3, hours: -9)),
+      dateTime: today.subtract(const Duration(days: 2, hours: -9)),
     );
     final lastDive = DiveTimes(
       id: 'dive-1',
@@ -214,7 +215,7 @@ void main() {
       lastDive,
       // A real getExecutedDiveTimesInRange query returns every dive in the
       // window, including the last dive itself, not just earlier ones.
-      weekDives: [earlierThisWeek, lastDive],
+      weekDives: [dayBefore, lastDive],
     );
     const exposure = O2Exposure(cnsEnd: 42.0, otu: 15.0, otuStart: 5.0);
     final container = containerFor(repo, {
@@ -228,16 +229,75 @@ void main() {
     expect(snapshot.lastDiveEnd, fromWallClockUtc(lastDiveEnd).toUtc());
     expect(snapshot.cnsAtDiveEnd, 42.0);
     expect(snapshot.exposure?.otu, exposure.otu);
-    // 15 (dive-1) + 80 (dive-0), not just the last dive's own OTU.
-    expect(snapshot.weeklyOtu, 95.0);
-    // Neither dive reached into today.
-    expect(snapshot.dailyOtu, 0.0);
+    // 15 (dive-1) + 80 (dive-0) over two diving days, going on into today
+    // with nothing dived yet.
+    expect(snapshot.otuRun, const OtuRun(otu: 95.0, days: 3, dayOtu: 0));
+    // The last diving day, not today: the run ends a whole day after it.
+    expect(snapshot.otuRunLastDay, yesterday);
     expect(repo.queriedDiverId, 'diver-1');
-    // Anchored to wall-clock now, not the last dive's own calendar day
-    // (see weeklyOtuProvider in profile_analysis_provider.dart for the
-    // dive-date-anchored version this intentionally does not reuse), and
-    // scoped to the active diver.
     expect(repo.weeklyRangeQueried?.diverId, 'diver-1');
+  });
+
+  test(
+    'a day without a dive before the last diving day ends the run',
+    () async {
+      final yesterday = today.subtract(const Duration(days: 1));
+      final beforeTheGap = DiveTimes(
+        id: 'dive-0',
+        dateTime: today.subtract(const Duration(days: 3, hours: -9)),
+      );
+      final lastDive = DiveTimes(
+        id: 'dive-1',
+        dateTime: yesterday.add(const Duration(hours: 10)),
+      );
+      final repo = _StubDiveRepository(
+        lastDive,
+        weekDives: [beforeTheGap, lastDive],
+      );
+      final container = containerFor(repo, {
+        'dive-1': const O2Exposure(otu: 15.0),
+        'dive-0': const O2Exposure(otu: 80.0),
+      });
+
+      final snapshot = await snapshotOf(container);
+      expect(snapshot!.otuRun, const OtuRun(otu: 15.0, days: 2, dayOtu: 0));
+    },
+  );
+
+  test('a dive surfacing exactly at midnight ends on the day before', () async {
+    // 22:30 two days ago to 00:00 yesterday: its last day is two days ago,
+    // and yesterday had no dive.
+    final entry = today
+        .subtract(const Duration(days: 2))
+        .add(const Duration(hours: 22, minutes: 30));
+    final lastDive = DiveTimes(
+      id: 'dive-1',
+      dateTime: entry,
+      entryTime: entry,
+      exitTime: today.subtract(const Duration(days: 1)),
+    );
+    final repo = _StubDiveRepository(lastDive, weekDives: [lastDive]);
+    final container = containerFor(repo, {
+      'dive-1': const O2Exposure(otu: 15.0),
+    });
+
+    final snapshot = await snapshotOf(container);
+    expect(snapshot!.otuRun, isNull);
+  });
+
+  test('no run once a whole day without a dive has passed', () async {
+    final lastDive = DiveTimes(
+      id: 'dive-1',
+      dateTime: today.subtract(const Duration(days: 2, hours: -10)),
+    );
+    final repo = _StubDiveRepository(lastDive, weekDives: [lastDive]);
+    final container = containerFor(repo, {
+      'dive-1': const O2Exposure(otu: 15.0),
+    });
+
+    final snapshot = await snapshotOf(container);
+    expect(snapshot!.otuRun, isNull);
+    expect(repo.weeklyRangeQueried, isNull);
   });
 
   test(
@@ -287,7 +347,7 @@ void main() {
     expect(snapshot!.lastDiveEnd, change.add(const Duration(hours: 1)));
   }, skip: zoneHasNoDst);
 
-  test('weekly OTU skips a dive that starts after now', () async {
+  test('the run skips a dive that starts after now', () async {
     final lastDive = DiveTimes(
       id: 'dive-1',
       dateTime: today.subtract(const Duration(hours: 14)),
@@ -308,11 +368,11 @@ void main() {
     });
 
     final snapshot = await snapshotOf(container);
-    expect(snapshot!.weeklyOtu, 15.0);
+    expect(snapshot!.otuRun?.otu, 15.0);
   });
 
   test(
-    'a last dive that crossed midnight counts only its part today',
+    'a last dive that crossed midnight marks both days and counts in full',
     () async {
       // 23:30 to 00:20 with 100 OTU; no OTU curve on the stub, so the split
       // follows elapsed time: 20 of its 50 minutes fell on today.
@@ -329,8 +389,9 @@ void main() {
       });
 
       final snapshot = await snapshotOf(container);
-      expect(snapshot!.dailyOtu, closeTo(40.0, 1e-9));
-      expect(snapshot.weeklyOtu, closeTo(100.0, 1e-9));
+      expect(snapshot!.otuRun?.days, 2);
+      expect(snapshot.otuRun?.otu, closeTo(100.0, 1e-9));
+      expect(snapshot.otuRunLastDay, today);
     },
   );
 
@@ -354,7 +415,7 @@ void main() {
     expect(snapshot!.lastDiveId, 'dive-3');
     expect(snapshot.hasProfile, isFalse);
     expect(snapshot.exposure, isNull);
-    expect(snapshot.weeklyOtu, 80.0);
+    expect(snapshot.otuRun, const OtuRun(otu: 80.0, days: 3, dayOtu: 0));
   });
 
   group('endOfDiveCompartments', () {

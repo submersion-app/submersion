@@ -1740,6 +1740,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get o2Toxicity_daily => 'Diario';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Días seguidos: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1779,9 +1784,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Última inmersión: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Semanal';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -67033,7 +67035,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Una dosis de oxígeno más lenta, para todo el cuerpo, que se acumula durante varios días de buceo. Una OTU es un minuto de oxígeno puro a 1 bar.';
+      'Una dosis de oxígeno más lenta, para todo el cuerpo, que se acumula durante varios días de buceo. Una OTU es un minuto de oxígeno puro a 1 bar; cada minuto por encima de una ppO2 de 0,5 bar suma ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (presión parcial de oxígeno)';
@@ -67498,11 +67500,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Inicio es el CNS% arrastrado de inmersiones anteriores, ya reducido por el tiempo transcurrido. Esta inmersión es lo que la propia inmersión añadió encima.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU diario y semanal';
+  String get info_term_otuWindows_label => 'OTU en días de buceo consecutivos';
 
   @override
   String get info_term_otuWindows_body =>
-      'El OTU diario cuenta cada inmersión desde medianoche y el semanal es un total móvil de los últimos siete días. Cada uno se muestra frente al límite de la aplicación para ese periodo.';
+      'Las OTU se suman a lo largo de días de buceo consecutivos y se comparan con el límite REPEX para ese número de días: 850 para un día, 1400 para dos, 2660 para siete, 4500 para quince o más. La barra del día muestra lo que queda de eso para el día, como máximo 850; un día natural sin inmersiones inicia un nuevo recuento.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 máxima';
@@ -67917,7 +67919,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'El CNS% sigue los límites de exposición a ppO2 de NOAA y baja con una semivida de 90 minutos tras la inmersión. El OTU diario se reinicia a medianoche y el semanal cubre los últimos siete días.';
+      'El CNS% sigue los límites de exposición a ppO2 de NOAA y baja con una semivida de 90 minutos tras la inmersión. El OTU se suma a lo largo de días de buceo consecutivos frente a los límites REPEX y vuelve a empezar tras un día sin bucear. Algunos ordenadores de buceo avisan antes, a 300 OTU al día; los límites de aquí siguen las tablas REPEX publicadas (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>

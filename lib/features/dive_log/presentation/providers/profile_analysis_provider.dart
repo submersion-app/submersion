@@ -10,6 +10,7 @@ import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/profile_gas_segment.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
@@ -2088,76 +2089,61 @@ final residualOtuProvider = FutureProvider.family<double, String>((
   return _computeResidualOtu(ref, diveId);
 });
 
-/// Weekly OTU rolling total for a given dive (7-day window ending on dive date).
+/// OTU over the run of consecutive diving days that ends with a dive, the
+/// figure REPEX limits (#5215).
 ///
-/// Queries the dive's own diver's dives in the 7 days leading up to its date
-/// (#3923) and sums the OTU of the current dive plus any dive that occurred at
-/// or before it. Dives logged LATER than the current dive (e.g. later the same
-/// day) are excluded so the displayed "Prior" never borrows OTU from the
-/// future (issue #407).
+/// Counts the dive's own diver's dives (#3923) at or before it: a dive later
+/// the same day must not show up as this dive's prior exposure (issue #407).
 /// A plan a logged dive never followed is excluded too (issue #3924, see
 /// [withoutUndivedPlans]).
-/// Used by O2ToxicityCard for REPEX compliance display.
-final weeklyOtuProvider = FutureProvider.family<double, String>((
+final otuRunProvider = FutureProvider.family<OtuRun, String>((
   ref,
   diveId,
 ) async {
   final repository = ref.watch(diveRepositoryProvider);
-  // Sums OTU across every dive in the surrounding week, so it goes stale when
-  // ANY of those dives is added or removed -- not just this one. The dives
-  // tick covers exactly that, or the "Prior" figure keeps counting a
-  // merged-away same-week dive after the rest of the page has refreshed
-  // (issue #974). watchAnalysisInputChanges, which the rest of the file now
-  // subscribes to, would also fire (it includes dives); the plain dives tick
-  // simply names the one table this query reads.
+  // Sums OTU across every dive in the run, so it goes stale when ANY of them
+  // is added or removed, not just this one (issue #974).
   ref.invalidateSelfWhen(repository.watchDivesChanges());
   try {
     final currentDive = await repository.getDiveTimes(diveId);
-    if (currentDive == null) return 0.0;
+    if (currentDive == null) return const OtuRun.singleDay(0);
 
     final diveDate = currentDive.effectiveEntryTime;
+    final currentEnd = currentDive.effectiveExitTime;
     final endOfDay = DateTime.utc(
       diveDate.year,
       diveDate.month,
       diveDate.day,
     ).add(const Duration(days: 1));
-    final sevenDaysAgo = endOfDay.subtract(const Duration(days: 7));
 
-    final weekDives = await repository.getDiveTimesInRange(
-      sevenDaysAgo.subtract(otuWindowLookback),
+    final runDives = await repository.getDiveTimesInRange(
+      otuRunQueryStart(diveDate),
       endOfDay,
       diverId: currentDive.diverId,
     );
-
-    // Count the current dive and any dive that occurred at or before it, but
-    // skip dives logged LATER than the current dive. The query window spans
-    // the current dive's whole calendar day, so without this guard a later
-    // same-day dive would inflate the rolling total -- and the card derives
-    // "Prior" as (weekly - thisDive), wrongly attributing the future dive's
-    // OTU to this dive's prior exposure (issue #407). Mirrors the same-day
-    // ordering discipline in [_computeResidualOtu].
-    final counted = withoutUndivedPlans(currentDive, weekDives).where(
+    final counted = withoutUndivedPlans(currentDive, runDives).where(
       (dive) => dive.id == diveId || !dive.effectiveEntryTime.isAfter(diveDate),
     );
 
-    // The window closes at the end of the dive's day, or at the dive's own
-    // end if it crossed midnight, so the dive always counts in full here.
-    final currentEnd = currentDive.effectiveExitTime;
-    return await sumOtuInWindow(
+    // The dive counts whole on the day it started, so its own Daily row
+    // reads the earlier dives that day plus this one, as on its card.
+    return await sumOtuRun(
       dives: counted,
-      from: sevenDaysAgo,
+      lastDay: diveDate,
       to: currentEnd.isAfter(endOfDay) ? currentEnd : endOfDay,
       // One-shot await (not watch), as in [_knownCnsEnd].
       analysisOf: (id) =>
           ref.container.awaitFuture(profileAnalysisProvider(id).future),
     );
   } catch (e, stackTrace) {
+    // Reported, not read as a fresh diver: the card falls back to the dive's
+    // own day and a planner follow to its logged dives.
     _log.error(
-      'Failed to calculate weekly OTU for: $diveId',
+      'Failed to calculate the OTU run for: $diveId',
       error: e,
       stackTrace: stackTrace,
     );
-    return 0.0;
+    rethrow;
   }
 });
 

@@ -2722,6 +2722,12 @@ abstract class AppLocalizations {
   /// **'Daily'**
   String get o2Toxicity_daily;
 
+  /// Label of the OTU bar for a run of consecutive diving days; days is e.g. 3 or 15+
+  ///
+  /// In en, this message translates to:
+  /// **'Days in a row: {days}'**
+  String o2Toxicity_otuRun(String days);
+
   /// No description provided for @o2Toxicity_otuSemantics.
   ///
   /// In en, this message translates to:
@@ -2774,12 +2780,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last dive: +{percent}%'**
   String o2Toxicity_lastDiveDelta(String percent);
-
-  /// No description provided for @o2Toxicity_weekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get o2Toxicity_weekly;
 
   /// No description provided for @trips_story_dayLabel.
   ///
@@ -104522,7 +104522,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_otu_body.
   ///
   /// In en, this message translates to:
-  /// **'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar.'**
+  /// **'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar; each minute above a ppO2 of 0.5 bar adds ((ppO2 − 0.5) / 0.5)^0.83 OTU.'**
   String get info_term_otu_body;
 
   /// No description provided for @info_term_ppO2_label.
@@ -105308,13 +105308,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_otuWindows_label.
   ///
   /// In en, this message translates to:
-  /// **'Daily and weekly OTU'**
+  /// **'OTU over consecutive diving days'**
   String get info_term_otuWindows_label;
 
   /// No description provided for @info_term_otuWindows_body.
   ///
   /// In en, this message translates to:
-  /// **'Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app\'s limit for that period.'**
+  /// **'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.'**
   String get info_term_otuWindows_body;
 
   /// No description provided for @info_term_maxPpO2_label.
@@ -106010,7 +106010,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_diveLog_o2Toxicity_background.
   ///
   /// In en, this message translates to:
-  /// **'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.'**
+  /// **'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving. Some dive computers warn sooner, at 300 OTU a day; the limits here follow the published REPEX tables (Hamilton, 1997).'**
   String get info_diveLog_o2Toxicity_background;
 
   /// No description provided for @info_diveLog_gasSwitches_summary.

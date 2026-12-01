@@ -1739,6 +1739,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get o2Toxicity_daily => 'Täglich';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Tage in Folge: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1778,9 +1783,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Letzter Tauchgang: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Wöchentlich';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -66852,7 +66854,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Eine langsamere Sauerstoffdosis für den ganzen Körper, die sich über mehrere Tauchtage summiert. Eine OTU entspricht einer Minute reinem Sauerstoff bei 1 bar.';
+      'Eine langsamere Sauerstoffdosis für den ganzen Körper, die sich über mehrere Tauchtage summiert. Eine OTU entspricht einer Minute reinem Sauerstoff bei 1 bar; jede Minute über einem ppO2 von 0,5 bar addiert ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (Sauerstoffpartialdruck)';
@@ -67315,11 +67317,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Start ist der aus früheren Tauchgängen mitgebrachte CNS-Wert, bereits um die vergangene Zeit verringert. Dieser Tauchgang ist das, was der Tauchgang selbst hinzugefügt hat.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU pro Tag und Woche';
+  String get info_term_otuWindows_label =>
+      'OTU über aufeinanderfolgende Tauchtage';
 
   @override
   String get info_term_otuWindows_body =>
-      'Tages-OTU zählt alle Tauchgänge seit Mitternacht, Wochen-OTU ist eine laufende Summe der letzten sieben Tage. Beide stehen neben dem Grenzwert der App für diesen Zeitraum.';
+      'OTU summieren sich über aufeinanderfolgende Tauchtage und werden mit dem REPEX-Grenzwert für so viele Tage verglichen: 850 für einen Tag, 1400 für zwei, 2660 für sieben, 4500 für fünfzehn oder mehr. Der Tagesbalken zeigt, was davon für den Tag bleibt, höchstens 850; ein Kalendertag ohne Tauchgang beginnt eine neue Zählung.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';
@@ -67733,7 +67736,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% folgt den ppO2-Belastungsgrenzen der NOAA und sinkt nach dem Tauchgang mit einer Halbwertszeit von 90 Minuten. Tages-OTU beginnt um Mitternacht neu, Wochen-OTU umfasst die letzten sieben Tage.';
+      'CNS% folgt den ppO2-Belastungsgrenzen der NOAA und sinkt nach dem Tauchgang mit einer Halbwertszeit von 90 Minuten. OTU summiert sich über aufeinanderfolgende Tauchtage gegen die REPEX-Grenzwerte und beginnt nach einem Tag ohne Tauchgang neu. Manche Tauchcomputer warnen früher, bei 300 OTU pro Tag; die Grenzwerte hier folgen den veröffentlichten REPEX-Tabellen (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
