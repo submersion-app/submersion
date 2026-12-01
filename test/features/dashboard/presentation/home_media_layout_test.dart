@@ -83,6 +83,31 @@ void main() {
     expect(rects[1].right, moreOrLessEquals(400, epsilon: 0.5));
   });
 
+  test('a sliver of an item is drawn at least the minimum tile width', () {
+    final rects = layoutHomeMedia(
+      ratios: const [1 / 3, 1.5, 1.5, 1.5],
+      size: const Size(400, 72),
+      gap: _gap,
+      minRowHeight: 72,
+      minTileWidth: 40,
+    );
+    expect(rects.first.width, greaterThanOrEqualTo(40 - 0.01));
+  });
+
+  test('a 9:16 phone video at the shortest row is not widened', () {
+    final rects = layoutHomeMedia(
+      ratios: const [9 / 16],
+      size: const Size(400, 72),
+      gap: _gap,
+      minRowHeight: 72,
+      minTileWidth: 40,
+    );
+    expect(
+      rects.single.width / rects.single.height,
+      moreOrLessEquals(9 / 16, epsilon: 0.01),
+    );
+  });
+
   test('a lone portrait photo stands at the panel height, uncropped', () {
     final rects = _layout(const [2 / 3], const Size(400, 140));
     expect(rects, hasLength(1));

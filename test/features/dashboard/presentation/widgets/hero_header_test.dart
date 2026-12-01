@@ -856,6 +856,23 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    // The pill takes what the greeting and the stats leave, so moving it
+    // by the logo must not take the greeting's room: at the startup width
+    // the greeting keeps its 320 point slot (the test font draws every
+    // glyph a full em wide, so any greeting fills it).
+    testWidgets('beside the pill the greeting keeps its 320 point slot', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 1089, dives: 412);
+      final greeting = find
+          .ancestor(
+            of: find.textContaining('Alex!'),
+            matching: find.byType(Column),
+          )
+          .first;
+      expect(tester.getSize(greeting).width, 320);
+    });
+
     // Issue #5243: the pinned banner trimmed to a 56 point logo and 10 points
     // of padding above and below.
     testWidgets('a desktop banner is 76 tall, set by its 56 point logo', (

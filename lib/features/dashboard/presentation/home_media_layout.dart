@@ -15,6 +15,9 @@ import 'package:submersion/features/media/presentation/widgets/justified_row_pac
 /// among those the one that fills the most of the panel: a full panel gets
 /// the old grid's density, a few photos are shown as large as they fit.
 ///
+/// [minTileWidth] keeps a sliver of an item wide enough to tap: the
+/// packer draws one narrower than it at that width, cropped to fit.
+///
 /// The result holds one rect per item shown, in the order of [ratios]: the
 /// newest items, as many as the rows hold. Items past them are not shown.
 List<Rect> layoutHomeMedia({
@@ -22,6 +25,7 @@ List<Rect> layoutHomeMedia({
   required Size size,
   required double gap,
   required double minRowHeight,
+  double minTileWidth = 0,
 }) {
   if (ratios.isEmpty || size.width <= 0 || size.height <= 0) return const [];
   final maxRows = math.max(
@@ -31,7 +35,7 @@ List<Rect> layoutHomeMedia({
   var best = const <Rect>[];
   var bestCover = 0.0;
   for (var count = 1; count <= maxRows; count++) {
-    final rects = _rowsAt(ratios, size, gap, count);
+    final rects = _rowsAt(ratios, size, gap, count, minTileWidth);
     final cover = rects.fold(0.0, (sum, r) => sum + r.width * r.height);
     // A hair more cover is a tie, which the fewer rows keep.
     if (rects.length > best.length ||
@@ -45,12 +49,19 @@ List<Rect> layoutHomeMedia({
 
 /// The first [count] justified rows of [ratios] packed at an equal share of
 /// [size]'s height, shrunk to fit it if they come out taller.
-List<Rect> _rowsAt(List<double> ratios, Size size, double gap, int count) {
+List<Rect> _rowsAt(
+  List<double> ratios,
+  Size size,
+  double gap,
+  int count,
+  double minTileWidth,
+) {
   final rows = packJustifiedRows(
     ratios: ratios,
     paneWidth: size.width,
     targetHeight: (size.height - gap * (count - 1)) / count,
     gap: gap,
+    minTileWidth: minTileWidth,
   ).take(count).toList();
   final height =
       rows.fold(0.0, (sum, r) => sum + r.height) + gap * (rows.length - 1);

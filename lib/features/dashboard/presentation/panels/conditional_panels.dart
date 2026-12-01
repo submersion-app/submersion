@@ -294,6 +294,11 @@ class PhotosPanel extends ConsumerWidget {
   static const double _minRowHeight = 72;
   static const double _gap = 4;
 
+  /// The narrowest a tile is drawn, so a sliver of an item can still be
+  /// tapped. Under the library's 48 so a 9:16 phone video keeps its shape
+  /// in the shortest row.
+  static const double _minTileWidth = 40;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final media = ref.watch(recentMediaProvider).value ?? const <MediaItem>[];
@@ -320,6 +325,7 @@ class PhotosPanel extends ConsumerWidget {
             size: box.biggest,
             gap: _gap,
             minRowHeight: _minRowHeight,
+            minTileWidth: _minTileWidth,
           );
           return Stack(
             children: [
