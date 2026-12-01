@@ -72,6 +72,19 @@ Finder _chip(String label) => find.descendant(
   matching: find.text(label),
 );
 
+/// Leaves only a linear descent, so the plan has no bottom a time delta can
+/// lengthen. The quick plan's one leg includes the descent (#5183), so
+/// removing a leg would empty the plan instead.
+void _dropBottom(ProviderContainer container) {
+  final leg = container.read(divePlanNotifierProvider).segments.last;
+  container
+      .read(divePlanNotifierProvider.notifier)
+      .updateSegment(
+        leg.id,
+        leg.copyWith(splitAtConfiguredRate: false, durationSeconds: 150),
+      );
+}
+
 void main() {
   testWidgets('the bar offers +depth, +time and one chip per losable gas, '
       'without a combined deviation chip', (tester) async {
@@ -289,9 +302,7 @@ void main() {
     await tester.tap(_chip('Lost EAN50'));
     await tester.pumpAndSettle();
 
-    final notifier = container.read(divePlanNotifierProvider.notifier);
-    final hold = container.read(divePlanNotifierProvider).segments.last;
-    notifier.removeSegment(hold.id);
+    _dropBottom(container);
     await tester.pumpAndSettle();
 
     expect(_chip('+5′'), findsNothing);

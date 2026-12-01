@@ -39807,6 +39807,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Bottom $depth for $minutes min, descent included';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'Deco $depth for $minutes min';
   }
@@ -55500,7 +55508,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Plan preview: Descent to $depth, bottom time $minutes minutes, ascent with safety stop';
+    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent with safety stop';
   }
 
   @override
@@ -55513,7 +55521,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Bottom time: $minutes min';
+    return 'Bottom time: $minutes min, descent included';
   }
 
   @override
@@ -67295,7 +67303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.';
+      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

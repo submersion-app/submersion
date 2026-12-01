@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -416,38 +418,37 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     }
   }
 
-  /// Add a simple dive profile as the bottom portion only: a descent and a
-  /// bottom segment. The ascent and any decompression are always computed by
-  /// the PlanEngine from the deepest segment, so authoring a fixed ascent
-  /// here would suppress real deco stops.
+  /// Add a simple dive profile as the bottom portion only. The ascent and any
+  /// decompression are always computed by the PlanEngine from the deepest
+  /// segment, so authoring a fixed ascent here would suppress real deco stops.
+  ///
+  /// [bottomTimeMinutes] counts from leaving the surface, as the logbook and
+  /// the tables count it (#5183), so the bottom is one leg split at the
+  /// plan's descent rate: the descent comes out of the bottom time. A time no
+  /// longer than the descent is raised to
+  /// [PlanSegment.minimumBottomMinutes].
   void addSimplePlan({
     required double maxDepth,
     required int bottomTimeMinutes,
   }) {
     if (state.tanks.isEmpty) return;
 
+    final minutes = math.max(
+      bottomTimeMinutes,
+      PlanSegment.minimumBottomMinutes(
+        depth: maxDepth,
+        descentRate: state.descentRate ?? _getEngineConfig().descentRate,
+      ),
+    );
     final tank = _defaultSegmentTank();
     final segments = <PlanSegment>[
-      // Descends at the plan's own rate. The old call used PlanSegment
-      // .descent without passing one, so the quick plan always dropped at
-      // the factory's hardcoded 18 m/min and ignored the rate field. An
-      // unset rate follows the diver's Settings (issue #3552).
-      PlanSegment.travel(
+      PlanSegment(
         id: _uuid.v4(),
-        fromDepth: 0,
         targetDepth: maxDepth,
-        ratePerMinute: state.descentRate ?? _getEngineConfig().descentRate,
+        durationSeconds: minutes * 60,
         tankId: tank.id,
         gasMix: tank.gasMix,
-        order: 0,
-      ),
-      PlanSegment.hold(
-        id: _uuid.v4(),
-        depth: maxDepth,
-        durationMinutes: bottomTimeMinutes,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 1,
+        splitAtConfiguredRate: true,
       ),
     ];
 

@@ -40564,6 +40564,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Fond $depth pendant $minutes min, descente comprise';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'Déco $depth pendant $minutes min';
   }
@@ -56446,7 +56454,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Aperçu du plan : descente à $depth, temps au fond $minutes minutes, remontée avec palier de sécurité';
+    return 'Aperçu du plan : descente à $depth, temps au fond $minutes minutes descente comprise, remontée avec palier de sécurité';
   }
 
   @override
@@ -56459,7 +56467,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Temps au fond : $minutes min';
+    return 'Temps au fond : $minutes min, descente comprise';
   }
 
   @override
@@ -68460,7 +68468,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Réglez la profondeur, la durée, le gaz et les conditions de l\'eau. Les limites du gaz, les paliers et le graphique des tissus se mettent à jour à chaque changement.';
+      'Réglez la profondeur, la durée, le gaz et les conditions de l\'eau. Les limites du gaz, les paliers et le graphique des tissus se mettent à jour à chaque changement. La durée compte depuis le départ de la surface : la descente, à la vitesse de descente du planificateur, en fait partie.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

@@ -24346,6 +24346,17 @@
       }
     }
   },
+  "divePlanner_segmentList_bottomWithDescent": "Bottom {depth} for {minutes} min, descent included",
+  "@divePlanner_segmentList_bottomWithDescent": {
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
   "divePlanner_segmentList_deco": "Deco {depth} for {minutes} min",
   "@divePlanner_segmentList_deco": {
     "placeholders": {
@@ -33082,10 +33093,10 @@
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
-  "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min",
+  "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
   "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",
@@ -39696,7 +39707,7 @@
   "info_calculators_blender_background": "Each gas is added up to the pressure shown and the cylinder is left to settle before the next. Fill gases and their order are configurable, so the last gas can be EAN32 instead of air.",
   "info_calculators_blender_howToUse": "Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.",
   "info_decoCalculator_summary": "A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.",
-  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.",
+  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner's descent rate is part of it.",
   "info_surfaceIntervalTool_summary": "Whether a second dive fits within no-stop limits after a surface interval, from the tissue loading carried over from the first dive.",
   "info_surfaceIntervalTool_background": "The model's 16 compartments release gas during the interval, fast ones within minutes and slow ones over hours. The leading compartment is the most loaded one and usually sets the NDL.",
   "info_surfaceIntervalTool_howToUse": "Set the first dive, the second dive and the surface interval. The result shows the minimum interval and the NDL for the second dive.",

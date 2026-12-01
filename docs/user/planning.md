@@ -95,9 +95,12 @@ keys change its depth (up and down) or its time by a minute (left and right),
 and Delete removes it.
 
 For a quick start, choose **Quick Plan** from the menu: give a depth (5 to
-40 m, default 18) and a time (5 to 120 minutes, default 45), and it replaces the
-segments with a simple square dive. **Plan as DPV mission** instead builds the
-profile from a scooter route.
+40 m, default 18) and a bottom time (up to 120 minutes, default 45), and it
+replaces the segments with a simple square dive. The bottom time counts from
+leaving the surface to the start of the ascent, the descent included, the way
+the logbook and the dive tables count it, so it is at least the descent plus a
+minute at depth. **Plan as DPV mission** instead builds
+the profile from a scooter route.
 
 ### Plan settings
 
@@ -282,10 +285,14 @@ Your current plan stays as you left it while you move around the app.
 ## Deco Calculator
 
 The deco calculator is a quick, single-screen alternative to the planner for a
-square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (0 to
+square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (up to
 120 minutes, default 30), and the **Gas Mix**: Air, EAN32, EAN36, EAN50,
 Tx 21/35 or Tx 18/45, or a custom trimix with 18 to 100% oxygen and up to 65%
-helium. You can also set the altitude and water type.
+helium. You can also set the altitude and water type. The bottom time counts
+from leaving the surface, as in the planner's Quick Plan: the descent, at the
+planner's descent rate from Settings, is part of it, so the shortest time is
+the descent plus a minute at depth. **Add to Planner** hands the planner that
+same dive, at the descent rate from Settings.
 
 The results update as you move the sliders: NDL, ceiling, TTS, GF99, surfacing
 GF, any deco stops, and the loading of all 16 tissue compartments. A gas panel

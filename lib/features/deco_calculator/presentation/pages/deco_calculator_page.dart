@@ -119,7 +119,7 @@ class DecoCalculatorPage extends ConsumerWidget {
 
   void _addToPlan(BuildContext context, WidgetRef ref) {
     final depth = ref.read(calcDepthProvider);
-    final time = ref.read(calcTimeProvider);
+    final time = ref.read(calcEffectiveTimeProvider);
     final o2 = ref.read(calcO2Provider);
     final he = ref.read(calcHeProvider);
     final gasMix = GasMix(o2: o2, he: he);
@@ -147,6 +147,10 @@ class DecoCalculatorPage extends ConsumerWidget {
     if (waterType != null) {
       planNotifier.updateWaterType(waterType);
     }
+
+    // The calculator descended at the Settings rate, so the plan does too
+    // rather than at a rate of its own (#5183).
+    planNotifier.updateRates(clearDescent: true);
 
     // Add the simple plan with calculator values
     planNotifier.addSimplePlan(maxDepth: depth, bottomTimeMinutes: time);

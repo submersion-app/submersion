@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
@@ -29,6 +30,23 @@ void main() {
     child: const SingleChildScrollView(child: SegmentList()),
   );
 
+  /// A descent to 30 m in 1:40, then 20 min at 30 m.
+  void addDescentAndBottom(ProviderContainer container) {
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    for (final (id, seconds) in [('down', 100), ('bottom', 1200)]) {
+      notifier.addSegment(
+        PlanSegment(
+          id: id,
+          targetDepth: 30,
+          durationSeconds: seconds,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+        ),
+      );
+    }
+  }
+
   ListTile tileAt(WidgetTester tester, int index) =>
       tester.widgetList<ListTile>(find.byType(ListTile)).elementAt(index);
 
@@ -39,11 +57,9 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SegmentList)),
     );
-    // Quick plan: descend to 30 m at 18 m/min (1:40, ceils to 2') then 20 min
-    // on the bottom, so the rows read RT 2' and RT 22'.
-    container
-        .read(divePlanNotifierProvider.notifier)
-        .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+    // Descend to 30 m in 1:40 (ceils to 2') then 20 min on the bottom, so
+    // the rows read RT 2' and RT 22'.
+    addDescentAndBottom(container);
     await tester.pumpAndSettle();
 
     expect(find.textContaining('RT 2\u2032'), findsOneWidget);
@@ -57,9 +73,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SegmentList)),
     );
-    container
-        .read(divePlanNotifierProvider.notifier)
-        .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+    addDescentAndBottom(container);
     await tester.pumpAndSettle();
 
     final segments = container.read(divePlanNotifierProvider).segments;

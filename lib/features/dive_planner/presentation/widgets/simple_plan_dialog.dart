@@ -1,23 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
+    show resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Simple dialog for creating a basic rectangular dive plan.
 ///
-/// This dialog allows users to quickly create a dive plan by specifying
-/// just two parameters:
-/// - Maximum depth (5-40m)
-/// - Bottom time (5-120 minutes)
-///
-/// The planner will automatically generate:
-/// - A descent segment at 18 m/min
-/// - A bottom segment at the specified depth
-/// - An ascent segment at 9 m/min
-/// - A safety stop at 5m for 3 minutes
+/// Takes a depth (5-40 m) and a bottom time (up to 120 minutes) counted from
+/// leaving the surface, descent included (#5183). The ascent and any stops
+/// are computed by the planner.
 class SimplePlanDialog extends ConsumerStatefulWidget {
   const SimplePlanDialog({super.key});
 
@@ -36,8 +34,14 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
   // it is a dive that wants real segments rather than a rectangle.
   static const _minDepthMeters = 5.0;
   static const _maxDepthMeters = 40.0;
-  static const _minBottomTime = 5.0;
   static const _maxBottomTime = 120.0;
+
+  /// The shortest bottom time at [depth], the same rule the deco calculator
+  /// applies: the descent at the plan's rate plus a minute at depth.
+  int _minBottomTimeAt(double depth) => PlanSegment.minimumBottomMinutes(
+    depth: depth,
+    descentRate: ref.read(resolvedPlanEngineConfigProvider).descentRate,
+  );
 
   void _create() {
     // Tapping Create on a touch screen leaves focus in whichever box was
@@ -56,6 +60,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
     final l10n = context.l10n;
+    ref.watch(resolvedPlanEngineConfigProvider);
 
     return AlertDialog(
       title: Text(l10n.divePlanner_action_quickPlan),
@@ -87,7 +92,10 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
             ),
             onChanged: (v) {
               if (v == null) return;
-              setState(() => _depth = units.depthToMeters(v));
+              setState(() {
+                _depth = units.depthToMeters(v);
+                _bottomTime = math.max(_bottomTime, _minBottomTimeAt(_depth));
+              });
             },
           ),
           PlanNumberField(
@@ -98,7 +106,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
             suffixText: l10n.divePlanner_label_minutesUnit,
             isInteger: true,
             allowEmpty: false,
-            min: _minBottomTime,
+            min: _minBottomTimeAt(_depth).toDouble(),
             max: _maxBottomTime,
             semanticsLabel: l10n.divePlanner_quickPlan_bottomTimeSemantics(
               _bottomTime,
