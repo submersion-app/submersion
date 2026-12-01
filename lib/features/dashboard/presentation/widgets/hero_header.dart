@@ -51,9 +51,8 @@ class HeroHeader extends ConsumerWidget {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // A wide desktop banner holds the search pill between the
-              // greeting and the stats; a narrower one keeps the room for
-              // the stats and puts a search icon by the logo.
+              // A wide desktop banner has room for the search pill by the
+              // logo; a narrower one puts a search icon in its place.
               final pill =
                   isDesktop && constraints.maxWidth >= _searchPillRowWidth;
               return Row(
@@ -62,8 +61,7 @@ class HeroHeader extends ConsumerWidget {
                   // Collapses only when there is no diver to show; brings its own
                   // gap otherwise.
                   const HeroDiverAvatar(),
-                  _greetingSlot(
-                    pill: pill,
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -166,24 +164,20 @@ class HeroHeader extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (pill) ...[
-                    const SizedBox(width: 24),
-                    // What the greeting and the stats leave, so no ocean is
-                    // left empty beside them.
-                    const Expanded(child: Center(child: HeroSearchButton())),
-                    const SizedBox(width: 24),
-                    // Their own width, up to the cap; past it they scale down.
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        maxWidth: _statsMaxWidth,
-                      ),
-                      child: const _QuietStats(),
-                    ),
-                  ] else if (isDesktop) ...[
+                  // Search sits right of the stats, by the logo, at every
+                  // desktop width: the pill where there is room, else the
+                  // icon (issue #5258).
+                  if (isDesktop) ...[
                     const SizedBox(width: 24),
                     const Expanded(flex: 2, child: _QuietStats()),
                     const SizedBox(width: 12),
-                    const HeroSearchButton(compact: true),
+                    if (pill)
+                      const SizedBox(
+                        width: _searchPillWidth,
+                        child: HeroSearchButton(),
+                      )
+                    else
+                      const HeroSearchButton(compact: true),
                   ],
                   const SizedBox(width: 16),
                   const _AboutLogo(),
@@ -211,22 +205,10 @@ class HeroHeader extends ConsumerWidget {
   /// stats keep the room and a search icon sits by the logo.
   static const double _searchPillRowWidth = 960;
 
-  /// The widest the stats take beside the pill: four of them at text scale
-  /// 1, in Roboto. With the greeting's 320 cap, the avatar, the logo and the
-  /// gaps, the row's fixed parts stay under [_searchPillRowWidth], so the
-  /// pill's slot can shrink but the row cannot overflow.
-  static const double _statsMaxWidth = 420;
-
-  /// The greeting's place in the row: its own width, up to 320 points, when
-  /// the search pill shares the row, so the pill takes the room the
-  /// greeting does not need; otherwise the room left beside the stats.
-  static Widget _greetingSlot({required bool pill, required Widget child}) =>
-      pill
-      ? ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: child,
-        )
-      : Expanded(child: child);
+  /// The search pill's width beside the stats: room for its label and the
+  /// shortcut hint. Wider than [HeroSearchButton.pillMinWidth], so it never
+  /// falls back to the icon in a row wide enough for the pill.
+  static const double _searchPillWidth = 300;
 
   String _getGreeting(BuildContext context) {
     final hour = clock.now().hour;

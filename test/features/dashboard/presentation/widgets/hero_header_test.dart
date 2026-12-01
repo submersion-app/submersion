@@ -811,17 +811,31 @@ void main() {
       }
     }
 
-    testWidgets('desktop puts search between the greeting and the stats', (
+    // Issue #5258: search sits right of the stats, by the logo, at every
+    // desktop width; the pill no longer jumps to the other side of them.
+    testWidgets('desktop puts the search pill right of the stats', (
       tester,
     ) async {
       await pumpBanner(tester, width: 1300);
       final search = tester.getRect(find.byType(HeroSearchButton));
-      final greeting = tester.getRect(find.textContaining('Alex!'));
       final stats = tester.getRect(find.text('DIVES'));
-      expect(search.left, greaterThan(greeting.right));
-      expect(search.right, lessThan(stats.left));
+      final logo = tester.getRect(find.byTooltip('About Submersion'));
+      expect(search.left, greaterThan(stats.right));
+      expect(search.right, lessThanOrEqualTo(logo.left));
       // Wide enough at 1300 for the pill, not just the icon.
       expect(find.text('Search dives, sites, buddies, gear'), findsOneWidget);
+    });
+
+    testWidgets('a narrow desktop puts the search icon right of the stats', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 900, dives: 412);
+      expect(find.text('Search dives, sites, buddies, gear'), findsNothing);
+      final search = tester.getRect(find.byType(HeroSearchButton));
+      final stats = tester.getRect(find.text('DIVES'));
+      final logo = tester.getRect(find.byTooltip('About Submersion'));
+      expect(search.left, greaterThan(stats.right));
+      expect(search.right, lessThanOrEqualTo(logo.left));
     });
 
     // Desktop windows open 1280 wide, and the extended sidebar takes 191 of
@@ -835,7 +849,11 @@ void main() {
       expect(find.text('Search dives, sites, buddies, gear'), findsOneWidget);
       final search = tester.getRect(find.byType(HeroSearchButton));
       expect(search.width, greaterThanOrEqualTo(HeroSearchButton.pillMinWidth));
-      expect(search.right, lessThan(tester.getRect(find.text('DIVES')).left));
+      expect(
+        search.left,
+        greaterThan(tester.getRect(find.text('DIVES')).right),
+      );
+      expect(tester.takeException(), isNull);
     });
 
     // Issue #5243: the pinned banner trimmed to a 56 point logo and 10 points

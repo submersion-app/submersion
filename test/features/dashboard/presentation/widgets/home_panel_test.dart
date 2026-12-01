@@ -48,36 +48,42 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets(
-      'frame uses the low container fill, an outline and 12 pt corners',
-      (tester) async {
-        await _pump(
-          tester,
-          const HomePanel(
-            title: 'Dives',
-            icon: Icons.scuba_diving,
-            accentKey: HomeAccentKeys.dives,
-            semanticsValue: '',
-            child: Text('412'),
-          ),
-        );
-        final material = tester.widget<Material>(
-          find
-              .descendant(
-                of: find.byType(HomePanel),
-                matching: find.byType(Material),
-              )
-              .first,
-        );
-        final scheme = Theme.of(
-          tester.element(find.byType(HomePanel)),
-        ).colorScheme;
-        final shape = material.shape! as RoundedRectangleBorder;
-        expect(shape.side.color, scheme.outlineVariant);
-        expect(shape.borderRadius, BorderRadius.circular(12));
-        expect(material.color, scheme.surfaceContainerLow);
-      },
-    );
+    // Issue #5258: every panel looks like Quick Actions, a plain Card, so
+    // each theme's card colour, edge, corners and shadow apply and no panel
+    // draws an outline of its own.
+    testWidgets('frame is the theme card, with no outline of its own', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const HomePanel(
+          title: 'Dives',
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
+          semanticsValue: '',
+          child: Text('412'),
+        ),
+      );
+      final card = tester.widget<Card>(
+        find.descendant(
+          of: find.byType(HomePanel),
+          matching: find.byType(Card),
+        ),
+      );
+      expect(card.color, isNull);
+      expect(card.shape, isNull);
+      expect(card.elevation, isNull);
+      expect(card.margin, EdgeInsets.zero);
+      final material = tester.widget<Material>(
+        find
+            .descendant(of: find.byType(Card), matching: find.byType(Material))
+            .first,
+      );
+      final shape = material.shape! as RoundedRectangleBorder;
+      expect(shape.side, BorderSide.none);
+      final theme = Theme.of(tester.element(find.byType(HomePanel)));
+      expect(material.color, homePanelFill(theme));
+    });
 
     testWidgets('title is shown in sentence case with its accent icon', (
       tester,

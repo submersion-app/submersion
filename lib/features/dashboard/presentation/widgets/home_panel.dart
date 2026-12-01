@@ -20,7 +20,7 @@ double homeRowHeight(HomePanelHeight height, BuildContext context) {
   return base * scale;
 }
 
-/// The frame every Home panel shares: a lifted box with an accent icon and
+/// The frame every Home panel shares: the theme's card with an accent icon and
 /// a sentence-case title, optional trailing text, and content that fills
 /// the rest of the panel's fixed height. The accent is the colour of the
 /// area the panel opens; charts and large numbers inside read it through
@@ -113,16 +113,14 @@ class HomePanel extends StatelessWidget {
         ],
       ],
     );
-    // Lifted off the page by a hairline as well as the fill: the low
-    // container colour alone drops to about 1.04 contrast from the page in
-    // the light presets, and the outline keeps each panel's edge.
-    final box = Material(
-      color: homePanelFill(theme),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+    // A plain Card, as Quick Actions is (issue #5258), so every panel takes
+    // the theme's own card: its colour, corners and shadow, and an edge only
+    // where the theme gives its cards one. The panel's own Semantics below
+    // is the node a screen reader hears, so the card adds none.
+    final box = Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      semanticContainer: false,
       child: InkWell(
         onTap: onTap,
         child: Padding(

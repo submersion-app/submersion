@@ -24,9 +24,11 @@ class HeroSearchButton extends ConsumerWidget {
   /// The pill's widest, so it reads as a field and not a bar.
   static const double pillMaxWidth = 440;
 
-  /// 30% black under white text: 5.18:1 over the light ocean's brightest
-  /// stop, so the label clears 4.5:1 with room for the shimmer.
-  static const Color pillFill = Color(0x4D000000);
+  /// 25% black under white text: 4.62:1 over the light ocean's brightest
+  /// stop, so the label clears 4.5:1. The lightest tint that does: at 15%
+  /// it falls to 3.7:1. It was 30% with a white outline, which made the
+  /// pill the loudest thing in the banner (issue #5258).
+  static const Color pillFill = Color(0x40000000);
 
   /// The Cmd/Ctrl+F hint for [platform], or null where a keyboard is not a
   /// given (phones and tablets).
@@ -77,7 +79,6 @@ class HeroSearchButton extends ConsumerWidget {
   Widget _pill(BuildContext context, WidgetRef ref, String label) {
     final theme = Theme.of(context);
     final shortcut = shortcutLabel(defaultTargetPlatform);
-    final edge = Colors.white.withValues(alpha: 0.35);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: pillMaxWidth, minHeight: 44),
       child: Semantics(
@@ -85,7 +86,9 @@ class HeroSearchButton extends ConsumerWidget {
         label: label,
         child: Material(
           color: pillFill,
-          shape: StadiumBorder(side: BorderSide(color: edge)),
+          // No outline: the tint alone marks the field, as quietly as the
+          // stats beside it.
+          shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () => _open(context, ref),
@@ -109,22 +112,10 @@ class HeroSearchButton extends ConsumerWidget {
                     ),
                     if (shortcut != null) ...[
                       const SizedBox(width: 8),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          border: Border.all(color: edge),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 1,
-                          ),
-                          child: Text(
-                            shortcut,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: Colors.white,
-                            ),
-                          ),
+                      Text(
+                        shortcut,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: Colors.white,
                         ),
                       ),
                     ],

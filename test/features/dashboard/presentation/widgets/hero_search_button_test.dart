@@ -81,6 +81,36 @@ void main() {
     expect(tester.getSize(pill).width, 420);
   });
 
+  // Issue #5258: the pill was the loudest thing in the banner. It keeps a
+  // light tint and draws no outline, nor does its shortcut hint.
+  testWidgets('the pill and its shortcut hint draw no outline', (tester) async {
+    await _pump(tester, slotWidth: 420);
+    final material = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(HeroSearchButton),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(material.color, HeroSearchButton.pillFill);
+    expect((material.shape! as StadiumBorder).side, BorderSide.none);
+    final outlined = find.descendant(
+      of: find.byType(HeroSearchButton),
+      matching: find.byWidgetPredicate(
+        (w) =>
+            w is DecoratedBox &&
+            w.decoration is BoxDecoration &&
+            (w.decoration as BoxDecoration).border != null,
+      ),
+    );
+    expect(outlined, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  test('the pill is a lighter tint than the old 30% black', () {
+    expect(HeroSearchButton.pillFill.a, lessThan(0.3));
+  });
+
   testWidgets('the pill stops growing past its widest', (tester) async {
     await _pump(tester, slotWidth: 900);
     expect(

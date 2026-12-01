@@ -390,6 +390,50 @@ void main() {
     }
   });
 
+  // Issue #5258: each tile is its photo's shape, so nothing is cropped.
+  testWidgets('recent media tiles keep each photo and video at its shape', (
+    tester,
+  ) async {
+    MediaItem item(String id, MediaType type, int width, int height) =>
+        MediaItem(
+          id: id,
+          diveId: 'd1',
+          mediaType: type,
+          sourceType: MediaSourceType.platformGallery,
+          filePath: '/tmp/$id',
+          width: width,
+          height: height,
+          takenAt: DateTime(2026, 7, 1),
+          createdAt: DateTime(2026, 7, 1),
+          updatedAt: DateTime(2026, 7, 1),
+        );
+    final media = [
+      item('landscape', MediaType.photo, 3000, 2000),
+      item('portrait', MediaType.photo, 2000, 3000),
+      item('video', MediaType.video, 1920, 1080),
+      item('square', MediaType.photo, 1000, 1000),
+    ];
+    await pumpPanel(
+      tester,
+      const PhotosPanel(),
+      // Tall enough for two rows, so all four show.
+      width: 500,
+      height: 300,
+      overrides: [recentMediaProvider.overrideWith((ref) async => media)],
+    );
+    final views = find.byType(MediaItemView);
+    expect(views, findsNWidgets(media.length));
+    for (final e in views.evaluate()) {
+      final view = e.widget as MediaItemView;
+      final tile = tester.getSize(find.byWidget(view));
+      expect(
+        tile.width / tile.height,
+        moreOrLessEquals(view.item.width! / view.item.height!, epsilon: 0.02),
+        reason: view.item.id,
+      );
+    }
+  });
+
   testWidgets('latest vs average with no average draws no bars', (
     tester,
   ) async {
