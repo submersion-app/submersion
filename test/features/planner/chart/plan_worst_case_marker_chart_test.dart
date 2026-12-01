@@ -26,6 +26,8 @@ const _worstCase = PlanChartWorstCase(
   runtimeSeconds: 1200,
   depthMeters: 30,
   ttsSeconds: 900,
+  ttsMinutes: 15,
+  atMinutes: 20,
   litersRequired: 1500,
   availableLiters: 2000,
   sufficient: true,

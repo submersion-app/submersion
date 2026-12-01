@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:equatable/equatable.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -272,7 +273,9 @@ class DiveDetailProfileSection extends ConsumerWidget {
         HeaderInfoButton(
           title: context.l10n.diveLog_detail_section_diveProfile,
           height: 40,
-          width: 40,
+          // Its icon ends the row; the gap to the compact button
+          // before it stays as between those buttons (issue #5242).
+          width: HeaderInfoButton.endAlignedWidth(40),
           content: diveProfileInfoFor,
         ),
       ],
@@ -281,10 +284,18 @@ class DiveDetailProfileSection extends ConsumerWidget {
     // What follows a provider around the chart watches it in a widget of its
     // own. A watch here would hand the chart a new host each time it fired,
     // whatever the host's own narrowed reads decided.
+    //
+    // The chart's bubble rises past the card's top edge, and a card paints
+    // its outline over its child by default, so in a theme whose cards carry
+    // one the edge ran through the bubble (issue #5263). Paint it beneath.
     Widget card(Widget child) => editing != null
         ? child
         : Card(
-            child: Padding(padding: const EdgeInsets.all(12), child: child),
+            borderOnForeground: false,
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s12),
+              child: child,
+            ),
           );
     return ProfileLegendSnapshotScope(
       child: card(

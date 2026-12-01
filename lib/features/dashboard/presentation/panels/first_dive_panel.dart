@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
@@ -14,6 +15,8 @@ class FirstDivePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return HomePanel(
+      icon: Icons.home_outlined,
+      accentKey: HomeAccentKeys.dashboard,
       title: l10n.dashboard_key_dives,
       semanticsValue: l10n.dashboard_panel_firstDive,
       // Clip: at large text in a long language the buttons wrap onto a

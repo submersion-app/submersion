@@ -109,7 +109,12 @@ class _LoggedDiveResultsState extends ConsumerState<LoggedDiveResults> {
           if (plan != null) _AsPlanned(diveId: logged.id, plan: plan),
           KeyedSubtree(
             key: _warningsKey,
-            child: SafetyReviewSection(diveId: logged.id),
+            // Flush with the As planned content above it, as the card sat
+            // before the dive page's cards took the theme's margin (#5242).
+            child: SafetyReviewSection(
+              diveId: logged.id,
+              margin: EdgeInsets.zero,
+            ),
           ),
         ],
       ),

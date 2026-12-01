@@ -2,11 +2,13 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/presentation/widgets/ocean_background.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dashboard/presentation/panels/key_numbers_panel.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/hero_diver_avatar.dart';
+import 'package:submersion/features/dashboard/presentation/widgets/hero_search_button.dart';
 import 'package:submersion/features/insights/domain/career_totals.dart';
 import 'package:submersion/features/insights/presentation/providers/career_totals_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -41,111 +43,197 @@ class HeroHeader extends ConsumerWidget {
         child: Padding(
           // Compact insets; tightest on the right so the logo sits close
           // to the banner edge.
-          padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Collapses only when there is no diver to show; brings its own
-              // gap otherwise.
-              const HeroDiverAvatar(),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Greeting. A reload (a diver switch) keeps the last
-                    // name, as the avatar beside it keeps the last diver.
-                    diverAsync.when(
-                      skipLoadingOnReload: true,
-                      data: (diver) {
-                        final greeting = _getGreeting(context);
-                        final name =
-                            diver?.name.split(' ').first ??
-                            context.l10n.dashboard_hero_diverFallbackName;
-                        return Text(
-                          context.l10n.dashboard_greeting_withName(
-                            greeting,
-                            name,
+          padding: const EdgeInsets.fromLTRB(
+            _leadingInset,
+            _verticalInset,
+            Spacing.s12,
+            _verticalInset,
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // A wide desktop banner has room for the search pill by the
+              // logo; a narrower one puts a search icon in its place.
+              final pill =
+                  isDesktop && constraints.maxWidth >= _searchPillRowWidth;
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Collapses only when there is no diver to show; brings its own
+                  // gap otherwise.
+                  const HeroDiverAvatar(),
+                  _greetingSlot(
+                    pill: pill,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Greeting. A reload (a diver switch) keeps the last
+                        // name, as the avatar beside it keeps the last diver.
+                        diverAsync.when(
+                          skipLoadingOnReload: true,
+                          data: (diver) {
+                            final greeting = _getGreeting(context);
+                            final name =
+                                diver?.name.split(' ').first ??
+                                context.l10n.dashboard_hero_diverFallbackName;
+                            return Text(
+                              context.l10n.dashboard_greeting_withName(
+                                greeting,
+                                name,
+                              ),
+                              // Two lines at most: the banner stays pinned, so
+                              // a long name at a large text size must not push
+                              // the panels off the screen.
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            );
+                          },
+                          loading: () => Text(
+                            context.l10n.dashboard_greeting_withoutName(
+                              _getGreeting(context),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                          error: (_, _) => Text(
+                            context.l10n.dashboard_greeting_withoutName(
+                              _getGreeting(context),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        );
-                      },
-                      loading: () => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
                         ),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        // Desktop shows the greeting alone; the quiet center
+                        // stats carry the numbers.
+                        if (!isDesktop) ...[
+                          const SizedBox(height: 4),
+                          // Headline stats (phone)
+                          // A reload (pull to refresh) keeps the last totals
+                          // on screen rather than flashing the loading line.
+                          careerAsync.when(
+                            skipLoadingOnReload: true,
+                            data: (career) {
+                              final screenWidth = MediaQuery.sizeOf(
+                                context,
+                              ).width;
+                              final isNarrow = screenWidth < 600;
+                              return Text(
+                                career.combinedDives == 0
+                                    ? _noDivesHeadline(context, ref)
+                                    : _buildHeadlineStats(
+                                        context,
+                                        career,
+                                        isNarrow: isNarrow,
+                                      ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                ),
+                              );
+                            },
+                            loading: () => Text(
+                              context.l10n.dashboard_hero_loading,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
+                            error: (_, _) => Text(
+                              context.l10n.dashboard_hero_error,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: Colors.white.withValues(alpha: 0.9),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  // Search sits right of the stats, by the logo, at every
+                  // desktop width (issue #5258): the pill where there is
+                  // room, else the icon.
+                  if (pill) ...[
+                    const SizedBox(width: 24),
+                    // Their own width, up to the cap; past it they scale down.
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: _statsMaxWidth,
                       ),
-                      error: (_, _) => Text(
-                        context.l10n.dashboard_greeting_withoutName(
-                          _getGreeting(context),
-                        ),
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
+                      child: const _QuietStats(),
+                    ),
+                    const SizedBox(width: 24),
+                    // What the greeting and the stats leave, so no ocean is
+                    // left empty beside them.
+                    const Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: HeroSearchButton(),
                       ),
                     ),
-                    // Desktop shows the greeting alone; the quiet center
-                    // stats carry the numbers.
-                    if (!isDesktop) ...[
-                      const SizedBox(height: 4),
-                      // Headline stats (phone)
-                      // A reload (pull to refresh) keeps the last totals
-                      // on screen rather than flashing the loading line.
-                      careerAsync.when(
-                        skipLoadingOnReload: true,
-                        data: (career) {
-                          final screenWidth = MediaQuery.sizeOf(context).width;
-                          final isNarrow = screenWidth < 600;
-                          return Text(
-                            career.combinedDives == 0
-                                ? _noDivesHeadline(context, ref)
-                                : _buildHeadlineStats(
-                                    context,
-                                    career,
-                                    isNarrow: isNarrow,
-                                  ),
-                            style: theme.textTheme.bodyLarge?.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
-                            ),
-                          );
-                        },
-                        loading: () => Text(
-                          context.l10n.dashboard_hero_loading,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                        error: (_, _) => Text(
-                          context.l10n.dashboard_hero_error,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                      ),
-                    ],
+                  ] else if (isDesktop) ...[
+                    const SizedBox(width: 24),
+                    const Expanded(flex: 2, child: _QuietStats()),
+                    const SizedBox(width: 12),
+                    const HeroSearchButton(compact: true),
                   ],
-                ),
-              ),
-              if (isDesktop) ...[
-                const SizedBox(width: 24),
-                const Expanded(flex: 2, child: _QuietStats()),
-              ],
-              const SizedBox(width: 16),
-              const _AboutLogo(),
-            ],
+                  const SizedBox(width: 16),
+                  const _AboutLogo(),
+                ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+
+  /// The inset before the avatar, wider than the right one, which is kept
+  /// tightest so the logo sits close to the banner edge.
+  static const double _leadingInset = 18;
+
+  /// Above and below the content. The banner stays pinned above the panels,
+  /// so every point here comes out of their room; kept just clear of the
+  /// logo and the text (issue #5243).
+  static const double _verticalInset = 10;
+
+  /// The banner row's width from which the search pill shows. Desktop
+  /// windows open 1280 wide, and with the sidebar extended Home's banner row
+  /// is about 1035 of that, so the pill shows at startup. Below this the
+  /// stats keep the room and a search icon sits by the logo.
+  static const double _searchPillRowWidth = 960;
+
+  /// The widest the stats take beside the pill: four of them at text scale
+  /// 1, in Roboto. With the greeting's 320 cap, the avatar, the logo and the
+  /// gaps, the row's fixed parts stay under [_searchPillRowWidth], so the
+  /// pill's slot can shrink but the row cannot overflow.
+  static const double _statsMaxWidth = 420;
+
+  /// The greeting's place in the row: its own width, up to 320 points, when
+  /// the search pill shares the row, so the pill takes the room the
+  /// greeting does not need; otherwise the room left beside the stats.
+  static Widget _greetingSlot({required bool pill, required Widget child}) =>
+      pill
+      ? ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 320),
+          child: child,
+        )
+      : Expanded(child: child);
 
   String _getGreeting(BuildContext context) {
     final hour = clock.now().hour;
@@ -290,9 +378,14 @@ class _QuietStats extends ConsumerWidget {
 
 /// The app icon closing the banner: opens About Submersion, as the compact
 /// bar's logo does. One button node, named by its tooltip, with a tap target
-/// no smaller than the 64 point icon.
+/// no smaller than the icon.
 class _AboutLogo extends StatelessWidget {
   const _AboutLogo();
+
+  /// At the usual text size this sets the desktop banner's height (with the
+  /// vertical insets), since the greeting there is one line; a larger text
+  /// size or a wrapped greeting grows the banner past it (issue #5243).
+  static const double _size = 56;
 
   @override
   Widget build(BuildContext context) {
@@ -303,7 +396,7 @@ class _AboutLogo extends StatelessWidget {
       style: IconButton.styleFrom(
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
-      icon: Image.asset('assets/icon/icon.png', width: 64, height: 64),
+      icon: Image.asset('assets/icon/icon.png', width: _size, height: _size),
     );
   }
 }

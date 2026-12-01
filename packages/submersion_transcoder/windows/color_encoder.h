@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "overlay_blend.h"
+
 namespace submersion_transcoder {
 
 // One key of the app's colour timeline: the 4x5 matrix (row-major; offsets on
@@ -29,11 +31,18 @@ struct ColorEncodeResult {
 // frame timing, bit depth, HDR colour tags and the audio. Writes
 // "<output>.tmp" and renames it on success; never leaves the .tmp behind.
 // Runs on the calling thread, which must be a worker thread.
+//
+// With an `overlay` (issue #5143), its sprites are blended over every frame
+// after the correction, at SDR reference white in HDR. With a `short_side`
+// (0 for none), the copy is brought down so its short side is that, never
+// up; the overlay's rects are in pixels of that output size.
 ColorEncodeResult EncodeWithColor(const std::wstring& source,
                                   const std::wstring& output,
                                   const std::vector<TimelineKey>& keys,
                                   const std::function<void(double)>& progress,
-                                  const std::atomic<bool>& cancelled);
+                                  const std::atomic<bool>& cancelled,
+                                  const OverlaySpec* overlay = nullptr,
+                                  int short_side = 0);
 
 }  // namespace submersion_transcoder
 

@@ -319,6 +319,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   'dive_weights': {
     'amount_kg': 'kg',
     'label': 'The diver\'s own name for this weight, e.g. "Top pocket"',
+    'side': 'the side this weight is carried on, \'left\' or \'right\'',
     'weight_type': 'Integrated, Belt, Trim, Ankle, Backplate, Other',
   },
   'diver_settings': {
@@ -357,6 +358,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'equipment_arrangement': 'the gear arrangement as JSON, moved here from the app-wide `equipment_arrangement` settings key',
     'equipment_collapsed_groups': 'the Equipment page\'s folded group keys, a JSON list',
     'equipment_default_statuses': 'the statuses the Equipment list\'s default view shows, a JSON array of EquipmentStatus names',
+    'equipment_detail_sections': 'Gear item page card order and visibility: JSON array of {id, visible}',
     'equipment_group_by_location': 'the Equipment page\'s group-by-location switch, moved here from the app-wide `equipment_group_by_location` key',
     'favourite_dive_type_ids': 'the dive types this diver starred to list first in the pickers, a sorted JSON list of ids',
     'first_day_of_week': 'the day a week starts on, a FirstDayOfWeek name',
@@ -427,6 +429,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'diving_since': 'year, e.g. 1990',
     'emergency_contact2_name': 'Secondary emergency contact',
     'emergency_contact_name': 'Emergency contact',
+    'emergency_tag_share': 'emergency tag: what the diver puts on their emergency tag, as JSON (null = defaults)',
     'insurance_emergency_phone': 'The insurer\'s 24-hour dive emergency assistance line, and its general or office line',
     'insurance_expiry_date': 'Unix timestamp',
     'insurance_provider': 'Insurance',
@@ -849,6 +852,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'date': 'Unix timestamp',
     'planned_dives': 'the day\'s planned dives for the fill forecast',
   },
+  'trip_site_wishes': {
+    'checked_off_at': 'When the diver ticked the wish off by hand',
+  },
   'trips': {
     'divers_sharing_cylinders': 'the fill forecast\'s inputs: how many divers breathe from the trip\'s cylinders, and a dives-per-day target (null derives it)',
     'end_date': 'Unix timestamp',
@@ -859,5 +865,6 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'weight_preset_entries': {
     'label': 'The diver\'s own name for this entry, copied to and from a dive\'s weights',
+    'side': 'the side this entry is carried on, \'left\' or \'right\', copied to and from a dive\'s weights',
   },
 };

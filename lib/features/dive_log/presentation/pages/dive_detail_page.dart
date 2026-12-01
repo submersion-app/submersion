@@ -46,6 +46,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_health_
 import 'package:submersion/features/dive_log/presentation/providers/download_target_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/flight_window_warning_banner.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_header_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_list_cursor_bridge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_health_section.dart';
 import 'package:submersion/features/dive_lab/presentation/what_if_entry.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
@@ -632,29 +633,39 @@ class _DiveDetailPageState extends ConsumerState<DiveDetailPage>
         ref.watch(pinProfileOnScrollProvider) &&
         layout == DiveDetailLayout.detailed &&
         _chartPointCount(dive) >= 2;
-    // Always in the tree, switched by `enabled`, so turning the strip on or
-    // off never rebuilds the scroll view under a new parent and resets it.
-    final content = PinnedProfileOverlay(
-      key: ValueKey('pinnedProfile_${dive.id}'),
-      dive: dive,
-      profileKey: _profileSectionKey,
-      enabled: pinProfile,
-      chartViewport: _profileViewport,
-      // A live copy of the card, squashed as it pins: the same section, its
-      // chart filling whatever height is left and showing the zoom window
-      // the overlay hands it.
-      squashedCard: (context, onPlotFrame, viewport) =>
-          DiveDetailProfileSection(
-            diveId: dive.id,
-            exportKey: _pinnedProfileExportKey,
-            onSafetyFindingDetails: _scrollToSafetySection,
-            onSetPrimarySource: _setPrimarySourceOperation,
-            onOpenInNotes: _scrollToNotes,
-            fillHeight: true,
-            onPlotFrame: onPlotFrame,
-            viewport: viewport,
-          ),
-      child: body,
+    // The list's mini profile shares this dive's cursor in seconds (#5223).
+    // Only this Consumer rebuilds when the chart's series changes.
+    final content = Consumer(
+      builder: (context, ref, child) => DiveListCursorBridge(
+        diveId: dive.id,
+        chartProfile: watchChartProfile(ref, dive),
+        child: child!,
+      ),
+      // Always in the tree, switched by `enabled`, so turning the strip on
+      // or off never rebuilds the scroll view under a new parent and resets
+      // it.
+      child: PinnedProfileOverlay(
+        key: ValueKey('pinnedProfile_${dive.id}'),
+        dive: dive,
+        profileKey: _profileSectionKey,
+        enabled: pinProfile,
+        chartViewport: _profileViewport,
+        // A live copy of the card, squashed as it pins: the same section, its
+        // chart filling whatever height is left and showing the zoom window
+        // the overlay hands it.
+        squashedCard: (context, onPlotFrame, viewport) =>
+            DiveDetailProfileSection(
+              diveId: dive.id,
+              exportKey: _pinnedProfileExportKey,
+              onSafetyFindingDetails: _scrollToSafetySection,
+              onSetPrimarySource: _setPrimarySourceOperation,
+              onOpenInNotes: _scrollToNotes,
+              fillHeight: true,
+              onPlotFrame: onPlotFrame,
+              viewport: viewport,
+            ),
+        child: body,
+      ),
     );
 
     // Embedded mode: Return content with a compact header bar (no Scaffold)

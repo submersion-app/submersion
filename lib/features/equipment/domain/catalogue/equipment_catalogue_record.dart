@@ -8,19 +8,22 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 /// wins over the others (program rule 4).
 enum CataloguePublisher { manufacturer, libdivecomputer, thirdParty }
 
-/// A page a catalogue record's facts were read from, and which fields.
+/// A page or document a catalogue record's facts were read from, and which
+/// fields.
 class EquipmentCatalogueSource extends Equatable {
   const EquipmentCatalogueSource({
-    required this.url,
     required this.publisher,
+    this.url,
     this.checked,
     this.fields = const {},
   });
 
-  final String url;
+  /// The page, always https; null for a document that is not on the web,
+  /// such as a printed catalogue or an old manual (issue #5219).
+  final String? url;
   final CataloguePublisher publisher;
 
-  /// When the page was read.
+  /// When the page or document was read.
   final DateTime? checked;
 
   /// The record fields this page gives: `manufacturer`, `model`,

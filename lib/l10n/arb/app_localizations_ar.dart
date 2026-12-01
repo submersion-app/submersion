@@ -1784,6 +1784,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get o2Toxicity_daily => 'يومي';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'أيام متتالية: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1823,9 +1828,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'الغطسة الأخيرة: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'أسبوعي';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -8816,6 +8818,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_tooltip_removeWeight => 'إزالة';
 
   @override
+  String get diveLog_weight_side_label => 'الجانب';
+
+  @override
+  String get diveLog_weight_side_both => 'كلاهما';
+
+  @override
+  String get diveLog_weight_side_left => 'يسار';
+
+  @override
+  String get diveLog_weight_side_right => 'يمين';
+
+  @override
   String diveLog_edit_tripSuggested(Object name) {
     return 'مقترح: $name';
   }
@@ -11064,7 +11078,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_sitePicker_noSites => 'لا توجد مواقع غوص بعد';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => 'بالقرب من مواقع غطساتك الأخرى';
+  String get diveLog_sitePicker_sortedByArea =>
+      'مواقع هذه الرحلة والقريبة منها';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'مرتبة حسب المسافة';
@@ -13005,6 +13020,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_import_quickSearch_maldives => 'المالديف';
 
   @override
+  String get diveSites_import_quickSearch_mediterranean => 'البحر المتوسط';
+
+  @override
   String get diveSites_import_quickSearch_philippines => 'الفلبين';
 
   @override
@@ -13498,6 +13516,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveSites_gapReview_sectionUpdated(int count) {
+    return 'حُدّثت في الكتالوج ($count)';
+  }
+
+  @override
+  String diveSites_gapReview_changed(String fields) {
+    return 'تغيّر: $fields';
+  }
+
+  @override
+  String diveSites_gapReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (قيمتك $yours)';
+  }
+
+  @override
   String get diveSites_gapReview_empty =>
       'مواقعك تحتوي بالفعل على كل ما لدى الكتالوج المدمج عنها.';
 
@@ -13553,6 +13590,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_gapCompare_yours => 'موقعك';
 
   @override
+  String diveSites_gapCompare_was(String value) {
+    return 'كانت $value';
+  }
+
+  @override
   String get diveSites_gapCompare_record => 'السجل المدمج';
 
   @override
@@ -13594,6 +13636,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveSites_gapLine_linked =>
       'لدى الكتالوج المدمج تفاصيل إضافية عن هذا الموقع.';
+
+  @override
+  String get diveSites_gapLine_updated =>
+      'لدى الكتالوج المدمج تفاصيل محدَّثة عن هذا الموقع.';
 
   @override
   String get diveSites_gapLine_unlinked =>
@@ -21090,15 +21136,15 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       many:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       few:
-          'يحتوي $count منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي $count منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       two:
-          'يحتوي اثنان منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي اثنان منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
       one:
-          'يحتوي واحد منها على تعليق أو علامة مفضلة محفوظة في Submersion، وستُفقد هذه التفاصيل.',
+          'يحتوي واحد منها على تفاصيل محفوظة في Submersion فقط (تعليق أو مفضلة أو وسوم أو أنواع أو أشخاص أو معدات)، وستُفقد هذه التفاصيل.',
     );
     return '$_temp0';
   }
@@ -21813,6 +21859,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_perdixOverlay_labelTank => 'TANK';
 
   @override
+  String get media_perdixOverlay_labelCylinders => 'الأسطوانات';
+
+  @override
+  String get media_perdixOverlay_cylinderLeft => 'يسار';
+
+  @override
+  String get media_perdixOverlay_cylinderRight => 'يمين';
+
+  @override
+  String get media_perdixOverlay_cylinderOxygen => 'O2';
+
+  @override
+  String get media_perdixOverlay_cylinderDiluent => 'DIL';
+
+  @override
   String get media_perdixOverlay_labelTemp => 'الحرارة';
 
   @override
@@ -21974,6 +22035,96 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get media_share_videoInterrupted =>
       'توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.';
+
+  @override
+  String get media_overlayExport_action => 'تصدير مع الطبقات';
+
+  @override
+  String get media_overlayExport_layers => 'الطبقات';
+
+  @override
+  String get media_overlayExport_layerFace => 'كمبيوتر الغوص';
+
+  @override
+  String get media_overlayExport_layerProfile => 'ملف الغوص';
+
+  @override
+  String get media_overlayExport_layerSpecies => 'أسماء الأنواع';
+
+  @override
+  String get media_overlayExport_size => 'حجم الطبقات';
+
+  @override
+  String get media_overlayExport_sizeSmall => 'صغير';
+
+  @override
+  String get media_overlayExport_sizeMedium => 'متوسط';
+
+  @override
+  String get media_overlayExport_sizeLarge => 'كبير';
+
+  @override
+  String get media_overlayExport_resolution => 'الدقة';
+
+  @override
+  String get media_overlayExport_resolutionOriginal => 'الأصلية';
+
+  @override
+  String get media_overlayExport_save => 'حفظ';
+
+  @override
+  String get media_overlayExport_share => 'مشاركة';
+
+  @override
+  String get media_overlayExport_reasonNoDive => 'لا توجد غطسة مرتبطة';
+
+  @override
+  String get media_overlayExport_reasonNotPositioned => 'غير مطابق لملف الغوص';
+
+  @override
+  String get media_overlayExport_reasonNoProfile => 'لا يوجد ملف غوص';
+
+  @override
+  String get media_overlayExport_reasonNotAnalysed => 'لم يُحلَّل للأنواع';
+
+  @override
+  String get media_overlayExport_reasonNoNames => 'لم يُسمَّ أي نوع';
+
+  @override
+  String media_overlayExport_scanned(String done, String total) {
+    return 'تم فحص $done من $total';
+  }
+
+  @override
+  String get media_overlayExport_noVideoHere =>
+      'تصدير الفيديو غير متاح على Linux';
+
+  @override
+  String media_overlayExport_done(int exported, int skipped) {
+    return 'تم التصدير: $exported. تم التخطي: $skipped.';
+  }
+
+  @override
+  String get media_overlayExport_saved => 'تم الحفظ';
+
+  @override
+  String get media_overlayExport_saveFailed =>
+      'تعذّر حفظ التصدير. حاول مرة أخرى.';
+
+  @override
+  String media_overlayExport_failed(int count) {
+    return 'تعذّر التصدير: $count';
+  }
+
+  @override
+  String get media_overlayExport_dragHint =>
+      'اسحب كمبيوتر الغوص أو الملف لتحريكه';
+
+  @override
+  String get media_overlayExport_previewPosition => 'موضع المعاينة';
+
+  @override
+  String get media_overlayExport_nothing => 'لا يوجد هنا ما يمكن تصديره';
 
   @override
   String get media_photoViewer_failedToWriteMetadata =>
@@ -23859,6 +24010,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get planning_card_weightCalculator_title => 'حاسبة الأوزان';
 
   @override
+  String get planning_card_trimCalculator_title => 'حاسبة التوازن';
+
+  @override
+  String get planning_card_trimCalculator_subtitle =>
+      'كيف يوازنك الرصاص والمعدات';
+
+  @override
   String get planning_info_disclaimer =>
       'هذه الأدوات لأغراض التخطيط فقط. تحقق دائمًا من الحسابات واتبع تدريبك على الغوص.';
 
@@ -24482,6 +24640,474 @@ class AppLocalizationsAr extends AppLocalizations {
   String get buoyancy_minDitchable => 'أدنى وزن قابل للإسقاط';
 
   @override
+  String get trim_card_caption =>
+      'لفحص التوقف الآمن، مع الغاز المتبقي حينها. يصوّر الميل قوة الشد، لا زاوية.';
+
+  @override
+  String get trim_card_openCalculator => 'تحقق من التوازن';
+
+  @override
+  String get trim_calculator_changeDive => 'تغيير الغطسة';
+
+  @override
+  String get trim_calculator_pickDive => 'اختر غطسة';
+
+  @override
+  String get trim_calculator_searchDives => 'ابحث في الغطسات';
+
+  @override
+  String trim_calculator_noMatches(String query) {
+    return 'لا توجد غطسات تطابق \"$query\"';
+  }
+
+  @override
+  String get trim_calculator_noDives =>
+      'سجّل غطسة للتحقق من توازنها. تفتح الحاسبة على آخر غطسة لك.';
+
+  @override
+  String get trim_calculator_cannotModel =>
+      'لا تحتوي هذه الغطسة على أسطوانات أو بدلة، لذا لا يمكن حساب توازنها. اختر غطسة أخرى.';
+
+  @override
+  String get trim_calculator_diveMissing =>
+      'لم تعد تلك الغطسة في سجلك. اختر غطسة أخرى.';
+
+  @override
+  String get trim_tryout_arms => 'الذراعان';
+
+  @override
+  String get trim_tryout_armsSides => 'بجانبك';
+
+  @override
+  String get trim_tryout_armsAhead => 'ممدودتان للأمام';
+
+  @override
+  String get trim_tryout_knees => 'الركبتان';
+
+  @override
+  String get trim_tryout_kneesStraight => 'مستقيمتان';
+
+  @override
+  String get trim_tryout_tankHeight => 'ارتفاع الأسطوانة';
+
+  @override
+  String get trim_tryout_tankAsLogged => 'كما سُجّل';
+
+  @override
+  String trim_tryout_tankShiftUp(String distance) {
+    return '$distance لأعلى';
+  }
+
+  @override
+  String trim_tryout_tankShiftDown(String distance) {
+    return '$distance لأسفل';
+  }
+
+  @override
+  String get trim_tryout_time => 'الوقت';
+
+  @override
+  String get trim_tryout_addTestItem => 'أضف عنصرًا تجريبيًا';
+
+  @override
+  String get trim_tryout_testName => 'الاسم';
+
+  @override
+  String get trim_tryout_nameRequired => 'أدخل اسمًا';
+
+  @override
+  String get trim_tryout_reset => 'إعادة تعيين';
+
+  @override
+  String get trim_bar_changed => 'تم التعديل';
+
+  @override
+  String trim_tryout_testWeight(String unit) {
+    return 'الوزن ($unit)';
+  }
+
+  @override
+  String trim_tryout_weightRange(String min, String max) {
+    return 'أدخل وزنًا من $min إلى $max';
+  }
+
+  @override
+  String trim_tryout_timeLabel(String time, String depth) {
+    return '$time، $depth';
+  }
+
+  @override
+  String trim_tryout_moments(String pitch, String roll) {
+    return 'الميل $pitch، الدوران $roll';
+  }
+
+  @override
+  String get trim_fixes_title => 'ما الذي يجعلك مستويًا';
+
+  @override
+  String get trim_fix_apply => 'تطبيق';
+
+  @override
+  String get trim_level_noFix => 'لا يوجد تعديل بسيط يوازنك';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وازِنّي: $count تعديل',
+      many: 'وازِنّي: $count تعديلًا',
+      few: 'وازِنّي: $count تعديلات',
+      two: 'وازِنّي: تعديلان',
+      one: 'وازِنّي: تعديل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trim_fix_lessLead(String weight) {
+    return 'احمل $weight أقل من الرصاص';
+  }
+
+  @override
+  String trim_fix_tankUp(String distance) {
+    return 'حرّك الأسطوانة $distance لأعلى في الحزام';
+  }
+
+  @override
+  String trim_fix_tankDown(String distance) {
+    return 'حرّك الأسطوانة $distance لأسفل في الحزام';
+  }
+
+  @override
+  String get trim_fix_lighterFins => 'زعانف أخف، شبه محايدة في الماء';
+
+  @override
+  String trim_fix_heavierFins(String weight) {
+    return 'زعانف أثقل، نحو $weight للزوج';
+  }
+
+  @override
+  String trim_fix_moveLead(String weight, String from, String to) {
+    return 'انقل $weight من الرصاص من $from إلى $to';
+  }
+
+  @override
+  String trim_fix_moveLeftToRight(String weight) {
+    return 'انقل $weight من الرصاص من اليسار إلى اليمين';
+  }
+
+  @override
+  String trim_fix_moveRightToLeft(String weight) {
+    return 'انقل $weight من الرصاص من اليمين إلى اليسار';
+  }
+
+  @override
+  String trim_fix_then(String verdict) {
+    return 'بعدها: $verdict';
+  }
+
+  @override
+  String get trim_verdict_level => 'مستوٍ';
+
+  @override
+  String get trim_verdict_slightlyFeetHeavy => 'ثقيل القدمين قليلاً';
+
+  @override
+  String get trim_verdict_feetHeavy => 'ثقيل القدمين';
+
+  @override
+  String get trim_verdict_slightlyHeadHeavy => 'ثقيل الرأس قليلاً';
+
+  @override
+  String get trim_verdict_headHeavy => 'ثقيل الرأس';
+
+  @override
+  String get trim_roll_slightlyLeft => 'يميل قليلاً لليسار';
+
+  @override
+  String get trim_roll_left => 'يميل لليسار';
+
+  @override
+  String get trim_roll_slightlyRight => 'يميل قليلاً لليمين';
+
+  @override
+  String get trim_roll_right => 'يميل لليمين';
+
+  @override
+  String get trim_rollReading_level => 'لا ميلان جانبي';
+
+  @override
+  String get trim_rollReading_slightlyLeft => 'يميل قليلاً إلى اليسار';
+
+  @override
+  String get trim_rollReading_left => 'يميل إلى اليسار';
+
+  @override
+  String get trim_rollReading_slightlyRight => 'يميل قليلاً إلى اليمين';
+
+  @override
+  String get trim_rollReading_right => 'يميل إلى اليمين';
+
+  @override
+  String trim_behind_semantics(String reading) {
+    return 'من الخلف: $reading';
+  }
+
+  @override
+  String get trim_gauge_pitch => 'الميل';
+
+  @override
+  String get trim_gauge_roll => 'الدوران';
+
+  @override
+  String get trim_gauge_headHeavy => 'ثقيل الرأس';
+
+  @override
+  String get trim_gauge_feetHeavy => 'ثقيل القدمين';
+
+  @override
+  String get trim_gauge_left => 'يسار';
+
+  @override
+  String get trim_gauge_right => 'يمين';
+
+  @override
+  String get trim_behind_title => 'من الخلف';
+
+  @override
+  String get trim_stage_tryout => 'تجربة: لا يُحفظ شيء.';
+
+  @override
+  String get trim_stage_dragHint => 'اسحب ثقلًا على أيٍّ من الغواصَين لنقله.';
+
+  @override
+  String get trim_stage_atStop => 'توقف الأمان';
+
+  @override
+  String get trim_stage_side => 'من الجانب';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر خفيف غير معروض',
+      many: '$count عنصرًا خفيفًا غير معروض',
+      few: '$count عناصر خفيفة غير معروضة',
+      two: 'عنصران خفيفان غير معروضين',
+      one: 'عنصر خفيف واحد غير معروض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'جرّب عنصرًا';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر خفيف آخر',
+      many: '$count عنصرًا خفيفًا آخر',
+      few: '$count عناصر خفيفة أخرى',
+      two: 'عنصران خفيفان آخران',
+      one: 'عنصر خفيف آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'المعدات';
+
+  @override
+  String get trim_gear_removeTest => 'إزالة هذا العنصر';
+
+  @override
+  String get trim_weights_none => 'لا توجد أثقال بعد.';
+
+  @override
+  String get trim_weights_title => 'الأثقال';
+
+  @override
+  String trim_lead_total(String weight) {
+    return '$weight إجمالاً';
+  }
+
+  @override
+  String trim_lead_need(String weight) {
+    return 'تحتاج إلى نحو $weight.';
+  }
+
+  @override
+  String get trim_lead_weight => 'الوزن';
+
+  @override
+  String get trim_lead_carriedIn => 'محمول في';
+
+  @override
+  String get trim_lead_side => 'الجانب';
+
+  @override
+  String get trim_side_split => 'مقسّم';
+
+  @override
+  String get trim_lead_add => 'إضافة وزن';
+
+  @override
+  String get trim_lead_remove => 'إزالة هذا الوزن';
+
+  @override
+  String get trim_start_gear => 'من معداتك';
+
+  @override
+  String get trim_start_dive => 'من غطسة';
+
+  @override
+  String get trim_rig_heading => 'التجهيز';
+
+  @override
+  String trim_rig_checkedAt(String pressure) {
+    return 'تم الفحص عند توقف الأمان، والأسطوانات عند $pressure.';
+  }
+
+  @override
+  String get trim_rig_needCylinder => 'أضف أسطوانة لرؤية توازنك.';
+
+  @override
+  String trim_weights_sinks(String weight) {
+    return 'يغوص $weight';
+  }
+
+  @override
+  String trim_weights_floats(String weight) {
+    return 'يطفو $weight';
+  }
+
+  @override
+  String trim_tryout_armsForward(String percent) {
+    return '$percent% إلى الأمام';
+  }
+
+  @override
+  String trim_tryout_kneesValue(String degrees) {
+    return 'منثنيتان $degrees°';
+  }
+
+  @override
+  String get trim_chip_left => 'ي';
+
+  @override
+  String get trim_chip_right => 'م';
+
+  @override
+  String get trim_testItem => 'عنصر تجريبي';
+
+  @override
+  String get trim_spot_head => 'الرأس';
+
+  @override
+  String get trim_spot_mouth => 'الفم';
+
+  @override
+  String get trim_spot_chest => 'الصدر';
+
+  @override
+  String get trim_spot_chestClip => 'حلقة D الصدرية';
+
+  @override
+  String get trim_spot_upperBack => 'أعلى الظهر';
+
+  @override
+  String get trim_spot_backTank => 'الظهر';
+
+  @override
+  String get trim_spot_wing => 'الجناح';
+
+  @override
+  String get trim_spot_trimPockets => 'جيوب التوازن';
+
+  @override
+  String get trim_spot_backplate => 'اللوح الخلفي';
+
+  @override
+  String get trim_spot_buttDRing => 'حلقة D الخلفية';
+
+  @override
+  String get trim_spot_waist => 'الخصر';
+
+  @override
+  String get trim_spot_hipPockets => 'جيوب الورك';
+
+  @override
+  String get trim_spot_sidemount => 'الجانب';
+
+  @override
+  String get trim_spot_stageClip => 'مشابك الأسطوانة الإضافية';
+
+  @override
+  String get trim_spot_console => 'لوحة العدادات';
+
+  @override
+  String get trim_spot_thigh => 'الفخذ';
+
+  @override
+  String get trim_spot_calf => 'ربلة الساق';
+
+  @override
+  String get trim_spot_ankles => 'الكاحلان';
+
+  @override
+  String get trim_spot_feet => 'القدمان';
+
+  @override
+  String get trim_spot_fins => 'الزعانف';
+
+  @override
+  String get trim_spot_hand => 'اليد';
+
+  @override
+  String get trim_spot_wrist => 'المعصم';
+
+  @override
+  String get trim_spot_cameraArm => 'ذراع الكاميرا';
+
+  @override
+  String get trim_spot_floatPoint => 'موزّع على الجسم';
+
+  @override
+  String get trim_spot_noSpot => 'لا موضع ثابت';
+
+  @override
+  String trim_figure_summaryNoLead(String verdict) {
+    return 'شكل التوازن: $verdict.';
+  }
+
+  @override
+  String diveLog_detail_weight_withSide(String name, String side) {
+    return '$name ($side)';
+  }
+
+  @override
+  String trim_verdictLine(String pitch, String roll) {
+    return '$pitch، $roll';
+  }
+
+  @override
+  String trim_figure_summary(String verdict, String lead) {
+    return 'شكل التوازن: $verdict. الرصاص: $lead.';
+  }
+
+  @override
+  String trim_chip_weight(String name, String weight) {
+    return '$name $weight';
+  }
+
+  @override
+  String get trim_chip_note => 'الموضع غير معروف';
+
+  @override
   String get buoyancy_ditchWarning => 'أكثر مما يمكنك إسقاطه';
 
   @override
@@ -24814,6 +25440,115 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteDetailSection_notes_description => 'ملاحظاتك عن الموقع';
+
+  @override
+  String get equipmentDetailSection_manufacturer_description =>
+      'صفحات المنتج والدليل والدعم من الكتالوج';
+
+  @override
+  String get equipmentDetailSection_firmware_description =>
+      'البرنامج الثابت للقطعة والإصدارات الأحدث';
+
+  @override
+  String get equipmentDetailSection_divePhotos_description =>
+      'صور ومقاطع فيديو الغطس التي تظهر فيها القطعة';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_name =>
+      'الاستخدام والمشاركة';
+
+  @override
+  String get settings_equipmentDetailSections_title => 'أقسام تفاصيل المعدات';
+
+  @override
+  String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
+
+  @override
+  String get settings_conflict_field_equipmentDetailSections =>
+      'أقسام تفاصيل المعدات';
+
+  @override
+  String get equipmentDetailSection_transmitter_name => 'جهاز الإرسال';
+
+  @override
+  String get equipmentDetailSection_passport_name => 'الجواز';
+
+  @override
+  String get equipmentDetailSection_condition_name => 'الحالة';
+
+  @override
+  String get equipmentDetailSection_diveComputer_description =>
+      'تنزيل الغطسات وإدارة اتصال الكمبيوتر';
+
+  @override
+  String get equipmentDetailSection_details_description =>
+      'العلامة التجارية والطراز والرقم التسلسلي والشراء والمقاس';
+
+  @override
+  String get equipmentDetailSection_transmitter_description =>
+      'الرقم التسلسلي والقناة والأسطوانة المرتبطة';
+
+  @override
+  String get equipmentDetailSection_location_description =>
+      'مكان حفظ القطعة وآخر تنقلاتها';
+
+  @override
+  String get equipmentDetailSection_passport_description =>
+      'تعبئات الأسطوانة وفحوصها، أو بطاقة المعدات';
+
+  @override
+  String get equipmentDetailSection_twinSet_description =>
+      'الأسطوانة المقترنة بهذه';
+
+  @override
+  String get equipmentDetailSection_serviceClocks_description =>
+      'موعد الصيانة التالية';
+
+  @override
+  String get equipmentDetailSection_exposure_description =>
+      'ما تعرضت له القطعة في غطساتك';
+
+  @override
+  String get equipmentDetailSection_condition_description =>
+      'ملاحظات الحالة واتجاهاتها';
+
+  @override
+  String get equipmentDetailSection_childItems_description =>
+      'الخلايا والبطاريات المركبة في القطعة';
+
+  @override
+  String get equipmentDetailSection_photos_description => 'صور مرجعية للقطعة';
+
+  @override
+  String get equipmentDetailSection_observations_description =>
+      'فحوص مع ملاحظات الحالة والصور';
+
+  @override
+  String get equipmentDetailSection_components_description =>
+      'الأجزاء التي تتكون منها القطعة';
+
+  @override
+  String get equipmentDetailSection_unitConfigurations_description =>
+      'الإعدادات المحفوظة لجهاز إعادة التنفس';
+
+  @override
+  String get equipmentDetailSection_linkedFiles_description =>
+      'ملفات رُبطت قبل وجود المستندات';
+
+  @override
+  String get equipmentDetailSection_sharingHistory_description =>
+      'من استخدم القطعة، وكل مشاركة';
+
+  @override
+  String get equipmentDetailSection_serviceHistory_description =>
+      'الصيانات والإصلاحات السابقة';
+
+  @override
+  String get equipmentDetailSection_notes_description => 'ملاحظاتك عن القطعة';
+
+  @override
+  String get equipmentDetailSection_documents_description =>
+      'الأدلة والفواتير والشهادات';
 
   @override
   String get settings_siteDetailSections_title => 'أقسام تفاصيل الموقع';
@@ -25213,6 +25948,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get navShortcut_short_weighting => 'الأوزان';
+
+  @override
+  String get navShortcut_short_trim => 'التوازن';
 
   @override
   String get navShortcut_short_surfaceInterval => 'فترة السطح';
@@ -37469,6 +38207,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'اختيار رحلة';
 
   @override
+  String get trips_detail_dives_planDive => 'التخطيط لغوصة';
+
+  @override
+  String get trips_picker_section_diveDate => 'في تاريخ هذه الغوصة';
+
+  @override
+  String get trips_picker_section_otherTrips => 'رحلات أخرى';
+
+  @override
+  String get trips_picker_searchHint => 'البحث في الرحلات';
+
+  @override
+  String get trips_picker_noSearchMatches => 'لا توجد رحلات مطابقة للبحث';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'مقترح: $name';
   }
@@ -40268,6 +41021,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'قاع $depth لمدة $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'قاع $depth لمدة $minutes min، شاملًا النزول';
   }
 
   @override
@@ -45241,6 +46002,188 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get emergencyCard_noDiverData =>
       'لا توجد بيانات ملف الغواص. أضف جهات اتصال الطوارئ والبيانات الطبية والتأمين في ملف الغواص.';
+
+  @override
+  String get emergencyTag_title => 'بطاقة NFC للطوارئ';
+
+  @override
+  String get emergencyTag_intro =>
+      'ضع بيانات الطوارئ الخاصة بك على بطاقة NFC أو بطاقة مطبوعة لمعداتك. يستطيع من يساعدك قراءتها بهاتفه، دون Submersion.';
+
+  @override
+  String get emergencyTag_warning =>
+      'يستطيع أي شخص يلمس البطاقة بهاتفه قراءة كل ما عليها في أي وقت، حتى تعيد كتابتها أو تزيلها.';
+
+  @override
+  String get emergencyTag_tap_title => 'عندما يلمس أحدهم البطاقة بهاتفه';
+
+  @override
+  String get emergencyTag_tap_link => 'فتح صفحة ويب';
+
+  @override
+  String get emergencyTag_tap_linkHint => 'تعرض بياناتك على أي هاتف فيه تغطية.';
+
+  @override
+  String get emergencyTag_tap_call => 'الاتصال برقم';
+
+  @override
+  String get emergencyTag_tap_callHint =>
+      'يعرض أي هاتف الاتصال به، حتى دون تغطية.';
+
+  @override
+  String get emergencyTag_tap_textNote =>
+      'تحمل البطاقة بياناتك أيضًا كنص عادي، تعرضه تطبيقات قراءة NFC دون تغطية.';
+
+  @override
+  String get emergencyTag_includeText => 'كتابة البيانات أيضًا كنص عادي';
+
+  @override
+  String get emergencyTag_includeText_hint =>
+      'تعرضه تطبيقات قراءة NFC دون إشارة. أوقفه لتتسع بيانات أكثر في الرابط.';
+
+  @override
+  String get emergencyTag_callTarget => 'الرقم المطلوب الاتصال به';
+
+  @override
+  String get emergencyTag_callTarget_contact1 => 'جهة اتصال الطوارئ 1';
+
+  @override
+  String get emergencyTag_callTarget_contact2 => 'جهة اتصال الطوارئ 2';
+
+  @override
+  String get emergencyTag_callTarget_insurer =>
+      'خط شركة التأمين على مدار 24 ساعة';
+
+  @override
+  String get emergencyTag_noCallNumber =>
+      'لاستخدام هذا، أضف رقم هاتف إلى جهة اتصال طوارئ، أو خط شركة التأمين على مدار 24 ساعة.';
+
+  @override
+  String get emergencyTag_include_title => 'ما يُكتب على البطاقة';
+
+  @override
+  String get emergencyTag_include_nameAlways => 'يُكتب اسمك دائمًا.';
+
+  @override
+  String get emergencyTag_field_birthYear => 'سنة الميلاد';
+
+  @override
+  String get emergencyTag_field_allergies => 'الحساسية';
+
+  @override
+  String get emergencyTag_field_medications => 'الأدوية';
+
+  @override
+  String get emergencyTag_field_bloodType => 'فصيلة الدم';
+
+  @override
+  String get emergencyTag_field_medicalNotes => 'ملاحظات طبية';
+
+  @override
+  String get emergencyTag_field_contact1 => 'جهة اتصال الطوارئ 1';
+
+  @override
+  String get emergencyTag_field_contact2 => 'جهة اتصال الطوارئ 2';
+
+  @override
+  String get emergencyTag_field_insurance => 'التأمين';
+
+  @override
+  String get emergencyTag_field_policy => 'رقم الوثيقة';
+
+  @override
+  String get emergencyTag_notRecorded => 'غير مسجَّل';
+
+  @override
+  String get emergencyTag_preview_title => 'معاينة';
+
+  @override
+  String emergencyTag_size(int bytes) {
+    final intl.NumberFormat bytesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String bytesString = bytesNumberFormat.format(bytes);
+
+    return 'نحو $bytesString بايت على البطاقة.';
+  }
+
+  @override
+  String emergencyTag_size_fits(String tag) {
+    return 'تتسع لها بطاقة $tag أو أكبر.';
+  }
+
+  @override
+  String get emergencyTag_size_tooBig =>
+      'أكبر مما تتسع له البطاقات الشائعة. ستُحذف بعض التفاصيل لتتسع.';
+
+  @override
+  String get emergencyTag_write => 'كتابة بطاقة NFC';
+
+  @override
+  String get emergencyTag_print => 'طباعة بطاقة';
+
+  @override
+  String get emergencyTag_saveFailed =>
+      'تعذّر حفظ اختياراتك لبطاقة NFC للطوارئ. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String get emergencyTag_open => 'بطاقة NFC للطوارئ';
+
+  @override
+  String get emergencyTag_text_header => 'معلومات الطوارئ';
+
+  @override
+  String get emergencyTag_text_name => 'الاسم';
+
+  @override
+  String emergencyTag_text_born(String year) {
+    return 'مواليد $year';
+  }
+
+  @override
+  String get emergencyTag_text_contact => 'جهة اتصال الطوارئ';
+
+  @override
+  String emergencyTag_text_policy(String number) {
+    return 'وثيقة $number';
+  }
+
+  @override
+  String emergencyTag_text_assistanceLine(String number) {
+    return 'خط 24 ساعة $number';
+  }
+
+  @override
+  String emergencyTag_text_written(String date) {
+    return 'كُتبت في $date باستخدام Submersion';
+  }
+
+  @override
+  String get emergencyTag_text_someLeftOff =>
+      'حُذفت بعض التفاصيل لتتسع البطاقة.';
+
+  @override
+  String get emergencyTag_card_qrLink =>
+      'امسح الرمز لعرض هذه التفاصيل على الهاتف.';
+
+  @override
+  String get emergencyTag_card_qrCall => 'امسح الرمز للاتصال.';
+
+  @override
+  String get emergencyTag_preview_linkOnly =>
+      'تحمل هذه البطاقة الرابط فقط. تعرض صفحته على الويب هذه البيانات:';
+
+  @override
+  String get emergencyTag_printFailed =>
+      'تعذّر إنشاء البطاقة. يُرجى المحاولة مرة أخرى.';
+
+  @override
+  String emergencyTag_tooSmall(int capacity) {
+    return 'هذه البطاقة صغيرة جدًا ($capacity بايت)، حتى لاسمك والرابط أو الرقم.';
+  }
+
+  @override
+  String get settings_conflict_field_emergencyTagShare =>
+      'خيارات بطاقة NFC للطوارئ';
 
   @override
   String get addChamber_title => 'إضافة غرفة';
@@ -56238,7 +57181,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة، صعود مع توقف أمان';
+    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، صعود مع توقف أمان';
   }
 
   @override
@@ -56251,7 +57194,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'وقت القاع: $minutes دقيقة';
+    return 'وقت القاع: $minutes دقيقة، شاملًا النزول';
   }
 
   @override
@@ -58422,6 +59365,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_species_openSpeciesPage => 'صفحة النوع';
 
   @override
+  String get media_species_cropSuggested => 'اقتراح، لم يُوسَم';
+
+  @override
   String media_species_cropThumb(int index, int count) {
     return 'الصورة $index من $count';
   }
@@ -58459,6 +59405,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speciesReview_confirmAll => 'تأكيد الكل';
+
+  @override
+  String get speciesReview_confirmAllDives => 'تأكيد كل الغطسات';
+
+  @override
+  String speciesReview_taggedInDives(int species, int dives) {
+    String _temp0 = intl.Intl.pluralLogic(
+      species,
+      locale: localeName,
+      other: '$species نوع موسوم',
+      many: '$species نوعًا موسومًا',
+      few: '$species أنواع موسومة',
+      two: 'نوعان موسومان',
+      one: 'نوع موسوم واحد',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      dives,
+      locale: localeName,
+      other: '$dives غطسة',
+      many: '$dives غطسةً',
+      few: '$dives غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 في $_temp1';
+  }
 
   @override
   String get speciesReview_add => 'إضافة';
@@ -58675,6 +59647,195 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get speciesBatch_findInDives => 'البحث عن الأنواع';
+
+  @override
+  String get speciesBatch_findInLogbook => 'البحث عن الأنواع في كل الغوصات';
+
+  @override
+  String get speciesBatch_findInLogbookSubtitle =>
+      'يفحص صور ومقاطع فيديو كل غوصة';
+
+  @override
+  String speciesBatch_counting(int done, int total) {
+    return 'جارٍ عدّ الصور ومقاطع الفيديو: $done من $total غوصة';
+  }
+
+  @override
+  String get speciesBatch_countFailed => 'تعذر عدّ الصور ومقاطع الفيديو.';
+
+  @override
+  String speciesBatch_dives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_inDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غوصة',
+      many: '$count غوصةً',
+      few: '$count غوصات',
+      two: 'غوصتان',
+      one: 'غوصة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_items(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count من الصور ومقاطع الفيديو',
+      many: '$count من الصور ومقاطع الفيديو',
+      few: '$count من الصور ومقاطع الفيديو',
+      two: 'عنصران',
+      one: 'صورة أو مقطع فيديو واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_toLookAt(String dives, String items) {
+    return '$dives، $items للفحص.';
+  }
+
+  @override
+  String speciesBatch_applyOnly(String dives) {
+    return 'لا جديد للفحص. ستُوسم التطابقات المؤكدة التي عُثر عليها سابقًا في $dives.';
+  }
+
+  @override
+  String get speciesBatch_nothingToDo =>
+      'جميع الصور ومقاطع الفيديو في هذه الغوصات فُحصت بالفعل.';
+
+  @override
+  String get speciesBatch_noMedia =>
+      'لا تحتوي أي من هذه الغطسات على صورة أو فيديو.';
+
+  @override
+  String speciesBatch_notOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منها غير موجودة على هذا الجهاز.',
+      many: '$count منها غير موجودة على هذا الجهاز.',
+      few: '$count منها غير موجودة على هذا الجهاز.',
+      two: 'اثنان منها غير موجودين على هذا الجهاز.',
+      one: 'واحد منها غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_downloadThem => 'تنزيلها وفحصها';
+
+  @override
+  String get speciesBatch_downloadAndDiscard =>
+      'التنزيل والتحقق ثم الحذف مجددًا';
+
+  @override
+  String get speciesBatch_downloadAndDiscardNote =>
+      'تُحذف كل نسخة منزّلة فور التحقق من صورتها أو مقطعها. تبقى النسخ التي كانت هنا من قبل. يدير النظام الأصول في مكتبة الصور.';
+
+  @override
+  String get speciesBatch_onDeviceOnly => 'فقط ما هو موجود على هذا الجهاز';
+
+  @override
+  String get speciesBatch_takesAWhile =>
+      'قد يستغرق هذا بعض الوقت. أبقِ التطبيق مفتوحًا: يتوقف البحث مؤقتًا عندما يكون التطبيق في الخلفية.';
+
+  @override
+  String get speciesBatch_start => 'ابدأ';
+
+  @override
+  String get speciesBatch_alreadyRunning =>
+      'هناك بحث عن الأنواع قيد التشغيل بالفعل. يبقى التقدم ظاهرًا في كل صفحة.';
+
+  @override
+  String get speciesBatch_progressTitle => 'جارٍ البحث عن الأنواع';
+
+  @override
+  String speciesBatch_progress(int dive, int dives, int done, int total) {
+    return 'الغوصة $dive من $dives · $done من $total من الصور ومقاطع الفيديو';
+  }
+
+  @override
+  String get speciesBatch_pausedBackground =>
+      'متوقف مؤقتًا أثناء وجود التطبيق في الخلفية';
+
+  @override
+  String get speciesBatch_stopped => 'تم إيقاف البحث عن الأنواع.';
+
+  @override
+  String get speciesBatch_stopping => 'يتوقف بعد الصورة أو المقطع الجاري…';
+
+  @override
+  String speciesBatch_summaryNotOnDevice(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استبعاد $count عنصر غير موجود على هذا الجهاز.',
+      many: 'تم استبعاد $count عنصرًا غير موجود على هذا الجهاز.',
+      few: 'تم استبعاد $count عناصر غير موجودة على هذا الجهاز.',
+      two: 'تم استبعاد عنصرين غير موجودين على هذا الجهاز.',
+      one: 'تم استبعاد عنصر واحد غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get speciesBatch_review => 'مراجعة';
+
+  @override
+  String get speciesBatch_recheck =>
+      'التحقق مرة أخرى أيضًا من الصور ومقاطع الفيديو التي تم التحقق منها';
+
+  @override
+  String get speciesBatch_recheckNote =>
+      'سيُعاد تحليل كل الصور ومقاطع الفيديو. تبقى وسوم الأنواع كما هي. الاقتراحات التي رفضتها ستعود للظهور، ولن يُوسم شيء تلقائيًا.';
+
+  @override
+  String speciesBatch_percent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String speciesBatch_started(String dives) {
+    return 'جارٍ البحث عن الأنواع في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String speciesBatch_resumed(String dives) {
+    return 'يُستأنف البحث عن الأنواع من حيث توقف، في $dives. يبقى التقدم ظاهرًا في كل صفحة.';
+  }
+
+  @override
+  String get speciesBatch_newMediaTitle => 'صور ومقاطع فيديو جديدة';
+
+  @override
+  String speciesBatch_newMediaBody(String items, String dives) {
+    return '$dives بصور ومقاطع جديدة: $items لم يُتحقق منها بعد بحثًا عن الأنواع.';
+  }
+
+  @override
+  String get speciesBatch_newMediaFind => 'العثور على الأنواع';
+
+  @override
+  String get speciesBatch_newMediaDismiss => 'ليس الآن';
 
   @override
   String media_species_confirmTag(String name) {
@@ -66220,6 +67381,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_undoEntry => 'التراجع عن هذا التغيير';
 
   @override
+  String get changeLog_undoByDive => 'التراجع لبعض الغطسات…';
+
+  @override
+  String get changeLog_undoByDive_title => 'التراجع عن أي غطسات؟';
+
+  @override
+  String changeLog_undoByDive_confirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'التراجع عن $count غطسة من هذا الإدخال؟',
+      many: 'التراجع عن $count غطسةً من هذا الإدخال؟',
+      few: 'التراجع عن $count غطسات من هذا الإدخال؟',
+      two: 'التراجع عن غطستين من هذا الإدخال؟',
+      one: 'التراجع عن غطسة واحدة من هذا الإدخال؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changeLog_undoByDive_go => 'تراجع';
+
+  @override
+  String changeLog_undoByDive_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تغيير',
+      many: '$count تغييرًا',
+      few: '$count تغييرات',
+      two: 'تغييران',
+      one: 'تغيير واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get changeLog_undo_explain =>
       'يزيل ما أضافه ويعكس تغييراته الأخرى. يسأل أولًا ويعرض ما عدّلته بعد ذلك.';
 
@@ -66857,7 +68055,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار.';
+      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار؛ وتضيف كل دقيقة فوق ضغط جزئي للأكسجين ppO2 قدره 0.5 بار مقدار ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (الضغط الجزئي للأكسجين)';
@@ -67320,11 +68518,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'البداية هي نسبة CNS المنقولة من الغطسات السابقة بعد انخفاضها بمرور الوقت. وهذه الغطسة هي ما أضافته الغطسة نفسها فوق ذلك.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU اليومي والأسبوعي';
+  String get info_term_otuWindows_label => 'OTU على أيام الغوص المتتالية';
 
   @override
   String get info_term_otuWindows_body =>
-      'يحسب OTU اليومي كل الغطسات منذ منتصف الليل، وOTU الأسبوعي مجموع متحرك لآخر سبعة أيام. ويُعرض كل منهما مقابل حد التطبيق لتلك الفترة.';
+      'تتراكم وحدات OTU عبر أيام الغوص المتتالية وتُقارن بحد REPEX لهذا العدد من الأيام: 850 ليوم واحد، و1400 ليومين، و2660 لسبعة أيام، و4500 لخمسة عشر يومًا أو أكثر. يُظهر شريط اليوم ما تبقى من ذلك لهذا اليوم، بحد أقصى 850؛ ويبدأ يوم تقويمي بلا غوص عدًّا جديدًا.';
 
   @override
   String get info_term_maxPpO2_label => 'أقصى ppO2';
@@ -67735,7 +68933,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يُعاد ضبط OTU اليومي عند منتصف الليل ويغطي OTU الأسبوعي آخر سبعة أيام.';
+      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يتراكم OTU عبر أيام الغوص المتتالية مقابل حدود REPEX، ويبدأ من جديد بعد يوم بلا غوص. تُنبّه بعض حواسيب الغوص في وقت أبكر، عند 300 OTU في اليوم؛ أما الحدود هنا فتتبع جداول REPEX المنشورة (Hamilton، 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -68187,7 +69385,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة.';
+      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة. يُحسب الوقت من مغادرة السطح، لذا فإن النزول بسرعة النزول في المخطِّط جزء منه.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -68657,20 +69855,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_rmvTrend => 'اتجاه RMV';
 
   @override
-  String dashboard_panel_lastDives(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'آخر $count غطسة',
-      many: 'آخر $count غطسة',
-      few: 'آخر $count غطسات',
-      two: 'آخر غطستين',
-      one: 'آخر غطسة',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get dashboard_panel_noSac => 'لا توجد غطسات ببيانات غاز بعد';
 
   @override
@@ -68686,6 +69870,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_panel_diveTypes => 'أنواع الغطس';
 
   @override
+  String dashboard_panel_avgValue(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String dashboard_panel_monthsActive(int active, int months) {
+    return '$active من $months أشهر';
+  }
+
+  @override
+  String dashboard_panel_shareShiftUp(String label, int points) {
+    return '$label ارتفع $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_shareShiftDown(String label, int points) {
+    return '$label انخفض $points نقطة في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_depthMost(String band) {
+    return 'الأكثر: $band';
+  }
+
+  @override
+  String dashboard_panel_monthsSummary(int count) {
+    return '$count في آخر 12 شهرًا';
+  }
+
+  @override
+  String dashboard_panel_busiest(String month, int count) {
+    return 'الأكثر نشاطًا $month، $count';
+  }
+
+  @override
   String get dashboard_panel_topSites => 'أبرز المواقع';
 
   @override
@@ -68699,6 +69918,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dashboard_panel_noGear => 'أضف معدات لتتبع صيانتها';
+
+  @override
+  String get dashboard_panel_addGear => 'إضافة معدات';
+
+  @override
+  String get dashboard_panel_addBuddy => 'إضافة رفيق';
 
   @override
   String get dashboard_panel_overdue => 'متأخرة';
@@ -68873,61 +70098,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'اختر الأرقام المعروضة أعلى الشاشة الرئيسية. يُحذف الرقم الذي ليس لديه ما يعرضه بعد.';
 
   @override
-  String get dashboard_greeting_morning => 'صباح الخير';
-
-  @override
-  String get dashboard_greeting_afternoon => 'مساء الخير';
-
-  @override
-  String get dashboard_greeting_evening => 'مساء الخير';
-
-  @override
-  String dashboard_greeting_withName(Object greeting, Object name) {
-    return '$greeting، $name!';
-  }
-
-  @override
-  String dashboard_greeting_withoutName(Object greeting) {
-    return '$greeting!';
-  }
-
-  @override
-  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
-
-  @override
-  String dashboard_hero_divesLoggedOther(Object count) {
-    return '$count غوصات مسجلة';
-  }
-
-  @override
-  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
-
-  @override
-  String dashboard_hero_divesTotalOther(Object count) {
-    return '$count غوصات';
-  }
-
-  @override
   String get dashboard_hero_error => 'هل أنت مستعد لاستكشاف الأعماق؟';
-
-  @override
-  String dashboard_hero_hoursUnderwater(Object hours) {
-    return '$hours ساعات تحت الماء';
-  }
 
   @override
   String get dashboard_hero_loading => 'جارٍ تحميل إحصائيات الغوص...';
 
   @override
-  String dashboard_hero_minutesUnderwater(Object minutes) {
-    return '$minutes دقائق تحت الماء';
-  }
-
-  @override
   String get dashboard_hero_noDives => 'هل أنت مستعد لتسجيل أول غوصة؟';
-
-  @override
-  String get dashboard_hero_diverFallbackName => 'غواص';
 
   @override
   String get dashboard_hero_statDives => 'غطسات';
@@ -68942,36 +70119,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dashboard_hero_statCountries => 'دول';
 
   @override
-  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
-
-  @override
   String get dashboard_quickActions_sectionTitle => 'إجراءات سريعة';
 
   @override
   String get dashboard_quickActions_insights => 'الرؤى';
 
   @override
-  String get settings_homeHeader_sectionTitle => 'الترويسة';
-
-  @override
-  String get settings_homeHeader_phone => 'عرض الهاتف';
-
-  @override
-  String get settings_homeHeader_wide => 'الشاشات الأعرض';
-
-  @override
-  String get settings_homeHeader_compact => 'مضغوط';
-
-  @override
-  String get settings_homeHeader_banner => 'لافتة';
-
-  @override
-  String get settings_homeHeader_description =>
-      'المضغوط شريط رفيع مع مؤشرات الحالة. اللافتة هي لافتة الترحيب مع إجماليات غوصك. يُحفظ على هذا الجهاز.';
-
-  @override
   String get equipment_catalogue_offerLine =>
       'يحتوي كتالوج المعدات المدمج على تفاصيل لهذا الطراز';
+
+  @override
+  String get equipment_catalogue_updatedLine =>
+      'في الكتالوج تفاصيل محدَّثة لهذا الطراز';
 
   @override
   String get equipment_catalogue_review => 'مراجعة';
@@ -69003,6 +70162,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_catalogue_col_catalogue => 'الكتالوج';
 
   @override
+  String equipment_catalogue_was(String value) {
+    return 'كانت $value';
+  }
+
+  @override
   String get equipment_catalogue_none => 'لا شيء';
 
   @override
@@ -69011,6 +70175,102 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_catalogue_notThisModel => 'ليس هذا الطراز';
+
+  @override
+  String get equipment_catalogue_noThanks => 'لا، شكرًا';
+
+  @override
+  String get equipment_catalogueReview_menu =>
+      'مطابقة المعدات مع كتالوج المعدات';
+
+  @override
+  String get equipment_catalogueReview_title => 'تفاصيل الكتالوج لمعداتك';
+
+  @override
+  String equipment_catalogueReview_sectionSame(int count) {
+    return 'الطراز نفسه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionCheck(int count) {
+    return 'تحقّق من هذه ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_sectionUpdated(int count) {
+    return 'حُدّثت في الكتالوج ($count)';
+  }
+
+  @override
+  String equipment_catalogueReview_changed(String fields) {
+    return 'تغيّر: $fields';
+  }
+
+  @override
+  String equipment_catalogueReview_changedField(
+    String field,
+    String value,
+    String yours,
+  ) {
+    return '$field $value (قيمتك $yours)';
+  }
+
+  @override
+  String equipment_catalogueReview_adds(String fields) {
+    return 'يضيف: $fields';
+  }
+
+  @override
+  String get equipment_catalogueReview_addsLinks => 'روابط الشركة المصنّعة';
+
+  @override
+  String get equipment_catalogueReview_linkOnly => 'يربطه بهذا الطراز';
+
+  @override
+  String equipment_catalogueReview_record(String model) {
+    return 'الكتالوج: $model';
+  }
+
+  @override
+  String equipment_catalogueReview_apply(int count) {
+    return 'تطبيق ($count)';
+  }
+
+  @override
+  String get equipment_catalogueReview_empty =>
+      'لا يوجد في الكتالوج بعد ما يطابق معداتك. تصل الطرازات الجديدة مع تحديثات الكتالوج.';
+
+  @override
+  String equipment_catalogueReview_applied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم تحديث $count عنصر',
+      many: 'تم تحديث $count عنصرًا',
+      few: 'تم تحديث $count عناصر',
+      two: 'تم تحديث عنصرين',
+      one: 'تم تحديث عنصر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_catalogueReview_error => 'تعذّر تطبيق التغييرات';
+
+  @override
+  String get equipment_catalogueReview_nothingApplied =>
+      'لم يُحدَّث شيء. تغيّرت المعدات منذ إنشاء هذه القائمة، أو تنقصها العلامة التجارية والطراز.';
+
+  @override
+  String get equipment_catalogueReview_loadError =>
+      'تعذّرت قراءة معداتك أو الكتالوج';
+
+  @override
+  String get equipment_catalogueReview_notice =>
+      'تتوفر تفاصيل الكتالوج لمعداتك';
+
+  @override
+  String get equipment_catalogueReview_noticeReview => 'مراجعة';
 
   @override
   String equipment_catalogue_apply(int count) {
@@ -69219,4 +70479,164 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'تعذر على هذه النافذة الوصول إلى السجل. أغلقها وحاول مرة أخرى.';
+
+  @override
+  String get trips_siteWishes_title => 'مواقع للغوص';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done من $total تم';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'إضافة موقع';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
+
+  @override
+  String get trips_siteWishes_errorLoading => 'تعذر تحميل مواقع الغوص';
+
+  @override
+  String get trips_siteWishes_state_wished => 'لم يُخطط بعد';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'مخطط في $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'مؤشَّر عليه';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'غُطس فيه في $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غُطس فيه $count مرة',
+      many: 'غُطس فيه $count مرة',
+      few: 'غُطس فيه $count مرات',
+      two: 'غُطس فيه مرتين',
+      one: 'غُطس فيه مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip => 'غطسة مسجلة هنا تؤشر عليه';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'خيارات الموقع';
+
+  @override
+  String get trips_siteWishes_planDive => 'خطط لغطسة هنا';
+
+  @override
+  String get trips_siteWishes_openDive => 'فتح الغطسة';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'فتح الغطسة المخططة';
+
+  @override
+  String get trips_siteWishes_openSite => 'فتح الموقع';
+
+  @override
+  String get trips_siteWishes_remove => 'إزالة من القائمة';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
+
+  @override
+  String get dashboard_greeting_afternoon => 'مساء الخير';
+
+  @override
+  String get dashboard_greeting_evening => 'مساء الخير';
+
+  @override
+  String get dashboard_greeting_morning => 'صباح الخير';
+
+  @override
+  String dashboard_greeting_withName(Object greeting, Object name) {
+    return '$greeting، $name!';
+  }
+
+  @override
+  String dashboard_greeting_withoutName(Object greeting) {
+    return '$greeting!';
+  }
+
+  @override
+  String get dashboard_hero_diverFallbackName => 'غواص';
+
+  @override
+  String get dashboard_hero_divesLoggedOne => 'غوصة واحدة مسجلة';
+
+  @override
+  String dashboard_hero_divesLoggedOther(Object count) {
+    return '$count غوصات مسجلة';
+  }
+
+  @override
+  String get dashboard_hero_divesTotalOne => 'غوصة واحدة';
+
+  @override
+  String dashboard_hero_divesTotalOther(Object count) {
+    return '$count غوصات';
+  }
+
+  @override
+  String dashboard_hero_hoursUnderwater(Object hours) {
+    return '$hours ساعات تحت الماء';
+  }
+
+  @override
+  String dashboard_hero_minutesUnderwater(Object minutes) {
+    return '$minutes دقائق تحت الماء';
+  }
+
+  @override
+  String get dashboard_semantics_greetingBanner => 'شعار ترحيب لوحة التحكم';
+
+  @override
+  String get dashboard_hero_search =>
+      'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'دعم الحياة';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'الطفو والتوازن';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'الرؤية والدفع';
+
+  @override
+  String get equipment_typeGroup_instruments => 'الأدوات';
+
+  @override
+  String get equipment_typeGroup_accessories => 'الملحقات';
+
+  @override
+  String get equipment_typeGroup_transport => 'النقل';
+
+  @override
+  String get equipment_typeGroup_consumables => 'المستهلكات وغيرها';
+
+  @override
+  String get equipment_typePicker_searchHint => 'البحث بالاسم أو المصطلح';
+
+  @override
+  String get equipment_typePicker_noMatches => 'لا يوجد نوع مطابق';
+
+  @override
+  String get equipment_typePicker_anyType => 'أي نوع';
 }

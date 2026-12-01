@@ -42,6 +42,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
 import 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -86,6 +87,7 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
 export 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -242,6 +244,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LiveaboardDetailRecords,
     TripItineraryDays,
     TripDayWeather,
+    // A trip's site wish list (v409)
+    TripSiteWishes,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -347,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 406;
+  static const int currentSchemaVersion = 409;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1912,6 +1916,9 @@ class AppDatabase extends _$AppDatabase {
     // floor does not move. Numbered 403 because main and open work hold 388
     // to 402.
     403,
+    // v404: divers.emergency_tag_share, the diver's emergency tag choices
+    // as JSON (issue #5060). Nullable, no backfill; the floor does not move.
+    404,
     // v405: equipment.catalogue_id and equipment.catalogue_answers, an
     // item's equipment catalogue link and answers (issue #5118). Nullable,
     // no backfill; the floor does not move. Numbered 405: main holds 399 to
@@ -1920,6 +1927,19 @@ class AppDatabase extends _$AppDatabase {
     // v406: diver_settings visibility and colour of the trim profile line
     // (issue #5098). Additive and defaulted; the floor does not move.
     406,
+    // v407: dive_weights.side and weight_preset_entries.side, the side a
+    // weight is carried on, for the trim figure's roll (issue #5028).
+    // Nullable, null meaning both sides; no backfill, the floor does not move.
+    407,
+    // v408: diver_settings.equipment_detail_sections, the gear item page's
+    // card order and visibility (issue #4975). Additive nullable column, no
+    // backfill; the floor does not move. Numbered 408: main holds up to 406
+    // and open work claims 407.
+    408,
+    // v409: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced entity; the floor does not move. Numbered 409:
+    // main holds 397 to 408 and open work claims 404.
+    409,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

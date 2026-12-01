@@ -141,11 +141,18 @@ class VisibilityFilter {
     }
     return SqlFragment(
       whereClause:
-          ' $conjunction ($tableAlias.diver_id = ? OR $tableAlias.id IN '
-          '(SELECT equipment_id FROM equipment_shares WHERE diver_id = ?))',
+          ' $conjunction ${equipmentOwnerOrSharedSql(tableAlias, '?')}',
       variables: [Variable.withString(diverId), Variable.withString(diverId)],
     );
   }
+
+  /// The owner-or-shared rule of [equipmentSqlFragment], with the viewer
+  /// named by any SQL expression [viewer]: `?`, or a numbered placeholder
+  /// such as `?5` in a query that numbers its variables (issue #5233).
+  /// [viewer] appears twice. Parenthesised, with no conjunction.
+  static String equipmentOwnerOrSharedSql(String tableAlias, String viewer) =>
+      '($tableAlias.diver_id = $viewer OR $tableAlias.id IN '
+      '(SELECT equipment_id FROM equipment_shares WHERE diver_id = $viewer))';
 
   /// The owner-or-shared half of [sqlFragment] for `trips`, with the viewer
   /// named by any SQL expression [viewer]: `?`, or a column such as a hide's

@@ -195,5 +195,8 @@ extension TableBackstopsFromV217 on AppDatabase {
     // the rebuild is skipped once diver_id is nullable). After the v289
     // backstop, which creates the library tables.
     await _assertSharedDocumentSchema();
+
+    // v409 backstop: a trip's site wish list (synced, idempotent).
+    await _assertTripSiteWishesTable();
   }
 }

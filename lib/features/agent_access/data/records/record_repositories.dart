@@ -61,6 +61,7 @@ import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tank_presets/data/repositories/tank_preset_repository.dart';
 import 'package:submersion/features/transmitters/data/repositories/transmitter_repository.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cylinder_repository.dart';
@@ -125,6 +126,7 @@ class RecordRepositories {
   late final itemShares = ItemSharesRepository();
   late final profileHides = ProfileHidesRepository();
   late final itineraryDays = ItineraryDayRepository();
+  late final siteWishes = TripSiteWishRepository();
   late final liveaboard = LiveaboardDetailsRepository();
   late final media = MediaRepository();
   late final navTracks = NavTrackRepository();

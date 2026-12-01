@@ -18,6 +18,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/stale_open_dra
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_gap_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/gear_catalogue_review_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_catalogue_providers.dart';
 import 'package:submersion/features/firmware/presentation/providers/firmware_notification_providers.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
@@ -63,6 +65,9 @@ import 'package:submersion/features/import_wizard/presentation/suunto_file_impor
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_batch_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_batch_app_notices.dart';
 import 'package:submersion/features/agent_access/presentation/providers/agent_access_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/nearby_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -167,6 +172,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   final _staleDrafts = StaleOpenDraftPrompter();
   final _healthImports = HealthAutoImportThrottle();
 
+  /// Find species over many dives, told whatever screen is up (#5127).
+  late final _speciesBatchNotices = SpeciesBatchAppNotices(
+    ref: ref,
+    messenger: _scaffoldMessengerKey,
+    openReview: () => _linkRouter.push('/species/review'),
+  );
+
   /// Tells a click into the profile pop-out apart from leaving the app
   /// (issue #5078); with no pop-out open it passes every change through.
   late final WindowFocusArbiter _focusArbiter = WindowFocusArbiter(
@@ -259,8 +271,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _convertGearFiles();
       _importSiteCatalogue();
       _refreshEquipmentCatalogue();
+      _startCatalogueSeenCatchUps();
       _refreshFirmwareCatalogue();
       unawaited(runIdentificationLaunchSteps(ref.container));
+      unawaited(_speciesBatchNotices.resume());
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
@@ -412,6 +426,16 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// catalogue when it kept one (issue #5118). Contains its own failures.
   void _refreshEquipmentCatalogue() {
     unawaited(ref.read(equipmentCatalogueRefreshProvider)());
+  }
+
+  /// Starts the one-time catch-ups that remember what the catalogues say
+  /// for links made before that was remembered (issue #5218). Each waits
+  /// for its catalogue and, with sync set up, for a completed pull, then
+  /// runs again after each later pull. Contains its own failures.
+  void _startCatalogueSeenCatchUps() {
+    ref
+      ..read(gearCatalogueSeenCatchUpProvider)
+      ..read(siteCatalogueSeenCatchUpProvider);
   }
 
   /// Reads the public firmware catalogue at most once a day (issue #5104).
@@ -882,6 +906,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     ref.listen<ImportJobOutcome?>(
       importJobProvider.select((job) => job.backgroundOutcome),
       _onBackgroundImportEnded,
+    );
+
+    // Find species over many dives (#5127) runs on whatever screen the
+    // diver moved to, so its end is told here too.
+    ref.listen<SpeciesBatchRunState?>(
+      speciesBatchRunProvider,
+      _speciesBatchNotices.onChanged,
     );
 
     return MaterialApp.router(

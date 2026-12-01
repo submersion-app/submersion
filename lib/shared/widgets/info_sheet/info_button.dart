@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_sheet.dart';
@@ -29,11 +30,14 @@ class InfoButton extends StatelessWidget {
       child: IconButton(
         icon: Icon(
           Icons.info_outline,
-          size: 18,
+          size: _infoIconSize,
           color: Theme.of(context).colorScheme.outline,
           semanticLabel: label,
         ),
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        constraints: const BoxConstraints(
+          minWidth: _infoButtonBox,
+          minHeight: _infoButtonBox,
+        ),
         padding: EdgeInsets.zero,
         onPressed: () => showInfoSheet(context, content(context)),
       ),
@@ -41,12 +45,20 @@ class InfoButton extends StatelessWidget {
   }
 }
 
+/// The [InfoButton]'s box and icon sizes, which set how far the icon sits
+/// inside the box on each side.
+const double _infoButtonBox = 48;
+const double _infoIconSize = 18;
+const double _infoIconInset = (_infoButtonBox - _infoIconSize) / 2;
+
 /// An [InfoButton] for a header row, laid out [height] tall so the row keeps
 /// its height.
 ///
-/// The 48 px button overflows the slot, so its splash and focus ring look as
-/// usual; taps land within the slot's [width] and [height], the title line the
-/// icon sits on.
+/// The icon sits flush with the slot's end, so it lines up with the content
+/// edge of the card it heads, in the card's top end corner (issue #5242). The
+/// 48 px button overflows the slot around it, so its splash and focus ring look
+/// as usual; taps land within the slot's [width] and [height], the title line
+/// the icon sits on.
 class HeaderInfoButton extends StatelessWidget {
   const HeaderInfoButton({
     super.key,
@@ -54,6 +66,8 @@ class HeaderInfoButton extends StatelessWidget {
     required this.content,
     this.height = 24,
     this.width = 48,
+    this.centred = false,
+    this.endGap = 0,
   });
 
   final String title;
@@ -62,19 +76,57 @@ class HeaderInfoButton extends StatelessWidget {
   /// The height of the header's title line.
   final double height;
 
-  /// The slot's width: 48 by default, or a row's shared control width where
-  /// the header lines up a set of equal icon buttons.
+  /// The slot's width: 48 by default, which also keeps the icon clear of the
+  /// title before it. The icon ends at the slot's end edge unless [centred].
   final double width;
+
+  /// Whether the icon sits in the middle of the slot instead of at its end:
+  /// for a slot that leads a row, such as a chart legend's, where the icon
+  /// heads what follows it rather than closing a card's header.
+  final bool centred;
+
+  /// Room the slot keeps after the icon, for a control that follows it in
+  /// the row, such as an expand arrow. Taps there open the sheet, as they did
+  /// on the button before its icon moved to the slot's edge, and a gap of
+  /// [Spacing.s16] holds the button's splash clear of that control.
+  final double endGap;
+
+  /// The slot width that ends the icon where a centred icon in a
+  /// [buttonBox]-wide box would leave off its box, so a row of equal compact
+  /// buttons keeps its gaps while the icon takes the row's end.
+  static double endAlignedWidth(double buttonBox) =>
+      (buttonBox + _infoIconSize) / 2;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: OverflowBox(
-        maxWidth: 48,
-        maxHeight: 48,
-        child: InfoButton(title: title, content: content),
+    // The button sits at the slot's end, so it leaves the start of a wide
+    // slot uncovered. The slot answers those taps itself rather than passing
+    // them to the row behind it (a section header's expand toggle, say); the
+    // button keeps the taps on its own box, and its semantics.
+    // The pointer shows a tap there as over the button itself.
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: () => showInfoSheet(context, content(context)),
+        child: SizedBox(
+          width: width + endGap,
+          height: height,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              PositionedDirectional(
+                start: centred ? (width - _infoButtonBox) / 2 : null,
+                end: centred ? null : endGap - _infoIconInset,
+                top: (height - _infoButtonBox) / 2,
+                width: _infoButtonBox,
+                height: _infoButtonBox,
+                child: InfoButton(title: title, content: content),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -137,9 +189,13 @@ class InfoCorner extends StatelessWidget {
     return Stack(
       children: [
         child,
+        // Inset by the icon's inset in its button, so the icon stays clear of
+        // the corner and the button's splash and focus ring stay within the
+        // block's end edge. They still reach above its top edge, as the
+        // 48 px button is taller than the 24 px slot.
         PositionedDirectional(
           top: 0,
-          end: 0,
+          end: _infoIconInset,
           child: HeaderInfoButton(title: title, content: builder),
         ),
       ],

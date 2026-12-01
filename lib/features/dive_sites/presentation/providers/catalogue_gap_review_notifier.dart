@@ -1,3 +1,4 @@
+import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_sites/data/services/catalogue_gap_service.dart';
@@ -13,6 +14,7 @@ class CatalogueGapReviewState {
     this.pairs = const [],
     this.ticked = const {},
     this.untickedFields = const {},
+    this.chosenUpdates = const {},
     this.isWriting = false,
   });
 
@@ -29,6 +31,10 @@ class CatalogueGapReviewState {
   /// never turned down without having been shown.
   final Map<String, Set<CatalogueGapField>> untickedFields;
 
+  /// By site id, the updates the diver left ticked in the comparison
+  /// (issue #5218). A row with no entry takes those that start ticked.
+  final Map<String, Set<CatalogueGapField>> chosenUpdates;
+
   /// A write is under way and the pairs have not been found again since:
   /// an apply, or an answer. The list still shows rows the write has dealt
   /// with, so nothing more is sent until it has caught up.
@@ -40,15 +46,22 @@ class CatalogueGapReviewState {
   Set<CatalogueGapField> fieldsFor(CataloguePair pair) =>
       pair.fields.difference(untickedFields[pair.site.id] ?? const {});
 
+  /// The updates applying [pair] would take (issue #5218).
+  Set<CatalogueGapField> updatesFor(CataloguePair pair) =>
+      chosenUpdates[pair.site.id]?.intersection(pair.updates.keys.toSet()) ??
+      pair.tickedUpdates.keys.toSet();
+
   CatalogueGapReviewState copyWith({
     List<CataloguePair>? pairs,
     Set<String>? ticked,
     Map<String, Set<CatalogueGapField>>? untickedFields,
+    Map<String, Set<CatalogueGapField>>? chosenUpdates,
     bool? isWriting,
   }) => CatalogueGapReviewState(
     pairs: pairs ?? this.pairs,
     ticked: ticked ?? this.ticked,
     untickedFields: untickedFields ?? this.untickedFields,
+    chosenUpdates: chosenUpdates ?? this.chosenUpdates,
     isWriting: isWriting ?? this.isWriting,
   );
 }
@@ -81,21 +94,28 @@ class CatalogueGapReviewNotifier
   /// before keeps whatever tick the diver left it with.
   Set<String> _seeded = const {};
 
-  /// The record each listed site was last paired with. A tick and the
-  /// fields un-ticked are a decision about that record: when a site turns
-  /// up paired with another one, both are dropped and the pair is seeded
+  /// The record each listed site was last paired with, and the new value
+  /// of each update it offered. A tick, the fields un-ticked and the
+  /// updates chosen are a decision about those: when a site turns up paired
+  /// with another record, or an update now offers another value the diver
+  /// has not seen (issue #5218), they are dropped and the pair is seeded
   /// afresh.
   Map<String, String> _recordBySite = const {};
 
-  static String _seedKey(CataloguePair pair) =>
-      '${pair.site.id}|${pair.record.id}';
+  static String _seedKey(CataloguePair pair) {
+    final updates = catalogueUpdatesKey({
+      for (final MapEntry(:key, :value) in pair.updates.entries)
+        key.name: value.now,
+    });
+    return '${pair.site.id}|${pair.record.id}|$updates';
+  }
 
   void _take(AsyncValue<List<CataloguePair>> next) {
     // While the pairs are being found again the rows stay as they are.
     final pairs = next.value;
     if (pairs == null || !mounted) return;
     final recordBySite = {
-      for (final pair in pairs) pair.site.id: pair.record.id,
+      for (final pair in pairs) pair.site.id: _seedKey(pair),
     };
     // Sites still listed against the record the diver last saw them with.
     final present = {
@@ -117,6 +137,10 @@ class CatalogueGapReviewNotifier
         for (final entry in state.untickedFields.entries)
           if (present.contains(entry.key)) entry.key: entry.value,
       },
+      chosenUpdates: {
+        for (final entry in state.chosenUpdates.entries)
+          if (present.contains(entry.key)) entry.key: entry.value,
+      },
     );
   }
 
@@ -127,30 +151,42 @@ class CatalogueGapReviewNotifier
   }
 
   /// Keeps what the diver chose for [pair] in its comparison: [fields] are
-  /// the ones left ticked. The row's tick then applies those, and any the
-  /// record comes to offer later.
+  /// the ones left ticked, updates among them. The row's tick then applies
+  /// those, and any the record comes to offer later.
   void setFields(CataloguePair pair, Set<CatalogueGapField> fields) {
     state = state.copyWith(
       untickedFields: {
         ...state.untickedFields,
         pair.site.id: pair.fields.difference(fields),
       },
+      chosenUpdates: {
+        ...state.chosenUpdates,
+        pair.site.id: fields.intersection(pair.updates.keys.toSet()),
+      },
     );
   }
 
   /// Applies every ticked row. Null when there is nothing to do: nothing
   /// is ticked, or a write is already running.
+  ///
+  /// An update a row leaves unticked is neither taken nor kept: it stays
+  /// offered until the diver answers it in the comparison (issue #5218).
   Future<CatalogueApplyResult?> applyTicked() => _apply([
     for (final pair in state.pairs)
       if (state.ticked.contains(pair.site.id))
-        CatalogueApplyRequest(pair, state.fieldsFor(pair)),
+        CatalogueApplyRequest(
+          pair,
+          state.fieldsFor(pair),
+          updates: state.updatesFor(pair),
+        ),
   ]);
 
-  /// Applies one pair now, with [fields].
+  /// Applies one pair now, with [fields] as chosen in its comparison: an
+  /// update left unticked there is the diver's to keep.
   Future<CatalogueApplyResult?> applyOne(
     CataloguePair pair,
     Set<CatalogueGapField> fields,
-  ) => _apply([CatalogueApplyRequest(pair, fields)]);
+  ) => _apply([catalogueComparisonRequest(pair, fields)]);
 
   Future<CatalogueApplyResult?> _apply(List<CatalogueApplyRequest> requests) =>
       requests.isEmpty

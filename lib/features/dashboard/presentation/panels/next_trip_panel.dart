@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/gauge_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
@@ -26,6 +27,8 @@ class NextTripPanel extends ConsumerWidget {
         : null;
     final countdown = l10n.dashboard_panel_inDays(trip.daysUntilStart);
     return HomePanel(
+      icon: Icons.flight_outlined,
+      accentKey: HomeAccentKeys.trips,
       title: l10n.dashboard_key_nextTrip,
       trailing: countdown,
       semanticsValue: '${trip.name}, $countdown',

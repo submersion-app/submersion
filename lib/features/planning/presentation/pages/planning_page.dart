@@ -57,6 +57,8 @@ class PlanningPage extends ConsumerWidget {
       // PlanningToolPresentation.splitViewPage.
       case 'weight-calculator':
         return const WeightPlannerPage(embedded: true);
+      // The Trim Calculator is absent too: its stage and panel take the
+      // whole window. See PlanningToolPresentation.pushedPage.
       case 'surface-interval':
         return const SurfaceIntervalToolPage(embedded: true);
       case 'no-fly':

@@ -16,7 +16,7 @@ import 'package:submersion/features/equipment/presentation/editing/gear_item_edi
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
 import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/widgets/scoped_tags_field.dart';
@@ -101,10 +101,8 @@ void main() {
     return session;
   }
 
-  DropdownButton<EquipmentType> typeDropdown(WidgetTester tester) =>
-      tester.widget<DropdownButton<EquipmentType>>(
-        find.byType(DropdownButton<EquipmentType>),
-      );
+  EquipmentTypeField typeDropdown(WidgetTester tester) =>
+      tester.widget<EquipmentTypeField>(find.byType(EquipmentTypeField));
 
   testWidgets('a tag read that failed says so and offers to read again', (
     tester,
@@ -265,23 +263,43 @@ void main() {
     expect(typeDropdown(tester).onChanged, isNull);
   });
 
-  for (final locale in const [Locale('en'), Locale('de'), Locale('fr')]) {
-    testWidgets('the type list is alphabetical in $locale', (tester) async {
-      await pumpEditor(tester, locale: locale);
-      final l10n = lookupAppLocalizations(locale);
+  testWidgets('the type opens the grouped picker and picks there (#5248)', (
+    tester,
+  ) async {
+    final session = await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('gear-edit-type')));
+    await tester.pumpAndSettle();
+    expect(find.text('Life support'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const ValueKey('equipment-type-picker-search')),
+      'scooter',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('equipment-type-picker-dpv')));
+    await tester.pumpAndSettle();
+    expect(session.valueOf(gearTypeField), EquipmentType.dpv);
+  });
 
-      final labels = [
-        for (final item in typeDropdown(tester).items!)
-          item.value!.localizedName(l10n),
-      ];
-
-      expect(labels, [
-        for (final type in EquipmentType.values.sortedByLocalizedName(l10n))
-          type.localizedName(l10n),
-      ]);
-      expect(labels, hasLength(EquipmentType.values.length));
-    });
-  }
+  testWidgets('a search that finds no type offers Suggest a category', (
+    tester,
+  ) async {
+    await pumpEditor(tester);
+    await tester.tap(find.byKey(const ValueKey('gear-edit-type')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('equipment-type-picker-search')),
+      'xyzzy',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('equipment-type-picker-suggest')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('equipment-suggest-open')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('the header editor shows the stored tags', (tester) async {
     await pumpEditor(tester);

@@ -126,7 +126,8 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
                 : SpeciesPictureView(
                     picture: picture,
                     category: entry.species.category,
-                    targetSize: const Size(80, 80),
+                    // The 40 point leading tile, in points.
+                    targetSize: const Size(40, 40),
                   ),
             onTap: () => widget.onOpen(entry),
           );

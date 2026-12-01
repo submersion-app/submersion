@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/equipment_detail_sections.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/compiler/query_compiler.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -17,9 +18,12 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/twin_set_card.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 import 'package:submersion/features/query/presentation/providers/query_id_set_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import 'equipment_detail_page_unlock_harness.dart';
 
@@ -33,6 +37,21 @@ class _FailingRunner extends QueryIdSetRunner {
     QueryScope? scope,
     QueryCte? cte,
   }) => Future.error(StateError('query failed'));
+}
+
+/// Settings still holding the defaults until something waits for the
+/// current diver's to load, as at launch or right after a profile switch.
+class _SettingsLoadedOnWait extends MockSettingsNotifier {
+  _SettingsLoadedOnWait(this._loaded)
+    : super(const AppSettings(hasAcceptedPlanningDisclaimer: true));
+
+  final AppSettings _loaded;
+
+  @override
+  Future<void> get settingsLoaded async {
+    await Future<void>.value();
+    state = _loaded;
+  }
 }
 
 /// A new gear item and a clone open on the item page, already unlocked
@@ -286,5 +305,39 @@ void main() {
     expect(find.byType(RecordEditBar), findsOneWidget);
     expect(find.text('Steel 12 spare'), findsOneWidget);
     expect(harness.poppedAtAll, isFalse);
+  });
+
+  testWidgets('a card switched off waits on the strip of a new item, even '
+      'when the settings arrive after the page opens (issue #4975)', (
+    tester,
+  ) async {
+    final details = l.equipment_detail_detailsTitle;
+    await pumpNewGearItemPage(
+      tester,
+      settingsNotifier: _SettingsLoadedOnWait(
+        AppSettings(
+          hasAcceptedPlanningDisclaimer: true,
+          equipmentDetailSections: [
+            for (final s in EquipmentDetailSectionConfig.defaultSections)
+              s.id == EquipmentDetailSectionId.details
+                  ? s.copyWith(visible: false)
+                  : s,
+          ],
+        ),
+      ),
+    );
+
+    final chip = find.descendant(
+      of: find.byType(AddStrip),
+      matching: find.text(details),
+    );
+    expect(chip, findsOneWidget);
+    expect(find.text(details), findsOneWidget);
+
+    // The diver can still bring it in before saving.
+    await tester.tap(chip);
+    await tester.pumpAndSettle();
+    expect(chip, findsNothing);
+    expect(find.text(details), findsWidgets);
   });
 }

@@ -24,7 +24,7 @@ class SpeciesPictureView extends StatelessWidget {
   final SpeciesCategory category;
   final BoxFit fit;
 
-  /// Decode target for a photo; a tile-sized default when null.
+  /// The photo's size in points; a card-sized default when null.
   final Size? targetSize;
 
   @override
@@ -38,7 +38,8 @@ class SpeciesPictureView extends StatelessWidget {
       item: media,
       fit: fit,
       thumbnail: true,
-      targetSize: targetSize ?? const Size(400, 400),
+      // The widest species card (kSpeciesCardMaxWidth), in points.
+      targetSize: targetSize ?? const Size(200, 200),
     ),
     NoPicture() => SpeciesCategoryTile(category: category),
   };

@@ -520,7 +520,9 @@ class EquipmentRepository {
   /// Links item [id] to equipment catalogue record [catalogueId] (or
   /// unlinks it with null) and stores [answers] (issue #5118). The only
   /// write of either: [updateEquipment] never touches them, so a path that
-  /// rebuilds an item whole cannot drop its link.
+  /// rebuilds an item whole cannot drop its link. What [answers] remember
+  /// seeing of any record but [catalogueId] is dropped (issue #5218): only
+  /// the linked record has a remembered view.
   Future<void> setCatalogueLink(
     String id, {
     required String? catalogueId,
@@ -531,7 +533,7 @@ class EquipmentRepository {
     await (_db.update(_db.equipment)..where((t) => t.id.equals(id))).write(
       EquipmentCompanion(
         catalogueId: Value(catalogueId),
-        catalogueAnswers: Value(answers.encode()),
+        catalogueAnswers: Value(answers.withSeenOnlyFor(catalogueId).encode()),
         updatedAt: Value(now),
       ),
     );
@@ -1933,10 +1935,19 @@ class EquipmentRepository {
   /// same test as [getActiveEquipment]: prefilling a new tank with one since
   /// retired or sold would put it back in use (#3210). A logged dive's tank
   /// comes before a plan's, which can be dated months ahead (issue #5166).
+  /// When [diverId] is given, only that diver's dives, and only regulators
+  /// they own or have been shared, as [getActiveEquipment] shows them: a
+  /// tank already saved with another diver's regulator must not hand it on
+  /// to every new tank (issue #5233).
   // stats-scope-exempt: editor prefill, not a statistic
-  Future<List<String>> getLastRegulatorsForPreset(String presetName) async {
-    const inKit = '''
+  Future<List<String>> getLastRegulatorsForPreset(
+    String presetName, {
+    String? diverId,
+  }) async {
+    final inKit =
+        '''
       e.is_active = 1 AND e.status NOT IN (?2, ?3, ?4)
+        AND (?5 IS NULL OR ${VisibilityFilter.equipmentOwnerOrSharedSql('e', '?5')})
     ''';
     final kitVars = [
       Variable.withString(EquipmentStatus.retired.name),
@@ -1950,6 +1961,7 @@ class EquipmentRepository {
       FROM dive_tanks t
       JOIN dives d ON d.id = t.dive_id
       WHERE t.preset_name = ?1
+        AND (?5 IS NULL OR d.diver_id = ?5)
         AND (EXISTS (SELECT 1 FROM equipment e
                      WHERE e.id = t.regulator_equipment_id AND $inKit)
           OR EXISTS (SELECT 1 FROM json_each(${tankExtraRegulatorsJson('t')}) j
@@ -1957,7 +1969,11 @@ class EquipmentRepository {
       ORDER BY d.is_planned, d.dive_date_time DESC
       LIMIT 1
     ''',
-          variables: [Variable.withString(presetName), ...kitVars],
+          variables: [
+            Variable.withString(presetName),
+            ...kitVars,
+            Variable<String>(diverId),
+          ],
         )
         .getSingleOrNull();
     if (tank == null) return const [];
@@ -1967,8 +1983,8 @@ class EquipmentRepository {
     );
     final ids = [?named.first, ...named.extras];
     // The same variables as the tank pick, so the same in-kit test reads
-    // ?2-?4; the ids follow from ?5.
-    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 5}'].join(', ');
+    // ?2-?5; the ids follow from ?6.
+    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 6}'].join(', ');
     final kept = {
       for (final r
           in await _db
@@ -1977,6 +1993,7 @@ class EquipmentRepository {
                 variables: [
                   Variable.withString(presetName),
                   ...kitVars,
+                  Variable<String>(diverId),
                   for (final id in ids) Variable.withString(id),
                 ],
               )

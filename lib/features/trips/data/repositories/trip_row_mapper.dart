@@ -31,8 +31,8 @@ domain.Trip tripFromRow(Trip row) {
   );
 }
 
-/// Shared mapper for customSelect rows (searchTrips, findTripForDate,
-/// getAllTripsWithStats) so a new trips column cannot silently miss one
+/// Shared mapper for customSelect rows (searchTrips, readTripForDate in
+/// trip_reads.dart, getAllTripsWithStats) so a new trips column cannot silently miss one
 /// of the hand-written sites.
 domain.Trip tripFromData(Map<String, Object?> data) {
   return domain.Trip(

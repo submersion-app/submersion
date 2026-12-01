@@ -22,6 +22,12 @@ class GearCatalogueNotThisModel extends GearCatalogueReviewResult {
   const GearCatalogueNotThisModel();
 }
 
+/// An item already linked to the record keeps its values and turns down
+/// the fields the record offered it (issue #5196).
+class GearCatalogueNoThanks extends GearCatalogueReviewResult {
+  const GearCatalogueNoThanks();
+}
+
 const String _revisionKey = 'gear.catalogue.revision';
 
 /// How many reviews the sitting has applied. The attribute inputs take
@@ -40,7 +46,11 @@ int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
 /// #5145); an estimate left unticked stays one.
 ///
 /// Not this model records that answer, and unlinks an item linked to the
-/// record.
+/// record. No thanks declines the empty fields offered ticked, so they are
+/// not offered again, and keeps the diver's values over every update.
+///
+/// What the diver saw of the record is remembered with each answer (issue
+/// #5218, [gearAnswersSeeing]); Not this model forgets it.
 void holdGearCatalogueReview(
   EditSession<EquipmentItem> session,
   CatalogueOffer offer,
@@ -51,11 +61,25 @@ void holdGearCatalogueReview(
   final answers = session.valueOf(gearCatalogueAnswersField);
   switch (result) {
     case GearCatalogueNotThisModel():
-      session.set(gearCatalogueAnswersField, answers.withNotSame(record.id));
+      session.set(
+        gearCatalogueAnswersField,
+        answers.withNotSame(record.id).withoutSeen(record.id),
+      );
       // An item linked to the record is not that model after all.
       if (session.valueOf(gearCatalogueIdField) == record.id) {
         session.set(gearCatalogueIdField, null);
       }
+    case GearCatalogueNoThanks():
+      session.set(
+        gearCatalogueAnswersField,
+        gearAnswersSeeing(
+          answers.withDeclined(record.id, [
+            for (final row in offer.rows)
+              if (row.startTicked && !row.isUpdate) row.fieldName,
+          ]),
+          offer,
+        ),
+      );
     case GearCatalogueApply(:final ticked):
       for (final row in offer.rows) {
         if (!ticked.contains(row.fieldName)) continue;
@@ -89,8 +113,29 @@ void holdGearCatalogueReview(
       }
       final declined = [
         for (final row in offer.rows)
-          if (row.startTicked && !ticked.contains(row.fieldName)) row.fieldName,
+          if (row.startTicked &&
+              !row.isUpdate &&
+              !ticked.contains(row.fieldName))
+            row.fieldName,
       ];
+      // A ticked update the sitting no longer holds the shown value for was
+      // not taken, so it stays offered.
+      Object? now(CatalogueOfferRow row) => switch (row.kind) {
+        CatalogueOfferFieldKind.brand => catalogueComparableText(
+          session.valueOf(gearBrandField),
+        ),
+        CatalogueOfferFieldKind.model => catalogueComparableText(
+          session.valueOf(gearModelField),
+        ),
+        CatalogueOfferFieldKind.attribute => catalogueComparableValue(
+          session.valueOf(gearAttributeField(row.fieldName)),
+        ),
+      };
+      final unsettled = {
+        for (final row in offer.updates)
+          if (ticked.contains(row.fieldName) && now(row) != row.recordValue)
+            row.fieldName,
+      };
       // A value the linked model states is that model's own now, even when
       // it equals an estimate taken from a similar one (issue #5145). An
       // estimate the diver kept over the model's figure stays one.
@@ -107,7 +152,11 @@ void holdGearCatalogueReview(
         ..set(gearCatalogueIdField, record.id)
         ..set(
           gearCatalogueAnswersField,
-          settled.withDeclined(record.id, declined),
+          gearAnswersSeeing(
+            settled.withDeclined(record.id, declined),
+            offer,
+            unsettled: unsettled,
+          ),
         );
   }
   session.remember(_revisionKey, gearCatalogueRevision(session) + 1);
@@ -115,10 +164,16 @@ void holdGearCatalogueReview(
 
 /// Unlinks the item in the sitting: written only by the editor's Save, gone
 /// with a Cancel. The values taken from the record stay, as they do with
-/// the manufacturer card's Unlink.
+/// the manufacturer card's Unlink. What the diver saw of the record is
+/// forgotten (issue #5218): a later relink starts afresh.
 void holdGearCatalogueUnlink(EditSession<EquipmentItem> session) {
   if (session.isDisposed || session.isFrozen) return;
-  session.set(gearCatalogueIdField, null);
+  session
+    ..set(gearCatalogueIdField, null)
+    ..set(
+      gearCatalogueAnswersField,
+      session.valueOf(gearCatalogueAnswersField).withSeenOnlyFor(null),
+    );
 }
 
 /// Takes [estimate] in the sitting (issue #5145): sets the field to the

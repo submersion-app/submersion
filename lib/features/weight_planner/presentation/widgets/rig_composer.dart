@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/buoyancy/body_composition.dart';
@@ -84,7 +86,16 @@ class RigComposer extends ConsumerWidget {
     required this.onWaterChanged,
     required this.onSaveBodyWeight,
     required this.onChanged,
+    this.framed = true,
   });
+
+  /// False drops the card and its padding, for a host that supplies its
+  /// own surface (the Trim Calculator's panel, issue #5249).
+  final bool framed;
+
+  /// A body field's width: weight, height and body fat hold a few digits,
+  /// so they sit side by side, each wide enough for its label and no more.
+  static const double bodyFieldWidth = 148;
 
   void _showGearPicker(BuildContext context) {
     showModalBottomSheet(
@@ -140,228 +151,269 @@ class RigComposer extends ConsumerWidget {
     // list until the filtered one lands (see async_value_reload_test.dart).
     final visiblePresets = ref.watch(tankPresetsProvider).value ?? const [];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final small = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Wrap, not Row: the two action labels are unconstrained and in
+        // longer locales ("Set verwenden", "Ausrüstung hinzufügen") they
+        // squeeze the title to nothing and overflow the row. Wrapping keeps
+        // every label readable and drops the actions to a second line only
+        // when they genuinely do not fit.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Spacing.s8,
           children: [
-            // Wrap, not Row: the two action labels are unconstrained and in
-            // longer locales ("Set verwenden", "Ausrüstung hinzufügen") they
-            // squeeze the title to nothing and overflow the row. Wrapping keeps
-            // every label readable and drops the actions to a second line only
-            // when they genuinely do not fit.
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                Text(
-                  context.l10n.equipment_appBar_title,
-                  style: theme.textTheme.titleMedium,
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.inventory_2, size: 18),
-                  label: Text(context.l10n.tools_weight_useSet),
-                  onPressed: () => _showSetPicker(context),
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(context.l10n.tools_weight_addGear),
-                  onPressed: () => _showGearPicker(context),
-                ),
-              ],
-            ),
-            if (gear.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  context.l10n.tools_weight_noGear,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            else
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (final item in gear)
-                    if (!partIds.contains(item.id))
-                      InputChip(
-                        avatar: ServiceStatusIndicatorFor(
-                          equipmentId: item.id,
-                          density: ServiceIndicatorDensity.dot,
-                        ),
-                        label: Text(switch (partCounts[item.id]) {
-                          final n? when n > 0 =>
-                            context.l10n.equipment_assemblyChip_label(
-                              n,
-                              item.name,
-                            ),
-                          _ => item.name,
-                        }),
-                        onDeleted: () => onGearRemoved(item),
-                      ),
-                ],
-              ),
-            const SizedBox(height: 12),
-            // Same overflow shape as the equipment header above.
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              children: [
-                Text(
-                  context.l10n.tools_weight_tanks,
-                  style: theme.textTheme.titleMedium,
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(context.l10n.tools_weight_addTank),
-                  onPressed: visiblePresets.isEmpty
-                      ? null
-                      : () => onTankAdded(visiblePresets.first),
-                ),
-              ],
-            ),
-            // Each tank keeps its own preset in its dropdown even after the
-            // diver hides it (issue #2305), without offering it to the
-            // other tanks; adding a tank offers visible presets only.
-            for (final (i, presets) in [
-              for (var i = 0; i < tanks.length; i++)
-                (i, withKeptTankPresets(visiblePresets, [tanks[i].name])),
-            ])
-              Row(
-                children: [
-                  Expanded(
-                    child: DropdownButtonFormField<TankPresetEntity>(
-                      initialValue: presets
-                          .where((p) => p.name == tanks[i].name)
-                          .firstOrNull,
-                      items: [
-                        for (final preset in presets)
-                          DropdownMenuItem(
-                            value: preset,
-                            child: Text(preset.displayName),
-                          ),
-                      ],
-                      onChanged: (preset) {
-                        if (preset != null) onTankChanged(i, preset);
-                      },
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: tanks.length > 1 ? () => onTankRemoved(i) : null,
-                  ),
-                ],
-              ),
-            const SizedBox(height: 12),
             Text(
-              context.l10n.tools_weight_waterType,
+              context.l10n.equipment_appBar_title,
               style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 4),
-            SegmentedButton<WaterType>(
-              segments: [
-                for (final type in WaterType.values)
-                  ButtonSegment(
-                    value: type,
-                    label: Text(type.localizedName(context.l10n)),
+            TextButton.icon(
+              icon: const Icon(Icons.inventory_2, size: 18),
+              label: Text(context.l10n.tools_weight_useSet),
+              onPressed: () => _showSetPicker(context),
+            ),
+            TextButton.icon(
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(context.l10n.tools_weight_addGear),
+              onPressed: () => _showGearPicker(context),
+            ),
+          ],
+        ),
+        if (gear.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
+            child: Text(
+              context.l10n.tools_weight_noGear,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          )
+        else
+          Wrap(
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s4,
+            children: [
+              for (final item in gear)
+                if (!partIds.contains(item.id))
+                  InputChip(
+                    avatar: ServiceStatusIndicatorFor(
+                      equipmentId: item.id,
+                      density: ServiceIndicatorDensity.dot,
+                    ),
+                    label: Text(switch (partCounts[item.id]) {
+                      final n? when n > 0 =>
+                        context.l10n.equipment_assemblyChip_label(n, item.name),
+                      _ => item.name,
+                    }),
+                    onDeleted: () => onGearRemoved(item),
                   ),
-              ],
-              selected: {waterType},
-              onSelectionChanged: (selection) =>
-                  onWaterChanged(selection.first),
+            ],
+          ),
+        const SizedBox(height: Spacing.s12),
+        // Same overflow shape as the equipment header above.
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: Spacing.s8,
+          children: [
+            Text(
+              context.l10n.tools_weight_tanks,
+              style: theme.textTheme.titleMedium,
             ),
-            const SizedBox(height: 12),
-            NumberField(
-              controller: bodyWeightController,
-              decoration: InputDecoration(
-                labelText: context.l10n.tools_weight_bodyWeightOptional,
-                suffixText: units.weightSymbol,
-                suffixIcon: showSaveBodyWeight
-                    ? IconButton(
-                        icon: const Icon(Icons.save_outlined),
-                        tooltip: context.l10n.tools_weight_saveToProfile,
-                        onPressed: onSaveBodyWeight,
-                      )
-                    : null,
-              ),
-              onChanged: (_) => onChanged(),
-            ),
-            const SizedBox(height: 12),
-            _heightFields(context),
-            const SizedBox(height: 12),
-            NumberField(
-              controller: bodyFatController,
-              decoration: InputDecoration(
-                labelText: context.l10n.bodyWeight_bodyFatLabel,
-                helperText: bodyFatEstimate == null
-                    ? null
-                    : context.l10n.bodyWeight_bodyFatEstimate(bodyFatEstimate!),
-              ),
-              check: (value) => BodyComposition.isPlausibleBodyFat(value)
+            TextButton.icon(
+              icon: const Icon(Icons.add, size: 18),
+              label: Text(context.l10n.tools_weight_addTank),
+              onPressed: visiblePresets.isEmpty
                   ? null
-                  : context.l10n.bodyWeight_bodyFatRange,
-              onChanged: (_) => onChanged(),
+                  : () => onTankAdded(visiblePresets.first),
             ),
-            if (bmi != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  context.l10n.tools_weight_bmiHelper(
-                    NumberFormat.decimalPatternDigits(
-                      locale: Localizations.localeOf(context).toString(),
-                      decimalDigits: 1,
-                    ).format(bmi),
-                  ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+          ],
+        ),
+        // Each tank keeps its own preset in its dropdown even after the
+        // diver hides it (issue #2305), without offering it to the
+        // other tanks; adding a tank offers visible presets only.
+        for (final (i, presets) in [
+          for (var i = 0; i < tanks.length; i++)
+            (i, withKeptTankPresets(visiblePresets, [tanks[i].name])),
+        ])
+          Row(
+            children: [
+              // As wide as its longest choice, not the row, and never
+              // wider than the row leaves it (issue #5249).
+              Flexible(
+                child: IntrinsicWidth(
+                  child: DropdownButtonFormField<TankPresetEntity>(
+                    isExpanded: true,
+                    decoration: const InputDecoration(isDense: true),
+                    initialValue: presets
+                        .where((p) => p.name == tanks[i].name)
+                        .firstOrNull,
+                    items: [
+                      for (final preset in presets)
+                        DropdownMenuItem(
+                          value: preset,
+                          child: Text(
+                            preset.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (preset) {
+                      if (preset != null) onTankChanged(i, preset);
+                    },
                   ),
                 ),
               ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: tanks.length > 1 ? () => onTankRemoved(i) : null,
+              ),
+            ],
+          ),
+        const SizedBox(height: Spacing.s12),
+        Text(
+          context.l10n.tools_weight_waterType,
+          style: theme.textTheme.titleMedium,
+        ),
+        const SizedBox(height: Spacing.s4),
+        SegmentedButton<WaterType>(
+          segments: [
+            for (final type in WaterType.values)
+              ButtonSegment(
+                value: type,
+                label: Text(type.localizedName(context.l10n)),
+              ),
+          ],
+          selected: {waterType},
+          onSelectionChanged: (selection) => onWaterChanged(selection.first),
+        ),
+        const SizedBox(height: Spacing.s12),
+        // Each holds a few digits, so they share a line and wrap when
+        // the room runs out (issue #5249). The labels float always: at
+        // this width a resting label would be cut short.
+        Wrap(
+          spacing: Spacing.s12,
+          runSpacing: Spacing.s12,
+          crossAxisAlignment: WrapCrossAlignment.start,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _bodyField(
+                  NumberField(
+                    controller: bodyWeightController,
+                    decoration: _bodyDecoration(
+                      context.l10n.tools_weight_bodyWeightOptional,
+                      suffixText: units.weightSymbol,
+                    ),
+                    onChanged: (_) => onChanged(),
+                  ),
+                ),
+                if (showSaveBodyWeight)
+                  IconButton(
+                    icon: const Icon(Icons.save_outlined),
+                    tooltip: context.l10n.tools_weight_saveToProfile,
+                    onPressed: onSaveBodyWeight,
+                  ),
+              ],
+            ),
+            ..._heightFields(context),
+            _bodyField(
+              NumberField(
+                controller: bodyFatController,
+                decoration: _bodyDecoration(
+                  context.l10n.bodyWeight_bodyFatLabel,
+                ),
+                check: (value) => BodyComposition.isPlausibleBodyFat(value)
+                    ? null
+                    : context.l10n.bodyWeight_bodyFatRange,
+                onChanged: (_) => onChanged(),
+              ),
+            ),
           ],
         ),
+        if (bodyFatEstimate != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: Text(
+              context.l10n.bodyWeight_bodyFatEstimate(bodyFatEstimate!),
+              style: small,
+            ),
+          ),
+        if (bmi != null)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: Text(
+              context.l10n.tools_weight_bmiHelper(
+                NumberFormat.decimalPatternDigits(
+                  locale: Localizations.localeOf(context).toString(),
+                  decimalDigits: 1,
+                ).format(bmi),
+              ),
+              style: small,
+            ),
+          ),
+      ],
+    );
+    if (!framed) return content;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: content,
       ),
     );
   }
 
+  static Widget _bodyField(Widget field) =>
+      SizedBox(width: bodyFieldWidth, child: field);
+
+  static InputDecoration _bodyDecoration(String label, {String? suffixText}) =>
+      InputDecoration(
+        labelText: label,
+        suffixText: suffixText,
+        isDense: true,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+      );
+
   /// Height entry in the diver's units. Mirrors the body-weight history
   /// dialog: one centimetre field, or feet and inches side by side.
-  Widget _heightFields(BuildContext context) {
+  List<Widget> _heightFields(BuildContext context) {
     if (units.heightIsMetric) {
-      return NumberField(
-        controller: heightCmController,
-        decoration: InputDecoration(
-          labelText: context.l10n.tools_weight_heightOptional,
-          suffixText: 'cm',
+      return [
+        _bodyField(
+          NumberField(
+            controller: heightCmController,
+            decoration: _bodyDecoration(
+              context.l10n.tools_weight_heightOptional,
+              suffixText: 'cm',
+            ),
+            onChanged: (_) => onChanged(),
+          ),
         ),
-        onChanged: (_) => onChanged(),
-      );
+      ];
     }
-    return Row(
-      children: [
-        Expanded(
-          child: NumberField(
-            controller: heightFeetController,
-            decoration: InputDecoration(
-              labelText: context.l10n.bodyWeight_heightFeetLabel,
-            ),
-            onChanged: (_) => onChanged(),
-          ),
+    return [
+      _bodyField(
+        NumberField(
+          controller: heightFeetController,
+          decoration: _bodyDecoration(context.l10n.bodyWeight_heightFeetLabel),
+          onChanged: (_) => onChanged(),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: NumberField(
-            controller: heightInchesController,
-            decoration: InputDecoration(
-              labelText: context.l10n.bodyWeight_heightInchesLabel,
-            ),
-            onChanged: (_) => onChanged(),
+      ),
+      _bodyField(
+        NumberField(
+          controller: heightInchesController,
+          decoration: _bodyDecoration(
+            context.l10n.bodyWeight_heightInchesLabel,
           ),
+          onChanged: (_) => onChanged(),
         ),
-      ],
-    );
+      ),
+    ];
   }
 }

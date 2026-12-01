@@ -50,10 +50,11 @@ List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
   final lines = <ScheduleLine>[];
   var previousMinutes = 0;
   for (final row in rows) {
-    var minutes = ScheduleLine.minutesOf(row.runtimeSeconds);
-    if (row.durationSeconds > 0 && minutes <= previousMinutes) {
-      minutes = previousMinutes + 1;
-    }
+    final minutes = printedRuntimeMinutes(
+      previousMinutes: previousMinutes,
+      runtimeSeconds: row.runtimeSeconds,
+      durationSeconds: row.durationSeconds,
+    );
     lines.add(
       ScheduleLine(
         row: row,
@@ -65,6 +66,29 @@ List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
   }
   return lines;
 }
+
+/// The runtime a line ending at [runtimeSeconds] prints after a line printed
+/// at [previousMinutes]: to the nearest minute, and at least one minute on
+/// when the line takes any time at all, as [scheduleLines] prints it.
+int printedRuntimeMinutes({
+  required int previousMinutes,
+  required int runtimeSeconds,
+  required int durationSeconds,
+}) {
+  final minutes = ScheduleLine.minutesOf(runtimeSeconds);
+  return durationSeconds > 0 && minutes <= previousMinutes
+      ? previousMinutes + 1
+      : minutes;
+}
+
+/// A whole plan of [runtimeSeconds] as its table's last line prints it when
+/// only the total is known: [printedRuntimeMinutes] of one line from the
+/// surface, so a plan of under a minute reads one minute, never none.
+int printedPlanRuntimeMinutes(int runtimeSeconds) => printedRuntimeMinutes(
+  previousMinutes: 0,
+  runtimeSeconds: runtimeSeconds,
+  durationSeconds: runtimeSeconds,
+);
 
 /// The direction glyph a slate prints in front of a line: descending,
 /// level, ascending, or holding a stop.

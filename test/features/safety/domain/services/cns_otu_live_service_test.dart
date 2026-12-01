@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/features/safety/domain/services/cns_otu_live_service.dart';
 
 void main() {
@@ -73,35 +74,47 @@ void main() {
     expect(result, 40.0);
   });
 
-  group('currentOtuDaily', () {
-    // Totals computed at 22:00; the dive itself is irrelevant to this guard.
-    final computedAt = DateTime.utc(2026, 7, 17, 22);
+  group('currentOtuRun', () {
+    const run = OtuRun(otu: 250.0, days: 3, dayOtu: 80.0);
+    final lastDay = DateTime.utc(2026, 7, 17);
 
-    test('same calendar day as the totals: total unchanged', () {
-      final result = CnsOtuLiveService.currentOtuDaily(
-        dailyOtu: 250.0,
-        computedAt: computedAt,
-        now: computedAt.add(const Duration(hours: 1, minutes: 59)),
-      );
-      expect(result, 250.0);
+    OtuRun? at(DateTime now, {OtuRun? otuRun = run, DateTime? computedAt}) =>
+        CnsOtuLiveService.currentOtuRun(
+          otuRun: otuRun,
+          lastDay: lastDay,
+          computedAt: computedAt ?? DateTime.utc(2026, 7, 17, 21),
+          now: now,
+        );
+
+    test('on the run\'s last diving day: the run', () {
+      expect(at(DateTime.utc(2026, 7, 17, 22)), run);
     });
 
-    test('now has rolled into the next calendar day: resets to 0', () {
-      final result = CnsOtuLiveService.currentOtuDaily(
-        dailyOtu: 250.0,
-        computedAt: computedAt,
-        now: DateTime.utc(2026, 7, 18, 0, 1),
-      );
-      expect(result, 0.0);
+    test('the day after: the run going on into today, nothing dived yet', () {
+      expect(at(DateTime.utc(2026, 7, 18, 23, 59)), run.nextDay);
     });
 
-    test('several days later: still 0, not negative or stale', () {
-      final result = CnsOtuLiveService.currentOtuDaily(
-        dailyOtu: 250.0,
-        computedAt: computedAt,
-        now: computedAt.add(const Duration(days: 3)),
+    test('once a whole day without a dive has passed: no run', () {
+      expect(at(DateTime.utc(2026, 7, 19, 0, 1)), isNull);
+      expect(at(DateTime.utc(2026, 7, 25)), isNull);
+    });
+
+    test('a run already counted into the day after ends with that day', () {
+      // Computed on the 18th, the day after the last dive: it already holds
+      // that day, and the 19th is a whole day after the dive.
+      final computedNextDay = DateTime.utc(2026, 7, 18, 9);
+      expect(
+        at(DateTime.utc(2026, 7, 18, 23), computedAt: computedNextDay),
+        run,
       );
-      expect(result, 0.0);
+      expect(
+        at(DateTime.utc(2026, 7, 19, 0, 1), computedAt: computedNextDay),
+        isNull,
+      );
+    });
+
+    test('no run stays no run', () {
+      expect(at(DateTime.utc(2026, 7, 17, 22), otuRun: null), isNull);
     });
   });
 }

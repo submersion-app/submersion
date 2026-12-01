@@ -16,12 +16,14 @@ void main() {
     DateTime updated, {
     String? linkedDiveId,
     int? linkedDiveNumber,
+    int? runtimeSeconds,
   }) => domain.DivePlanSummary(
     id: id,
     name: 'Plan $id',
     updatedAt: updated,
     linkedDiveId: linkedDiveId,
     linkedDiveNumber: linkedDiveNumber,
+    runtimeSeconds: runtimeSeconds,
   );
 
   Future<void> pump(
@@ -157,5 +159,25 @@ void main() {
     await pump(tester, const []);
 
     expect(find.text('No saved plans yet'), findsOneWidget);
+  });
+
+  testWidgets("a plan's runtime reads as the planner prints it", (
+    tester,
+  ) async {
+    await pump(tester, [
+      summary('a', DateTime(2026, 1), runtimeSeconds: 40 * 60 + 13),
+    ]);
+
+    expect(find.textContaining('40′'), findsOneWidget);
+    expect(find.textContaining('41′'), findsNothing);
+  });
+
+  testWidgets('a plan of under a minute reads one minute, as its table does', (
+    tester,
+  ) async {
+    await pump(tester, [summary('a', DateTime(2026, 1), runtimeSeconds: 20)]);
+
+    expect(find.textContaining('1′'), findsOneWidget);
+    expect(find.textContaining('0′'), findsNothing);
   });
 }

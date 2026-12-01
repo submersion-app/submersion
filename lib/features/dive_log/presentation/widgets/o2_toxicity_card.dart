@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -44,8 +46,9 @@ class O2ToxicityCard extends StatelessWidget {
   /// Whether to wrap content in a Card
   final bool useCard;
 
-  /// Weekly OTU rolling total (7-day window, null if not yet loaded)
-  final double? weeklyOtu;
+  /// OTU over the run of consecutive diving days, null until loaded. The live
+  /// readout passes the run as of today, null once it has ended.
+  final OtuRun? otuRun;
 
   /// CNS% right now, decayed since [exposure]'s dive ended. Null on the
   /// dive's own view.
@@ -56,13 +59,6 @@ class O2ToxicityCard extends StatelessWidget {
   /// while [exposure] stays the dive's own record: its start and delta read
   /// as "before last dive" and "last dive", and its OTU row as "Last dive".
   final double? liveCns;
-
-  /// Daily OTU total for the "Daily" row, in place of `exposure.otuDaily`
-  /// (the total for the dive's own day). Null when not yet loaded.
-  ///
-  /// The live readout passes today's total: once "now" is a later day than
-  /// the dive, the dive's own daily figure no longer describes today.
-  final double? dailyOtu;
 
   /// Whether to say so when [exposure]'s CNS is a minimum. The live readout
   /// clears this once the unknown dive behind it is outside the recovery
@@ -83,9 +79,8 @@ class O2ToxicityCard extends StatelessWidget {
     this.showDetails = true,
     this.showHeader = true,
     this.useCard = true,
-    this.weeklyOtu,
+    this.otuRun,
     this.liveCns,
-    this.dailyOtu,
     this.showCnsMinimumNote = true,
   });
 
@@ -312,8 +307,7 @@ class O2ToxicityCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    final dailyTotal = dailyOtu ?? exposure.otuDaily;
-    final weeklyTotal = weeklyOtu ?? exposure.otu;
+    final run = otuRun ?? (_isLive ? null : exposure.ownDayOtuRun);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,22 +328,24 @@ class O2ToxicityCard extends StatelessWidget {
           textTheme: textTheme,
           colorScheme: colorScheme,
         ),
-        const SizedBox(height: 6),
+        if (run != null) ...[
+          const SizedBox(height: Spacing.s6),
 
-        // Daily cumulative with progress bar
-        OtuLimitProgressRow(
-          label: context.l10n.o2Toxicity_daily,
-          value: dailyTotal,
-          limit: O2Exposure.dailyOtuLimit,
-        ),
-        const SizedBox(height: 6),
+          // The day against what the run leaves it (#5215)
+          OtuLimitProgressRow(
+            label: context.l10n.o2Toxicity_daily,
+            value: run.dayOtu,
+            limit: run.dayLimit,
+          ),
+          const SizedBox(height: Spacing.s6),
 
-        // Weekly rolling with progress bar
-        OtuLimitProgressRow(
-          label: context.l10n.o2Toxicity_weekly,
-          value: weeklyTotal,
-          limit: O2Exposure.weeklyOtuLimit,
-        ),
+          // Consecutive diving days against the REPEX total
+          OtuLimitProgressRow(
+            label: otuRunLabel(context.l10n, run),
+            value: run.otu,
+            limit: run.runLimit,
+          ),
+        ],
       ],
     );
   }
@@ -515,8 +511,8 @@ class CompactO2ToxicityPanel extends StatelessWidget {
   /// Optional subtitle text (e.g. "@3:42")
   final String? subtitle;
 
-  /// Weekly OTU rolling total (7-day window, null if not yet loaded)
-  final double? weeklyOtu;
+  /// OTU over the run of consecutive diving days, null until loaded.
+  final OtuRun? otuRun;
 
   /// Whether to wrap content in a Card
   final bool useCard;
@@ -528,7 +524,7 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     this.selectedCns,
     this.selectedOtu,
     this.subtitle,
-    this.weeklyOtu,
+    this.otuRun,
     this.useCard = true,
   });
 
@@ -548,7 +544,7 @@ class CompactO2ToxicityPanel extends StatelessWidget {
         _buildCnsProgress(context, colorScheme, textTheme),
         const SizedBox(height: 6),
 
-        // OTU progress bars (Daily + Weekly)
+        // OTU progress bars (Daily + days in a row)
         _buildOtuProgress(context, colorScheme, textTheme),
         const SizedBox(height: 4),
 
@@ -567,7 +563,10 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     if (!useCard) return content;
 
     return Card(
-      child: Padding(padding: const EdgeInsets.all(12), child: content),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: content,
+      ),
     );
   }
 
@@ -803,18 +802,21 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     ColorScheme colorScheme,
     TextTheme textTheme,
   ) {
-    // Daily data
-    final dailyTotal = exposure.otuDaily;
-    final dailyPct = exposure.otuDailyPercentOfLimit;
+    final run = otuRun ?? exposure.ownDayOtuRun;
+
+    // Daily data: the day against what the run leaves it (#5215)
+    final dailyTotal = run.dayOtu;
+    final dailyPrior = (dailyTotal - exposure.otu).clamp(0.0, double.infinity);
+    final dailyPct = run.dayPercent;
     final dailyColor = _getOtuLimitColor(dailyPct, colorScheme);
 
-    // Weekly data
-    final weeklyTotal = weeklyOtu ?? exposure.otu;
+    // Consecutive diving days against the REPEX total
+    final weeklyTotal = run.otu;
     final weeklyPrior = (weeklyTotal - exposure.otu).clamp(
       0.0,
       double.infinity,
     );
-    final weeklyPct = (weeklyTotal / O2Exposure.weeklyOtuLimit) * 100;
+    final weeklyPct = run.runPercent;
     final weeklyColor = _getOtuLimitColor(weeklyPct, colorScheme);
 
     return Column(
@@ -833,25 +835,25 @@ class CompactO2ToxicityPanel extends StatelessWidget {
           textTheme: textTheme,
           label: context.l10n.o2Toxicity_daily,
           total: dailyTotal,
-          limit: O2Exposure.dailyOtuLimit,
-          prior: exposure.otuStart,
+          limit: run.dayLimit,
+          prior: dailyPrior,
           thisDive: exposure.otu,
           percent: dailyPct,
           color: dailyColor,
           priorLabel: context.l10n.o2Toxicity_start(
-            exposure.otuStart.toStringAsFixed(0),
+            dailyPrior.toStringAsFixed(0),
           ),
         ),
         const SizedBox(height: 8),
 
-        // Weekly OTU bar
+        // Consecutive diving days bar
         _buildOtuBarSection(
           l10n: context.l10n,
           colorScheme: colorScheme,
           textTheme: textTheme,
-          label: context.l10n.o2Toxicity_weekly,
+          label: otuRunLabel(context.l10n, run),
           total: weeklyTotal,
-          limit: O2Exposure.weeklyOtuLimit,
+          limit: run.runLimit,
           prior: weeklyPrior,
           thisDive: exposure.otu,
           percent: weeklyPct,
@@ -919,8 +921,9 @@ class CompactO2ToxicityPanel extends StatelessWidget {
           _buildStackedOtuBar(
             colorScheme: colorScheme,
             endColor: color,
-            totalFraction: (total / limit).clamp(0.0, 1.0),
-            priorFraction: (prior / limit).clamp(0.0, 1.0),
+            // Nothing left for the day (a 0 limit) reads as full.
+            totalFraction: limit > 0 ? (total / limit).clamp(0.0, 1.0) : 1.0,
+            priorFraction: limit > 0 ? (prior / limit).clamp(0.0, 1.0) : 1.0,
             selectedDelta: selectedOtu,
             limit: limit,
           ),

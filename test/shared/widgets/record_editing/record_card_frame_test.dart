@@ -378,6 +378,19 @@ void main() {
     expect(shape.side.width, 2);
   });
 
+  // An editor's own overlay that rises past the card's edge, such as the dive
+  // profile chart's bubble, stays whole (issue #5263).
+  testWidgets('an open card draws its outline beneath the editor', (
+    tester,
+  ) async {
+    final controller = _controller()
+      ..unlock(const _Rec())
+      ..openCard('notes');
+    await tester.pumpWidget(_host(controller));
+
+    expect(tester.widget<Card>(find.byType(Card)).borderOnForeground, isFalse);
+  });
+
   testWidgets('locking an open card puts the read layout back', (tester) async {
     final controller = _controller()
       ..unlock(const _Rec())

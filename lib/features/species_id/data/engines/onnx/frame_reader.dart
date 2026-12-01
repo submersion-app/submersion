@@ -30,12 +30,15 @@ abstract interface class FrameReader {
 
   /// Pass 1: decodes on in order to the first frame shown at or after
   /// [atOrAfterMs], rotated as shown, the longer side at most [maxSide];
-  /// null at the end of the video. Windows reads frames in order and gives
-  /// each one's own time. Android's retriever has no "at or after" seek: it
-  /// gives the frame closest to [atOrAfterMs], at most half a frame
-  /// earlier, reported at the time asked; the engine samples a quarter of
-  /// a second or more apart, so half a frame (about 17 ms at 30 frames a
-  /// second) moves no track.
+  /// null at the end of the video. Windows and Android read frames in
+  /// order and give each one's own time (Android since issue #5141: its
+  /// retriever set up a decoder for every frame, which left a chunk of 4K
+  /// video running for minutes on a mid-range phone). A video Android's
+  /// decoder cannot read in order goes back to the retriever, which has no
+  /// "at or after" seek: it gives the frame closest to [atOrAfterMs], at
+  /// most half a frame earlier, reported at the time asked; the engine
+  /// samples a quarter of a second or more apart, so half a frame (about
+  /// 17 ms at 30 frames a second) moves no track.
   Future<VideoFrame?> next(
     int handle, {
     required int atOrAfterMs,

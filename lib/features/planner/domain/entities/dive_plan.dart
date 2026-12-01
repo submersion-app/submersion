@@ -211,6 +211,18 @@ class DivePlan extends Equatable {
   /// 0 for a fresh diver.
   final double startOtu;
 
+  /// Days in the run of consecutive diving days this dive joins, its own
+  /// day included (#5215). An engine input only.
+  final int startOtuRunDays;
+
+  /// OTU from that run's earlier dives not already in [startOtu]. An engine
+  /// input only.
+  final double startOtuRunPrior;
+
+  /// The part of [startOtu] from earlier calendar days than this dive's, so
+  /// not its day's. An engine input only.
+  final double startOtuEarlierDays;
+
   // CCR config (Phase 4 UI; persisted now)
   final double? setpointLow;
   final double? setpointHigh;
@@ -313,6 +325,9 @@ class DivePlan extends Equatable {
     this.linkedDiveId,
     this.startCns = 0,
     this.startOtu = 0,
+    this.startOtuRunDays = 1,
+    this.startOtuRunPrior = 0,
+    this.startOtuEarlierDays = 0,
     this.setpointLow,
     this.setpointHigh,
     this.setpointSwitchDepth,
@@ -463,6 +478,9 @@ class DivePlan extends Equatable {
     bool clearLinkedDiveId = false,
     double? startCns,
     double? startOtu,
+    int? startOtuRunDays,
+    double? startOtuRunPrior,
+    double? startOtuEarlierDays,
     double? setpointLow,
     bool clearSetpointLow = false,
     double? setpointHigh,
@@ -582,6 +600,9 @@ class DivePlan extends Equatable {
           : (linkedDiveId ?? this.linkedDiveId),
       startCns: startCns ?? this.startCns,
       startOtu: startOtu ?? this.startOtu,
+      startOtuRunDays: startOtuRunDays ?? this.startOtuRunDays,
+      startOtuRunPrior: startOtuRunPrior ?? this.startOtuRunPrior,
+      startOtuEarlierDays: startOtuEarlierDays ?? this.startOtuEarlierDays,
       setpointLow: clearSetpointLow ? null : (setpointLow ?? this.setpointLow),
       setpointHigh: clearSetpointHigh
           ? null
@@ -671,6 +692,9 @@ class DivePlan extends Equatable {
     linkedDiveId,
     startCns,
     startOtu,
+    startOtuRunDays,
+    startOtuRunPrior,
+    startOtuEarlierDays,
     setpointLow,
     setpointHigh,
     setpointSwitchDepth,

@@ -9,6 +9,7 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
@@ -58,6 +59,7 @@ EquipmentItem _item({
   String brand = 'Shearwater',
   String model = 'Perdix 2',
   List<EquipmentAttribute> attributes = const [],
+  String? link,
 }) => EquipmentItem(
   id: 'e1',
   name: 'Perdix',
@@ -65,6 +67,7 @@ EquipmentItem _item({
   brand: brand,
   model: model,
   attributes: attributes,
+  catalogueId: link,
 );
 
 void main() {
@@ -222,6 +225,47 @@ void main() {
     expect(find.text(offerText), findsNothing);
   });
 
+  // A linked item the record now has more for (issue #5196): the diver may
+  // turn the new fields down, and they are not offered again.
+  testWidgets("an already linked item's sheet offers No thanks", (
+    tester,
+  ) async {
+    final session = await pumpLine(tester, _item(link: 'shearwater-perdix-2'));
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No thanks'));
+    await tester.pumpAndSettle();
+    expect(
+      session
+          .valueOf(gearCatalogueAnswersField)
+          .declined['shearwater-perdix-2'],
+      {'connectivity', 'mount'},
+    );
+    expect(session.valueOf(gearCatalogueIdField), 'shearwater-perdix-2');
+    expect(session.valueOf(gearAttributeField('connectivity')), isNull);
+    expect(find.text(offerText), findsNothing);
+  });
+
+  testWidgets('a linked item with nothing ticked cannot Apply', (tester) async {
+    await pumpLine(tester, _item(link: 'shearwater-perdix-2'));
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('catalogue-tick-connectivity')));
+    await tester.tap(find.byKey(const ValueKey('catalogue-tick-mount')));
+    await tester.pump();
+    final apply = tester.widget<FilledButton>(find.byType(FilledButton));
+    expect(apply.onPressed, isNull);
+    expect(find.text('No thanks'), findsOneWidget);
+  });
+
+  testWidgets("an unlinked item's sheet does not", (tester) async {
+    await pumpLine(tester, _item());
+    await tester.tap(find.text('Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('No thanks'), findsNothing);
+    expect(find.text('Not this model'), findsOneWidget);
+  });
+
   testWidgets('dismissing the sheet changes nothing', (tester) async {
     final session = await pumpLine(tester, _item());
     await tester.tap(find.text('Review'));
@@ -308,5 +352,54 @@ void main() {
     await tester.tap(find.text('Apply 3'));
     await tester.pumpAndSettle();
     expect(session.valueOf(gearBrandField), 'Shearwater');
+  });
+
+  group('updates (issue #5218)', () {
+    /// Linked to the Loop with its depth rating typed as 90 m, which the
+    /// record said in May; the record now says 100 m.
+    EquipmentItem linkedLoop() =>
+        _item(
+          type: EquipmentType.rebreather,
+          brand: 'Maker',
+          model: 'Loop',
+          link: _loop.id,
+          attributes: [
+            EquipmentAttribute.curated(
+              equipmentId: 'e1',
+              key: 'depth_rating_m',
+              valueNum: 90,
+            ),
+          ],
+        ).copyWith(
+          catalogueAnswers: EquipmentCatalogueAnswers.empty.withSeen(
+            _loop.id,
+            DateTime.utc(2026, 5, 1),
+            {'brand': 'Maker', 'model': 'Loop', 'depth_rating_m': 90.0},
+          ),
+        );
+
+    testWidgets('the editor line names an update', (tester) async {
+      await pumpLine(tester, linkedLoop());
+      expect(
+        find.text('The catalogue has updated details for this model'),
+        findsOneWidget,
+      );
+      expect(find.text('Review'), findsOneWidget);
+      expect(find.text(offerText), findsNothing);
+    });
+
+    testWidgets('the sheet shows what the catalogue said before', (
+      tester,
+    ) async {
+      await pumpLine(tester, linkedLoop());
+      await tester.tap(find.text('Review'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('was 90'), findsOneWidget);
+      // The diver's value came from the old record: the update is ticked.
+      final tick = tester.widget<Checkbox>(
+        find.byKey(const ValueKey('catalogue-tick-depth_rating_m')),
+      );
+      expect(tick.value, isTrue);
+    });
   });
 }

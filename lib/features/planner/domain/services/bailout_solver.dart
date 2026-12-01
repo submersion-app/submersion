@@ -416,6 +416,7 @@ class BailoutSolver {
             state,
             currentDepth: chunkEndDepth,
             gases: bailoutPlan,
+            runtimeSeconds: elapsed,
           );
           points.add(
             BailoutPoint(
@@ -446,7 +447,8 @@ class BailoutSolver {
     var worstDemand = points.first.litersRequired + totalSpentAt(0);
     for (var i = 1; i < points.length; i++) {
       final demand = points[i].litersRequired + totalSpentAt(i);
-      if (demand > worstDemand) {
+      // A tie goes to the later point, with the more loaded tissues (#5269).
+      if (demand >= worstDemand) {
         worstIndex = i;
         worstDemand = demand;
       }

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
 /// How a batch of manifest entries that its subscription does not hold yet
@@ -81,21 +82,29 @@ Future<int> applyManifestAdoption(
   return plan.adoptable.length;
 }
 
-/// [entries] minus the ones [subscriptionId] already holds, matched on the
-/// entry key the same way the poller matches them.
+/// [entries] minus the ones [subscriptionId] already holds, matched the
+/// same way the poller matches them ([matchManifestEntries]): on the entry
+/// key, or on the item when its key changed or passed to another item. The
+/// poll moves such a row to the new key, so importing the entry here would
+/// show the item twice.
+///
+/// An entry under a key a row still holds is left out as well, although
+/// that row is another item's: only the poll gives the key up, and the
+/// unique (subscription, entry key) index of a database upgraded through
+/// v95 refuses the entry until then. The next poll imports it.
 Future<List<ManifestEntry>> entriesNotYetIn(
   MediaRepository mediaRepo,
   String subscriptionId,
   List<ManifestEntry> entries,
 ) async {
   final existing = await mediaRepo.getAllBySubscription(subscriptionId);
-  final known = {
+  final held = {
     for (final m in existing)
       if (m.entryKey != null) m.entryKey!,
   };
   return [
-    for (final e in entries)
-      if (!known.contains(e.entryKey)) e,
+    for (final e in matchManifestEntries(existing, entries).rekeys.remaining)
+      if (!held.contains(e.entryKey)) e,
   ];
 }
 

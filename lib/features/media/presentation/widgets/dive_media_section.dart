@@ -81,7 +81,9 @@ class DiveMediaSection extends ConsumerStatefulWidget {
   /// with null when the pointer leaves the item last reported (issue #4524).
   /// Every item reported is followed by a null before the next item, and a
   /// leave for any other item is not reported, so the last call always
-  /// names what is under the pointer now. Touch never hovers.
+  /// names what is under the pointer now. Touch has no hover; a touch long
+  /// press stands in for it (issue #5217), reporting the thumbnail under the
+  /// finger as it sweeps across them and null when it lifts.
   final void Function(MediaItem? item)? onHoverMedia;
 
   /// The open Media card's sitting on the dive (issue #4527): photos and
@@ -125,35 +127,67 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
 
   /// The item last reported through [DiveMediaSection.onHoverMedia], and the
   /// callback it was reported to. Not build state: nothing here draws
-  /// differently for them.
-  String? _hoveredMediaId;
+  /// differently for them, nor for the two owners below.
+  MediaItem? _reportedItem;
   void Function(MediaItem? item)? _hoverReportedTo;
 
-  /// Passes a thumbnail's hover on, dropping a leave that is not for the
-  /// item last reported. A removed thumbnail reports its leave after the
-  /// frame ([MediaHoverRegion]), by which time its neighbour may already
-  /// have reported an enter; that late leave must not clear the neighbour.
-  ///
-  /// The leave goes to the callback that was told about the enter. By the
-  /// time a late leave arrives this State may have been handed another
-  /// dive's callback (the page reuses it from dive to dive), and telling
-  /// that one would leave the first dive marked for good.
+  /// The thumbnail under the mouse, and the one under a touch press (issue
+  /// #5217). Each has its own owner, so a press that lifts hands the mark
+  /// back to a mouse still resting on a thumbnail instead of clearing it
+  /// (a touchscreen laptop, a tablet with a trackpad).
+  MediaItem? _mouseItem;
+  MediaItem? _pressedItem;
+
+  /// Takes a thumbnail's mouse hover, dropping a leave that is not for the
+  /// item the mouse last entered. A removed thumbnail reports its leave
+  /// after the frame ([MediaHoverRegion]), by which time its neighbour may
+  /// already have reported an enter; that late leave must not clear the
+  /// neighbour.
   void _onTileHover(MediaItem item, bool hovered) {
     if (hovered) {
-      // Another thumbnail still marked hovered has not reported its leave
-      // yet (it is the late one). Close it now, so every callback told
-      // about an enter hears the leave that ends it.
-      if (_hoveredMediaId != null && _hoveredMediaId != item.id) {
-        _hoverReportedTo?.call(null);
-      }
-      _hoveredMediaId = item.id;
-      _hoverReportedTo = widget.onHoverMedia;
-      _hoverReportedTo?.call(item);
-    } else if (_hoveredMediaId == item.id) {
+      _mouseItem = item;
+    } else if (_mouseItem?.id == item.id) {
+      _mouseItem = null;
+    } else {
+      return;
+    }
+    _reportMarked();
+  }
+
+  /// Takes a touch press on the grid ([index] into [media], or null when it
+  /// ends). The pressed item is held, so its lift ends that item even if the
+  /// list changed under the finger.
+  void _onPressHover(List<MediaItem> media, int? index) {
+    final pressed = index != null && index < media.length ? media[index] : null;
+    _pressedItem = pressed;
+    // The press may bring the newer copy of the item the mouse rests on;
+    // keep that one, or a lift would report the older copy again.
+    if (pressed != null && _mouseItem?.id == pressed.id) _mouseItem = pressed;
+    _reportMarked();
+  }
+
+  /// Reports what is marked now, a press over the mouse, if it changed:
+  /// another item, or the same item with new data (its enrichment arrived),
+  /// which the listener reads afresh.
+  ///
+  /// The item before it is ended with null first, and that null goes to the
+  /// callback that was told about the item. By the time a late leave
+  /// arrives this State may have been handed another dive's callback (the
+  /// page reuses it from dive to dive), and telling that one would leave
+  /// the first dive marked for good.
+  void _reportMarked() {
+    final marked = _pressedItem ?? _mouseItem;
+    if (marked == _reportedItem) return;
+    if (_reportedItem != null) {
       final reportedTo = _hoverReportedTo;
-      _hoveredMediaId = null;
+      _reportedItem = null;
       _hoverReportedTo = null;
       reportedTo?.call(null);
+    }
+    if (marked != null) {
+      _reportedItem = marked;
+      _hoverReportedTo = widget.onHoverMedia;
+      _hoverReportedTo?.call(marked);
     }
   }
 
@@ -664,6 +698,11 @@ class _DiveMediaSectionState extends ConsumerState<DiveMediaSection> {
       // above; the grid follows the controller back out via
       // startInSelectionMode.
       onSelectionModeChanged: (_) {}, // coverage:ignore-line
+      // A touch press marks the item as a hover does (issue #5217); with
+      // no one to tell, the grid registers no press and a hold still taps.
+      onItemPressHover: widget.onHoverMedia == null
+          ? null
+          : (index) => _onPressHover(media, index),
       onItemTap: (index) {
         final item = media[index];
         final scope = RecordEditScope.maybeOf<Dive>(context);

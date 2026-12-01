@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +6,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
+import 'package:submersion/features/dashboard/presentation/home_media_layout.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/providers/dashboard_providers.dart';
 import 'package:submersion/features/dashboard/presentation/providers/media_ribbon_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
@@ -19,7 +19,10 @@ import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
@@ -86,6 +89,8 @@ class OnThisDayPanel extends ConsumerWidget {
       site,
     );
     return HomePanel(
+      icon: Icons.history,
+      accentKey: HomeAccentKeys.dives,
       title: l10n.dashboard_onThisDay_title,
       trailing: '${dive.effectiveEntryTime.year}',
       semanticsValue: entry,
@@ -133,6 +138,8 @@ class ActiveCoursePanel extends ConsumerWidget {
     if (courses.isEmpty) return const SizedBox.shrink();
     final first = courses.first;
     return HomePanel(
+      icon: Icons.school_outlined,
+      accentKey: HomeAccentKeys.courses,
       title: context.l10n.dashboard_activeCourses_title,
       semanticsValue: first.course.name,
       onTap: () => context.push('/courses/${first.course.id}'),
@@ -173,6 +180,8 @@ class WaitingForDownloadPanel extends ConsumerWidget {
     final target = ref.watch(downloadTargetComputerProvider).value;
     final title = l10n.dashboard_waitingForDownload_title(waiting.length);
     return HomePanel(
+      icon: Icons.download_outlined,
+      accentKey: HomeAccentKeys.transfer,
       title: title,
       semanticsValue: title,
       onTap: () => context.push(downloadRouteFor(target)),
@@ -234,6 +243,8 @@ class PreDivePanel extends ConsumerWidget {
         ? l10n.preDive_dashboard_resume(resolved, items?.length ?? 0)
         : l10n.preDive_dashboard_start;
     return HomePanel(
+      icon: Icons.checklist,
+      accentKey: HomeAccentKeys.planning,
       title: l10n.dashboard_checklists_title,
       semanticsValue: showPreDive ? preDiveText : '',
       onTap: () => context.push(
@@ -273,42 +284,63 @@ class PreDivePanel extends ConsumerWidget {
   }
 }
 
-/// The newest photos and videos as a grid that fills the panel. A tile
-/// opens the viewer on that item.
+/// The newest photos and videos in rows across the panel, each at its own
+/// shape so nothing is cropped (issue #5258). A tile opens the viewer on
+/// that item.
 class PhotosPanel extends ConsumerWidget {
   const PhotosPanel({super.key});
 
-  static const double _tile = 72;
+  /// The shortest a row is drawn when the panel holds more than one: the
+  /// old grid's tile, so a full panel keeps its density.
+  static const double _minRowHeight = 72;
   static const double _gap = 4;
+
+  /// The narrowest a tile is drawn, so a sliver of an item can still be
+  /// tapped. Under the library's 48 so a 9:16 phone video keeps its shape
+  /// in the shortest row.
+  static const double _minTileWidth = 40;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final media = ref.watch(recentMediaProvider).value ?? const <MediaItem>[];
     if (media.isEmpty) return const SizedBox.shrink();
+    // The shapes the library has learned from decoded thumbnails, which
+    // catch a photo stored sideways with an EXIF rotation. A cache that
+    // cannot be read loads as empty, and the stored sizes stand.
+    final learned =
+        ref.watch(mediaLearnedAspectsProvider).value ??
+        const <String, LearnedAspect>{};
+    final ratios = mediaLayoutRatios(media, learned);
     final l10n = context.l10n;
-    final dpr = MediaQuery.devicePixelRatioOf(context);
     return HomePanel(
+      icon: Icons.photo_library_outlined,
+      accentKey: HomeAccentKeys.media,
       title: l10n.dashboard_media_title,
       semanticsValue: '${media.length}',
       onTap: () => context.push('/media'),
       child: LayoutBuilder(
         builder: (context, box) {
-          final cols = math.max(1, (box.maxWidth + _gap) ~/ (_tile + _gap));
-          final rows = math.max(1, (box.maxHeight + _gap) ~/ (_tile + _gap));
-          final shown = media.take(cols * rows).toList();
-          final w = (box.maxWidth - _gap * (cols - 1)) / cols;
-          final h = (box.maxHeight - _gap * (rows - 1)) / rows;
-          return Wrap(
-            spacing: _gap,
-            runSpacing: _gap,
+          final rects = layoutHomeMedia(
+            ratios: ratios,
+            size: box.biggest,
+            gap: _gap,
+            minRowHeight: _minRowHeight,
+            minTileWidth: _minTileWidth,
+          );
+          return Stack(
             children: [
-              for (final item in shown)
-                SizedBox(
-                  width: w,
-                  height: h,
+              for (var i = 0; i < rects.length; i++)
+                Positioned.fromRect(
+                  rect: rects[i],
                   child: _MediaTile(
-                    item: item,
-                    target: Size.square(math.max(w, h) * dpr),
+                    item: media[i],
+                    // The library's size steps, in points: a tile shares
+                    // the library's cached thumbnail, and a window resize
+                    // does not ask for it again on every frame.
+                    target: mediaThumbnailDecodeTarget(rects[i].size),
+                    onImageSize: (size) => ref
+                        .read(mediaLearnedAspectsProvider.notifier)
+                        .report(media[i], size),
                   ),
                 ),
             ],
@@ -323,7 +355,15 @@ class _MediaTile extends StatelessWidget {
   final MediaItem item;
   final Size target;
 
-  const _MediaTile({required this.item, required this.target});
+  /// Told the decoded thumbnail's size, so a shape the stored size got
+  /// wrong is learned.
+  final ValueChanged<Size> onImageSize;
+
+  const _MediaTile({
+    required this.item,
+    required this.target,
+    required this.onImageSize,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -343,7 +383,12 @@ class _MediaTile extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            MediaItemView(item: item, thumbnail: true, targetSize: target),
+            MediaItemView(
+              item: item,
+              thumbnail: true,
+              targetSize: target,
+              onImageSize: onImageSize,
+            ),
             if (item.isVideo)
               const Positioned(
                 right: 3,
@@ -382,6 +427,8 @@ class RecentSitesPanel extends ConsumerWidget {
           )
         : null;
     return HomePanel(
+      icon: Icons.map_outlined,
+      accentKey: HomeAccentKeys.sites,
       title: context.l10n.dashboard_recentSites_title,
       semanticsValue: [
         for (final p in pins)

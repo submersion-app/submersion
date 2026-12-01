@@ -7,13 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// (issue #5106), so the app reads the same on every screen.
 ///
 /// The keys below keep the other word on purpose: a computer's own event
-/// name, a replica of a computer's screen, and the search words that list
-/// the old words so a search for them still finds cylinders.
+/// name, and the search words that list the old words so a search for them
+/// still finds cylinders. The overlay's replica of a computer's screen reads
+/// CYL since #5142.
 const _keptOnPurpose = {
   'enum_profileEvent_suunto_tankPressureAlarm',
   'enum_profileEvent_suunto_tankPressureNotification',
   'enum_profileEvent_suunto_tankPressureWarning',
-  'media_perdixOverlay_labelTank',
   'equipment_searchWords_cylinder',
   'equipment_searchWords_tankBand',
 };

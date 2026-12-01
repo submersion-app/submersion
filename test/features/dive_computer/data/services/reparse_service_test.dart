@@ -3983,7 +3983,8 @@ void main() {
       expect(dive.diveMode, 'oc');
     });
 
-    test('bottomTime falls back to durationSeconds when < 3 samples', () async {
+    test('bottomTime is unset, not the runtime, when < 3 samples '
+        '(issue #5184)', () async {
       await insertDive('dive-1');
       await insertComputer('comp-1');
       await insertSource(
@@ -4013,7 +4014,8 @@ void main() {
       );
 
       final dive = await getDive('dive-1');
-      expect(dive.bottomTime, 1800);
+      expect(dive.runtime, 1800);
+      expect(dive.bottomTime, isNull);
     });
 
     test('bottomTime never exceeds durationSeconds when the sample stream '
@@ -4062,46 +4064,43 @@ void main() {
       expect(dive.bottomTime, 13);
     });
 
-    test(
-      'bottomTime falls back to durationSeconds when maxDepth is 0',
-      () async {
-        await insertDive('dive-1');
-        await insertComputer('comp-1');
-        await insertSource(
-          id: 'src-1',
-          diveId: 'dive-1',
-          computerId: 'comp-1',
-          isPrimary: true,
-        );
+    test('bottomTime is unset, not the runtime, when maxDepth is 0', () async {
+      await insertDive('dive-1');
+      await insertComputer('comp-1');
+      await insertSource(
+        id: 'src-1',
+        diveId: 'dive-1',
+        computerId: 'comp-1',
+        isPrimary: true,
+      );
 
-        // All samples at depth 0 -- maxDepth <= 0 returns null
-        final parsed = makeParsedDive(
-          maxDepthMeters: 0.0,
-          durationSeconds: 600,
-          samples: [
-            pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0.0),
-            pigeon.ProfileSample(timeSeconds: 60, depthMeters: 0.0),
-            pigeon.ProfileSample(timeSeconds: 120, depthMeters: 0.0),
-            pigeon.ProfileSample(timeSeconds: 180, depthMeters: 0.0),
-          ],
-        );
+      // All samples at depth 0 -- maxDepth <= 0 returns null
+      final parsed = makeParsedDive(
+        maxDepthMeters: 0.0,
+        durationSeconds: 600,
+        samples: [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0.0),
+          pigeon.ProfileSample(timeSeconds: 60, depthMeters: 0.0),
+          pigeon.ProfileSample(timeSeconds: 120, depthMeters: 0.0),
+          pigeon.ProfileSample(timeSeconds: 180, depthMeters: 0.0),
+        ],
+      );
 
-        await service.applyParsedUpdate(
-          diveId: 'dive-1',
-          sourceRowId: 'src-1',
-          parsed: parsed,
-          descriptorVendor: null,
-          descriptorProduct: null,
-          descriptorModel: null,
-          libdivecomputerVersion: null,
-        );
+      await service.applyParsedUpdate(
+        diveId: 'dive-1',
+        sourceRowId: 'src-1',
+        parsed: parsed,
+        descriptorVendor: null,
+        descriptorProduct: null,
+        descriptorModel: null,
+        libdivecomputerVersion: null,
+      );
 
-        final dive = await getDive('dive-1');
-        expect(dive.bottomTime, 600);
-      },
-    );
+      final dive = await getDive('dive-1');
+      expect(dive.bottomTime, isNull);
+    });
 
-    test('bottomTime falls back to durationSeconds when the bottom span '
+    test('bottomTime is unset, not the runtime, when the bottom span '
         'is zero', () async {
       await insertDive('dive-1');
       await insertComputer('comp-1');
@@ -4137,8 +4136,8 @@ void main() {
 
       final dive = await getDive('dive-1');
       // Ascent start (t=0) minus surface departure (t=0) is zero, so bottom
-      // time returns null and falls back to durationSeconds.
-      expect(dive.bottomTime, 1200);
+      // time is null, as a fresh download of it would leave it.
+      expect(dive.bottomTime, isNull);
     });
   });
 

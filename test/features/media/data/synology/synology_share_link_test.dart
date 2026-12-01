@@ -2,6 +2,43 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 
 void main() {
+  group('SynologyShareLink.itemIdOf', () {
+    final link = SynologyShareLink.tryParseShareUrl(
+      'https://nas.example.com/mo/sharing/code1',
+    )!;
+
+    test('reads the item id of every URL this class builds', () {
+      expect(
+        SynologyShareLink.itemIdOf(link.originalUri(id: 7, cacheKey: '7_1')),
+        7,
+      );
+      expect(
+        SynologyShareLink.itemIdOf(link.streamUri(id: 8, cacheKey: '8_1')),
+        8,
+      );
+      expect(
+        SynologyShareLink.itemIdOf(
+          link.thumbnailUri(
+            id: 9,
+            cacheKey: '9_1',
+            size: SynologyThumbnailSize.sm,
+          ),
+        ),
+        9,
+      );
+    });
+
+    test('is null for a URL that is no share API URL', () {
+      expect(
+        SynologyShareLink.itemIdOf(
+          Uri.parse('https://feed.example.com/a?id=7'),
+        ),
+        isNull,
+      );
+      expect(SynologyShareLink.itemIdOf(link.shareUri), isNull);
+    });
+  });
+
   group('SynologyShareLink.tryParseShareLink', () {
     test('parses a share link with a port', () {
       final link = SynologyShareLink.tryParseShareLink(

@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
@@ -335,7 +336,7 @@ void main() {
               id: 'p1',
               mediaType: MediaType.photo,
               sourceType: MediaSourceType.platformGallery,
-              filePath: '/tmp/p1.jpg',
+              filePath: 'p1.jpg',
               takenAt: DateTime(2026, 7, 1),
               createdAt: DateTime(2026, 7, 1),
               updatedAt: DateTime(2026, 7, 1),
@@ -344,13 +345,14 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('RECENT MEDIA'));
+    await tester.tap(find.text('Recent media'));
     await tester.pumpAndSettle();
     expect(nav.location, '/media');
   });
 
-  // Home shows a grid of small tiles: each decodes a thumbnail sized to its
-  // tile, never the full-resolution original.
+  // Home shows small tiles: each asks for a thumbnail at the library's size
+  // step for its tile, in points (the view turns them into pixels), never
+  // the full-resolution original.
   testWidgets('recent media decodes thumbnails sized to their tiles', (
     tester,
   ) async {
@@ -366,7 +368,7 @@ void main() {
                 diveId: 'd1',
                 mediaType: MediaType.photo,
                 sourceType: MediaSourceType.platformGallery,
-                filePath: '/tmp/p$i.jpg',
+                filePath: 'p$i.jpg',
                 takenAt: DateTime(2026, 7, 1),
                 createdAt: DateTime(2026, 7, 1),
                 updatedAt: DateTime(2026, 7, 1),
@@ -377,15 +379,54 @@ void main() {
     );
     final views = find.byType(MediaItemView);
     expect(views, findsWidgets);
-    final dpr = tester.view.devicePixelRatio;
     for (final e in views.evaluate()) {
       final view = e.widget as MediaItemView;
       final tile = tester.getSize(find.byWidget(view));
       expect(view.thumbnail, isTrue);
-      expect(view.targetSize, isNotNull);
+      expect(view.targetSize, mediaThumbnailDecodeTarget(tile));
+    }
+  });
+
+  // Issue #5258: each tile is its photo's shape, so nothing is cropped.
+  testWidgets('recent media tiles keep each photo and video at its shape', (
+    tester,
+  ) async {
+    MediaItem item(String id, MediaType type, int width, int height) =>
+        MediaItem(
+          id: id,
+          diveId: 'd1',
+          mediaType: type,
+          sourceType: MediaSourceType.platformGallery,
+          filePath: '$id.jpg',
+          width: width,
+          height: height,
+          takenAt: DateTime(2026, 7, 1),
+          createdAt: DateTime(2026, 7, 1),
+          updatedAt: DateTime(2026, 7, 1),
+        );
+    final media = [
+      item('landscape', MediaType.photo, 3000, 2000),
+      item('portrait', MediaType.photo, 2000, 3000),
+      item('video', MediaType.video, 1920, 1080),
+      item('square', MediaType.photo, 1000, 1000),
+    ];
+    await pumpPanel(
+      tester,
+      const PhotosPanel(),
+      // Tall enough for two rows, so all four show.
+      width: 500,
+      height: 300,
+      overrides: [recentMediaProvider.overrideWith((ref) async => media)],
+    );
+    final views = find.byType(MediaItemView);
+    expect(views, findsNWidgets(media.length));
+    for (final e in views.evaluate()) {
+      final view = e.widget as MediaItemView;
+      final tile = tester.getSize(find.byWidget(view));
       expect(
-        view.targetSize!.longestSide,
-        lessThanOrEqualTo(tile.longestSide * dpr + 0.5),
+        tile.width / tile.height,
+        moreOrLessEquals(view.item.width! / view.item.height!, epsilon: 0.02),
+        reason: view.item.id,
       );
     }
   });
@@ -484,6 +525,60 @@ void main() {
     expect(data.flagsCollection.isButton, isTrue);
     handle.dispose();
   });
+  testWidgets('five recent dives fit a medium panel without clipping', (
+    tester,
+  ) async {
+    final five = [
+      for (var i = 0; i < 5; i++)
+        Dive(
+          id: 'r$i',
+          dateTime: DateTime.utc(2026, 11, 8 - i, 10),
+          maxDepth: 18.0 + i,
+          runtime: const Duration(minutes: 50),
+          site: DiveSite(id: 's$i', name: 'Site $i'),
+        ),
+    ];
+    await pumpPanel(
+      tester,
+      const RecentDivesPanel(),
+      width: 600,
+      height: 180,
+      overrides: [recentDivesProvider.overrideWith((ref) async => five)],
+    );
+    final panel = tester.getRect(find.byType(RecentDivesPanel));
+    expect(tester.getRect(find.text('Site 4')).bottom, lessThan(panel.bottom));
+    // The title line is no taller than the old small capitals one, so a
+    // panel sized for five rows still has room for them with real fonts.
+    expect(
+      tester.getSize(find.text('Recent dives')).height,
+      lessThanOrEqualTo(17),
+    );
+  });
+
+  testWidgets('latest vs average marks the average on each bar', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const LatestVsAveragePanel(),
+      overrides: [
+        recentDivesProvider.overrideWith((ref) async => _dives),
+        homeAveragesProvider.overrideWith(
+          (ref) async => (
+            averages: const HomeAverages(
+              maxDepth: 20,
+              runtimeSeconds: 2800,
+              diveCount: 10,
+            ),
+            sac: null,
+          ),
+        ),
+        homeSacSeriesProvider.overrideWith((ref) async => []),
+      ],
+    );
+    expect(find.byKey(HomeBarRow.markerKey), findsNWidgets(2));
+  });
+
   testWidgets("latest vs average shows gas in the diver's unit", (
     tester,
   ) async {

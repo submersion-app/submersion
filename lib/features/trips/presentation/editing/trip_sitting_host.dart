@@ -20,11 +20,13 @@ import 'package:submersion/features/trips/presentation/editing/trip_gear_sitting
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_itinerary_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_photos_sitting.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_site_wishes_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_vessel_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_equipment_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_site_wish_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/dive_assignment_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -67,6 +69,7 @@ void loadTripSitting(EditSession<Trip> session, ProviderContainer container) {
     cylinders: container.read(tripCylinderRepositoryProvider),
     copier: container.read(tripFillPassportCopierProvider),
   ).load(session);
+  tripSiteWishes(container.read(tripSiteWishRepositoryProvider)).load(session);
   holdTripPhotos(session, container.read);
   _holdTripDocuments(session, container);
 }

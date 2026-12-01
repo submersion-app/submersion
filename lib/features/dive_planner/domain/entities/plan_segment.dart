@@ -135,6 +135,17 @@ class PlanSegment extends Equatable {
     return ((metres.abs() / ratePerMinute) * 60).round();
   }
 
+  /// The shortest bottom time, in whole minutes counted from the surface,
+  /// that leaves at least a full minute at [depth] after the descent at
+  /// [descentRate] (#5183).
+  static int minimumBottomMinutes({
+    required double depth,
+    required double descentRate,
+  }) {
+    final travel = travelSeconds(metres: depth, ratePerMinute: descentRate);
+    return (travel + 59) ~/ 60 + 1;
+  }
+
   /// A waypoint reached by travelling from [fromDepth] at [ratePerMinute].
   ///
   /// Replaces the old `descent` and `ascent` factories: the direction is the

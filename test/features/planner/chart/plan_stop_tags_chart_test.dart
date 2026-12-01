@@ -140,8 +140,10 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanChartReadouts)),
     );
+    // Long enough that the bailout from the end of the bottom differs from
+    // the loop plan's own ascent (#5269).
     container.read(divePlanNotifierProvider.notifier)
-      ..addSimplePlan(maxDepth: 30, bottomTimeMinutes: 25)
+      ..addSimplePlan(maxDepth: 30, bottomTimeMinutes: 45)
       ..updateMode(domain.PlanMode.ccr)
       ..addTank(
         const DiveTank(

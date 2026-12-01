@@ -7,6 +7,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -196,7 +197,9 @@ class _CompareBody extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    String minutes(int seconds) => '${(seconds / 60).ceil()}′';
+    // The runtime table's whole minutes, as the planner shows them (#5038).
+    String minutes(int minutes) => '$minutes′';
+    final printed = [for (final p in plans) planScheduleMinutes(p.outcome)];
 
     final rows = <(String, List<String>)>[
       (
@@ -205,16 +208,10 @@ class _CompareBody extends StatelessWidget {
       ),
       (
         l10n.divePlanner_label_runtime,
-        [for (final p in plans) minutes(p.outcome.runtimeSeconds)],
+        [for (final m in printed) minutes(m.runtime)],
       ),
-      (
-        l10n.divePlanner_label_tts,
-        [for (final p in plans) minutes(p.outcome.ttsAtBottom)],
-      ),
-      (
-        l10n.divePlanner_label_deco,
-        [for (final p in plans) minutes(p.outcome.totalDecoSeconds)],
-      ),
+      (l10n.divePlanner_label_tts, [for (final m in printed) minutes(m.tts)]),
+      (l10n.divePlanner_label_deco, [for (final m in printed) minutes(m.deco)]),
       (
         'CNS',
         [for (final p in plans) '${p.outcome.cnsEnd.toStringAsFixed(0)}%'],

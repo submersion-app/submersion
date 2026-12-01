@@ -1,10 +1,16 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dashboard/presentation/home_panel_accent.dart';
 import 'package:submersion/features/dashboard/presentation/home_panels.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_charts.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/home_panel.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/keyboard_navigation_contract.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -14,6 +20,8 @@ Future<void> _pump(
   double textScale = 1,
 }) => tester.pumpWidget(
   MaterialApp(
+    // Pinned, so the expected strings never follow the machine's locale.
+    locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: MediaQuery(
@@ -35,6 +43,8 @@ void main() {
       await _pump(
         tester,
         HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Dives',
           semanticsValue: '412 dives',
           onTap: () {},
@@ -45,28 +55,175 @@ void main() {
       handle.dispose();
     });
 
-    // No outline: the fill alone sets a panel off the page, one step of the
-    // theme's tonal surfaces from it, so a page of panels is not a wall of
-    // boxes.
-    testWidgets('is a filled shape with no border', (tester) async {
+    // Issue #5258: every panel looks like Quick Actions, a plain Card, so
+    // each theme's card colour, edge, corners and shadow apply and no panel
+    // draws an outline of its own.
+    // Issue #5258: a postcard holding focus (where focus comes back after its
+    // trip page closes) greyed the whole Recent outings panel, because an
+    // InkWell shows its focus wash while any descendant has focus.
+    group('focus wash', () {
+      const boundary = Key('panel-boundary');
+
+      Future<void> pumpFocusable(WidgetTester tester) => _pump(
+        tester,
+        RepaintBoundary(
+          key: boundary,
+          child: HomePanel(
+            title: 'Dives',
+            icon: Icons.scuba_diving,
+            accentKey: HomeAccentKeys.dives,
+            semanticsValue: '',
+            onTap: () {},
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: InkWell(onTap: () {}, child: const Text('Inner')),
+            ),
+          ),
+        ),
+      );
+
+      /// The panel's colour just inside its left edge, in its padding.
+      Future<Color> panelEdge(WidgetTester tester) async {
+        final render =
+            tester.renderObject(find.byKey(boundary)) as RenderRepaintBoundary;
+        final image = (await tester.runAsync(() => render.toImage()))!;
+        final bytes = (await tester.runAsync(
+          () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+        ))!;
+        final y = image.height ~/ 2;
+        final i = (y * image.width + 4) * 4;
+        return Color.fromARGB(
+          255,
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }
+
+      Future<void> settle(WidgetTester tester) async {
+        for (var i = 0; i < 5; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      testWidgets('focus inside a panel leaves the panel its colour', (
+        tester,
+      ) async {
+        useDesktopFocusHighlighting();
+        await pumpFocusable(tester);
+        final fill = homePanelFill(
+          Theme.of(tester.element(find.byType(HomePanel))),
+        );
+        Focus.of(tester.element(find.text('Inner'))).requestFocus();
+        await settle(tester);
+        expect(await panelEdge(tester), fill);
+      });
+
+      testWidgets('a panel that holds focus itself still shows it', (
+        tester,
+      ) async {
+        useDesktopFocusHighlighting();
+        await pumpFocusable(tester);
+        final fill = homePanelFill(
+          Theme.of(tester.element(find.byType(HomePanel))),
+        );
+        Focus.of(tester.element(find.text('Dives'))).requestFocus();
+        await settle(tester);
+        expect(await panelEdge(tester), isNot(fill));
+        // Focus moving on into the panel's content clears the panel's wash.
+        Focus.of(tester.element(find.text('Inner'))).requestFocus();
+        await settle(tester);
+        expect(await panelEdge(tester), fill);
+      });
+    });
+
+    testWidgets('frame is the theme card, with no outline of its own', (
+      tester,
+    ) async {
       await _pump(
         tester,
-        const HomePanel(title: 'Dives', semanticsValue: '', child: Text('412')),
+        const HomePanel(
+          title: 'Dives',
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
+          semanticsValue: '',
+          child: Text('412'),
+        ),
       );
+      final card = tester.widget<Card>(
+        find.descendant(
+          of: find.byType(HomePanel),
+          matching: find.byType(Card),
+        ),
+      );
+      expect(card.color, isNull);
+      expect(card.shape, isNull);
+      expect(card.elevation, isNull);
+      expect(card.margin, EdgeInsets.zero);
       final material = tester.widget<Material>(
         find
-            .descendant(
-              of: find.byType(HomePanel),
-              matching: find.byType(Material),
-            )
+            .descendant(of: find.byType(Card), matching: find.byType(Material))
             .first,
       );
       final shape = material.shape! as RoundedRectangleBorder;
       expect(shape.side, BorderSide.none);
-      final scheme = Theme.of(
-        tester.element(find.byType(HomePanel)),
-      ).colorScheme;
-      expect(material.color, scheme.surfaceContainer);
+      final theme = Theme.of(tester.element(find.byType(HomePanel)));
+      expect(material.color, homePanelFill(theme));
+    });
+
+    testWidgets('title is shown in sentence case with its accent icon', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const HomePanel(
+          title: 'Gas mix',
+          icon: Icons.science_outlined,
+          accentKey: HomeAccentKeys.insights,
+          semanticsValue: '',
+          child: SizedBox.expand(),
+        ),
+      );
+      expect(find.text('Gas mix'), findsOneWidget);
+      expect(find.text('GAS MIX'), findsNothing);
+      final theme = Theme.of(tester.element(find.byType(HomePanel)));
+      final icon = tester.widget<Icon>(find.byIcon(Icons.science_outlined));
+      expect(icon.color, homeAccent(theme, HomeAccentKeys.insights));
+    });
+
+    testWidgets('content reads the panel accent', (tester) async {
+      Color? seen;
+      await _pump(
+        tester,
+        HomePanel(
+          title: 'Gas mix',
+          icon: Icons.science_outlined,
+          accentKey: HomeAccentKeys.equipment,
+          semanticsValue: '',
+          child: Builder(
+            builder: (context) {
+              seen = HomePanel.accentOf(context);
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      );
+      final theme = Theme.of(tester.element(find.byType(HomePanel)));
+      expect(seen, homeAccent(theme, HomeAccentKeys.equipment));
+    });
+
+    testWidgets('outside a panel there is no accent', (tester) async {
+      Color? seen = Colors.black;
+      await _pump(
+        tester,
+        Builder(
+          builder: (context) {
+            seen = HomePanel.accentOf(context);
+            return const SizedBox();
+          },
+        ),
+      );
+      expect(seen, isNull);
     });
 
     testWidgets('a tap anywhere runs its action', (tester) async {
@@ -74,6 +231,8 @@ void main() {
       await _pump(
         tester,
         HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Dives',
           semanticsValue: '',
           onTap: () => taps++,
@@ -88,6 +247,8 @@ void main() {
       await _pump(
         tester,
         const HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Latest profile',
           trailing:
               'Something Special, Kralendijk, Bonaire · 18.4 m · 52 min · 27°C',
@@ -103,6 +264,8 @@ void main() {
       await _pump(
         tester,
         const HomePanel(
+          icon: Icons.scuba_diving,
+          accentKey: HomeAccentKeys.dives,
           title: 'Recent dives',
           semanticsValue: '',
           fit: HomePanelFit.clip,

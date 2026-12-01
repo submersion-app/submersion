@@ -141,7 +141,7 @@ void main() {
           downloadTargetComputerProvider.overrideWith((ref) async => computer),
         ],
       );
-      await tester.tap(find.textContaining('WAITING FOR YOUR DIVE COMPUTER'));
+      await tester.tap(find.textContaining('waiting for your dive computer'));
       await tester.pumpAndSettle();
       expect(nav.location, route);
     });
@@ -234,8 +234,8 @@ void main() {
       ],
     );
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('RECENT SITES'), findsOneWidget);
-    await tester.tap(find.text('RECENT SITES'));
+    expect(find.text('Recent sites'), findsOneWidget);
+    await tester.tap(find.text('Recent sites'));
     await tester.pumpAndSettle();
     expect(nav.location, '/sites');
   });

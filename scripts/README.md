@@ -89,6 +89,9 @@ Running tests and reporting on them, locally and in CI.
   check on macOS, Windows or Android.
 - `scripts/testing/generate_scrubber_sample_dives.py`: regenerates
   `test/dives/scrubber-1500-dives.uddf`, 1,500 synthetic rebreather dives.
+- `scripts/testing/generate_otu_run_sample_dives.py`: regenerates
+  `test/dives/otu-repex-runs.uddf`, a liveaboard week, a rest day and a trimix
+  week for checking the OTU limits over consecutive diving days by hand.
 
 ## ci/
 
@@ -198,6 +201,9 @@ Builders for in-app artwork, with the sources they read.
   equipment glyphs.
 - `scripts/artwork/build_figure_artwork.py`: compiles the diver figure SVGs
   in `scripts/artwork/figure/` into Dart (`--verify` checks it).
+- `scripts/artwork/build_trim_artwork.py`: compiles the trim figure's
+  side-view SVGs in `scripts/artwork/figure_side/` into Dart, reusing the
+  diver figure builder (`--verify` checks it).
 
 ## datasets/
 

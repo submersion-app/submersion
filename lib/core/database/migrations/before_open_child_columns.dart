@@ -41,6 +41,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v324: buddy card swap columns (issue #3728).
     await _assertBuddyCardColumns();
 
+    // v404: divers.emergency_tag_share (issue #5060).
+    await _assertEmergencyTagColumn();
+
     // v325: trips.parent_trip_id (issue #3658). Every trip read selects the
     // whole row, for the same reason as the tank columns.
     await _assertTripParentColumn();
@@ -84,6 +87,11 @@ extension BeforeOpenChildColumns on AppDatabase {
 
     // v385: trip_equipment.bag_equipment_id and bag_hlc (issue #4945).
     await _assertTripEquipmentBagColumn();
+
+    // v407: dive_weights.side and weight_preset_entries.side (issue #5028).
+    // Every weight and preset entry read selects the whole row, for the same
+    // reason.
+    await _assertWeightSideColumns();
 
     // v394: tank_presets.rated_capacity_cuft (issue #800). Every preset read
     // selects the whole row, for the same reason as the tank columns.

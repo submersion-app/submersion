@@ -1211,6 +1211,9 @@ void main() {
     });
 
     test('searchSites returns in under 50ms', () async {
+      // The first search loads the sea table once per process (#4990);
+      // this measures the search itself.
+      await repository.searchSites('reef', diverId: summary.diverId);
       PerfTimer.reset();
       await repository.searchSites('reef', diverId: summary.diverId);
       final duration = PerfTimer.lastResult('searchSites');

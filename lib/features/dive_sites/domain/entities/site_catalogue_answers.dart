@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/domain/catalogue_seen.dart';
+
 /// What a diver has settled about built-in catalogue records for one of
 /// their sites, stored as JSON in `dive_sites.catalogue_answers`.
 ///
@@ -14,6 +16,7 @@ class SiteCatalogueAnswers extends Equatable {
     this.also = const {},
     this.notSame = const {},
     this.declined = const {},
+    this.seen = const {},
     this.unknown = const {},
   });
 
@@ -22,6 +25,7 @@ class SiteCatalogueAnswers extends Equatable {
   static const _alsoKey = 'also';
   static const _notKey = 'not';
   static const _declinedKey = 'declined';
+  static const _seenKey = 'seen';
 
   /// Record ids this site stands for besides its link: a merge folded a
   /// site adopted from each of them into this one.
@@ -34,6 +38,12 @@ class SiteCatalogueAnswers extends Equatable {
   /// down. They are not offered again from that record.
   final Map<String, Set<String>> declined;
 
+  /// For a record id, what the diver last saw of it (issue #5218): the
+  /// catalogue's date and the record's value of each field, in the form the
+  /// fill writes it. A later catalogue that moves away from a remembered
+  /// value offers the change as an update.
+  final Map<String, CatalogueSeen> seen;
+
   /// Keys a newer build wrote that this one does not know. Kept as read,
   /// so rewriting the value here does not drop them.
   final Map<String, Object?> unknown;
@@ -42,6 +52,7 @@ class SiteCatalogueAnswers extends Equatable {
       also.isEmpty &&
       notSame.isEmpty &&
       declined.values.every((fields) => fields.isEmpty) &&
+      seen.isEmpty &&
       unknown.isEmpty;
 
   /// Reads the stored text. Never throws: text that is missing, is not
@@ -70,12 +81,14 @@ class SiteCatalogueAnswers extends Equatable {
       also: _strings(json[_alsoKey]),
       notSame: _strings(json[_notKey]),
       declined: declined,
+      seen: decodeCatalogueSeen(json[_seenKey]),
       unknown: {
         for (final entry in json.entries)
           if (entry.key is String &&
               entry.key != _alsoKey &&
               entry.key != _notKey &&
-              entry.key != _declinedKey)
+              entry.key != _declinedKey &&
+              entry.key != _seenKey)
             entry.key as String: entry.value,
       },
     );
@@ -100,6 +113,7 @@ class SiteCatalogueAnswers extends Equatable {
           for (final key in kept.keys.toList()..sort()) key: kept[key],
         },
       if (notSame.isNotEmpty) _notKey: notSame.toList()..sort(),
+      if (seen.isNotEmpty) _seenKey: encodeCatalogueSeen(seen),
       for (final key in unknown.keys.toList()..sort()) key: unknown[key],
     });
   }
@@ -108,11 +122,13 @@ class SiteCatalogueAnswers extends Equatable {
     Set<String>? also,
     Set<String>? notSame,
     Map<String, Set<String>>? declined,
+    Map<String, CatalogueSeen>? seen,
     Map<String, Object?>? unknown,
   }) => SiteCatalogueAnswers(
     also: also ?? this.also,
     notSame: notSame ?? this.notSame,
     declined: declined ?? this.declined,
+    seen: seen ?? this.seen,
     unknown: unknown ?? this.unknown,
   );
 
@@ -131,6 +147,39 @@ class SiteCatalogueAnswers extends Equatable {
     return copyWith(declined: {...declined, recordId: fields});
   }
 
+  /// With [values] remembered as seen of [recordId] in a catalogue dated
+  /// [asOf], merged into any remembered before field by field. A list of
+  /// names is kept sorted, so equal values are written alike.
+  SiteCatalogueAnswers withSeen(
+    String recordId,
+    DateTime asOf,
+    Map<String, Object> values,
+  ) => copyWith(
+    seen: catalogueSeenWith(seen, recordId, asOf, {
+      for (final MapEntry(:key, :value) in values.entries)
+        key: value is List<String> ? (List.of(value)..sort()) : value,
+    }),
+  );
+
+  /// With what is remembered of any record but [recordId] forgotten (all of
+  /// it when [recordId] is null): only the linked record has a remembered
+  /// view, so an unlink or a relink drops the old one.
+  SiteCatalogueAnswers withSeenOnlyFor(String? recordId) {
+    if (seen.keys.every((id) => id == recordId)) return this;
+    return copyWith(
+      seen: {
+        for (final MapEntry(:key, :value) in seen.entries)
+          if (key == recordId) key: value,
+      },
+    );
+  }
+
+  /// Without anything remembered of [recordId].
+  SiteCatalogueAnswers withoutSeen(String recordId) {
+    if (!seen.containsKey(recordId)) return this;
+    return copyWith(seen: {...seen}..remove(recordId));
+  }
+
   @override
-  List<Object?> get props => [also, notSame, declined, unknown];
+  List<Object?> get props => [also, notSame, declined, seen, unknown];
 }

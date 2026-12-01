@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
 import 'package:submersion/features/planning/presentation/pages/planning_page.dart';
@@ -16,6 +17,7 @@ import 'package:submersion/features/safety/presentation/providers/flight_window_
 import 'package:submersion/features/safety/presentation/providers/no_fly_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../helpers/mock_providers.dart';
 import '../../helpers/test_app.dart';
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
@@ -207,6 +209,10 @@ void main() {
                 path: 'gas-calculators',
                 builder: (_, _) => const Text('gas calculators page'),
               ),
+              GoRoute(
+                path: 'trim-calculator',
+                builder: (_, _) => const Text('trim calculator page'),
+              ),
             ],
           ),
         ],
@@ -226,6 +232,11 @@ void main() {
             // of which exists in a widget test.
             noFlyStatusProvider.overrideWith((ref) async => null),
             activeTripFlightWindowProvider.overrideWith((ref) async => null),
+            // The Weight Calculator's rig is the active diver's, whose id is
+            // kept in preferences a widget test does not have.
+            currentDiverIdProvider.overrideWith(
+              (ref) => MockCurrentDiverIdNotifier(),
+            ),
           ],
         ),
       );
@@ -383,6 +394,35 @@ void main() {
       expect(find.text('dive planner page'), findsOneWidget);
       // The hub is covered, not split.
       expect(find.text('Deco Calculator'), findsNothing);
+    });
+
+    // The Trim Calculator is a workbench: two divers beside a panel, which
+    // cannot be nested in what a 440px master pane leaves (issue #5249).
+    testWidgets('the trim calculator takes the whole window', (tester) async {
+      await pumpWide(tester);
+
+      await tester.scrollUntilVisible(
+        find.text('Trim Calculator'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Trim Calculator'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('trim calculator page'), findsOneWidget);
+      // The hub is covered, not split.
+      expect(find.text('Deco Calculator'), findsNothing);
+    });
+
+    testWidgets('the trim calculator has no pane to load in the split view', (
+      tester,
+    ) async {
+      final router = await pumpWide(tester);
+      router.go('/planning?tool=trim-calculator');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlanningToolPane), findsNothing);
+      expect(find.text('Select a tool to get started'), findsOneWidget);
     });
 
     // Gas Calculators is the second full-page tool. It has six calculators of

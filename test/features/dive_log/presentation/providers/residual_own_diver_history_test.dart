@@ -142,14 +142,14 @@ void main() {
       expect(prior, 10);
     });
 
-    test('weekly OTU leaves out another diver\'s dive that week', () async {
+    test('the OTU run leaves out another diver\'s dive', () async {
       await seedSharedDay();
 
-      final weekly = await containerFor(
+      final run = await containerFor(
         sharedDayExposures(),
-      ).read(weeklyOtuProvider('alice-current').future);
+      ).read(otuRunProvider('alice-current').future);
 
-      expect(weekly, 11);
+      expect(run.otu, 11);
     });
 
     test('the other diver keeps their own totals', () async {
@@ -157,7 +157,10 @@ void main() {
       final container = containerFor(sharedDayExposures());
 
       expect(await container.read(residualOtuProvider('bob-prior').future), 0);
-      expect(await container.read(weeklyOtuProvider('bob-prior').future), 200);
+      expect(
+        (await container.read(otuRunProvider('bob-prior').future)).otu,
+        200,
+      );
     });
 
     test('unassigned dives stay one diver\'s history in an all-NULL library, '
@@ -177,7 +180,7 @@ void main() {
         10,
       );
       expect(
-        await container.read(weeklyOtuProvider('solo-current').future),
+        (await container.read(otuRunProvider('solo-current').future)).otu,
         11,
       );
     });
