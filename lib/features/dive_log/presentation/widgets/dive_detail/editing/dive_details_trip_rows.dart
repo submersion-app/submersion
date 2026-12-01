@@ -179,6 +179,8 @@ class _DiveTripRowState extends ConsumerState<DiveTripRow> {
       (sheetContext, scroll) => TripPickerSheet(
         scrollController: scroll,
         selectedTrip: session.valueOf(diveTripField),
+        // The trips the dive's day falls in are listed first.
+        diveDate: diveTripSuggestionDay(session.working),
         onTripSelected: (trip) {
           Navigator.of(sheetContext).pop();
           _set(session, trip);

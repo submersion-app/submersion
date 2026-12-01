@@ -37740,6 +37740,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Seleccionar viaje';
 
   @override
+  String get trips_detail_dives_planDive => 'Planificar inmersión';
+
+  @override
+  String get trips_picker_section_diveDate => 'En la fecha de esta inmersión';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Otros viajes';
+
+  @override
+  String get trips_picker_searchHint => 'Buscar viajes';
+
+  @override
+  String get trips_picker_noSearchMatches =>
+      'Ningún viaje coincide con la búsqueda';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Sugerido: $name';
   }

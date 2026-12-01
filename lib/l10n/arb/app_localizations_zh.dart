@@ -35464,6 +35464,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_picker_sheetTitle => '选择旅行';
 
   @override
+  String get trips_detail_dives_planDive => '计划潜水';
+
+  @override
+  String get trips_picker_section_diveDate => '在此潜水日期';
+
+  @override
+  String get trips_picker_section_otherTrips => '其他旅行';
+
+  @override
+  String get trips_picker_searchHint => '搜索旅行';
+
+  @override
+  String get trips_picker_noSearchMatches => '没有匹配的旅行';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return '建议：$name';
   }

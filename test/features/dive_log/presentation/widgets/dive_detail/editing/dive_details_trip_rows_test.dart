@@ -23,6 +23,7 @@ import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/services/trip_draft.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_edit_routes.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_picker_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -329,6 +330,20 @@ void main() {
       expect(working(controller).tripId, 'maldives');
       expect(find.text(l.trips_picker_sheetTitle), findsNothing);
       expect(find.text('Maldives South'), findsOneWidget);
+    });
+
+    testWidgets('the sheet is told the dive\'s day (issue #5245)', (
+      tester,
+    ) async {
+      await pumpRows(tester, bare);
+      await openTripSheet(tester);
+
+      final sheet = tester.widget<TripPickerSheet>(
+        find.byType(TripPickerSheet),
+      );
+      expect(sheet.diveDate, DateTime(2026, 3, 9));
+      // Both trips cover the 9th, so both sit under the dive's date.
+      expect(find.text(l.trips_picker_section_diveDate), findsOneWidget);
     });
 
     testWidgets('a dive on no trip is offered the trip its day falls in', (

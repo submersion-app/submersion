@@ -37499,6 +37499,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Út kiválasztása';
 
   @override
+  String get trips_detail_dives_planDive => 'Merülés tervezése';
+
+  @override
+  String get trips_picker_section_diveDate => 'A merülés dátumán';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Egyéb utak';
+
+  @override
+  String get trips_picker_searchHint => 'Utak keresése';
+
+  @override
+  String get trips_picker_noSearchMatches => 'Nincs a keresésnek megfelelő út';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Javasolt: $name';
   }

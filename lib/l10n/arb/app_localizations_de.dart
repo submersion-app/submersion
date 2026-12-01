@@ -37627,6 +37627,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Reise auswählen';
 
   @override
+  String get trips_detail_dives_planDive => 'Tauchgang planen';
+
+  @override
+  String get trips_picker_section_diveDate => 'Am Datum dieses Tauchgangs';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Andere Reisen';
+
+  @override
+  String get trips_picker_searchHint => 'Reisen suchen';
+
+  @override
+  String get trips_picker_noSearchMatches => 'Keine Reise passt zur Suche';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Vorschlag: $name';
   }
