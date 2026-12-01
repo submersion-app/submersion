@@ -24256,10 +24256,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esa inmersión ya no está en tu registro. Elige otra inmersión.';
 
   @override
-  String get trim_tryout_hint =>
-      'Arrastra una etiqueta para moverla. Tócala para cambiar el lado. Aquí no se guarda nada.';
-
-  @override
   String get trim_tryout_arms => 'Brazos';
 
   @override
@@ -24306,6 +24302,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_tryout_reset => 'Restablecer';
 
   @override
+  String get trim_bar_changed => 'Modificado';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Peso ($unit)';
   }
@@ -24327,6 +24326,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'Qué te nivelaría';
+
+  @override
+  String get trim_fix_apply => 'Aplicar';
+
+  @override
+  String get trim_level_noFix => 'Nada sencillo te nivelaría';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nivelarme: $count ajustes',
+      one: 'Nivelarme: 1 ajuste',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24443,17 +24459,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_behind_title => 'Desde atrás';
 
   @override
-  String get trim_behind_hint =>
-      'Arrastra un peso al otro lado para cambiarlo de lado.';
+  String get trim_stage_tryout => 'Prueba: no se guarda nada.';
 
   @override
-  String get trim_gear_title => 'Equipo de este montaje';
+  String get trim_stage_dragHint =>
+      'Arrastra un lastre en cualquiera de los buceadores para moverlo.';
+
+  @override
+  String get trim_stage_atStop => 'parada de seguridad';
+
+  @override
+  String get trim_stage_side => 'De lado';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos ligeros no mostrados',
+      one: '1 elemento ligero no mostrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Probar un elemento';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos ligeros más',
+      one: '1 elemento ligero más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Equipo';
 
   @override
   String get trim_gear_removeTest => 'Quitar este elemento';
 
   @override
-  String get trim_lead_title => 'Tu lastre';
+  String get trim_weights_none => 'Aún no hay lastre.';
+
+  @override
+  String get trim_weights_title => 'Lastre';
 
   @override
   String trim_lead_total(String weight) {
@@ -24475,7 +24528,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_lead_side => 'Lado';
 
   @override
-  String get trim_lead_splitEvenly => 'Repartido por igual';
+  String get trim_side_split => 'Dividido';
 
   @override
   String get trim_lead_add => 'Añadir un peso';
@@ -24490,7 +24543,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_start_dive => 'Desde una inmersión';
 
   @override
-  String get trim_rig_title => 'Tu montaje';
+  String get trim_rig_heading => 'Montaje';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24499,12 +24552,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Añade una botella para ver tu trimado.';
-
-  @override
-  String get trim_section_diver => 'Tu buceador';
-
-  @override
-  String get trim_section_trim => 'Trimado';
 
   @override
   String trim_weights_sinks(String weight) {

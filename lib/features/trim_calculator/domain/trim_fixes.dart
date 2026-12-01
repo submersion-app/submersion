@@ -25,6 +25,57 @@ enum TrimFixKind {
   moveAcross,
 }
 
+/// What a fix changes, in terms both the suggestion and its application
+/// run (issue #5249): the suggestion's result comes from
+/// [applyTrimFixEdit], and the calculator's Apply makes the same edit to
+/// its rows, so the two cannot drift.
+class TrimFixEdit {
+  const TrimFixEdit({this.take = const {}, this.add, this.tankShiftM = 0});
+
+  /// Kilos taken off each lead element, by element id.
+  final Map<String, double> take;
+
+  /// Lead put down somewhere, if any.
+  final ({TrimSpot spot, TrimLateral lateral, double kg})? add;
+
+  /// Metres added to a back cylinder's slide (toward the feet when
+  /// positive).
+  final double tankShiftM;
+}
+
+/// [scene] with [edit] made: lead taken, lead added as one element, back
+/// cylinders slid, and the model's net raised by the lead that left.
+TrimScene applyTrimFixEdit(TrimScene scene, TrimFixEdit edit) {
+  final add = edit.add;
+  final left =
+      edit.take.values.fold(0.0, (sum, kg) => sum + kg) - (add?.kg ?? 0);
+  return scene.copyWith(
+    elements: [
+      for (final e in scene.elements)
+        if (edit.take[e.id] case final t?)
+          e.copyWith(sinkKg: e.sinkKg - t)
+        else if (edit.tankShiftM != 0 && _onBack(e))
+          e.copyWith(shiftM: e.shiftM + edit.tankShiftM)
+        else
+          e,
+      if (add != null)
+        TrimElement(
+          id: 'fix:added',
+          label: '',
+          kind: TrimElementKind.lead,
+          sinkKg: add.kg,
+          spot: add.spot,
+          lateral: add.lateral,
+        ),
+    ],
+    // A move leaves the net exactly as it was.
+    modelNetKg: left.abs() < 1e-12 ? scene.modelNetKg : scene.modelNetKg + left,
+  );
+}
+
+bool _onBack(TrimElement e) =>
+    e.kind == TrimElementKind.tank && e.spot == TrimSpot.backTank;
+
 /// One fix and where it leaves the diver.
 class TrimFix {
   const TrimFix({
@@ -35,6 +86,7 @@ class TrimFix {
     this.from,
     this.to,
     this.fromSide,
+    this.edit,
   });
 
   final TrimFixKind kind;
@@ -44,6 +96,9 @@ class TrimFix {
   final TrimSpot? from;
   final TrimSpot? to;
   final TrimLateral? fromSide;
+
+  /// The change itself; null for a fix that is advice (other fins).
+  final TrimFixEdit? edit;
 }
 
 /// The wing holds at least this much at the stop before carrying less lead
@@ -152,42 +207,29 @@ TrimFix? _lessLead(
     take.addAll(_takeFrom(group, t));
     left -= t;
   }
-  final after = scene
-      .copyWith(
-        elements: [
-          for (final e in scene.elements)
-            if (take[e.id] case final t?)
-              e.copyWith(sinkKg: e.sinkKg - t)
-            else
-              e,
-        ],
-        modelNetKg: scene.modelNetKg + drop,
-      )
-      .trimIn(pose);
+  final edit = TrimFixEdit(take: take);
+  final after = applyTrimFixEdit(scene, edit).trimIn(pose);
   return _improvesPitch(now, after)
-      ? TrimFix(kind: TrimFixKind.lessLead, result: after, kg: drop)
+      ? TrimFix(kind: TrimFixKind.lessLead, result: after, kg: drop, edit: edit)
       : null;
 }
 
 TrimFix? _tankHeight(TrimScene scene, TrimPose pose, TrimResult now) {
-  bool back(TrimElement e) =>
-      e.kind == TrimElementKind.tank && e.spot == TrimSpot.backTank;
-  if (!scene.elements.any(back)) return null;
+  if (!scene.elements.any(_onBack)) return null;
   TrimFix? best;
   // The slide so far, which a fix adds to and must keep within the band.
-  final now0 = scene.elements.firstWhere(back).shiftM;
+  final now0 = scene.elements.firstWhere(_onBack).shiftM;
   for (final m in const [0.05, -0.05, 0.10, -0.10]) {
     if ((now0 + m).abs() > kTrimTankShiftMaxM + 1e-9) continue;
-    final after = scene
-        .copyWith(
-          elements: [
-            for (final e in scene.elements)
-              back(e) ? e.copyWith(shiftM: e.shiftM + m) : e,
-          ],
-        )
-        .trimIn(pose);
+    final edit = TrimFixEdit(tankShiftM: m);
+    final after = applyTrimFixEdit(scene, edit).trimIn(pose);
     if (!_improvesPitch(now, after)) continue;
-    final fix = TrimFix(kind: TrimFixKind.tankHeight, result: after, metres: m);
+    final fix = TrimFix(
+      kind: TrimFixKind.tankHeight,
+      result: after,
+      metres: m,
+      edit: edit,
+    );
     // The smallest slide that levels the diver, else the one that helps
     // most.
     if (after.pitch == TrimVerdict.level) return fix;
@@ -247,25 +289,11 @@ TrimFix? _moveLead(
     stepKg,
     available < kTrimMaxLeadMoveKg ? available : kTrimMaxLeadMoveKg,
   )) {
-    final take = _takeFrom(source, kg);
-    final after = scene
-        .copyWith(
-          elements: [
-            for (final e in scene.elements)
-              if (take[e.id] case final t?)
-                e.copyWith(sinkKg: e.sinkKg - t)
-              else
-                e,
-            TrimElement(
-              id: 'fix:moved',
-              label: '',
-              kind: TrimElementKind.lead,
-              sinkKg: kg,
-              spot: to,
-            ),
-          ],
-        )
-        .trimIn(pose);
+    final edit = TrimFixEdit(
+      take: _takeFrom(source, kg),
+      add: (spot: to, lateral: TrimLateral.centre, kg: kg),
+    );
+    final after = applyTrimFixEdit(scene, edit).trimIn(pose);
     if (!_improvesPitch(now, after)) continue;
     final fix = TrimFix(
       kind: TrimFixKind.moveLead,
@@ -273,6 +301,7 @@ TrimFix? _moveLead(
       kg: kg,
       from: source.first.spot,
       to: to,
+      edit: edit,
     );
     if (after.pitch == TrimVerdict.level) return fix;
     if (best == null || after.pitchKgM.abs() < best.result.pitchKgM.abs()) {
@@ -301,22 +330,11 @@ TrimFix? _moveAcross(
   if (source == null) return null;
   TrimFix? best;
   for (final kg in _steps(stepKg, source.sinkKg)) {
-    final after = scene
-        .copyWith(
-          elements: [
-            for (final e in scene.elements)
-              identical(e, source) ? e.copyWith(sinkKg: e.sinkKg - kg) : e,
-            TrimElement(
-              id: 'fix:across',
-              label: '',
-              kind: TrimElementKind.lead,
-              sinkKg: kg,
-              spot: source.spot,
-              lateral: other,
-            ),
-          ],
-        )
-        .trimIn(pose);
+    final edit = TrimFixEdit(
+      take: {source.id: kg},
+      add: (spot: source.spot, lateral: other, kg: kg),
+    );
+    final after = applyTrimFixEdit(scene, edit).trimIn(pose);
     if (after.rollKgM.abs() >= now.rollKgM.abs() - 1e-9) continue;
     final fix = TrimFix(
       kind: TrimFixKind.moveAcross,
@@ -324,6 +342,7 @@ TrimFix? _moveAcross(
       kg: kg,
       from: source.spot,
       fromSide: heavy,
+      edit: edit,
     );
     if (after.roll == RollVerdict.level) return fix;
     // Past the best amount, more overshoots toward the other side.

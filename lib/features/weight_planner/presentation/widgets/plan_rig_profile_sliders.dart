@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/plan_rig_provider.dart';
+import 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The planned dive's max depth and bottom time (issue #5028), on the shared
@@ -42,10 +43,15 @@ class _PlanRigProfileSlidersState extends ConsumerState<PlanRigProfileSliders> {
         ),
         Slider(
           key: PlanRigProfileSliders.depthKey,
-          value: depth.clamp(5.0, 60.0),
-          min: 5,
-          max: 60,
-          divisions: 55,
+          value: depth.clamp(
+            PlanRigProfileFields.minDepthM,
+            PlanRigProfileFields.maxDepthM,
+          ),
+          min: PlanRigProfileFields.minDepthM,
+          max: PlanRigProfileFields.maxDepthM,
+          divisions:
+              (PlanRigProfileFields.maxDepthM - PlanRigProfileFields.minDepthM)
+                  .round(),
           onChanged: (v) => setState(() => _depthDraft = v),
           onChangeEnd: (v) {
             setState(() => _depthDraft = null);
@@ -59,10 +65,14 @@ class _PlanRigProfileSlidersState extends ConsumerState<PlanRigProfileSliders> {
         ),
         Slider(
           key: PlanRigProfileSliders.bottomKey,
-          value: bottom.toDouble().clamp(5.0, 90.0),
-          min: 5,
-          max: 90,
-          divisions: 85,
+          value: bottom.toDouble().clamp(
+            PlanRigProfileFields.minMinutes.toDouble(),
+            PlanRigProfileFields.maxMinutes.toDouble(),
+          ),
+          min: PlanRigProfileFields.minMinutes.toDouble(),
+          max: PlanRigProfileFields.maxMinutes.toDouble(),
+          divisions:
+              PlanRigProfileFields.maxMinutes - PlanRigProfileFields.minMinutes,
           onChanged: (v) => setState(() => _bottomDraft = v.round()),
           onChangeEnd: (v) {
             setState(() => _bottomDraft = null);

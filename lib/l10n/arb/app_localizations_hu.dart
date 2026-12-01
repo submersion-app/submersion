@@ -24162,10 +24162,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a merülés már nincs a naplódban. Válassz másik merülést.';
 
   @override
-  String get trim_tryout_hint =>
-      'Húzd a címkét az áthelyezéshez. Koppints rá az oldal váltásához. Itt semmi sem mentődik.';
-
-  @override
   String get trim_tryout_arms => 'Karok';
 
   @override
@@ -24212,6 +24208,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_tryout_reset => 'Visszaállítás';
 
   @override
+  String get trim_bar_changed => 'Módosítva';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Súly ($unit)';
   }
@@ -24233,6 +24232,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'Mi hozna vízszintbe';
+
+  @override
+  String get trim_fix_apply => 'Alkalmaz';
+
+  @override
+  String get trim_level_noFix => 'Semmi egyszerű nem egyensúlyozna ki';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kiegyensúlyozás: $count javaslat',
+      one: 'Kiegyensúlyozás: 1 javaslat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24346,17 +24362,54 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_behind_title => 'Hátulról';
 
   @override
-  String get trim_behind_hint =>
-      'Húzz át egy súlyt a másik oldalra, hogy oldalt válts.';
+  String get trim_stage_tryout => 'Próba: semmi sem kerül mentésre.';
 
   @override
-  String get trim_gear_title => 'A felszerelés ezen a szetten';
+  String get trim_stage_dragHint =>
+      'Húzz el egy súlyt bármelyik búváron az áthelyezéséhez.';
+
+  @override
+  String get trim_stage_atStop => 'biztonsági megálló';
+
+  @override
+  String get trim_stage_side => 'Oldalról';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count könnyű tétel nincs megjelenítve',
+      one: '1 könnyű tétel nincs megjelenítve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Tétel kipróbálása';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count könnyű tétel',
+      one: 'még 1 könnyű tétel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Felszerelés';
 
   @override
   String get trim_gear_removeTest => 'Elem eltávolítása';
 
   @override
-  String get trim_lead_title => 'Az ólmod';
+  String get trim_weights_none => 'Még nincs súly.';
+
+  @override
+  String get trim_weights_title => 'Súlyok';
 
   @override
   String trim_lead_total(String weight) {
@@ -24378,7 +24431,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_lead_side => 'Oldal';
 
   @override
-  String get trim_lead_splitEvenly => 'Egyenlően elosztva';
+  String get trim_side_split => 'Megosztva';
 
   @override
   String get trim_lead_add => 'Súly hozzáadása';
@@ -24393,7 +24446,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_start_dive => 'Egy merülésből';
 
   @override
-  String get trim_rig_title => 'A szetted';
+  String get trim_rig_heading => 'Szett';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24403,12 +24456,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trim_rig_needCylinder =>
       'Adj hozzá egy palackot, hogy lásd a trimmedet.';
-
-  @override
-  String get trim_section_diver => 'A búvárod';
-
-  @override
-  String get trim_section_trim => 'Trimm';
 
   @override
   String trim_weights_sinks(String weight) {

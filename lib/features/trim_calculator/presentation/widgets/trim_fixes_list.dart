@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/domain/trim_fixes.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -15,46 +15,71 @@ class TrimFixesList extends StatelessWidget {
     super.key,
     required this.fixes,
     required this.units,
-    this.framed = true,
+    this.onApply,
   });
 
   final List<TrimFix> fixes;
   final UnitFormatter units;
 
-  /// In a card of its own; false sets it under a title inside another card
-  /// (the Trim card).
-  final bool framed;
+  /// Makes a fix (issue #5249). With it, each fix that carries an edit gets
+  /// an Apply button; a fix that is advice (other fins) never does.
+  final ValueChanged<TrimFix>? onApply;
+
+  static ValueKey<String> applyKey(int index) =>
+      ValueKey('trim-fix-apply-$index');
 
   @override
   Widget build(BuildContext context) {
     if (fixes.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
-    final list = Column(
+    final theme = Theme.of(context);
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (!framed)
-          Text(
-            l10n.trim_fixes_title,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-        for (final fix in fixes)
-          ListTile(
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(_icon(fix.kind)),
-            title: Text(trimFixText(fix, units, l10n)),
-            subtitle: Text(
-              l10n.trim_fix_then(trimVerdictLine(fix.result, l10n)),
+        Text(
+          l10n.trim_fixes_title,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        for (final (i, fix) in fixes.indexed)
+          // A row, not a ListTile: Apply is a text button, which a tile's
+          // trailing slot would let crowd the fix's words (issue #2717).
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
+            child: Row(
+              children: [
+                Icon(_icon(fix.kind)),
+                const SizedBox(width: Spacing.s16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        trimFixText(fix, units, l10n),
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      Text(
+                        l10n.trim_fix_then(trimVerdictLine(fix.result, l10n)),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (onApply != null && fix.edit != null) ...[
+                  const SizedBox(width: Spacing.s8),
+                  FilledButton.tonal(
+                    key: applyKey(i),
+                    onPressed: () => onApply!(fix),
+                    child: Text(l10n.trim_fix_apply),
+                  ),
+                ],
+              ],
             ),
           ),
       ],
-    );
-    if (!framed) return list;
-    return TrimSectionCard(
-      icon: Icons.tips_and_updates_outlined,
-      title: l10n.trim_fixes_title,
-      child: list,
     );
   }
 

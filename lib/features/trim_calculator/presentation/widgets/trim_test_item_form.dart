@@ -17,6 +17,10 @@ class TrimTestItemForm extends StatefulWidget {
 
   static const minKg = 0.1;
   static const maxKg = 20.0;
+
+  /// The weight field's width: it holds a few digits, so the name takes
+  /// the rest of the line (issue #5249).
+  static const double weightWidth = 112;
   static const nameKey = ValueKey('trim-test-name');
   static const weightKey = ValueKey('trim-test-weight');
 
@@ -91,7 +95,8 @@ class _TrimTestItemFormState extends State<TrimTestItemForm> {
               ),
             ),
             const SizedBox(width: Spacing.s12),
-            Expanded(
+            SizedBox(
+              width: TrimTestItemForm.weightWidth,
               child: TextField(
                 key: TrimTestItemForm.weightKey,
                 controller: _weight,

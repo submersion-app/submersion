@@ -23908,10 +23908,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That dive is no longer in your log. Choose another dive.';
 
   @override
-  String get trim_tryout_hint =>
-      'Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.';
-
-  @override
   String get trim_tryout_arms => 'Arms';
 
   @override
@@ -23958,6 +23954,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_tryout_reset => 'Reset';
 
   @override
+  String get trim_bar_changed => 'Changed';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Weight ($unit)';
   }
@@ -23979,6 +23978,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'What would level you';
+
+  @override
+  String get trim_fix_apply => 'Apply';
+
+  @override
+  String get trim_level_noFix => 'Nothing simple would level you';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Level me: $count fixes',
+      one: 'Level me: 1 fix',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24092,16 +24108,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_behind_title => 'From behind';
 
   @override
-  String get trim_behind_hint => 'Drag a weight across to change its side.';
+  String get trim_stage_tryout => 'Try-out: nothing is saved.';
 
   @override
-  String get trim_gear_title => 'Gear on this rig';
+  String get trim_stage_dragHint => 'Drag a weight on either diver to move it.';
+
+  @override
+  String get trim_stage_atStop => 'safety stop';
+
+  @override
+  String get trim_stage_side => 'From the side';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count light items not shown',
+      one: '1 light item not shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Try an item';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more light items',
+      one: '1 more light item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Gear';
 
   @override
   String get trim_gear_removeTest => 'Remove this item';
 
   @override
-  String get trim_lead_title => 'Your lead';
+  String get trim_weights_none => 'No weights yet.';
+
+  @override
+  String get trim_weights_title => 'Weights';
 
   @override
   String trim_lead_total(String weight) {
@@ -24123,7 +24176,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_lead_side => 'Side';
 
   @override
-  String get trim_lead_splitEvenly => 'Split evenly';
+  String get trim_side_split => 'Split';
 
   @override
   String get trim_lead_add => 'Add a weight';
@@ -24138,7 +24191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_start_dive => 'From a dive';
 
   @override
-  String get trim_rig_title => 'Your rig';
+  String get trim_rig_heading => 'Rig';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24147,12 +24200,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
-
-  @override
-  String get trim_section_diver => 'Your diver';
-
-  @override
-  String get trim_section_trim => 'Trim';
 
   @override
   String trim_weights_sinks(String weight) {

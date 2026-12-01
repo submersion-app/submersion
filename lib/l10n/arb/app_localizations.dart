@@ -38137,12 +38137,6 @@ abstract class AppLocalizations {
   /// **'That dive is no longer in your log. Choose another dive.'**
   String get trim_calculator_diveMissing;
 
-  /// No description provided for @trim_tryout_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.'**
-  String get trim_tryout_hint;
-
   /// No description provided for @trim_tryout_arms.
   ///
   /// In en, this message translates to:
@@ -38227,6 +38221,12 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get trim_tryout_reset;
 
+  /// No description provided for @trim_bar_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get trim_bar_changed;
+
   /// No description provided for @trim_tryout_testWeight.
   ///
   /// In en, this message translates to:
@@ -38256,6 +38256,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would level you'**
   String get trim_fixes_title;
+
+  /// No description provided for @trim_fix_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get trim_fix_apply;
+
+  /// No description provided for @trim_level_noFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing simple would level you'**
+  String get trim_level_noFix;
+
+  /// No description provided for @trim_level_button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Level me: 1 fix} other{Level me: {count} fixes}}'**
+  String trim_level_button(int count);
 
   /// No description provided for @trim_fix_lessLead.
   ///
@@ -38443,17 +38461,53 @@ abstract class AppLocalizations {
   /// **'From behind'**
   String get trim_behind_title;
 
-  /// No description provided for @trim_behind_hint.
+  /// No description provided for @trim_stage_tryout.
   ///
   /// In en, this message translates to:
-  /// **'Drag a weight across to change its side.'**
-  String get trim_behind_hint;
+  /// **'Try-out: nothing is saved.'**
+  String get trim_stage_tryout;
 
-  /// No description provided for @trim_gear_title.
+  /// No description provided for @trim_stage_dragHint.
   ///
   /// In en, this message translates to:
-  /// **'Gear on this rig'**
-  String get trim_gear_title;
+  /// **'Drag a weight on either diver to move it.'**
+  String get trim_stage_dragHint;
+
+  /// No description provided for @trim_stage_atStop.
+  ///
+  /// In en, this message translates to:
+  /// **'safety stop'**
+  String get trim_stage_atStop;
+
+  /// No description provided for @trim_stage_side.
+  ///
+  /// In en, this message translates to:
+  /// **'From the side'**
+  String get trim_stage_side;
+
+  /// No description provided for @trim_behind_lightHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 light item not shown} other{{count} light items not shown}}'**
+  String trim_behind_lightHidden(int count);
+
+  /// No description provided for @trim_gear_try.
+  ///
+  /// In en, this message translates to:
+  /// **'Try an item'**
+  String get trim_gear_try;
+
+  /// No description provided for @trim_gear_light.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more light item} other{{count} more light items}}'**
+  String trim_gear_light(int count);
+
+  /// No description provided for @trim_gear_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get trim_gear_heading;
 
   /// No description provided for @trim_gear_removeTest.
   ///
@@ -38461,11 +38515,17 @@ abstract class AppLocalizations {
   /// **'Remove this item'**
   String get trim_gear_removeTest;
 
-  /// No description provided for @trim_lead_title.
+  /// No description provided for @trim_weights_none.
   ///
   /// In en, this message translates to:
-  /// **'Your lead'**
-  String get trim_lead_title;
+  /// **'No weights yet.'**
+  String get trim_weights_none;
+
+  /// No description provided for @trim_weights_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weights'**
+  String get trim_weights_title;
 
   /// No description provided for @trim_lead_total.
   ///
@@ -38497,11 +38557,11 @@ abstract class AppLocalizations {
   /// **'Side'**
   String get trim_lead_side;
 
-  /// No description provided for @trim_lead_splitEvenly.
+  /// No description provided for @trim_side_split.
   ///
   /// In en, this message translates to:
-  /// **'Split evenly'**
-  String get trim_lead_splitEvenly;
+  /// **'Split'**
+  String get trim_side_split;
 
   /// No description provided for @trim_lead_add.
   ///
@@ -38527,11 +38587,11 @@ abstract class AppLocalizations {
   /// **'From a dive'**
   String get trim_start_dive;
 
-  /// No description provided for @trim_rig_title.
+  /// No description provided for @trim_rig_heading.
   ///
   /// In en, this message translates to:
-  /// **'Your rig'**
-  String get trim_rig_title;
+  /// **'Rig'**
+  String get trim_rig_heading;
 
   /// No description provided for @trim_rig_checkedAt.
   ///
@@ -38544,18 +38604,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a cylinder to see your trim.'**
   String get trim_rig_needCylinder;
-
-  /// No description provided for @trim_section_diver.
-  ///
-  /// In en, this message translates to:
-  /// **'Your diver'**
-  String get trim_section_diver;
-
-  /// No description provided for @trim_section_trim.
-  ///
-  /// In en, this message translates to:
-  /// **'Trim'**
-  String get trim_section_trim;
 
   /// No description provided for @trim_weights_sinks.
   ///

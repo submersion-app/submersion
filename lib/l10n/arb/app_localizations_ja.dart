@@ -23368,10 +23368,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_calculator_diveMissing => 'そのダイブはログにありません。別のダイブを選択してください。';
 
   @override
-  String get trim_tryout_hint =>
-      'ラベルをドラッグして移動します。タップすると左右が切り替わります。ここでの変更は保存されません。';
-
-  @override
   String get trim_tryout_arms => '腕';
 
   @override
@@ -23418,6 +23414,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_tryout_reset => 'リセット';
 
   @override
+  String get trim_bar_changed => '変更あり';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return '重さ（$unit）';
   }
@@ -23439,6 +23438,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_fixes_title => '水平にするには';
+
+  @override
+  String get trim_fix_apply => '適用';
+
+  @override
+  String get trim_level_noFix => '簡単に水平にできる方法はありません';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水平にする：$count件の調整',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -23552,16 +23567,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_behind_title => '後ろから';
 
   @override
-  String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
+  String get trim_stage_tryout => 'お試し：何も保存されません。';
 
   @override
-  String get trim_gear_title => 'この器材構成のギア';
+  String get trim_stage_dragHint => 'どちらかのダイバー上でウェイトをドラッグすると移動できます。';
+
+  @override
+  String get trim_stage_atStop => '安全停止';
+
+  @override
+  String get trim_stage_side => '横から';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '軽いアイテム$count点は非表示',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'アイテムを試す';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかに軽いアイテム$count点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => '器材';
 
   @override
   String get trim_gear_removeTest => 'この品目を削除';
 
   @override
-  String get trim_lead_title => 'あなたのウェイト';
+  String get trim_weights_none => 'ウェイトはまだありません。';
+
+  @override
+  String get trim_weights_title => 'ウェイト';
 
   @override
   String trim_lead_total(String weight) {
@@ -23583,7 +23633,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_lead_side => '左右';
 
   @override
-  String get trim_lead_splitEvenly => '均等に分ける';
+  String get trim_side_split => '均等';
 
   @override
   String get trim_lead_add => 'ウェイトを追加';
@@ -23598,7 +23648,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_start_dive => 'ダイブから';
 
   @override
-  String get trim_rig_title => 'あなたの器材構成';
+  String get trim_rig_heading => '器材構成';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -23607,12 +23657,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'シリンダーを追加するとトリムが表示されます。';
-
-  @override
-  String get trim_section_diver => 'あなたのダイバー';
-
-  @override
-  String get trim_section_trim => 'トリム';
 
   @override
   String trim_weights_sinks(String weight) {

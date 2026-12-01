@@ -24116,10 +24116,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Die duik staat niet meer in je logboek. Kies een andere duik.';
 
   @override
-  String get trim_tryout_hint =>
-      'Sleep een label om het te verplaatsen. Tik erop om van kant te wisselen. Hier wordt niets bewaard.';
-
-  @override
   String get trim_tryout_arms => 'Armen';
 
   @override
@@ -24166,6 +24162,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_tryout_reset => 'Herstellen';
 
   @override
+  String get trim_bar_changed => 'Gewijzigd';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Gewicht ($unit)';
   }
@@ -24187,6 +24186,23 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'Wat je recht zou leggen';
+
+  @override
+  String get trim_fix_apply => 'Toepassen';
+
+  @override
+  String get trim_level_noFix => 'Niets eenvoudigs zou je trimmen';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trim me: $count aanpassingen',
+      one: 'Trim me: 1 aanpassing',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24301,17 +24317,54 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_behind_title => 'Van achteren';
 
   @override
-  String get trim_behind_hint =>
-      'Sleep een gewicht naar de andere kant om van kant te wisselen.';
+  String get trim_stage_tryout => 'Proef: er wordt niets opgeslagen.';
 
   @override
-  String get trim_gear_title => 'Uitrusting op deze set';
+  String get trim_stage_dragHint =>
+      'Sleep een gewicht op een van de duikers om het te verplaatsen.';
+
+  @override
+  String get trim_stage_atStop => 'veiligheidsstop';
+
+  @override
+  String get trim_stage_side => 'Van opzij';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lichte onderdelen niet getoond',
+      one: '1 licht onderdeel niet getoond',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Onderdeel proberen';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nog $count lichte onderdelen',
+      one: 'nog 1 licht onderdeel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Uitrusting';
 
   @override
   String get trim_gear_removeTest => 'Dit item verwijderen';
 
   @override
-  String get trim_lead_title => 'Je lood';
+  String get trim_weights_none => 'Nog geen gewichten.';
+
+  @override
+  String get trim_weights_title => 'Gewichten';
 
   @override
   String trim_lead_total(String weight) {
@@ -24333,7 +24386,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_lead_side => 'Kant';
 
   @override
-  String get trim_lead_splitEvenly => 'Gelijk verdeeld';
+  String get trim_side_split => 'Verdeeld';
 
   @override
   String get trim_lead_add => 'Gewicht toevoegen';
@@ -24348,7 +24401,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_start_dive => 'Vanuit een duik';
 
   @override
-  String get trim_rig_title => 'Je set';
+  String get trim_rig_heading => 'Set';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24357,12 +24410,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Voeg een fles toe om je trim te zien.';
-
-  @override
-  String get trim_section_diver => 'Je duiker';
-
-  @override
-  String get trim_section_trim => 'Trim';
 
   @override
   String trim_weights_sinks(String weight) {

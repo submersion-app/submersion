@@ -209,6 +209,10 @@ void main() {
                 path: 'gas-calculators',
                 builder: (_, _) => const Text('gas calculators page'),
               ),
+              GoRoute(
+                path: 'trim-calculator',
+                builder: (_, _) => const Text('trim calculator page'),
+              ),
             ],
           ),
         ],
@@ -390,6 +394,35 @@ void main() {
       expect(find.text('dive planner page'), findsOneWidget);
       // The hub is covered, not split.
       expect(find.text('Deco Calculator'), findsNothing);
+    });
+
+    // The Trim Calculator is a workbench: two divers beside a panel, which
+    // cannot be nested in what a 440px master pane leaves (issue #5249).
+    testWidgets('the trim calculator takes the whole window', (tester) async {
+      await pumpWide(tester);
+
+      await tester.scrollUntilVisible(
+        find.text('Trim Calculator'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Trim Calculator'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('trim calculator page'), findsOneWidget);
+      // The hub is covered, not split.
+      expect(find.text('Deco Calculator'), findsNothing);
+    });
+
+    testWidgets('the trim calculator has no pane to load in the split view', (
+      tester,
+    ) async {
+      final router = await pumpWide(tester);
+      router.go('/planning?tool=trim-calculator');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlanningToolPane), findsNothing);
+      expect(find.text('Select a tool to get started'), findsOneWidget);
     });
 
     // Gas Calculators is the second full-page tool. It has six calculators of

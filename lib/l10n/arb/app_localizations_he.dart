@@ -23734,10 +23734,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצלילה הזו כבר לא ביומן שלך. בחר צלילה אחרת.';
 
   @override
-  String get trim_tryout_hint =>
-      'גרור תווית כדי להזיז אותה. הקש עליה כדי להחליף צד. דבר כאן לא נשמר.';
-
-  @override
   String get trim_tryout_arms => 'ידיים';
 
   @override
@@ -23784,6 +23780,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_tryout_reset => 'איפוס';
 
   @override
+  String get trim_bar_changed => 'שונה';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'משקל ($unit)';
   }
@@ -23805,6 +23804,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'מה ייישר אותך';
+
+  @override
+  String get trim_fix_apply => 'החל';
+
+  @override
+  String get trim_level_noFix => 'אין תיקון פשוט שיאזן אותך';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'אזן אותי: $count תיקונים',
+      one: 'אזן אותי: תיקון אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -23918,16 +23934,54 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_behind_title => 'מאחור';
 
   @override
-  String get trim_behind_hint => 'גרור משקולת לצד השני כדי לשנות את הצד שלה.';
+  String get trim_stage_tryout => 'ניסיון: שום דבר לא נשמר.';
 
   @override
-  String get trim_gear_title => 'הציוד בתצורה הזו';
+  String get trim_stage_dragHint =>
+      'גררו משקולת על אחד מהצוללים כדי להזיז אותה.';
+
+  @override
+  String get trim_stage_atStop => 'עצירת בטיחות';
+
+  @override
+  String get trim_stage_side => 'מהצד';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים קלים לא מוצגים',
+      one: 'פריט קל אחד לא מוצג',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'נסו פריט';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים קלים נוספים',
+      one: 'פריט קל נוסף',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'ציוד';
 
   @override
   String get trim_gear_removeTest => 'הסר פריט זה';
 
   @override
-  String get trim_lead_title => 'המשקולות שלך';
+  String get trim_weights_none => 'אין עדיין משקולות.';
+
+  @override
+  String get trim_weights_title => 'משקולות';
 
   @override
   String trim_lead_total(String weight) {
@@ -23949,7 +24003,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_lead_side => 'צד';
 
   @override
-  String get trim_lead_splitEvenly => 'מחולק שווה';
+  String get trim_side_split => 'מחולק';
 
   @override
   String get trim_lead_add => 'הוסף משקולת';
@@ -23964,7 +24018,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_start_dive => 'מצלילה';
 
   @override
-  String get trim_rig_title => 'התצורה שלך';
+  String get trim_rig_heading => 'התצורה';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -23973,12 +24027,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'הוסף בלון כדי לראות את האיזון שלך.';
-
-  @override
-  String get trim_section_diver => 'הצולל שלך';
-
-  @override
-  String get trim_section_trim => 'איזון';
 
   @override
   String trim_weights_sinks(String weight) {

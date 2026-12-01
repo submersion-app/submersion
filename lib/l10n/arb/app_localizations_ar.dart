@@ -24671,10 +24671,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم تعد تلك الغطسة في سجلك. اختر غطسة أخرى.';
 
   @override
-  String get trim_tryout_hint =>
-      'اسحب الملصق لنقله. انقر عليه لتغيير الجانب. لا يُحفظ شيء هنا.';
-
-  @override
   String get trim_tryout_arms => 'الذراعان';
 
   @override
@@ -24721,6 +24717,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_tryout_reset => 'إعادة تعيين';
 
   @override
+  String get trim_bar_changed => 'تم التعديل';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'الوزن ($unit)';
   }
@@ -24742,6 +24741,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'ما الذي يجعلك مستويًا';
+
+  @override
+  String get trim_fix_apply => 'تطبيق';
+
+  @override
+  String get trim_level_noFix => 'لا يوجد تعديل بسيط يوازنك';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وازِنّي: $count تعديل',
+      many: 'وازِنّي: $count تعديلًا',
+      few: 'وازِنّي: $count تعديلات',
+      two: 'وازِنّي: تعديلان',
+      one: 'وازِنّي: تعديل واحد',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24855,16 +24874,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_behind_title => 'من الخلف';
 
   @override
-  String get trim_behind_hint => 'اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.';
+  String get trim_stage_tryout => 'تجربة: لا يُحفظ شيء.';
 
   @override
-  String get trim_gear_title => 'معدات هذا التجهيز';
+  String get trim_stage_dragHint => 'اسحب ثقلًا على أيٍّ من الغواصَين لنقله.';
+
+  @override
+  String get trim_stage_atStop => 'توقف الأمان';
+
+  @override
+  String get trim_stage_side => 'من الجانب';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر خفيف غير معروض',
+      many: '$count عنصرًا خفيفًا غير معروض',
+      few: '$count عناصر خفيفة غير معروضة',
+      two: 'عنصران خفيفان غير معروضين',
+      one: 'عنصر خفيف واحد غير معروض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'جرّب عنصرًا';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر خفيف آخر',
+      many: '$count عنصرًا خفيفًا آخر',
+      few: '$count عناصر خفيفة أخرى',
+      two: 'عنصران خفيفان آخران',
+      one: 'عنصر خفيف آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'المعدات';
 
   @override
   String get trim_gear_removeTest => 'إزالة هذا العنصر';
 
   @override
-  String get trim_lead_title => 'أثقالك';
+  String get trim_weights_none => 'لا توجد أثقال بعد.';
+
+  @override
+  String get trim_weights_title => 'الأثقال';
 
   @override
   String trim_lead_total(String weight) {
@@ -24886,7 +24948,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_lead_side => 'الجانب';
 
   @override
-  String get trim_lead_splitEvenly => 'مقسّم بالتساوي';
+  String get trim_side_split => 'مقسّم';
 
   @override
   String get trim_lead_add => 'إضافة وزن';
@@ -24901,7 +24963,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_start_dive => 'من غطسة';
 
   @override
-  String get trim_rig_title => 'تجهيزك';
+  String get trim_rig_heading => 'التجهيز';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24910,12 +24972,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'أضف أسطوانة لرؤية توازنك.';
-
-  @override
-  String get trim_section_diver => 'غطاسك';
-
-  @override
-  String get trim_section_trim => 'التوازن';
 
   @override
   String trim_weights_sinks(String weight) {

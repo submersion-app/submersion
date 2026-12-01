@@ -14,10 +14,11 @@ import 'package:submersion/features/tank_presets/presentation/providers/tank_pre
 import 'package:submersion/features/weight_planner/presentation/helpers/plan_rig_body.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/plan_rig_provider.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/weight_planner_providers.dart';
-import 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_sliders.dart';
+import 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_fields.dart';
 import 'package:submersion/features/weight_planner/presentation/widgets/rig_composer.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+export 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_fields.dart';
 export 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_profile_sliders.dart';
 
 /// The planning rig's editor (issue #5028): the gear, cylinders, water and
@@ -28,9 +29,16 @@ export 'package:submersion/features/weight_planner/presentation/widgets/plan_rig
 /// It offers the diver's newest body weight, height and body fat, and the
 /// first cylinder preset, once a run, never over what was typed.
 class PlanRigEditor extends ConsumerStatefulWidget {
-  const PlanRigEditor({super.key, this.showProfile = false});
+  const PlanRigEditor({
+    super.key,
+    this.showProfile = false,
+    this.framed = true,
+  });
 
   final bool showProfile;
+
+  /// False drops the editor's own card; see [RigComposer.framed].
+  final bool framed;
 
   @override
   ConsumerState<PlanRigEditor> createState() => _PlanRigEditorState();
@@ -277,8 +285,9 @@ class _PlanRigEditorState extends ConsumerState<PlanRigEditor> {
           onWaterChanged: _rig.setWater,
           onSaveBodyWeight: () => _saveBodyWeight(units),
           onChanged: _typed,
+          framed: widget.framed,
         ),
-        if (widget.showProfile) const PlanRigProfileSliders(),
+        if (widget.showProfile) const PlanRigProfileFields(),
       ],
     );
   }

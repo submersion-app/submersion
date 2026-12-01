@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_artwork.gen.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_layout.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_fi
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_piece_data.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_space.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_palette.dart';
+import 'package:submersion/features/equipment/figure/domain/figure_role.dart';
 
 /// The colours a chip is drawn in.
 class TrimChipStyle {
@@ -110,9 +112,24 @@ class TrimFigurePainter extends CustomPainter {
     _paintDrag(canvas);
   }
 
+  /// How far an edge reaches outside the path it edges, in logical
+  /// pixels: the gear figure's.
+  static const double rimWidth = 1.5;
+
+  static Color _fill(Color c, {required bool shaded}) =>
+      shaded ? Color(FigurePalette.darken(c.toARGB32(), 0.28)) : c;
+
   void _paintFigure(Canvas canvas) {
     final paint = Paint()
       ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+    // The stroke straddles the outline, so twice the width shows rimWidth
+    // outside it; divided by the scale to stay the same on any screen.
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = rimWidth * 2 / geometry.scale
+      ..strokeJoin = StrokeJoin.round
+      ..color = Color(palette.rim)
       ..isAntiAlias = true;
 
     void draw(
@@ -126,9 +143,23 @@ class TrimFigurePainter extends CustomPainter {
         canvas.save();
         canvas.translate(offset.dx, offset.dy);
       }
+      final fills = [
+        for (final p in piece.paths)
+          _fill(Color(palette.colorFor(p.role, color)), shaded: shaded),
+      ];
+      // Gear that blends into the tile is edged first, then every path is
+      // filled over the edges, so an edge shows only where the piece meets
+      // the tile or the body, as on the gear figure (issue #3181). The
+      // body itself is never edged.
       for (var i = 0; i < paths.length; i++) {
-        final c = Color(palette.colorFor(piece.paths[i].role, color));
-        paint.color = shaded ? Color.lerp(c, Colors.black, 0.28)! : c;
+        final role = piece.paths[i].role;
+        if (role == FigureRole.body || role == FigureRole.bodyShade) continue;
+        if (palette.needsRim(fills[i].toARGB32())) {
+          canvas.drawPath(paths[i], rim);
+        }
+      }
+      for (var i = 0; i < paths.length; i++) {
+        paint.color = fills[i];
         canvas.drawPath(paths[i], paint);
       }
       if (offset != Offset.zero) canvas.restore();
@@ -230,7 +261,7 @@ class TrimFigurePainter extends CustomPainter {
       if (style == null || text == null) continue;
       final rrect = RRect.fromRectAndRadius(
         chip.rect,
-        const Radius.circular(6),
+        const Radius.circular(Radii.r6),
       );
       canvas.drawRRect(rrect, Paint()..color = style.fill);
       if (chip.elementId == selectedElementId && selectedColor != null) {
@@ -272,7 +303,7 @@ class TrimFigurePainter extends CustomPainter {
     }
     if (dragGhost case final ghost?) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(ghost, const Radius.circular(6)),
+        RRect.fromRectAndRadius(ghost, const Radius.circular(Radii.r6)),
         stroke,
       );
       if (dragTarget case final target?) {

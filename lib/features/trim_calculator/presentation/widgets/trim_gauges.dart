@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/utils/unit_formatter.dart';
+
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
@@ -10,10 +12,16 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// [TrimGauge.roll] under the rear view, from left to right. Each gives its
 /// reading above a bar from the centre.
 class TrimGauge extends StatelessWidget {
-  const TrimGauge.pitch({super.key, required this.result}) : _roll = false;
-  const TrimGauge.roll({super.key, required this.result}) : _roll = true;
+  const TrimGauge.pitch({super.key, required this.result, this.units})
+    : _roll = false;
+  const TrimGauge.roll({super.key, required this.result, this.units})
+    : _roll = true;
 
   final TrimResult result;
+
+  /// With it, the reading ends in the turning force itself, in kg m or lb
+  /// ft (issue #5249): how hard the rig pulls, not only which way.
+  final UnitFormatter? units;
   final bool _roll;
 
   /// The pull, in kg m, at which the pitch bar reaches its end.
@@ -30,9 +38,21 @@ class TrimGauge extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          _roll ? result.roll.reading(l10n) : result.pitch.label(l10n),
-          style: theme.textTheme.titleSmall,
+        Text.rich(
+          TextSpan(
+            text: _roll ? result.roll.reading(l10n) : result.pitch.label(l10n),
+            style: theme.textTheme.titleSmall,
+            children: [
+              if (units case final u?)
+                TextSpan(
+                  text:
+                      '  ${formatTrimMoment(u, _roll ? result.rollKgM : result.pitchKgM)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ),
         const SizedBox(height: Spacing.s4),
         if (_roll)
