@@ -24752,7 +24752,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'وازِنّي: $count تعديلات',
+      other: 'وازِنّي: $count تعديل',
+      many: 'وازِنّي: $count تعديلًا',
+      few: 'وازِنّي: $count تعديلات',
+      two: 'وازِنّي: تعديلان',
       one: 'وازِنّي: تعديل واحد',
     );
     return '$_temp0';
@@ -24886,7 +24889,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count عناصر خفيفة غير معروضة',
+      other: '$count عنصر خفيف غير معروض',
+      many: '$count عنصرًا خفيفًا غير معروض',
+      few: '$count عناصر خفيفة غير معروضة',
+      two: 'عنصران خفيفان غير معروضين',
       one: 'عنصر خفيف واحد غير معروض',
     );
     return '$_temp0';
@@ -24900,7 +24906,10 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count عناصر خفيفة أخرى',
+      other: '$count عنصر خفيف آخر',
+      many: '$count عنصرًا خفيفًا آخر',
+      few: '$count عناصر خفيفة أخرى',
+      two: 'عنصران خفيفان آخران',
       one: 'عنصر خفيف آخر',
     );
     return '$_temp0';

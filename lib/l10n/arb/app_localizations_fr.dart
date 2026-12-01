@@ -24394,7 +24394,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'M\'équilibrer : $count réglages',
-      one: 'M\'équilibrer : 1 réglage',
+      one: 'M\'équilibrer : $count réglage',
     );
     return '$_temp0';
   }
@@ -24530,7 +24530,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count éléments légers non affichés',
-      one: '1 élément léger non affiché',
+      one: '$count élément léger non affiché',
     );
     return '$_temp0';
   }
@@ -24544,7 +24544,7 @@ class AppLocalizationsFr extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count autres éléments légers',
-      one: '1 autre élément léger',
+      one: '$count autre élément léger',
     );
     return '$_temp0';
   }

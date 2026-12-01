@@ -24336,7 +24336,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Nivelar: $count ajustes',
-      one: 'Nivelar: 1 ajuste',
+      one: 'Nivelar: $count ajuste',
     );
     return '$_temp0';
   }
@@ -24474,7 +24474,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens leves não mostrados',
-      one: '1 item leve não mostrado',
+      one: '$count item leve não mostrado',
     );
     return '$_temp0';
   }
@@ -24488,7 +24488,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'mais $count itens leves',
-      one: 'mais 1 item leve',
+      one: 'mais $count item leve',
     );
     return '$_temp0';
   }
