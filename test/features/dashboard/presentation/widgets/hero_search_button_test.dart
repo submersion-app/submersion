@@ -107,8 +107,32 @@ void main() {
     expect(outlined, findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
-  test('the pill is a lighter tint than the old 30% black', () {
-    expect(HeroSearchButton.pillFill.a, lessThan(0.3));
+  // Issue #5258: faint white glass, its label in the stats' 85% white.
+  test('the pill is faint white glass', () {
+    expect(HeroSearchButton.pillFill, const Color(0x24FFFFFF));
+    expect(HeroSearchButton.labelColor, const Color(0xD9FFFFFF));
+  });
+
+  testWidgets('the pill is drawn 36 tall inside a 44 point tap area', (
+    tester,
+  ) async {
+    final container = await _pump(tester, slotWidth: 280);
+    final pill = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(HeroSearchButton),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(pill.height, 36);
+    final area = tester.getRect(find.byType(HeroSearchButton));
+    expect(area.height, greaterThanOrEqualTo(44));
+    // The band above the drawn pill still opens search.
+    await tester.tapAt(Offset(area.center.dx, area.top + 2));
+    await _settle(tester);
+    expect(find.text('search page'), findsOneWidget);
+    expect(container.read(globalSearchFocusPendingProvider), isTrue);
   });
 
   testWidgets('the pill stops growing past its widest', (tester) async {
@@ -180,11 +204,14 @@ void main() {
     semantics.dispose();
   });
 
-  // The label is small text on the ocean, so it needs 4.5:1. The light
-  // ocean's brightest stop is the worst case; the dark ocean is darker.
-  test('the pill label reads at 4.5:1 on the light ocean', () {
-    const brightest = Color(0xFF00ACC1);
+  // The label is small text on the ocean. On the dark ocean it clears 4.5:1.
+  // On the light ocean's brightest stop the glass reads at about 2.1:1, under
+  // the 4.5:1 the UI conventions ask for: a look the maintainer chose knowing
+  // that number (issue #5258), so it is not asserted there.
+  test('the pill label reads at 4.5:1 on the dark ocean', () {
+    const brightest = Color(0xFF0B2540);
     final fill = Color.alphaBlend(HeroSearchButton.pillFill, brightest);
-    expect(contrastRatio(Colors.white, fill), greaterThanOrEqualTo(4.5));
+    final label = Color.alphaBlend(HeroSearchButton.labelColor, fill);
+    expect(contrastRatio(label, fill), greaterThanOrEqualTo(4.5));
   });
 }

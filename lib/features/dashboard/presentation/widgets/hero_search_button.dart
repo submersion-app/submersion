@@ -25,11 +25,20 @@ class HeroSearchButton extends ConsumerWidget {
   /// label and the Cmd+F hint, and no more (it was 440, issue #5258).
   static const double pillMaxWidth = 300;
 
-  /// 25% black under white text: 4.62:1 over the light ocean's brightest
-  /// stop, so the label clears 4.5:1. The lightest tint that does: at 15%
-  /// it falls to 3.7:1. It was 30% with a white outline, which made the
-  /// pill the loudest thing in the banner (issue #5258).
-  static const Color pillFill = Color(0x40000000);
+  /// Faint white glass, with no outline, so the pill sits as quietly as the
+  /// stats beside it (issue #5258). Its label reads at about 2.1:1 on the
+  /// light ocean's brightest stop, under the 4.5:1 the UI conventions ask
+  /// for: a choice the maintainer made knowing that number.
+  /// The dark ocean clears 4.5:1.
+  static const Color pillFill = Color(0x24FFFFFF);
+
+  /// The label, icon and hint: the stats' 85% white.
+  static const Color labelColor = Color(0xD9FFFFFF);
+
+  /// The pill's drawn height, inside a [_tapHeight] band that answers taps
+  /// so it stays as easy to hit as before.
+  static const double _pillHeight = 36;
+  static const double _tapHeight = 44;
 
   /// The Cmd/Ctrl+F hint for [platform], or null where a keyboard is not a
   /// given (phones and tablets).
@@ -72,55 +81,74 @@ class HeroSearchButton extends ConsumerWidget {
     onPressed: () => _open(context, ref),
     style: IconButton.styleFrom(
       backgroundColor: pillFill,
-      minimumSize: const Size.square(44),
+      minimumSize: const Size.square(_tapHeight),
     ),
-    icon: const Icon(Icons.search, color: Colors.white),
+    icon: const Icon(Icons.search, color: labelColor),
   );
 
   Widget _pill(BuildContext context, WidgetRef ref, String label) {
     final theme = Theme.of(context);
     final shortcut = shortcutLabel(defaultTargetPlatform);
+    void open() => _open(context, ref);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: pillMaxWidth, minHeight: 44),
+      constraints: const BoxConstraints(maxWidth: pillMaxWidth),
       child: Semantics(
         button: true,
         label: label,
-        child: Material(
-          color: pillFill,
-          // No outline: the tint alone marks the field, as quietly as the
-          // stats beside it.
-          shape: const StadiumBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => _open(context, ref),
-            // The label is spoken once, by the button above.
-            child: ExcludeSemantics(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: [
-                    const Icon(Icons.search, size: 18, color: Colors.white),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: Colors.white,
+        // The whole band answers a tap, the pill's ripple only the pill. The
+        // pill's InkWell gives the button its tap and focus actions, so the
+        // band adds none of its own.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: open,
+          child: SizedBox(
+            height: _tapHeight,
+            child: Center(
+              child: SizedBox(
+                height: _pillHeight,
+                child: Material(
+                  color: pillFill,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: open,
+                    // The label is spoken once, by the button above.
+                    child: ExcludeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.search,
+                              size: 18,
+                              color: labelColor,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: labelColor,
+                                ),
+                              ),
+                            ),
+                            if (shortcut != null) ...[
+                              const SizedBox(width: 8),
+                              Text(
+                                shortcut,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: Colors.white.withValues(alpha: 0.6),
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                    if (shortcut != null) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        shortcut,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ),
