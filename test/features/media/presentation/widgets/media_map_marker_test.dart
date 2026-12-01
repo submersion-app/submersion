@@ -46,6 +46,21 @@ Future<void> _pump(WidgetTester tester, Widget marker) async {
 }
 
 void main() {
+  // MediaItemView takes points and asks the source in device pixels (issue
+  // #5258), so the marker names its own size: 112 px on a 2x screen, as the
+  // doubled size it used to pass gave there.
+  testWidgets('a marker asks for its thumbnail at its size in points', (
+    tester,
+  ) async {
+    await _pump(tester, MediaMapMarker(item: _item()));
+
+    final view = tester.widget<MediaItemView>(find.byType(MediaItemView));
+    expect(
+      view.targetSize,
+      const Size(kMediaMapMarkerSize, kMediaMapMarkerSize),
+    );
+  });
+
   testWidgets('a plain marker is a 56dp thumbnail with no badge', (
     tester,
   ) async {

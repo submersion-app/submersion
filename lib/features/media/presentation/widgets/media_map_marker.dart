@@ -7,10 +7,10 @@ import 'package:submersion/features/media/presentation/widgets/media_item_view.d
 /// border, the visual weight of the dive map's 50dp selected marker.
 const double kMediaMapMarkerSize = 56;
 
-/// Decode target for a map thumbnail: twice the tile edge so it stays sharp
-/// on 2x displays and still two orders of magnitude cheaper than the
-/// original.
-const Size _thumbnailTarget = Size(112, 112);
+/// The map thumbnail's size in points: MediaItemView asks the source for it
+/// in device pixels, so it stays sharp on any display and still two orders
+/// of magnitude cheaper than the original.
+const Size _thumbnailTarget = Size(kMediaMapMarkerSize, kMediaMapMarkerSize);
 
 /// One media thumbnail on the map. With [count] it is a cluster's
 /// representative tile and carries a count badge.
