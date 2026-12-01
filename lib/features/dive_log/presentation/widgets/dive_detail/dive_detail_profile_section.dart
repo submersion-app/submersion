@@ -283,6 +283,7 @@ class DiveDetailProfileSection extends ConsumerWidget {
     // What follows a provider around the chart watches it in a widget of its
     // own. A watch here would hand the chart a new host each time it fired,
     // whatever the host's own narrowed reads decided.
+    //
     // The chart's bubble rises past the card's top edge, and a card paints
     // its outline over its child by default, so in a theme whose cards carry
     // one the edge ran through the bubble (issue #5263). Paint it beneath.
