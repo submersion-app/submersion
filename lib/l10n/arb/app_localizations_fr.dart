@@ -24357,6 +24357,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_tryout_reset => 'Réinitialiser';
 
   @override
+  String get trim_bar_changed => 'Modifié';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Poids ($unit)';
   }
@@ -24599,6 +24602,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_rig_title => 'Votre configuration';
+
+  @override
+  String get trim_rig_heading => 'Configuration';
 
   @override
   String trim_rig_checkedAt(String pressure) {

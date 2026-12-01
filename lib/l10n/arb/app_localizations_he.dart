@@ -23780,6 +23780,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_tryout_reset => 'איפוס';
 
   @override
+  String get trim_bar_changed => 'שונה';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'משקל ($unit)';
   }
@@ -24021,6 +24024,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_rig_title => 'התצורה שלך';
+
+  @override
+  String get trim_rig_heading => 'התצורה';
 
   @override
   String trim_rig_checkedAt(String pressure) {

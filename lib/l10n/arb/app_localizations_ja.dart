@@ -23414,6 +23414,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_tryout_reset => 'リセット';
 
   @override
+  String get trim_bar_changed => '変更あり';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return '重さ（$unit）';
   }
@@ -23652,6 +23655,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_rig_title => 'あなたの器材構成';
+
+  @override
+  String get trim_rig_heading => '器材構成';
 
   @override
   String trim_rig_checkedAt(String pressure) {

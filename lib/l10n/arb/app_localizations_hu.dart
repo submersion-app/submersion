@@ -24208,6 +24208,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_tryout_reset => 'Visszaállítás';
 
   @override
+  String get trim_bar_changed => 'Módosítva';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Súly ($unit)';
   }
@@ -24449,6 +24452,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trim_rig_title => 'A szetted';
+
+  @override
+  String get trim_rig_heading => 'Szett';
 
   @override
   String trim_rig_checkedAt(String pressure) {

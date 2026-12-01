@@ -23072,6 +23072,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_tryout_reset => '重置';
 
   @override
+  String get trim_bar_changed => '已更改';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return '重量（$unit）';
   }
@@ -23310,6 +23313,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_rig_title => '你的配置';
+
+  @override
+  String get trim_rig_heading => '配置';
 
   @override
   String trim_rig_checkedAt(String pressure) {

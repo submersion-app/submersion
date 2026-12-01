@@ -38221,6 +38221,12 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get trim_tryout_reset;
 
+  /// No description provided for @trim_bar_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get trim_bar_changed;
+
   /// No description provided for @trim_tryout_testWeight.
   ///
   /// In en, this message translates to:
@@ -38598,6 +38604,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your rig'**
   String get trim_rig_title;
+
+  /// No description provided for @trim_rig_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Rig'**
+  String get trim_rig_heading;
 
   /// No description provided for @trim_rig_checkedAt.
   ///

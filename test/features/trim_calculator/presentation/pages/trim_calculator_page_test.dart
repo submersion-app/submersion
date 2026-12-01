@@ -24,6 +24,7 @@ import 'package:submersion/features/trim_calculator/domain/trim_lead_row.dart';
 import 'package:submersion/features/trim_calculator/presentation/providers/plan_trim_source_provider.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_start.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_start.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_stage.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/plan_rig_provider.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/weight_planner_providers.dart';
@@ -31,7 +32,7 @@ import 'package:submersion/features/trim_calculator/presentation/pages/trim_calc
 import 'package:submersion/features/trim_calculator/presentation/providers/trim_calculator_providers.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_picker.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_view.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_workbench.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -113,7 +114,7 @@ void main() {
       latest: 'other',
     );
     expect(find.text('#12'), findsOneWidget);
-    expect(find.byType(TrimTryoutView), findsOneWidget);
+    expect(find.byType(TrimStage), findsOneWidget);
     expect(find.textContaining('safety-stop check'), findsOneWidget);
   });
 
@@ -127,7 +128,7 @@ void main() {
     await tester.tap(find.text('From a dive'));
     await tester.pumpAndSettle();
     expect(find.text('#40'), findsOneWidget);
-    expect(find.byType(TrimTryoutView), findsOneWidget);
+    expect(find.byType(TrimStage), findsOneWidget);
   });
 
   testWidgets('an empty log says to log a dive', (tester) async {
@@ -135,7 +136,7 @@ void main() {
     await tester.tap(find.text('From a dive'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Log a dive to check its trim'), findsOneWidget);
-    expect(find.byType(TrimTryoutView), findsNothing);
+    expect(find.byType(TrimStage), findsNothing);
   });
 
   testWidgets('a dive the model cannot weigh says so and keeps Change dive', (
@@ -151,7 +152,7 @@ void main() {
       find.textContaining('no cylinders or exposure suit'),
       findsOneWidget,
     );
-    expect(find.byType(TrimTryoutView), findsNothing);
+    expect(find.byType(TrimStage), findsNothing);
     expect(find.byKey(TrimCalculatorPage.changeDiveKey), findsOneWidget);
   });
 
@@ -360,8 +361,8 @@ void main() {
       outcomes: {'d1': buoyancyOutcome()},
     );
     final c = tester
-        .widget<TrimTryoutView>(find.byType(TrimTryoutView))
-        .controller;
+        .widget<TrimWorkbench>(find.byType(TrimWorkbench))
+        .controller!;
     c.setPose(c.pose.copyWith(armReach: 0));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(TrimCalculatorPage.resetKey));
@@ -383,7 +384,7 @@ void main() {
       ],
     );
     TrimTryoutController controller() =>
-        tester.widget<TrimTryoutView>(find.byType(TrimTryoutView)).controller;
+        tester.widget<TrimWorkbench>(find.byType(TrimWorkbench)).controller!;
     ProviderContainer container() => ProviderScope.containerOf(
       tester.element(find.byType(TrimCalculatorPage)),
     );
@@ -459,7 +460,7 @@ void main() {
       ],
     );
     TrimTryoutController controllerOf(WidgetTester tester) =>
-        tester.widget<TrimTryoutView>(find.byType(TrimTryoutView)).controller;
+        tester.widget<TrimWorkbench>(find.byType(TrimWorkbench)).controller!;
     ProviderContainer containerOf(WidgetTester tester) =>
         ProviderScope.containerOf(
           tester.element(find.byType(TrimCalculatorPage)),
@@ -476,7 +477,7 @@ void main() {
     testWidgets('a rig with no cylinder asks for one', (tester) async {
       await pump(tester, withCylinderPreset: false);
       expect(find.textContaining('Add a cylinder'), findsOneWidget);
-      expect(find.byType(TrimTryoutView), findsNothing);
+      expect(find.byType(TrimStage), findsNothing);
     });
 
     testWidgets("switching starts and back keeps each start's edits", (

@@ -24162,6 +24162,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_tryout_reset => 'Herstellen';
 
   @override
+  String get trim_bar_changed => 'Gewijzigd';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Gewicht ($unit)';
   }
@@ -24404,6 +24407,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_rig_title => 'Je set';
+
+  @override
+  String get trim_rig_heading => 'Set';
 
   @override
   String trim_rig_checkedAt(String pressure) {
