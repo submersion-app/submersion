@@ -88,13 +88,7 @@ class SegmentList extends ConsumerWidget {
     // plan's bottom: its time counts from the surface, descent included
     // (#5183), so it reads as the bottom rather than as a descent.
     bool holdsAtDepth(ResolvedLeg leg) =>
-        leg.phase == SegmentPhase.descent &&
-        leg.segment.splitAtConfiguredRate &&
-        leg.durationSeconds >
-            PlanSegment.travelSeconds(
-              metres: leg.endDepth - leg.startDepth,
-              ratePerMinute: config.descentRate,
-            );
+        SegmentChain.holdsAfterDescent(leg, descentRate: config.descentRate);
 
     return Card(
       child: Padding(

@@ -69385,7 +69385,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة.';
+      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة. يُحسب الوقت من مغادرة السطح، لذا فإن النزول بسرعة النزول في المخطِّط جزء منه.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

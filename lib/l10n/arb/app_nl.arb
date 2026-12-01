@@ -19740,7 +19740,7 @@
   "info_calculators_blender_background": "Elk gas wordt tot de getoonde druk toegevoegd en de fles laat men stabiliseren voor het volgende. Vulgassen en volgorde zijn instelbaar, dus het laatste gas kan EAN32 zijn in plaats van lucht.",
   "info_calculators_blender_howToUse": "Vul in wat al in de fles zit en het doelmengsel. De laatste stap van elke menging is het analyseren van het eindmengsel.",
   "info_decoCalculator_summary": "Een duik op één niveau door het Buhlmann-model ZHL-16C gerekend, met gasgrenzen, stops en weefselbelasting.",
-  "info_decoCalculator_howToUse": "Stel de diepte, de tijd, het gas en de wateromstandigheden in. Gasgrenzen, stops en weefselgrafiek werken bij elke wijziging bij.",
+  "info_decoCalculator_howToUse": "Stel de diepte, de tijd, het gas en de wateromstandigheden in. Gasgrenzen, stops en weefselgrafiek werken bij elke wijziging bij. De tijd telt vanaf het verlaten van het oppervlak, dus de afdaling met de afdaalsnelheid van de planner hoort erbij.",
   "info_surfaceIntervalTool_summary": "Of een tweede duik na een oppervlakte-interval binnen de nultijd past, op basis van de weefselbelasting uit de eerste duik.",
   "info_surfaceIntervalTool_background": "De 16 compartimenten van het model geven tijdens het interval gas af, snelle binnen minuten en trage over uren. Het leidende compartiment is het zwaarst belaste en bepaalt meestal de nultijd.",
   "info_surfaceIntervalTool_howToUse": "Stel de eerste duik, de tweede duik en het oppervlakte-interval in. Het resultaat toont het minimale interval en de nultijd van de tweede duik.",

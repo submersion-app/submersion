@@ -68468,7 +68468,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Réglez la profondeur, la durée, le gaz et les conditions de l\'eau. Les limites du gaz, les paliers et le graphique des tissus se mettent à jour à chaque changement.';
+      'Réglez la profondeur, la durée, le gaz et les conditions de l\'eau. Les limites du gaz, les paliers et le graphique des tissus se mettent à jour à chaque changement. La durée compte depuis le départ de la surface : la descente, à la vitesse de descente du planificateur, en fait partie.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

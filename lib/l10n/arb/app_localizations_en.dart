@@ -67303,7 +67303,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.';
+      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

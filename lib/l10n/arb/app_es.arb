@@ -19740,7 +19740,7 @@
   "info_calculators_blender_background": "Cada gas se añade hasta la presión indicada y la botella se deja asentar antes del siguiente. Los gases de llenado y su orden son configurables, así que el último puede ser EAN32 en lugar de aire.",
   "info_calculators_blender_howToUse": "Introduce lo que ya hay en la botella y la mezcla objetivo. La última etapa de toda mezcla es analizar la mezcla terminada.",
   "info_decoCalculator_summary": "Una inmersión a un solo nivel pasada por el modelo Buhlmann ZHL-16C, con sus límites de gas, paradas y carga tisular.",
-  "info_decoCalculator_howToUse": "Fija la profundidad, el tiempo, el gas y las condiciones del agua. Los límites del gas, las paradas y el gráfico de tejidos se actualizan con cada cambio.",
+  "info_decoCalculator_howToUse": "Fija la profundidad, el tiempo, el gas y las condiciones del agua. Los límites del gas, las paradas y el gráfico de tejidos se actualizan con cada cambio. El tiempo cuenta desde que se deja la superficie, así que el descenso a la velocidad de descenso del planificador forma parte de él.",
   "info_surfaceIntervalTool_summary": "Si una segunda inmersión cabe en los límites sin paradas tras un intervalo en superficie, según la carga tisular arrastrada de la primera.",
   "info_surfaceIntervalTool_background": "Los 16 compartimentos del modelo liberan gas durante el intervalo, los rápidos en minutos y los lentos en horas. El compartimento dominante es el más cargado y suele fijar el NDL.",
   "info_surfaceIntervalTool_howToUse": "Fija la primera inmersión, la segunda y el intervalo en superficie. El resultado muestra el intervalo mínimo y el NDL de la segunda inmersión.",

@@ -68305,7 +68305,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Defina a profundidade, o tempo, o gás e as condições da água. Os limites do gás, as paragens e o gráfico de tecidos atualizam a cada alteração.';
+      'Defina a profundidade, o tempo, o gás e as condições da água. Os limites do gás, as paragens e o gráfico de tecidos atualizam a cada alteração. O tempo conta a partir da saída da superfície, por isso a descida à velocidade de descida do planeador faz parte dele.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

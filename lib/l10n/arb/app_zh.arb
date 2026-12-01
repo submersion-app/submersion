@@ -19740,7 +19740,7 @@
   "info_calculators_blender_background": "每种气体加至显示的压力，静置稳定后再加下一种。充填气体及其顺序可配置，因此最后一种可以是 EAN32 而不是空气。",
   "info_calculators_blender_howToUse": "输入气瓶中已有的气体和目标混合气。每次混气的最后一步都是分析最终混合气。",
   "info_decoCalculator_summary": "以 Buhlmann ZHL-16C 模型计算的单一深度潜水，显示其气体限值、停留和组织负荷。",
-  "info_decoCalculator_howToUse": "设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。",
+  "info_decoCalculator_howToUse": "设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。时间从离开水面时开始计算，因此按计划器下降速率进行的下降也包含在内。",
   "info_surfaceIntervalTool_summary": "根据第一次潜水遗留的组织负荷，判断水面休息后的第二次潜水能否保持在免减压限值内。",
   "info_surfaceIntervalTool_background": "水面休息期间模型的 16 个舱室持续排气，快舱室几分钟内、慢舱室需数小时。主导舱室是负荷最高的舱室，通常决定 NDL。",
   "info_surfaceIntervalTool_howToUse": "设置第一次潜水、第二次潜水和水面休息时间。结果显示最短休息时间和第二次潜水的 NDL。",

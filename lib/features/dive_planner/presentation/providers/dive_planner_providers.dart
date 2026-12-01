@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -68,6 +70,15 @@ final planCalculatorServiceProvider = Provider<PlanCalculatorService>((ref) {
 // ============================================================================
 // State Notifiers
 // ============================================================================
+
+/// The shortest quick-plan bottom time, in whole minutes, that still leaves
+/// time at [depth] after the descent at [descentRate] (#5183).
+int quickPlanMinimumMinutes({
+  required double depth,
+  required double descentRate,
+}) =>
+    PlanSegment.travelSeconds(metres: depth, ratePerMinute: descentRate) ~/ 60 +
+    1;
 
 /// StateNotifier for managing dive plan editing state.
 class DivePlanNotifier extends StateNotifier<DivePlanState> {
@@ -422,19 +433,27 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   ///
   /// [bottomTimeMinutes] counts from leaving the surface, as the logbook and
   /// the tables count it (#5183), so the bottom is one leg split at the
-  /// plan's descent rate: the descent comes out of the bottom time.
+  /// plan's descent rate: the descent comes out of the bottom time. A time no
+  /// longer than the descent is raised to [quickPlanMinimumMinutes].
   void addSimplePlan({
     required double maxDepth,
     required int bottomTimeMinutes,
   }) {
     if (state.tanks.isEmpty) return;
 
+    final minutes = math.max(
+      bottomTimeMinutes,
+      quickPlanMinimumMinutes(
+        depth: maxDepth,
+        descentRate: state.descentRate ?? _getEngineConfig().descentRate,
+      ),
+    );
     final tank = _defaultSegmentTank();
     final segments = <PlanSegment>[
       PlanSegment(
         id: _uuid.v4(),
         targetDepth: maxDepth,
-        durationSeconds: bottomTimeMinutes * 60,
+        durationSeconds: minutes * 60,
         tankId: tank.id,
         gasMix: tank.gasMix,
         splitAtConfiguredRate: true,

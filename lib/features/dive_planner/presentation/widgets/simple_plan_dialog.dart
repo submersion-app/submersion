@@ -1,9 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
+    show resolvedPlanEngineConfigProvider;
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Simple dialog for creating a basic rectangular dive plan.
@@ -32,6 +36,16 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
   static const _minBottomTime = 5.0;
   static const _maxBottomTime = 120.0;
 
+  /// The shortest bottom time at [depth]: the descent comes out of it, so
+  /// it must outlast the descent at the plan's rate.
+  int _minBottomTimeAt(double depth) => math.max(
+    _minBottomTime.toInt(),
+    quickPlanMinimumMinutes(
+      depth: depth,
+      descentRate: ref.read(resolvedPlanEngineConfigProvider).descentRate,
+    ),
+  );
+
   void _create() {
     // Tapping Create on a touch screen leaves focus in whichever box was
     // being edited, so settle both the way leaving them would before reading
@@ -49,6 +63,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
     final l10n = context.l10n;
+    ref.watch(resolvedPlanEngineConfigProvider);
 
     return AlertDialog(
       title: Text(l10n.divePlanner_action_quickPlan),
@@ -80,7 +95,10 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
             ),
             onChanged: (v) {
               if (v == null) return;
-              setState(() => _depth = units.depthToMeters(v));
+              setState(() {
+                _depth = units.depthToMeters(v);
+                _bottomTime = math.max(_bottomTime, _minBottomTimeAt(_depth));
+              });
             },
           ),
           PlanNumberField(
@@ -91,7 +109,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
             suffixText: l10n.divePlanner_label_minutesUnit,
             isInteger: true,
             allowEmpty: false,
-            min: _minBottomTime,
+            min: _minBottomTimeAt(_depth).toDouble(),
             max: _maxBottomTime,
             semanticsLabel: l10n.divePlanner_quickPlan_bottomTimeSemantics(
               _bottomTime,

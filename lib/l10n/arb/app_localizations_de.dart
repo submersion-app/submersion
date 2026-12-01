@@ -68197,7 +68197,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Tiefe, Zeit, Gas und Wasserbedingungen festlegen. Gasgrenzen, Stopps und Gewebediagramm aktualisieren sich bei jeder Änderung.';
+      'Tiefe, Zeit, Gas und Wasserbedingungen festlegen. Gasgrenzen, Stopps und Gewebediagramm aktualisieren sich bei jeder Änderung. Die Zeit zählt ab dem Verlassen der Oberfläche, der Abstieg mit der Abstiegsrate des Planers gehört also dazu.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

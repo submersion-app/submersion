@@ -65542,7 +65542,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      '水深、時間、ガス、水の条件を設定します。各値を変更すると、ガスの制限、停止、組織のグラフが更新されます。';
+      '水深、時間、ガス、水の条件を設定します。各値を変更すると、ガスの制限、停止、組織のグラフが更新されます。時間は水面を離れた時点から数えるため、プランナーの潜降速度での潜降も含まれます。';
 
   @override
   String get info_surfaceIntervalTool_summary =>

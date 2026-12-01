@@ -866,6 +866,19 @@ void main() {
       expect(segments.single.splitAtConfiguredRate, isTrue);
     });
 
+    test('the quick plan keeps a bottom when the time is shorter than the '
+        'descent (#5183)', () {
+      final notifier = DivePlanNotifier(
+        getEngineConfig: () => const PlanEngineConfig(descentRate: 18),
+      );
+      addTearDown(notifier.dispose);
+
+      // 40 m at 18 m/min takes 2:13, so 3 min is the shortest bottom time.
+      notifier.addSimplePlan(maxDepth: 40.0, bottomTimeMinutes: 2);
+
+      expect(notifier.state.segments.single.durationSeconds, 3 * 60);
+    });
+
     test('the quick plan leaves the bottom at the bottom time, descending at '
         'the Settings rate when unset (#5183, #3552)', () {
       const config = PlanEngineConfig(descentRate: 10);

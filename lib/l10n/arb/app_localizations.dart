@@ -106697,7 +106697,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_decoCalculator_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.'**
+  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.'**
   String get info_decoCalculator_howToUse;
 
   /// No description provided for @info_surfaceIntervalTool_summary.

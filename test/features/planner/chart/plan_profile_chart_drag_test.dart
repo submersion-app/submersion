@@ -29,10 +29,6 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-/// Issue #3113: dragging a waypoint used to remap the pointer through an axis
-/// that rescaled under it, so a small move ran the dive time away. The axes
-/// now hold still for the whole drag and refit on release.
-
 /// The quick plan's old shape, a descent and a separate bottom leg, so the
 /// chart has a waypoint at each end of the bottom.
 void _addDescentAndBottom(
@@ -64,6 +60,9 @@ void _addDescentAndBottom(
   );
 }
 
+/// Issue #3113: dragging a waypoint used to remap the pointer through an axis
+/// that rescaled under it, so a small move ran the dive time away. The axes
+/// now hold still for the whole drag and refit on release.
 void main() {
   Widget harness({bool locked = false}) => testApp(
     overrides: [

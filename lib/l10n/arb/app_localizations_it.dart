@@ -68338,7 +68338,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Imposta profondità, durata, gas e condizioni dell\'acqua. Limiti del gas, soste e grafico dei tessuti si aggiornano a ogni modifica.';
+      'Imposta profondità, durata, gas e condizioni dell\'acqua. Limiti del gas, soste e grafico dei tessuti si aggiornano a ogni modifica. La durata conta dalla partenza in superficie, quindi la discesa alla velocità di discesa del pianificatore ne fa parte.';
 
   @override
   String get info_surfaceIntervalTool_summary =>

@@ -19740,7 +19740,7 @@
   "info_calculators_blender_background": "Cada gás é adicionado até à pressão indicada e o cilindro estabiliza antes do seguinte. Os gases de enchimento e a sua ordem são configuráveis, por isso o último pode ser EAN32 em vez de ar.",
   "info_calculators_blender_howToUse": "Introduza o que já está no cilindro e a mistura-alvo. O último passo de cada mistura é analisar a mistura final.",
   "info_decoCalculator_summary": "Um mergulho de um só nível calculado com o modelo Buhlmann ZHL-16C, com limites do gás, paragens e carga tecidular.",
-  "info_decoCalculator_howToUse": "Defina a profundidade, o tempo, o gás e as condições da água. Os limites do gás, as paragens e o gráfico de tecidos atualizam a cada alteração.",
+  "info_decoCalculator_howToUse": "Defina a profundidade, o tempo, o gás e as condições da água. Os limites do gás, as paragens e o gráfico de tecidos atualizam a cada alteração. O tempo conta a partir da saída da superfície, por isso a descida à velocidade de descida do planeador faz parte dele.",
   "info_surfaceIntervalTool_summary": "Se um segundo mergulho cabe nos limites sem paragens após um intervalo de superfície, a partir da carga tecidular herdada do primeiro.",
   "info_surfaceIntervalTool_background": "Os 16 compartimentos do modelo libertam gás durante o intervalo, os rápidos em minutos e os lentos em horas. O compartimento dominante é o mais carregado e normalmente define o NDL.",
   "info_surfaceIntervalTool_howToUse": "Defina o primeiro mergulho, o segundo e o intervalo de superfície. O resultado mostra o intervalo mínimo e o NDL do segundo mergulho.",

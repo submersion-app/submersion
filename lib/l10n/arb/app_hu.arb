@@ -19740,7 +19740,7 @@
   "info_calculators_blender_background": "Minden gázt a kijelzett nyomásig kell tölteni, és a palack a következő előtt pihen. A töltőgázok és sorrendjük beállítható, így az utolsó gáz lehet EAN32 a levegő helyett.",
   "info_calculators_blender_howToUse": "Adja meg, mi van már a palackban, és a célkeveréket. Minden keverés utolsó lépése a kész keverék elemzése.",
   "info_decoCalculator_summary": "Egyszintű merülés a Buhlmann ZHL-16C modellel számolva, gázhatárokkal, megállókkal és szöveti terheléssel.",
-  "info_decoCalculator_howToUse": "Adja meg a mélységet, az időt, a gázt és a vízviszonyokat. A gázhatárok, a megállók és a szövetdiagram minden változáskor frissülnek.",
+  "info_decoCalculator_howToUse": "Adja meg a mélységet, az időt, a gázt és a vízviszonyokat. A gázhatárok, a megállók és a szövetdiagram minden változáskor frissülnek. Az idő a felszín elhagyásától számít, így a tervező merülési sebességével végzett leereszkedés is beletartozik.",
   "info_surfaceIntervalTool_summary": "Belefér-e egy második merülés a dekompressziómentes határba egy felszíni idő után, az első merülésből áthozott szöveti terhelés alapján.",
   "info_surfaceIntervalTool_background": "A modell 16 kompartmentje a szünetben gázt ad le, a gyorsak percek, a lassúak órák alatt. A vezető kompartment a legterheltebb, és általában ez szabja meg az NDL-t.",
   "info_surfaceIntervalTool_howToUse": "Adja meg az első és a második merülést és a felszíni időt. Az eredmény mutatja a minimális szünetet és a második merülés NDL-jét.",

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -11,7 +13,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// Input state: depth in meters
 final calcDepthProvider = StateProvider<double>((ref) => 18.0);
 
-/// Input state: bottom time in minutes
+/// Input state: bottom time in minutes, from leaving the surface
 final calcTimeProvider = StateProvider<int>((ref) => 30);
 
 /// Input state: altitude above sea level in meters (null = sea level)
@@ -94,9 +96,10 @@ final calcENDProvider = Provider<double>((ref) {
 
 /// Computed decompression status based on current inputs.
 ///
-/// This creates a fresh BuhlmannAlgorithm instance, simulates the dive
-/// segment at the configured depth/time/gas, and returns the resulting
-/// deco status with NDL, ceiling, TTS, and tissue loading.
+/// This creates a fresh BuhlmannAlgorithm instance, simulates the descent
+/// and the rest of the configured time at depth on the configured gas, and
+/// returns the resulting deco status with NDL, ceiling, TTS, and tissue
+/// loading.
 final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
   final depth = ref.watch(calcDepthProvider);
   final timeMinutes = ref.watch(calcTimeProvider);
@@ -113,10 +116,27 @@ final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
     environment: ref.watch(calcEnvironmentProvider),
   );
 
-  // Simulate the dive segment at depth for the given time
+  // The time counts from leaving the surface, so the descent at the diver's
+  // rate comes out of it (#5183), as in the planner's quick plan.
+  final totalSeconds = timeMinutes * 60;
+  final descentRate = ref.watch(plannerDescentRateProvider);
+  final travelSeconds = descentRate > 0
+      ? (depth / descentRate * 60).round()
+      : 0;
+  final descentSeconds = math.min(travelSeconds, totalSeconds);
+  const sliceSeconds = 10;
+  for (var t = 0; t < descentSeconds; t += sliceSeconds) {
+    final slice = math.min(sliceSeconds, descentSeconds - t);
+    algorithm.calculateSegment(
+      depthMeters: depth * (t + slice / 2) / descentSeconds,
+      durationSeconds: slice,
+      fN2: fN2,
+      fHe: fHe,
+    );
+  }
   algorithm.calculateSegment(
     depthMeters: depth,
-    durationSeconds: timeMinutes * 60,
+    durationSeconds: totalSeconds - descentSeconds,
     fN2: fN2,
     fHe: fHe,
   );

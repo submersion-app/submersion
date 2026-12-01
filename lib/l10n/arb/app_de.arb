@@ -19865,7 +19865,7 @@
   "info_calculators_blender_background": "Jedes Gas wird bis zum angezeigten Druck gefüllt, dann ruht die Flasche vor dem nächsten. Füllgase und Reihenfolge sind einstellbar, sodass das letzte Gas EAN32 statt Luft sein kann.",
   "info_calculators_blender_howToUse": "Eingeben, was bereits in der Flasche ist, und das Zielgemisch. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.",
   "info_decoCalculator_summary": "Ein Tauchgang auf einer Tiefe, durch das Buhlmann-Modell ZHL-16C gerechnet, mit Gasgrenzen, Stopps und Gewebebeladung.",
-  "info_decoCalculator_howToUse": "Tiefe, Zeit, Gas und Wasserbedingungen festlegen. Gasgrenzen, Stopps und Gewebediagramm aktualisieren sich bei jeder Änderung.",
+  "info_decoCalculator_howToUse": "Tiefe, Zeit, Gas und Wasserbedingungen festlegen. Gasgrenzen, Stopps und Gewebediagramm aktualisieren sich bei jeder Änderung. Die Zeit zählt ab dem Verlassen der Oberfläche, der Abstieg mit der Abstiegsrate des Planers gehört also dazu.",
   "info_surfaceIntervalTool_summary": "Ob ein zweiter Tauchgang nach einer Oberflächenpause in die Nullzeit passt, anhand der aus dem ersten Tauchgang mitgebrachten Gewebebeladung.",
   "info_surfaceIntervalTool_background": "Die 16 Kompartimente des Modells geben in der Pause Gas ab, schnelle in Minuten, langsame über Stunden. Das führende Kompartiment ist das am stärksten beladene und bestimmt meist die Nullzeit.",
   "info_surfaceIntervalTool_howToUse": "Ersten Tauchgang, zweiten Tauchgang und Oberflächenpause festlegen. Das Ergebnis zeigt die Mindestpause und die Nullzeit des zweiten Tauchgangs.",

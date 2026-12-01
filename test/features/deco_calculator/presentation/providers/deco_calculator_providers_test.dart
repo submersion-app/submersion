@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/deco_calculator/presentation/providers/deco_calculator_providers.dart';
@@ -8,7 +9,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _TestSettingsNotifier() : super(const AppSettings());
+  _TestSettingsNotifier({double? descentRate})
+    : super(const AppSettings().copyWith(plannerDescentRate: descentRate));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -20,10 +22,13 @@ ProviderContainer _container({
   double he = 0,
   double? altitude,
   WaterType? waterType,
+  double? descentRate,
 }) {
   final container = ProviderContainer(
     overrides: [
-      settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+      settingsProvider.overrideWith(
+        (ref) => _TestSettingsNotifier(descentRate: descentRate),
+      ),
     ],
   );
   container.read(calcDepthProvider.notifier).state = depth;
@@ -35,6 +40,42 @@ ProviderContainer _container({
 }
 
 void main() {
+  // Issue #5183: the time counts from leaving the surface, as the logbook,
+  // the tables and the planner's quick plan count bottom time.
+  group('the calculator time includes the descent', () {
+    int ndlAfter({required int minutes, double? descentRate}) {
+      final container = _container(depth: 40, o2: 21, descentRate: descentRate);
+      addTearDown(container.dispose);
+      container.read(calcTimeProvider.notifier).state = minutes;
+      return container.read(calcDecoStatusProvider).ndlSeconds;
+    }
+
+    int ndlWithInstantDescent(int minutes) {
+      final container = _container(depth: 40, o2: 21);
+      addTearDown(container.dispose);
+      final algorithm = BuhlmannAlgorithm(
+        gfLow: container.read(gfLowDecimalProvider),
+        gfHigh: container.read(gfHighDecimalProvider),
+      )..calculateSegment(depthMeters: 40, durationSeconds: minutes * 60);
+      return algorithm.getDecoStatus(currentDepth: 40).ndlSeconds;
+    }
+
+    test('less time at depth than the whole time, so a longer NDL', () {
+      expect(ndlAfter(minutes: 5), greaterThan(ndlWithInstantDescent(5)));
+    });
+
+    test('a slower descent leaves less time at depth', () {
+      expect(
+        ndlAfter(minutes: 5, descentRate: 9),
+        greaterThan(ndlAfter(minutes: 5, descentRate: 18)),
+      );
+    });
+
+    test('no time loads nothing', () {
+      expect(ndlAfter(minutes: 0), ndlWithInstantDescent(0));
+    });
+  });
+
   // Issue #4299: the Gas Safety card read 1 bar and 10 m per bar while the
   // decompression result beside it used the selected altitude and water.
   group('calculator gas values follow the selected environment', () {
