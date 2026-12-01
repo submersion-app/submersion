@@ -142,6 +142,88 @@ class TrimTryoutController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The piece picked in the panel or on a diver, by element id (issue
+  /// #5249). It is not part of the try-out: picking changes no trim.
+  String? get selectedId => _selectedId;
+  String? _selectedId;
+
+  /// Picks [id]; the same id again, or null, clears the pick.
+  void select(String? id) {
+    final next = id == _selectedId ? null : id;
+    if (next == _selectedId) return;
+    _selectedId = next;
+    notifyListeners();
+  }
+
+  /// Whether anything differs from where the try-out started, for Reset
+  /// to have something to undo.
+  bool get isChanged =>
+      _moves.isNotEmpty ||
+      _tests.isNotEmpty ||
+      _tankShiftM != 0 ||
+      _pose != TrimPose.standard ||
+      _timestamp != openingTimestamp ||
+      !_sameRows(_rows, _seed);
+
+  static bool _sameRows(List<TrimLeadRow> a, List<TrimLeadRow> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i].id != b[i].id ||
+          a[i].kg != b[i].kg ||
+          a[i].spot != b[i].spot ||
+          a[i].lateral != b[i].lateral) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /// Makes [fix]'s change to the try-out (issue #5249): the same edit its
+  /// result was worked out with, written back as rows. Lead landing on a
+  /// pocket and side that already has a row joins it, else it gets a row
+  /// of its own; a row left empty goes. Advice with no edit does nothing.
+  void applyFix(TrimFix fix) {
+    final edit = fix.edit;
+    if (edit == null) return;
+    final taken = [
+      for (final r in _rows)
+        if (edit.take[r.id] case final t?) r.copyWith(kg: r.kg - t) else r,
+    ];
+    final add = edit.add;
+    final at = add == null
+        ? -1
+        : taken.indexWhere(
+            (r) => r.spot == add.spot && r.lateral == add.lateral,
+          );
+    final placed = [
+      for (final (i, r) in taken.indexed)
+        i == at ? r.copyWith(kg: r.kg + add!.kg) : r,
+      if (add != null && at < 0)
+        TrimLeadRow(
+          id: 'weight:new-${_nextRow++}',
+          label: '',
+          kg: add.kg,
+          spot: add.spot,
+          lateral: add.lateral,
+        ),
+    ];
+    _rows = [
+      for (final r in placed)
+        if (r.kg > 1e-9) r,
+    ];
+    if (!_rows.any((r) => r.id == _selectedId) &&
+        placed.any((r) => r.id == _selectedId)) {
+      _selectedId = null;
+    }
+    if (edit.tankShiftM != 0) {
+      _tankShiftM = (_tankShiftM + edit.tankShiftM).clamp(
+        -kTrimTankShiftMaxM,
+        kTrimTankShiftMaxM,
+      );
+    }
+    _changed();
+  }
+
   /// Only lead and test items move between spots: they are what a diver
   /// shifts to trim. Gear and cylinders stay where the dive had them (a
   /// back cylinder still slides on its band; see [setTankShift]).
@@ -281,6 +363,7 @@ class TrimTryoutController extends ChangeNotifier {
   }
 
   void removeLeadRow(String id) {
+    if (_selectedId == id) _selectedId = null;
     _rows = [
       for (final r in _rows)
         if (r.id != id) r,
@@ -289,6 +372,7 @@ class TrimTryoutController extends ChangeNotifier {
   }
 
   void removeTestItem(String id) {
+    if (_selectedId == id) _selectedId = null;
     _tests = [
       for (final t in _tests)
         if (t.id != id) t,
@@ -347,6 +431,7 @@ class TrimTryoutController extends ChangeNotifier {
   }
 
   void reset() {
+    _selectedId = null;
     _rows = [..._seed];
     _moves = const {};
     _tests = const [];
