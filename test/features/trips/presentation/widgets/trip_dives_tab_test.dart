@@ -6,13 +6,21 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_site_wishes_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_site_wish_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_dives_tab.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/dive_number_badge_expectations.dart';
 import '../../../../helpers/mock_providers.dart';
+import 'trip_itinerary_tab_harness.dart' show slots;
 
 final _trip = Trip(
   id: 't1',
@@ -129,16 +137,25 @@ void main() {
 
   group('Plan dive (issue #5245)', () {
     /// The tab on a router, recording what `/dives/new` was opened with.
+    /// [session], when given, is the unlocked trip page's open sitting.
     Future<List<GoRouterState>> pump(
       WidgetTester tester,
-      List<Dive> dives,
-    ) async {
+      List<Dive> dives, {
+      EditSession<Trip>? session,
+    }) async {
       final opened = <GoRouterState>[];
       final router = GoRouter(
         routes: [
           GoRoute(
             path: '/',
-            builder: (_, _) => Scaffold(body: TripDivesTab(trip: _trip)),
+            builder: (_, _) => Scaffold(
+              body: session == null
+                  ? TripDivesTab(trip: _trip)
+                  : TripCardSlotsScope(
+                      slots: slots(_trip, session),
+                      child: TripDivesTab(trip: _trip),
+                    ),
+            ),
           ),
           GoRoute(
             path: '/dives/new',
@@ -155,6 +172,9 @@ void main() {
           overrides: [
             settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
             divesForTripProvider('t1').overrideWith((ref) async => dives),
+            // The sitting's wish list reads the repository, not the
+            // provider: an empty one keeps the test off the database.
+            tripSiteWishRepositoryProvider.overrideWithValue(_NoSiteWishes()),
           ],
           child: MaterialApp.router(
             locale: const Locale('en'),
@@ -224,5 +244,37 @@ void main() {
         expect(prefill.dateTime, DateTime(2026, 3, 7));
       });
     });
+
+    testWidgets('dates it from the dates being edited, before Save', (
+      tester,
+    ) async {
+      // The trip page is unlocked and its dates moved a month on; the
+      // stored trip still starts on 7 March.
+      final session = EditSession<Trip>(_trip)
+        ..set(tripDatesField, (
+          start: DateTime(2026, 4, 7),
+          end: DateTime(2026, 4, 14),
+        ));
+      addTearDown(session.dispose);
+      // Read as the page reads it when it unlocks.
+      await tripSiteWishes(_NoSiteWishes()).load(session);
+      await withClock(Clock.fixed(DateTime(2026, 2, 1)), () async {
+        final opened = await pump(tester, const [], session: session);
+        await tester.tap(find.text('Plan dive'));
+        await tester.pumpAndSettle();
+
+        final prefill = opened.single.extra! as DivePrefill;
+        expect(prefill.dateTime, DateTime(2026, 4, 7));
+      });
+    });
   });
+}
+
+/// A trip with no site wishes, for the tab's unlocked sitting.
+class _NoSiteWishes implements TripSiteWishRepository {
+  @override
+  Future<List<TripSiteWish>> getByTripId(String tripId) async => const [];
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

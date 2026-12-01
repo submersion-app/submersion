@@ -85,7 +85,9 @@ class TripDivesTab extends ConsumerWidget {
     Widget actions({required bool empty}) {
       const icon = Icon(Icons.edit_calendar_outlined);
       final label = Text(context.l10n.trips_detail_dives_planDive);
-      void plan() => planDiveForTrip(context, trip);
+      // Dated from the trip as the page shows it: the sitting's dates while
+      // unlocked, which may not be saved yet.
+      void plan() => planDiveForTrip(context, session?.working ?? trip);
       return Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           Spacing.s16,
