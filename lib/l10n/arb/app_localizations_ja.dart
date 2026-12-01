@@ -23552,6 +23552,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_behind_title => '後ろから';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '軽いアイテム$count点は非表示',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
 
   @override

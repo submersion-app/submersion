@@ -11411,6 +11411,7 @@
   "trim_rig_checkedAt": "A biztonsági megállónál ellenőrizve, a palackok {pressure} nyomáson.",
   "trim_rig_needCylinder": "Adj hozzá egy palackot, hogy lásd a trimmedet.",
   "trim_behind_title": "Hátulról",
+  "trim_behind_lightHidden": "{count, plural, =1{1 könnyű tétel nincs megjelenítve} other{{count} könnyű tétel nincs megjelenítve}}",
   "trim_behind_hint": "Húzz át egy súlyt a másik oldalra, hogy oldalt válts.",
   "trim_section_diver": "A búvárod",
   "trim_section_trim": "Trimm",

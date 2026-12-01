@@ -2491,6 +2491,7 @@
   "trim_rig_checkedAt": "Geprüft beim Sicherheitsstopp, Flaschen bei {pressure}.",
   "trim_rig_needCylinder": "Füge eine Flasche hinzu, um deinen Trimm zu sehen.",
   "trim_behind_title": "Von hinten",
+  "trim_behind_lightHidden": "{count, plural, =1{1 leichtes Teil nicht angezeigt} other{{count} leichte Teile nicht angezeigt}}",
   "trim_behind_hint": "Ziehe ein Gewicht hinüber, um seine Seite zu wechseln.",
   "trim_section_diver": "Dein Taucher",
   "trim_section_trim": "Trimm",

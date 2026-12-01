@@ -7106,6 +7106,7 @@
   "trim_rig_checkedAt": "安全停止で確認、シリンダーは {pressure}。",
   "trim_rig_needCylinder": "シリンダーを追加するとトリムが表示されます。",
   "trim_behind_title": "後ろから",
+  "trim_behind_lightHidden": "{count, plural, other{軽いアイテム{count}点は非表示}}",
   "trim_behind_hint": "ウェイトを反対側へドラッグすると左右を変えられます。",
   "trim_section_diver": "あなたのダイバー",
   "trim_section_trim": "トリム",

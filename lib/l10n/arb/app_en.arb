@@ -15579,6 +15579,8 @@
   "trim_gauge_left": "Left",
   "trim_gauge_right": "Right",
   "trim_behind_title": "From behind",
+  "trim_behind_lightHidden": "{count, plural, =1{1 light item not shown} other{{count} light items not shown}}",
+  "@trim_behind_lightHidden": {"placeholders": {"count": {"type": "int"}}},
   "trim_behind_hint": "Drag a weight across to change its side.",
   "trim_gear_title": "Gear on this rig",
   "trim_gear_removeTest": "Remove this item",

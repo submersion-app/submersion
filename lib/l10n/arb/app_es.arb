@@ -2465,6 +2465,7 @@
   "trim_rig_checkedAt": "Comprobado en la parada de seguridad, botellas a {pressure}.",
   "trim_rig_needCylinder": "Añade una botella para ver tu trimado.",
   "trim_behind_title": "Desde atrás",
+  "trim_behind_lightHidden": "{count, plural, =1{1 elemento ligero no mostrado} other{{count} elementos ligeros no mostrados}}",
   "trim_behind_hint": "Arrastra un peso al otro lado para cambiarlo de lado.",
   "trim_section_diver": "Tu buceador",
   "trim_section_trim": "Trimado",

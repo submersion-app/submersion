@@ -11411,6 +11411,7 @@
   "trim_rig_checkedAt": "Vérifié au palier de sécurité, bouteilles à {pressure}.",
   "trim_rig_needCylinder": "Ajoutez une bouteille pour voir votre assiette.",
   "trim_behind_title": "De dos",
+  "trim_behind_lightHidden": "{count, plural, =1{1 élément léger non affiché} other{{count} éléments légers non affichés}}",
   "trim_behind_hint": "Faites glisser un lest de l'autre côté pour changer son côté.",
   "trim_section_diver": "Votre plongeur",
   "trim_section_trim": "Assiette",

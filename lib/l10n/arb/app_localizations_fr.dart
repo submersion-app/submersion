@@ -24496,6 +24496,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_behind_title => 'De dos';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count éléments légers non affichés',
+      one: '1 élément léger non affiché',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint =>
       'Faites glisser un lest de l\'autre côté pour changer son côté.';
 

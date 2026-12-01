@@ -24346,6 +24346,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_behind_title => 'Hátulról';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count könnyű tétel nincs megjelenítve',
+      one: '1 könnyű tétel nincs megjelenítve',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint =>
       'Húzz át egy súlyt a másik oldalra, hogy oldalt válts.';
 

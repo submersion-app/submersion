@@ -23918,6 +23918,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_behind_title => 'מאחור';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים קלים לא מוצגים',
+      one: 'פריט קל אחד לא מוצג',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint => 'גרור משקולת לצד השני כדי לשנות את הצד שלה.';
 
   @override

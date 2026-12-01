@@ -364,4 +364,94 @@ void main() {
     expect(withLabels(relabelled).shouldRepaint(p), isTrue);
     expect(withLabels(const {}).shouldRepaint(p), isTrue);
   });
+
+  group('what is named (issue #5249)', () {
+    TrimElement piece(
+      String id,
+      double kg,
+      TrimSpot spot,
+      TrimLateral side, {
+      TrimElementKind kind = TrimElementKind.gear,
+    }) => TrimElement(
+      id: id,
+      label: id,
+      kind: kind,
+      sinkKg: kg,
+      spot: spot,
+      lateral: side,
+    );
+    Set<String> named(WidgetTester tester) => {
+      for (final m in painter(tester).labels.keys) m.elementId,
+    };
+
+    testWidgets('gear too light to roll the diver gets no label', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        rig: [
+          piece(
+            'hip-l',
+            3,
+            TrimSpot.hipPockets,
+            TrimLateral.left,
+            kind: TrimElementKind.lead,
+          ),
+          piece('cutter', 0, TrimSpot.chestClip, TrimLateral.left),
+          piece('torch', 0.05, TrimSpot.hipPockets, TrimLateral.right),
+          piece('light', 0.6, TrimSpot.hand, TrimLateral.right),
+        ],
+      );
+      expect(named(tester), {'hip-l', 'light'});
+      expect(find.text('2 light items not shown'), findsOneWidget);
+      // They are still drawn.
+      expect(
+        painter(tester).geometry.marks.map((m) => m.elementId),
+        containsAll(['cutter', 'torch']),
+      );
+    });
+
+    testWidgets('one hidden item is counted in the singular', (tester) async {
+      await pump(
+        tester,
+        rig: [
+          piece('cutter', 0, TrimSpot.chestClip, TrimLateral.left),
+          piece('light', 0.6, TrimSpot.hand, TrimLateral.right),
+        ],
+      );
+      expect(find.text('1 light item not shown'), findsOneWidget);
+    });
+
+    testWidgets('a light lead weight is still named', (tester) async {
+      await pump(
+        tester,
+        rig: [
+          piece(
+            'shot',
+            0.1,
+            TrimSpot.hipPockets,
+            TrimLateral.left,
+            kind: TrimElementKind.lead,
+          ),
+          piece(
+            'try',
+            0.1,
+            TrimSpot.waist,
+            TrimLateral.right,
+            kind: TrimElementKind.test,
+          ),
+        ],
+      );
+      expect(named(tester), {'shot', 'try'});
+      expect(find.textContaining('not shown'), findsNothing);
+    });
+
+    testWidgets('buoyant gear is named by how much it lifts', (tester) async {
+      await pump(
+        tester,
+        rig: [piece('float', -0.5, TrimSpot.hipPockets, TrimLateral.left)],
+      );
+      expect(named(tester), {'float'});
+    });
+  });
 }

@@ -24092,6 +24092,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_behind_title => 'From behind';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count light items not shown',
+      one: '1 light item not shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint => 'Drag a weight across to change its side.';
 
   @override

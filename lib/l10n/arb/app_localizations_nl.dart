@@ -24301,6 +24301,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_behind_title => 'Van achteren';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lichte onderdelen niet getoond',
+      one: '1 licht onderdeel niet getoond',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint =>
       'Sleep een gewicht naar de andere kant om van kant te wisselen.';
 

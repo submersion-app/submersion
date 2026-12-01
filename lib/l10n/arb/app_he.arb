@@ -6976,6 +6976,7 @@
   "trim_rig_checkedAt": "נבדק בעצירת הבטיחות, הבלונים ב-{pressure}.",
   "trim_rig_needCylinder": "הוסף בלון כדי לראות את האיזון שלך.",
   "trim_behind_title": "מאחור",
+  "trim_behind_lightHidden": "{count, plural, =1{פריט קל אחד לא מוצג} other{{count} פריטים קלים לא מוצגים}}",
   "trim_behind_hint": "גרור משקולת לצד השני כדי לשנות את הצד שלה.",
   "trim_section_diver": "הצולל שלך",
   "trim_section_trim": "איזון",

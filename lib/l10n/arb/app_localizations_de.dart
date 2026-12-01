@@ -24416,6 +24416,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_behind_title => 'Von hinten';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leichte Teile nicht angezeigt',
+      one: '1 leichtes Teil nicht angezeigt',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint =>
       'Ziehe ein Gewicht hinüber, um seine Seite zu wechseln.';
 

@@ -23209,6 +23209,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_behind_title => '从后方看';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件轻型物品未显示',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint => '把配重拖到另一侧即可换边。';
 
   @override

@@ -38443,6 +38443,12 @@ abstract class AppLocalizations {
   /// **'From behind'**
   String get trim_behind_title;
 
+  /// No description provided for @trim_behind_lightHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 light item not shown} other{{count} light items not shown}}'**
+  String trim_behind_lightHidden(int count);
+
   /// No description provided for @trim_behind_hint.
   ///
   /// In en, this message translates to:

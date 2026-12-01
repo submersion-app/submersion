@@ -105,6 +105,18 @@ String trimSideMark(TrimElement e, AppLocalizations l10n) {
   };
 }
 
+/// The in-water weight under which a piece of gear is not named on either
+/// diver (issue #5249): a cutter or a computer cannot tilt or roll anyone,
+/// and naming it only crowds the picture.
+const double kTrimNamedMinKg = 0.2;
+
+/// Whether [e] is named on the divers: lead, test items and cylinders
+/// always, other gear from [kTrimNamedMinKg] either way.
+bool trimIsNamed(TrimElement e) => switch (e.kind) {
+  TrimElementKind.lead || TrimElementKind.test || TrimElementKind.tank => true,
+  _ => e.totalSinkKg.abs() >= kTrimNamedMinKg,
+};
+
 /// [kg] as it is shown: a weight too small to print reads as 0, never as
 /// minus zero.
 double trimShownKg(double kg) => kg.abs() < 0.05 ? 0 : kg;

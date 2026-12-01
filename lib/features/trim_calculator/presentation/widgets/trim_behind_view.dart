@@ -141,6 +141,8 @@ class _TrimBehindViewState extends State<TrimBehindView> {
                 ),
               ),
               ExcludeSemantics(child: _canvas(context, geometry, canvasHeight)),
+              if (_lightHidden(geometry) case final hidden when hidden > 0)
+                Text(l10n.trim_behind_lightHidden(hidden), style: small),
               ExcludeSemantics(child: TrimGauge.roll(result: _c.result)),
               const SizedBox(height: Spacing.s4),
               Text(l10n.trim_behind_hint, style: small),
@@ -169,8 +171,20 @@ class _TrimBehindViewState extends State<TrimBehindView> {
     return {
       for (final m in geometry.marks)
         if (m.side != TrimLateral.centre)
-          if (byId[m.elementId] case final e?) m: _labelText(context, e, m.kg),
+          if (byId[m.elementId] case final e? when trimIsNamed(e))
+            m: _labelText(context, e, m.kg),
     };
+  }
+
+  /// How many pieces on a side are drawn without a name, being too light
+  /// to roll the diver (issue #5249).
+  int _lightHidden(TrimBehindGeometry geometry) {
+    final byId = {for (final e in _c.scene.elements) e.id: e};
+    return {
+      for (final m in geometry.marks)
+        if (m.side != TrimLateral.centre)
+          if (byId[m.elementId] case final e? when !trimIsNamed(e)) e.id,
+    }.length;
   }
 
   /// What [_labelRoom] last measured, and for what.
@@ -190,7 +204,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
     final direction = Directionality.of(context);
     final texts = [
       for (final e in _c.scene.elements)
-        if (e.spot.sided)
+        if (e.spot.sided && trimIsNamed(e))
           [
             for (final kg in {e.totalSinkKg, e.totalSinkKg / 2})
               _labelText(context, e, kg),

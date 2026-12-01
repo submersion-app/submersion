@@ -2465,6 +2465,7 @@
   "trim_rig_checkedAt": "Gecontroleerd bij de veiligheidsstop, flessen op {pressure}.",
   "trim_rig_needCylinder": "Voeg een fles toe om je trim te zien.",
   "trim_behind_title": "Van achteren",
+  "trim_behind_lightHidden": "{count, plural, =1{1 licht onderdeel niet getoond} other{{count} lichte onderdelen niet getoond}}",
   "trim_behind_hint": "Sleep een gewicht naar de andere kant om van kant te wisselen.",
   "trim_section_diver": "Je duiker",
   "trim_section_trim": "Trim",

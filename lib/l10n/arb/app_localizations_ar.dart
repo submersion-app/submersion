@@ -24854,6 +24854,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_behind_title => 'من الخلف';
 
   @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عناصر خفيفة غير معروضة',
+      one: 'عنصر خفيف واحد غير معروض',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trim_behind_hint => 'اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.';
 
   @override

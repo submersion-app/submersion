@@ -2373,6 +2373,7 @@
   "trim_rig_checkedAt": "تم الفحص عند توقف الأمان، والأسطوانات عند {pressure}.",
   "trim_rig_needCylinder": "أضف أسطوانة لرؤية توازنك.",
   "trim_behind_title": "من الخلف",
+  "trim_behind_lightHidden": "{count, plural, =1{عنصر خفيف واحد غير معروض} other{{count} عناصر خفيفة غير معروضة}}",
   "trim_behind_hint": "اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.",
   "trim_section_diver": "غطاسك",
   "trim_section_trim": "التوازن",

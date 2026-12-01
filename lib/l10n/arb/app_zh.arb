@@ -2539,6 +2539,7 @@
   "trim_rig_checkedAt": "在安全停留时检查，气瓶 {pressure}。",
   "trim_rig_needCylinder": "添加一个气瓶即可查看你的纵横平衡。",
   "trim_behind_title": "从后方看",
+  "trim_behind_lightHidden": "{count, plural, other{{count} 件轻型物品未显示}}",
   "trim_behind_hint": "把配重拖到另一侧即可换边。",
   "trim_section_diver": "你的潜水员",
   "trim_section_trim": "纵横平衡",

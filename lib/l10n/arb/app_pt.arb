@@ -2465,6 +2465,7 @@
   "trim_rig_checkedAt": "Verificado na parada de segurança, cilindros a {pressure}.",
   "trim_rig_needCylinder": "Adicione um cilindro para ver seu trim.",
   "trim_behind_title": "Por trás",
+  "trim_behind_lightHidden": "{count, plural, =1{1 item leve não mostrado} other{{count} itens leves não mostrados}}",
   "trim_behind_hint": "Arraste um peso para o outro lado para mudá-lo de lado.",
   "trim_section_diver": "Seu mergulhador",
   "trim_section_trim": "Trim",
