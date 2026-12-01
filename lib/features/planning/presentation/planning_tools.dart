@@ -128,6 +128,9 @@ List<PlanningTool> planningToolsOf(BuildContext context) {
       color: colorScheme.primary.withValues(alpha: 0.8),
       title: context.l10n.planning_card_trimCalculator_title,
       subtitle: context.l10n.planning_card_trimCalculator_subtitle,
+      // A workbench of two divers beside a panel: too wide for what a
+      // master pane leaves (issue #5249).
+      presentation: PlanningToolPresentation.pushedPage,
     ),
     PlanningTool(
       id: 'surface-interval',

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_start.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_start.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -20,13 +19,9 @@ enum TrimStart {
 /// From a dive with [diveId], as the dive page's Check trim links it. Each
 /// start keeps its own edits while the page is open; nothing is saved.
 class TrimCalculatorPage extends StatefulWidget {
-  const TrimCalculatorPage({super.key, this.diveId, this.embedded = false});
+  const TrimCalculatorPage({super.key, this.diveId});
 
   final String? diveId;
-
-  /// Renders without its own Scaffold and AppBar, for the Planning detail
-  /// pane. See [PlanningToolPane].
-  final bool embedded;
 
   static const startKey = ValueKey('trim-calculator-start');
   static const changeDiveKey = TrimDiveStart.changeDiveKey;
@@ -108,9 +103,6 @@ class _TrimCalculatorPageState extends State<TrimCalculatorPage> {
             ),
       ],
     );
-    if (widget.embedded) {
-      return PlanningToolPane(title: title, child: content);
-    }
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: content,

@@ -10,7 +10,6 @@ import 'package:submersion/features/dive_log/presentation/providers/buoyancy_twi
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
-import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -53,7 +52,6 @@ void main() {
     List<DiveSummary> recent = const [],
     Object? recentError,
     DiverSex? sex,
-    bool embedded = false,
     List<Object> overrides = const [],
     PlanTrimSource? planSource,
     PlanTrimSource? Function()? planSourceOf,
@@ -97,9 +95,7 @@ void main() {
             buoyancyTwinProvider(e.key).overrideWith((ref) async => e.value),
           ...overrides,
         ],
-        child: (host ?? (page) => page)(
-          TrimCalculatorPage(diveId: diveId, embedded: embedded),
-        ),
+        child: (host ?? (page) => page)(TrimCalculatorPage(diveId: diveId)),
       ),
     );
     await tester.pumpAndSettle();
@@ -211,18 +207,6 @@ void main() {
     );
     final figure = tester.widget<TrimFigure>(find.byType(TrimFigure));
     expect(figure.scene.body.sex, DiverSex.female);
-  });
-
-  testWidgets('embedded, it wears the Planning pane header', (tester) async {
-    await pump(
-      tester,
-      diveId: 'd1',
-      dives: {'d1': dive('d1', 12)},
-      outcomes: {'d1': buoyancyOutcome()},
-      embedded: true,
-    );
-    expect(find.byType(PlanningToolPane), findsOneWidget);
-    expect(find.text('Trim Calculator'), findsOneWidget);
   });
 
   testWidgets('a dive that fails to load says so, not that it is gone', (
