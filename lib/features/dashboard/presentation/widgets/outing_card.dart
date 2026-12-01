@@ -6,6 +6,7 @@ import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/outing_sites_map.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -131,9 +132,10 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               item: cover,
                               thumbnail: true,
                               fit: BoxFit.cover,
-                              targetSize:
-                                  box.biggest *
-                                  MediaQuery.devicePixelRatioOf(context),
+                              // In points, at the library's size steps.
+                              targetSize: mediaThumbnailDecodeTarget(
+                                box.biggest,
+                              ),
                               onImageReady: (_, _) {
                                 if (mounted && !_coverReady) {
                                   setState(() => _coverReady = true);

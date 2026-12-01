@@ -19,6 +19,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
@@ -349,8 +350,9 @@ void main() {
     expect(nav.location, '/media');
   });
 
-  // Home shows a grid of small tiles: each decodes a thumbnail sized to its
-  // tile, never the full-resolution original.
+  // Home shows small tiles: each asks for a thumbnail at the library's size
+  // step for its tile, in points (the view turns them into pixels), never
+  // the full-resolution original.
   testWidgets('recent media decodes thumbnails sized to their tiles', (
     tester,
   ) async {
@@ -377,16 +379,11 @@ void main() {
     );
     final views = find.byType(MediaItemView);
     expect(views, findsWidgets);
-    final dpr = tester.view.devicePixelRatio;
     for (final e in views.evaluate()) {
       final view = e.widget as MediaItemView;
       final tile = tester.getSize(find.byWidget(view));
       expect(view.thumbnail, isTrue);
-      expect(view.targetSize, isNotNull);
-      expect(
-        view.targetSize!.longestSide,
-        lessThanOrEqualTo(tile.longestSide * dpr + 0.5),
-      );
+      expect(view.targetSize, mediaThumbnailDecodeTarget(tile));
     }
   });
 

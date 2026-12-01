@@ -22,6 +22,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
+import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
@@ -311,7 +312,6 @@ class PhotosPanel extends ConsumerWidget {
         const <String, LearnedAspect>{};
     final ratios = mediaLayoutRatios(media, learned);
     final l10n = context.l10n;
-    final dpr = MediaQuery.devicePixelRatioOf(context);
     return HomePanel(
       icon: Icons.photo_library_outlined,
       accentKey: HomeAccentKeys.media,
@@ -334,7 +334,10 @@ class PhotosPanel extends ConsumerWidget {
                   rect: rects[i],
                   child: _MediaTile(
                     item: media[i],
-                    target: Size.square(rects[i].size.longestSide * dpr),
+                    // The library's size steps, in points: a tile shares
+                    // the library's cached thumbnail, and a window resize
+                    // does not ask for it again on every frame.
+                    target: mediaThumbnailDecodeTarget(rects[i].size),
                     onImageSize: (size) => ref
                         .read(mediaLearnedAspectsProvider.notifier)
                         .report(media[i], size),
