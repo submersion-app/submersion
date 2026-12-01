@@ -3654,7 +3654,7 @@
   "diveLog_sitePicker_errorLoading": "خطأ في تحميل المواقع: {error}",
   "diveLog_sitePicker_newDiveSite": "موقع غوص جديد",
   "diveLog_sitePicker_noSites": "لا توجد مواقع غوص بعد",
-  "diveLog_sitePicker_sortedByArea": "بالقرب من مواقع غطساتك الأخرى",
+  "diveLog_sitePicker_sortedByArea": "مواقع هذه الرحلة والقريبة منها",
   "diveLog_sitePicker_sortedByDistance": "مرتبة حسب المسافة",
   "diveLog_sitePicker_title": "اختر موقع غوص",
   "diveLog_sort_title": "ترتيب الغوصات",

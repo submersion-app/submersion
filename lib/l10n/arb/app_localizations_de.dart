@@ -10917,7 +10917,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'In der Nähe der Tauchplätze anderer Tauchgänge';
+      'Tauchplätze dieser Reise und in ihrer Nähe';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Nach Entfernung sortiert';

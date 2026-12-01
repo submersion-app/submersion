@@ -3353,7 +3353,7 @@
   "diveLog_sitePicker_errorLoading": "サイトの読み込み中にエラーが発生しました：{error}",
   "diveLog_sitePicker_newDiveSite": "新しいダイブサイト",
   "diveLog_sitePicker_noSites": "ダイブサイトはまだありません",
-  "diveLog_sitePicker_sortedByArea": "他のダイブのサイトの近く",
+  "diveLog_sitePicker_sortedByArea": "この旅行のサイトとその周辺",
   "diveLog_sitePicker_sortedByDistance": "距離順",
   "diveLog_sitePicker_title": "ダイブサイトを選択",
   "diveLog_sort_title": "ダイブを並べ替え",

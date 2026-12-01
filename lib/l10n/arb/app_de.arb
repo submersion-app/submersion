@@ -3680,7 +3680,7 @@
   "diveLog_sitePicker_errorLoading": "Fehler beim Laden der Plätze: {error}",
   "diveLog_sitePicker_newDiveSite": "Neuer Tauchplatz",
   "diveLog_sitePicker_noSites": "Noch keine Tauchplätze",
-  "diveLog_sitePicker_sortedByArea": "In der Nähe der Tauchplätze anderer Tauchgänge",
+  "diveLog_sitePicker_sortedByArea": "Tauchplätze dieser Reise und in ihrer Nähe",
   "diveLog_sitePicker_sortedByDistance": "Nach Entfernung sortiert",
   "diveLog_sitePicker_title": "Tauchplatz auswählen",
   "diveLog_sort_title": "Tauchgänge sortieren",

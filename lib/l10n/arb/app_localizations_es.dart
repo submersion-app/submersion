@@ -10929,7 +10929,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Cerca de los sitios de tus otras inmersiones';
+      'Sitios de este viaje y los cercanos';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Ordenados por distancia';

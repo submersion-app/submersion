@@ -10683,7 +10683,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'ליד האתרים של הצלילות האחרות שלך';
+      'האתרים של הטיול הזה ואלה שלידם';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'ממוין לפי מרחק';

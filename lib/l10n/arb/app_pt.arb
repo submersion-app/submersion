@@ -3654,7 +3654,7 @@
   "diveLog_sitePicker_errorLoading": "Erro ao carregar pontos: {error}",
   "diveLog_sitePicker_newDiveSite": "Novo Ponto de Mergulho",
   "diveLog_sitePicker_noSites": "Nenhum ponto de mergulho ainda",
-  "diveLog_sitePicker_sortedByArea": "Perto dos pontos dos seus outros mergulhos",
+  "diveLog_sitePicker_sortedByArea": "Locais desta viagem e os próximos",
   "diveLog_sitePicker_sortedByDistance": "Ordenado por distância",
   "diveLog_sitePicker_title": "Selecionar Ponto de Mergulho",
   "diveLog_sort_title": "Ordenar Mergulhos",

@@ -10899,7 +10899,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'A többi merülésed helyszíneinek közelében';
+      'Az út helyszínei és a közelükben lévők';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Távolság szerint rendezve';

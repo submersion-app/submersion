@@ -3381,7 +3381,7 @@
   "diveLog_sitePicker_errorLoading": "שגיאה בטעינת אתרים: {error}",
   "diveLog_sitePicker_newDiveSite": "אתר צלילה חדש",
   "diveLog_sitePicker_noSites": "אין עדיין אתרי צלילה",
-  "diveLog_sitePicker_sortedByArea": "ליד האתרים של הצלילות האחרות שלך",
+  "diveLog_sitePicker_sortedByArea": "האתרים של הטיול הזה ואלה שלידם",
   "diveLog_sitePicker_sortedByDistance": "ממוין לפי מרחק",
   "diveLog_sitePicker_title": "בחר אתר צלילה",
   "diveLog_sort_title": "מיין צלילות",

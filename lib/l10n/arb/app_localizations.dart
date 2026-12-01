@@ -17289,7 +17289,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_sitePicker_sortedByArea.
   ///
   /// In en, this message translates to:
-  /// **'Near the sites of your other dives'**
+  /// **'This trip\'s sites and those near them'**
   String get diveLog_sitePicker_sortedByArea;
 
   /// No description provided for @diveLog_sitePicker_sortedByDistance.

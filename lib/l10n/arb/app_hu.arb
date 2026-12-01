@@ -3381,7 +3381,7 @@
   "diveLog_sitePicker_errorLoading": "Hiba a helyszínek betöltésekor: {error}",
   "diveLog_sitePicker_newDiveSite": "Új merülőhely",
   "diveLog_sitePicker_noSites": "Még nincsenek merülőhelyek",
-  "diveLog_sitePicker_sortedByArea": "A többi merülésed helyszíneinek közelében",
+  "diveLog_sitePicker_sortedByArea": "Az út helyszínei és a közelükben lévők",
   "diveLog_sitePicker_sortedByDistance": "Távolság szerint rendezve",
   "diveLog_sitePicker_title": "Merülőhely kiválasztása",
   "diveLog_sort_title": "Merülések rendezése",

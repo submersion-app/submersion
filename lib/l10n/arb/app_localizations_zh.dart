@@ -10369,7 +10369,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_sitePicker_noSites => '暂无潜水点';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => '靠近你其他潜水的潜水点';
+  String get diveLog_sitePicker_sortedByArea => '本次旅行的潜点及其附近';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => '按距离排序';
