@@ -1,0 +1,151 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_export_record.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+
+import '../../fakes/fake_health_export_service.dart';
+
+void main() {
+  late FakeHealthExportService health;
+  late HealthExportRecordStore records;
+  late Map<String, Dive> dives;
+  late Map<String, DiveExportFacts> facts;
+  late HealthExportRunner runner;
+
+  final now = DateTime.utc(2024, 7, 1, 12);
+
+  Dive dive(String id, {bool isPlanned = false}) => Dive(
+    id: id,
+    dateTime: DateTime.utc(2024, 6, 1, 10),
+    runtime: const Duration(minutes: 45),
+    isPlanned: isPlanned,
+    profile: const [DiveProfilePoint(timestamp: 60, depth: 10)],
+  );
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    health = FakeHealthExportService();
+    records = HealthExportRecordStore(await SharedPreferences.getInstance());
+    dives = {'d1': dive('d1')};
+    facts = {
+      'd1': const DiveExportFacts(
+        syncVersion: 100,
+        recordedByAppleWatch: false,
+      ),
+    };
+    runner = HealthExportRunner(
+      service: health,
+      records: records,
+      loadDive: (id) async => dives[id],
+      loadFacts: (id) async => facts[id],
+      clock: () => now,
+    );
+  });
+
+  test('saves a dive and records the workout', () async {
+    expect(await runner.exportDive('d1'), HealthExportOutcome.saved);
+
+    expect(health.workouts['d1']!.syncVersion, 100);
+    expect(health.workouts['d1']!.depth.single.value, 10);
+    expect(
+      records.recordFor('d1'),
+      HealthExportRecord(
+        diveId: 'd1',
+        workoutUuid: 'workout-d1-100',
+        syncVersion: 100,
+        exportedAt: now,
+      ),
+    );
+  });
+
+  test('leaves a dive saved at its current version alone', () async {
+    await runner.exportDive('d1');
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.upToDate);
+    expect(health.saveCalls, ['d1']);
+  });
+
+  test('saves again when asked to, whatever the record says', () async {
+    await runner.exportDive('d1');
+
+    expect(
+      await runner.exportDive('d1', force: true),
+      HealthExportOutcome.saved,
+    );
+    expect(health.saveCalls, ['d1', 'd1']);
+  });
+
+  test('saves an edited dive with its new version', () async {
+    await runner.exportDive('d1');
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: false,
+    );
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.saved);
+    expect(health.workouts['d1']!.syncVersion, 200);
+    expect(records.recordFor('d1')!.syncVersion, 200);
+  });
+
+  test('sends nothing for a dive Health must not hold', () async {
+    dives['d1'] = dive('d1', isPlanned: true);
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.notExportable);
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 100,
+      recordedByAppleWatch: true,
+    );
+    dives['d1'] = dive('d1');
+    expect(await runner.exportDive('d1'), HealthExportOutcome.notExportable);
+
+    expect(health.saveCalls, isEmpty);
+    expect(health.authorizationRequests, 0);
+    expect(records.all(), isEmpty);
+  });
+
+  test('reports a device without Apple Health', () async {
+    health.available = false;
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.unavailable);
+    expect(health.saveCalls, isEmpty);
+  });
+
+  test('reports a refused permission', () async {
+    health.authorized = false;
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.denied);
+    expect(health.saveCalls, isEmpty);
+  });
+
+  test('reports a refused save without recording it', () async {
+    health.failures['d1'] = 'saveFailed';
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.failed);
+    expect(records.all(), isEmpty);
+  });
+
+  test('reports a save refused for permission as denied', () async {
+    health.failures['d1'] = 'notAuthorized';
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.denied);
+  });
+
+  test('reports a missing dive', () async {
+    expect(await runner.exportDive('gone'), HealthExportOutcome.failed);
+  });
+
+  test('never throws', () async {
+    final throwing = HealthExportRunner(
+      service: health,
+      records: records,
+      loadDive: (_) async => throw StateError('database closed'),
+      loadFacts: (id) async => facts[id],
+    );
+
+    expect(await throwing.exportDive('d1'), HealthExportOutcome.failed);
+  });
+}

@@ -41195,7 +41195,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion csak olvassa az Apple HealthKit adatait, és nem ír vissza adatot a HealthKitbe.';
+      'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion olvassa az Apple HealthKit adatait, és csak azokat a merüléseket írja bele, amelyeket ott mentesz.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45547,6 +45547,33 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Szívfrekvencia hozzáadása az Apple Healthből';
+
+  @override
+  String get diveLog_detail_menu_saveToAppleHealth =>
+      'Mentés az Apple Healthbe';
+
+  @override
+  String get diveLog_detail_menu_savedToAppleHealth =>
+      'Mentve az Apple Healthbe';
+
+  @override
+  String get diveLog_appleHealth_saved => 'Merülés mentve az Apple Healthbe';
+
+  @override
+  String get diveLog_appleHealth_notExportable =>
+      'A tervezett merülések, a vázlatok és az Apple Healthből származó merülések nem kerülnek oda';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Engedélyezd a Submersionnek az edzések mentését: Beállítások > Adatvédelem és biztonság > Egészség';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'A merülések Apple Healthbe mentéséhez iOS vagy iPadOS 17 vagy újabb szükséges';
+
+  @override
+  String get diveLog_appleHealth_failed =>
+      'A merülést nem sikerült menteni az Apple Healthbe';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

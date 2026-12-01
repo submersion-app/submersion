@@ -41525,7 +41525,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Vos données de santé sont stockées localement sur cet appareil et ne sont jamais partagées avec des tiers. Submersion lit uniquement les données d\'Apple HealthKit et n\'écrit aucune donnée dans HealthKit.';
+      'Vos données de santé sont stockées localement sur cet appareil et ne sont jamais partagées avec des tiers. Submersion lit les données d\'Apple HealthKit et n\'y écrit que les plongées que vous y enregistrez.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45923,6 +45923,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Ajouter la fréquence cardiaque depuis Apple Health';
+
+  @override
+  String get diveLog_detail_menu_saveToAppleHealth =>
+      'Enregistrer dans Apple Health';
+
+  @override
+  String get diveLog_detail_menu_savedToAppleHealth =>
+      'Enregistrée dans Apple Health';
+
+  @override
+  String get diveLog_appleHealth_saved =>
+      'Plongée enregistrée dans Apple Health';
+
+  @override
+  String get diveLog_appleHealth_notExportable =>
+      'Les plongées planifiées, les brouillons et les plongées issues d\'Apple Health n\'y sont pas enregistrés';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Autorisez Submersion à enregistrer des entraînements dans Réglages > Confidentialité et sécurité > Santé';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'L\'enregistrement des plongées dans Apple Health nécessite iOS ou iPadOS 17 ou version ultérieure';
+
+  @override
+  String get diveLog_appleHealth_failed =>
+      'Impossible d\'enregistrer la plongée dans Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

@@ -41342,7 +41342,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Deine Gesundheitsdaten werden lokal auf diesem Gerät gespeichert und niemals an Dritte weitergegeben. Submersion liest nur Daten aus Apple HealthKit und schreibt keine Daten in HealthKit zurück.';
+      'Deine Gesundheitsdaten werden lokal auf diesem Gerät gespeichert und niemals an Dritte weitergegeben. Submersion liest Daten aus Apple HealthKit und schreibt dorthin nur die Tauchgänge, die du dort sicherst.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45725,6 +45725,32 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Herzfrequenz aus Apple Health hinzufügen';
+
+  @override
+  String get diveLog_detail_menu_saveToAppleHealth => 'In Apple Health sichern';
+
+  @override
+  String get diveLog_detail_menu_savedToAppleHealth =>
+      'In Apple Health gesichert';
+
+  @override
+  String get diveLog_appleHealth_saved => 'Tauchgang in Apple Health gesichert';
+
+  @override
+  String get diveLog_appleHealth_notExportable =>
+      'Geplante Tauchgänge, Entwürfe und Tauchgänge aus Apple Health werden dort nicht gesichert';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Erlaube Submersion unter Einstellungen > Datenschutz & Sicherheit > Health, Trainings zu sichern';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Zum Sichern von Tauchgängen in Apple Health ist iOS oder iPadOS 17 oder neuer nötig';
+
+  @override
+  String get diveLog_appleHealth_failed =>
+      'Der Tauchgang konnte nicht in Apple Health gesichert werden';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

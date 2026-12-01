@@ -334,6 +334,20 @@ Health, with **Import from Apple Watch** under **Transfer**. This section shows
 whether HealthKit access is granted and what is read; access itself is managed
 in the Health app. See [Dive Computers](dive-computer.md).
 
+### Saving dives to Apple Health
+
+On iPhone and iPad with iOS or iPadOS 17 or later, **Save to Apple Health** in a
+dive's menu saves it to Apple Health as an Underwater Diving workout, with its
+depth, water temperature and heart rate, so it shows in Fitness alongside dives
+an Apple Watch recorded. The first save asks for permission to save workouts.
+The menu says **Saved to Apple Health** once the dive is there; saving it again
+after an edit replaces the workout rather than adding a second.
+
+Planned dives, drafts, and dives that came from Apple Health (or that an Apple
+Watch also recorded) are not saved, since Health has them already or they did
+not happen yet. Submersion never imports the workouts it saved itself. No energy
+burned is written, so a saved dive adds little to the Move ring.
+
 ## About
 
 | Item | What it does |

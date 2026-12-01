@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_import/domain/entities/health_sample.dart';
 import 'package:submersion/features/dive_import/domain/entities/imported_dive.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/domain/services/health_source.dart';
 
 /// Answers "can this device do HealthKit at all", or null when unknowable.
 typedef HealthDataAvailabilityProbe = Future<bool?> Function();
@@ -284,17 +285,25 @@ class HealthKitService implements HealthImportService {
   /// The plugin queries types in a loop and rethrows, so batching types means
   /// one unsupported type (the dive series below iOS 16) or one revoked type
   /// discards every other type's samples too.
+  ///
+  /// What this app saved to Health itself is left out: an exported dive's
+  /// workout would otherwise import as a new Apple Watch dive, and its depth
+  /// and heart rate would merge into a watch dive at the same time.
   Future<List<HealthDataPoint>> _fetchType(
     HealthDataType type,
     DateTime startTime,
     DateTime endTime,
   ) async {
     try {
-      return await _health.getHealthDataFromTypes(
+      final points = await _health.getHealthDataFromTypes(
         types: [type],
         startTime: startTime,
         endTime: endTime,
       );
+      return [
+        for (final point in points)
+          if (point.sourceId != submersionHealthSourceId) point,
+      ];
     } catch (_) {
       return [];
     }

@@ -41969,7 +41969,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'تُخزَّن بياناتك الصحية محليًا على هذا الجهاز ولا تتم مشاركتها أبدًا مع أطراف ثالثة. يقرأ Submersion البيانات من Apple HealthKit فقط ولا يكتب أي بيانات إلى HealthKit.';
+      'تُخزَّن بياناتك الصحية محليًا على هذا الجهاز ولا تتم مشاركتها أبدًا مع أطراف ثالثة. يقرأ Submersion البيانات من Apple HealthKit، ولا يكتب فيه إلا الغطسات التي تحفظها فيه.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -46393,6 +46393,30 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'إضافة معدل ضربات القلب من Apple Health';
+
+  @override
+  String get diveLog_detail_menu_saveToAppleHealth => 'الحفظ في Apple Health';
+
+  @override
+  String get diveLog_detail_menu_savedToAppleHealth => 'محفوظة في Apple Health';
+
+  @override
+  String get diveLog_appleHealth_saved => 'تم حفظ الغطسة في Apple Health';
+
+  @override
+  String get diveLog_appleHealth_notExportable =>
+      'لا تُحفظ فيه الغطسات المخططة والمسودات والغطسات الواردة من Apple Health';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'اسمح لـ Submersion بحفظ التمارين من الإعدادات > الخصوصية والأمن > صحتي';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'يتطلب حفظ الغطسات في Apple Health نظام iOS أو iPadOS 17 أو أحدث';
+
+  @override
+  String get diveLog_appleHealth_failed => 'تعذّر حفظ الغطسة في Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

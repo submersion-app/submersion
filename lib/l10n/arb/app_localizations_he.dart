@@ -40425,7 +40425,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'נתוני הבריאות שלך מאוחסנים מקומית במכשיר זה ולעולם אינם משותפים עם צדדים שלישיים. Submersion רק קורא נתונים מ-Apple HealthKit ואינו כותב נתונים בחזרה ל-HealthKit.';
+      'נתוני הבריאות שלך מאוחסנים מקומית במכשיר זה ולעולם אינם משותפים עם צדדים שלישיים. Submersion קורא נתונים מ-Apple HealthKit, וכותב אליו רק את הצלילות ששמרת בו.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -44710,6 +44710,31 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_menu_addHeartRate => 'הוספת קצב לב מ-Apple Health';
+
+  @override
+  String get diveLog_detail_menu_saveToAppleHealth => 'שמירה ב-Apple Health';
+
+  @override
+  String get diveLog_detail_menu_savedToAppleHealth => 'נשמרה ב-Apple Health';
+
+  @override
+  String get diveLog_appleHealth_saved => 'הצלילה נשמרה ב-Apple Health';
+
+  @override
+  String get diveLog_appleHealth_notExportable =>
+      'צלילות מתוכננות, טיוטות וצלילות שהגיעו מ-Apple Health אינן נשמרות בו';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'יש לאפשר ל-Submersion לשמור אימונים בהגדרות > פרטיות ואבטחה > בריאות';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'שמירת צלילות ב-Apple Health דורשת iOS או iPadOS 17 ואילך';
+
+  @override
+  String get diveLog_appleHealth_failed =>
+      'לא ניתן היה לשמור את הצלילה ב-Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

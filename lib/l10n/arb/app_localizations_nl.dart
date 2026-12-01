@@ -41153,7 +41153,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_dataSources_appleHealth_privacy =>
-      'Uw gezondheidsgegevens worden lokaal op dit apparaat opgeslagen en nooit gedeeld met derden. Submersion leest alleen gegevens uit Apple HealthKit en schrijft geen gegevens terug naar HealthKit.';
+      'Uw gezondheidsgegevens worden lokaal op dit apparaat opgeslagen en nooit gedeeld met derden. Submersion leest gegevens uit Apple HealthKit en schrijft er alleen de duiken naartoe die u daar bewaart.';
 
   @override
   String get settings_dataSources_appleHealth_poweredBy =>
@@ -45523,6 +45523,32 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveLog_detail_menu_addHeartRate =>
       'Hartslag uit Apple Health toevoegen';
+
+  @override
+  String get diveLog_detail_menu_saveToAppleHealth => 'Bewaar in Apple Health';
+
+  @override
+  String get diveLog_detail_menu_savedToAppleHealth =>
+      'Bewaard in Apple Health';
+
+  @override
+  String get diveLog_appleHealth_saved => 'Duik bewaard in Apple Health';
+
+  @override
+  String get diveLog_appleHealth_notExportable =>
+      'Geplande duiken, concepten en duiken uit Apple Health worden daar niet bewaard';
+
+  @override
+  String get diveLog_appleHealth_denied =>
+      'Sta Submersion toe trainingen te bewaren via Instellingen > Privacy en beveiliging > Gezondheid';
+
+  @override
+  String get diveLog_appleHealth_unavailable =>
+      'Duiken bewaren in Apple Health vereist iOS of iPadOS 17 of nieuwer';
+
+  @override
+  String get diveLog_appleHealth_failed =>
+      'Kan de duik niet bewaren in Apple Health';
 
   @override
   String diveLog_detail_linkedIncidents(int count) {

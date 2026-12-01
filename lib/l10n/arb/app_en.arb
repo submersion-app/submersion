@@ -25056,7 +25056,7 @@
       }
     }
   },
-  "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion only reads data from Apple HealthKit and does not write any data back to HealthKit.",
+  "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.",
   "settings_dataSources_appleHealth_poweredBy": "Powered by Apple HealthKit",
   "diveLog_edit_label_windSpeed": "Wind Speed",
   "diveLog_edit_label_windDirection": "Wind Direction",
@@ -27852,6 +27852,13 @@
   "diveLog_detail_loggedWith": "Logged with",
   "diveLog_detail_loggedWithPlanned": "awaiting their dive computer",
   "diveLog_detail_menu_addHeartRate": "Add heart rate from Apple Health",
+  "diveLog_detail_menu_saveToAppleHealth": "Save to Apple Health",
+  "diveLog_detail_menu_savedToAppleHealth": "Saved to Apple Health",
+  "diveLog_appleHealth_saved": "Dive saved to Apple Health",
+  "diveLog_appleHealth_notExportable": "Dives that were planned, are drafts, or came from Apple Health are not saved to it",
+  "diveLog_appleHealth_denied": "Allow Submersion to save workouts in Settings > Privacy & Security > Health",
+  "diveLog_appleHealth_unavailable": "Saving dives to Apple Health needs iOS or iPadOS 17 or later",
+  "diveLog_appleHealth_failed": "Could not save the dive to Apple Health",
   "diveLog_detail_linkedIncidents": "{count, plural, =1{1 near-miss linked to this dive} other{{count} near-misses linked to this dive}}",
   "@diveLog_detail_linkedIncidents": {
     "placeholders": {

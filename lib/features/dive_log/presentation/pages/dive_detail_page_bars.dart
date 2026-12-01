@@ -94,6 +94,12 @@ mixin _DiveDetailPageBars
         _runOperation(() => _markAsLogged(dive));
       case 'addHeartRate':
         _runOperation(() => _addHeartRate(dive));
+      case 'saveToHealth':
+        logFailure(
+          _saveToAppleHealth(dive),
+          _DiveDetailPageState,
+          'save a dive to Apple Health',
+        );
       case 'logForBuddy':
         _logForBuddy(dive);
       case 'linkPreDive':

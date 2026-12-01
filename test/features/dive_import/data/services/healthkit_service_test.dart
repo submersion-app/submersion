@@ -532,6 +532,95 @@ void main() {
         expect(result.first.sourceFileFormat, equals('healthkit'));
       });
 
+      test('ignores the workouts this app saved to Health', () async {
+        // Dives saved to Apple Health come back as Underwater Diving
+        // workouts; importing them would duplicate every exported dive.
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'own-uuid',
+              startTime: DateTime(2024, 1, 15, 9, 0),
+              endTime: DateTime(2024, 1, 15, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              sourceId: 'app.submersion',
+            ),
+            _workoutPoint(
+              uuid: 'watch-uuid',
+              startTime: DateTime(2024, 1, 16, 9, 0),
+              endTime: DateTime(2024, 1, 16, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            ),
+          ],
+        );
+
+        final result = await service.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(result.map((d) => d.sourceId), equals(['watch-uuid']));
+      });
+
+      test('imports workouts from other apps of ours', () async {
+        // Only the phone app's own bundle is skipped: a watch app or another
+        // bundle that shares the prefix writes workouts the diver may want.
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'other-uuid',
+              startTime: DateTime(2024, 1, 15, 9, 0),
+              endTime: DateTime(2024, 1, 15, 10, 0),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              sourceId: 'app.submersion.watchkitapp',
+            ),
+          ],
+        );
+
+        final result = await service.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(result.map((d) => d.sourceId), equals(['other-uuid']));
+      });
+
+      test('leaves samples this app saved out of a watch dive', () async {
+        final start = DateTime(2024, 1, 15, 9, 0);
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'watch-uuid',
+              startTime: start,
+              endTime: start.add(const Duration(minutes: 40)),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            ),
+          ],
+          depth: [
+            _numericPoint(
+              start.add(const Duration(seconds: 30)),
+              12.0,
+              HealthDataType.UNDERWATER_DEPTH,
+            ),
+            _numericPoint(
+              start.add(const Duration(seconds: 30)),
+              30.0,
+              HealthDataType.UNDERWATER_DEPTH,
+              sourceId: 'app.submersion',
+            ),
+          ],
+        );
+
+        final dive = (await service.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        )).single;
+
+        expect(dive.profile.map((s) => s.depth).toList(), equals([12.0]));
+      });
+
       test('builds the profile from the underwater depth series', () async {
         final start = DateTime(2024, 1, 15, 9, 0);
         stubStatus(true);
@@ -794,6 +883,7 @@ HealthDataPoint _workoutPoint({
   required DateTime startTime,
   required DateTime endTime,
   required HealthWorkoutActivityType activityType,
+  String sourceId = 'com.apple.health',
 }) {
   return HealthDataPoint(
     uuid: uuid,
@@ -810,13 +900,18 @@ HealthDataPoint _workoutPoint({
     dateTo: endTime,
     sourcePlatform: HealthPlatformType.appleHealth,
     sourceDeviceId: 'apple-watch',
-    sourceId: 'com.apple.health',
+    sourceId: sourceId,
     sourceName: 'Apple Watch',
   );
 }
 
 /// Helper to create a numeric sample (depth, temperature, or heart rate).
-HealthDataPoint _numericPoint(DateTime at, double value, HealthDataType type) {
+HealthDataPoint _numericPoint(
+  DateTime at,
+  double value,
+  HealthDataType type, {
+  String sourceId = 'com.apple.health',
+}) {
   return HealthDataPoint(
     uuid: '${type.name}-${at.microsecondsSinceEpoch}',
     value: NumericHealthValue(numericValue: value),
@@ -826,7 +921,7 @@ HealthDataPoint _numericPoint(DateTime at, double value, HealthDataType type) {
     dateTo: at,
     sourcePlatform: HealthPlatformType.appleHealth,
     sourceDeviceId: 'apple-watch',
-    sourceId: 'com.apple.health',
+    sourceId: sourceId,
     sourceName: 'Apple Watch',
   );
 }
