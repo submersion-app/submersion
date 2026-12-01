@@ -95,9 +95,12 @@ Alternatives considered:
 
 ### 3. Display and controls
 
-- Few screens, large digits, high contrast. Primary screen: depth, time, NDL or ceiling/TTS, ascent rate. Secondary screens via the Digital Crown: gas and oxygen (ppO2, MOD, CNS, OTU, TTS, gas list) and a live profile with the ceiling drawn in. The mockup sketches fourteen screens and the layout rules behind them: a fixed decision panel that changes content and colour (no-stop, safety stop, deco), one meaning per colour from the app's palette, an ascent rate rail, full-screen takeovers only for violations, and an explicit gauge mode.
+- Few screens, large digits, high contrast. Primary screen: depth, time, NDL or ceiling/TTS, ascent rate. Secondary screens via the Digital Crown: gas and oxygen (ppO2, MOD, CNS, OTU, TTS, gas list) and a live profile with the ceiling drawn in. The mockup sketches sixteen screens and the layout rules behind them: a fixed decision panel that changes content and colour (no-stop, safety stop, deco), one meaning per colour from the app's palette, an ascent rate rail, full-screen takeovers only for violations, and an explicit gauge mode.
 - Alarms by haptic pattern plus colour and text. Alarm set: ascent rate (warning and critical), ppO2 above working limit, MOD exceeded, NDL low, deco entered, missed stop, CNS threshold, max depth (diver setting and the 40 m rating), low battery.
-- Gas switching on the watch from the gases sent from the phone, with confirmation; the Action button is a candidate shortcut.
+- Crown pages: main, gas and oxygen, live profile, compass. The compass keeps depth, time and NDL in a strip at the top and shows a set bearing and its reciprocal.
+- Underwater, Water Lock turns touch off; only the Action button and the Digital Crown work, so every in-dive control uses one of them, never a tap.
+- Action button: the first press runs `StartDiveIntent` (launches the app and starts the dive session). Later presses run a single "next action" the app donates and can change at any time; dive sessions cannot be paused from it, and press and hold belongs to the system. Proposed: the next action follows the screen (Mark by default, Switch Gas while a switch is offered, Set bearing on the compass page), always shown as a label on screen; the fallback is a fixed Mark. To be settled in pool testing.
+- Gas switching on the watch from the gases sent from the phone, always confirmed with the Action button and cancelled with the Crown.
 - Strings localized with a String Catalog in the watch target. How to keep them in step with the app's ARB files is an open question.
 
 ### 4. Phone to watch: settings and residual tissue
@@ -160,4 +163,5 @@ Phase 0 decides whether the rest goes ahead: if Apple refuses the full entitleme
 - Whether the shallow entitlement is enough for auto-launch during development.
 - Localization pipeline for watch strings.
 - Name of the watch app on the watch and in the Dive Computers list.
-- Compass and dive site position on entry and exit (the watch has GPS at the surface): useful, but not needed to replace a dive computer, so left for later.
+- Dive site position on entry and exit (the watch has GPS at the surface): useful, but not needed to replace a dive computer, so left for later.
+- Compass accuracy underwater on the Ultra, near steel tanks and regulators.

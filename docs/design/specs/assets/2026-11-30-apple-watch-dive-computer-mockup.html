@@ -71,6 +71,8 @@
   .list div { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--w-line); font-size: 13px; }
   .note { font-size: 11px; color: var(--w-dim); margin-top: 6px; line-height: 1.3; }
   svg { display: block; }
+  .hint { display: inline-block; white-space: nowrap; border: 1px solid #555; border-radius: 8px; padding: 0 5px; font-size: 10px; font-weight: 700; color: #cfd6dd; line-height: 14px; }
+  .toast { position: absolute; left: 22px; right: 18px; top: 168px; background: #262b31; border-radius: 14px; padding: 8px 10px; font-size: 14px; font-weight: 700; text-align: center; }
 </style>
 </head>
 <body>
@@ -131,7 +133,7 @@
   <div class="card">
     <div class="watch"><div class="screen">
       <div class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i><i></i></div>
       <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:09</span></div>
       <div class="row" style="margin-top:8px">
         <div><div class="big">18.4<span class="u">m</span></div></div>
@@ -141,6 +143,7 @@
         <div class="row"><span class="lbl">No-stop limit</span><span class="med ok-t">31<span class="u">min</span></span></div>
         <div class="tissue"><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
+      <div style="margin-top:10px"><span class="hint">ACTION: MARK</span></div>
       <div class="foot"><span><b>26°</b> C</span><span>max <b>21.0</b></span><span><b>78</b>%</span></div>
     </div></div>
     <h3>3. Main, no-stop dive</h3>
@@ -150,7 +153,7 @@
   <div class="card">
     <div class="watch"><div class="screen">
       <div class="rail"><i class="warn"></i><i class="warn"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i><i></i></div>
       <div class="hdr"><span class="chip nx">EAN32</span><span class="caution-t" style="font-weight:700">11 m/min</span></div>
       <div class="row" style="margin-top:8px">
         <div><div class="big">12.1<span class="u">m</span></div></div>
@@ -169,7 +172,7 @@
   <div class="card">
     <div class="watch"><div class="screen">
       <div class="rail"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i><i></i></div>
       <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:31</span></div>
       <div class="row" style="margin-top:8px">
         <div><div class="big">4.8<span class="u">m</span></div></div>
@@ -188,7 +191,7 @@
   <div class="card">
     <div class="watch"><div class="screen">
       <div class="rail"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="pager"><i class="on"></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i><i></i></div>
       <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:22</span></div>
       <div class="row" style="margin-top:8px">
         <div><div class="big">7.2<span class="u">m</span></div></div>
@@ -207,7 +210,7 @@
 
   <div class="card">
     <div class="watch"><div class="screen">
-      <div class="pager"><i></i><i class="on"></i><i></i></div>
+      <div class="pager"><i></i><i class="on"></i><i></i><i></i></div>
       <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:09</span></div>
       <div class="kv">
         <div><div class="lbl">ppO2</div><div class="med">1.18</div></div>
@@ -228,7 +231,7 @@
 
   <div class="card">
     <div class="watch"><div class="screen">
-      <div class="pager"><i></i><i></i><i class="on"></i></div>
+      <div class="pager"><i></i><i></i><i class="on"></i><i></i></div>
       <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:22</span></div>
       <svg width="176" height="128" viewBox="0 0 176 128" style="margin-top:8px">
         <line x1="0" y1="10" x2="176" y2="10" stroke="#2a3038"/>
@@ -249,15 +252,49 @@
 
   <div class="card">
     <div class="watch"><div class="screen">
+      <div class="pager"><i></i><i></i><i></i><i class="on"></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:12</span></div>
+      <div class="row" style="margin-top:2px;font-size:13px;font-weight:700"><span>18.4<span class="u">m</span></span><span>26:40</span><span class="ok-t">NDL 29</span></div>
+      <svg width="176" height="150" viewBox="0 0 176 150" style="margin-top:2px">
+        <g transform="translate(88,80)">
+          <circle r="62" fill="none" stroke="#2a3038" stroke-width="10"/>
+          <!-- Rose turned so the heading (134) is at the top: north sits at -134 degrees. -->
+          <g transform="rotate(-134)">
+            <g stroke="#8a96a3" stroke-width="2">
+              <line x1="0" y1="-67" x2="0" y2="-57"/><line x1="0" y1="67" x2="0" y2="57"/>
+              <line x1="-67" y1="0" x2="-57" y2="0"/><line x1="67" y1="0" x2="57" y2="0"/>
+            </g>
+            <text x="0" y="-44" fill="#ef4444" font-size="13" font-weight="800" text-anchor="middle" transform="rotate(134 0 -48)">N</text>
+            <text x="44" y="5" fill="#cfd6dd" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(134 44 0)">E</text>
+            <text x="0" y="52" fill="#cfd6dd" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(134 0 48)">S</text>
+            <text x="-44" y="5" fill="#cfd6dd" font-size="12" font-weight="700" text-anchor="middle" transform="rotate(134 -44 0)">W</text>
+            <!-- Set bearing 120: a blue mark on the ring; its reciprocal 300: a hollow mark. -->
+            <g transform="rotate(120)"><rect x="-4" y="-68" width="8" height="12" rx="2" fill="#00b4d8"/><line x1="0" y1="-55" x2="0" y2="-40" stroke="#00b4d8" stroke-width="2"/></g>
+            <g transform="rotate(300)"><rect x="-4" y="-68" width="8" height="12" rx="2" fill="none" stroke="#00b4d8" stroke-width="2"/></g>
+          </g>
+          <!-- Lubber line: the direction the watch faces. -->
+          <path d="M0,-76 L7,-64 L-7,-64 Z" fill="#fff"/>
+          <text x="0" y="6" fill="#fff" font-size="30" font-weight="800" text-anchor="middle">134°</text>
+          <text x="0" y="24" fill="#8a96a3" font-size="11" font-weight="700" text-anchor="middle">SE</text>
+        </g>
+      </svg>
+      <div class="row" style="margin-top:-4px;align-items:center"><span class="ok-t" style="font-size:13px;font-weight:700;white-space:nowrap">&larr; 14° to 120°</span><span class="hint" style="white-space:nowrap">ACTION: SET</span></div>
+    </div></div>
+    <h3>15. Crown page 4: compass</h3>
+    <p>A rose turned so the watch's heading is at the top, a large heading readout, and the set bearing (filled blue) with its reciprocal for the way back (hollow). The line under it says which way to turn and by how much. Depth, time and NDL stay in a strip at the top, so the diver never leaves the dive to navigate. The Action button sets the bearing to the current heading while this page shows.</p>
+  </div>
+
+  <div class="card">
+    <div class="watch"><div class="screen">
       <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:18</span></div>
       <div class="lbl" style="margin-top:12px">Switch gas</div>
       <div class="big nx-t" style="font-size:40px;margin-top:2px">EAN50</div>
       <div class="note" style="font-size:12px;color:#cfd6dd">MOD 21 m. You are at 20.8 m.<br>ppO2 after switch: 1.54</div>
-      <div class="btn primary" style="margin-top:10px">Switch</div>
-      <div class="btn secondary">Cancel</div>
+      <div class="btn primary" style="margin-top:10px">Action: Switch</div>
+      <div class="btn secondary">Crown: Cancel</div>
     </div></div>
     <h3>9. Gas switch</h3>
-    <p>Always confirmed, always showing the MOD and the ppO2 the switch would give. Offered automatically when a better gas becomes breathable; never switched without the diver.</p>
+    <p>Always confirmed, always showing the MOD and the ppO2 the switch would give. Offered when a better gas becomes breathable; never switched without the diver. Water Lock turns touch off underwater, so it is confirmed with the Action button and cancelled with the Crown, never by tapping.</p>
   </div>
 
   <div class="card">
@@ -300,6 +337,42 @@
     </div></div>
     <h3>12. Gauge mode</h3>
     <p>The anti-goal made visible: the decision panel says plainly that there is no NDL, rather than showing a number the watch cannot stand behind. Ascent rate and depth alarms still work.</p>
+  </div>
+
+</div>
+
+<h2>The Action button</h2>
+<p>What Apple allows (App Intents, "Responding to the Action button on Apple Watch Ultra"): the first press runs the app's <code>StartDiveIntent</code>, which launches the app and starts the dive session. After that, every press runs the app's single "next action", an ordinary <code>AppIntent</code>. Only one next action exists at a time, but the app can change it at any moment by donating a different intent. Dive sessions cannot be paused or resumed from the button, and pressing the Action and side buttons together runs the next action too. Press and hold belongs to the system (the siren). Underwater, Water Lock turns touch off; the Action button and the Crown keep working, so every in-dive control has to be one of the two.</p>
+<div class="grid">
+
+  <div class="card">
+    <div class="watch"><div class="screen">
+      <div class="rail"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="pager"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="hdr"><span class="chip nx">EAN32</span><span class="clock">10:14</span></div>
+      <div class="row" style="margin-top:8px">
+        <div><div class="big">17.9<span class="u">m</span></div></div>
+        <div class="rt"><div class="time">28:51</div><div class="lbl">dive time</div></div>
+      </div>
+      <div class="panel ok">
+        <div class="row"><span class="lbl">No-stop limit</span><span class="med ok-t">27<span class="u">min</span></span></div>
+        <div class="tissue"><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l2"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i class="l1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="toast">Mark 3 saved · 28:51</div>
+      <div class="foot"><span><b>26°</b> C</span><span>max <b>21.0</b></span><span><b>77</b>%</span></div>
+    </div></div>
+    <h3>16. Mark</h3>
+    <p>The default next action. Saves a mark with the time and depth, confirmed by a short toast below the decision panel (never over it) and one tap of haptics. Marks arrive in Submersion as events on the profile, ready to be named (a turtle, a mooring line, a buddy's air check).</p>
+  </div>
+
+  <div class="card" style="width:540px">
+    <h3 style="margin-top:0">Options for the next action</h3>
+    <p><b>A. Fixed: Mark.</b> One meaning all dive. Simplest to learn and test; gas switching and setting a bearing then need the Crown.</p>
+    <p><b>B. Fixed: Switch Gas.</b> What divers coming from Oceanic+ and DIVEROUT know (both bind the button to a gas or tank). Useless on a single-gas dive, which is most recreational dives.</p>
+    <p><b>C. Cycle the Crown pages.</b> Duplicates the Crown. Rejected.</p>
+    <p><b>D. Acknowledge a caution.</b> Useful, but a button that silences warnings is a hazard if pressed by habit. Rejected; cautions clear when resolved.</p>
+    <p><b>E. Depends on what is on screen (proposed).</b> Mark by default; Switch Gas while a gas switch is being offered (screen 9); Set while the compass page shows (screen 15). The app re-donates the next action whenever the screen changes, and every dive screen shows the current action as a small label (<span class="hint" style="background:#000">ACTION: MARK</span>) so a press is never a guess. Apple's guidelines warn that more than one secondary function adds load; the label is the mitigation, and pool testing should confirm divers are not surprised.</p>
+    <p style="color:#e6ebf0">Never on the button: ending the dive, or anything that cannot be undone underwater.</p>
   </div>
 
 </div>
@@ -348,10 +421,10 @@
 
 <h2>Open points for these screens</h2>
 <ul class="rules">
-  <li>Whether the Action button should mark a safety stop, switch gas or start a dive manually; the sketches assume Crown and touch only.</li>
+  <li>Action button: option E (depends on the screen) or option A (always Mark). Decide after pool testing.</li>
   <li>How the screens change at depth with Night Mode (red only) on the Ultra, and whether the colour meanings survive it.</li>
   <li>Imperial layouts: feet need one more digit in the hero; check that 3-digit depth still fits beside the time at 44 pt.</li>
-  <li>Compass page (not drawn): left for later, as in the design.</li>
+  <li>Whether the compass is accurate enough underwater on the Ultra (magnetometer near steel tanks and regulators) to show without a calibration warning.</li>
 </ul>
 
 </body>
