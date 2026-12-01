@@ -73,12 +73,12 @@ void main() {
   testWidgets('a wide slot shows the search pill, 44 points tall', (
     tester,
   ) async {
-    await _pump(tester, slotWidth: 420);
+    await _pump(tester, slotWidth: 280);
     expect(find.text(_label), findsOneWidget);
     final pill = find.byType(HeroSearchButton);
     expect(tester.getSize(pill).height, greaterThanOrEqualTo(44));
-    // It fills its slot up to the pill's widest.
-    expect(tester.getSize(pill).width, 420);
+    // It fills a slot narrower than the pill's widest.
+    expect(tester.getSize(pill).width, 280);
   });
 
   // Issue #5258: the pill was the loudest thing in the banner. It keeps a

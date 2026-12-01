@@ -21,8 +21,9 @@ class HeroSearchButton extends ConsumerWidget {
   /// Narrower than this, the pill would cut its label short: the icon shows.
   static const double pillMinWidth = 240;
 
-  /// The pill's widest, so it reads as a field and not a bar.
-  static const double pillMaxWidth = 440;
+  /// The pill's widest, so it reads as a field and not a bar: room for its
+  /// label and the Cmd+F hint, and no more (it was 440, issue #5258).
+  static const double pillMaxWidth = 300;
 
   /// 25% black under white text: 4.62:1 over the light ocean's brightest
   /// stop, so the label clears 4.5:1. The lightest tint that does: at 15%

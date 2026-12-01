@@ -87,6 +87,15 @@ void main() {
       expect(find.text('Search dives, sites, buddies, gear'), findsOneWidget);
     });
 
+    // Issue #5258: the pill stretched to 440 across the room the stats
+    // leave; it stops at 300, which still holds its label and Cmd+F hint.
+    testWidgets('on a wide desktop the pill stops at 300 points', (
+      tester,
+    ) async {
+      await pumpBanner(tester, width: 1600, dives: 412);
+      expect(tester.getSize(find.byType(HeroSearchButton)).width, 300);
+    });
+
     testWidgets('a narrow desktop puts the search icon right of the stats', (
       tester,
     ) async {
