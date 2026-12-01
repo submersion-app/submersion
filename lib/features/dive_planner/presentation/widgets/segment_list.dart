@@ -84,6 +84,17 @@ class SegmentList extends ConsumerWidget {
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
+    // A rate-split descent that still holds at its target is the quick
+    // plan's bottom: its time counts from the surface, descent included
+    // (#5183), so it reads as the bottom rather than as a descent.
+    bool holdsAtDepth(ResolvedLeg leg) =>
+        leg.phase == SegmentPhase.descent &&
+        leg.segment.splitAtConfiguredRate &&
+        leg.durationSeconds >
+            PlanSegment.travelSeconds(
+              metres: leg.endDepth - leg.startDepth,
+              ratePerMinute: config.descentRate,
+            );
 
     return Card(
       child: Padding(
@@ -121,6 +132,7 @@ class SegmentList extends ConsumerWidget {
                   key: ValueKey(leg.segment.id),
                   leg: leg,
                   runtimeMinutes: runtimeMinutesFor(leg.segment.id),
+                  bottomWithDescent: holdsAtDepth(leg),
                   switchedGas:
                       index > 0 && legs[index - 1].tankId != leg.tankId,
                   units: units,
@@ -148,6 +160,7 @@ class SegmentList extends ConsumerWidget {
                     key: ValueKey(segment.id),
                     leg: leg,
                     runtimeMinutes: runtimeMinutesFor(segment.id),
+                    bottomWithDescent: holdsAtDepth(leg),
                     // A gas switch is not a segment: it is this leg
                     // breathing a different tank than the one before it.
                     switchedGas:
@@ -263,6 +276,10 @@ class _SegmentTile extends StatelessWidget {
   /// deco schedule's RT column even when [leg]'s own runtimeSeconds, resolved
   /// from the plain authored segments, does not.
   final int runtimeMinutes;
+
+  /// Whether [leg] is a descent that holds at its target for the rest of
+  /// its time, read as the bottom with the descent included (#5183).
+  final bool bottomWithDescent;
   final bool switchedGas;
   final UnitFormatter units;
   final int index;
@@ -278,6 +295,7 @@ class _SegmentTile extends StatelessWidget {
     super.key,
     required this.leg,
     required this.runtimeMinutes,
+    this.bottomWithDescent = false,
     required this.switchedGas,
     required this.units,
     required this.index,
@@ -335,7 +353,9 @@ class _SegmentTile extends StatelessWidget {
             alpha: 0.35,
           ),
           onTap: onSelect,
-          leading: _SegmentIcon(phase: leg.phase),
+          leading: _SegmentIcon(
+            phase: bottomWithDescent ? SegmentPhase.level : leg.phase,
+          ),
           trailing: _readOnly
               ? null
               : ReorderableDragStartListener(
@@ -384,6 +404,12 @@ class _SegmentTile extends StatelessWidget {
     final endDepth = units.formatDepth(leg.endDepth);
     final durationMin = leg.durationSeconds ~/ 60;
 
+    if (bottomWithDescent) {
+      return l10n.divePlanner_segmentList_bottomWithDescent(
+        endDepth,
+        durationMin,
+      );
+    }
     return switch (leg.phase) {
       SegmentPhase.descent => l10n.divePlanner_segmentList_descent(
         startDepth,

@@ -38031,6 +38031,14 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return '底部 $depth 停留 $minutes 分钟（含下降）';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return '减压 $depth 停留 $minutes 分钟';
   }
@@ -52857,7 +52865,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return '计划预览：下降至 $depth，底部时间 $minutes 分钟，上升并做安全停留';
+    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升并做安全停留';
   }
 
   @override
@@ -52870,7 +52878,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return '底部时间：$minutes 分钟';
+    return '底部时间：$minutes 分钟（含下降）';
   }
 
   @override

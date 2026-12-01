@@ -72,10 +72,9 @@ void main() {
     ) async {
       await tester.pumpWidget(harness());
       final container = containerOf(tester);
-      // Quick plan: descent to 30 m, then 20 min on the bottom at 30 m.
-      container
-          .read(divePlanNotifierProvider.notifier)
-          .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+      // A descent to 30 m, then 20 min on the bottom at 30 m.
+      addSegment(container, id: 'down', depth: 30, minutes: 2);
+      addSegment(container, id: 'bottom', depth: 30, minutes: 20);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Edit segment').at(1));
@@ -92,9 +91,8 @@ void main() {
     testWidgets('the first segment starts at the surface', (tester) async {
       await tester.pumpWidget(harness());
       final container = containerOf(tester);
-      container
-          .read(divePlanNotifierProvider.notifier)
-          .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+      addSegment(container, id: 'down', depth: 30, minutes: 2);
+      addSegment(container, id: 'bottom', depth: 30, minutes: 20);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Edit segment').first);
@@ -103,6 +101,47 @@ void main() {
       final editor = tester.widget<SegmentEditor>(find.byType(SegmentEditor));
       expect(editor.startDepth, 0.0);
       expect(find.textContaining('Descent 0m → 30m'), findsOneWidget);
+    });
+  });
+
+  group('quick plan bottom time includes the descent (#5183)', () {
+    testWidgets('reads as one bottom leg of the time entered', (tester) async {
+      await tester.pumpWidget(harness());
+      containerOf(tester)
+          .read(divePlanNotifierProvider.notifier)
+          .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 20);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ListTile), findsOneWidget);
+      expect(
+        find.text('Bottom 30.0m for 20 min, descent included'),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.horizontal_rule), findsOneWidget);
+      expect(subtitleAt(tester, 0), startsWith('20:00 • RT 20′'));
+    });
+
+    testWidgets('a rate-split descent with no time left to hold still '
+        'reads as a descent', (tester) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      final tank = container.read(divePlanNotifierProvider).tanks.first;
+      container
+          .read(divePlanNotifierProvider.notifier)
+          .addSegment(
+            PlanSegment(
+              id: 'down',
+              targetDepth: 30,
+              durationSeconds: 60,
+              tankId: tank.id,
+              gasMix: tank.gasMix,
+              splitAtConfiguredRate: true,
+            ),
+          );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Descent 0.0m → 30.0m'), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_downward), findsOneWidget);
     });
   });
 

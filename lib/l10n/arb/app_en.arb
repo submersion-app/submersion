@@ -24346,6 +24346,17 @@
       }
     }
   },
+  "divePlanner_segmentList_bottomWithDescent": "Bottom {depth} for {minutes} min, descent included",
+  "@divePlanner_segmentList_bottomWithDescent": {
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
   "divePlanner_segmentList_deco": "Deco {depth} for {minutes} min",
   "@divePlanner_segmentList_deco": {
     "placeholders": {
@@ -33082,10 +33093,10 @@
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
-  "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min",
+  "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
   "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",

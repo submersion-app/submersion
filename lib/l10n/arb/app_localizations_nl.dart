@@ -40202,6 +40202,14 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Bodem $depth voor $minutes min, afdaling inbegrepen';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'Deco $depth voor $minutes min';
   }
@@ -55996,7 +56004,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Planvoorbeeld: afdaling naar $depth, bodemtijd $minutes minuten, opstijging met veiligheidsstop';
+    return 'Planvoorbeeld: afdaling naar $depth, bodemtijd $minutes minuten inclusief afdaling, opstijging met veiligheidsstop';
   }
 
   @override
@@ -56009,7 +56017,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Bodemtijd: $minutes min';
+    return 'Bodemtijd: $minutes min, afdaling inbegrepen';
   }
 
   @override

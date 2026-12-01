@@ -40474,6 +40474,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Fondo $depth per $minutes min, discesa inclusa';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'Deco $depth per $minutes min';
   }
@@ -56342,7 +56350,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Anteprima del piano: discesa a $depth, tempo di fondo $minutes minuti, risalita con sosta di sicurezza';
+    return 'Anteprima del piano: discesa a $depth, tempo di fondo $minutes minuti discesa inclusa, risalita con sosta di sicurezza';
   }
 
   @override
@@ -56355,7 +56363,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Tempo di fondo: $minutes min';
+    return 'Tempo di fondo: $minutes min, discesa inclusa';
   }
 
   @override

@@ -41024,6 +41024,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'قاع $depth لمدة $minutes min، شاملًا النزول';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'تخفيف ضغط $depth لمدة $minutes min';
   }
@@ -57173,7 +57181,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة، صعود مع توقف أمان';
+    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، صعود مع توقف أمان';
   }
 
   @override
@@ -57186,7 +57194,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'وقت القاع: $minutes دقيقة';
+    return 'وقت القاع: $minutes دقيقة، شاملًا النزول';
   }
 
   @override

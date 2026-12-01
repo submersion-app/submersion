@@ -40241,6 +40241,14 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Fenék $depth, $minutes min, a leereszkedéssel együtt';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'Dekó $depth, $minutes min';
   }
@@ -56016,7 +56024,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Terv előnézete: leereszkedés $depth mélységig, $minutes perc fenéken töltött idő, felemelkedés biztonsági megállóval';
+    return 'Terv előnézete: leereszkedés $depth mélységig, $minutes perc fenéken töltött idő a leereszkedéssel együtt, felemelkedés biztonsági megállóval';
   }
 
   @override
@@ -56029,7 +56037,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Fenéken töltött idő: $minutes perc';
+    return 'Fenéken töltött idő: $minutes perc, a leereszkedéssel együtt';
   }
 
   @override

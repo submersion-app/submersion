@@ -32,6 +32,38 @@ class _TestSettingsNotifier extends StateNotifier<AppSettings>
 /// Issue #3113: dragging a waypoint used to remap the pointer through an axis
 /// that rescaled under it, so a small move ran the dive time away. The axes
 /// now hold still for the whole drag and refit on release.
+
+/// The quick plan's old shape, a descent and a separate bottom leg, so the
+/// chart has a waypoint at each end of the bottom.
+void _addDescentAndBottom(
+  ProviderContainer container, {
+  required double depth,
+  required int minutes,
+}) {
+  final notifier = container.read(divePlanNotifierProvider.notifier);
+  final tank = container.read(divePlanNotifierProvider).tanks.first;
+  notifier.addSegment(
+    PlanSegment.travel(
+      id: 'descent',
+      fromDepth: 0,
+      targetDepth: depth,
+      ratePerMinute: 18,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+    ),
+  );
+  notifier.addSegment(
+    PlanSegment.hold(
+      id: 'bottom',
+      depth: depth,
+      durationMinutes: minutes,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+      order: 1,
+    ),
+  );
+}
+
 void main() {
   Widget harness({bool locked = false}) => testApp(
     overrides: [
@@ -64,9 +96,7 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(PlanProfileChart)),
     );
-    container
-        .read(divePlanNotifierProvider.notifier)
-        .addSimplePlan(maxDepth: 30, bottomTimeMinutes: 10);
+    _addDescentAndBottom(container, depth: 30, minutes: 10);
     await tester.pumpAndSettle();
 
     final segments = container.read(divePlanNotifierProvider).segments;

@@ -158,12 +158,13 @@ class RangeTableService {
     );
   }
 
-  /// Bottom time the table cannot shrink below, or null if the diver has
+  /// Minutes the table can take off the bottom, or null if the diver has
   /// authored no leg that holds at depth (see [SegmentChain.bottomLegIndex]).
   ///
-  /// For a rate-split descent that is only the hold after its travel at the
-  /// plan's resolved [descentRate] (#4849): the travel is not bottom time,
-  /// and a delta that eats into it would leave a variant with no bottom.
+  /// For a rate-split descent, such as the quick plan's bottom, that is only
+  /// the hold after its travel at the plan's resolved [descentRate] (#4849):
+  /// its bottom time includes the descent (#5183), but a delta that eats
+  /// into the descent would leave a variant with no bottom.
   int? _shortestBottomMinutes(domain.DivePlan plan, double descentRate) {
     final ordered = List<PlanSegment>.from(plan.segments)
       ..sort((a, b) => a.order.compareTo(b.order));

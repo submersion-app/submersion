@@ -63230,6 +63230,15 @@ abstract class AppLocalizations {
   /// **'Bottom {depth} for {minutes} min'**
   String divePlanner_segmentList_bottom(Object depth, Object minutes);
 
+  /// No description provided for @divePlanner_segmentList_bottomWithDescent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom {depth} for {minutes} min, descent included'**
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  );
+
   /// No description provided for @divePlanner_segmentList_deco.
   ///
   /// In en, this message translates to:
@@ -88375,7 +88384,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes, ascent with safety stop'**
+  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop'**
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes);
 
   /// No description provided for @divePlanner_quickPlan_previewTitle.
@@ -88393,7 +88402,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewBottomTime.
   ///
   /// In en, this message translates to:
-  /// **'Bottom time: {minutes} min'**
+  /// **'Bottom time: {minutes} min, descent included'**
   String divePlanner_quickPlan_previewBottomTime(int minutes);
 
   /// No description provided for @divePlanner_quickPlan_previewAscent.

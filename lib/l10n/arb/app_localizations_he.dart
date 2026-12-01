@@ -39487,6 +39487,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'תחתית $depth למשך $minutes min, כולל הירידה';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return 'דקו $depth למשך $minutes min';
   }
@@ -55172,7 +55180,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'תצוגה מקדימה של התכנית: ירידה ל-$depth, זמן תחתית $minutes דקות, עלייה עם עצירת בטיחות';
+    return 'תצוגה מקדימה של התכנית: ירידה ל-$depth, זמן תחתית $minutes דקות כולל הירידה, עלייה עם עצירת בטיחות';
   }
 
   @override
@@ -55185,7 +55193,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'זמן תחתית: $minutes דקות';
+    return 'זמן תחתית: $minutes דקות, כולל הירידה';
   }
 
   @override

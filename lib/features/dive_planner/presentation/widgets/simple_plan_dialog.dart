@@ -8,16 +8,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Simple dialog for creating a basic rectangular dive plan.
 ///
-/// This dialog allows users to quickly create a dive plan by specifying
-/// just two parameters:
-/// - Maximum depth (5-40m)
-/// - Bottom time (5-120 minutes)
-///
-/// The planner will automatically generate:
-/// - A descent segment at 18 m/min
-/// - A bottom segment at the specified depth
-/// - An ascent segment at 9 m/min
-/// - A safety stop at 5m for 3 minutes
+/// Takes a depth (5-40 m) and a bottom time (5-120 minutes) counted from
+/// leaving the surface, descent included (#5183). The ascent and any stops
+/// are computed by the planner.
 class SimplePlanDialog extends ConsumerStatefulWidget {
   const SimplePlanDialog({super.key});
 

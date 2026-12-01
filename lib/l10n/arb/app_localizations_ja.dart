@@ -38713,6 +38713,14 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'ボトム$depthで$minutes分（潜降を含む）';
+  }
+
+  @override
   String divePlanner_segmentList_deco(Object depth, Object minutes) {
     return '減圧$depthで$minutes分';
   }
@@ -54063,7 +54071,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'プランのプレビュー：$depthまで潜降、ボトムタイム$minutes分、安全停止を含む浮上';
+    return 'プランのプレビュー：$depthまで潜降、潜降を含むボトムタイム$minutes分、安全停止を含む浮上';
   }
 
   @override
@@ -54076,7 +54084,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'ボトムタイム：$minutes分';
+    return 'ボトムタイム：$minutes分（潜降を含む）';
   }
 
   @override
