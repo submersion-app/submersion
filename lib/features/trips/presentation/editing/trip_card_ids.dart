@@ -21,6 +21,7 @@ enum TripCardId {
   packedGear,
   cylinders,
   checklists,
+  siteWishes,
   dives,
   photos,
 }
@@ -49,6 +50,7 @@ extension TripCardIdNames on TripCardId {
     TripCardId.packedGear => l.trips_gear_section_packed,
     TripCardId.cylinders => l.trips_gear_section_cylinders,
     TripCardId.checklists => l.trips_detail_tab_checklist,
+    TripCardId.siteWishes => l.trips_siteWishes_title,
     TripCardId.dives => l.trips_detail_tab_dives,
     TripCardId.photos => l.trips_photos_sectionTitle,
   };
@@ -65,6 +67,7 @@ extension TripCardIdNames on TripCardId {
     TripCardId.packedGear => TripDetailTab.gear,
     TripCardId.cylinders => TripDetailTab.gear,
     TripCardId.checklists => TripDetailTab.checklist,
+    TripCardId.siteWishes => TripDetailTab.dives,
     TripCardId.dives => TripDetailTab.dives,
     TripCardId.photos => TripDetailTab.photos,
   };

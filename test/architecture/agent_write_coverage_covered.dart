@@ -443,6 +443,7 @@ final covered = <String, String>{
       'liveaboard_details',
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
+  '$trips/trip_site_wish_repository.dart:applyChanges': 'trip_site_wishes',
   for (final method in const [
     'createCylinder',
     'createCylinders',

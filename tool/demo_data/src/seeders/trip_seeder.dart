@@ -13,18 +13,21 @@ import 'package:submersion/features/trips/data/repositories/trip_cylinder_reposi
 import 'package:submersion/features/trips/data/repositories/trip_day_weather_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_equipment_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/domain/entities/liveaboard_details.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
+import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 
 import 'dive_kit.dart';
 import 'seed_context.dart';
 
 /// Every planned trip with its itinerary, daily weather, liveaboard details,
-/// rental cylinders and packing, and one upcoming trip being planned now, so
-/// the checklists and countdown have something ahead of them.
+/// rental cylinders and packing, the latest trip's site wish list, and one
+/// upcoming trip being planned now, so the checklists and countdown have
+/// something ahead of them.
 class TripSeeder implements DemoSeeder {
   @override
   String get name => 'trips';
@@ -159,6 +162,8 @@ class TripSeeder implements DemoSeeder {
       ]);
     }
 
+    await _seedSiteWishes(ctx);
+
     // The trip being planned now: a liveaboard a few weeks out.
     final start = DateTime(
       ctx.anchor.year,
@@ -266,6 +271,38 @@ class TripSeeder implements DemoSeeder {
       ctx.plan.trips[1].id,
       DemoSeedContext.partnerId,
     );
+  }
+
+  /// The latest trip's site wish list: the sites dived on it, which show
+  /// as dived, and two more of the destination's sites dived on other
+  /// trips, one ticked off by hand and one still wished.
+  static Future<void> _seedSiteWishes(DemoSeedContext ctx) async {
+    final trip = ctx.plan.trips.last;
+    final dived = <String>{};
+    final elsewhere = <String>{};
+    for (final d in ctx.plan.dives) {
+      if (d.tripId == trip.id) {
+        dived.add(d.siteId);
+      } else if (d.destination.key == trip.destination.key) {
+        elsewhere.add(d.siteId);
+      }
+    }
+    final created = trip.start.subtract(const Duration(days: 30));
+    final siteIds = [...dived.take(4), ...elsewhere.difference(dived).take(2)];
+    final wishes = [
+      for (final (i, siteId) in siteIds.indexed)
+        TripSiteWish(
+          id: 'demo-trip-wish-${trip.id}-$i',
+          tripId: trip.id,
+          siteId: ctx.siteId(siteId),
+          checkedOffAt: i == siteIds.length - 2 && !dived.contains(siteId)
+              ? trip.end
+              : null,
+          createdAt: created,
+          updatedAt: created,
+        ),
+    ];
+    await TripSiteWishRepository().applyChanges(trip.id, const [], wishes);
   }
 
   static Future<List<String>> _setItems(DemoSeedContext ctx, String set) async {

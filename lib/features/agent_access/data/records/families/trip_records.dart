@@ -15,6 +15,7 @@ import 'package:submersion/features/trips/domain/entities/liveaboard_details.dar
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
+import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 
 final _tripScope = rootScope(QuerySubject.trips);
 final _viaTrip = viaParent('trips', 'trip_id', _tripScope);
@@ -108,6 +109,18 @@ List<RecordEntry> tripEntries(RecordRepositories r) => [
     byParents: (trips) => eachParent(trips, r.itineraryDays.getByTripId),
     document: itineraryDayDocument,
     summaryKeys: const ['trip_id', 'day_number', 'day_date', 'day_type'],
+  ),
+  childEntity<TripSiteWish>(
+    r,
+    name: 'trip_site_wishes',
+    table: 'trip_site_wishes',
+    scope: _viaTrip,
+    parentColumn: 'trip_id',
+    orderBy: 'r0.trip_id, r0.created_at',
+    idOf: (w) => w.id,
+    byParents: (trips) => eachParent(trips, r.siteWishes.getByTripId),
+    document: tripSiteWishDocument,
+    summaryKeys: const ['trip_id', 'site_id', 'checked_off'],
   ),
   childEntity<LiveaboardDetails>(
     r,

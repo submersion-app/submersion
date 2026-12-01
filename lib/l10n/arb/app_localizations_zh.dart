@@ -64982,6 +64982,74 @@ class AppLocalizationsZh extends AppLocalizations {
   String get popOut_connectFailed => '此窗口无法访问日志。请关闭后重试。';
 
   @override
+  String get trips_siteWishes_title => '想潜的潜点';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '已完成 $done/$total';
+  }
+
+  @override
+  String get trips_siteWishes_add => '添加潜点';
+
+  @override
+  String get trips_siteWishes_empty =>
+      '添加你希望在这次旅行中潜水的潜点。可以从任意潜点计划潜水；在那里记录潜水后即会勾选。';
+
+  @override
+  String get trips_siteWishes_errorLoading => '无法加载想潜的潜点';
+
+  @override
+  String get trips_siteWishes_state_wished => '尚未计划';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return '计划于 $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => '已勾选';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return '已于 $date 潜水';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已潜水 $count 次',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip => '在此记录的潜水会勾选此项';
+
+  @override
+  String get trips_siteWishes_menuTooltip => '潜点选项';
+
+  @override
+  String get trips_siteWishes_planDive => '在此计划潜水';
+
+  @override
+  String get trips_siteWishes_openDive => '打开潜水';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => '打开计划的潜水';
+
+  @override
+  String get trips_siteWishes_openSite => '打开潜点';
+
+  @override
+  String get trips_siteWishes_remove => '从列表中移除';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => '已勾选';
+
+  @override
   String get dashboard_greeting_afternoon => '下午好';
 
   @override

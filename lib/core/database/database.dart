@@ -42,6 +42,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 import 'package:submersion/core/database/tables/weight_tables.dart';
 import 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -86,6 +87,7 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/trip_tables.dart';
 export 'package:submersion/core/database/tables/weight_tables.dart';
 export 'package:submersion/core/database/migrations/app_database_migrations.dart';
@@ -242,6 +244,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LiveaboardDetailRecords,
     TripItineraryDays,
     TripDayWeather,
+    // A trip's site wish list (v409)
+    TripSiteWishes,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -347,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 408;
+  static const int currentSchemaVersion = 409;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1932,6 +1936,10 @@ class AppDatabase extends _$AppDatabase {
     // backfill; the floor does not move. Numbered 408: main holds up to 406
     // and open work claims 407.
     408,
+    // v409: trip_site_wishes, the dive sites a diver wants to dive on a
+    // trip. A new synced entity; the floor does not move. Numbered 409:
+    // main holds 397 to 408 and open work claims 404.
+    409,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -2062,6 +2062,12 @@ class SyncService {
             hasUpdatedAt: false,
           ),
           (type: 'diveSites', records: data.diveSites, hasUpdatedAt: true),
+          // After both its parents, the trip and the site.
+          (
+            type: 'tripSiteWishes',
+            records: data.tripSiteWishes,
+            hasUpdatedAt: true,
+          ),
           (type: 'diveTanks', records: data.diveTanks, hasUpdatedAt: false),
           (type: 'diveWeights', records: data.diveWeights, hasUpdatedAt: false),
           (
@@ -3293,6 +3299,7 @@ class SyncService {
     'liveaboardDetails': true,
     'itineraryDays': true,
     'tripDayWeather': true,
+    'tripSiteWishes': true,
     'tripCylinders': true,
     'tripCylinderEvents': true,
     'checklistTemplates': true,
@@ -3929,6 +3936,10 @@ class SyncService {
     'liveaboardDetails': [(field: 'tripId', parent: 'trips', nullable: false)],
     'itineraryDays': [(field: 'tripId', parent: 'trips', nullable: false)],
     'tripDayWeather': [(field: 'tripId', parent: 'trips', nullable: false)],
+    'tripSiteWishes': [
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'siteId', parent: 'diveSites', nullable: false),
+    ],
     'tripCylinders': [
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'equipmentId', parent: 'equipment', nullable: true),

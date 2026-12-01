@@ -69464,6 +69464,77 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette fenêtre n\'a pas pu accéder au carnet de plongée. Fermez-la et réessayez.';
 
   @override
+  String get trips_siteWishes_title => 'Sites à plonger';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done sur $total faits';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Ajouter un site';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Ajoutez les sites que vous espérez plonger pendant ce voyage. Planifiez une plongée depuis chacun ; il est coché dès que vous enregistrez une plongée sur place.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Impossible de charger les sites à plonger';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Pas encore planifié';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Planifié pour le $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Coché';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Plongé le $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Plongé $count fois',
+      one: 'Plongé une fois',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Une plongée enregistrée ici le coche';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Options du site';
+
+  @override
+  String get trips_siteWishes_planDive => 'Planifier une plongée ici';
+
+  @override
+  String get trips_siteWishes_openDive => 'Ouvrir la plongée';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Ouvrir la plongée planifiée';
+
+  @override
+  String get trips_siteWishes_openSite => 'Ouvrir le site';
+
+  @override
+  String get trips_siteWishes_remove => 'Retirer de la liste';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Coché';
+
+  @override
   String get dashboard_greeting_afternoon => 'Bon après-midi';
 
   @override
