@@ -66644,4 +66644,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => '生命維持';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => '浮力・トリム';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => '保温・保護';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => '視界・推進';
+
+  @override
+  String get equipment_typeGroup_instruments => '計器';
+
+  @override
+  String get equipment_typeGroup_accessories => 'アクセサリー';
+
+  @override
+  String get equipment_typeGroup_transport => '運搬';
+
+  @override
+  String get equipment_typeGroup_consumables => '消耗品・その他';
+
+  @override
+  String get equipment_typePicker_searchHint => '名前や用語で検索';
+
+  @override
+  String get equipment_typePicker_noMatches => '一致する種類がありません';
+
+  @override
+  String get equipment_typePicker_anyType => 'すべての種類';
 }

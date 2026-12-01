@@ -69066,4 +69066,38 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Merülések, merülőhelyek, búvártársak, felszerelés keresése';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Légzés';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Felhajtóerő és trimm';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Hővédelem';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Látás és meghajtás';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Műszerek';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Kiegészítők';
+
+  @override
+  String get equipment_typeGroup_transport => 'Szállítás';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Fogyóeszközök és egyéb';
+
+  @override
+  String get equipment_typePicker_searchHint =>
+      'Keresés név vagy kifejezés alapján';
+
+  @override
+  String get equipment_typePicker_noMatches => 'Nincs egyező típus';
+
+  @override
+  String get equipment_typePicker_anyType => 'Bármely típus';
 }

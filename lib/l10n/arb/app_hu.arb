@@ -20107,5 +20107,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} óra víz alatt",
   "dashboard_hero_minutesUnderwater": "{minutes} perc víz alatt",
   "dashboard_semantics_greetingBanner": "Irányítópult üdvözlő banner",
-  "dashboard_hero_search": "Merülések, merülőhelyek, búvártársak, felszerelés keresése"
+  "dashboard_hero_search": "Merülések, merülőhelyek, búvártársak, felszerelés keresése",
+  "equipment_typeGroup_lifeSupport": "Légzés",
+  "equipment_typeGroup_buoyancyTrim": "Felhajtóerő és trimm",
+  "equipment_typeGroup_exposureProtection": "Hővédelem",
+  "equipment_typeGroup_visionPropulsion": "Látás és meghajtás",
+  "equipment_typeGroup_instruments": "Műszerek",
+  "equipment_typeGroup_accessories": "Kiegészítők",
+  "equipment_typeGroup_transport": "Szállítás",
+  "equipment_typeGroup_consumables": "Fogyóeszközök és egyéb",
+  "equipment_typePicker_searchHint": "Keresés név vagy kifejezés alapján",
+  "equipment_typePicker_noMatches": "Nincs egyező típus",
+  "equipment_typePicker_anyType": "Bármely típus"
 }

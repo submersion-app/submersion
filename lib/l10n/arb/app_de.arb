@@ -20232,5 +20232,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} Stunden unter Wasser",
   "dashboard_hero_minutesUnderwater": "{minutes} Minuten unter Wasser",
   "dashboard_semantics_greetingBanner": "Dashboard-Begrüßung",
-  "dashboard_hero_search": "Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen"
+  "dashboard_hero_search": "Tauchgänge, Tauchplätze, Tauchpartner, Ausrüstung suchen",
+  "equipment_typeGroup_lifeSupport": "Atemversorgung",
+  "equipment_typeGroup_buoyancyTrim": "Tarierung & Trimm",
+  "equipment_typeGroup_exposureProtection": "Anzüge & Kälteschutz",
+  "equipment_typeGroup_visionPropulsion": "Sicht & Antrieb",
+  "equipment_typeGroup_instruments": "Instrumente",
+  "equipment_typeGroup_accessories": "Zubehör",
+  "equipment_typeGroup_transport": "Transport",
+  "equipment_typeGroup_consumables": "Verbrauchsteile & Sonstiges",
+  "equipment_typePicker_searchHint": "Nach Name oder Begriff suchen",
+  "equipment_typePicker_noMatches": "Kein passender Typ",
+  "equipment_typePicker_anyType": "Alle Typen"
 }

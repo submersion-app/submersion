@@ -69061,4 +69061,37 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Zoek duiken, duikstekken, buddy\'s, uitrusting';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Ademhaling';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Trim en drijfvermogen';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Thermische bescherming';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Zicht en voortstuwing';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Instrumenten';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Accessoires';
+
+  @override
+  String get equipment_typeGroup_transport => 'Transport';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Verbruiksartikelen en overig';
+
+  @override
+  String get equipment_typePicker_searchHint => 'Zoeken op naam of term';
+
+  @override
+  String get equipment_typePicker_noMatches => 'Geen type gevonden';
+
+  @override
+  String get equipment_typePicker_anyType => 'Elk type';
 }

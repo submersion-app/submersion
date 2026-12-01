@@ -20107,5 +20107,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} שעות מתחת למים",
   "dashboard_hero_minutesUnderwater": "{minutes} דקות מתחת למים",
   "dashboard_semantics_greetingBanner": "באנר ברכה בלוח המחוונים",
-  "dashboard_hero_search": "חיפוש צלילות, אתרים, שותפים, ציוד"
+  "dashboard_hero_search": "חיפוש צלילות, אתרים, שותפים, ציוד",
+  "equipment_typeGroup_lifeSupport": "תמיכת חיים",
+  "equipment_typeGroup_buoyancyTrim": "ציפה ואיזון",
+  "equipment_typeGroup_exposureProtection": "הגנה תרמית",
+  "equipment_typeGroup_visionPropulsion": "ראייה והנעה",
+  "equipment_typeGroup_instruments": "מכשירים",
+  "equipment_typeGroup_accessories": "אביזרים",
+  "equipment_typeGroup_transport": "הובלה",
+  "equipment_typeGroup_consumables": "מתכלים ואחר",
+  "equipment_typePicker_searchHint": "חיפוש לפי שם או מונח",
+  "equipment_typePicker_noMatches": "אין סוג תואם",
+  "equipment_typePicker_anyType": "כל סוג"
 }

@@ -20107,5 +20107,16 @@
   "dashboard_hero_hoursUnderwater": "{hours} ساعات تحت الماء",
   "dashboard_hero_minutesUnderwater": "{minutes} دقائق تحت الماء",
   "dashboard_semantics_greetingBanner": "شعار ترحيب لوحة التحكم",
-  "dashboard_hero_search": "ابحث في الغوصات والمواقع وزملاء الغوص والمعدات"
+  "dashboard_hero_search": "ابحث في الغوصات والمواقع وزملاء الغوص والمعدات",
+  "equipment_typeGroup_lifeSupport": "دعم الحياة",
+  "equipment_typeGroup_buoyancyTrim": "الطفو والتوازن",
+  "equipment_typeGroup_exposureProtection": "الحماية الحرارية",
+  "equipment_typeGroup_visionPropulsion": "الرؤية والدفع",
+  "equipment_typeGroup_instruments": "الأدوات",
+  "equipment_typeGroup_accessories": "الملحقات",
+  "equipment_typeGroup_transport": "النقل",
+  "equipment_typeGroup_consumables": "المستهلكات وغيرها",
+  "equipment_typePicker_searchHint": "البحث بالاسم أو المصطلح",
+  "equipment_typePicker_noMatches": "لا يوجد نوع مطابق",
+  "equipment_typePicker_anyType": "أي نوع"
 }

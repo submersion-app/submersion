@@ -69515,4 +69515,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Buscar inmersiones, puntos de buceo, compañeros, equipo';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Soporte vital';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Flotabilidad y trimado';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Protección térmica';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Visión y propulsión';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Instrumentos';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Accesorios';
+
+  @override
+  String get equipment_typeGroup_transport => 'Transporte';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Consumibles y otros';
+
+  @override
+  String get equipment_typePicker_searchHint => 'Buscar por nombre o término';
+
+  @override
+  String get equipment_typePicker_noMatches => 'Ningún tipo coincide';
+
+  @override
+  String get equipment_typePicker_anyType => 'Cualquier tipo';
 }

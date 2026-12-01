@@ -70540,4 +70540,37 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'دعم الحياة';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'الطفو والتوازن';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'الرؤية والدفع';
+
+  @override
+  String get equipment_typeGroup_instruments => 'الأدوات';
+
+  @override
+  String get equipment_typeGroup_accessories => 'الملحقات';
+
+  @override
+  String get equipment_typeGroup_transport => 'النقل';
+
+  @override
+  String get equipment_typeGroup_consumables => 'المستهلكات وغيرها';
+
+  @override
+  String get equipment_typePicker_searchHint => 'البحث بالاسم أو المصطلح';
+
+  @override
+  String get equipment_typePicker_noMatches => 'لا يوجد نوع مطابق';
+
+  @override
+  String get equipment_typePicker_anyType => 'أي نوع';
 }
