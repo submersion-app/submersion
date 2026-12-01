@@ -23231,6 +23231,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_lead_title => '你的配重';
 
   @override
+  String get trim_weights_none => '尚无配重。';
+
+  @override
+  String get trim_weights_title => '配重';
+
+  @override
   String trim_lead_total(String weight) {
     return '共 $weight';
   }
@@ -23248,6 +23254,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_lead_side => '侧';
+
+  @override
+  String get trim_side_split => '均分';
 
   @override
   String get trim_lead_splitEvenly => '平均分配';

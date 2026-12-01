@@ -24370,6 +24370,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_lead_title => 'Az ólmod';
 
   @override
+  String get trim_weights_none => 'Még nincs súly.';
+
+  @override
+  String get trim_weights_title => 'Súlyok';
+
+  @override
   String trim_lead_total(String weight) {
     return 'Összesen $weight';
   }
@@ -24387,6 +24393,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Oldal';
+
+  @override
+  String get trim_side_split => 'Megosztva';
 
   @override
   String get trim_lead_splitEvenly => 'Egyenlően elosztva';

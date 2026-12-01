@@ -24467,6 +24467,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_lead_title => 'Tu lastre';
 
   @override
+  String get trim_weights_none => 'Aún no hay lastre.';
+
+  @override
+  String get trim_weights_title => 'Lastre';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight en total';
   }
@@ -24484,6 +24490,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Lado';
+
+  @override
+  String get trim_side_split => 'Dividido';
 
   @override
   String get trim_lead_splitEvenly => 'Repartido por igual';

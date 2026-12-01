@@ -38473,6 +38473,18 @@ abstract class AppLocalizations {
   /// **'Your lead'**
   String get trim_lead_title;
 
+  /// No description provided for @trim_weights_none.
+  ///
+  /// In en, this message translates to:
+  /// **'No weights yet.'**
+  String get trim_weights_none;
+
+  /// No description provided for @trim_weights_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weights'**
+  String get trim_weights_title;
+
   /// No description provided for @trim_lead_total.
   ///
   /// In en, this message translates to:
@@ -38502,6 +38514,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Side'**
   String get trim_lead_side;
+
+  /// No description provided for @trim_side_split.
+  ///
+  /// In en, this message translates to:
+  /// **'Split'**
+  String get trim_side_split;
 
   /// No description provided for @trim_lead_splitEvenly.
   ///

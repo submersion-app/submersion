@@ -24877,6 +24877,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_lead_title => 'أثقالك';
 
   @override
+  String get trim_weights_none => 'لا توجد أثقال بعد.';
+
+  @override
+  String get trim_weights_title => 'الأثقال';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight إجمالاً';
   }
@@ -24894,6 +24900,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'الجانب';
+
+  @override
+  String get trim_side_split => 'مقسّم';
 
   @override
   String get trim_lead_splitEvenly => 'مقسّم بالتساوي';

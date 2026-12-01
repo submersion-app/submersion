@@ -23941,6 +23941,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_lead_title => 'המשקולות שלך';
 
   @override
+  String get trim_weights_none => 'אין עדיין משקולות.';
+
+  @override
+  String get trim_weights_title => 'משקולות';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight בסך הכול';
   }
@@ -23958,6 +23964,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'צד';
+
+  @override
+  String get trim_side_split => 'מחולק';
 
   @override
   String get trim_lead_splitEvenly => 'מחולק שווה';

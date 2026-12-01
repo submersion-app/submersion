@@ -24464,6 +24464,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_lead_title => 'Seu lastro';
 
   @override
+  String get trim_weights_none => 'Ainda sem lastro.';
+
+  @override
+  String get trim_weights_title => 'Lastro';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight no total';
   }
@@ -24481,6 +24487,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Lado';
+
+  @override
+  String get trim_side_split => 'Dividido';
 
   @override
   String get trim_lead_splitEvenly => 'Dividido igualmente';

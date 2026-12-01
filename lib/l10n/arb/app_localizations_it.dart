@@ -24468,6 +24468,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_lead_title => 'La tua zavorra';
 
   @override
+  String get trim_weights_none => 'Ancora nessuna zavorra.';
+
+  @override
+  String get trim_weights_title => 'Zavorra';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight in tutto';
   }
@@ -24485,6 +24491,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Lato';
+
+  @override
+  String get trim_side_split => 'Diviso';
 
   @override
   String get trim_lead_splitEvenly => 'Diviso in parti uguali';

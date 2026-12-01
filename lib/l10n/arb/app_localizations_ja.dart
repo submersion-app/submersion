@@ -23574,6 +23574,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_lead_title => 'あなたのウェイト';
 
   @override
+  String get trim_weights_none => 'ウェイトはまだありません。';
+
+  @override
+  String get trim_weights_title => 'ウェイト';
+
+  @override
   String trim_lead_total(String weight) {
     return '合計 $weight';
   }
@@ -23591,6 +23597,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_lead_side => '左右';
+
+  @override
+  String get trim_side_split => '均等';
 
   @override
   String get trim_lead_splitEvenly => '均等に分ける';

@@ -24325,6 +24325,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_lead_title => 'Je lood';
 
   @override
+  String get trim_weights_none => 'Nog geen gewichten.';
+
+  @override
+  String get trim_weights_title => 'Gewichten';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight in totaal';
   }
@@ -24342,6 +24348,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Kant';
+
+  @override
+  String get trim_side_split => 'Verdeeld';
 
   @override
   String get trim_lead_splitEvenly => 'Gelijk verdeeld';

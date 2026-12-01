@@ -24520,6 +24520,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_lead_title => 'Votre lest';
 
   @override
+  String get trim_weights_none => 'Pas encore de lest.';
+
+  @override
+  String get trim_weights_title => 'Lest';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight au total';
   }
@@ -24537,6 +24543,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Côté';
+
+  @override
+  String get trim_side_split => 'Réparti';
 
   @override
   String get trim_lead_splitEvenly => 'Réparti également';

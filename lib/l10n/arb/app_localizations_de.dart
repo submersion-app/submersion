@@ -24440,6 +24440,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_lead_title => 'Dein Blei';
 
   @override
+  String get trim_weights_none => 'Noch keine Gewichte.';
+
+  @override
+  String get trim_weights_title => 'Gewichte';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight insgesamt';
   }
@@ -24457,6 +24463,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Seite';
+
+  @override
+  String get trim_side_split => 'Geteilt';
 
   @override
   String get trim_lead_splitEvenly => 'Gleichmäßig verteilt';

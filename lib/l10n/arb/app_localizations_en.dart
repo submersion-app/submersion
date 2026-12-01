@@ -24115,6 +24115,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_lead_title => 'Your lead';
 
   @override
+  String get trim_weights_none => 'No weights yet.';
+
+  @override
+  String get trim_weights_title => 'Weights';
+
+  @override
   String trim_lead_total(String weight) {
     return '$weight in all';
   }
@@ -24132,6 +24138,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_lead_side => 'Side';
+
+  @override
+  String get trim_side_split => 'Split';
 
   @override
   String get trim_lead_splitEvenly => 'Split evenly';
