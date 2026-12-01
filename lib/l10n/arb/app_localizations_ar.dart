@@ -24871,6 +24871,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_gear_title => 'معدات هذا التجهيز';
 
   @override
+  String get trim_gear_try => 'جرّب عنصرًا';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عناصر خفيفة أخرى',
+      one: 'عنصر خفيف آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'المعدات';
+
+  @override
   String get trim_gear_removeTest => 'إزالة هذا العنصر';
 
   @override

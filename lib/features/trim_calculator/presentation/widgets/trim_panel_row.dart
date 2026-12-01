@@ -38,11 +38,19 @@ class TrimPanelRow extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.onTap,
+    this.reading,
+    this.readingColor,
     this.trailing = const [],
     this.controls = const [],
   });
 
   final String name;
+
+  /// A short reading after the name ("Sinks 0.8 kg"). It takes at most
+  /// half the line and wraps there, so large text never pushes the name
+  /// off the row.
+  final String? reading;
+  final Color? readingColor;
   final bool selected;
   final VoidCallback onTap;
 
@@ -65,52 +73,71 @@ class TrimPanelRow extends StatelessWidget {
           horizontal: Spacing.s8,
           vertical: Spacing.s8,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
+        child: LayoutBuilder(
+          builder: (context, constraints) =>
+              _content(context, constraints.maxWidth),
+        ),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, double width) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: InkWell(
-                    onTap: onTap,
-                    borderRadius: BorderRadius.circular(Radii.r4),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
-                      child: Tooltip(
-                        message: name,
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: selected
-                                ? scheme.onSecondaryContainer
-                                : scheme.onSurface,
-                          ),
-                        ),
+            Expanded(
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(Radii.r4),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
+                  child: Tooltip(
+                    message: name,
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: selected
+                            ? scheme.onSecondaryContainer
+                            : scheme.onSurface,
                       ),
                     ),
                   ),
                 ),
-                for (final w in trailing) ...[
-                  const SizedBox(width: Spacing.s8),
-                  w,
-                ],
-              ],
+              ),
             ),
-            if (controls.isNotEmpty) ...[
-              const SizedBox(height: Spacing.s4),
-              Wrap(
-                spacing: Spacing.s16,
-                runSpacing: Spacing.s8,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                children: controls,
+            if (reading case final text?) ...[
+              const SizedBox(width: Spacing.s8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: width / 2),
+                child: Text(
+                  text,
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: readingColor ?? scheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
+            for (final w in trailing) ...[const SizedBox(width: Spacing.s8), w],
           ],
         ),
-      ),
+        if (controls.isNotEmpty) ...[
+          const SizedBox(height: Spacing.s4),
+          Wrap(
+            spacing: Spacing.s16,
+            runSpacing: Spacing.s8,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: controls,
+          ),
+        ],
+      ],
     );
   }
 }

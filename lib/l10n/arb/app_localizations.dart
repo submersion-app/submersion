@@ -38461,6 +38461,24 @@ abstract class AppLocalizations {
   /// **'Gear on this rig'**
   String get trim_gear_title;
 
+  /// No description provided for @trim_gear_try.
+  ///
+  /// In en, this message translates to:
+  /// **'Try an item'**
+  String get trim_gear_try;
+
+  /// No description provided for @trim_gear_light.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more light item} other{{count} more light items}}'**
+  String trim_gear_light(int count);
+
+  /// No description provided for @trim_gear_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get trim_gear_heading;
+
   /// No description provided for @trim_gear_removeTest.
   ///
   /// In en, this message translates to:

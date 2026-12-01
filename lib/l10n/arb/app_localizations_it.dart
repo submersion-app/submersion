@@ -24462,6 +24462,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_gear_title => 'Attrezzatura di questa configurazione';
 
   @override
+  String get trim_gear_try => 'Prova un elemento';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'altri $count elementi leggeri',
+      one: '1 altro elemento leggero',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Attrezzatura';
+
+  @override
   String get trim_gear_removeTest => 'Rimuovi questo elemento';
 
   @override

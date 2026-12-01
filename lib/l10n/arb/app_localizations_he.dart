@@ -23935,6 +23935,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_gear_title => 'הציוד בתצורה הזו';
 
   @override
+  String get trim_gear_try => 'נסו פריט';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים קלים נוספים',
+      one: 'פריט קל נוסף',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'ציוד';
+
+  @override
   String get trim_gear_removeTest => 'הסר פריט זה';
 
   @override

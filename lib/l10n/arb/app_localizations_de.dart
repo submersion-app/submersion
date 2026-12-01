@@ -24434,6 +24434,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_gear_title => 'Ausrüstung an diesem Rig';
 
   @override
+  String get trim_gear_try => 'Teil ausprobieren';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere leichte Teile',
+      one: '1 weiteres leichtes Teil',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Ausrüstung';
+
+  @override
   String get trim_gear_removeTest => 'Dieses Teil entfernen';
 
   @override

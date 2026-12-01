@@ -23568,6 +23568,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_gear_title => 'この器材構成のギア';
 
   @override
+  String get trim_gear_try => 'アイテムを試す';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかに軽いアイテム$count点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => '器材';
+
+  @override
   String get trim_gear_removeTest => 'この品目を削除';
 
   @override

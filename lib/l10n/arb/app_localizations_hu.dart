@@ -24364,6 +24364,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_gear_title => 'A felszerelés ezen a szetten';
 
   @override
+  String get trim_gear_try => 'Tétel kipróbálása';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count könnyű tétel',
+      one: 'még 1 könnyű tétel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Felszerelés';
+
+  @override
   String get trim_gear_removeTest => 'Elem eltávolítása';
 
   @override

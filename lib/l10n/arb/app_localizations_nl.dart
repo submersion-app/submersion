@@ -24319,6 +24319,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_gear_title => 'Uitrusting op deze set';
 
   @override
+  String get trim_gear_try => 'Onderdeel proberen';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'nog $count lichte onderdelen',
+      one: 'nog 1 licht onderdeel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Uitrusting';
+
+  @override
   String get trim_gear_removeTest => 'Dit item verwijderen';
 
   @override

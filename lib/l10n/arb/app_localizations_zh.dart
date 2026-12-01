@@ -23225,6 +23225,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_gear_title => '此配置中的装备';
 
   @override
+  String get trim_gear_try => '试加物品';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 件轻型物品',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => '装备';
+
+  @override
   String get trim_gear_removeTest => '移除此物品';
 
   @override
