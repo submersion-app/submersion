@@ -4,6 +4,7 @@ Date: 2026-11-30
 Issue: #5256
 Related: #2931 (sync dives to Apple Fitness), #5255 (surface interval and no-fly time on the Lock Screen and Apple Watch)
 Mockup: [assets/2026-11-30-apple-watch-dive-computer-mockup.html](assets/2026-11-30-apple-watch-dive-computer-mockup.html) (screen sketches)
+Entitlement plan: [../plans/2026-11-30-apple-watch-depth-entitlement-plan.md](../plans/2026-11-30-apple-watch-depth-entitlement-plan.md) (how to apply for full-depth access)
 
 Status: proposal. Nothing here is built. The decisions below are the ones this document asks reviewers to agree or argue with before any code is written.
 
@@ -146,7 +147,7 @@ Alternatives considered:
 
 ## Phasing
 
-0. Spike and application: confirm `CMWaterSubmersionManager`, auto-launch and workout behaviour on a real Ultra under the shallow entitlement; apply to Apple for the full entitlement with this document and the test plan.
+0. Spike and application: confirm `CMWaterSubmersionManager`, auto-launch and workout behaviour on a real Ultra under the shallow entitlement; apply to Apple for the full entitlement following the entitlement plan, which runs alongside phases 1 to 5.
 1. `SubmersionDecoKit` with golden and live-stream vectors in CI.
 2. Watch app as a gauge: dive session, recording, transfer to Submersion, Health workout, import deduplication. Useful on its own and testable in a pool.
 3. Decompression display and alarms.
