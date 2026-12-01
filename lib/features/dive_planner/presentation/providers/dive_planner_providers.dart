@@ -71,15 +71,6 @@ final planCalculatorServiceProvider = Provider<PlanCalculatorService>((ref) {
 // State Notifiers
 // ============================================================================
 
-/// The shortest quick-plan bottom time, in whole minutes, that still leaves
-/// time at [depth] after the descent at [descentRate] (#5183).
-int quickPlanMinimumMinutes({
-  required double depth,
-  required double descentRate,
-}) =>
-    PlanSegment.travelSeconds(metres: depth, ratePerMinute: descentRate) ~/ 60 +
-    1;
-
 /// StateNotifier for managing dive plan editing state.
 class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// The diver's current planner config, for the few edits that author
@@ -434,7 +425,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// [bottomTimeMinutes] counts from leaving the surface, as the logbook and
   /// the tables count it (#5183), so the bottom is one leg split at the
   /// plan's descent rate: the descent comes out of the bottom time. A time no
-  /// longer than the descent is raised to [quickPlanMinimumMinutes].
+  /// longer than the descent is raised to
+  /// [PlanSegment.minimumBottomMinutes].
   void addSimplePlan({
     required double maxDepth,
     required int bottomTimeMinutes,
@@ -443,7 +435,7 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
 
     final minutes = math.max(
       bottomTimeMinutes,
-      quickPlanMinimumMinutes(
+      PlanSegment.minimumBottomMinutes(
         depth: maxDepth,
         descentRate: state.descentRate ?? _getEngineConfig().descentRate,
       ),

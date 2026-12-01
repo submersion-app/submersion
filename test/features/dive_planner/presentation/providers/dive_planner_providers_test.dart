@@ -873,10 +873,10 @@ void main() {
       );
       addTearDown(notifier.dispose);
 
-      // 40 m at 18 m/min takes 2:13, so 3 min is the shortest bottom time.
+      // 40 m at 18 m/min takes 2:13: 3 min to be down, plus a full minute.
       notifier.addSimplePlan(maxDepth: 40.0, bottomTimeMinutes: 2);
 
-      expect(notifier.state.segments.single.durationSeconds, 3 * 60);
+      expect(notifier.state.segments.single.durationSeconds, 4 * 60);
     });
 
     test('the quick plan leaves the bottom at the bottom time, descending at '

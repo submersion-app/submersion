@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart'
@@ -40,7 +41,7 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
   /// it must outlast the descent at the plan's rate.
   int _minBottomTimeAt(double depth) => math.max(
     _minBottomTime.toInt(),
-    quickPlanMinimumMinutes(
+    PlanSegment.minimumBottomMinutes(
       depth: depth,
       descentRate: ref.read(resolvedPlanEngineConfigProvider).descentRate,
     ),

@@ -8,6 +8,7 @@ import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Input state: depth in meters
@@ -15,6 +16,21 @@ final calcDepthProvider = StateProvider<double>((ref) => 18.0);
 
 /// Input state: bottom time in minutes, from leaving the surface
 final calcTimeProvider = StateProvider<int>((ref) => 30);
+
+/// The shortest bottom time at the chosen depth: the descent at the planner's
+/// descent rate plus a minute at depth, as the quick plan requires (#5183).
+final calcMinTimeProvider = Provider<int>((ref) {
+  return PlanSegment.minimumBottomMinutes(
+    depth: ref.watch(calcDepthProvider),
+    descentRate: ref.watch(plannerDescentRateProvider),
+  );
+});
+
+/// The bottom time the calculator evaluates and hands to the planner: the
+/// chosen time, raised to [calcMinTimeProvider].
+final calcEffectiveTimeProvider = Provider<int>((ref) {
+  return math.max(ref.watch(calcTimeProvider), ref.watch(calcMinTimeProvider));
+});
 
 /// Input state: altitude above sea level in meters (null = sea level)
 final calcAltitudeProvider = StateProvider<double?>((ref) => null);
@@ -102,7 +118,7 @@ final calcENDProvider = Provider<double>((ref) {
 /// loading.
 final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
   final depth = ref.watch(calcDepthProvider);
-  final timeMinutes = ref.watch(calcTimeProvider);
+  final timeMinutes = ref.watch(calcEffectiveTimeProvider);
   final fN2 = ref.watch(calcN2FractionProvider);
   final fHe = ref.watch(calcHeFractionProvider);
   final gfLow = ref.watch(gfLowDecimalProvider);

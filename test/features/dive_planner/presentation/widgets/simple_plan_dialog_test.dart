@@ -177,7 +177,8 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(SimplePlanDialog)),
     );
-    // 40 m at 5 m/min is an 8 min descent, so 9 min is the shortest.
+    // 40 m at 5 m/min is an 8 min descent, so 9 min is the shortest:
+    // a full minute at depth.
     container.read(divePlanNotifierProvider.notifier).updateRates(descent: 5);
     await tester.pumpAndSettle();
 

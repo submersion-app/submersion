@@ -66,13 +66,19 @@ void main() {
 
     test('a slower descent leaves less time at depth', () {
       expect(
-        ndlAfter(minutes: 5, descentRate: 9),
-        greaterThan(ndlAfter(minutes: 5, descentRate: 18)),
+        ndlAfter(minutes: 8, descentRate: 9),
+        greaterThan(ndlAfter(minutes: 8, descentRate: 18)),
       );
     });
 
-    test('no time loads nothing', () {
-      expect(ndlAfter(minutes: 0), ndlWithInstantDescent(0));
+    test('a time shorter than the descent is raised to the shortest bottom '
+        'time, as the quick plan raises it', () {
+      // 40 m at 18 m/min takes 2:13: 3 min down, plus a full minute.
+      final container = _container(depth: 40, o2: 21);
+      addTearDown(container.dispose);
+      container.read(calcTimeProvider.notifier).state = 1;
+      expect(container.read(calcEffectiveTimeProvider), 4);
+      expect(ndlAfter(minutes: 1), ndlAfter(minutes: 4));
     });
   });
 

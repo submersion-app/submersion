@@ -145,6 +145,56 @@ void main() {
     });
   });
 
+  group('rate-split legs read as they are flown (#5183)', () {
+    PlanSegment split(
+      ProviderContainer container,
+      String id,
+      double depth,
+      int minutes,
+    ) {
+      final tank = container.read(divePlanNotifierProvider).tanks.first;
+      return PlanSegment(
+        id: id,
+        targetDepth: depth,
+        durationSeconds: minutes * 60,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        splitAtConfiguredRate: true,
+      );
+    }
+
+    testWidgets('a descent slower than its time shows the time it takes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      final notifier = container.read(divePlanNotifierProvider.notifier);
+      notifier.addSegment(split(container, 'down', 40, 3));
+      // 40 m at 10 m/min takes 4 min, longer than the 3 min authored.
+      notifier.updateRates(descent: 10);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Descent 0.0m → 40.0m'), findsOneWidget);
+      expect(subtitleAt(tester, 0), startsWith('04:00 • RT 4′'));
+    });
+
+    testWidgets('a split descent from a level leg keeps its start depth', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      addSegment(container, id: 'down', depth: 20, minutes: 2);
+      addSegment(container, id: 'level', depth: 20, minutes: 10);
+      container
+          .read(divePlanNotifierProvider.notifier)
+          .addSegment(split(container, 'deeper', 30, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Descent 20.0m → 30.0m'), findsOneWidget);
+      expect(find.textContaining('descent included'), findsNothing);
+    });
+  });
+
   group('CCR segments breathe diluent only (#3220)', () {
     const bailout = DiveTank(
       id: 'bo',
