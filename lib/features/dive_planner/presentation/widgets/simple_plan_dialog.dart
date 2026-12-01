@@ -13,7 +13,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Simple dialog for creating a basic rectangular dive plan.
 ///
-/// Takes a depth (5-40 m) and a bottom time (5-120 minutes) counted from
+/// Takes a depth (5-40 m) and a bottom time (up to 120 minutes) counted from
 /// leaving the surface, descent included (#5183). The ascent and any stops
 /// are computed by the planner.
 class SimplePlanDialog extends ConsumerStatefulWidget {
@@ -34,17 +34,13 @@ class _SimplePlanDialogState extends ConsumerState<SimplePlanDialog> {
   // it is a dive that wants real segments rather than a rectangle.
   static const _minDepthMeters = 5.0;
   static const _maxDepthMeters = 40.0;
-  static const _minBottomTime = 5.0;
   static const _maxBottomTime = 120.0;
 
-  /// The shortest bottom time at [depth]: the descent comes out of it, so
-  /// it must outlast the descent at the plan's rate.
-  int _minBottomTimeAt(double depth) => math.max(
-    _minBottomTime.toInt(),
-    PlanSegment.minimumBottomMinutes(
-      depth: depth,
-      descentRate: ref.read(resolvedPlanEngineConfigProvider).descentRate,
-    ),
+  /// The shortest bottom time at [depth], the same rule the deco calculator
+  /// applies: the descent at the plan's rate plus a minute at depth.
+  int _minBottomTimeAt(double depth) => PlanSegment.minimumBottomMinutes(
+    depth: depth,
+    descentRate: ref.read(resolvedPlanEngineConfigProvider).descentRate,
   );
 
   void _create() {
