@@ -38137,12 +38137,6 @@ abstract class AppLocalizations {
   /// **'That dive is no longer in your log. Choose another dive.'**
   String get trim_calculator_diveMissing;
 
-  /// No description provided for @trim_tryout_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.'**
-  String get trim_tryout_hint;
-
   /// No description provided for @trim_tryout_arms.
   ///
   /// In en, this message translates to:
@@ -38443,17 +38437,29 @@ abstract class AppLocalizations {
   /// **'From behind'**
   String get trim_behind_title;
 
+  /// No description provided for @trim_stage_tryout.
+  ///
+  /// In en, this message translates to:
+  /// **'Try-out: nothing is saved.'**
+  String get trim_stage_tryout;
+
+  /// No description provided for @trim_stage_atStop.
+  ///
+  /// In en, this message translates to:
+  /// **'safety stop'**
+  String get trim_stage_atStop;
+
+  /// No description provided for @trim_stage_side.
+  ///
+  /// In en, this message translates to:
+  /// **'From the side'**
+  String get trim_stage_side;
+
   /// No description provided for @trim_behind_lightHidden.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 light item not shown} other{{count} light items not shown}}'**
   String trim_behind_lightHidden(int count);
-
-  /// No description provided for @trim_behind_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag a weight across to change its side.'**
-  String get trim_behind_hint;
 
   /// No description provided for @trim_gear_title.
   ///

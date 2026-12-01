@@ -23734,10 +23734,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצלילה הזו כבר לא ביומן שלך. בחר צלילה אחרת.';
 
   @override
-  String get trim_tryout_hint =>
-      'גרור תווית כדי להזיז אותה. הקש עליה כדי להחליף צד. דבר כאן לא נשמר.';
-
-  @override
   String get trim_tryout_arms => 'ידיים';
 
   @override
@@ -23918,6 +23914,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_behind_title => 'מאחור';
 
   @override
+  String get trim_stage_tryout => 'ניסיון: שום דבר לא נשמר.';
+
+  @override
+  String get trim_stage_atStop => 'עצירת בטיחות';
+
+  @override
+  String get trim_stage_side => 'מהצד';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23927,9 +23932,6 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint => 'גרור משקולת לצד השני כדי לשנות את הצד שלה.';
 
   @override
   String get trim_gear_title => 'הציוד בתצורה הזו';

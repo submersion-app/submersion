@@ -24116,10 +24116,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Die duik staat niet meer in je logboek. Kies een andere duik.';
 
   @override
-  String get trim_tryout_hint =>
-      'Sleep een label om het te verplaatsen. Tik erop om van kant te wisselen. Hier wordt niets bewaard.';
-
-  @override
   String get trim_tryout_arms => 'Armen';
 
   @override
@@ -24301,6 +24297,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_behind_title => 'Van achteren';
 
   @override
+  String get trim_stage_tryout => 'Proef: er wordt niets opgeslagen.';
+
+  @override
+  String get trim_stage_atStop => 'veiligheidsstop';
+
+  @override
+  String get trim_stage_side => 'Van opzij';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24310,10 +24315,6 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint =>
-      'Sleep een gewicht naar de andere kant om van kant te wisselen.';
 
   @override
   String get trim_gear_title => 'Uitrusting op deze set';

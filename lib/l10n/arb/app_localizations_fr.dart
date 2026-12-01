@@ -24311,10 +24311,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Cette plongée n\'est plus dans votre carnet. Choisissez une autre plongée.';
 
   @override
-  String get trim_tryout_hint =>
-      'Faites glisser une étiquette pour la déplacer. Touchez-la pour changer de côté. Rien n\'est enregistré ici.';
-
-  @override
   String get trim_tryout_arms => 'Bras';
 
   @override
@@ -24496,6 +24492,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_behind_title => 'De dos';
 
   @override
+  String get trim_stage_tryout => 'Essai : rien n\'est enregistré.';
+
+  @override
+  String get trim_stage_atStop => 'palier de sécurité';
+
+  @override
+  String get trim_stage_side => 'De côté';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24505,10 +24510,6 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint =>
-      'Faites glisser un lest de l\'autre côté pour changer son côté.';
 
   @override
   String get trim_gear_title => 'Équipement de cette configuration';

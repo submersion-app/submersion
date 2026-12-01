@@ -17,9 +17,12 @@ class TrimMoment {
 
 /// Which of the try-out's sliders a [TrimTryoutSliders] shows.
 enum TrimSliderGroup {
-  /// Arms, knees and the cylinder's height: under the side view, whose pitch
-  /// they change, so the diver moves in sight.
-  side,
+  /// Arms and knees: under the side view, whose pitch they change, so the
+  /// diver moves in sight.
+  pose,
+
+  /// A back cylinder's height on its band: under the rear view.
+  tank,
 
   /// Time through the dive: under both views, as it moves pitch and roll.
   time,
@@ -47,9 +50,6 @@ class TrimTryoutSliders extends StatelessWidget {
   static const kneesKey = ValueKey('trim-knees');
   static const timeKey = ValueKey('trim-time');
   static const tankKey = ValueKey('trim-tank-height');
-
-  /// From this width the side group's sliders share one row.
-  static const double oneRowWidth = 480;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +112,23 @@ class TrimTryoutSliders extends StatelessWidget {
       ],
     );
 
+    if (group == TrimSliderGroup.tank) {
+      // Instructors move a back-mounted cylinder on its band before they
+      // move lead (spec section 14 C).
+      if (!c.hasBackTank) return const SizedBox.shrink();
+      return cell(
+        key: tankKey,
+        label: l10n.trim_tryout_tankHeight,
+        value: _tank(l10n, c.tankShiftM),
+        current: c.tankShiftM,
+        min: -kTrimTankShiftMaxM,
+        max: kTrimTankShiftMaxM,
+        // One centimetre a step.
+        divisions: (kTrimTankShiftMaxM * 200).round(),
+        onChanged: c.setTankShift,
+      );
+    }
+
     if (group == TrimSliderGroup.time) {
       if (moments.length < 2) return const SizedBox.shrink();
       // The calculator opens at the rest anchor, the time its scene was
@@ -123,10 +140,14 @@ class TrimTryoutSliders extends StatelessWidget {
       return cell(
         key: timeKey,
         label: l10n.trim_tryout_time,
-        value: l10n.trim_tryout_timeLabel(
-          _clock(moments[timeIndex].timestamp),
-          units.formatDepth(moments[timeIndex].depthM),
-        ),
+        // The moment the calculator opens on is the safety-stop check.
+        value: [
+          l10n.trim_tryout_timeLabel(
+            _clock(moments[timeIndex].timestamp),
+            units.formatDepth(moments[timeIndex].depthM),
+          ),
+          if (c.timestamp == c.openingTimestamp) l10n.trim_stage_atStop,
+        ].join(' \u00B7 '),
         current: timeIndex.toDouble(),
         max: (moments.length - 1).toDouble(),
         // No divisions: a long dive has thousands of samples, one tick
@@ -157,25 +178,11 @@ class TrimTryoutSliders extends StatelessWidget {
         max: 90,
         onChanged: (v) => c.setPose(c.pose.copyWith(kneeBendDeg: v)),
       ),
-      // Instructors move a back-mounted cylinder on its band before they
-      // move lead (spec section 14 C).
-      if (c.hasBackTank)
-        cell(
-          key: tankKey,
-          label: l10n.trim_tryout_tankHeight,
-          value: _tank(l10n, c.tankShiftM),
-          current: c.tankShiftM,
-          min: -kTrimTankShiftMaxM,
-          max: kTrimTankShiftMaxM,
-          // One centimetre a step.
-          divisions: (kTrimTankShiftMaxM * 200).round(),
-          onChanged: c.setTankShift,
-        ),
     ];
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final perRow = width >= oneRowWidth ? 3 : 2;
+        const perRow = 2;
         final cellWidth = (width - (perRow - 1) * Spacing.s16) / perRow;
         // Aligned at the foot, so the sliders in a row stay level when one
         // value takes a second line.

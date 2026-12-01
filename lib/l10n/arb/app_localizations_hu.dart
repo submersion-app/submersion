@@ -24162,10 +24162,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a merülés már nincs a naplódban. Válassz másik merülést.';
 
   @override
-  String get trim_tryout_hint =>
-      'Húzd a címkét az áthelyezéshez. Koppints rá az oldal váltásához. Itt semmi sem mentődik.';
-
-  @override
   String get trim_tryout_arms => 'Karok';
 
   @override
@@ -24346,6 +24342,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_behind_title => 'Hátulról';
 
   @override
+  String get trim_stage_tryout => 'Próba: semmi sem kerül mentésre.';
+
+  @override
+  String get trim_stage_atStop => 'biztonsági megálló';
+
+  @override
+  String get trim_stage_side => 'Oldalról';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24355,10 +24360,6 @@ class AppLocalizationsHu extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint =>
-      'Húzz át egy súlyt a másik oldalra, hogy oldalt válts.';
 
   @override
   String get trim_gear_title => 'A felszerelés ezen a szetten';

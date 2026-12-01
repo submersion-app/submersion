@@ -24231,10 +24231,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Tauchgang ist nicht mehr in deinem Logbuch. Wähle einen anderen Tauchgang.';
 
   @override
-  String get trim_tryout_hint =>
-      'Ziehe ein Etikett, um es zu verschieben. Tippe darauf, um die Seite zu wechseln. Hier wird nichts gespeichert.';
-
-  @override
   String get trim_tryout_arms => 'Arme';
 
   @override
@@ -24416,6 +24412,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_behind_title => 'Von hinten';
 
   @override
+  String get trim_stage_tryout => 'Probelauf: Es wird nichts gespeichert.';
+
+  @override
+  String get trim_stage_atStop => 'Sicherheitsstopp';
+
+  @override
+  String get trim_stage_side => 'Von der Seite';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24425,10 +24430,6 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint =>
-      'Ziehe ein Gewicht hinüber, um seine Seite zu wechseln.';
 
   @override
   String get trim_gear_title => 'Ausrüstung an diesem Rig';

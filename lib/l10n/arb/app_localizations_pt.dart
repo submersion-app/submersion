@@ -24253,10 +24253,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Esse mergulho não está mais no seu registro. Escolha outro mergulho.';
 
   @override
-  String get trim_tryout_hint =>
-      'Arraste uma etiqueta para movê-la. Toque nela para mudar o lado. Nada aqui é salvo.';
-
-  @override
   String get trim_tryout_arms => 'Braços';
 
   @override
@@ -24440,6 +24436,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_behind_title => 'Por trás';
 
   @override
+  String get trim_stage_tryout => 'Teste: nada é guardado.';
+
+  @override
+  String get trim_stage_atStop => 'parada de segurança';
+
+  @override
+  String get trim_stage_side => 'De lado';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24449,10 +24454,6 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint =>
-      'Arraste um peso para o outro lado para mudá-lo de lado.';
 
   @override
   String get trim_gear_title => 'Equipamento desta configuração';

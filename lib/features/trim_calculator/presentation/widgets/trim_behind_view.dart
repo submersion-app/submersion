@@ -5,36 +5,46 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_labels.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_pan_recognizer.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The diver seen from the fins (issue #5028), leaning toward the heavy
-/// side, with what each side carries below. Drag a piece across the spine
-/// to move it to the other side, or onto the spine to carry it on both;
-/// tap one to change its side, as on the side view.
+/// The diver seen from the fins (issues #5028, #5249), leaning toward the
+/// heavy side, each piece that can roll them named at the edge of its side.
+/// Drag a piece across the spine to move it to the other side, or onto the
+/// spine to carry it on both; tap one to pick it ([onSelect]). Its caption
+/// and the roll gauge belong to the stage that hosts it.
 class TrimBehindView extends StatefulWidget {
   const TrimBehindView({
     super.key,
     required this.controller,
     required this.units,
+    this.maxHeight = 220,
+    this.selectedElementId,
+    this.onSelect,
   });
 
   final TrimTryoutController controller;
   final UnitFormatter units;
 
+  /// The drawing's tallest, before any room its labels need.
+  final double maxHeight;
+
+  /// The piece picked elsewhere, drawn highlighted.
+  final String? selectedElementId;
+
+  /// Called with a piece's id when it is tapped.
+  final ValueChanged<String>? onSelect;
+
   static const canvasKey = ValueKey('trim-behind-canvas');
 
-  /// The drawing's height for its width, and its tallest.
+  /// The drawing's height for its width.
   static const double aspect = 1.15;
-  static const double maxHeight = 220;
 
   @override
   State<TrimBehindView> createState() => _TrimBehindViewState();
@@ -85,7 +95,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
     });
     if (cancelled || id == null || at == null || down == null) return;
     if ((at - down).distance < kTouchSlop) {
-      _c.cycleSide(id);
+      widget.onSelect?.call(id);
       return;
     }
     if (geometry != null) _c.setSide(id, geometry.sideAt(at));
@@ -103,7 +113,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
         final width = constraints.maxWidth;
         final height = math.min(
           width * TrimBehindView.aspect,
-          TrimBehindView.maxHeight,
+          widget.maxHeight,
         );
         TrimBehindGeometry layout(double h, {double? drawingHeight}) =>
             TrimBehindGeometry(
@@ -134,18 +144,9 @@ class _TrimBehindViewState extends State<TrimBehindView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              ExcludeSemantics(
-                child: Text(
-                  l10n.trim_behind_title,
-                  style: theme.textTheme.labelLarge,
-                ),
-              ),
               ExcludeSemantics(child: _canvas(context, geometry, canvasHeight)),
               if (_lightHidden(geometry) case final hidden when hidden > 0)
                 Text(l10n.trim_behind_lightHidden(hidden), style: small),
-              ExcludeSemantics(child: TrimGauge.roll(result: _c.result)),
-              const SizedBox(height: Spacing.s4),
-              Text(l10n.trim_behind_hint, style: small),
             ],
           ),
         );
@@ -280,7 +281,7 @@ class _TrimBehindViewState extends State<TrimBehindView> {
           textStyle: _labelStyle(theme),
           textScaler: MediaQuery.textScalerOf(context),
           textDirection: Directionality.of(context),
-          selectedElementId: _dragId,
+          selectedElementId: _dragId ?? widget.selectedElementId,
           dragAt: _moving ? _dragAt : null,
         ),
       ),

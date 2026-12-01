@@ -23026,9 +23026,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_calculator_diveMissing => '该潜水已不在您的日志中。请选择另一次潜水。';
 
   @override
-  String get trim_tryout_hint => '拖动标签以移动它。轻点标签以切换左右。此处的更改不会保存。';
-
-  @override
   String get trim_tryout_arms => '手臂';
 
   @override
@@ -23209,6 +23206,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_behind_title => '从后方看';
 
   @override
+  String get trim_stage_tryout => '试用：不会保存任何内容。';
+
+  @override
+  String get trim_stage_atStop => '安全停留';
+
+  @override
+  String get trim_stage_side => '侧面';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23217,9 +23223,6 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint => '把配重拖到另一侧即可换边。';
 
   @override
   String get trim_gear_title => '此配置中的装备';

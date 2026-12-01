@@ -24260,10 +24260,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Quell\'immersione non è più nel tuo logbook. Scegli un\'altra immersione.';
 
   @override
-  String get trim_tryout_hint =>
-      'Trascina un\'etichetta per spostarla. Toccala per cambiare lato. Qui non viene salvato nulla.';
-
-  @override
   String get trim_tryout_arms => 'Braccia';
 
   @override
@@ -24444,6 +24440,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_behind_title => 'Da dietro';
 
   @override
+  String get trim_stage_tryout => 'Prova: non viene salvato nulla.';
+
+  @override
+  String get trim_stage_atStop => 'sosta di sicurezza';
+
+  @override
+  String get trim_stage_side => 'Di lato';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24453,10 +24458,6 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint =>
-      'Trascina un peso dall\'altra parte per cambiarne il lato.';
 
   @override
   String get trim_gear_title => 'Attrezzatura di questa configurazione';

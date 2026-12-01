@@ -23908,10 +23908,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That dive is no longer in your log. Choose another dive.';
 
   @override
-  String get trim_tryout_hint =>
-      'Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.';
-
-  @override
   String get trim_tryout_arms => 'Arms';
 
   @override
@@ -24092,6 +24088,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_behind_title => 'From behind';
 
   @override
+  String get trim_stage_tryout => 'Try-out: nothing is saved.';
+
+  @override
+  String get trim_stage_atStop => 'safety stop';
+
+  @override
+  String get trim_stage_side => 'From the side';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24101,9 +24106,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint => 'Drag a weight across to change its side.';
 
   @override
   String get trim_gear_title => 'Gear on this rig';

@@ -113,6 +113,9 @@ void main() {
 
   late TrimTryoutController controller;
 
+  /// What a tap picked last.
+  String? picked;
+
   Future<void> pump(
     WidgetTester tester, {
     UnitFormatter units = metric,
@@ -131,8 +134,11 @@ void main() {
             // As the try-out sheet does, rebuilt as the controller changes.
             child: ListenableBuilder(
               listenable: controller,
-              builder: (context, _) =>
-                  TrimBehindView(controller: controller, units: units),
+              builder: (context, _) => TrimBehindView(
+                controller: controller,
+                units: units,
+                onSelect: (id) => picked = id,
+              ),
             ),
           ),
         ),
@@ -166,10 +172,13 @@ void main() {
   TrimLateral sideOf(String id) =>
       controller.scene.elements.singleWhere((e) => e.id == id).lateral;
 
-  testWidgets('shows the roll gauge, and no weight totals', (tester) async {
+  testWidgets('it has no gauge, title or weight totals of its own', (
+    tester,
+  ) async {
     await pump(tester);
-    expect(find.byType(TrimGauge), findsOneWidget);
-    expect(find.text('Rolls left'), findsOneWidget);
+    // The stage that hosts it supplies the caption and the roll gauge.
+    expect(find.byType(TrimGauge), findsNothing);
+    expect(find.text('From behind'), findsNothing);
     expect(find.textContaining('Left ${metric.formatWeight(3)}'), findsNothing);
   });
 
@@ -213,11 +222,36 @@ void main() {
     expect(sideOf('left'), TrimLateral.centre);
   });
 
-  testWidgets('tapping a piece changes its side', (tester) async {
+  testWidgets('tapping a piece picks it and leaves its side alone', (
+    tester,
+  ) async {
+    picked = null;
     await pump(tester);
     await tester.tapAt(onScreen(tester, 'right'));
     await tester.pumpAndSettle();
-    expect(sideOf('right'), TrimLateral.centre);
+    expect(picked, 'right');
+    expect(sideOf('right'), TrimLateral.right);
+  });
+
+  testWidgets('a piece picked elsewhere is drawn highlighted', (tester) async {
+    controller = TrimTryoutController(sceneAt: sceneAt, openingTimestamp: 0);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: Center(
+          child: SizedBox(
+            width: 260,
+            child: TrimBehindView(
+              controller: controller,
+              units: metric,
+              selectedElementId: 'left',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(painter(tester).selectedElementId, 'left');
   });
 
   testWidgets('each piece is labelled with its name and weight', (

@@ -24670,10 +24670,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم تعد تلك الغطسة في سجلك. اختر غطسة أخرى.';
 
   @override
-  String get trim_tryout_hint =>
-      'اسحب الملصق لنقله. انقر عليه لتغيير الجانب. لا يُحفظ شيء هنا.';
-
-  @override
   String get trim_tryout_arms => 'الذراعان';
 
   @override
@@ -24854,6 +24850,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_behind_title => 'من الخلف';
 
   @override
+  String get trim_stage_tryout => 'تجربة: لا يُحفظ شيء.';
+
+  @override
+  String get trim_stage_atStop => 'توقف الأمان';
+
+  @override
+  String get trim_stage_side => 'من الجانب';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -24863,9 +24868,6 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint => 'اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.';
 
   @override
   String get trim_gear_title => 'معدات هذا التجهيز';

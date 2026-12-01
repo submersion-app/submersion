@@ -23368,10 +23368,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_calculator_diveMissing => 'そのダイブはログにありません。別のダイブを選択してください。';
 
   @override
-  String get trim_tryout_hint =>
-      'ラベルをドラッグして移動します。タップすると左右が切り替わります。ここでの変更は保存されません。';
-
-  @override
   String get trim_tryout_arms => '腕';
 
   @override
@@ -23552,6 +23548,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_behind_title => '後ろから';
 
   @override
+  String get trim_stage_tryout => 'お試し：何も保存されません。';
+
+  @override
+  String get trim_stage_atStop => '安全停止';
+
+  @override
+  String get trim_stage_side => '横から';
+
+  @override
   String trim_behind_lightHidden(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -23560,9 +23565,6 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
 
   @override
   String get trim_gear_title => 'この器材構成のギア';
