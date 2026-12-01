@@ -43,8 +43,11 @@ class TrimStage extends StatefulWidget {
   /// The tallest a diver is drawn.
   final double maxTileHeight;
 
+  /// The side and rear divers' own drawings.
   static const sideTileKey = ValueKey('trim-stage-side');
   static const rearTileKey = ValueKey('trim-stage-rear');
+  static const pitchGaugeKey = ValueKey('trim-stage-pitch');
+  static const rollGaugeKey = ValueKey('trim-stage-roll');
 
   /// The least a tile stands, however narrow.
   static const double minTileHeight = 240;
@@ -139,16 +142,14 @@ class _TrimStageState extends State<TrimStage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final sideTile = _Tile(
+    final sideCaption = _Caption(l10n.trim_stage_side);
+    final rearCaption = _Caption(l10n.trim_behind_title);
+    final sideDiver = KeyedSubtree(
       key: TrimStage.sideTileKey,
-      caption: l10n.trim_stage_side,
-      gauge: TrimGauge.pitch(result: _c.result, units: widget.units),
       child: _sideView(),
     );
-    final rearTile = _Tile(
+    final rearDiver = KeyedSubtree(
       key: TrimStage.rearTileKey,
-      caption: l10n.trim_behind_title,
-      gauge: TrimGauge.roll(result: _c.result, units: widget.units),
       child: TrimBehindView(
         controller: _c,
         units: widget.units,
@@ -157,6 +158,29 @@ class _TrimStageState extends State<TrimStage> {
         onSelect: (id) => _c.select(id, fromStage: true),
       ),
     );
+    final pitch = TrimGauge.pitch(
+      key: TrimStage.pitchGaugeKey,
+      result: _c.result,
+      units: widget.units,
+    );
+    final roll = TrimGauge.roll(
+      key: TrimStage.rollGaugeKey,
+      result: _c.result,
+      units: widget.units,
+    );
+    Widget tile(Widget caption, Widget diver, Widget gauge) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        caption,
+        const SizedBox(height: Spacing.s4),
+        diver,
+        const SizedBox(height: Spacing.s8),
+        gauge,
+      ],
+    );
+    final sideTile = tile(sideCaption, sideDiver, pitch);
+    final rearTile = tile(rearCaption, rearDiver, roll);
     Widget surface(Widget child) => GestureDetector(
       // A tap that lands on no chip or mark clears the pick.
       behavior: HitTestBehavior.translucent,
@@ -201,14 +225,20 @@ class _TrimStageState extends State<TrimStage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // One surface for both, so the two always stand the same height.
+        // A table, so the captions, the divers and the gauges each stand
+        // in one row across both views: the two gauges are always level,
+        // however tall each diver is drawn.
         surface(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Table(
+            columnWidths: const {
+              0: FlexColumnWidth(TrimStage.sideFlex + 0.0),
+              1: FixedColumnWidth(Spacing.s16),
+              2: FlexColumnWidth(TrimStage.rearFlex + 0.0),
+            },
             children: [
-              Expanded(flex: TrimStage.sideFlex, child: sideTile),
-              const SizedBox(width: Spacing.s16),
-              Expanded(flex: TrimStage.rearFlex, child: rearTile),
+              _row(sideCaption, rearCaption, gap: Spacing.s4),
+              _row(sideDiver, rearDiver, gap: Spacing.s8),
+              _row(pitch, roll),
             ],
           ),
         ),
@@ -219,6 +249,17 @@ class _TrimStageState extends State<TrimStage> {
           units: widget.units,
         ),
       ],
+    );
+  }
+
+  /// One row of the stage's table: [side] and [rear], with [gap] under.
+  static TableRow _row(Widget side, Widget rear, {double gap = 0}) {
+    Widget cell(Widget child) => Padding(
+      padding: EdgeInsets.only(bottom: gap),
+      child: child,
+    );
+    return TableRow(
+      children: [cell(side), const SizedBox.shrink(), cell(rear)],
     );
   }
 
@@ -266,40 +307,21 @@ class _TrimStageState extends State<TrimStage> {
   );
 }
 
-/// One diver on the stage: its caption, the drawing, and its gauge.
-class _Tile extends StatelessWidget {
-  const _Tile({
-    super.key,
-    required this.caption,
-    required this.gauge,
-    required this.child,
-  });
-  final String caption;
-  final Widget gauge;
-  final Widget child;
+/// A view's caption on the stage.
+class _Caption extends StatelessWidget {
+  const _Caption(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: TrimStage.minTileHeight),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ExcludeSemantics(
-            child: Text(
-              caption,
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: Spacing.s4),
-          child,
-          const SizedBox(height: Spacing.s8),
-          gauge,
-        ],
+    return ExcludeSemantics(
+      child: Text(
+        text,
+        style: theme.textTheme.labelLarge?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

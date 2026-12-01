@@ -7,7 +7,6 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_placement.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gear_section.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_level_me.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_stage.dart';
@@ -188,11 +187,8 @@ void main() {
       top(tester, find.byKey(TrimStage.sideTileKey)),
       top(tester, find.byKey(TrimStage.rearTileKey)),
     );
-    for (final key in [TrimStage.sideTileKey, TrimStage.rearTileKey]) {
-      expect(
-        find.descendant(of: find.byKey(key), matching: find.byType(TrimGauge)),
-        findsOneWidget,
-      );
+    for (final key in [TrimStage.pitchGaugeKey, TrimStage.rollGaugeKey]) {
+      expect(find.byKey(key), findsOneWidget);
     }
     // The page scrolls, the divers with it.
     final before = top(tester, stage());
@@ -216,12 +212,12 @@ void main() {
         piece('trim', 2, TrimSpot.trimPockets, lateral: TrimLateral.left),
       ],
     );
-    for (final key in [TrimStage.sideTileKey, TrimStage.rearTileKey]) {
-      final tile = tester.getRect(find.byKey(key));
-      final gauge = tester.getRect(
-        find.descendant(of: find.byKey(key), matching: find.byType(TrimGauge)),
+    final stageBox = tester.getRect(stage());
+    for (final key in [TrimStage.pitchGaugeKey, TrimStage.rollGaugeKey]) {
+      expect(
+        tester.getRect(find.byKey(key)).bottom,
+        lessThanOrEqualTo(stageBox.bottom + 1),
       );
-      expect(gauge.bottom, lessThanOrEqualTo(tile.bottom + 1));
     }
     expect(tester.takeException(), isNull);
   });

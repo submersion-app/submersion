@@ -14,7 +14,6 @@ import 'package:submersion/features/trim_calculator/presentation/widgets/trim_be
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_painter.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_paths.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_gauges.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_space.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_stage.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_strings.dart';
@@ -163,16 +162,46 @@ void main() {
     expect(tile - figure, lessThan(120));
   });
 
-  testWidgets('each tile carries its own gauge', (tester) async {
+  testWidgets('each diver has its gauge under it, and the two gauges are '
+      'level', (tester) async {
+    // The side diver, with its chips, stands taller than the rear one.
     await pump(tester);
-    for (final key in [TrimStage.sideTileKey, TrimStage.rearTileKey]) {
-      expect(
-        find.descendant(of: find.byKey(key), matching: find.byType(TrimGauge)),
-        findsOneWidget,
-      );
-    }
+    final pitch = tester.getRect(find.byKey(TrimStage.pitchGaugeKey));
+    final roll = tester.getRect(find.byKey(TrimStage.rollGaugeKey));
+    expect(pitch.top, roll.top);
+    expect(
+      pitch.top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.byKey(TrimStage.sideTileKey)).bottom,
+      ),
+    );
+    expect(
+      roll.top,
+      greaterThanOrEqualTo(
+        tester.getRect(find.byKey(TrimStage.rearTileKey)).bottom,
+      ),
+    );
+    expect(pitch.right, lessThanOrEqualTo(roll.left));
     expect(find.text('From the side'), findsOneWidget);
     expect(find.text('From behind'), findsOneWidget);
+    // The captions are level too.
+    expect(
+      tester.getTopLeft(find.text('From the side')).dy,
+      tester.getTopLeft(find.text('From behind')).dy,
+    );
+  });
+
+  testWidgets('stacked, each gauge sits right under its own diver', (
+    tester,
+  ) async {
+    await pump(tester, width: 390, stacked: true);
+    final side = tester.getRect(find.byKey(TrimStage.sideTileKey));
+    final rear = tester.getRect(find.byKey(TrimStage.rearTileKey));
+    final pitch = tester.getRect(find.byKey(TrimStage.pitchGaugeKey));
+    final roll = tester.getRect(find.byKey(TrimStage.rollGaugeKey));
+    expect(pitch.top, greaterThanOrEqualTo(side.bottom));
+    expect(pitch.bottom, lessThan(rear.top));
+    expect(roll.top, greaterThanOrEqualTo(rear.bottom));
   });
 
   testWidgets('Arms and Knees sit under the side tile, Cylinder height under '
@@ -376,8 +405,8 @@ void main() {
     await pump(tester);
     final result = controller.result;
     for (final (key, kgM) in [
-      (TrimStage.sideTileKey, result.pitchKgM),
-      (TrimStage.rearTileKey, result.rollKgM),
+      (TrimStage.pitchGaugeKey, result.pitchKgM),
+      (TrimStage.rollGaugeKey, result.rollKgM),
     ]) {
       expect(
         find.descendant(
