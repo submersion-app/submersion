@@ -24380,6 +24380,23 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_fixes_title => 'Ce qui vous mettrait à plat';
 
   @override
+  String get trim_fix_apply => 'Appliquer';
+
+  @override
+  String get trim_level_noFix => 'Rien de simple ne vous équilibrerait';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'M\'équilibrer : $count réglages',
+      one: 'M\'équilibrer : 1 réglage',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'Portez $weight de lest en moins';
   }

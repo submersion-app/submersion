@@ -16,10 +16,18 @@ class TrimFixesList extends StatelessWidget {
     required this.fixes,
     required this.units,
     this.framed = true,
+    this.onApply,
   });
 
   final List<TrimFix> fixes;
   final UnitFormatter units;
+
+  /// Makes a fix (issue #5249). With it, each fix that carries an edit gets
+  /// an Apply button; a fix that is advice (other fins) never does.
+  final ValueChanged<TrimFix>? onApply;
+
+  static ValueKey<String> applyKey(int index) =>
+      ValueKey('trim-fix-apply-$index');
 
   /// In a card of its own; false sets it under a title inside another card
   /// (the Trim card).
@@ -38,7 +46,7 @@ class TrimFixesList extends StatelessWidget {
             l10n.trim_fixes_title,
             style: Theme.of(context).textTheme.titleSmall,
           ),
-        for (final fix in fixes)
+        for (final (i, fix) in fixes.indexed)
           ListTile(
             dense: true,
             contentPadding: EdgeInsets.zero,
@@ -47,6 +55,13 @@ class TrimFixesList extends StatelessWidget {
             subtitle: Text(
               l10n.trim_fix_then(trimVerdictLine(fix.result, l10n)),
             ),
+            trailing: onApply != null && fix.edit != null
+                ? FilledButton.tonal(
+                    key: applyKey(i),
+                    onPressed: () => onApply!(fix),
+                    child: Text(l10n.trim_fix_apply),
+                  )
+                : null,
           ),
       ],
     );

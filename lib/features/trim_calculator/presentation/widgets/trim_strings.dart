@@ -117,6 +117,15 @@ bool trimIsNamed(TrimElement e) => switch (e.kind) {
   _ => e.totalSinkKg.abs() >= kTrimNamedMinKg,
 };
 
+/// A turning moment, in kg m or, for a diver who weighs in pounds, lb ft.
+String formatTrimMoment(UnitFormatter units, double kgM) =>
+    units.settings.weightUnit == WeightUnit.pounds
+    ? '${formatFixedForDisplay(kgM * _lbFtPerKgM, 2)} lb\u00B7ft'
+    : '${formatFixedForDisplay(kgM, 2)} kg\u00B7m';
+
+/// 1 kg m in pound-feet.
+const double _lbFtPerKgM = 2.20462262 * 3.2808399;
+
 /// [kg] as it is shown: a weight too small to print reads as 0, never as
 /// minus zero.
 double trimShownKg(double kg) => kg.abs() < 0.05 ? 0 : kg;

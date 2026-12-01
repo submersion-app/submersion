@@ -24231,6 +24231,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_fixes_title => 'Mi hozna vízszintbe';
 
   @override
+  String get trim_fix_apply => 'Alkalmaz';
+
+  @override
+  String get trim_level_noFix => 'Semmi egyszerű nem egyensúlyozna ki';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kiegyensúlyozás: $count javaslat',
+      one: 'Kiegyensúlyozás: 1 javaslat',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'Vigyél $weight kevesebb ólmot';
   }

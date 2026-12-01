@@ -23437,6 +23437,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_fixes_title => '水平にするには';
 
   @override
+  String get trim_fix_apply => '適用';
+
+  @override
+  String get trim_level_noFix => '簡単に水平にできる方法はありません';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水平にする：$count件の調整',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'ウェイトを $weight 減らす';
   }

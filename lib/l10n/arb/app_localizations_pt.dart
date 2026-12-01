@@ -24322,6 +24322,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_fixes_title => 'O que te deixaria nivelado';
 
   @override
+  String get trim_fix_apply => 'Aplicar';
+
+  @override
+  String get trim_level_noFix => 'Nada simples o nivelaria';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nivelar: $count ajustes',
+      one: 'Nivelar: 1 ajuste',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'Leve $weight a menos de lastro';
   }

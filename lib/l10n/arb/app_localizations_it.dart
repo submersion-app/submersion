@@ -24329,6 +24329,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_fixes_title => 'Cosa ti metterebbe in assetto';
 
   @override
+  String get trim_fix_apply => 'Applica';
+
+  @override
+  String get trim_level_noFix => 'Niente di semplice ti livellerebbe';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Livellami: $count correzioni',
+      one: 'Livellami: 1 correzione',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'Porta $weight di zavorra in meno';
   }

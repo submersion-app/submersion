@@ -38251,6 +38251,24 @@ abstract class AppLocalizations {
   /// **'What would level you'**
   String get trim_fixes_title;
 
+  /// No description provided for @trim_fix_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get trim_fix_apply;
+
+  /// No description provided for @trim_level_noFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing simple would level you'**
+  String get trim_level_noFix;
+
+  /// No description provided for @trim_level_button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Level me: 1 fix} other{Level me: {count} fixes}}'**
+  String trim_level_button(int count);
+
   /// No description provided for @trim_fix_lessLead.
   ///
   /// In en, this message translates to:

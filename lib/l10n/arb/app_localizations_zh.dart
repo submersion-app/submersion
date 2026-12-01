@@ -23095,6 +23095,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_fixes_title => '如何调平';
 
   @override
+  String get trim_fix_apply => '应用';
+
+  @override
+  String get trim_level_noFix => '没有简单的调平方法';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '调平：$count 项调整',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return '减少 $weight 配重';
   }

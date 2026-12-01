@@ -23977,6 +23977,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_fixes_title => 'What would level you';
 
   @override
+  String get trim_fix_apply => 'Apply';
+
+  @override
+  String get trim_level_noFix => 'Nothing simple would level you';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Level me: $count fixes',
+      one: 'Level me: 1 fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'Carry $weight less lead';
   }

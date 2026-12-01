@@ -24300,6 +24300,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_fixes_title => 'Was dich ausgleichen würde';
 
   @override
+  String get trim_fix_apply => 'Anwenden';
+
+  @override
+  String get trim_level_noFix => 'Nichts Einfaches würde dich ausrichten';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ausrichten: $count Vorschläge',
+      one: 'Ausrichten: 1 Vorschlag',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return '$weight weniger Blei tragen';
   }

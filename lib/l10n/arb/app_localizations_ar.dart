@@ -24739,6 +24739,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_fixes_title => 'ما الذي يجعلك مستويًا';
 
   @override
+  String get trim_fix_apply => 'تطبيق';
+
+  @override
+  String get trim_level_noFix => 'لا يوجد تعديل بسيط يوازنك';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وازِنّي: $count تعديلات',
+      one: 'وازِنّي: تعديل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String trim_fix_lessLead(String weight) {
     return 'احمل $weight أقل من الرصاص';
   }
