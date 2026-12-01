@@ -41,7 +41,15 @@ class TrimSideSwitch extends StatelessWidget {
         for (final (side, label) in sides)
           ButtonSegment(
             value: side,
-            label: Text(label, maxLines: 1, softWrap: false),
+            // A long word at large text is cut with an ellipsis, never
+            // clipped, and named in full on hover or a long press.
+            tooltip: label,
+            label: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       ],
       selected: {?chosen},

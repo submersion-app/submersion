@@ -65,7 +65,9 @@ class TrimPanelRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Material(
-      color: selected ? scheme.secondaryContainer : Colors.transparent,
+      // Only a picked row is washed; the rest show the panel through.
+      type: selected ? MaterialType.canvas : MaterialType.transparency,
+      color: selected ? scheme.secondaryContainer : null,
       borderRadius: BorderRadius.circular(Radii.r8),
       clipBehavior: Clip.antiAlias,
       child: Padding(

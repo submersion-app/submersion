@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -147,10 +149,10 @@ class _PlanRigProfileFieldsState extends ConsumerState<PlanRigProfileFields> {
         );
 
     return Padding(
-      padding: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: Spacing.s12),
       child: Wrap(
-        spacing: 12,
-        runSpacing: 12,
+        spacing: Spacing.s12,
+        runSpacing: Spacing.s12,
         children: [
           SizedBox(
             width: RigComposer.bodyFieldWidth,

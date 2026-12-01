@@ -24320,6 +24320,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trim_stage_tryout => 'Proef: er wordt niets opgeslagen.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Sleep een gewicht op een van de duikers om het te verplaatsen.';
+
+  @override
   String get trim_stage_atStop => 'veiligheidsstop';
 
   @override

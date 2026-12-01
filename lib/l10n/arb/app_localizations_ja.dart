@@ -23570,6 +23570,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_stage_tryout => 'お試し：何も保存されません。';
 
   @override
+  String get trim_stage_dragHint => 'どちらかのダイバー上でウェイトをドラッグすると移動できます。';
+
+  @override
   String get trim_stage_atStop => '安全停止';
 
   @override

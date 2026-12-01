@@ -24365,6 +24365,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_stage_tryout => 'Próba: semmi sem kerül mentésre.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Húzz el egy súlyt bármelyik búváron az áthelyezéséhez.';
+
+  @override
   String get trim_stage_atStop => 'biztonsági megálló';
 
   @override

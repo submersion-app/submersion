@@ -390,8 +390,9 @@ class TrimTryoutLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Text(
-      context.l10n.trim_stage_tryout,
+      '${l10n.trim_stage_tryout} ${l10n.trim_stage_dragHint}',
       style: theme.textTheme.bodySmall?.copyWith(
         color: theme.colorScheme.onSurfaceVariant,
       ),

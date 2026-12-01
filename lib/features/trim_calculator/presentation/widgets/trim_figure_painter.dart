@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_artwork.gen.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_layout.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure_geometry.dart';
@@ -116,7 +117,7 @@ class TrimFigurePainter extends CustomPainter {
   static const double rimWidth = 1.5;
 
   static Color _fill(Color c, {required bool shaded}) =>
-      shaded ? Color.lerp(c, Colors.black, 0.28)! : c;
+      shaded ? Color(FigurePalette.darken(c.toARGB32(), 0.28)) : c;
 
   void _paintFigure(Canvas canvas) {
     final paint = Paint()
@@ -260,7 +261,7 @@ class TrimFigurePainter extends CustomPainter {
       if (style == null || text == null) continue;
       final rrect = RRect.fromRectAndRadius(
         chip.rect,
-        const Radius.circular(6),
+        const Radius.circular(Radii.r6),
       );
       canvas.drawRRect(rrect, Paint()..color = style.fill);
       if (chip.elementId == selectedElementId && selectedColor != null) {
@@ -302,7 +303,7 @@ class TrimFigurePainter extends CustomPainter {
     }
     if (dragGhost case final ghost?) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(ghost, const Radius.circular(6)),
+        RRect.fromRectAndRadius(ghost, const Radius.circular(Radii.r6)),
         stroke,
       );
       if (dragTarget case final target?) {

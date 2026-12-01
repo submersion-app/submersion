@@ -11418,6 +11418,7 @@
   "trim_rig_needCylinder": "Adj hozzá egy palackot, hogy lásd a trimmedet.",
   "trim_behind_title": "Hátulról",
   "trim_stage_tryout": "Próba: semmi sem kerül mentésre.",
+  "trim_stage_dragHint": "Húzz el egy súlyt bármelyik búváron az áthelyezéséhez.",
   "trim_stage_atStop": "biztonsági megálló",
   "trim_stage_side": "Oldalról",
   "trim_behind_lightHidden": "{count, plural, =1{1 könnyű tétel nincs megjelenítve} other{{count} könnyű tétel nincs megjelenítve}}",

@@ -11450,6 +11450,7 @@
   "trim_rig_needCylinder": "Aggiungi una bombola per vedere il tuo assetto.",
   "trim_behind_title": "Da dietro",
   "trim_stage_tryout": "Prova: non viene salvato nulla.",
+  "trim_stage_dragHint": "Trascina una zavorra su uno dei due subacquei per spostarla.",
   "trim_stage_atStop": "sosta di sicurezza",
   "trim_stage_side": "Di lato",
   "trim_behind_lightHidden": "{count, plural, =1{1 elemento leggero non mostrato} other{{count} elementi leggeri non mostrati}}",

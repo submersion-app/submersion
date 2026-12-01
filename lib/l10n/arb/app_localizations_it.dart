@@ -24463,6 +24463,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trim_stage_tryout => 'Prova: non viene salvato nulla.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Trascina una zavorra su uno dei due subacquei per spostarla.';
+
+  @override
   String get trim_stage_atStop => 'sosta di sicurezza';
 
   @override

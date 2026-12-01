@@ -24459,6 +24459,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trim_stage_tryout => 'Teste: nada é guardado.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Arraste um lastro em qualquer um dos mergulhadores para movê-lo.';
+
+  @override
   String get trim_stage_atStop => 'parada de segurança';
 
   @override

@@ -38467,6 +38467,12 @@ abstract class AppLocalizations {
   /// **'Try-out: nothing is saved.'**
   String get trim_stage_tryout;
 
+  /// No description provided for @trim_stage_dragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a weight on either diver to move it.'**
+  String get trim_stage_dragHint;
+
   /// No description provided for @trim_stage_atStop.
   ///
   /// In en, this message translates to:

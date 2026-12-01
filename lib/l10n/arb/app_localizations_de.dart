@@ -24435,6 +24435,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trim_stage_tryout => 'Probelauf: Es wird nichts gespeichert.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Ziehe ein Gewicht an einem der Taucher, um es zu verschieben.';
+
+  @override
   String get trim_stage_atStop => 'Sicherheitsstopp';
 
   @override

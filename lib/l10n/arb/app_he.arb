@@ -6983,6 +6983,7 @@
   "trim_rig_needCylinder": "הוסף בלון כדי לראות את האיזון שלך.",
   "trim_behind_title": "מאחור",
   "trim_stage_tryout": "ניסיון: שום דבר לא נשמר.",
+  "trim_stage_dragHint": "גררו משקולת על אחד מהצוללים כדי להזיז אותה.",
   "trim_stage_atStop": "עצירת בטיחות",
   "trim_stage_side": "מהצד",
   "trim_behind_lightHidden": "{count, plural, =1{פריט קל אחד לא מוצג} other{{count} פריטים קלים לא מוצגים}}",

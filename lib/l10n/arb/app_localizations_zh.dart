@@ -23228,6 +23228,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_stage_tryout => '试用：不会保存任何内容。';
 
   @override
+  String get trim_stage_dragHint => '在任一潜水员上拖动配重即可移动。';
+
+  @override
   String get trim_stage_atStop => '安全停留';
 
   @override

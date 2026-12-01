@@ -31,6 +31,7 @@ void main() {
     int editors = 1,
     bool showProfile = false,
     bool framed = true,
+    bool sliders = false,
     double width = 900,
     List<EquipmentItem> equipment = const [],
     List<Object> overrides = const [],
@@ -62,6 +63,7 @@ void main() {
             children: [
               for (var i = 0; i < editors; i++)
                 PlanRigEditor(showProfile: showProfile, framed: framed),
+              if (sliders) const PlanRigProfileSliders(),
             ],
           ),
         ),
@@ -278,5 +280,21 @@ void main() {
     await tester.pumpAndSettle();
     final gear = container.read(planRigNotifierProvider).gear;
     expect(gear.map((g) => g.id), ['suit']);
+  });
+
+  testWidgets('the Weight Calculator sliders keep the fields bounds', (
+    tester,
+  ) async {
+    await pump(tester, sliders: true);
+    final depth = tester.widget<Slider>(
+      find.byKey(PlanRigProfileSliders.depthKey),
+    );
+    final bottom = tester.widget<Slider>(
+      find.byKey(PlanRigProfileSliders.bottomKey),
+    );
+    expect(depth.min, PlanRigProfileFields.minDepthM);
+    expect(depth.max, PlanRigProfileFields.maxDepthM);
+    expect(bottom.min, PlanRigProfileFields.minMinutes);
+    expect(bottom.max, PlanRigProfileFields.maxMinutes);
   });
 }

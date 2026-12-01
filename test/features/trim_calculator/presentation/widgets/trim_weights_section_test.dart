@@ -264,4 +264,19 @@ void main() {
       expect(find.byType(TrimWeightField), findsNWidgets(12));
     },
   );
+
+  testWidgets('a Side label too long for its third ends in an ellipsis and '
+      'is named in full by its tooltip', (tester) async {
+    await pump(tester, locale: 'de', textScale: 2, width: 360);
+    for (final label in ['Links', 'Geteilt', 'Rechts']) {
+      final text = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(TrimWeightsSection.sideKey('hips')),
+          matching: find.text(label),
+        ),
+      );
+      expect(text.overflow, TextOverflow.ellipsis, reason: label);
+      expect(find.byTooltip(label), findsOneWidget, reason: label);
+    }
+  });
 }

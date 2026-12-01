@@ -15584,6 +15584,7 @@
   "trim_gauge_right": "Right",
   "trim_behind_title": "From behind",
   "trim_stage_tryout": "Try-out: nothing is saved.",
+  "trim_stage_dragHint": "Drag a weight on either diver to move it.",
   "trim_stage_atStop": "safety stop",
   "trim_stage_side": "From the side",
   "trim_behind_lightHidden": "{count, plural, =1{1 light item not shown} other{{count} light items not shown}}",

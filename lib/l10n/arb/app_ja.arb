@@ -7113,6 +7113,7 @@
   "trim_rig_needCylinder": "シリンダーを追加するとトリムが表示されます。",
   "trim_behind_title": "後ろから",
   "trim_stage_tryout": "お試し：何も保存されません。",
+  "trim_stage_dragHint": "どちらかのダイバー上でウェイトをドラッグすると移動できます。",
   "trim_stage_atStop": "安全停止",
   "trim_stage_side": "横から",
   "trim_behind_lightHidden": "{count, plural, other{軽いアイテム{count}点は非表示}}",

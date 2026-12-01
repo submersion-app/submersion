@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:intl/intl.dart';
 
 import 'package:submersion/core/buoyancy/body_composition.dart';
@@ -163,7 +165,7 @@ class RigComposer extends ConsumerWidget {
         // when they genuinely do not fit.
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
+          spacing: Spacing.s8,
           children: [
             Text(
               context.l10n.equipment_appBar_title,
@@ -183,7 +185,7 @@ class RigComposer extends ConsumerWidget {
         ),
         if (gear.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
             child: Text(
               context.l10n.tools_weight_noGear,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -193,8 +195,8 @@ class RigComposer extends ConsumerWidget {
           )
         else
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s4,
             children: [
               for (final item in gear)
                 if (!partIds.contains(item.id))
@@ -212,11 +214,11 @@ class RigComposer extends ConsumerWidget {
                   ),
             ],
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         // Same overflow shape as the equipment header above.
         Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
+          spacing: Spacing.s8,
           children: [
             Text(
               context.l10n.tools_weight_tanks,
@@ -273,12 +275,12 @@ class RigComposer extends ConsumerWidget {
               ),
             ],
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         Text(
           context.l10n.tools_weight_waterType,
           style: theme.textTheme.titleMedium,
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: Spacing.s4),
         SegmentedButton<WaterType>(
           segments: [
             for (final type in WaterType.values)
@@ -290,13 +292,13 @@ class RigComposer extends ConsumerWidget {
           selected: {waterType},
           onSelectionChanged: (selection) => onWaterChanged(selection.first),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Spacing.s12),
         // Each holds a few digits, so they share a line and wrap when
         // the room runs out (issue #5249). The labels float always: at
         // this width a resting label would be cut short.
         Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: Spacing.s12,
+          runSpacing: Spacing.s12,
           crossAxisAlignment: WrapCrossAlignment.start,
           children: [
             Row(
@@ -337,7 +339,7 @@ class RigComposer extends ConsumerWidget {
         ),
         if (bodyFatEstimate != null)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: Spacing.s4),
             child: Text(
               context.l10n.bodyWeight_bodyFatEstimate(bodyFatEstimate!),
               style: small,
@@ -345,7 +347,7 @@ class RigComposer extends ConsumerWidget {
           ),
         if (bmi != null)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: Spacing.s4),
             child: Text(
               context.l10n.tools_weight_bmiHelper(
                 NumberFormat.decimalPatternDigits(
@@ -360,7 +362,10 @@ class RigComposer extends ConsumerWidget {
     );
     if (!framed) return content;
     return Card(
-      child: Padding(padding: const EdgeInsets.all(16), child: content),
+      child: Padding(
+        padding: const EdgeInsets.all(Spacing.s16),
+        child: content,
+      ),
     );
   }
 

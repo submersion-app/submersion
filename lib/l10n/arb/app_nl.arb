@@ -2472,6 +2472,7 @@
   "trim_rig_needCylinder": "Voeg een fles toe om je trim te zien.",
   "trim_behind_title": "Van achteren",
   "trim_stage_tryout": "Proef: er wordt niets opgeslagen.",
+  "trim_stage_dragHint": "Sleep een gewicht op een van de duikers om het te verplaatsen.",
   "trim_stage_atStop": "veiligheidsstop",
   "trim_stage_side": "Van opzij",
   "trim_behind_lightHidden": "{count, plural, =1{1 licht onderdeel niet getoond} other{{count} lichte onderdelen niet getoond}}",

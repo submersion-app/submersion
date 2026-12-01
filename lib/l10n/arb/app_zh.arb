@@ -2546,6 +2546,7 @@
   "trim_rig_needCylinder": "添加一个气瓶即可查看你的纵横平衡。",
   "trim_behind_title": "从后方看",
   "trim_stage_tryout": "试用：不会保存任何内容。",
+  "trim_stage_dragHint": "在任一潜水员上拖动配重即可移动。",
   "trim_stage_atStop": "安全停留",
   "trim_stage_side": "侧面",
   "trim_behind_lightHidden": "{count, plural, other{{count} 件轻型物品未显示}}",

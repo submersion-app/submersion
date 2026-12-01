@@ -24111,6 +24111,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_stage_tryout => 'Try-out: nothing is saved.';
 
   @override
+  String get trim_stage_dragHint => 'Drag a weight on either diver to move it.';
+
+  @override
   String get trim_stage_atStop => 'safety stop';
 
   @override

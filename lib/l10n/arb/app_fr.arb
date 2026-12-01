@@ -11418,6 +11418,7 @@
   "trim_rig_needCylinder": "Ajoutez une bouteille pour voir votre assiette.",
   "trim_behind_title": "De dos",
   "trim_stage_tryout": "Essai : rien n'est enregistré.",
+  "trim_stage_dragHint": "Faites glisser un lest sur l'un des plongeurs pour le déplacer.",
   "trim_stage_atStop": "palier de sécurité",
   "trim_stage_side": "De côté",
   "trim_behind_lightHidden": "{count, plural, =1{1 élément léger non affiché} other{{count} éléments légers non affichés}}",

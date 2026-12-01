@@ -24515,6 +24515,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trim_stage_tryout => 'Essai : rien n\'est enregistré.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Faites glisser un lest sur l\'un des plongeurs pour le déplacer.';
+
+  @override
   String get trim_stage_atStop => 'palier de sécurité';
 
   @override

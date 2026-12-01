@@ -2498,6 +2498,7 @@
   "trim_rig_needCylinder": "Füge eine Flasche hinzu, um deinen Trimm zu sehen.",
   "trim_behind_title": "Von hinten",
   "trim_stage_tryout": "Probelauf: Es wird nichts gespeichert.",
+  "trim_stage_dragHint": "Ziehe ein Gewicht an einem der Taucher, um es zu verschieben.",
   "trim_stage_atStop": "Sicherheitsstopp",
   "trim_stage_side": "Von der Seite",
   "trim_behind_lightHidden": "{count, plural, =1{1 leichtes Teil nicht angezeigt} other{{count} leichte Teile nicht angezeigt}}",

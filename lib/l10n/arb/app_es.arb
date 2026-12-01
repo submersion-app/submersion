@@ -2472,6 +2472,7 @@
   "trim_rig_needCylinder": "Añade una botella para ver tu trimado.",
   "trim_behind_title": "Desde atrás",
   "trim_stage_tryout": "Prueba: no se guarda nada.",
+  "trim_stage_dragHint": "Arrastra un lastre en cualquiera de los buceadores para moverlo.",
   "trim_stage_atStop": "parada de seguridad",
   "trim_stage_side": "De lado",
   "trim_behind_lightHidden": "{count, plural, =1{1 elemento ligero no mostrado} other{{count} elementos ligeros no mostrados}}",

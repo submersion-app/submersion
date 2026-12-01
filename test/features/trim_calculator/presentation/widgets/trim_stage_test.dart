@@ -321,7 +321,7 @@ void main() {
 
   testWidgets('it says nothing is saved', (tester) async {
     await pump(tester);
-    expect(find.text('Try-out: nothing is saved.'), findsOneWidget);
+    expect(find.textContaining('Try-out: nothing is saved.'), findsOneWidget);
   });
 
   // Measured 2026-12-01: the reach is -103 to 397 across, of a viewport
@@ -417,5 +417,15 @@ void main() {
         reason: '$key',
       );
     }
+  });
+
+  testWidgets('it says a weight can be dragged on either diver', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(
+      find.textContaining('Drag a weight on either diver'),
+      findsOneWidget,
+    );
   });
 }

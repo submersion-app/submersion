@@ -24873,6 +24873,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_stage_tryout => 'تجربة: لا يُحفظ شيء.';
 
   @override
+  String get trim_stage_dragHint => 'اسحب ثقلًا على أيٍّ من الغواصَين لنقله.';
+
+  @override
   String get trim_stage_atStop => 'توقف الأمان';
 
   @override

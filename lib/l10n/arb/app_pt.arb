@@ -2472,6 +2472,7 @@
   "trim_rig_needCylinder": "Adicione um cilindro para ver seu trim.",
   "trim_behind_title": "Por trás",
   "trim_stage_tryout": "Teste: nada é guardado.",
+  "trim_stage_dragHint": "Arraste um lastro em qualquer um dos mergulhadores para movê-lo.",
   "trim_stage_atStop": "parada de segurança",
   "trim_stage_side": "De lado",
   "trim_behind_lightHidden": "{count, plural, =1{1 item leve não mostrado} other{{count} itens leves não mostrados}}",

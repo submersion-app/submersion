@@ -24462,6 +24462,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_stage_tryout => 'Prueba: no se guarda nada.';
 
   @override
+  String get trim_stage_dragHint =>
+      'Arrastra un lastre en cualquiera de los buceadores para moverlo.';
+
+  @override
   String get trim_stage_atStop => 'parada de seguridad';
 
   @override

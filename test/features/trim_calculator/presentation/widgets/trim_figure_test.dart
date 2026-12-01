@@ -8,6 +8,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
+import 'package:submersion/features/equipment/figure/domain/figure_palette.dart';
 import 'package:submersion/features/equipment/figure/domain/figure_role.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_artwork.gen.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_chip_layout.dart';
@@ -619,7 +620,7 @@ void main() {
         final body = {
           for (final c in [Color(palette.body), Color(palette.bodyShade)]) ...[
             c.toARGB32(),
-            Color.lerp(c, Colors.black, 0.28)!.toARGB32(),
+            FigurePalette.darken(c.toARGB32(), 0.28),
           ],
         };
         final blending = canvas.fills

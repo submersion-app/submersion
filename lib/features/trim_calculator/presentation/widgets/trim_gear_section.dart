@@ -83,7 +83,8 @@ class _TrimGearSectionState extends State<TrimGearSection> {
               label: Text(l10n.trim_gear_light(light.length)),
             ),
           ),
-        if (_lightOpen)
+        // Open, or a light item was picked on a diver: show where it is.
+        if (_lightOpen || light.any((e) => e.id == _c.selectedId))
           for (final e in light) _row(context, e),
         const SizedBox(height: Spacing.s8),
         Align(

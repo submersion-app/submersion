@@ -283,4 +283,19 @@ void main() {
     );
     expect(inRow('steel', find.text('Sinks 1.7 kg')), findsOneWidget);
   });
+
+  testWidgets('a light item picked on a diver opens the light list to show '
+      'it', (tester) async {
+    await pump(
+      tester,
+      rig: [
+        plate,
+        gear('cutter', 0.05, TrimSpot.hipPockets, lateral: TrimLateral.left),
+      ],
+    );
+    expect(find.byKey(TrimGearSection.rowKey('cutter')), findsNothing);
+    controller.select('cutter', fromStage: true);
+    await tester.pump();
+    expect(find.byKey(TrimGearSection.rowKey('cutter')), findsOneWidget);
+  });
 }

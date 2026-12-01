@@ -23937,6 +23937,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_stage_tryout => 'ניסיון: שום דבר לא נשמר.';
 
   @override
+  String get trim_stage_dragHint =>
+      'גררו משקולת על אחד מהצוללים כדי להזיז אותה.';
+
+  @override
   String get trim_stage_atStop => 'עצירת בטיחות';
 
   @override
