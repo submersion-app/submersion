@@ -436,3 +436,45 @@ your gear, the Rig section stay usable.
 - How `RigComposer` takes a compact layout without changing the Weight
   Calculator's other content.
 - Keys, file split and test names.
+
+## As built (2026-12-01)
+
+Calls made while building, for Eric to check:
+
+- **The side diver is not bigger on a laptop.** Measured across every pose
+  at full tilt, the side view's artwork reaches -103 to 397 of a viewport
+  that runs -130 to 420, so narrowing it would gain about 6 percent once a
+  margin is kept, and its height already runs past the viewport for a
+  hand-held piece. The viewport stays as it was. In a 1250 wide window the
+  side diver is about 245 tall, today's size; in a 1700 wide one it clears
+  375.
+- **Both divers share one surface**, a single tinted panel with the side
+  view three parts wide and the rear view two, rather than two separate
+  tiles: two tiles sized by their own content stood at different heights.
+- **Level me opens a list under the bar**, at the end where the button is,
+  rather than a menu attached to the button: a menu closes on any tap in
+  it, and Apply has to leave the list open showing what would help next.
+  On a phone it is a bottom sheet.
+- **A weight that does not read is marked red with no message.** A
+  sentence does not fit a field that holds four characters, and the last
+  good weight comes back when the field is left.
+- **The Weight Calculator keeps its depth and time sliders.** Only the Trim
+  Calculator's rig block has them as typed fields; the Weight Calculator's
+  page builds its own sliders, and the design said nothing else there
+  changes.
+- **The body fields are 148 wide, two to a line in the panel**, not three:
+  they keep their existing labels ("Body Weight (optional)"), which a
+  narrower field cuts short. The save-to-profile button sits beside the
+  weight field instead of inside it, and the body fat estimate moved to a
+  line under the fields.
+- **The try-out line reads "Try-out: nothing is saved." in both starts.**
+- **"For the safety-stop check..." stays**, under the stage, in both
+  starts.
+- **A rear-view mark can be picked only when it can be dragged** (a piece on
+  a pocket with sides). A cylinder is picked from its row or its side-view
+  chip.
+- **Reset is enabled only when something changed.** A gear side put back by
+  hand still counts as changed.
+- **The old card page's behaviour tests were kept** and pointed at the
+  workbench (`trim_workbench_behaviour_test.dart`); the ones about cards,
+  steppers and tap-to-cycle went with them.
