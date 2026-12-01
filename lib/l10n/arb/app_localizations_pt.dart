@@ -10922,7 +10922,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Perto dos pontos dos seus outros mergulhos';
+      'Locais desta viagem e os próximos';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Ordenado por distância';
@@ -37688,6 +37688,22 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_picker_sheetTitle => 'Selecionar Viagem';
+
+  @override
+  String get trips_detail_dives_planDive => 'Planejar mergulho';
+
+  @override
+  String get trips_picker_section_diveDate => 'Na data deste mergulho';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Outras viagens';
+
+  @override
+  String get trips_picker_searchHint => 'Pesquisar viagens';
+
+  @override
+  String get trips_picker_noSearchMatches =>
+      'Nenhuma viagem corresponde à pesquisa';
 
   @override
   String trips_picker_suggestedPrefix(Object name) {
@@ -69300,6 +69316,77 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Esta janela não conseguiu acessar o logbook. Feche-a e tente novamente.';
+
+  @override
+  String get trips_siteWishes_title => 'Pontos para mergulhar';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done de $total feitos';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Adicionar ponto';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Adicione os pontos onde espera mergulhar nesta viagem. Planeie um mergulho a partir de qualquer um; fica marcado assim que registar um mergulho lá.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Não foi possível carregar os pontos para mergulhar';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Ainda não planeado';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Planeado para $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Marcado';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Mergulhado a $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mergulhado $count vezes',
+      one: 'Mergulhado uma vez',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Um mergulho registado aqui marca isto';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Opções do ponto';
+
+  @override
+  String get trips_siteWishes_planDive => 'Planear um mergulho aqui';
+
+  @override
+  String get trips_siteWishes_openDive => 'Abrir mergulho';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Abrir mergulho planeado';
+
+  @override
+  String get trips_siteWishes_openSite => 'Abrir ponto';
+
+  @override
+  String get trips_siteWishes_remove => 'Remover da lista';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Marcado';
 
   @override
   String get dashboard_greeting_afternoon => 'Boa tarde';

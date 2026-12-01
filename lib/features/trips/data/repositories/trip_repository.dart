@@ -25,6 +25,7 @@ import 'package:submersion/features/trips/data/repositories/trip_day_weather_rep
 import 'package:submersion/features/trips/data/repositories/trip_cylinder_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_equipment_repository.dart';
 import 'package:submersion/features/trips/data/repositories/side_trip_links.dart';
+import 'package:submersion/features/trips/data/repositories/trip_reads.dart';
 import 'package:submersion/features/trips/data/repositories/trip_row_mapper.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/dive_candidate.dart';
@@ -76,10 +77,7 @@ class TripRepository {
   /// Get trip by ID
   Future<domain.Trip?> getTripById(String id) async {
     try {
-      final query = _db.select(_db.trips)..where((t) => t.id.equals(id));
-
-      final row = await query.getSingleOrNull();
-      return row != null ? tripFromRow(row) : null;
+      return await readTripById(_db, id);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get trip by id: $id',
@@ -733,41 +731,9 @@ class TripRepository {
   }
 
   /// Find the trip whose dates cover [date]'s calendar day; when trips
-  /// overlap, the one that started last.
-  ///
-  /// Days are compared, not instants, as in `tripForDiveDate`: a trip ends
-  /// at midnight of its last day, so comparing the instant missed a dive made
-  /// later that day, and a start carrying a time of day missed a dive made
-  /// earlier on the first (#2618). The day is read from [date]'s own
-  /// components, which are the wall clock both for the dive editor's local
-  /// time and for a dive's wall-clock-as-UTC time.
-  Future<domain.Trip?> findTripForDate(DateTime date, {String? diverId}) async {
-    final dayStart = DateTime(date.year, date.month, date.day);
-    final nextDay = DateTime(date.year, date.month, date.day + 1);
-    final vis = VisibilityFilter.sqlFragment(
-      tableAlias: 'trips',
-      diverId: diverId,
-      conjunction: 'AND',
-      kind: SharedItemKind.trip,
-    );
-    final variables = [
-      Variable.withInt(nextDay.millisecondsSinceEpoch - 1),
-      Variable.withInt(dayStart.millisecondsSinceEpoch),
-      ...vis.variables,
-    ];
-
-    final result = await _db.customSelect('''
-      SELECT * FROM trips
-      WHERE start_date <= ? AND end_date >= ?
-      ${vis.whereClause}
-      ORDER BY start_date DESC, id DESC
-      LIMIT 1
-    ''', variables: variables).getSingleOrNull();
-
-    if (result == null) return null;
-
-    return tripFromData(result.data);
-  }
+  /// overlap, the one that started last. See [readTripForDate].
+  Future<domain.Trip?> findTripForDate(DateTime date, {String? diverId}) =>
+      readTripForDate(_db, date, diverId: diverId);
 
   /// Get all trips with their statistics.
   ///

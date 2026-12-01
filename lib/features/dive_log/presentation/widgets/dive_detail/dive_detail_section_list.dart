@@ -210,6 +210,9 @@ class DiveDetailSectionList extends ConsumerWidget {
             stackedFirst: left(cards.stackedFirst),
             stackedSecond: right(cards.stackedSecond),
             minRowWidth: pair.minRowWidth,
+            // The same gap across as down, so every card on the page is
+            // the same distance from its neighbours (issue #5242).
+            columnGap: layout.sectionGap,
             stackGap: layout.sectionGap,
             stretch: pair.stretch,
             slot: slot,

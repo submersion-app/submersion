@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/info/tissue_loading_info.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_area_chart.dart';
@@ -139,7 +140,7 @@ class _CompactTissueLoadingCardState
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Spacing.s16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -168,11 +169,13 @@ class _CompactTissueLoadingCardState
                 _buildViewMenu(vizMode, colorScheme),
                 if (widget.onOpen3dView != null)
                   _build3dViewButton(colorScheme),
-                // Laid out to the compact buttons' 40 px box, like its
-                // neighbours.
+                // As tall as the compact buttons' 40 px box. Its icon ends at
+                // the card's content edge (issue #5242), so the slot is the
+                // 40 px box less the 11 px the box leaves after an 18 px
+                // icon: the gap to the 3D button stays what it was.
                 HeaderInfoButton(
                   title: context.l10n.diveLog_deco_sectionTissueLoading,
-                  width: 40,
+                  width: HeaderInfoButton.endAlignedWidth(40),
                   height: 40,
                   content: (context) => tissueLoadingInfo(
                     context.l10n,

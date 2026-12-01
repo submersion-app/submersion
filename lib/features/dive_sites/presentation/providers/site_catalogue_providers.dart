@@ -113,7 +113,7 @@ final catalogueAdoptionServiceProvider = Provider<CatalogueAdoptionService>((
   );
 });
 
-/// Finds a dive's area from the dives logged around it.
+/// Finds a dive's area from the sites of its trip.
 // no-tick: a repository; callers ask it once, when the site picker opens.
 final siteAreaAnchorRepositoryProvider = Provider<SiteAreaAnchorRepository>(
   (ref) => SiteAreaAnchorRepository(),

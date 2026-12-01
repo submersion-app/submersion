@@ -322,6 +322,7 @@ class SyncData {
   final List<Map<String, dynamic>> liveaboardDetails;
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
+  final List<Map<String, dynamic>> tripSiteWishes;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
   final List<Map<String, dynamic>> checklistTemplates;
@@ -487,6 +488,7 @@ class SyncData {
     this.liveaboardDetails = const [],
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
+    this.tripSiteWishes = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
     this.checklistTemplates = const [],
@@ -634,6 +636,7 @@ class SyncData {
     'liveaboardDetails': liveaboardDetails,
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
+    'tripSiteWishes': tripSiteWishes,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
     'checklistTemplates': checklistTemplates,
@@ -788,6 +791,7 @@ class SyncData {
       liveaboardDetails: _parseList(json['liveaboardDetails']),
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
+      tripSiteWishes: _parseList(json['tripSiteWishes']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
       checklistTemplates: _parseList(json['checklistTemplates']),
@@ -1321,6 +1325,7 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
+    (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
       key: 'tripCylinderEvents',
@@ -2968,6 +2973,10 @@ class SyncDataSerializer {
         'tripDayWeather',
         () => _exportTripDayWeather(hlcSince),
       ),
+      tripSiteWishes: await _safeExport(
+        'tripSiteWishes',
+        () => _exportTripSiteWishes(hlcSince),
+      ),
       tripCylinders: await _safeExport(
         'tripCylinders',
         () => _exportTripCylinders(hlcSince),
@@ -4091,6 +4100,11 @@ class SyncDataSerializer {
           _db.tripDayWeather,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'tripSiteWishes':
+        final row = await (_db.select(
+          _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'tripCylinders':
         final row = await (_db.select(
           _db.tripCylinders,
@@ -4823,6 +4837,11 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         final rows = await (_db.select(
           _db.tripDayWeather,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripSiteWishes':
+        final rows = await (_db.select(
+          _db.tripSiteWishes,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'tripCylinders':
@@ -5599,6 +5618,117 @@ class SyncDataSerializer {
     if (rows.isNotEmpty) {
       _db.notifyUpdates({TableUpdate.onTable(_tableNamed(table))});
     }
+  }
+
+  /// Applies incoming `trip_site_wishes` rows.
+  ///
+  /// A wish has its own uuid and a unique (trip, site) pair, so two devices
+  /// that each wish for the same site on a trip while apart mint two ids for
+  /// one pair. Both copies are settled into one: the lowest id survives, as
+  /// [_reconcileJunctionIds] rules for every junction, and it carries the
+  /// tick of whichever copy changed last ([_settleWishes]), so a tick or
+  /// untick made on either device outlives the copy it was made on. Both
+  /// devices run the same rule over the same two copies and converge without
+  /// republishing.
+  ///
+  /// When the incoming copy survives, the local one is replaced and its
+  /// pending sync mark moves to the surviving id, so a tick made here and not
+  /// yet published still goes out. When the local copy survives, it takes
+  /// the incoming tick if that is newer and the incoming row is not stored.
+  /// A row arriving again under its own id updates it, which is how a tick
+  /// travels.
+  Future<void> _applyTripSiteWishRows(
+    List<Map<String, dynamic>> records,
+  ) async {
+    if (records.isEmpty) return;
+    final incoming = <(String, String), TripSiteWishRow>{};
+    for (final r in records.map(TripSiteWishRow.fromJson)) {
+      final pair = (r.tripId, r.siteId);
+      final held = incoming[pair];
+      incoming[pair] = held == null ? r : _settleWishes(held, r);
+    }
+    final tripIds = {for (final (tripId, _) in incoming.keys) tripId};
+    final local = {
+      for (final row in await (_db.select(
+        _db.tripSiteWishes,
+      )..where((t) => t.tripId.isIn(tripIds))).get())
+        (row.tripId, row.siteId): row,
+    };
+    await _db.batch((batch) {
+      for (final MapEntry(key: pair, value: row) in incoming.entries) {
+        final rival = local[pair];
+        if (rival == null || rival.id == row.id) {
+          _upsertWish(batch, row);
+          continue;
+        }
+        final settled = _settleWishes(rival, row);
+        if (settled.id == rival.id) {
+          if (settled != rival) _upsertWish(batch, settled);
+          continue;
+        }
+        batch.customStatement(
+          'UPDATE sync_records SET record_id = ? '
+          "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
+          'AND NOT EXISTS (SELECT 1 FROM sync_records '
+          "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
+          [settled.id, rival.id, settled.id],
+        );
+        batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
+          rival.id,
+        ]);
+        _upsertWish(batch, settled);
+      }
+    });
+    // A raw statement tells no watcher; the trip's Dives tab refreshes from
+    // these.
+    _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});
+  }
+
+  /// One wish from two copies of the same (trip, site) pair: the lower id,
+  /// with the tick and clocks of the copy changed last. The clock decides
+  /// when both copies carry one, `updated_at` otherwise, and the lower id
+  /// when they tie, so every device settles the same pair the same way.
+  static TripSiteWishRow _settleWishes(TripSiteWishRow a, TripSiteWishRow b) {
+    final (low, high) = a.id.compareTo(b.id) <= 0 ? (a, b) : (b, a);
+    int changedLater(TripSiteWishRow x, TripSiteWishRow y) {
+      final (xh, yh) = (x.hlc, y.hlc);
+      // Sync writes canonical, padded HLCs, which order as strings.
+      if (xh != null && yh != null && xh != yh) return xh.compareTo(yh);
+      return x.updatedAt.compareTo(y.updatedAt);
+    }
+
+    final latest = changedLater(high, low) > 0 ? high : low;
+    return low.copyWith(
+      checkedOffAt: Value(latest.checkedOffAt),
+      updatedAt: latest.updatedAt,
+      hlc: Value(latest.hlc),
+    );
+  }
+
+  /// Stages [row] over the wish of the same id, or as a new wish.
+  static void _upsertWish(Batch batch, TripSiteWishRow row) {
+    batch.customStatement(
+      'INSERT INTO trip_site_wishes '
+      '(id, trip_id, site_id, checked_off_at, created_at, updated_at, hlc) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?) '
+      'ON CONFLICT(id) DO UPDATE SET '
+      'trip_id = excluded.trip_id, '
+      'site_id = excluded.site_id, '
+      'checked_off_at = excluded.checked_off_at, '
+      'created_at = excluded.created_at, '
+      'updated_at = excluded.updated_at, '
+      'hlc = excluded.hlc '
+      'ON CONFLICT DO NOTHING',
+      [
+        row.id,
+        row.tripId,
+        row.siteId,
+        row.checkedOffAt,
+        row.createdAt,
+        row.updatedAt,
+        row.hlc,
+      ],
+    );
   }
 
   /// [rows] reduced to one entry per natural pair, the LOWEST id winning.
@@ -6470,6 +6600,9 @@ class SyncDataSerializer {
             .insertOnConflictUpdate(
               TripDayWeatherData.fromJson(data).toCompanion(false),
             );
+        return;
+      case 'tripSiteWishes':
+        await _applyTripSiteWishRows([data]);
         return;
       case 'tripCylinders':
         await _db
@@ -7762,6 +7895,9 @@ class SyncDataSerializer {
                 .toList(),
           ),
         );
+        return;
+      case 'tripSiteWishes':
+        await _applyTripSiteWishRows(records);
         return;
       case 'tripCylinders':
         await _db.batch(
@@ -9111,6 +9247,8 @@ class SyncDataSerializer {
         return plain(_db.tripItineraryDays, _db.tripItineraryDays.id);
       case 'tripDayWeather':
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
+      case 'tripSiteWishes':
+        return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
       case 'tripCylinders':
         return plain(_db.tripCylinders, _db.tripCylinders.id);
       case 'tripCylinderEvents':
@@ -9708,6 +9846,8 @@ class SyncDataSerializer {
         return _db.tripItineraryDays;
       case 'tripDayWeather':
         return _db.tripDayWeather;
+      case 'tripSiteWishes':
+        return _db.tripSiteWishes;
       case 'tripCylinders':
         return _db.tripCylinders;
       case 'tripCylinderEvents':
@@ -10217,6 +10357,11 @@ class SyncDataSerializer {
       case 'tripDayWeather':
         await (_db.delete(
           _db.tripDayWeather,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripSiteWishes':
+        await (_db.delete(
+          _db.tripSiteWishes,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'tripCylinders':
@@ -11407,6 +11552,17 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.tripDayWeather);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _exportTripSiteWishes(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripSiteWishes);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }

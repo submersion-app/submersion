@@ -10917,7 +10917,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'In der Nähe der Tauchplätze anderer Tauchgänge';
+      'Tauchplätze dieser Reise und in ihrer Nähe';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Nach Entfernung sortiert';
@@ -37625,6 +37625,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_picker_sheetTitle => 'Reise auswählen';
+
+  @override
+  String get trips_detail_dives_planDive => 'Tauchgang planen';
+
+  @override
+  String get trips_picker_section_diveDate => 'Am Datum dieses Tauchgangs';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Andere Reisen';
+
+  @override
+  String get trips_picker_searchHint => 'Reisen suchen';
+
+  @override
+  String get trips_picker_noSearchMatches => 'Keine Reise passt zur Suche';
 
   @override
   String trips_picker_suggestedPrefix(Object name) {
@@ -69192,6 +69207,77 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Dieses Fenster konnte das Logbuch nicht erreichen. Schließe es und versuche es erneut.';
+
+  @override
+  String get trips_siteWishes_title => 'Tauchplätze auf der Wunschliste';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done von $total erledigt';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Platz hinzufügen';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Füge die Plätze hinzu, die du auf dieser Reise betauchen möchtest. Plane von jedem aus einen Tauchgang; er wird abgehakt, sobald du dort einen Tauchgang einträgst.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Die Wunschliste konnte nicht geladen werden';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Noch nicht geplant';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Geplant für $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Abgehakt';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Betaucht am $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-mal betaucht',
+      one: 'Einmal betaucht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Ein hier eingetragener Tauchgang hakt dies ab';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Optionen für den Platz';
+
+  @override
+  String get trips_siteWishes_planDive => 'Hier einen Tauchgang planen';
+
+  @override
+  String get trips_siteWishes_openDive => 'Tauchgang öffnen';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Geplanten Tauchgang öffnen';
+
+  @override
+  String get trips_siteWishes_openSite => 'Platz öffnen';
+
+  @override
+  String get trips_siteWishes_remove => 'Von der Liste entfernen';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Abgehakt';
 
   @override
   String get dashboard_greeting_afternoon => 'Guten Nachmittag';

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -300,6 +301,7 @@ class PlanResultsSheet extends ConsumerWidget {
             const Spacer(),
             HeaderInfoButton(
               title: context.l10n.plannerCanvas_contingency_title,
+              endGap: Spacing.s16,
               content: (context) => termsInfo(
                 context.l10n,
                 infoUnits(context),

@@ -10856,7 +10856,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Bij de stekken van je andere duiken';
+      'Duikstekken van deze reis en die in de buurt';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Gesorteerd op afstand';
@@ -37462,6 +37462,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_picker_sheetTitle => 'Reis selecteren';
+
+  @override
+  String get trips_detail_dives_planDive => 'Duik plannen';
+
+  @override
+  String get trips_picker_section_diveDate => 'Op de datum van deze duik';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Andere reizen';
+
+  @override
+  String get trips_picker_searchHint => 'Reizen zoeken';
+
+  @override
+  String get trips_picker_noSearchMatches =>
+      'Geen reizen gevonden voor deze zoekopdracht';
 
   @override
   String trips_picker_suggestedPrefix(Object name) {
@@ -68918,6 +68934,77 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Dit venster kon het logboek niet bereiken. Sluit het en probeer het opnieuw.';
+
+  @override
+  String get trips_siteWishes_title => 'Duikstekken op de wensenlijst';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done van $total gedaan';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Stek toevoegen';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Voeg de stekken toe die je op deze reis hoopt te duiken. Plan vanaf elk een duik; hij wordt afgevinkt zodra je er een duik logt.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'De wensenlijst kon niet worden geladen';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Nog niet gepland';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Gepland voor $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Afgevinkt';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Gedoken op $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count keer gedoken',
+      one: 'Eén keer gedoken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Een hier gelogde duik vinkt dit af';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Opties voor de stek';
+
+  @override
+  String get trips_siteWishes_planDive => 'Hier een duik plannen';
+
+  @override
+  String get trips_siteWishes_openDive => 'Duik openen';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Geplande duik openen';
+
+  @override
+  String get trips_siteWishes_openSite => 'Stek openen';
+
+  @override
+  String get trips_siteWishes_remove => 'Van de lijst halen';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Afgevinkt';
 
   @override
   String get dashboard_greeting_afternoon => 'Goedemiddag';

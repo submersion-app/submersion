@@ -10929,7 +10929,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Vicino ai siti delle tue altre immersioni';
+      'Siti di questo viaggio e quelli vicini';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Ordinati per distanza';
@@ -37718,6 +37718,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_picker_sheetTitle => 'Seleziona viaggio';
+
+  @override
+  String get trips_detail_dives_planDive => 'Pianifica immersione';
+
+  @override
+  String get trips_picker_section_diveDate => 'Nella data di questa immersione';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Altri viaggi';
+
+  @override
+  String get trips_picker_searchHint => 'Cerca viaggi';
+
+  @override
+  String get trips_picker_noSearchMatches =>
+      'Nessun viaggio corrisponde alla ricerca';
 
   @override
   String trips_picker_suggestedPrefix(Object name) {
@@ -69332,6 +69348,77 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'Questa finestra non ha potuto raggiungere il logbook. Chiudila e riprova.';
+
+  @override
+  String get trips_siteWishes_title => 'Siti da immergere';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done di $total fatti';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'Aggiungi sito';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'Aggiungi i siti in cui speri di immergerti in questo viaggio. Pianifica un\'immersione da uno qualsiasi; viene spuntato appena registri un\'immersione lì.';
+
+  @override
+  String get trips_siteWishes_errorLoading =>
+      'Impossibile caricare i siti da immergere';
+
+  @override
+  String get trips_siteWishes_state_wished => 'Non ancora pianificato';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'Pianificato per il $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'Spuntato';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'Immersione il $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Immersione $count volte',
+      one: 'Immersione una volta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip =>
+      'Un\'immersione registrata qui lo spunta';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'Opzioni del sito';
+
+  @override
+  String get trips_siteWishes_planDive => 'Pianifica un\'immersione qui';
+
+  @override
+  String get trips_siteWishes_openDive => 'Apri immersione';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'Apri immersione pianificata';
+
+  @override
+  String get trips_siteWishes_openSite => 'Apri sito';
+
+  @override
+  String get trips_siteWishes_remove => 'Rimuovi dalla lista';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'Spuntato';
 
   @override
   String get dashboard_greeting_afternoon => 'Buon pomeriggio';

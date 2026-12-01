@@ -272,7 +272,9 @@ class DiveDetailProfileSection extends ConsumerWidget {
         HeaderInfoButton(
           title: context.l10n.diveLog_detail_section_diveProfile,
           height: 40,
-          width: 40,
+          // Its icon ends the row; the gap to the compact button
+          // before it stays as between those buttons (issue #5242).
+          width: HeaderInfoButton.endAlignedWidth(40),
           content: diveProfileInfoFor,
         ),
       ],

@@ -97,9 +97,9 @@ DiveSiteAssigner readDiveSiteAssigner(BuildContext context) {
 const _pickerOpenKey = 'sitePickerOpen';
 
 /// Opens the site picker for the dive [session] holds, on its own GPS or,
-/// lacking that, on the area of the dives logged around it, and puts the
-/// site picked or created on the dive. One sheet at a time: a second tap
-/// while the first is opening does nothing.
+/// lacking that, on the sites of its trip (else the device's location), and
+/// puts the site picked or created on the dive. One sheet at a time: a
+/// second tap while the first is opening does nothing.
 ///
 /// A site created from the picker exists at once and outlives a cancelled
 /// sitting; only the dive's link to it is held.
@@ -135,8 +135,9 @@ Future<void> pickSiteForSitting(
   }
 }
 
-/// Where [dive] probably was, from the dives logged around it. Null when
-/// nothing says; never fails the picker.
+/// Where [dive] probably was, from its trip's sites: the trip it is filed
+/// in, else the one covering its day. Null when there is none; never fails
+/// the picker.
 Future<SiteAreaAnchor?> _areaOf(
   WidgetRef ref,
   SiteAreaAnchorRepository anchors,

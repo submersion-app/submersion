@@ -11076,7 +11076,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_sitePicker_noSites => 'لا توجد مواقع غوص بعد';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => 'بالقرب من مواقع غطساتك الأخرى';
+  String get diveLog_sitePicker_sortedByArea =>
+      'مواقع هذه الرحلة والقريبة منها';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'مرتبة حسب المسافة';
@@ -38146,6 +38147,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_picker_sheetTitle => 'اختيار رحلة';
+
+  @override
+  String get trips_detail_dives_planDive => 'التخطيط لغوصة';
+
+  @override
+  String get trips_picker_section_diveDate => 'في تاريخ هذه الغوصة';
+
+  @override
+  String get trips_picker_section_otherTrips => 'رحلات أخرى';
+
+  @override
+  String get trips_picker_searchHint => 'البحث في الرحلات';
+
+  @override
+  String get trips_picker_noSearchMatches => 'لا توجد رحلات مطابقة للبحث';
 
   @override
   String trips_picker_suggestedPrefix(Object name) {
@@ -70397,6 +70413,78 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get popOut_connectFailed =>
       'تعذر على هذه النافذة الوصول إلى السجل. أغلقها وحاول مرة أخرى.';
+
+  @override
+  String get trips_siteWishes_title => 'مواقع للغوص';
+
+  @override
+  String trips_siteWishes_progress(int done, int total) {
+    return '$done من $total تم';
+  }
+
+  @override
+  String get trips_siteWishes_add => 'إضافة موقع';
+
+  @override
+  String get trips_siteWishes_empty =>
+      'أضف المواقع التي تأمل الغوص فيها في هذه الرحلة. خطط لغطسة من أي منها؛ ويُؤشَّر عليه بمجرد تسجيل غطسة هناك.';
+
+  @override
+  String get trips_siteWishes_errorLoading => 'تعذر تحميل مواقع الغوص';
+
+  @override
+  String get trips_siteWishes_state_wished => 'لم يُخطط بعد';
+
+  @override
+  String trips_siteWishes_state_planned(String date) {
+    return 'مخطط في $date';
+  }
+
+  @override
+  String get trips_siteWishes_state_checkedOff => 'مؤشَّر عليه';
+
+  @override
+  String trips_siteWishes_state_dived(String date) {
+    return 'غُطس فيه في $date';
+  }
+
+  @override
+  String trips_siteWishes_state_divedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'غُطس فيه $count مرة',
+      many: 'غُطس فيه $count مرة',
+      few: 'غُطس فيه $count مرات',
+      two: 'غُطس فيه مرتين',
+      one: 'غُطس فيه مرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trips_siteWishes_divedTooltip => 'غطسة مسجلة هنا تؤشر عليه';
+
+  @override
+  String get trips_siteWishes_menuTooltip => 'خيارات الموقع';
+
+  @override
+  String get trips_siteWishes_planDive => 'خطط لغطسة هنا';
+
+  @override
+  String get trips_siteWishes_openDive => 'فتح الغطسة';
+
+  @override
+  String get trips_siteWishes_openPlannedDive => 'فتح الغطسة المخططة';
+
+  @override
+  String get trips_siteWishes_openSite => 'فتح الموقع';
+
+  @override
+  String get trips_siteWishes_remove => 'إزالة من القائمة';
+
+  @override
+  String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
 
   @override
   String get dashboard_greeting_afternoon => 'مساء الخير';

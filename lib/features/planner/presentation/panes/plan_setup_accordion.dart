@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_gear_weights_section.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_deco_section.dart';
@@ -153,6 +154,7 @@ class _PlanSetupAccordionState extends ConsumerState<PlanSetupAccordion> {
                   if (planSetupSectionKeys.contains(key))
                     HeaderInfoButton(
                       title: title,
+                      endGap: Spacing.s16,
                       content: (context) => planSetupSectionInfo(
                         context.l10n,
                         infoUnits(context),

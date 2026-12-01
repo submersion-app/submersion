@@ -10,11 +10,14 @@ import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dar
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_dives_sitting.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_scan_in_sitting.dart';
+import 'package:submersion/features/trips/presentation/navigation/plan_dive_for_trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/side_trip_tag.dart';
+import 'package:submersion/features/trips/presentation/widgets/site_wishes/trip_site_wish_section.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The Dives tab: every dive on the trip in time order, each opening its
 /// dive (#2845 put it on every trip; it was the liveaboard layout's).
@@ -22,10 +25,15 @@ import 'package:submersion/features/trips/presentation/widgets/side_trip_tag.dar
 /// On a trip page that edits in place (issue #4527) it is the Dives card:
 /// it offers Scan for dives, which unlocks a locked page first, and lists
 /// the dives the scan added in the sitting, marked and with Take out.
+///
+/// On every trip page it offers Plan dive, a new planned dive already on
+/// the trip (issue #5245).
 class TripDivesTab extends ConsumerWidget {
-  final String tripId;
+  final Trip trip;
 
-  const TripDivesTab({super.key, required this.tripId});
+  const TripDivesTab({super.key, required this.trip});
+
+  String get tripId => trip.id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,45 +74,93 @@ class TripDivesTab extends ConsumerWidget {
 
     final scanButton = slots == null
         ? null
-        : Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton.tonalIcon(
-                key: const Key('trip-dives-scan'),
-                icon: const Icon(Icons.playlist_add),
-                label: Text(context.l10n.trips_diveScan_findButton),
-                onPressed: scan,
-              ),
-            ),
+        : FilledButton.tonalIcon(
+            key: const Key('trip-dives-scan'),
+            icon: const Icon(Icons.playlist_add),
+            label: Text(context.l10n.trips_diveScan_findButton),
+            onPressed: scan,
           );
+    // Plan dive, and Scan for dives where the page edits in place. With no
+    // dives yet Plan dive is the way in, so it is the filled button there.
+    Widget actions({required bool empty}) {
+      const icon = Icon(Icons.edit_calendar_outlined);
+      final label = Text(context.l10n.trips_detail_dives_planDive);
+      // Dated from the trip as the page shows it: the sitting's dates while
+      // unlocked, which may not be saved yet.
+      void plan() => planDiveForTrip(context, session?.working ?? trip);
+      return Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(
+          Spacing.s16,
+          Spacing.s12,
+          Spacing.s16,
+          0,
+        ),
+        child: Wrap(
+          alignment: empty ? WrapAlignment.center : WrapAlignment.end,
+          spacing: Spacing.s8,
+          runSpacing: Spacing.s8,
+          children: [
+            if (empty)
+              FilledButton.icon(
+                key: const Key('trip-dives-plan'),
+                onPressed: plan,
+                icon: icon,
+                label: label,
+              )
+            else
+              TextButton.icon(
+                key: const Key('trip-dives-plan'),
+                onPressed: plan,
+                icon: icon,
+                label: label,
+              ),
+            ?scanButton,
+          ],
+        ),
+      );
+    }
 
+    final wishes = TripSiteWishSection(tripId: tripId);
     return divesAsync.when(
       data: (stored) {
         final dives = [...stored, ...held];
-        if (dives.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(context.l10n.trips_detail_dives_empty),
-                ?scanButton,
-              ],
-            ),
-          );
-        }
         // Entry-time order, as the story and the dive list order them.
         final sortedDives = List.of(
           dives,
         )..sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
+        // The site wish list heads the tab, with or without dives: before a
+        // trip it is most of what there is to see.
+        const lead = 2;
         return ListView.builder(
           padding: const EdgeInsets.only(bottom: 16),
-          itemCount: sortedDives.length + 1,
+          itemCount: lead + (sortedDives.isEmpty ? 1 : sortedDives.length),
           itemBuilder: (context, index) {
-            if (index == 0) {
-              return scanButton ?? const SizedBox(height: 16);
+            if (index == 0) return wishes;
+            if (index == 1) {
+              // With no dives the actions sit under the empty message.
+              if (sortedDives.isEmpty) {
+                return const SizedBox(height: Spacing.s16);
+              }
+              return Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: actions(empty: false),
+              );
             }
-            final dive = sortedDives[index - 1];
+            if (sortedDives.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.all(Spacing.s16),
+                child: Column(
+                  children: [
+                    Text(
+                      context.l10n.trips_detail_dives_empty,
+                      textAlign: TextAlign.center,
+                    ),
+                    actions(empty: true),
+                  ],
+                ),
+              );
+            }
+            final dive = sortedDives[index - lead];
             final isHeld = heldIds.contains(dive.id);
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
