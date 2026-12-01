@@ -200,9 +200,14 @@ two; under them one strip of sliders and the try-out line.
   minimum (about 240) and a maximum (about 520); it is not stretched to
   the window's height, so no tile is mostly empty. The left column scrolls
   on its own when the window is shorter than its content.
-- Sizes to hold: in a 1250 wide window area the side diver is at least as
-  tall as today's 260 and the rear tile at least as wide as today's 340;
-  at 1700 both are about one and a half times today's.
+- Sizes to hold, with the viewport as it is: in a 1250 wide window area
+  (a 13 or 14 inch laptop) the side diver is at least 240 tall and the
+  rear tile at least 300 wide, which is about today's size at its best
+  (260 and 340); in a 1700 wide one the side diver is at least 375 tall
+  and the rear tile at least 480 wide, close to one and a half times
+  today's. Tightening the viewport is what makes the laptop case bigger
+  than today, so the builder measures it and tightens it as far as every
+  pose allows.
 - **Sliders:** Arms and Knees sit under the side view (as decided on
   2026-11-29); Cylinder height sits under the rear view when there is a
   back cylinder; Time in the dive runs under both, with the clock, depth
@@ -341,7 +346,7 @@ Long names end in an ellipsis with the full name as a tooltip.
 
 - **Medium, 600 to 1099:** the bar and the two tiles side by side stay
   pinned; under them the slider strip and the panel's sections scroll,
-  full width, Weights and Gear rows in two columns from 640. The diver
+  full width, Weights and Gear side by side from 640. The diver
   therefore stays in sight while a weight is typed. The pinned tiles take
   at most about two fifths of the window's height.
 - **Phone, under 600:** the bar (pinned); the side view; Arms and Knees;
