@@ -155,31 +155,43 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      TrimWorkbenchBar(
-        startSwitch: widget.startSwitch,
-        header: widget.header,
-        controller: widget.controller,
-        units: widget.units,
-        resetKey: TrimWorkbench.resetKey,
-      ),
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth;
-            _wide = width >= TrimWorkbench.wideFrom;
-            if (_wide) return _wideLayout(context);
-            return _scrollingLayout(
-              context,
-              sideBySide: width >= TrimWorkbench.mediumFrom,
-            );
-          },
-        ),
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final bar = TrimWorkbenchBar(
+      startSwitch: widget.startSwitch,
+      header: widget.header,
+      controller: widget.controller,
+      units: widget.units,
+      resetKey: TrimWorkbench.resetKey,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final phone = width < TrimWorkbench.mediumFrom;
+        // At large text on a phone a pinned bar would take most of the
+        // screen: it scrolls away with the page instead.
+        if (phone &&
+            MediaQuery.textScalerOf(context).scale(1) >=
+                _scrollingBarFromScale) {
+          return _scrollingLayout(context, sideBySide: false, leading: bar);
+        }
+        _wide = width >= TrimWorkbench.wideFrom;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            bar,
+            Expanded(
+              child: _wide
+                  ? _wideLayout(context)
+                  : _scrollingLayout(context, sideBySide: !phone),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// The text size from which a phone's bar scrolls with the page.
+  static const double _scrollingBarFromScale = 1.5;
 
   /// The sections under their rule, in order: the rig, weights, gear.
   List<Widget> _sections(BuildContext context) {
@@ -278,7 +290,11 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
   /// With [sideBySide] the two divers stand side by side and Weights and
   /// Gear share a row from [_sideBySideFrom]; without (a phone) the divers
   /// are stacked, the side view's sliders right under it.
-  Widget _scrollingLayout(BuildContext context, {required bool sideBySide}) {
+  Widget _scrollingLayout(
+    BuildContext context, {
+    required bool sideBySide,
+    Widget? leading,
+  }) {
     final c = widget.controller;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -292,6 +308,7 @@ class _TrimWorkbenchState extends State<TrimWorkbench> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
+          ?leading,
           if (c == null)
             _waiting()
           else ...[

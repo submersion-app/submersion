@@ -252,14 +252,20 @@ class _DiveHeader extends StatelessWidget {
     final small = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: Spacing.s8,
-      runSpacing: Spacing.s4,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxDetailsWidth),
-          child: Column(
+    final whenText = units.formatDateTime(when, l10n: l10n);
+    // On a phone the dive takes one line, its place and time a tap away,
+    // so the pinned bar leaves room for the divers (issue #5249).
+    final details = MediaQuery.sizeOf(context).width < TrimWorkbench.mediumFrom
+        ? Tooltip(
+            message: [if (place.isNotEmpty) place, whenText].join('\n'),
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall,
+            ),
+          )
+        : Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -277,20 +283,36 @@ class _DiveHeader extends StatelessWidget {
                   style: small,
                 ),
               Text(
-                units.formatDateTime(when, l10n: l10n),
+                whenText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: small,
               ),
             ],
+          );
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Spacing.s8,
+      runSpacing: Spacing.s4,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxDetailsWidth),
+          child: details,
+        ),
+        if (MediaQuery.sizeOf(context).width < TrimWorkbench.mediumFrom)
+          IconButton(
+            key: TrimDiveStart.changeDiveKey,
+            tooltip: l10n.trim_calculator_changeDive,
+            onPressed: onChangeDive,
+            icon: const Icon(Icons.swap_horiz),
+          )
+        else
+          TextButton.icon(
+            key: TrimDiveStart.changeDiveKey,
+            onPressed: onChangeDive,
+            icon: const Icon(Icons.swap_horiz),
+            label: Text(l10n.trim_calculator_changeDive),
           ),
-        ),
-        TextButton.icon(
-          key: TrimDiveStart.changeDiveKey,
-          onPressed: onChangeDive,
-          icon: const Icon(Icons.swap_horiz),
-          label: Text(l10n.trim_calculator_changeDive),
-        ),
       ],
     );
   }

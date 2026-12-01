@@ -277,6 +277,19 @@ void main() {
     }
   });
 
+  testWidgets('on a phone at large text the bar scrolls away with the page', (
+    tester,
+  ) async {
+    await pump(tester, size: phone, rig: long, textScale: 2);
+    final before = top(tester, find.text('SWITCH'));
+    await tester.dragFrom(
+      tester.getCenter(find.text('SWITCH')),
+      const Offset(0, -300),
+    );
+    await tester.pump();
+    expect(top(tester, find.text('SWITCH')), lessThan(before - 200));
+  });
+
   testWidgets('the bar gives the dive, the verdict in words, and Level me', (
     tester,
   ) async {

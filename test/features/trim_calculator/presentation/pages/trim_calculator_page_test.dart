@@ -32,6 +32,7 @@ import 'package:submersion/features/trim_calculator/presentation/providers/trim_
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_dive_picker.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_figure.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_workbench.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_workbench_bar.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -57,8 +58,9 @@ void main() {
     PlanTrimSource? Function()? planSourceOf,
     bool withCylinderPreset = true,
     Widget Function(Widget page)? host,
+    double width = 400,
   }) async {
-    tester.view.physicalSize = const Size(800, 6000);
+    tester.view.physicalSize = Size(width * 2, 6000);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
     final base = await getBaseOverrides(
@@ -308,9 +310,8 @@ void main() {
     expect(find.byType(TrimDiveStart), findsNothing);
   });
 
-  testWidgets('the header names the site, where it is, and when', (
-    tester,
-  ) async {
+  testWidgets('on a desktop the header names the site, where it is, and '
+      'when', (tester) async {
     const units = UnitFormatter(AppSettings());
     final atSite = Dive(
       id: 'd1',
@@ -325,6 +326,7 @@ void main() {
     );
     await pump(
       tester,
+      width: 1400,
       diveId: 'd1',
       dives: {'d1': atSite},
       outcomes: {'d1': buoyancyOutcome()},
@@ -334,6 +336,44 @@ void main() {
     expect(
       find.text('${units.formatDate(when)} at ${units.formatTime(when)}'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('on a phone the dive takes one line, its place and time in a '
+      'tooltip, and the bar stays short', (tester) async {
+    const units = UnitFormatter(AppSettings());
+    final atSite = Dive(
+      id: 'd1',
+      dateTime: when,
+      diveNumber: 12,
+      site: const DiveSite(
+        id: 's1',
+        name: 'Salt Pier',
+        region: 'Bonaire',
+        country: 'Caribbean Netherlands',
+      ),
+    );
+    await pump(
+      tester,
+      width: 360,
+      diveId: 'd1',
+      dives: {'d1': atSite},
+      outcomes: {'d1': buoyancyOutcome()},
+    );
+    expect(find.text('#12 · Salt Pier'), findsOneWidget);
+    expect(find.text(atSite.site!.locationString), findsNothing);
+    final whenText = '${units.formatDate(when)} at ${units.formatTime(when)}';
+    expect(find.text(whenText), findsNothing);
+    expect(
+      find.byTooltip('${atSite.site!.locationString}\n$whenText'),
+      findsOneWidget,
+    );
+    // About 150 with the app's own font, a fifth of a 780 tall phone; the
+    // test font draws every letter a full square wide, so it gets a little
+    // more room. It was 352 before the bar was made compact.
+    expect(
+      tester.getSize(find.byType(TrimWorkbenchBar)).height,
+      lessThanOrEqualTo(210),
     );
   });
 

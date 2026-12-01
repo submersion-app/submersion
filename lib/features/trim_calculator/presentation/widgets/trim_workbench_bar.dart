@@ -22,6 +22,9 @@ class TrimWorkbenchBar extends StatelessWidget {
   });
 
   final Widget startSwitch;
+
+  /// Under this width (a phone) the actions show as icons.
+  static const double _phoneBelow = 600;
   final UnitFormatter units;
   final Key resetKey;
 
@@ -75,24 +78,50 @@ class TrimWorkbenchBar extends StatelessWidget {
   Widget _reading(BuildContext context, TrimTryoutController c) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Wrap(
-      alignment: WrapAlignment.end,
+    final phone = MediaQuery.sizeOf(context).width < _phoneBelow;
+    final verdict = Wrap(
+      alignment: phone ? WrapAlignment.start : WrapAlignment.end,
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: Spacing.s12,
-      runSpacing: Spacing.s8,
+      runSpacing: Spacing.s4,
       children: [
         Text(
           trimVerdictLine(c.result, l10n),
           style: theme.textTheme.titleSmall,
         ),
         TrimLevelMe(controller: c, units: units),
-        if (c.isChanged)
+        if (c.isChanged && !phone)
           Text(
             l10n.trim_bar_changed,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+      ],
+    );
+    if (phone) {
+      // One row: the verdict and Level me, with Reset as an icon at its
+      // end, so the pinned bar leaves the screen to the divers.
+      return Row(
+        children: [
+          Expanded(child: verdict),
+          const SizedBox(width: Spacing.s8),
+          IconButton.outlined(
+            key: resetKey,
+            tooltip: l10n.trim_tryout_reset,
+            onPressed: c.isChanged ? c.reset : null,
+            icon: const Icon(Icons.restart_alt),
+          ),
+        ],
+      );
+    }
+    return Wrap(
+      alignment: WrapAlignment.end,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Spacing.s12,
+      runSpacing: Spacing.s8,
+      children: [
+        verdict,
         OutlinedButton.icon(
           key: resetKey,
           onPressed: c.isChanged ? c.reset : null,
