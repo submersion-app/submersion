@@ -84,6 +84,7 @@ grouped into sections:
 |---------|---------------|
 | **Deco stops** | The modelled decompression stops. |
 | **Ceiling** | The current decompression ceiling: the shallowest depth you may safely ascend to. Zero (no ceiling) for a no-stop dive. |
+| **Deco zone** | The depth where your most loaded tissue is exactly at the pressure around you. Shallower than the line, you are decompressing. A dot marks where your final ascent enters it. Off by default, and only offered on a dive that needed decompression stops. |
 | **NDL** | No-Decompression Limit: how long you could remain at the current depth before incurring a mandatory stop. Reads `DECO` once you are in obligation. |
 | **TTS** | Time To Surface: the mandatory time to the surface, your ascent plus any required decompression stops. The recommended safety stop is not included. |
 | **GTR** | Gas Time Remaining: how long you could stay at the current depth, at your recent consumption, before a direct ascent would leave only your reserve pressure. Blank while you have a deco ceiling. |

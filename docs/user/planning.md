@@ -139,10 +139,14 @@ different cylinder starts full. A pressure you fill or type stays.
 
 The results pane leads with **Runtime**, **NDL** (or **TTS** once the dive needs
 decompression), **CNS** and the number of **Warnings**, and the same figures sit
-as chips under the chart. The chart draws the ceiling, gas switches and stops.
+as chips under the chart. The chart draws the ceiling, gas switches and stops,
+and the deco zone when **Deco zone** is switched on under **Settings >
+Appearance > Default Visible Metrics**.
 
 - **Decompression Schedule** lists each stop's depth, duration, runtime and gas,
   or "No decompression required". Tap a stop to set a minimum time for it.
+  "Deco zone from" gives the depth where the ascent starts to decompress you,
+  usually well below the first stop.
 - **Gas Consumption** shows, for each cylinder, the gas used, the pressure left at
   the end, the turn pressure and the minimum gas.
   On a semi-closed loop the supply is charged at what the loop draws: the

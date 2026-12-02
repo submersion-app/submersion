@@ -20,6 +20,8 @@ Common diving and app terms used throughout this guide, in alphabetical order.
 
 **Decompression (deco):** The controlled ascent needed when the inert gas in one or more tissue compartments is too high to allow a direct ascent to the surface. Once you have a deco obligation, Submersion works out the stops (depths and times) needed to off-gas safely before surfacing. See [Dive Profiles & Deco](dive-profiles.md).
 
+**Deco zone:** Everything shallower than the depth where the most loaded tissue is exactly at the surrounding pressure. Below that depth no tissue gives off gas faster than the pressure around it allows, so decompression starts where the ascent crosses it. Gradient factors do not move it.
+
 **Diluent:** On a closed-circuit rebreather, the gas mixed with pure oxygen in the breathing loop to provide inert gas and volume. Common diluents are air, nitrox and trimix. Submersion records the diluent in the CCR section of the dive form. See [Logging Dives](dive-logging.md).
 
 **EAD (equivalent air depth):** The depth at which air would give the same nitrogen partial pressure as a nitrox mix at the actual depth. A dive to 30 m on EAN32 has an EAD of about 24 m, so a longer NDL than air. See [Planning & Calculators](planning.md).
