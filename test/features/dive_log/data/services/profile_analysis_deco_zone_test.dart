@@ -92,6 +92,15 @@ void main() {
     expect(copy.decoZoneEntry, analysis.decoZoneEntry);
   });
 
+  test('copyWith replaces the curve and the entry', () {
+    final copy = analyze(40, 30).copyWith(
+      decoZoneCurve: const [0, 12, 0],
+      decoZoneEntry: (seconds: 10, depthMeters: 12),
+    );
+    expect(copy.decoZoneCurve, [0, 12, 0]);
+    expect(copy.decoZoneEntry, (seconds: 10.0, depthMeters: 12.0));
+  });
+
   test('the dive own surface pressure and water are used', () {
     const lake = DiveEnvironment(
       surfacePressureBar: 0.85,

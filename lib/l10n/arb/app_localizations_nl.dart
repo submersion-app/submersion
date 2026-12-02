@@ -9105,11 +9105,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => 'Opstijgsnelheid (lijn)';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'Decozone $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'Plafond';
 
   @override

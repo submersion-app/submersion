@@ -8814,11 +8814,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => '浮上速度ライン';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return '減圧ゾーン $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'シーリング';
 
   @override

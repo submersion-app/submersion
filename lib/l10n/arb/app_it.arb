@@ -2951,7 +2951,6 @@
   "diveLog_fullscreenProfile_title": "Profilo immersione #{number}",
   "diveLog_legend_label_ascentRate": "Velocità di risalita",
   "diveLog_legend_label_ascentRateLine": "Linea velocità di risalita",
-  "diveLog_chart_decoZoneEntry": "Zona deco {depth}",
   "diveLog_legend_label_ceiling": "Ceiling",
   "diveLog_legend_label_ceilingCalculated": "Ceiling (calc.)",
   "diveLog_legend_label_decoStops": "Soste deco",

@@ -9141,11 +9141,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Felszállási sebesség vonal';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'Dekózóna $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'Plafon';
 
   @override

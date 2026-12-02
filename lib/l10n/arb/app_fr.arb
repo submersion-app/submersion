@@ -2951,7 +2951,6 @@
   "diveLog_fullscreenProfile_title": "Profil de la plongée n{number}",
   "diveLog_legend_label_ascentRate": "Vitesse de remontée",
   "diveLog_legend_label_ascentRateLine": "Courbe de vitesse de remontée",
-  "diveLog_chart_decoZoneEntry": "Zone de déco {depth}",
   "diveLog_legend_label_ceiling": "Plafond",
   "diveLog_legend_label_ceilingCalculated": "Plafond (calc.)",
   "diveLog_legend_label_decoStops": "Paliers de décompression",

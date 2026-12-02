@@ -3232,7 +3232,6 @@
   "diveLog_fullscreenProfile_title": "Perfil do Mergulho #{number}",
   "diveLog_legend_label_ascentRate": "Taxa de Subida",
   "diveLog_legend_label_ascentRateLine": "Linha da Taxa de Subida",
-  "diveLog_chart_decoZoneEntry": "Zona de deco {depth}",
   "diveLog_legend_label_ceiling": "Teto",
   "diveLog_legend_label_ceilingCalculated": "Teto (calc.)",
   "diveLog_legend_label_decoStops": "Paradas Deco",

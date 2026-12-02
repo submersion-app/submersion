@@ -20,6 +20,7 @@ List<DiveTerm> profileOverlayTerms(
   return [
     if (config.hasNdlData && state.showNdl) DiveTerm.ndl,
     if (config.hasCeilingCurve && state.showCeiling) DiveTerm.ceiling,
+    if (config.hasDecoZone && state.showDecoZone) DiveTerm.decoZone,
     if (config.hasDecoStopCurve && state.showDecoStops) DiveTerm.decoStops,
     if (config.hasTtsData && state.showTts) DiveTerm.tts,
     if (config.hasGtrData && state.showGtr) DiveTerm.gtr,

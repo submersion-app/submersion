@@ -5427,8 +5427,6 @@
   "diveLog_fullscreenProfile_title": "Dive #{number} Profile",
   "diveLog_legend_label_ascentRate": "Ascent Rate",
   "diveLog_legend_label_ascentRateLine": "Ascent Rate Line",
-  "diveLog_chart_decoZoneEntry": "Deco zone {depth}",
-  "@diveLog_chart_decoZoneEntry": {"placeholders": {"depth": {"type": "String"}}},
   "diveLog_legend_label_ceiling": "Ceiling",
   "diveLog_legend_label_ceilingCalculated": "Ceiling (calc)",
   "diveLog_legend_label_decoStops": "Deco stops",

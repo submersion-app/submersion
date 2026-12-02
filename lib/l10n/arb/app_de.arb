@@ -3258,7 +3258,6 @@
   "diveLog_fullscreenProfile_title": "Tauchgang #{number} Profil",
   "diveLog_legend_label_ascentRate": "Aufstiegsgeschwindigkeit",
   "diveLog_legend_label_ascentRateLine": "Aufstiegsgeschwindigkeit (Linie)",
-  "diveLog_chart_decoZoneEntry": "Dekozone {depth}",
   "diveLog_legend_label_ceiling": "Ceiling",
   "diveLog_legend_label_ceilingCalculated": "Ceiling (ber.)",
   "diveLog_legend_label_decoStops": "Dekostopps",

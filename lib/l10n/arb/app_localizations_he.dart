@@ -8958,11 +8958,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => 'קו קצב עלייה';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'אזור דקו $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'תקרה';
 
   @override

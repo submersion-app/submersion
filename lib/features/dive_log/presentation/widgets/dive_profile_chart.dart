@@ -10,6 +10,7 @@ import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_profile_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/gas_switch/gas_switch_efficiency.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/profile_deco_zone_line.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/species_profile_overlay.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/icd_calculator_providers.dart'
     show icdWarningsEnabledProvider;
@@ -106,7 +108,7 @@ const double ceilingFillAlpha = 0.10;
 /// across a banded scale (issue #2228 follow-up), so they never drive the
 /// right axis, but that is no reason to leave them out of the same
 /// hover-highlight/bold-row treatment every axis-driven metric gets.
-enum ChartOnlyMetric { ceiling, decoStop, mod, depth }
+enum ChartOnlyMetric { ceiling, decoStop, mod, depth, decoZone }
 
 /// Which of the three mutually exclusive ways [DiveProfileChart] shows the
 /// touched/hovered sample's readout.
@@ -322,6 +324,13 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   // Decompression visualization data (optional)
   /// Ceiling curve in meters, same length as profile
   final List<double>? ceilingCurve;
+
+  /// The deco zone in meters, same length as profile, negative above the
+  /// surface (issue #5275). Null or empty offers nothing.
+  final List<double>? decoZoneCurve;
+
+  /// Where the final ascent enters the deco zone.
+  final DecoZoneEntry? decoZoneEntry;
 
   /// Deco stop levels in meters, same length as profile. Drawn as a stepped
   /// band from the stop depth up to the surface.
@@ -878,6 +887,8 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.depthAndPressureOnly = false,
     this.emphasizedTankId,
     this.ceilingCurve,
+    this.decoZoneCurve,
+    this.decoZoneEntry,
     this.decoStopCurve,
     this.labelCeilingAsCalculated = false,
     this.ascentRates,
@@ -1001,6 +1012,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
 
   // Decompression visualization toggles
   bool _showCeiling = true;
+  bool _showDecoZone = false;
   bool _showDecoStops = true;
   bool _showAscentRateColors = false;
   bool _showAscentRateLine = false;
@@ -2306,6 +2318,19 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       }
     }
 
+    // Deco zone: no row on a dive that owed no deco, as with the deco stop.
+    if (_showDecoZone && _hasDecoZone) {
+      final zone = _curveValueAt(widget.decoZoneCurve, spot.spotIndex);
+      rows.add(
+        TooltipRow(
+          label: l10n.diveLog_legend_label_decoZone,
+          value: zone != null && zone > 0 ? units.formatDepth(zone) : '-',
+          bulletColor: _metricColor(ProfileMetric.decoZone),
+          metric: ChartOnlyMetric.decoZone,
+        ),
+      );
+    }
+
     // Deco stop. Mirrors the in-chart tooltip row so the panel and fullscreen
     // readouts report the band they are already drawing. Unlike the other
     // rows in this method, a null curve omits the row entirely rather than
@@ -3140,6 +3165,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _showSac = false;
     _showCeiling = false;
     _showDecoStops = false;
+    _showDecoZone = false;
     _showAscentRateColors = false;
     _showAscentRateLine = false;
     _showEvents = false;
@@ -3265,6 +3291,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _showHeartRate = legendState.showHeartRate;
     _showSac = legendState.showSac;
     _showCeiling = legendState.showCeiling;
+    _showDecoZone = legendState.showDecoZone;
     _showDecoStops = legendState.showDecoStops;
     _showAscentRateColors = legendState.showAscentRateColors;
     _showAscentRateLine = legendState.showAscentRateLine;
@@ -3360,6 +3387,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       hasHeartRateData: hasHeartRateData,
       hasSacCurve: widget.sacCurve != null && widget.sacCurve!.isNotEmpty,
       hasCeilingCurve: widget.ceilingCurve != null,
+      hasDecoZone: _hasDecoZone,
       labelCeilingAsCalculated: widget.labelCeilingAsCalculated,
       hasDecoStopCurve:
           widget.decoStopCurve != null && widget.decoStopCurve!.isNotEmpty,
@@ -4159,6 +4187,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _analysisSig = _sigOf([
       commonSig,
       identityHashCode(widget.ceilingCurve),
+      identityHashCode(widget.decoZoneCurve),
       identityHashCode(widget.decoStopCurve),
       identityHashCode(widget.ndlCurve),
       identityHashCode(widget.ppO2Curve),
@@ -4415,6 +4444,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
               ? [_buildCeilingLine(units)]
               : const <LineChartBarData>[];
 
+          // Deco zone (issue #5275), at its real depth like the ceiling.
+          final decoZoneLines = _showDecoZone && _hasDecoZone
+              ? [_buildDecoZoneLine(units)]
+              : const <LineChartBarData>[];
+
           // NDL line (if showing)
           final ndlLines = (_showNdl && widget.ndlCurve != null)
               ? [_buildNdlLine(metricBand)]
@@ -4543,6 +4577,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           return [
             ..._tagAll(decoStopBand, ChartOnlyMetric.decoStop),
             ..._tagAll(ceilingLines, ChartOnlyMetric.ceiling),
+            ..._tagAll(decoZoneLines, ChartOnlyMetric.decoZone),
             ..._tagAll(ndlLines, ProfileRightAxisMetric.ndl),
             ..._tagAll(ppO2Lines, ProfileRightAxisMetric.ppO2),
             ..._tagAll(ppN2Lines, ProfileRightAxisMetric.ppN2),
@@ -5573,6 +5608,21 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                 ),
               );
             },
+          ),
+        // Where the ascent enters the deco zone (issue #5275).
+        if (_showDecoZone && _hasDecoZone && widget.decoZoneEntry != null)
+          Positioned.fill(
+            key: const ValueKey('decoZoneEntryLayer'),
+            child: DecoZoneEntryLayer(
+              seconds: widget.decoZoneEntry!.seconds,
+              depth: units.convertDepth(widget.decoZoneEntry!.depthMeters),
+              color: _metricColor(ProfileMetric.decoZone),
+              insets: plotInsets,
+              visibleMinSeconds: visibleMinX,
+              visibleMaxSeconds: visibleMaxX,
+              visibleMinDepth: visibleMinDepth,
+              visibleMaxDepth: visibleMaxDepth,
+            ),
           ),
         // Annotation dots (#4109): on the depth curve at each annotation's
         // time, tappable for the popup. A Listener layer that lets every
@@ -6889,6 +6939,16 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _decimatedCurveIndices,
     _withFlatSurfaceLeadIn,
     _seriesGetsLeadIn,
+  );
+
+  bool get _hasDecoZone => widget.decoZoneCurve?.isNotEmpty ?? false;
+
+  LineChartBarData _buildDecoZoneLine(UnitFormatter units) => buildDecoZoneLine(
+    _metricColor(ProfileMetric.decoZone),
+    units,
+    widget.decoZoneCurve!,
+    widget.profile,
+    _decimatedCurveIndices,
   );
 
   /// Build NDL (No Decompression Limit) line

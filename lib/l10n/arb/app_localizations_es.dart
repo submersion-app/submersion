@@ -9165,11 +9165,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Línea de velocidad de ascenso';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'Zona de deco $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'Techo';
 
   @override

@@ -9153,11 +9153,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aufstiegsgeschwindigkeit (Linie)';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'Dekozone $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'Ceiling';
 
   @override

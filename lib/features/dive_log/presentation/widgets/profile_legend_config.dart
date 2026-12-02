@@ -74,6 +74,9 @@ class ProfileLegendConfig {
   final bool hasSacCurve;
   final bool hasCeilingCurve;
 
+  /// The dive owed deco, so the deco zone line can be offered (#5275).
+  final bool hasDecoZone;
+
   /// The active source's band is the computer's stops while its ceiling line
   /// is calculated, so the ceiling is named "Ceiling (calc)" (issue #2552).
   final bool labelCeilingAsCalculated;
@@ -184,6 +187,7 @@ class ProfileLegendConfig {
     this.hasHeartRateData = false,
     this.hasSacCurve = false,
     this.hasCeilingCurve = false,
+    this.hasDecoZone = false,
     this.labelCeilingAsCalculated = false,
     this.hasDecoStopCurve = false,
     this.hasAscentRates = false,
@@ -239,6 +243,7 @@ class ProfileLegendConfig {
   /// Whether any secondary toggles should be shown
   bool get hasSecondaryToggles =>
       hasCeilingCurve ||
+      hasDecoZone ||
       hasDecoStopCurve ||
       hasHeartRateData ||
       hasSacCurve ||

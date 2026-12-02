@@ -154,6 +154,24 @@ void main() {
       expect(labels(content), isNot(contains(label(DiveTerm.ceiling))));
       expect(labels(content), isNot(contains(label(DiveTerm.decoStops))));
     });
+
+    test('explains the deco zone only where the card shows it', () {
+      final shown = decoStatusInfo(
+        l10n,
+        units,
+        inDeco: false,
+        hasStops: false,
+        hasDecoZone: true,
+      );
+      final hidden = decoStatusInfo(
+        l10n,
+        units,
+        inDeco: false,
+        hasStops: false,
+      );
+      expect(labels(shown), contains(label(DiveTerm.decoZone)));
+      expect(labels(hidden), isNot(contains(label(DiveTerm.decoZone))));
+    });
   });
 
   test('oxygen toxicity always explains the OTU windows the card shows', () {

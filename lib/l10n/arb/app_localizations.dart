@@ -14396,12 +14396,6 @@ abstract class AppLocalizations {
   /// **'Ascent Rate Line'**
   String get diveLog_legend_label_ascentRateLine;
 
-  /// No description provided for @diveLog_chart_decoZoneEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'Deco zone {depth}'**
-  String diveLog_chart_decoZoneEntry(String depth);
-
   /// No description provided for @diveLog_legend_label_ceiling.
   ///
   /// In en, this message translates to:

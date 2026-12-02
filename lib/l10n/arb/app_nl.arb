@@ -3232,7 +3232,6 @@
   "diveLog_fullscreenProfile_title": "Duik #{number} profiel",
   "diveLog_legend_label_ascentRate": "Opstijgsnelheid",
   "diveLog_legend_label_ascentRateLine": "Opstijgsnelheid (lijn)",
-  "diveLog_chart_decoZoneEntry": "Decozone {depth}",
   "diveLog_legend_label_ceiling": "Plafond",
   "diveLog_legend_label_ceilingCalculated": "Plafond (ber.)",
   "diveLog_legend_label_decoStops": "Decostops",

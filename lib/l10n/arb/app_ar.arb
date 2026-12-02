@@ -3232,7 +3232,6 @@
   "diveLog_fullscreenProfile_title": "ملف الغوصة #{number}",
   "diveLog_legend_label_ascentRate": "معدل الصعود",
   "diveLog_legend_label_ascentRateLine": "خط معدل الصعود",
-  "diveLog_chart_decoZoneEntry": "نطاق تخفيف الضغط {depth}",
   "diveLog_legend_label_ceiling": "السقف",
   "diveLog_legend_label_ceilingCalculated": "السقف (محسوب)",
   "diveLog_legend_label_decoStops": "توقفات تخفيف الضغط",

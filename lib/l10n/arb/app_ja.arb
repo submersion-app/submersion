@@ -2830,7 +2830,6 @@
   "diveLog_fullscreenProfile_title": "ダイブ#{number}のプロファイル",
   "diveLog_legend_label_ascentRate": "浮上速度",
   "diveLog_legend_label_ascentRateLine": "浮上速度ライン",
-  "diveLog_chart_decoZoneEntry": "減圧ゾーン {depth}",
   "diveLog_legend_label_ceiling": "シーリング",
   "diveLog_legend_label_ceilingCalculated": "シーリング（計算）",
   "diveLog_legend_label_decoStops": "減圧停止",

@@ -8687,11 +8687,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => '上升速率曲线';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return '减压区 $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => '上升限制';
 
   @override

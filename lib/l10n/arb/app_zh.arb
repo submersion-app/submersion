@@ -3340,7 +3340,6 @@
   "diveLog_fullscreenProfile_title": "潜水 #{number} 轮廓",
   "diveLog_legend_label_ascentRate": "上升速率",
   "diveLog_legend_label_ascentRateLine": "上升速率曲线",
-  "diveLog_chart_decoZoneEntry": "减压区 {depth}",
   "diveLog_legend_label_ceiling": "上升限制",
   "diveLog_legend_label_ceilingCalculated": "上升限制（计算）",
   "diveLog_legend_label_decoStops": "减压停留",

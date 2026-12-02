@@ -42,7 +42,8 @@ crosses it. Through the deco the diver stays shallower than the curve.
 - A deco zone curve on the planner graph (live plan and bailout view;
   dashed, like its ceiling) and on the logged dive profile graph (detail, fullscreen, pinned
   strip, the planner's logged dive chart).
-- An entry marker where the final ascent enters the zone, labelled with its depth in the diver's depth unit ("Deco zone 45 m").
+- An entry marker, a dot without text, where the final ascent enters the
+  zone.
 - The entry depth as a figure in the plan's deco schedule section, so the
   plan reads like MultiDeco's report.
 - For a logged dive, the deco zone depth at the cursor in the Deco Status
@@ -154,7 +155,7 @@ My calls, accepted by the diver with the approach:
   live plan, the ghost preview and the bailout view.
 - `PlanChartBackdropPainter` (or the series painter) draws a dashed line
   with `dashedPolyline`; the palette gains `decoZoneLine`. The entry marker
-  is a small dot with a depth label, kept clear of the stop tags.
+  is a small dot without text.
 - The deco schedule section shows "Deco zone from 45 m" above the runtime
   table when the plan owes deco. Shown regardless of the graph toggle: it
   is a plan figure, like the first stop.
@@ -187,8 +188,8 @@ My calls, accepted by the diver with the approach:
 ### Text
 
 New strings in all 12 locales: the legend and toggle label, the readout
-and panel label, the entry label with a depth placeholder, the plan figure,
-the default-metric setting, and the info term's label and body.
+and panel label, the plan figure, the default-metric
+setting, and the info term's label and body.
 `docs/user/` gets a short paragraph where the ceiling line is described.
 
 ## Testing
@@ -203,12 +204,11 @@ the default-metric setting, and the info term's label and body.
   the setting; no row on a no-deco dive; the migration and sync fallback.
 - The range of divers: a 6 m reef dive (nothing shown), a 30 m air dive
   with a few minutes of deco, and a 100 m trimix dive with stops from 60 m,
-  at phone and desktop widths; the entry label does not collide with the
-  first stop tag.
+  at phone and desktop widths.
 
 ## Left to the builder
 
 - Exact colour of the new swatch and the line's dash pattern, from the
   UI conventions.
-- Marker shape and label placement.
+- Marker size.
 - Whether the planner line lives in the backdrop or the series painter.

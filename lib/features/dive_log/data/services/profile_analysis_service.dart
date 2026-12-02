@@ -527,6 +527,8 @@ class ProfileAnalysis {
     String? inputsFingerprint,
     GasSwitchEfficiency? gasSwitchEfficiency,
     CounterdiffusionAnalysis? counterdiffusion,
+    List<double>? decoZoneCurve,
+    DecoZoneEntry? decoZoneEntry,
   }) {
     return ProfileAnalysis(
       ascentRates: ascentRates ?? this.ascentRates,
@@ -573,8 +575,8 @@ class ProfileAnalysis {
       inputsFingerprint: inputsFingerprint ?? this.inputsFingerprint,
       gasSwitchEfficiency: gasSwitchEfficiency ?? this.gasSwitchEfficiency,
       counterdiffusion: counterdiffusion ?? this.counterdiffusion,
-      decoZoneCurve: decoZoneCurve,
-      decoZoneEntry: decoZoneEntry,
+      decoZoneCurve: decoZoneCurve ?? this.decoZoneCurve,
+      decoZoneEntry: decoZoneEntry ?? this.decoZoneEntry,
     );
   }
 

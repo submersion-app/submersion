@@ -104,10 +104,12 @@ class PinnedStripPainter extends CustomPainter {
     this.morph = 1,
     this.ndlCurve,
     this.ceilingCurve,
+    this.decoZoneCurve,
     this.decoStopCurve,
     this.surfaceColor = const Color(0x00000000),
     this.ndlColor = ProfileMetricColors.ndl,
     this.ceilingColor = ProfileMetricColors.ceiling,
+    this.decoZoneColor = ProfileMetricColors.decoZone,
     this.maxDepthColor = ProfileMetricColors.maxDepth,
     this.curveHeight = kPinnedStripHeight,
     this.extraMaxDepthMeters = 0,
@@ -131,6 +133,10 @@ class PinnedStripPainter extends CustomPainter {
   /// obligation.
   final List<double>? ceilingCurve;
 
+  /// The deco zone in metres, index-aligned with [profile], negative above
+  /// the surface (issue #5275). Null while its line is off.
+  final List<double>? decoZoneCurve;
+
   /// Deco stop depth in metres, index-aligned with [profile]; zero with no
   /// obligation.
   final List<double>? decoStopCurve;
@@ -142,6 +148,7 @@ class PinnedStripPainter extends CustomPainter {
   /// diver's chart colours, as the full chart draws them.
   final Color ndlColor;
   final Color ceilingColor;
+  final Color decoZoneColor;
   final Color maxDepthColor;
 
   /// Height of the strip's curve area: the whole strip (issue #4509), taller
@@ -419,6 +426,7 @@ class PinnedStripPainter extends CustomPainter {
         fillAlpha: ceilingFillAlpha,
       );
     }
+    if (decoZoneCurve case final zone?) _paintDecoZone(canvas, m, zone);
     canvas.drawPath(
       line,
       Paint()
@@ -431,6 +439,27 @@ class PinnedStripPainter extends CustomPainter {
     _paintMaxDepth(canvas, m);
   }
 
+  void _paintDecoZone(Canvas canvas, PlotMapping m, List<double> zone) {
+    final path = Path();
+    var drawing = false;
+    for (var i = 0; i < profile.length && i < zone.length; i++) {
+      if (zone[i] <= 0) {
+        drawing = false;
+        continue;
+      }
+      final o = m.project(profile[i].timestamp, zone[i]);
+      drawing ? path.lineTo(o.dx, o.dy) : path.moveTo(o.dx, o.dy);
+      drawing = true;
+    }
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = decoZoneColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
   @override
   bool shouldRepaint(PinnedStripPainter old) =>
       old.profile != profile ||
@@ -440,10 +469,12 @@ class PinnedStripPainter extends CustomPainter {
       old.from != from ||
       old.ndlCurve != ndlCurve ||
       old.ceilingCurve != ceilingCurve ||
+      old.decoZoneCurve != decoZoneCurve ||
       old.decoStopCurve != decoStopCurve ||
       old.surfaceColor != surfaceColor ||
       old.ndlColor != ndlColor ||
       old.ceilingColor != ceilingColor ||
+      old.decoZoneColor != decoZoneColor ||
       old.maxDepthColor != maxDepthColor ||
       old.curveHeight != curveHeight ||
       old.extraMaxDepthMeters != extraMaxDepthMeters;

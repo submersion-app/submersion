@@ -9295,11 +9295,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => 'خط معدل الصعود';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'نطاق تخفيف الضغط $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'السقف';
 
   @override

@@ -9187,11 +9187,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Courbe de vitesse de remontée';
 
   @override
-  String diveLog_chart_decoZoneEntry(String depth) {
-    return 'Zone de déco $depth';
-  }
-
-  @override
   String get diveLog_legend_label_ceiling => 'Plafond';
 
   @override
