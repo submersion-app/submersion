@@ -8958,6 +8958,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => 'קו קצב עלייה';
 
   @override
+  String diveLog_chart_decoZoneEntry(String depth) {
+    return 'אזור דקו $depth';
+  }
+
+  @override
   String get diveLog_legend_label_ceiling => 'תקרה';
 
   @override
@@ -9102,6 +9107,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (מחשב)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'אזור דקו';
 
   @override
   String get diveLog_legend_label_trim => 'טרים';
@@ -22933,6 +22941,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerCanvas_results_failed => 'לא ניתן לחשב';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'אזור דקו מ-$depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'לא נדרשת דקומפרסיה';
 
   @override
@@ -23126,6 +23139,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'הפרופיל מציג ציפה';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'הפרופיל מציג אזור דקו';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'הפרופיל מציג טרים';
@@ -24695,6 +24712,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (מחשב)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'אזור דקו';
 
   @override
   String get settings_appearance_metric_trim => 'טרים';
@@ -65545,6 +65565,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'הדקות שנותרו בעומק הנוכחי לפני שהמודל דורש עצירות דקומפרסיה. הערך יורד כל עוד הצולל נשאר עמוק ועולה שוב בזמן העלייה.';
+
+  @override
+  String get info_term_decoZone_label => 'אזור דקו';
+
+  @override
+  String get info_term_decoZone_body =>
+      'העומק שבו הרקמה העמוסה ביותר נמצאת בדיוק בלחץ הסביבה. ברדוד ממנו אתם בדקומפרסיה.';
 
   @override
   String get info_term_ceiling_label => 'תקרה';

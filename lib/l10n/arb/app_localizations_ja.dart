@@ -8814,6 +8814,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => '浮上速度ライン';
 
   @override
+  String diveLog_chart_decoZoneEntry(String depth) {
+    return '減圧ゾーン $depth';
+  }
+
+  @override
   String get diveLog_legend_label_ceiling => 'シーリング';
 
   @override
@@ -8958,6 +8963,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get diveLog_legend_label_decoZone => '減圧ゾーン';
 
   @override
   String get diveLog_legend_label_trim => 'トリム';
@@ -22586,6 +22594,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_results_failed => '計算できませんでした';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return '減圧ゾーンの開始: $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => '減圧不要';
 
   @override
@@ -22774,6 +22787,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'プロファイルに浮力を表示';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone => 'プロファイルに減圧ゾーンを表示';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'プロファイルにトリムを表示';
@@ -24295,6 +24311,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get settings_appearance_metric_decoZone => '減圧ゾーン';
 
   @override
   String get settings_appearance_metric_trim => 'トリム';
@@ -64196,6 +64215,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       '減圧モデルが減圧停止を必要とするまでに、現在の水深で残っている時間（分）です。深い水深にとどまる間は減っていき、浮上すると再び増えます。';
+
+  @override
+  String get info_term_decoZone_label => '減圧ゾーン';
+
+  @override
+  String get info_term_decoZone_body =>
+      '最も負荷の高い組織がちょうど周囲圧と等しくなる水深です。これより浅いと減圧が進みます。';
 
   @override
   String get info_term_ceiling_label => 'シーリング';

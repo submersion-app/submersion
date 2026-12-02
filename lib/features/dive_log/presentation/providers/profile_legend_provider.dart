@@ -112,6 +112,10 @@ class ProfileLegendState {
   /// its persisted default.
   final bool showTrim;
 
+  /// The deco zone line and its entry marker (issue #5275). Seeds from its
+  /// persisted default; the planner's graph follows it too.
+  final bool showDecoZone;
+
   // Per-metric data source preferences (session overrides).
   // The ceiling line has no source toggle: every import path stores only the
   // computer's stepped stop depth in `ceiling`, so a "computer" ceiling line
@@ -200,6 +204,7 @@ class ProfileLegendState {
     this.showAveloGasRemaining = false,
     this.showComputerRmv = false,
     this.showTrim = false,
+    this.showDecoZone = false,
     this.counterdiffusionShowAll = false,
     this.showGtr = false,
     // Same per-metric default as AppSettings (#1859); build() seeds from
@@ -259,6 +264,7 @@ class ProfileLegendState {
     if (showAveloGasRemaining) count++;
     if (showComputerRmv) count++;
     if (showTrim) count++;
+    if (showDecoZone) count++;
     if (showGtr) count++;
     count += showTankPressure.values.where((v) => v).length;
     return count;
@@ -314,6 +320,7 @@ class ProfileLegendState {
     bool? showAveloGasRemaining,
     bool? showComputerRmv,
     bool? showTrim,
+    bool? showDecoZone,
     bool? counterdiffusionShowAll,
     bool? showGtr,
     MetricDataSource? ndlSource,
@@ -371,6 +378,7 @@ class ProfileLegendState {
           showAveloGasRemaining ?? this.showAveloGasRemaining,
       showComputerRmv: showComputerRmv ?? this.showComputerRmv,
       showTrim: showTrim ?? this.showTrim,
+      showDecoZone: showDecoZone ?? this.showDecoZone,
       counterdiffusionShowAll:
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
       showGtr: showGtr ?? this.showGtr,
@@ -433,6 +441,7 @@ class ProfileLegendState {
           showAveloGasRemaining == other.showAveloGasRemaining &&
           showComputerRmv == other.showComputerRmv &&
           showTrim == other.showTrim &&
+          showDecoZone == other.showDecoZone &&
           counterdiffusionShowAll == other.counterdiffusionShowAll &&
           showGtr == other.showGtr &&
           ndlSource == other.ndlSource &&
@@ -489,6 +498,7 @@ class ProfileLegendState {
     showAveloGasRemaining,
     showComputerRmv,
     showTrim,
+    showDecoZone,
     showGtr,
     ndlSource,
     ttsSource,
@@ -550,6 +560,7 @@ class ProfileLegend extends _$ProfileLegend {
           defaultShowAveloGasRemaining: s.defaultShowAveloGasRemaining,
           defaultShowComputerRmv: s.defaultShowComputerRmv,
           defaultShowTrim: s.defaultShowTrim,
+          defaultShowDecoZone: s.defaultShowDecoZone,
           showNdlOnProfile: s.showNdlOnProfile,
           defaultShowPpO2: s.defaultShowPpO2,
           defaultShowPpN2: s.defaultShowPpN2,
@@ -611,6 +622,7 @@ class ProfileLegend extends _$ProfileLegend {
       showAveloGasRemaining: settings.defaultShowAveloGasRemaining,
       showComputerRmv: settings.defaultShowComputerRmv,
       showTrim: settings.defaultShowTrim,
+      showDecoZone: settings.defaultShowDecoZone,
       counterdiffusionShowAll: ref
           .read(settingsProvider)
           .counterdiffusionShowAll,
@@ -901,6 +913,10 @@ class ProfileLegend extends _$ProfileLegend {
 
   void toggleTrim() {
     state = state.copyWith(showTrim: !state.showTrim);
+  }
+
+  void toggleDecoZone() {
+    state = state.copyWith(showDecoZone: !state.showDecoZone);
   }
 
   void setCounterdiffusionShowAll(bool showAll) {

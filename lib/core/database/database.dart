@@ -351,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 409;
+  static const int currentSchemaVersion = 410;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1940,6 +1940,7 @@ class AppDatabase extends _$AppDatabase {
     // trip. A new synced entity; the floor does not move. Numbered 409:
     // main holds 397 to 408 and open work claims 404.
     409,
+    410,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

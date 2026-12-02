@@ -37,6 +37,7 @@ DiverSettingsCompanion withProfileMetricColors(
     profileColorAveloGasRemaining: v(ProfileMetric.aveloGasRemaining),
     profileColorComputerRmv: v(ProfileMetric.computerRmv),
     profileColorTrim: v(ProfileMetric.trim),
+    profileColorDecoZone: v(ProfileMetric.decoZone),
   );
 }
 
@@ -69,4 +70,5 @@ ProfileMetricColorOverrides profileMetricColorsFromRow(DiverSetting row) =>
       ProfileMetric.aveloGasRemaining: row.profileColorAveloGasRemaining,
       ProfileMetric.computerRmv: row.profileColorComputerRmv,
       ProfileMetric.trim: row.profileColorTrim,
+      ProfileMetric.decoZone: row.profileColorDecoZone,
     }).deduped();

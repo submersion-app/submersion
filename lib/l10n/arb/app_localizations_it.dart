@@ -9164,6 +9164,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Linea velocità di risalita';
 
   @override
+  String diveLog_chart_decoZoneEntry(String depth) {
+    return 'Zona deco $depth';
+  }
+
+  @override
   String get diveLog_legend_label_ceiling => 'Ceiling';
 
   @override
@@ -9308,6 +9313,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (del computer)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Zona deco';
 
   @override
   String get diveLog_legend_label_trim => 'Trim';
@@ -23441,6 +23449,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Impossibile calcolare';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Zona deco da $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco =>
       'Nessuna decompressione necessaria';
 
@@ -23639,6 +23652,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Il profilo mostra l\'assetto';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Il profilo mostra la zona deco';
 
   @override
   String get settings_conflict_field_defaultShowTrim =>
@@ -25238,6 +25255,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (del computer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Zona deco';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -66934,6 +66954,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minuti rimasti alla profondità attuale prima che il modello richieda soste di decompressione. Cala finché il subacqueo resta in profondità e risale durante la risalita.';
+
+  @override
+  String get info_term_decoZone_label => 'Zona deco';
+
+  @override
+  String get info_term_decoZone_body =>
+      'La profondità a cui il tessuto più carico è esattamente alla pressione ambiente. A profondità minori sei in decompressione.';
 
   @override
   String get info_term_ceiling_label => 'Ceiling';

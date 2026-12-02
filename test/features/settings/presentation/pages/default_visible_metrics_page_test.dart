@@ -51,6 +51,10 @@ class _StubSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(defaultShowComputerRmv: value);
 
   @override
+  Future<void> setDefaultShowDecoZone(bool value) async =>
+      state = state.copyWith(defaultShowDecoZone: value);
+
+  @override
   Future<void> setDefaultShowTrim(bool value) async =>
       state = state.copyWith(defaultShowTrim: value);
 
@@ -329,5 +333,25 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(notifier.state.defaultShowTrim, isTrue);
+  });
+
+  // Issue #5275: the deco zone is off until the diver turns it on.
+  testWidgets('toggles the Deco zone default', (tester) async {
+    final notifier = _StubSettingsNotifier();
+    await tester.pumpWidget(buildPage(notifier));
+    await tester.pumpAndSettle();
+
+    final tile = find.widgetWithText(SwitchListTile, 'Deco zone');
+    await tester.dragUntilVisible(
+      tile,
+      find.byType(Scrollable),
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(tile).value, isFalse);
+
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(notifier.state.defaultShowDecoZone, isTrue);
   });
 }

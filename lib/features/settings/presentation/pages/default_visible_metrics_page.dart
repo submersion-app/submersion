@@ -105,6 +105,11 @@ class DefaultVisibleMetricsPage extends ConsumerWidget {
             onChanged: notifier.setShowCeilingOnProfile,
           ),
           SwitchListTile(
+            title: Text(context.l10n.settings_appearance_metric_decoZone),
+            value: settings.defaultShowDecoZone,
+            onChanged: notifier.setDefaultShowDecoZone,
+          ),
+          SwitchListTile(
             title: Text(context.l10n.diveLog_legend_label_decoStops),
             value: settings.showDecoStopsOnProfile,
             onChanged: notifier.setShowDecoStopsOnProfile,

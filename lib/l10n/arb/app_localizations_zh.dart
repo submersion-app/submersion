@@ -8687,6 +8687,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_legend_label_ascentRateLine => '上升速率曲线';
 
   @override
+  String diveLog_chart_decoZoneEntry(String depth) {
+    return '减压区 $depth';
+  }
+
+  @override
   String get diveLog_legend_label_ceiling => '上升限制';
 
   @override
@@ -8831,6 +8836,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV（电脑）';
+
+  @override
+  String get diveLog_legend_label_decoZone => '减压区';
 
   @override
   String get diveLog_legend_label_trim => '纵倾';
@@ -22261,6 +22269,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_results_failed => '无法计算';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return '减压区始于 $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => '无需减压';
 
   @override
@@ -22447,6 +22460,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => '剖面显示浮力';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone => '剖面显示减压区';
 
   @override
   String get settings_conflict_field_defaultShowTrim => '剖面显示纵倾';
@@ -23938,6 +23954,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（电脑）';
+
+  @override
+  String get settings_appearance_metric_decoZone => '减压区';
 
   @override
   String get settings_appearance_metric_trim => '纵倾';
@@ -62829,6 +62848,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       '在当前深度、模型要求减压停留之前剩余的分钟数。潜水员停留在深处时它递减，上升时又会增加。';
+
+  @override
+  String get info_term_decoZone_label => '减压区';
+
+  @override
+  String get info_term_decoZone_body => '负荷最高的组织恰好等于环境压力的深度。浅于此深度时，您正在减压。';
 
   @override
   String get info_term_ceiling_label => '上限深度';

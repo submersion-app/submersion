@@ -63,6 +63,9 @@ abstract final class ProfileMetricColors {
   /// depth blue it is usually drawn against and from every other line.
   static const Color trim = Color(0xFF8D6E63); // Brown 400
 
+  /// The deco zone line (#5275).
+  static const Color decoZone = Color(0xFF00BFA5); // Teal A700
+
   /// The net buoyancy line (#4593), one colour per side of neutral. Fixed,
   /// not diver-chosen, because the colour carries the meaning. The Okabe-Ito
   /// bluish green and reddish purple: apart from depth blue and from each
