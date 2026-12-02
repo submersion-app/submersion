@@ -9,6 +9,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
@@ -113,6 +114,10 @@ class BailoutOutcome {
   /// disagrees with the bailout profile crossing it.
   final List<(int runtimeSeconds, double ceilingMeters)> ceilingTrace;
 
+  /// The deco zone at the moments of [ceilingTrace] (issue #5275). Empty when
+  /// the bailout never owes deco.
+  final List<DecoZoneSample> decoZoneTrace;
+
   /// The worst-case point's OC ascent stops, unfolded -- one entry per
   /// actual stop, each with its own arrival time and gas, unlike
   /// [worstCaseRows] where a stop after the first folds its own travel
@@ -150,11 +155,17 @@ class BailoutOutcome {
     required this.bailoutTanks,
     required this.bailoutTankUsages,
     required this.ceilingTrace,
+    this.decoZoneTrace = const [],
     required this.ocStops,
     this.ocTravel = const [],
     this.gasGap,
     required this.worstCaseCnsEnd,
   });
+
+  /// Where the bailout ascent enters the deco zone, or null without deco.
+  DecoZoneEntry? get decoZoneEntry => decoZoneEntryOf(decoZoneTrace);
+
+  double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// Whether the carried bailout gas gets the diver out: every failure depth
   /// has an eligible gas, and there is enough of it.
@@ -481,6 +492,14 @@ class BailoutSolver {
       capacityOf: capacityOf,
       alreadyUsed: spentAtWorst,
     );
+    final traces = worstCaseCeilingTrace(
+      model: model,
+      points: points,
+      states: states,
+      worstIndex: worstIndex,
+      bailoutPlan: bailoutPlan,
+      policy: policy,
+    );
     return BailoutOutcome(
       gasGap: bailoutPlan.coversDepth(deepestPoint)
           ? null
@@ -505,14 +524,8 @@ class BailoutSolver {
         policy: policy,
         bailoutTanks: bailoutTanks,
       ),
-      ceilingTrace: worstCaseCeilingTrace(
-        model: model,
-        points: points,
-        states: states,
-        worstIndex: worstIndex,
-        bailoutPlan: bailoutPlan,
-        policy: policy,
-      ),
+      ceilingTrace: traces.ceiling,
+      decoZoneTrace: traces.decoZone,
       worstCaseCnsEnd:
           cnsAtPoints[worstIndex] +
           bailoutAscentCns(

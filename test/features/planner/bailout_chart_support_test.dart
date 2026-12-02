@@ -55,7 +55,8 @@ void main() {
       isNot(0),
       reason: 'a switch on the sample grid would pass without the cut',
     );
-    expect(trace.map((point) => point.$1), contains(600 + toSwitch.seconds));
+    final switchTime = 600 + toSwitch.seconds;
+    expect(trace.ceiling.map((point) => point.$1), contains(switchTime));
   });
 
   test('the OC travel places a gas picked up between two stops where it is '

@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
     show GasMix;
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 
 /// Severity of a computed plan issue, ordered least to most severe.
 enum PlanIssueSeverity { info, warning, alert, critical }
@@ -558,6 +559,10 @@ class PlanOutcome {
   /// instead of trailing along the surface for the rest of the dive.
   final List<(int runtimeSeconds, double ceilingMeters)> ceilingTrace;
 
+  /// The deco zone at the moments of [ceilingTrace] (issue #5275). Empty when
+  /// the plan never owes deco.
+  final List<DecoZoneSample> decoZoneTrace;
+
   const PlanOutcome({
     required this.runtimeSeconds,
     required this.maxDepth,
@@ -574,8 +579,14 @@ class PlanOutcome {
     required this.tissueTimeline,
     required this.surfacedTissue,
     required this.ceilingTrace,
+    this.decoZoneTrace = const [],
     this.authoredDecoSeconds = 0,
   });
+
+  /// Where the ascent enters the deco zone, or null without deco.
+  DecoZoneEntry? get decoZoneEntry => decoZoneEntryOf(decoZoneTrace);
+
+  double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// This outcome with [extra] issues joined to its own, most severe first.
   PlanOutcome withIssues(List<PlanIssue> extra) {
@@ -598,6 +609,7 @@ class PlanOutcome {
       tissueTimeline: tissueTimeline,
       surfacedTissue: surfacedTissue,
       ceilingTrace: ceilingTrace,
+      decoZoneTrace: decoZoneTrace,
       authoredDecoSeconds: authoredDecoSeconds,
     );
   }

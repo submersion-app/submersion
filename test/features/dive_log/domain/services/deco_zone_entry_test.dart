@@ -8,7 +8,7 @@ List<DecoZoneSample> _samples(List<(int, double, double)> points) => [
 
 void main() {
   test('interpolates the crossing between two samples', () {
-    final entry = decoZoneEntry(
+    final entry = decoZoneEntryOf(
       _samples([
         (0, 0, -1),
         (200, 40, 5),
@@ -23,7 +23,7 @@ void main() {
   });
 
   test('a long oxygen stop that clears past the diver does not move it', () {
-    final entry = decoZoneEntry(
+    final entry = decoZoneEntryOf(
       _samples([
         (0, 0, -1),
         (200, 60, 10),
@@ -41,7 +41,7 @@ void main() {
   });
 
   test('a multilevel dive is marked on its last deep ascent', () {
-    final entry = decoZoneEntry(
+    final entry = decoZoneEntryOf(
       _samples([
         (0, 0, -1),
         (200, 60, 10),
@@ -60,7 +60,7 @@ void main() {
   });
 
   test('a yo-yo dive is marked on its last ascent', () {
-    final entry = decoZoneEntry(
+    final entry = decoZoneEntryOf(
       _samples([
         (0, 0, -1),
         (200, 60, 45),
@@ -76,7 +76,7 @@ void main() {
   });
 
   test('the only crossing counts however shallow it is', () {
-    final entry = decoZoneEntry(
+    final entry = decoZoneEntryOf(
       _samples([
         (0, 0, -1),
         (100, 20, 2),
@@ -90,7 +90,7 @@ void main() {
   });
 
   test('of several shallow crossings the deepest counts', () {
-    final entry = decoZoneEntry(
+    final entry = decoZoneEntryOf(
       _samples([
         (0, 0, -1),
         (100, 30, 2),
@@ -106,14 +106,14 @@ void main() {
 
   test('starting a repetitive dive inside the zone is not an entry', () {
     expect(
-      decoZoneEntry(_samples([(0, 0, 3), (30, 4, 3), (300, 20, 6)])),
+      decoZoneEntryOf(_samples([(0, 0, 3), (30, 4, 3), (300, 20, 6)])),
       isNull,
     );
   });
 
   test('no crossing is null', () {
-    expect(decoZoneEntry(_samples([(0, 0, -1), (100, 10, 2)])), isNull);
-    expect(decoZoneEntry(_samples([(0, 5, 1)])), isNull);
-    expect(decoZoneEntry(const []), isNull);
+    expect(decoZoneEntryOf(_samples([(0, 0, -1), (100, 10, 2)])), isNull);
+    expect(decoZoneEntryOf(_samples([(0, 5, 1)])), isNull);
+    expect(decoZoneEntryOf(const []), isNull);
   });
 }

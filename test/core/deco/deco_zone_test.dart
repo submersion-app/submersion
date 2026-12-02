@@ -48,7 +48,7 @@ void main() {
   });
 
   test('altitude and water density convert the depth', () {
-    final lake = DiveEnvironment(
+    const lake = DiveEnvironment(
       surfacePressureBar: 0.8,
       waterDensityKgM3: 1000,
     );

@@ -13,7 +13,7 @@ typedef DecoZoneEntry = ({double seconds, double depthMeters});
 /// oxygen stop can clear the tissues past the diver, who then enters again
 /// near the surface; that is not where the decompression started. With no
 /// entry that deep, the deepest one.
-DecoZoneEntry? decoZoneEntry(List<DecoZoneSample> samples) {
+DecoZoneEntry? decoZoneEntryOf(List<DecoZoneSample> samples) {
   var maxDepth = 0.0;
   for (final sample in samples) {
     if (sample.depthMeters > maxDepth) maxDepth = sample.depthMeters;
