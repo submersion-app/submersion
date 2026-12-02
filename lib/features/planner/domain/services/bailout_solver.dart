@@ -19,6 +19,7 @@ import 'package:submersion/features/planner/domain/services/air_break_runs.dart'
 import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
 import 'package:submersion/features/planner/domain/services/bailout_chart_support.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
+import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
@@ -118,6 +119,10 @@ class BailoutOutcome {
   /// the bailout never owes deco.
   final List<DecoZoneSample> decoZoneTrace;
 
+  /// When the final ascent starts: at the worst case, or before it when that
+  /// falls on the way up. Null when that is not known.
+  final int? ascentStartSeconds;
+
   /// The worst-case point's OC ascent stops, unfolded -- one entry per
   /// actual stop, each with its own arrival time and gas, unlike
   /// [worstCaseRows] where a stop after the first folds its own travel
@@ -156,6 +161,7 @@ class BailoutOutcome {
     required this.bailoutTankUsages,
     required this.ceilingTrace,
     this.decoZoneTrace = const [],
+    this.ascentStartSeconds,
     required this.ocStops,
     this.ocTravel = const [],
     this.gasGap,
@@ -163,7 +169,8 @@ class BailoutOutcome {
   });
 
   /// Where the bailout ascent enters the deco zone, or null without deco.
-  DecoZoneEntry? get decoZoneEntry => decoZoneEntryOf(decoZoneTrace);
+  DecoZoneEntry? get decoZoneEntry =>
+      decoZoneEntryOf(decoZoneTrace, ascentStartSeconds: ascentStartSeconds);
 
   double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
@@ -526,6 +533,10 @@ class BailoutSolver {
       ),
       ceilingTrace: traces.ceiling,
       decoZoneTrace: traces.decoZone,
+      ascentStartSeconds: math.min(
+        worst.runtimeSeconds,
+        planAscentStartSeconds(legs) ?? worst.runtimeSeconds,
+      ),
       worstCaseCnsEnd:
           cnsAtPoints[worstIndex] +
           bailoutAscentCns(

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/deco_model.dart';
 import 'package:submersion/core/deco/deco_zone.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';

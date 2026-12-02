@@ -563,6 +563,9 @@ class PlanOutcome {
   /// the plan never owes deco.
   final List<DecoZoneSample> decoZoneTrace;
 
+  /// When the final ascent starts; null when that is not known.
+  final int? ascentStartSeconds;
+
   const PlanOutcome({
     required this.runtimeSeconds,
     required this.maxDepth,
@@ -580,11 +583,13 @@ class PlanOutcome {
     required this.surfacedTissue,
     required this.ceilingTrace,
     this.decoZoneTrace = const [],
+    this.ascentStartSeconds,
     this.authoredDecoSeconds = 0,
   });
 
   /// Where the ascent enters the deco zone, or null without deco.
-  DecoZoneEntry? get decoZoneEntry => decoZoneEntryOf(decoZoneTrace);
+  DecoZoneEntry? get decoZoneEntry =>
+      decoZoneEntryOf(decoZoneTrace, ascentStartSeconds: ascentStartSeconds);
 
   double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
@@ -610,6 +615,7 @@ class PlanOutcome {
       surfacedTissue: surfacedTissue,
       ceilingTrace: ceilingTrace,
       decoZoneTrace: decoZoneTrace,
+      ascentStartSeconds: ascentStartSeconds,
       authoredDecoSeconds: authoredDecoSeconds,
     );
   }

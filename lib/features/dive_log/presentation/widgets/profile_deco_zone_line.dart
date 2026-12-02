@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/backdrop_color.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_line_builders.dart';
@@ -69,7 +70,7 @@ class DecoZoneEntryLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final ring = backdropColorOf(context);
     return IgnorePointer(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -107,7 +108,7 @@ class DecoZoneEntryLayer extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
-                    border: Border.all(color: theme.colorScheme.surface),
+                    border: Border.all(color: ring),
                   ),
                 ),
               ),

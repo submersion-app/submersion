@@ -141,7 +141,8 @@ The results pane leads with **Runtime**, **NDL** (or **TTS** once the dive needs
 decompression), **CNS** and the number of **Warnings**, and the same figures sit
 as chips under the chart. The chart draws the ceiling, gas switches and stops,
 and the deco zone when **Deco zone** is switched on under **Settings >
-Appearance > Default Visible Metrics**.
+Appearance > Default Visible Metrics**, or in the chart
+options on a dive's own page in the dive log.
 
 - **Decompression Schedule** lists each stop's depth, duration, runtime and gas,
   or "No decompression required". Tap a stop to set a minimum time for it.

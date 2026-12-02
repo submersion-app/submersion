@@ -29,8 +29,8 @@ decoZoneMeters      = environment.depthAtPressure(decoZonePressureBar)
 ```
 
 The value is negative (above the surface) at the start of a dive and while
-the tissues are still nearly at surface equilibrium. It is clamped to 0 for
-drawing but kept unclamped for the crossing test.
+the tissues are still nearly at surface equilibrium. The line breaks
+there, and the crossing test uses the value as it is.
 
 It is a curve over the dive: it deepens on the descent and the bottom,
 levels off shallower than the bottom (the mix's oxygen is not tissue gas),
@@ -69,7 +69,7 @@ crosses it. Through the deco the diver stays shallower than the curve.
   deco?". The toggle and the curve appear only on dives that owed deco.
 - A second copy of the deco maths in the chart layer.
 - Changing a planner figure to look safer or rounder; the number is the
-  model's own (see the memory note on planner figures).
+  model's own. Any margin belongs in a setting the diver can see.
 
 ## Decisions
 
@@ -95,12 +95,19 @@ My calls, accepted by the diver with the approach:
   `ProfileAnalysisService` before the computer-data overlay, because the
   curve itself is always the calculated one. Otherwise the curve, marker,
   toggle row, legend entry, readout row and figure are all absent.
-- **The entry marker is the final ascent's entry**: the last crossing
-  from at or below the curve to shallower than it that happens at or deeper
-  than `BottomTimeCalculator`'s ascent threshold (a third of the maximum
-  depth, at least 6 m, at most 85 % of the maximum). With no crossing that
-  deep, the deepest crossing. The depth is interpolated linearly between
-  the two samples either side. A yo-yo or multilevel dive skips its earlier,
+- **The entry marker is the final ascent's entry**. A plan and a bailout
+  know when the ascent starts: at the end of the last leg that holds or goes
+  down at bottom depth. There it is the first crossing after that from at or
+  below the curve to shallower than it; a diver already in the zone by then
+  entered it before. A logged dive does not record that moment, so it is the
+  last crossing at bottom depth or deeper, and with none that deep the
+  deepest one. Bottom depth is `BottomTimeCalculator`'s ascent threshold (a
+  third of the maximum depth, at least 6 m, at most 85 % of the maximum). A
+  shallower leg of a plan is a stop the diver entered by hand. A long stop
+  deeper than the threshold can still move the marker, on a logged dive or
+  where the diver entered the stop by hand. The depth is interpolated
+  linearly between the two samples either side.
+  A yo-yo or multilevel dive skips its earlier,
   temporary crossings. The threshold is there because "stays in the zone
   until the surface", the rule first agreed, fails on a long oxygen stop.
   Replayed on 60 m / 22 min on trimix with 25 min of O2 at 6 m, the diver
@@ -150,7 +157,7 @@ My calls, accepted by the diver with the approach:
   section shows its figure too, since its graph shows the curve.
 - Contingency outcomes carry the fields (they are `PlanOutcome`s) but
   their tables do not show the figure.
-- `PlanCanvasSeries.decoZone` (canvas points, clamped at 0) and the entry
+- `PlanCanvasSeries.decoZone` (canvas points) and the entry
   point, built in `plan_canvas_providers.dart` beside `ceiling`, for the
   live plan, the ghost preview and the bailout view.
 - `PlanChartBackdropPainter` (or the series painter) draws a dashed line
@@ -175,10 +182,10 @@ My calls, accepted by the diver with the approach:
 - `ProfileLegendState.showDecoZone` with `toggleDecoZone`, the
   Decompression section row after Ceiling, the active legend entry, the
   `hasDecoZone` legend config flag (curve present and dive owed deco).
-- `DiveProfileChart` takes `decoZoneCurve` and draws a solid line clamped
-  at 0 (on this chart a dash means another source's overlay, #2228) plus
-  the entry marker, passed from the host, panel, fullscreen,
-  pinned strip and the planner's logged dive chart.
+- `DiveProfileChart` takes `decoZoneCurve` and draws a solid line (on this
+  chart a dash means another source's overlay, #2228) plus the entry
+  marker, passed from the host, panel, fullscreen,
+  pinned strip (line only, no dot) and the planner's logged dive chart.
 - The chart tooltip (while the line is on) and the dive page's Deco Status
   card (`CompactDecoStatusCard`) show "Deco zone" at the cursor, "-" while
   it is above the surface.

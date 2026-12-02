@@ -1,17 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
 import 'package:submersion/features/planner/presentation/chart/plan_chart_geometry.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_paint_utils.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 
-/// The deco zone (issue #5275), dashed like the ceiling and broken where it
-/// is above the surface.
-void paintDecoZone(
-  Canvas canvas,
-  PlanChartGeometry geometry,
-  List<CanvasPoint> zone,
-  Color color,
-) {
+/// [zone] as a line, broken where it is above the surface.
+@visibleForTesting
+Path decoZonePath(PlanChartGeometry geometry, List<CanvasPoint> zone) {
   final path = Path();
   var drawing = false;
   for (final point in zone) {
@@ -23,8 +19,18 @@ void paintDecoZone(
     drawing ? path.lineTo(at.dx, at.dy) : path.moveTo(at.dx, at.dy);
     drawing = true;
   }
+  return path;
+}
+
+/// The deco zone (issue #5275), dashed like the ceiling.
+void paintDecoZone(
+  Canvas canvas,
+  PlanChartGeometry geometry,
+  List<CanvasPoint> zone,
+  Color color,
+) {
   canvas.drawPath(
-    dashedPath(path, dash: 5, gap: 4),
+    dashedPath(decoZonePath(geometry, zone), dash: 5, gap: 4),
     Paint()
       ..color = color
       ..strokeWidth = 1.5

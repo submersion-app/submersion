@@ -196,10 +196,189 @@ void main() {
   });
 
   test('a bailout is gated by its own ceiling, not by the loop plan', () {
-    final plan = _ccr(depth: 40, minutes: 25, setpoint: 1.4);
+    final plan = _ccr(
+      depth: 30,
+      minutes: 10,
+      setpoint: 1.4,
+    ).copyWith(gfLow: 30, gfHigh: 70);
+    expect(engine.compute(plan).decoZoneTrace, isEmpty);
     final bailout = const BailoutSolver().solve(plan)!;
-    final owes = bailout.ceilingTrace.any((c) => c.$2 > 0.05);
-    expect(bailout.decoZoneTrace.isNotEmpty, owes);
-    expect(owes, isTrue, reason: 'the case needs a bailout that owes deco');
+    expect(bailout.ceilingTrace.any((c) => c.$2 > 0.05), isTrue);
+    expect(bailout.decoZoneTrace, isNotEmpty);
   });
+
+  test('a 100 m trimix plan enters the zone far below its first stop', () {
+    const mix = GasMix(o2: 12, he: 60);
+    final outcome = engine.compute(
+      _plan(
+        depth: 100,
+        minutes: 20,
+        mix: mix,
+        tanks: [
+          _trimixTanks.first.copyWith(gasMix: mix),
+          ..._trimixTanks.skip(1),
+        ],
+      ),
+    );
+    expect(outcome.stops.first.depthMeters, greaterThan(50));
+    expect(outcome.decoZoneEntryMeters, inInclusiveRange(75, 92));
+  });
+
+  test('a long stop minimum does not move the entry', () {
+    const tanks = [
+      _airTank,
+      DiveTank(
+        id: 'ean50',
+        volume: 24,
+        startPressure: 300,
+        gasMix: GasMix(o2: 50),
+        role: TankRole.deco,
+      ),
+    ];
+    final plan = _plan(depth: 40, minutes: 40, tanks: tanks);
+    final base = engine.compute(plan).decoZoneEntryMeters!;
+    expect(base, closeTo(29.5, 0.5));
+    for (final minutes in [10, 20, 40]) {
+      final held = engine.compute(
+        plan.copyWith(stopMinimums: {18: minutes * 60}),
+      );
+      expect(held.decoZoneEntryMeters, closeTo(base, 0.01), reason: '$minutes');
+    }
+  });
+
+  group('with the stops entered by hand', () {
+    /// 60 m for 22 min on trimix, then every stop as its own segment.
+    domain.DivePlan byHand({
+      required int oxygenMinutes,
+      domain.PlanMode mode = domain.PlanMode.oc,
+    }) {
+      const ean50 = GasMix(o2: 50);
+      const oxygen = GasMix(o2: 100);
+      final segments = <PlanSegment>[];
+      var depth = 0.0;
+      void go(double to, int minutes, String tank, GasMix mix) {
+        segments
+          ..add(
+            PlanSegment.travel(
+              id: 'to-$to',
+              fromDepth: depth,
+              targetDepth: to,
+              tankId: tank,
+              gasMix: mix,
+              order: segments.length,
+              ratePerMinute: to > depth ? 18 : 9,
+            ),
+          )
+          ..add(
+            PlanSegment.hold(
+              id: 'at-$to',
+              depth: to,
+              durationMinutes: minutes,
+              tankId: tank,
+              gasMix: mix,
+              order: segments.length + 1,
+            ),
+          );
+        depth = to;
+      }
+
+      go(60, 22, 'bottom', _bottomMix);
+      go(24, 1, 'bottom', _bottomMix);
+      for (final (stop, minutes) in [(21.0, 3), (18.0, 3), (15.0, 4)]) {
+        go(stop, minutes, 'ean50', ean50);
+      }
+      go(12, 6, 'ean50', ean50);
+      go(9, 9, 'ean50', ean50);
+      go(6, oxygenMinutes, 'o2', oxygen);
+      return domain.DivePlan(
+        id: 'by-hand',
+        name: 'By hand',
+        mode: mode,
+        gfLow: 30,
+        gfHigh: 70,
+        tanks: _trimixTanks,
+        segments: segments,
+        createdAt: DateTime(2026, 12, 3),
+        updatedAt: DateTime(2026, 12, 3),
+      );
+    }
+
+    for (final minutes in [10, 15, 20, 25]) {
+      test('$minutes min of oxygen at 6 m does not move the entry', () {
+        expect(
+          engine.compute(byHand(oxygenMinutes: minutes)).decoZoneEntryMeters,
+          closeTo(45.3, 0.5),
+        );
+      });
+    }
+  });
+
+  test('a deep second level is still bottom', () {
+    final plan = _plan(
+      depth: 60,
+      minutes: 15,
+      tanks: _trimixTanks,
+      mix: _bottomMix,
+    );
+    final twoLevels = plan.copyWith(
+      segments: [
+        ...plan.segments,
+        PlanSegment.travel(
+          id: 'up',
+          fromDepth: 60,
+          targetDepth: 30,
+          tankId: 'bottom',
+          gasMix: _bottomMix,
+          order: 2,
+          ratePerMinute: 9,
+        ),
+        PlanSegment.hold(
+          id: 'second',
+          depth: 30,
+          durationMinutes: 30,
+          tankId: 'bottom',
+          gasMix: _bottomMix,
+          order: 3,
+        ),
+      ],
+    );
+    expect(
+      engine.compute(twoLevels).decoZoneEntryMeters,
+      inInclusiveRange(20, 30),
+    );
+  });
+
+  test(
+    'a bailout worst case on a hand-entered stop keeps the bottom entry',
+    () {
+      final plan = _ccr(depth: 40, minutes: 25, setpoint: 1.3);
+      final withStop = plan.copyWith(
+        segments: [
+          ...plan.segments,
+          PlanSegment.travel(
+            id: 'up',
+            fromDepth: 40,
+            targetDepth: 12,
+            tankId: 'dil',
+            gasMix: _bottomMix,
+            order: 2,
+            ratePerMinute: 9,
+          ),
+          PlanSegment.hold(
+            id: 'stop',
+            depth: 12,
+            durationMinutes: 90,
+            tankId: 'dil',
+            gasMix: _bottomMix,
+            order: 3,
+          ),
+        ],
+      );
+      final bottomEnd = engine.compute(plan).ascentStartSeconds!;
+      final bailout = const BailoutSolver().solve(withStop)!;
+      expect(bailout.ascentStartSeconds, lessThanOrEqualTo(bottomEnd));
+      // Where the loop left the bottom, not where it left the stop.
+      expect(engine.compute(withStop).ascentStartSeconds, bottomEnd);
+    },
+  );
 }

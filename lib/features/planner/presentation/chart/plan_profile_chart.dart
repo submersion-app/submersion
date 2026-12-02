@@ -7,9 +7,6 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
-import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
-import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_backdrop_painter.dart';
@@ -21,6 +18,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_overla
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_series_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_provider.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_issue_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_plot_clipper.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
@@ -31,7 +29,6 @@ import 'package:submersion/features/planner/presentation/providers/plan_issue_ma
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_worst_case_provider.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The Precision Instrument plan chart: three painter layers split by repaint
@@ -274,18 +271,8 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
     final sourceDive = ref.watch(sourceDiveOverlaySeriesProvider);
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final palette = PlanChartPalette.of(
-      theme,
-      decoZone: ProfileMetricPalette(
-        overrides: ref.watch(
-          settingsProvider.select((s) => s.profileMetricColors),
-        ),
-        temperatureAuto: theme.colorScheme.tertiary,
-      ).colorOf(ProfileMetric.decoZone),
-    );
-    final showDecoZone = ref.watch(
-      profileLegendProvider.select((legend) => legend.showDecoZone),
-    );
+    final decoZone = ref.watch(planChartDecoZoneProvider);
+    final palette = PlanChartPalette.of(theme, decoZone: decoZone.color);
 
     if (series.isEmpty) {
       // The Listener goes with the chart, so a drag in progress never sees
@@ -305,13 +292,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
 
     // Axes stretch to cover every drawn series: plan, ghost and the source
     // dive's actual profile.
-    var maxTime = series.maxTimeSeconds;
-    var maxDepth = series.maxDepth;
-    for (final extra in [ghost, sourceDive]) {
-      if (extra == null) continue;
-      if (extra.maxTimeSeconds > maxTime) maxTime = extra.maxTimeSeconds;
-      if (extra.maxDepth > maxDepth) maxDepth = extra.maxDepth;
-    }
+    var (:maxTime, :maxDepth) = planChartExtent([series, ghost, sourceDive]);
     final labelStyle =
         theme.textTheme.labelSmall ?? const TextStyle(fontSize: 10);
     final tagStyle = (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
@@ -722,12 +703,8 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                               ghost: ghost,
                               sourceDive: sourceDive,
                               stopTags: stopTags,
-                              decoZone: showDecoZone
-                                  ? (ghost ?? series).decoZone
-                                  : const [],
-                              decoZoneEntry: showDecoZone
-                                  ? (ghost ?? series).decoZoneEntry
-                                  : null,
+                              decoZone: decoZone.line,
+                              decoZoneEntry: decoZone.entry,
                               meanDepthLabel: meanDepthLabel,
                               labelStyle: labelStyle,
                               tagStyle: tagStyle,

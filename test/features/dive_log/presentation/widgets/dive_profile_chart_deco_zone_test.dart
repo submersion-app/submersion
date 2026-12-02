@@ -41,6 +41,7 @@ Widget _harness({
   List<double>? zone,
   DecoZoneEntry? entry = _entry,
   double width = 600,
+  Color? cardColor,
   void Function(List<TooltipRow>? rows)? onTooltipData,
 }) => ProviderScope(
   overrides: [
@@ -54,13 +55,17 @@ Widget _harness({
       body: SizedBox(
         width: width,
         height: 360,
-        child: DiveProfileChart(
-          profile: _profile,
-          maxDepth: 39,
-          decoZoneCurve: zone,
-          decoZoneEntry: entry,
-          tooltipPresentation: TooltipPresentation.external,
-          onTooltipData: onTooltipData,
+        child: Card(
+          color: cardColor,
+          margin: EdgeInsets.zero,
+          child: DiveProfileChart(
+            profile: _profile,
+            maxDepth: 39,
+            decoZoneCurve: zone,
+            decoZoneEntry: entry,
+            tooltipPresentation: TooltipPresentation.external,
+            onTooltipData: onTooltipData,
+          ),
         ),
       ),
     ),
@@ -86,6 +91,30 @@ Future<void> _rowsAt(WidgetTester tester, double fraction) async {
   addTearDown(() async => gesture.up());
 }
 
+/// The dot is where the chart's own axes put 850 s and 29 m.
+void _expectDotOnChart(WidgetTester tester, {required double unitsPerMeter}) {
+  final data = tester.widget<LineChart>(find.byType(LineChart)).data;
+  final chart = tester.getRect(find.byType(LineChart));
+  final titles = data.titlesData;
+  double reserved(AxisTitles axis) =>
+      (axis.sideTitles.showTitles ? axis.sideTitles.reservedSize : 0) +
+      (axis.axisNameWidget == null ? 0 : axis.axisNameSize);
+  final plot = Rect.fromLTRB(
+    chart.left + reserved(titles.leftTitles),
+    chart.top + reserved(titles.topTitles),
+    chart.right - reserved(titles.rightTitles),
+    chart.bottom - reserved(titles.bottomTitles),
+  );
+  final x =
+      plot.left + (850 - data.minX) / (data.maxX - data.minX) * plot.width;
+  final y =
+      plot.top +
+      (data.maxY + 29 * unitsPerMeter) / (data.maxY - data.minY) * plot.height;
+  final dot = tester.getCenter(_dot);
+  expect(dot.dx, closeTo(x, 1.5));
+  expect(dot.dy, closeTo(y, 1.5));
+}
+
 void main() {
   testWidgets('draws the line when on, never above the surface', (
     tester,
@@ -99,6 +128,8 @@ void main() {
     expect(spots.every((s) => s.y <= 0), isTrue);
     expect(spots.firstWhere((s) => s.x == 600).y, closeTo(-24, 1e-6));
     expect(_dot, findsOneWidget);
+    // Level with the line where the curve passes 29 m, 850 s into 1140 s.
+    _expectDotOnChart(tester, unitsPerMeter: 1);
     // The line and its dot carry no text on the graph.
     expect(find.textContaining('29m'), findsNothing);
     expect(find.text('Deco zone'), findsWidgets);
@@ -121,6 +152,7 @@ void main() {
       line.spots.firstWhere((s) => s.x == 600).y,
       closeTo(-24 * 3.28084, 0.01),
     );
+    _expectDotOnChart(tester, unitsPerMeter: 3.28084);
     expect(find.textContaining('95ft'), findsNothing);
   });
 
@@ -207,4 +239,16 @@ void main() {
       expect(chart.contains(dot.center), isTrue);
     });
   }
+
+  testWidgets("the dot's ring is the colour of the card behind it", (
+    tester,
+  ) async {
+    const card = Color(0xFF334455);
+    await tester.pumpWidget(_harness(zone: _zone, cardColor: card));
+    await tester.pumpAndSettle();
+
+    final decoration =
+        tester.widget<Container>(_dot).decoration! as BoxDecoration;
+    expect((decoration.border! as Border).top.color, card);
+  });
 }

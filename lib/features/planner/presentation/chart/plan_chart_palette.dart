@@ -4,7 +4,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_metric
 
 /// Theme-derived colors for the plan profile chart. Every color comes from
 /// the active [ColorScheme] so all theme presets, light and dark, render
-/// coherently (no hard-coded values).
+/// coherently (no hard-coded values), except [decoZoneLine], which is the
+/// diver's own colour for that line.
 class PlanChartPalette {
   final Color backdrop;
   final Color gridLine;

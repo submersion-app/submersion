@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/data/services/profile_analysis_serv
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/pinned_strip_layer_animator.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_layer.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/deco_zone_analysis.dart';
 import '../../../../../helpers/mock_providers.dart';
 
 /// 0 to 1500 s in 10 s steps: index i is at i * 10 seconds.
@@ -56,6 +58,7 @@ void main() {
     bool insideScrollView = false,
     ThemeData? theme,
     StripLayerState layers = StripLayerState.none,
+    ProfileAnalysis? ownAnalysis,
   }) async {
     final base = await getBaseOverrides();
     const strip = SizedBox(width: stripWidth);
@@ -67,7 +70,7 @@ void main() {
           sourceProfileAnalysisProvider((
             diveId: dive.id,
             sourceId: null,
-          )).overrideWith((ref) async => analysis),
+          )).overrideWith((ref) async => ownAnalysis ?? analysis),
         ],
         child: MaterialApp(
           theme: theme,
@@ -245,6 +248,29 @@ void main() {
     expect(identical(painter.ceilingCurve, analysis.ceilingCurve), isTrue);
     expect(identical(painter.decoStopCurve, analysis.decoStopCurve), isTrue);
   });
+
+  for (final on in [true, false]) {
+    testWidgets('the deco zone line follows its switch: $on (#5275)', (
+      tester,
+    ) async {
+      final own = decoZoneAnalysis();
+      final container = await pump(tester, ownAnalysis: own);
+      if (on) container.read(profileLegendProvider.notifier).toggleDecoZone();
+      await tester.pump();
+
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (w) =>
+                          w is CustomPaint && w.painter is PinnedStripPainter,
+                    ),
+                  )
+                  .painter!
+              as PinnedStripPainter;
+      expect(painter.decoZoneCurve, on ? same(own.decoZoneCurve) : isNull);
+    });
+  }
 
   testWidgets('a horizontal drag writes the cursor index', (tester) async {
     final c = await pump(tester);

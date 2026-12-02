@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_provide
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/compact_deco_status_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_profile_strip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_tooltip.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -251,6 +252,14 @@ void main() {
     expect(analysis.decoStatuses[30].decoStops, isEmpty);
     expect(analysis.decoStatuses.last.decoStops, isNotEmpty);
     expect(tester.getTopLeft(thumbnail), before);
+    // The Deco Status card reads the deco zone at the same moment (#5275).
+    expect(analysis.decoZoneCurve, isNotEmpty);
+    expect(
+      tester
+          .widget<CompactDecoStatusCard>(find.byType(CompactDecoStatusCard))
+          .decoZoneMeters,
+      analysis.decoZoneCurve[30],
+    );
     await finger.up();
     await tester.pump();
   });

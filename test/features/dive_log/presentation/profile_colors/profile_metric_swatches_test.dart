@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_swatches.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 
 double _lin(double c) =>
     c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
@@ -73,6 +74,12 @@ void main() {
       expect(_contrast(c, light), greaterThanOrEqualTo(1.5), reason: hex);
       expect(_contrast(c, dark), greaterThanOrEqualTo(1.5), reason: hex);
     }
+  });
+
+  test('the deco zone reads at least 3:1 on light and dark charts', () {
+    const color = ProfileMetricColors.decoZone;
+    expect(_contrast(color, const Color(0xFFFFFFFF)), greaterThanOrEqualTo(3));
+    expect(_contrast(color, const Color(0xFF121212)), greaterThanOrEqualTo(3));
   });
 
   test('settingsKey names the column the way Drift does', () {

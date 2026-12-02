@@ -26,6 +26,7 @@ import 'package:submersion/features/planner/domain/services/air_break_runs.dart'
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/issue_onset.dart';
 import 'package:submersion/features/planner/domain/services/otu_issue.dart';
+import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
@@ -1175,6 +1176,7 @@ class PlanEngine {
       surfacedTissue: surfaced,
       ceilingTrace: trace,
       decoZoneTrace: decoZone,
+      ascentStartSeconds: planAscentStartSeconds(legs),
     );
   }
 

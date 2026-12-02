@@ -101,8 +101,11 @@ class PlanResultsSheet extends ConsumerWidget {
           _grip(theme),
           PlanSectionHeader(
             context.l10n.divePlanner_label_decoSchedule,
-            info: (context) =>
-                planDecoScheduleInfo(context.l10n, infoUnits(context)),
+            info: (context) => planDecoScheduleInfo(
+              context.l10n,
+              infoUnits(context),
+              hasDecoZone: outcome.decoZoneEntryMeters != null,
+            ),
           ),
           if (outcome.decoZoneEntryMeters case final depth?)
             _DecoZoneFrom(depthMeters: depth, units: units),
@@ -148,7 +151,11 @@ class PlanResultsSheet extends ConsumerWidget {
                 infoUnits(context),
                 title: context.l10n.plannerCanvas_bailout_title,
                 summary: context.l10n.info_planner_bailout_summary,
-                terms: const [DiveTerm.bailout],
+                terms: [
+                  DiveTerm.bailout,
+                  if (bailout.value?.decoZoneEntryMeters != null)
+                    DiveTerm.decoZone,
+                ],
               ),
             ),
             PlanResultSection<BailoutOutcome>(

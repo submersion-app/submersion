@@ -9,12 +9,16 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/presentation/chart/plan_chart_geometry.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_series_painter.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_profile_chart.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_results_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
 import '../../../helpers/planner_results.dart';
 import '../../../helpers/test_app.dart';
@@ -120,12 +124,13 @@ Future<void> _results(
   AppSettings settings = const AppSettings(),
   double depth = 45,
   domain.DivePlan? plan,
+  double height = 600,
 }) async {
   await tester.pumpWidget(
     _app(
       SizedBox(
         width: 500,
-        height: 600,
+        height: height,
         child: PlanResultsSheet(controller: ScrollController()),
       ),
       settings,
@@ -259,6 +264,26 @@ void main() {
     });
   });
 
+  test('the line breaks where the zone is above the surface', () {
+    const geometry = PlanChartGeometry(
+      size: Size(500, 400),
+      maxTimeSeconds: 600,
+      maxDepthMeters: 30,
+      depthUnitScale: 1,
+    );
+    expect(
+      decoZonePath(geometry, const [
+        CanvasPoint(0, 0),
+        CanvasPoint(100, 5),
+        CanvasPoint(200, 8),
+        CanvasPoint(300, 0),
+        CanvasPoint(400, 6),
+        CanvasPoint(500, 4),
+      ]).computeMetrics(),
+      hasLength(2),
+    );
+  });
+
   group('the results', () {
     testWidgets('a deco plan says where it starts, switch or not', (
       tester,
@@ -286,6 +311,27 @@ void main() {
     testWidgets('a bailout says where its own starts', (tester) async {
       await _results(tester, plan: _ccrPlan());
       expect(find.textContaining('Deco zone from'), findsNWidgets(2));
+    });
+
+    testWidgets('the bailout info explains the figure it shows', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _results(tester, plan: _ccrPlan(), height: 2800);
+      final header = find.ancestor(
+        of: find.text('BAILOUT (OPEN CIRCUIT)'),
+        matching: find.byType(PlanSectionHeader),
+      );
+      await tester.tap(
+        find.descendant(of: header, matching: find.byType(HeaderInfoButton)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('most loaded tissue', findRichText: true),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a bailout past its gas limit shows only the plan figure', (

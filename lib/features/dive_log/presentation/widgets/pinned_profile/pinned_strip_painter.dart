@@ -441,16 +441,14 @@ class PinnedStripPainter extends CustomPainter {
 
   void _paintDecoZone(Canvas canvas, PlotMapping m, List<double> zone) {
     final path = Path();
-    var drawing = false;
-    for (var i = 0; i < profile.length && i < zone.length; i++) {
-      if (zone[i] <= 0) {
-        drawing = false;
-        continue;
-      }
-      final o = m.project(profile[i].timestamp, zone[i]);
-      drawing ? path.lineTo(o.dx, o.dy) : path.moveTo(o.dx, o.dy);
-      drawing = true;
+    var any = false;
+    for (final run in _inProfile(pinnedDepthRuns(zone))) {
+      path.addPolygon([
+        for (final p in run) m.project(profile[p.index].timestamp, p.value),
+      ], false);
+      any = true;
     }
+    if (!any) return;
     canvas.drawPath(
       path,
       Paint()
