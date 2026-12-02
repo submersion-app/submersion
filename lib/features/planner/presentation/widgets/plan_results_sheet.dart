@@ -104,6 +104,8 @@ class PlanResultsSheet extends ConsumerWidget {
             info: (context) =>
                 planDecoScheduleInfo(context.l10n, infoUnits(context)),
           ),
+          if (outcome.decoZoneEntryMeters case final depth?)
+            _DecoZoneFrom(depthMeters: depth, units: units),
           PlanRuntimeTable(
             outcome: outcome,
             units: units,
@@ -349,6 +351,25 @@ class PlanResultsSheet extends ConsumerWidget {
   );
 }
 
+/// Where the ascent enters the deco zone (issue #5275).
+class _DecoZoneFrom extends StatelessWidget {
+  const _DecoZoneFrom({required this.depthMeters, required this.units});
+
+  final double depthMeters;
+  final UnitFormatter units;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Spacing.s4),
+    child: Text(
+      context.l10n.plannerCanvas_results_decoZoneFrom(
+        units.formatDepth(depthMeters, decimals: 0),
+      ),
+      style: Theme.of(context).textTheme.bodyMedium,
+    ),
+  );
+}
+
 class _BailoutSection extends StatelessWidget {
   const _BailoutSection({required this.outcome, required this.units});
 
@@ -394,6 +415,8 @@ class _BailoutSection extends StatelessWidget {
           style: theme.textTheme.bodyMedium,
         ),
         const SizedBox(height: 4),
+        if (outcome.decoZoneEntryMeters case final depth?)
+          _DecoZoneFrom(depthMeters: depth, units: units),
         Row(
           children: [
             Text(

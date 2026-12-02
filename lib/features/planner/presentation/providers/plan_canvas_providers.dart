@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -157,6 +158,12 @@ class CanvasMarker {
 class PlanCanvasSeries {
   final List<CanvasPoint> profile;
   final List<CanvasPoint> ceiling;
+
+  /// The deco zone, clamped at the surface (issue #5275). Empty without deco.
+  final List<CanvasPoint> decoZone;
+
+  /// Where the ascent enters the deco zone.
+  final CanvasPoint? decoZoneEntry;
   final List<CanvasMarker> gasSwitches;
   final List<CanvasMarker> stopLabels;
   final double maxTimeSeconds;
@@ -165,6 +172,8 @@ class PlanCanvasSeries {
   const PlanCanvasSeries({
     required this.profile,
     required this.ceiling,
+    this.decoZone = const [],
+    this.decoZoneEntry,
     required this.gasSwitches,
     required this.stopLabels,
     required this.maxTimeSeconds,
@@ -190,6 +199,14 @@ class PlanCanvasSeries {
     return profile.last.depth;
   }
 }
+
+List<CanvasPoint> _decoZonePoints(List<DecoZoneSample> trace) => [
+  for (final sample in trace)
+    CanvasPoint(sample.seconds.toDouble(), math.max(0, sample.zoneMeters)),
+];
+
+CanvasPoint? _decoZoneEntryPoint(DecoZoneEntry? entry) =>
+    entry == null ? null : CanvasPoint(entry.seconds, entry.depthMeters);
 
 enum ChartDisplayMode { ccr, bailout }
 
@@ -340,6 +357,8 @@ PlanCanvasSeries buildBailoutCanvasSeries(BailoutOutcome bailout) {
       for (final point in bailout.ceilingTrace)
         CanvasPoint(point.$1.toDouble(), point.$2),
     ],
+    decoZone: _decoZonePoints(bailout.decoZoneTrace),
+    decoZoneEntry: _decoZoneEntryPoint(bailout.decoZoneEntry),
     gasSwitches: gasSwitches,
     stopLabels: stopLabels,
     maxTimeSeconds: profile.isEmpty ? 0.0 : profile.last.timeSeconds,
@@ -451,6 +470,8 @@ PlanCanvasSeries buildCanvasSeries({
   return PlanCanvasSeries(
     profile: profile,
     ceiling: ceiling,
+    decoZone: _decoZonePoints(outcome.decoZoneTrace),
+    decoZoneEntry: _decoZoneEntryPoint(outcome.decoZoneEntry),
     gasSwitches: gasSwitches,
     stopLabels: stopLabels,
     maxTimeSeconds: outcome.runtimeSeconds.toDouble(),

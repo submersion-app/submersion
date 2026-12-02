@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
+import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_backdrop_painter.dart';
@@ -28,6 +31,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_issue_ma
 import 'package:submersion/features/planner/presentation/providers/plan_results_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_series_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_worst_case_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The Precision Instrument plan chart: three painter layers split by repaint
@@ -270,7 +274,18 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
     final sourceDive = ref.watch(sourceDiveOverlaySeriesProvider);
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final palette = PlanChartPalette.of(theme);
+    final palette = PlanChartPalette.of(
+      theme,
+      decoZone: ProfileMetricPalette(
+        overrides: ref.watch(
+          settingsProvider.select((s) => s.profileMetricColors),
+        ),
+        temperatureAuto: theme.colorScheme.tertiary,
+      ).colorOf(ProfileMetric.decoZone),
+    );
+    final showDecoZone = ref.watch(
+      profileLegendProvider.select((legend) => legend.showDecoZone),
+    );
 
     if (series.isEmpty) {
       // The Listener goes with the chart, so a drag in progress never sees
@@ -707,6 +722,12 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                               ghost: ghost,
                               sourceDive: sourceDive,
                               stopTags: stopTags,
+                              decoZone: showDecoZone
+                                  ? (ghost ?? series).decoZone
+                                  : const [],
+                              decoZoneEntry: showDecoZone
+                                  ? (ghost ?? series).decoZoneEntry
+                                  : null,
                               meanDepthLabel: meanDepthLabel,
                               labelStyle: labelStyle,
                               tagStyle: tagStyle,

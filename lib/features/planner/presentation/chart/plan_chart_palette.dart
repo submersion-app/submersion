@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
+
 /// Theme-derived colors for the plan profile chart. Every color comes from
 /// the active [ColorScheme] so all theme presets, light and dark, render
 /// coherently (no hard-coded values).
@@ -12,6 +14,9 @@ class PlanChartPalette {
   final Color profileFillBottom;
   final Color ceilingLine;
   final Color ceilingFill;
+
+  /// The diver's own colour for the deco zone line.
+  final Color decoZoneLine;
   final Color meanDepthLine;
   final Color gasFlag;
   final Color gasFlagBackground;
@@ -41,6 +46,7 @@ class PlanChartPalette {
     required this.profileFillBottom,
     required this.ceilingLine,
     required this.ceilingFill,
+    required this.decoZoneLine,
     required this.meanDepthLine,
     required this.gasFlag,
     required this.gasFlagBackground,
@@ -58,7 +64,10 @@ class PlanChartPalette {
     required this.readoutText,
   });
 
-  factory PlanChartPalette.of(ThemeData theme) {
+  factory PlanChartPalette.of(
+    ThemeData theme, {
+    Color decoZone = ProfileMetricColors.decoZone,
+  }) {
     final scheme = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
     Color tint(Color base, Color over, double amount) =>
@@ -78,6 +87,7 @@ class PlanChartPalette {
       profileFillBottom: scheme.primary.withValues(alpha: dark ? 0.30 : 0.18),
       ceilingLine: scheme.error.withValues(alpha: 0.75),
       ceilingFill: scheme.error.withValues(alpha: 0.07),
+      decoZoneLine: decoZone,
       meanDepthLine: scheme.outline.withValues(alpha: 0.5),
       gasFlag: scheme.tertiary,
       gasFlagBackground: tint(scheme.surface, scheme.tertiary, 0.18),
@@ -107,6 +117,7 @@ class PlanChartPalette {
       other.profileFillBottom == profileFillBottom &&
       other.ceilingLine == ceilingLine &&
       other.ceilingFill == ceilingFill &&
+      other.decoZoneLine == decoZoneLine &&
       other.meanDepthLine == meanDepthLine &&
       other.gasFlag == gasFlag &&
       other.gasFlagBackground == gasFlagBackground &&
@@ -133,6 +144,7 @@ class PlanChartPalette {
     profileFillBottom,
     ceilingLine,
     ceilingFill,
+    decoZoneLine,
     meanDepthLine,
     gasFlag,
     gasFlagBackground,
