@@ -1,7 +1,9 @@
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/deco_model.dart';
+import 'package:submersion/core/deco/deco_zone.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/deco/vpm_b_algorithm.dart';
 
@@ -206,6 +208,16 @@ class VpmB implements DecoModel {
   /// non-zero ascent ceiling already means the surface is not permitted.
   @override
   double surfaceCeilingMeters(TissueState state) => ceilingMeters(state);
+
+  /// Tensions are msw here, 10 to the bar from a 10 msw surface.
+  @override
+  double decoZoneMeters(TissueState state) {
+    final s = state as VpmBState;
+    return decoZoneMetersFor([
+      for (var i = 0; i < s.heliumPressure.length; i++)
+        (s.heliumPressure[i] + s.nitrogenPressure[i]) / 10.0,
+    ], DiveEnvironment.standard);
+  }
 
   @override
   int ndlSeconds(
