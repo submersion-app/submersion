@@ -2982,6 +2982,43 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Door de laatste $keep back-ups te bewaren, worden deze verwijderd ($size in totaal).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Gemaakt op dit apparaat';
+
+  @override
+  String get backup_retention_section_cloud => 'Andere back-ups in de cloudmap';
+
+  @override
+  String get backup_retention_where_device => 'Op dit apparaat';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Op dit apparaat en in de cloudmap';
+
+  @override
+  String get backup_retention_where_cloud => 'In de cloudmap';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count oude back-ups verwijderd',
+      one: '$count oude back-up verwijderd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Back-ups van vóór een app-update tellen niet mee; de laatste $count worden bewaard.';
+  }
+
+  @override
   String get backup_section_history => 'Geschiedenis';
 
   @override

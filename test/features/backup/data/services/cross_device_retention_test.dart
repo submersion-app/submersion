@@ -344,4 +344,19 @@ void main() {
     ], keep: 1);
     expect(another.toDelete.single.ownership, BackupOwnership.otherDevice);
   });
+
+  test('withoutStems drops the named backups and keeps the rest', () {
+    final files = [for (var d = 1; d <= 8; d++) _backup(d)];
+    final plan = _plan([...files, _marker(files[7], 'dev-B')]);
+    final dropped = plan.toDelete.first.file.name;
+
+    final rest = plan.withoutStems({backupStem(dropped)});
+
+    expect(_names(rest), _names(plan).skip(1));
+    expect(rest.keepCount, plan.keepCount);
+    expect(rest.pinnedKept, plan.pinnedKept);
+    expect(rest.deviceNewestKept, plan.deviceNewestKept);
+    expect(rest.orphanMarkers, plan.orphanMarkers);
+    expect(plan.withoutStems(const {}).toDelete, plan.toDelete);
+  });
 }

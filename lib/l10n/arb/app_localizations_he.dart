@@ -2949,6 +2949,43 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'שמירת $keep הגיבויים האחרונים מסירה את אלה ($size בסך הכול).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'נוצרו במכשיר הזה';
+
+  @override
+  String get backup_retention_section_cloud => 'גיבויים נוספים בתיקיית הענן';
+
+  @override
+  String get backup_retention_where_device => 'במכשיר הזה';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'במכשיר הזה ובתיקיית הענן';
+
+  @override
+  String get backup_retention_where_cloud => 'בתיקיית הענן';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוסרו $count גיבויים ישנים',
+      one: 'הוסר גיבוי ישן אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'גיבויים שנוצרו לפני עדכון האפליקציה אינם נספרים; $count האחרונים נשמרים.';
+  }
+
+  @override
   String get backup_section_history => 'היסטוריה';
 
   @override

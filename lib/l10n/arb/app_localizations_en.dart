@@ -2963,6 +2963,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Keeping the last $keep backups removes these ($size in all).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Made on this device';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Other backups in the cloud folder';
+
+  @override
+  String get backup_retention_where_device => 'On this device';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'On this device and in the cloud folder';
+
+  @override
+  String get backup_retention_where_cloud => 'In the cloud folder';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count old backups',
+      one: 'Removed $count old backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Backups taken before an app update are not counted; the last $count are kept.';
+  }
+
+  @override
   String get backup_section_history => 'History';
 
   @override

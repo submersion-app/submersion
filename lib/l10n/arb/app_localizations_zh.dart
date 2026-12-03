@@ -2837,6 +2837,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return '保留最近 $keep 个备份将删除以下备份(共 $size)。';
+  }
+
+  @override
+  String get backup_retention_section_device => '在此设备上创建';
+
+  @override
+  String get backup_retention_section_cloud => '云文件夹中的其他备份';
+
+  @override
+  String get backup_retention_where_device => '此设备上';
+
+  @override
+  String get backup_retention_where_deviceAndCloud => '此设备上和云文件夹中';
+
+  @override
+  String get backup_retention_where_cloud => '云文件夹中';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 个旧备份',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return '应用更新前创建的备份不计入;保留最近 $count 个。';
+  }
+
+  @override
   String get backup_section_history => '历史记录';
 
   @override

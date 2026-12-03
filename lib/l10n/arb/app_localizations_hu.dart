@@ -2989,6 +2989,44 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Az utolsó $keep biztonsági mentés megtartása ezeket eltávolítja (összesen $size).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Ezen az eszközön készült';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'További mentések a felhőmappában';
+
+  @override
+  String get backup_retention_where_device => 'Ezen az eszközön';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Ezen az eszközön és a felhőmappában';
+
+  @override
+  String get backup_retention_where_cloud => 'A felhőmappában';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count régi biztonsági mentés eltávolítva',
+      one: '$count régi biztonsági mentés eltávolítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Az alkalmazásfrissítés előtt készült mentések nem számítanak bele; az utolsó $count megmarad.';
+  }
+
+  @override
   String get backup_section_history => 'Előzmények';
 
   @override

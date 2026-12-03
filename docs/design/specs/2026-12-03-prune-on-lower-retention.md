@@ -60,12 +60,14 @@ does not change there, so this device's history is already within it.
 
 ### Dialog (`cross_device_retention_dialog.dart`)
 
-`showRetentionConfirmDialog(context, cloudPlan:, local:)` replaces
-`showCrossDeviceRetentionDialog`. Cloud only: exactly the current dialog.
-With local rows: body names this device (or this device and the cloud
-folder), and when both lists are present each gets a short header ("On this
-device", "In the cloud folder"). A local row shows date and size, and "Also
-in the cloud folder" when its cloud copy goes with it.
+`showRetentionConfirmDialog(context, keepCount:, cloudPlan:, local:)`
+replaces `showCrossDeviceRetentionDialog`. Cloud only: exactly the current
+dialog. With local rows the body is place-neutral ("Keeping the last {keep}
+backups removes these ({size} in all)."), and when both lists are present
+each gets a short header ("Made on this device", "Other backups in the cloud
+folder"). A local row shows date, size and where it is: "On this device",
+"On this device and in the cloud folder" or "In the cloud folder" (a record
+whose local copy an earlier prune already removed).
 
 ### Hint text (`backup_advanced_section.dart`)
 
@@ -95,8 +97,11 @@ literal.
    the setting and the history never disagree. Rejected: save but defer.
 5. **One dialog, two sections.** A backup in both lists would otherwise be
    asked about twice. Overlap (same stem) is shown once, in the device
-   section, marked "Also in the cloud folder", and taken out of the cloud
-   plan before it is applied.
+   section, marked "On this device and in the cloud folder", and taken out of
+   the cloud plan (`CrossDeviceRetentionPlan.withoutStems`) before it is
+   applied, so the snackbar total counts it once. Rows say where a backup is
+   rather than the section saying "on this device", because a record can be
+   cloud-only already.
 6. **Pre-migration note only when such backups exist.** Most divers never
    see one; a permanent line would be noise.
 7. **No change to the pre-migration limit or to keep-all.** Out of scope.

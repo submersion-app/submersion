@@ -4584,6 +4584,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Removed {count} backup from the cloud folder} other{Removed {count} backups from the cloud folder}}'**
   String backup_retention_removed(int count);
 
+  /// No description provided for @backup_retention_confirm_bodyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping the last {keep} backups removes these ({size} in all).'**
+  String backup_retention_confirm_bodyAll(int keep, String size);
+
+  /// No description provided for @backup_retention_section_device.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on this device'**
+  String get backup_retention_section_device;
+
+  /// No description provided for @backup_retention_section_cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Other backups in the cloud folder'**
+  String get backup_retention_section_cloud;
+
+  /// No description provided for @backup_retention_where_device.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get backup_retention_where_device;
+
+  /// No description provided for @backup_retention_where_deviceAndCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device and in the cloud folder'**
+  String get backup_retention_where_deviceAndCloud;
+
+  /// No description provided for @backup_retention_where_cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'In the cloud folder'**
+  String get backup_retention_where_cloud;
+
+  /// No description provided for @backup_retention_removedOld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Removed {count} old backup} other{Removed {count} old backups}}'**
+  String backup_retention_removedOld(int count);
+
+  /// No description provided for @backup_schedule_retention_preMigrationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups taken before an app update are not counted; the last {count} are kept.'**
+  String backup_schedule_retention_preMigrationNote(int count);
+
   /// No description provided for @backup_section_history.
   ///
   /// In en, this message translates to:

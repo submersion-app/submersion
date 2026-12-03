@@ -87,6 +87,21 @@ class CrossDeviceRetentionPlan {
       toDelete.fold(0, (sum, c) => sum + (c.file.sizeBytes ?? 0));
 
   bool get isEmpty => toDelete.isEmpty;
+
+  /// This plan without the backups whose stem is in [stems]: those another
+  /// step removes already (issue #5304), so they are neither listed nor
+  /// counted twice. Everything else is kept as planned.
+  CrossDeviceRetentionPlan withoutStems(Set<String> stems) =>
+      CrossDeviceRetentionPlan(
+        keepCount: keepCount,
+        toDelete: [
+          for (final c in toDelete)
+            if (!stems.contains(backupStem(c.file.name))) c,
+        ],
+        orphanMarkers: orphanMarkers,
+        pinnedKept: pinnedKept,
+        deviceNewestKept: deviceNewestKept,
+      );
 }
 
 /// Plans a prune of [listing] down to the newest [keepCount] unpinned

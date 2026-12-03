@@ -23,6 +23,7 @@ import 'package:submersion/features/backup/data/services/backup_attribution.dart
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/entities/backup_settings.dart';
+import 'package:submersion/features/backup/domain/entities/backup_type.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/quarantined_database_providers.dart';
@@ -527,9 +528,8 @@ void main() {
       expect(BackupPreferences(prefs).getSettings().retentionCount, 10);
     });
 
-    testWidgets('lowering Keep with the switch off needs no dialog', (
-      tester,
-    ) async {
+    testWidgets('lowering Keep with the switch off and nothing of this '
+        "device's to remove needs no dialog", (tester) async {
       await pump(tester, initial: {'backup_retention_count': 10});
       await tester.tap(find.text('Keep the last 10 backups'));
       await tester.pumpAndSettle();
@@ -549,6 +549,159 @@ void main() {
       expect(
         find.text('7 backups in the cloud folder use 21 B'),
         findsOneWidget,
+      );
+    });
+  });
+
+  group("this device's own backups (issue #5304)", () {
+    /// A backup [daysAgo] old written by this device, in the cloud folder
+    /// only (no local file, so no disk I/O in a widget test).
+    BackupRecord own(int daysAgo, {BackupType type = BackupType.manual}) {
+      final at = DateTime.now().subtract(Duration(days: daysAgo));
+      final name =
+          'submersion_backup_${_stamp.format(at)}__d${deviceTag('dev-A')}.db';
+      cloud.seedFile(name, Uint8List.fromList([1, 2, 3]), modified: at);
+      return BackupRecord(
+        id: 'own$daysAgo',
+        filename: name,
+        timestamp: at,
+        sizeBytes: 3,
+        location: BackupLocation.cloud,
+        diveCount: 1,
+        siteCount: 1,
+        cloudFileId: name,
+        cloudAccountId: 'acct',
+        type: type,
+      );
+    }
+
+    Map<String, Object> history(List<BackupRecord> records) => {
+      'backup_history': jsonEncode([for (final r in records) r.toJson()]),
+    };
+
+    List<String> ownIds() => [
+      for (final r in BackupPreferences(prefs).getHistory()) r.id,
+    ];
+
+    Future<void> lowerTo5(WidgetTester tester) async {
+      await tester.tap(find.text('Keep the last 10 backups'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('5').last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('lowering Keep with the switch off lists them; confirming '
+        'saves and removes exactly those', (tester) async {
+      final records = [for (var d = 2; d <= 8; d++) own(d)];
+      await pump(
+        tester,
+        initial: {'backup_retention_count': 10, ...history(records)},
+      );
+      await lowerTo5(tester);
+
+      expect(find.text('Remove 2 backups?'), findsOneWidget);
+      expect(
+        find.text('Keeping the last 5 backups removes these (6 B in all).'),
+        findsOneWidget,
+      );
+      expect(find.text('In the cloud folder'), findsNWidgets(2));
+      expect(find.text('Made on this device'), findsNothing);
+
+      await tester.tap(find.text('Remove 2 backups'));
+      await tester.pumpAndSettle();
+
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 5);
+      expect(ownIds(), ['own2', 'own3', 'own4', 'own5', 'own6']);
+      expect(cloud.fileCount, 5);
+      expect(find.text('Removed 2 old backups'), findsOneWidget);
+    });
+
+    testWidgets('Cancel keeps the old number and every backup', (tester) async {
+      final records = [for (var d = 2; d <= 8; d++) own(d)];
+      await pump(
+        tester,
+        initial: {'backup_retention_count': 10, ...history(records)},
+      );
+      await lowerTo5(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 10);
+      expect(ownIds(), hasLength(7));
+      expect(cloud.fileCount, 7);
+    });
+
+    testWidgets('pre-migration copies are not counted and not listed', (
+      tester,
+    ) async {
+      final records = [
+        for (var d = 2; d <= 6; d++) own(d),
+        own(7, type: BackupType.preMigration),
+      ];
+      await pump(
+        tester,
+        initial: {'backup_retention_count': 10, ...history(records)},
+      );
+      await lowerTo5(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 5);
+      expect(ownIds(), hasLength(6));
+    });
+
+    testWidgets('with the switch on, one dialog lists both, each backup '
+        'once, and the total is counted once', (tester) async {
+      // This device: 2 to 8 days old. Another device: 9 and 10 days old.
+      final records = [for (var d = 2; d <= 8; d++) own(d)];
+      final elsewhere = [seed(9), seed(10)];
+      await pump(
+        tester,
+        initial: {
+          'backup_retention_count': 10,
+          'backup_retention_all_devices_account': 'acct',
+          ...history(records),
+        },
+      );
+      await lowerTo5(tester);
+
+      // Own prune: 7 and 8 days. The folder keeps 2-5 and 9 (the other
+      // device's newest), so it also removes 6 and 10.
+      expect(find.text('Remove 4 backups?'), findsOneWidget);
+      expect(find.text('Made on this device'), findsOneWidget);
+      expect(find.text('Other backups in the cloud folder'), findsOneWidget);
+
+      await tester.tap(find.text('Remove 4 backups'));
+      await tester.pumpAndSettle();
+
+      expect(ownIds(), ['own2', 'own3', 'own4', 'own5']);
+      expect(has(elsewhere.first), isTrue);
+      expect(has(elsewhere.last), isFalse);
+      expect(cloud.fileCount, 5);
+      expect(find.text('Removed 4 old backups'), findsOneWidget);
+    });
+
+    testWidgets('the tile says pre-migration copies are kept apart, only '
+        'when there are some', (tester) async {
+      await pump(
+        tester,
+        initial: history([own(2), own(3, type: BackupType.preMigration)]),
+      );
+      expect(
+        find.text(
+          'Backups taken before an app update are not counted; the last 3 '
+          'are kept.',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no pre-migration note without pre-migration copies', (
+      tester,
+    ) async {
+      await pump(tester, initial: history([own(2)]));
+      expect(
+        find.byKey(const ValueKey('backup_retention_preMigrationNote')),
+        findsNothing,
       );
     });
   });

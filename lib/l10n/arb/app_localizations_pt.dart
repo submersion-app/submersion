@@ -2998,6 +2998,44 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Manter os últimos $keep backups remove estes ($size no total).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Criados neste dispositivo';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Outros backups na pasta na nuvem';
+
+  @override
+  String get backup_retention_where_device => 'Neste dispositivo';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Neste dispositivo e na pasta na nuvem';
+
+  @override
+  String get backup_retention_where_cloud => 'Na pasta na nuvem';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count backups antigos removidos',
+      one: '$count backup antigo removido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Backups feitos antes de uma atualização do app não são contados; os últimos $count são mantidos.';
+  }
+
+  @override
   String get backup_section_history => 'Histórico';
 
   @override
