@@ -216,6 +216,15 @@ void main() {
       expect(find.text('Made on this device'), findsNothing);
     });
 
+    testWidgets('an old record naming neither copy gets no place', (
+      tester,
+    ) async {
+      await openLocal(tester, [record(3, local: false)]);
+      expect(find.text('Remove 1 backup?'), findsOneWidget);
+      expect(find.text('In the cloud folder'), findsNothing);
+      expect(find.text('On this device'), findsNothing);
+    });
+
     testWidgets('with a cloud plan too, both are headed and counted', (
       tester,
     ) async {

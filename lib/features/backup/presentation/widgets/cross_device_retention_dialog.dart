@@ -115,7 +115,10 @@ class _RetentionConfirmDialog extends ConsumerWidget {
                         title: Text(
                           units.formatDateTime(r.timestamp, l10n: l10n),
                         ),
-                        subtitle: Text(_where(context, r)),
+                        subtitle: switch (_where(context, r)) {
+                          final where? => Text(where),
+                          null => null,
+                        },
                         trailing: Text(formatBytes(r.sizeBytes)),
                       ),
                     if (headed) header(l10n.backup_retention_section_cloud),
@@ -156,14 +159,16 @@ class _RetentionConfirmDialog extends ConsumerWidget {
     );
   }
 
-  /// Where this device's backup [r] is kept, all of which goes with it.
-  String _where(BuildContext context, BackupRecord r) {
+  /// Where this device's backup [r] is kept, all of which goes with it, or
+  /// null for an old record that names neither copy.
+  String? _where(BuildContext context, BackupRecord r) {
     final l10n = context.l10n;
     final onDevice = r.localPath != null;
     final inCloud = r.cloudFileId != null;
     if (onDevice && inCloud) return l10n.backup_retention_where_deviceAndCloud;
     if (onDevice) return l10n.backup_retention_where_device;
-    return l10n.backup_retention_where_cloud;
+    if (inCloud) return l10n.backup_retention_where_cloud;
+    return null;
   }
 
   String _source(BuildContext context, BackupOwnership ownership) =>
