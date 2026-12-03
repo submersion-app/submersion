@@ -24,19 +24,60 @@ extension BackupServicePruning on BackupService {
   /// device has pinned keeps that copy. With "count backups from all
   /// devices" on for this folder, the whole folder is then pruned to
   /// [keepCount] as well (issue #3503). Neither step can fail the prune.
-  Future<void> pruneOldBackups(int keepCount) async {
-    final history = getBackupHistory(); // Already sorted newest-first
-    final eligible = history
-        .where((r) => r.type == BackupType.manual && !r.pinned)
-        .toList();
-    final pruned = eligible.length <= keepCount
+  Future<void> pruneOldBackups(int keepCount) => _pruneRecords(
+    previewOwnRetention(keepCount),
+    keepCount: keepCount,
+    allowAcrossDevices: true,
+  );
+
+  /// The backups [pruneOldBackups] would remove from this device's history
+  /// with [keepCount] right now, newest first: the manual, unpinned ones past
+  /// the newest [keepCount]. Reads the history only (issue #5304).
+  List<BackupRecord> previewOwnRetention(int keepCount) {
+    final eligible =
+        getBackupHistory() // Already sorted newest-first
+            // Automatic backups are manual-type records too; only pre-migration
+            // and pinned records are exempt.
+            .where((r) => r.type == BackupType.manual && !r.pinned)
+            .toList();
+    return eligible.length <= keepCount
         ? const <BackupRecord>[]
         : eligible.sublist(keepCount);
-    if (pruned.isNotEmpty) {
-      // Automatic backups are manual-type records too; only pre-migration
-      // and pinned records are exempt.
-      _log.info('Pruning ${pruned.length} old backups');
-    }
+  }
+
+  /// Prunes the backups of [planned], a [previewOwnRetention] the diver has
+  /// confirmed, that a fresh preview with [keepCount] still lists, so
+  /// nothing the diver was not shown goes (issue #5304). Runs the same steps
+  /// as [pruneOldBackups] for this device's history, never the cross-device
+  /// one. Returns how many of them left the history; one that keeps a cloud
+  /// copy (pinned elsewhere, or held for an unreadable folder) stays.
+  Future<int> applyOwnRetention(
+    List<BackupRecord> planned,
+    int keepCount,
+  ) async {
+    final ids = {for (final r in planned) r.id};
+    final pruned = [
+      for (final r in previewOwnRetention(keepCount))
+        if (ids.contains(r.id)) r,
+    ];
+    if (pruned.isEmpty) return 0;
+    await _pruneRecords(
+      pruned,
+      keepCount: keepCount,
+      allowAcrossDevices: false,
+    );
+    final left = {for (final r in _preferences.getHistory()) r.id};
+    return pruned.where((r) => !left.contains(r.id)).length;
+  }
+
+  /// The steps of [pruneOldBackups] for the records [pruned]; the
+  /// cross-device step only with [allowAcrossDevices].
+  Future<void> _pruneRecords(
+    List<BackupRecord> pruned, {
+    required int keepCount,
+    required bool allowAcrossDevices,
+  }) async {
+    if (pruned.isNotEmpty) _log.info('Pruning ${pruned.length} old backups');
     final toDelete = await _pruneLocalCopies(pruned);
 
     // The folder is listed only when something needs it: listing a cloud
@@ -44,7 +85,8 @@ extension BackupServicePruning on BackupService {
     final here = await _cloudCopyCheck();
     final ownCloud = toDelete.any((r) => r.cloudFileId != null && here(r));
     final folderKey = await crossDeviceRetentionAccountKey();
-    final acrossDevices = _crossDeviceRetentionActiveFor(folderKey);
+    final acrossDevices =
+        allowAcrossDevices && _crossDeviceRetentionActiveFor(folderKey);
     final deviceId = await thisDeviceIdOrNull();
     final markersStale = _pinMarkersStale(here, folderKey, deviceId: deviceId);
     final listing = ownCloud || acrossDevices || markersStale

@@ -1,0 +1,124 @@
+# Prune this device's backups when "Keep last N" is lowered
+
+Issue: #5304
+
+## Problem
+
+Lowering "Keep last N backups" only saves the number. This device's own
+backups are pruned by `pruneOldBackups`, which runs only at the end of
+`performBackup`. With "Count backups from all devices" on, lowering prunes
+the cloud folder at once (`changeRetentionCount` ->
+`applyCrossDeviceRetention`), but that deletes cloud copies only, so this
+device's records keep their local files. The settings page then says "Older
+backups are automatically removed" above a history that still holds the old
+number of backups, until the next backup runs.
+
+The history also lists pre-migration backups, which have their own limit
+(`PreMigrationBackupService`, 3) and never count against N. Nothing on the
+page says so.
+
+## Goal
+
+After a lowered number is confirmed, this device's history holds at most N
+regular, unpinned backups, exactly what the next backup would leave, and the
+diver has seen what goes before it goes.
+
+## Design
+
+### Service (`backup_service_pruning.dart`)
+
+- `previewOwnRetention(int keepCount)`: the records `pruneOldBackups` would
+  prune now (regular, unpinned, past the newest `keepCount`), newest first.
+  Pure read of the history.
+- `applyOwnRetention(List<BackupRecord> planned, int keepCount)`: re-reads
+  the preview and prunes only records that are in both `planned` and the
+  fresh preview. Returns how many records left the history.
+- `pruneOldBackups(keepCount)` and `applyOwnRetention` share one private
+  step (`_pruneRecords`): local copies first (#4572), marker reconcile,
+  pinned-elsewhere check, own cloud copies. Only `pruneOldBackups` adds the
+  cross-device step; `applyOwnRetention` never does, so it removes nothing
+  the dialog did not list.
+
+### Flow (`cross_device_retention_actions.dart`)
+
+`changeRetentionCount(count)`:
+
+1. Not lowering: save, as today.
+2. Lowering: `local = previewOwnRetention(count)`; `across =
+   crossDeviceRetentionActive()`.
+3. Neither `local` nor `across`: save, nothing to remove.
+4. Otherwise one confirm flow (the existing busy guard): with `across`, the
+   folder is listed for a cross-device plan; a failed listing changes
+   nothing, as today. When nothing would go anywhere, save without a dialog.
+   Otherwise one dialog lists both. Cancel keeps the old number. On confirm:
+   save, `applyOwnRetention(local)`, then apply the cross-device plan without
+   the candidates the own prune already covers (same backup stem), so a
+   backup is neither listed nor counted twice. One snackbar with the total.
+
+Turning the switch on (`setCrossDeviceRetention`) is unchanged: the number
+does not change there, so this device's history is already within it.
+
+### Dialog (`cross_device_retention_dialog.dart`)
+
+`showRetentionConfirmDialog(context, cloudPlan:, local:)` replaces
+`showCrossDeviceRetentionDialog`. Cloud only: exactly the current dialog.
+With local rows: body names this device (or this device and the cloud
+folder), and when both lists are present each gets a short header ("On this
+device", "In the cloud folder"). A local row shows date and size, and "Also
+in the cloud folder" when its cloud copy goes with it.
+
+### Hint text (`backup_advanced_section.dart`)
+
+When the history holds pre-migration backups, the retention tile adds: "Backups
+taken before an app update are not counted; the last {count} are kept." The
+count comes from `PreMigrationBackupService.retainCount` (made public), not a
+literal.
+
+## Decisions
+
+1. **Reuse the backup-time prune instead of a new delete path.** Lowering
+   now does what the next backup would do, with the same safety rules (local
+   first, pins elsewhere, held cloud copies). Rejected: a separate delete
+   loop, which would drift from `pruneOldBackups`.
+2. **Apply only what was shown.** `applyOwnRetention` intersects the
+   confirmed list with a fresh preview. A backup that finishes between the
+   dialog and the confirm runs its own prune with the saved number, so the
+   intersection can only shrink; nothing unlisted is removed. Rejected:
+   calling `pruneOldBackups(count)` after the confirm, which would remove a
+   different set than shown when the history changed meanwhile and would run
+   an unconfirmed cross-device prune.
+3. **Ask before pruning, also with the switch off.** Today the switch-off
+   path saves silently; deleting backups without a list would be a new
+   silent deletion. Rejected: prune silently because "the next backup would
+   do it anyway". The confirm already exists for the cloud case.
+4. **Cancel keeps the old number.** Same as the cross-device dialog today, so
+   the setting and the history never disagree. Rejected: save but defer.
+5. **One dialog, two sections.** A backup in both lists would otherwise be
+   asked about twice. Overlap (same stem) is shown once, in the device
+   section, marked "Also in the cloud folder", and taken out of the cloud
+   plan before it is applied.
+6. **Pre-migration note only when such backups exist.** Most divers never
+   see one; a permanent line would be noise.
+7. **No change to the pre-migration limit or to keep-all.** Out of scope.
+
+## Cross-examination
+
+- *A scheduled backup runs in the WorkManager isolate while the dialog is
+  open.* It prunes with the number on disk. The new number is saved only on
+  confirm, so it prunes with the old one; the confirm then prunes the
+  intersection. Safe either way (decision 2).
+- *The folder listing fails with the switch on.* Unchanged: nothing is saved,
+  the existing snackbar says so. The local prune does not run either, so the
+  number and history stay consistent.
+- *Own record's cloud copy is pinned by another device.* The shared step
+  keeps that copy; the record stays cloud-only and is not counted as
+  removed. Same as at backup time.
+- *Listing unavailable with the switch off (signed out).* The shared step
+  holds cloud copies (#4572): local copies go, cloud-backed records stay
+  cloud-only until the next prune. The snackbar counts only records that
+  left the history.
+- *Keep all -> a number.* Counts as lowering, so it previews and confirms.
+- *Raising the number.* Unchanged, nothing removed.
+- *15,000-dive diver with Keep 30 -> 5.* The dialog list is a lazily built
+  `ListView` inside a bounded `Flexible`, same as the cloud dialog; 25 rows
+  scroll.
