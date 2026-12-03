@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -59,7 +60,11 @@ class IdentificationCropStore {
   Future<File> fileFor(String mediaId, String identificationId) async {
     _checkId(mediaId);
     _checkId(identificationId);
-    return File(p.join((await root()).path, mediaId, '$identificationId.jpg'));
+    final mediaSegment = _segmentForId(mediaId);
+    final identificationSegment = _segmentForId(identificationId);
+    return File(
+      p.join((await root()).path, mediaSegment, '$identificationSegment.jpg'),
+    );
   }
 
   /// The crop of [identificationId] on [mediaId] here: its file, else the
@@ -119,7 +124,9 @@ class IdentificationCropStore {
 
   Future<File> _markerFor(String mediaId) async {
     _checkId(mediaId);
-    return File(p.join((await root()).path, mediaId, _analysedMarker));
+    return File(
+      p.join((await root()).path, _segmentForId(mediaId), _analysedMarker),
+    );
   }
 
   /// Moves the file crops of [identificationIds], identifications that are
@@ -231,7 +238,7 @@ class IdentificationCropStore {
     if (!await base.exists()) return const [];
     return [
       await for (final entity in base.list(followLinks: false))
-        if (entity is Directory) p.basename(entity.path),
+        if (entity is Directory) _idFromSegment(p.basename(entity.path)),
     ];
   }
 
@@ -246,7 +253,7 @@ class IdentificationCropStore {
     final base = await root();
     for (final mediaId in mediaIds) {
       _checkId(mediaId);
-      final dir = Directory(p.join(base.path, mediaId));
+      final dir = Directory(p.join(base.path, _segmentForId(mediaId)));
       if (await dir.exists()) await dir.delete(recursive: true);
       _changed(mediaId);
     }
@@ -297,7 +304,9 @@ class IdentificationCropStore {
     final base = (await root()).path;
     final found = <String, List<String>>{};
     for (final mediaId in mediaIds) {
-      final ids = await cropIdsIn(Directory(p.join(base, mediaId)));
+      final ids = await cropIdsIn(
+        Directory(p.join(base, _segmentForId(mediaId))),
+      );
       if (ids.isNotEmpty) found[mediaId] = ids;
     }
     return found;
@@ -311,7 +320,7 @@ class IdentificationCropStore {
       return [
         await for (final entity in dir.list(followLinks: false))
           if (entity is File && p.extension(entity.path) == '.jpg')
-            p.basenameWithoutExtension(entity.path),
+            _idFromSegment(p.basenameWithoutExtension(entity.path)),
       ];
     } on FileSystemException {
       return const [];
@@ -343,6 +352,30 @@ class IdentificationCropStore {
         id.contains(r'\') ||
         id.contains(p.separator)) {
       throw ArgumentError.value(id, 'id', 'not a safe file name');
+    }
+  }
+
+  static final _portableSegment = RegExp(r'^[A-Za-z0-9._-]+$');
+
+  /// Encodes ids that are not portable file-name segments across platforms.
+  static String _segmentForId(String id) {
+    if (_portableSegment.hasMatch(id) &&
+        !id.endsWith('.') &&
+        !id.endsWith(' ')) {
+      return id;
+    }
+    final encoded = base64Url.encode(utf8.encode(id)).replaceAll('=', '');
+    return '~$encoded';
+  }
+
+  /// Decodes [_segmentForId] output; unknown legacy names are passed through.
+  static String _idFromSegment(String segment) {
+    if (!segment.startsWith('~')) return segment;
+    try {
+      final bytes = base64Url.decode(base64Url.normalize(segment.substring(1)));
+      return utf8.decode(bytes);
+    } on FormatException {
+      return segment;
     }
   }
 }
