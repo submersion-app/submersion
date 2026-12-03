@@ -374,6 +374,9 @@ void main() {
     final rest = plan.withoutFileIds({files.first.id});
 
     expect(rest.toDelete.map((c) => c.file.id), contains(twin.id));
-    expect(rest.toDelete.map((c) => c.file.id), isNot(contains(files.first.id)));
+    expect(
+      rest.toDelete.map((c) => c.file.id),
+      isNot(contains(files.first.id)),
+    );
   });
 }
