@@ -3119,8 +3119,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'تمت إزالة $count نسخ احتياطية قديمة',
-      one: 'تمت إزالة نسخة احتياطية قديمة واحدة',
+      other: 'أُزيلت $count نسخة قديمة',
+      many: 'أُزيلت $count نسخة قديمة',
+      few: 'أُزيلت $count نسخ قديمة',
+      two: 'أُزيلت نسختان قديمتان',
+      one: 'أُزيلت نسخة قديمة واحدة',
+      zero: 'لم تُزل أي نسخة قديمة',
     );
     return '$_temp0';
   }

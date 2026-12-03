@@ -818,7 +818,7 @@
   "backup_retention_where_device": "على هذا الجهاز",
   "backup_retention_where_deviceAndCloud": "على هذا الجهاز وفي مجلد السحابة",
   "backup_retention_where_cloud": "في مجلد السحابة",
-  "backup_retention_removedOld": "{count, plural, one{تمت إزالة نسخة احتياطية قديمة واحدة} other{تمت إزالة {count} نسخ احتياطية قديمة}}",
+  "backup_retention_removedOld": "{count, plural, zero{لم تُزل أي نسخة قديمة} one{أُزيلت نسخة قديمة واحدة} two{أُزيلت نسختان قديمتان} few{أُزيلت {count} نسخ قديمة} many{أُزيلت {count} نسخة قديمة} other{أُزيلت {count} نسخة قديمة}}",
   "backup_schedule_retention_preMigrationNote": "لا تُحتسب النسخ الاحتياطية المأخوذة قبل تحديث التطبيق؛ يُحتفظ بآخر {count} منها.",
   "backup_schedule_retention_footprint": "تشغل {count} نسخة احتياطية حالياً {size}",
   "backup_section_history": "السجل",
