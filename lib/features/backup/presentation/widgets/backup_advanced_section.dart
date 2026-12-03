@@ -162,6 +162,8 @@ class _RetentionSubtitle extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         explanation,
+        if (footprint != null)
+          Text(footprint, key: const ValueKey('backup_retention_footprint')),
         if (preMigration)
           Text(
             l10n.backup_schedule_retention_preMigrationNote(
@@ -169,8 +171,6 @@ class _RetentionSubtitle extends ConsumerWidget {
             ),
             key: const ValueKey('backup_retention_preMigrationNote'),
           ),
-        if (footprint != null)
-          Text(footprint, key: const ValueKey('backup_retention_footprint')),
       ],
     );
   }
