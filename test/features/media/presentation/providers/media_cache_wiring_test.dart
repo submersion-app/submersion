@@ -74,9 +74,7 @@ void main() {
         return;
       } on PathAccessException {
         if (attempt == 7) rethrow;
-        await Future<void>.delayed(
-          Duration(milliseconds: 25 * (attempt + 1)),
-        );
+        await Future<void>.delayed(Duration(milliseconds: 25 * (attempt + 1)));
       }
     }
   }
