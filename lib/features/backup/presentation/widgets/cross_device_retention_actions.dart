@@ -47,6 +47,9 @@ Future<void> changeRetentionCount(
   final notifier = ref.read(backupSettingsProvider.notifier);
   final lowering = count < ref.read(backupSettingsProvider).retentionCount;
   if (!lowering) return notifier.setRetentionCount(count);
+  // A running backup ends with its own prune of the same history; the tile
+  // is disabled meanwhile, this covers a picker opened just before.
+  if (_backupRunning(ref)) return;
   final service = ref.read(backupServiceProvider);
   final acrossDevices = await service.crossDeviceRetentionActive();
   if (!acrossDevices && service.previewOwnRetention(count).isEmpty) {
@@ -134,7 +137,11 @@ Future<void> _confirmThenPruneOnce(
     if (!confirmed) return;
   }
   await save();
-  final removedHere = await service.applyOwnRetention(local, keepCount);
+  // A backup started while the dialog was open prunes the history itself;
+  // the next one applies the number just saved.
+  final removedHere = _backupRunning(ref)
+      ? 0
+      : await service.applyOwnRetention(local, keepCount);
   final removedThere = plan == null
       ? 0
       : await service.applyCrossDeviceRetention(plan);
@@ -153,3 +160,8 @@ Future<void> _confirmThenPruneOnce(
   // The page may have closed while the folder was pruned.
   if (context.mounted) ref.invalidate(backupHistoryProvider);
 }
+
+/// Whether a backup, restore or delete of this app is in flight (issue #5304).
+bool _backupRunning(WidgetRef ref) =>
+    ref.read(backupOperationProvider).status ==
+    BackupOperationStatus.inProgress;

@@ -105,6 +105,20 @@ literal.
 6. **Pre-migration note only when such backups exist.** Most divers never
    see one; a permanent line would be noise.
 7. **No change to the pre-migration limit or to keep-all.** Out of scope.
+8. **No lowering while a backup of this app runs.** A backup ends with its
+   own `pruneOldBackups` over the same history; two prunes at once could
+   write back a record the other just removed. The Keep tile is disabled
+   while `backupOperationProvider` is in progress, and a backup that starts
+   while the dialog is open makes the confirm save the number without the
+   own prune (the next backup applies it). Rejected: a shared lock in
+   `BackupService`, which the WorkManager isolate could not see either.
+9. **Accepted gaps from review.** A record whose cloud copy is in another
+   account, or whose cloud copy is held because the second listing failed,
+   keeps that copy although the dialog row says "and in the cloud folder";
+   with the switch on, its stem is also out of the cloud plan. Nothing
+   unlisted is ever removed, and the next backup's prune removes what was
+   held. Stale records (file gone, no other copy) do not reach the dialog:
+   opening the page validates the history first.
 
 ## Cross-examination
 

@@ -42,8 +42,9 @@ class BackupAdvancedSection extends ConsumerWidget {
           ),
         ),
         ListTile(
-          // A new number waits until a cross-device change in flight ends.
-          enabled: !ref.watch(crossDeviceRetentionBusyProvider),
+          // A new number waits until a cross-device change in flight ends,
+          // and until a running backup has finished its own prune (#5304).
+          enabled: !busy && !ref.watch(crossDeviceRetentionBusyProvider),
           leading: const Icon(Icons.layers_outlined),
           title: Text(
             settings.keepsAll

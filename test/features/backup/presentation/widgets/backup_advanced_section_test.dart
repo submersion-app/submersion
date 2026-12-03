@@ -59,6 +59,18 @@ class _GatedCloud extends FakeCloudStorageProvider {
   }
 }
 
+/// A backup of this app still in flight.
+class _RunningBackupOp extends StateNotifier<BackupOperationState>
+    implements BackupOperationNotifier {
+  _RunningBackupOp()
+    : super(
+        const BackupOperationState(status: BackupOperationStatus.inProgress),
+      );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 final _t = DateTime.utc(2026);
 final _stamp = DateFormat('yyyy-MM-dd_HHmmss');
 
@@ -94,6 +106,7 @@ void main() {
     WidgetTester tester, {
     BackupCopyTarget? target,
     Map<String, Object> initial = const {},
+    bool backupRunning = false,
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -122,6 +135,8 @@ void main() {
             (ref) async => target ?? CopyFollowsSync(_syncing),
           ),
           quarantinedDatabasesProvider.overrideWith((ref) async => const []),
+          if (backupRunning)
+            backupOperationProvider.overrideWith((ref) => _RunningBackupOp()),
         ],
         child: const MaterialApp(
           locale: Locale('en'),
@@ -614,6 +629,22 @@ void main() {
       expect(ownIds(), ['own2', 'own3', 'own4', 'own5', 'own6']);
       expect(cloud.fileCount, 5);
       expect(find.text('Removed 2 old backups'), findsOneWidget);
+    });
+
+    testWidgets('the number cannot change while a backup runs', (tester) async {
+      final records = [for (var d = 2; d <= 8; d++) own(d)];
+      await pump(
+        tester,
+        initial: {'backup_retention_count': 10, ...history(records)},
+        backupRunning: true,
+      );
+      final tile = find.widgetWithText(ListTile, 'Keep the last 10 backups');
+      expect(tester.widget<ListTile>(tile).enabled, isFalse);
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(ownIds(), hasLength(7));
     });
 
     testWidgets('Cancel keeps the old number and every backup', (tester) async {
