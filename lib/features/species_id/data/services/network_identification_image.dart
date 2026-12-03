@@ -50,13 +50,26 @@ Future<Uint8List?> fetchIdentificationBytes(
   if (type == null || type.isEmpty || type.startsWith('image/')) {
     return result.bytes;
   }
-  // Many photo servers send a file as octet-stream: it is read only when
-  // its first bytes are an image's, never an error page or other binary.
-  if (type.startsWith('application/octet-stream') &&
-      looksLikeImage(result.bytes)) {
-    return result.bytes;
-  }
-  return null;
+  // Text is an error page or an API error envelope, and a video or a sound
+  // is not a photo, even when its first bytes look like one's.
+  if (_neverAPhoto(type)) return null;
+  // Photo servers send a file under many binary labels: octet-stream, or
+  // force-download from a Synology share (issue #5302). Any of them is
+  // read only when its first bytes are an image's.
+  return looksLikeImage(result.bytes) ? result.bytes : null;
+}
+
+/// Whether the lower-cased Content-Type [type] labels something that is
+/// never a photo: text, HTML, JSON or XML, a video or a sound. Only the
+/// media type counts, not parameters such as a file name.
+bool _neverAPhoto(String type) {
+  final mediaType = type.split(';').first.trim();
+  return mediaType.startsWith('text/') ||
+      mediaType.startsWith('video/') ||
+      mediaType.startsWith('audio/') ||
+      mediaType.contains('json') ||
+      mediaType.contains('xml') ||
+      mediaType.contains('html');
 }
 
 /// Whether [bytes] begin as an image a photo decoder reads: JPEG, PNG, GIF,
