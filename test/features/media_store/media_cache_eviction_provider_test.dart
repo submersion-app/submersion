@@ -34,11 +34,26 @@ void main() {
     db = LocalCacheDatabaseService.instance.database;
   });
 
+  Future<void> deleteDirWithRetry(Directory dir) async {
+    for (var attempt = 0; attempt < 8; attempt++) {
+      if (!dir.existsSync()) return;
+      try {
+        await dir.delete(recursive: true);
+        return;
+      } on PathAccessException {
+        if (attempt == 7) rethrow;
+        await Future<void>.delayed(
+          Duration(milliseconds: 25 * (attempt + 1)),
+        );
+      }
+    }
+  }
+
   tearDown(() async {
-    await db.close();
+    await LocalCacheDatabaseService.instance.close();
     LocalCacheDatabaseService.instance.resetForTesting();
     resetCacheLocationForTesting();
-    if (support.existsSync()) await support.delete(recursive: true);
+    await deleteDirWithRetry(support);
   });
 
   /// Indexes a cache entry without writing a file. Eviction sums sizeBytes
