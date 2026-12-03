@@ -5,6 +5,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
+import 'package:submersion/features/courses/presentation/course_status_text.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/shared/selection/selection_leading.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -44,16 +46,19 @@ class CourseCard extends ConsumerWidget {
       completed: course.isCompleted,
     );
 
-    final statusStr = course.isCompleted
-        ? context.l10n.courses_status_completed
-        : context.l10n.courses_status_inProgress;
+    final text = CourseStatusText(
+      context.l10n,
+      course,
+      today: ref.watch(courseTodayProvider),
+    );
+    final statusStr = text.status;
+    final startStr = text.start(startDateStr);
     final instructorStr = course.instructorName != null
         ? ', ${context.l10n.courses_card_instructor(course.instructorName!)}'
         : '';
 
     return Semantics(
-      label:
-          '${course.name}, $agencyName, ${context.l10n.courses_card_started(startDateStr)}, $statusStr$instructorStr',
+      label: '${course.name}, $agencyName, $startStr, $statusStr$instructorStr',
       // Same shape as CertificationListTile and EquipmentListTile, so course
       // rows match every other section's size and spacing (issue #3382).
       child: Card(

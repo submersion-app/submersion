@@ -5774,6 +5774,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return '開始予定$date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives => 'リンクされたトレーニングダイブはまだありません';
 
   @override
@@ -5996,13 +6001,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_status_completed => '修了';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '開始から$days日';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '開始から$days日',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days日間';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日間',
+      one: '1日間',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6012,6 +6028,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status、$duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日後に開始',
+      one: '明日開始',
+      zero: '今日開始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => '開始前';
 
   @override
   String courses_template_addsCount(int count) {

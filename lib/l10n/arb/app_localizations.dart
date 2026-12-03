@@ -9368,6 +9368,12 @@ abstract class AppLocalizations {
   /// **'Started {date}'**
   String courses_card_started(Object date);
 
+  /// Start date of a course that has not begun yet
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String courses_card_starts(Object date);
+
   /// No description provided for @courses_detail_noTrainingDives.
   ///
   /// In en, this message translates to:
@@ -9773,14 +9779,14 @@ abstract class AppLocalizations {
   /// No description provided for @courses_status_daysSinceStart.
   ///
   /// In en, this message translates to:
-  /// **'{days} days since start'**
-  String courses_status_daysSinceStart(Object days);
+  /// **'{days, plural, =1{1 day since start} other{{days} days since start}}'**
+  String courses_status_daysSinceStart(int days);
 
   /// No description provided for @courses_status_durationDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
-  String courses_status_durationDays(Object days);
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String courses_status_durationDays(int days);
 
   /// No description provided for @courses_status_inProgress.
   ///
@@ -9793,6 +9799,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{status}, {duration}'**
   String courses_status_semanticLabel(Object status, Object duration);
+
+  /// Course that has not begun or begins today: calendar days until its start date
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Starts today} =1{Starts tomorrow} other{Starts in {days} days}}'**
+  String courses_status_startsIn(int days);
+
+  /// Status of one course whose start date is after today
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get courses_status_upcoming;
 
   /// No description provided for @courses_template_addsCount.
   ///

@@ -5676,6 +5676,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return '将于 $date 开始';
+  }
+
+  @override
   String get courses_detail_noTrainingDives => '尚未关联训练潜水';
 
   @override
@@ -5897,13 +5902,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_status_completed => '已完成';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '开始后 $days 天';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '开始后 $days 天',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days 天';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5913,6 +5928,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status，$duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后开始',
+      one: '明天开始',
+      zero: '今天开始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => '即将开始';
 
   @override
   String courses_template_addsCount(int count) {

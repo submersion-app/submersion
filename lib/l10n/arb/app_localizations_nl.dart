@@ -5966,6 +5966,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Begint $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Nog geen trainingsduiken gekoppeld';
 
@@ -6195,13 +6200,25 @@ class AppLocalizationsNl extends AppLocalizations {
   String get courses_status_completed => 'Voltooid';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days dagen sinds start';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dagen sinds start',
+      one: '1 dag sinds start',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days dagen';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dagen',
+      one: '$days dag',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6211,6 +6228,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Begint over $days dagen',
+      one: 'Begint morgen',
+      zero: 'Begint vandaag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Binnenkort';
 
   @override
   String courses_template_addsCount(int count) {

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,6 +118,18 @@ void main() {
     await tester.tap(find.text('Create stub'));
     await settle(tester);
     expect(changes.last, ['an', 'new-course']);
+  });
+
+  testWidgets('a course still to come reads Upcoming (#5281)', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 8, 29, 20)), () async {
+      await pumpField(tester, []);
+      await tester.tap(find.byType(InputDecorator));
+      await settle(tester);
+
+      expect(find.text('Upcoming'), findsOneWidget);
+      expect(find.text('Active'), findsNothing);
+      expect(find.textContaining('Starts '), findsOneWidget);
+    });
   });
 
   testWidgets('a cancelled new course chooses nothing', (tester) async {
