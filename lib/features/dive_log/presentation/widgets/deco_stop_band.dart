@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_stop_curve.dart';
 
@@ -77,3 +78,16 @@ LineChartBarData buildDecoStopBand({
     ),
   );
 }
+
+/// Whether a source's deco stops are left out of the chart. Beside a source
+/// whose computer stops are known ([others]) the switch stays on DC, so the
+/// calculated stops of a source without them ([hasComputerStopInfo] false) are
+/// not drawn (#5288).
+bool hidesDecoStops({
+  required bool? hasComputerStopInfo,
+  required MetricDataSource decoStopSource,
+  required Iterable<bool?> others,
+}) =>
+    hasComputerStopInfo == false &&
+    decoStopSource == MetricDataSource.computer &&
+    others.contains(true);

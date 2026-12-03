@@ -243,7 +243,8 @@ enum MetricDataSource {
 
 ///
 /// When a user prefers `computer` but no computer data exists for that metric,
-/// the actual source falls back to `calculated`.
+/// the actual source falls back to `calculated`. Deco stops do so
+/// only when the computer's stops are unknown.
 typedef MetricSourceInfo = ({
   MetricDataSource ndlActual,
   MetricDataSource ceilingActual,

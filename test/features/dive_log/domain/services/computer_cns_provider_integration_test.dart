@@ -225,7 +225,7 @@ void main() {
     });
 
     test('cnsSource: calculated with only CNS computer data '
-        'returns original analysis unchanged', () {
+        'returns original curves unchanged', () {
       // Profile that ONLY has computer CNS (no NDL, ceiling, or TTS)
       final profileCnsOnly = <DiveProfilePoint>[];
       for (int i = 0; i < baseProfile.length; i++) {
@@ -243,8 +243,15 @@ void main() {
       );
 
       // With cnsSource: calculated and no other metric sources requesting
-      // computer, the function should return the original analysis unchanged
-      expect(result, same(baseAnalysis));
+      // computer, the function should return the original curves unchanged
+      expect(result.ndlCurve, same(baseAnalysis.ndlCurve));
+      expect(result.ceilingCurve, same(baseAnalysis.ceilingCurve));
+      expect(result.decoStopCurve, same(baseAnalysis.decoStopCurve));
+      expect(result.ttsCurve, same(baseAnalysis.ttsCurve));
+      expect(result.cnsCurve, same(baseAnalysis.cnsCurve));
+      expect(result.gtrCurve, same(baseAnalysis.gtrCurve));
+      expect(result.events, same(baseAnalysis.events));
+      expect(result.hasComputerStopInfo, isFalse);
       expect(sourceInfo.cnsActual, MetricDataSource.calculated);
     });
   });

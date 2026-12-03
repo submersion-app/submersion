@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
@@ -463,9 +464,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: ProfileMetricColors.decoStops,
           isEnabled: legendState.showDecoStops,
           onTap: legendNotifier.toggleDecoStops,
-          currentSource: legendState.decoStopSource,
+          currentSource: config.canUseComputerDecoStops
+              ? legendState.decoStopSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setDecoStopSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputerDecoStops,
         ),
       if (config.hasCeilingCurve)
         // No source toggle: the ceiling line always shows the exact, continuous

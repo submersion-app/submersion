@@ -11,8 +11,10 @@ import 'package:submersion/features/dive_log/presentation/profile_colors/profile
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_consumption_tooltip.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_band.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/pinned_strip_layer_animator.dart';
@@ -156,6 +158,23 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
           sourceProfileAnalysisProvider((diveId: _diveId, sourceId: sourceId)),
         )
         .value;
+    final hidesStops =
+        analysis?.hasComputerStopInfo == false &&
+        hidesDecoStops(
+          hasComputerStopInfo: false,
+          decoStopSource: ref.watch(
+            profileLegendProvider.select((s) => s.decoStopSource),
+          ),
+          others: [
+            for (final id in ref.watch(overlaySourcesProvider(_diveId)))
+              ref.watch(
+                sourceProfileAnalysisProvider((
+                  diveId: _diveId,
+                  sourceId: id,
+                )).select((a) => a.value?.hasComputerStopInfo),
+              ),
+          ],
+        );
     final units = ref.watch(unitFormatterProvider);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -188,6 +207,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
               units,
               context.l10n,
               palette: palette,
+              hidesStops: hidesStops,
             ),
             ...stripLayerTooltipRows(
               layers: layers,
@@ -227,7 +247,7 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       morph: condense,
       ndlCurve: analysis?.ndlCurve,
       ceilingCurve: analysis?.ceilingCurve,
-      decoStopCurve: analysis?.decoStopCurve,
+      decoStopCurve: hidesStops ? null : analysis?.decoStopCurve,
       surfaceColor: card.fill,
       ndlColor: palette.colorOf(ProfileMetric.ndl),
       ceilingColor: palette.colorOf(ProfileMetric.ceiling),

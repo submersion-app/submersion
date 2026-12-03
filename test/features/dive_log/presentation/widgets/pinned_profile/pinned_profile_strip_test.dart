@@ -56,6 +56,8 @@ void main() {
     bool insideScrollView = false,
     ThemeData? theme,
     StripLayerState layers = StripLayerState.none,
+    ProfileAnalysis? activeAnalysis,
+    ProfileAnalysis? overlayAnalysis,
   }) async {
     final base = await getBaseOverrides();
     const strip = SizedBox(width: stripWidth);
@@ -67,7 +69,14 @@ void main() {
           sourceProfileAnalysisProvider((
             diveId: dive.id,
             sourceId: null,
-          )).overrideWith((ref) async => analysis),
+          )).overrideWith((ref) async => activeAnalysis ?? analysis),
+          if (overlayAnalysis != null) ...[
+            overlaySourcesProvider(dive.id).overrideWith((ref) => {'other'}),
+            sourceProfileAnalysisProvider((
+              diveId: dive.id,
+              sourceId: 'other',
+            )).overrideWith((ref) async => overlayAnalysis),
+          ],
         ],
         child: MaterialApp(
           theme: theme,
@@ -245,6 +254,32 @@ void main() {
     expect(identical(painter.ceilingCurve, analysis.ceilingCurve), isTrue);
     expect(identical(painter.decoStopCurve, analysis.decoStopCurve), isTrue);
   });
+
+  for (final (overlayHas, drawn) in [(true, false), (false, true)]) {
+    testWidgets('deco stops on DC beside an overlaid source with stop info '
+        '$overlayHas: drawn $drawn (#5288)', (tester) async {
+      final withStops = analysis.copyWith(
+        decoStopCurve: [for (final _ in _profile) 3.0],
+        hasComputerStopInfo: false,
+      );
+      await pump(
+        tester,
+        activeAnalysis: withStops,
+        overlayAnalysis: analysis.copyWith(hasComputerStopInfo: overlayHas),
+      );
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (w) =>
+                          w is CustomPaint && w.painter is PinnedStripPainter,
+                    ),
+                  )
+                  .painter!
+              as PinnedStripPainter;
+      expect(painter.decoStopCurve, drawn ? withStops.decoStopCurve : isNull);
+    });
+  }
 
   testWidgets('a horizontal drag writes the cursor index', (tester) async {
     final c = await pump(tester);

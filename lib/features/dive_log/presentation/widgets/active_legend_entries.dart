@@ -280,7 +280,7 @@ List<ActiveLegendEntry> activeLegendEntries(
   // Decompression
   addPerSource(
     LegendMetric.decoStops,
-    config.hasDecoStopCurve,
+    config.hasDecoStopCurve && !config.hidesActiveDecoStops,
     state.showDecoStops,
     l10n.diveLog_legend_label_decoStops,
     ProfileMetricColors.decoStops,
