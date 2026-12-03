@@ -5,6 +5,8 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_store.dart';
 
@@ -641,16 +643,26 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
 
     _desktopBackupTimer = Timer.periodic(
       const Duration(hours: 1),
-      (_) => _checkDesktopBackup(),
+      (_) => checkDesktopBackup(),
     );
   }
 
-  Future<void> _checkDesktopBackup() async {
+  /// Runs the desktop schedule's backup when one is due. It is in progress
+  /// for as long as it runs, like a manual one, so nothing that prunes the
+  /// same history (a lower Keep number, issue #5304) starts meanwhile; the
+  /// state it found is put back afterwards.
+  @visibleForTesting
+  Future<void> checkDesktopBackup() async {
     if (DemoModeGate.instance.isActive) return;
     final settings = _ref.read(backupSettingsProvider);
     if (!settings.enabled || !settings.isBackupDue) return;
     if (state.status == BackupOperationStatus.inProgress) return;
 
+    final before = state;
+    state = BackupOperationState(
+      status: BackupOperationStatus.inProgress,
+      message: _l10n.backup_backingUp,
+    );
     try {
       await _service.performBackup(isAutomatic: true);
       _ref.read(backupSettingsProvider.notifier).refresh();
@@ -661,6 +673,8 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
       await _ref
           .read(backupSettingsProvider.notifier)
           .recordScheduledFailure(e.toString());
+    } finally {
+      if (mounted) state = before;
     }
   }
 

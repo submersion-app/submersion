@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/backup/data/services/backup_pin_markers.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/data/services/cross_device_retention.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
@@ -125,8 +124,8 @@ Future<void> _confirmThenPruneOnce(
   final local = ownHistory
       ? service.previewOwnRetention(keepCount)
       : const <BackupRecord>[];
-  // This device's prune removes these with their cloud copies already.
-  plan = plan?.withoutStems({for (final r in local) backupStem(r.filename)});
+  // This device's prune removes these cloud copies with their records.
+  plan = plan?.withoutFileIds({for (final r in local) ?r.cloudFileId});
   if (local.isNotEmpty || !(plan?.isEmpty ?? true)) {
     final confirmed = await showRetentionConfirmDialog(
       context,

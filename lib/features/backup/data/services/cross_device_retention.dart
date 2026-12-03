@@ -88,15 +88,17 @@ class CrossDeviceRetentionPlan {
 
   bool get isEmpty => toDelete.isEmpty;
 
-  /// This plan without the backups whose stem is in [stems]: those another
+  /// This plan without the files whose id is in [fileIds]: those another
   /// step removes already (issue #5304), so they are neither listed nor
-  /// counted twice. Everything else is kept as planned.
-  CrossDeviceRetentionPlan withoutStems(Set<String> stems) =>
+  /// counted twice. Matched by id, not by name, so a duplicate of the same
+  /// name (Google Drive allows them) stays in the plan. Everything else is
+  /// kept as planned.
+  CrossDeviceRetentionPlan withoutFileIds(Set<String> fileIds) =>
       CrossDeviceRetentionPlan(
         keepCount: keepCount,
         toDelete: [
           for (final c in toDelete)
-            if (!stems.contains(backupStem(c.file.name))) c,
+            if (!fileIds.contains(c.file.id)) c,
         ],
         orphanMarkers: orphanMarkers,
         pinnedKept: pinnedKept,

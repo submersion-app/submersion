@@ -216,6 +216,32 @@ void main() {
       expect(find.text('Made on this device'), findsNothing);
     });
 
+    testWidgets('a long list builds only the rows on screen', (tester) async {
+      final many = [
+        for (var i = 0; i < 2000; i++)
+          BackupRecord(
+            id: 'm$i',
+            filename: 'submersion_backup_$i.db',
+            timestamp: DateTime(2020).add(Duration(hours: i)),
+            sizeBytes: 1024,
+            location: BackupLocation.local,
+            diveCount: 1,
+            siteCount: 1,
+            localPath: 'b$i.db',
+          ),
+      ];
+      await openLocal(tester, many);
+
+      expect(find.text('Remove 2000 backups?'), findsOneWidget);
+      expect(find.byType(ListTile), findsWidgets);
+      expect(
+        tester.widgetList(find.byType(ListTile)).length,
+        lessThan(100),
+        reason: 'rows past the viewport are not built',
+      );
+      expect(find.text('Remove 2000 backups'), findsOneWidget);
+    });
+
     testWidgets('an old record naming neither copy gets no place', (
       tester,
     ) async {

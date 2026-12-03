@@ -98,8 +98,9 @@ literal.
 5. **One dialog, two sections.** A backup in both lists would otherwise be
    asked about twice. Overlap (same stem) is shown once, in the device
    section, marked "On this device and in the cloud folder", and taken out of
-   the cloud plan (`CrossDeviceRetentionPlan.withoutStems`) before it is
-   applied, so the snackbar total counts it once. Rows say where a backup is
+   the cloud plan (`CrossDeviceRetentionPlan.withoutFileIds`, by the
+   record's cloud file id, so a same-name duplicate on Google Drive stays in
+   the plan) before it is applied, so the snackbar total counts it once. Rows say where a backup is
    rather than the section saying "on this device", because a record can be
    cloud-only already.
 6. **Pre-migration note only when such backups exist.** Most divers never
@@ -110,8 +111,10 @@ literal.
    write back a record the other just removed. The Keep tile is disabled
    while `backupOperationProvider` is in progress, and a backup that starts
    while the dialog is open makes the confirm save the number without the
-   own prune (the next backup applies it). Rejected: a shared lock in
-   `BackupService`, which the WorkManager isolate could not see either.
+   own prune (the next backup applies it). The desktop schedule's backup
+   sets the same in-progress state while it runs and restores the state it
+   found afterwards. Rejected: a shared lock in `BackupService`, which the
+   WorkManager isolate could not see either.
 9. **Accepted gaps from review.** A record whose cloud copy is in another
    account, or whose cloud copy is held because the second listing failed,
    keeps that copy although the dialog row says "and in the cloud folder";
@@ -138,6 +141,6 @@ literal.
   left the history.
 - *Keep all -> a number.* Counts as lowering, so it previews and confirms.
 - *Raising the number.* Unchanged, nothing removed.
-- *15,000-dive diver with Keep 30 -> 5.* The dialog list is a lazily built
-  `ListView` inside a bounded `Flexible`, same as the cloud dialog; 25 rows
-  scroll.
+- *Keep all -> 5 with thousands of backups.* The dialog list is a
+  `ListView.builder`; up to 40 rows it shrinks to its content, past that it
+  fills the bounded `Flexible` and builds only the rows on screen.

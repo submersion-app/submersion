@@ -31,6 +31,31 @@ Future<bool> showRetentionConfirmDialog(
     ) ??
     false;
 
+/// Up to this many rows the list shrinks to its content; past it the rows
+/// are laid out lazily in the space the dialog gives. A handful of screens'
+/// worth, so the common case never leaves empty space.
+const _shrinkWrapRows = 40;
+
+/// One row of the dialog's list.
+sealed class _Row {
+  const _Row();
+}
+
+class _HeaderRow extends _Row {
+  const _HeaderRow(this.text);
+  final String text;
+}
+
+class _LocalRow extends _Row {
+  const _LocalRow(this.record);
+  final BackupRecord record;
+}
+
+class _CloudRow extends _Row {
+  const _CloudRow(this.candidate);
+  final RetentionCandidate candidate;
+}
+
 class _RetentionConfirmDialog extends ConsumerWidget {
   const _RetentionConfirmDialog({
     required this.keepCount,
@@ -55,6 +80,12 @@ class _RetentionConfirmDialog extends ConsumerWidget {
     );
     // Headers only when both kinds are listed; one kind needs none.
     final headed = local.isNotEmpty && cloud.isNotEmpty;
+    final rows = <_Row>[
+      if (headed) _HeaderRow(l10n.backup_retention_section_device),
+      for (final r in local) _LocalRow(r),
+      if (headed) _HeaderRow(l10n.backup_retention_section_cloud),
+      for (final c in cloud) _CloudRow(c),
+    ];
     final pinnedKept = cloudPlan?.pinnedKept ?? 0;
     final deviceNewestKept = cloudPlan?.deviceNewestKept ?? 0;
 
@@ -105,37 +136,39 @@ class _RetentionConfirmDialog extends ConsumerWidget {
                   border: Border.all(color: theme.colorScheme.outlineVariant),
                   borderRadius: BorderRadius.circular(Radii.r8),
                 ),
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    if (headed) header(l10n.backup_retention_section_device),
-                    for (final r in local)
-                      ListTile(
-                        dense: true,
-                        title: Text(
-                          units.formatDateTime(r.timestamp, l10n: l10n),
-                        ),
-                        subtitle: switch (_where(context, r)) {
-                          final where? => Text(where),
-                          null => null,
-                        },
-                        trailing: Text(formatBytes(r.sizeBytes)),
+                // Rows are built as they scroll in: lowering from Keep all
+                // can list thousands (PR #5305 review). A short list still
+                // shrinks to fit; a long one fills the space it is given,
+                // since shrink-wrapping would lay out every row.
+                child: ListView.builder(
+                  shrinkWrap: rows.length <= _shrinkWrapRows,
+                  itemCount: rows.length,
+                  itemBuilder: (context, i) => switch (rows[i]) {
+                    _HeaderRow(:final text) => header(text),
+                    _LocalRow(:final record) => ListTile(
+                      dense: true,
+                      title: Text(
+                        units.formatDateTime(record.timestamp, l10n: l10n),
                       ),
-                    if (headed) header(l10n.backup_retention_section_cloud),
-                    for (final c in cloud)
-                      ListTile(
-                        dense: true,
-                        title: Text(
-                          units.formatDateTime(c.timestamp, l10n: l10n),
-                        ),
-                        subtitle: Text(_source(context, c.ownership)),
-                        // An unknown size is left blank, never "0 B".
-                        trailing: switch (c.file.sizeBytes) {
-                          final size? => Text(formatBytes(size)),
-                          null => null,
-                        },
+                      subtitle: switch (_where(context, record)) {
+                        final where? => Text(where),
+                        null => null,
+                      },
+                      trailing: Text(formatBytes(record.sizeBytes)),
+                    ),
+                    _CloudRow(:final candidate) => ListTile(
+                      dense: true,
+                      title: Text(
+                        units.formatDateTime(candidate.timestamp, l10n: l10n),
                       ),
-                  ],
+                      subtitle: Text(_source(context, candidate.ownership)),
+                      // An unknown size is left blank, never "0 B".
+                      trailing: switch (candidate.file.sizeBytes) {
+                        final size? => Text(formatBytes(size)),
+                        null => null,
+                      },
+                    ),
+                  },
                 ),
               ),
             ),
