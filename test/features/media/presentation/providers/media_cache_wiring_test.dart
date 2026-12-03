@@ -66,13 +66,28 @@ void main() {
     repo = MediaRepository();
   });
 
+  Future<void> deleteDirWithRetry(Directory dir) async {
+    for (var attempt = 0; attempt < 8; attempt++) {
+      if (!dir.existsSync()) return;
+      try {
+        await dir.delete(recursive: true);
+        return;
+      } on PathAccessException {
+        if (attempt == 7) rethrow;
+        await Future<void>.delayed(
+          Duration(milliseconds: 25 * (attempt + 1)),
+        );
+      }
+    }
+  }
+
   tearDown(() async {
-    await cacheDb.close();
+    await LocalCacheDatabaseService.instance.close();
     LocalCacheDatabaseService.instance.resetForTesting();
     resetCacheLocationForTesting();
     await tearDownTestDatabase();
-    if (support.existsSync()) await support.delete(recursive: true);
-    if (photos.existsSync()) await photos.delete(recursive: true);
+    await deleteDirWithRetry(support);
+    await deleteDirWithRetry(photos);
   });
 
   ProviderContainer container({bool withPrefs = true}) {
