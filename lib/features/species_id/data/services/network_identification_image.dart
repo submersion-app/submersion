@@ -50,21 +50,27 @@ Future<Uint8List?> fetchIdentificationBytes(
   if (type == null || type.isEmpty || type.startsWith('image/')) {
     return result.bytes;
   }
-  // Text is an error page or an API error envelope, never a photo, even
-  // one that happens to begin like a bitmap.
-  if (_isTextual(type)) return null;
+  // Text is an error page or an API error envelope, and a video or a sound
+  // is not a photo, even when its first bytes look like one's.
+  if (_neverAPhoto(type)) return null;
   // Photo servers send a file under many binary labels: octet-stream, or
   // force-download from a Synology share (issue #5302). Any of them is
   // read only when its first bytes are an image's.
   return looksLikeImage(result.bytes) ? result.bytes : null;
 }
 
-/// Whether [type] (lower-cased) labels text: plain text, HTML, JSON or XML.
-bool _isTextual(String type) =>
-    type.startsWith('text/') ||
-    type.contains('json') ||
-    type.contains('xml') ||
-    type.contains('html');
+/// Whether the lower-cased Content-Type [type] labels something that is
+/// never a photo: text, HTML, JSON or XML, a video or a sound. Only the
+/// media type counts, not parameters such as a file name.
+bool _neverAPhoto(String type) {
+  final mediaType = type.split(';').first.trim();
+  return mediaType.startsWith('text/') ||
+      mediaType.startsWith('video/') ||
+      mediaType.startsWith('audio/') ||
+      mediaType.contains('json') ||
+      mediaType.contains('xml') ||
+      mediaType.contains('html');
+}
 
 /// Whether [bytes] begin as an image a photo decoder reads: JPEG, PNG, GIF,
 /// WebP, TIFF, BMP, or an ISO media image (HEIC, HEIF, AVIF).

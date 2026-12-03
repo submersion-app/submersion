@@ -220,6 +220,34 @@ void main() {
     },
   );
 
+  test(
+    'a video or a sound is not read, though it begins as ISO media does',
+    () async {
+      // A QuickTime or MP4 file carries "ftyp" at offset 4, as a HEIC photo does.
+      const isoMedia = [0, 0, 0, 20, 0x66, 0x74, 0x79, 0x70, 0x71, 0x74];
+      for (final type in const ['video/quicktime', 'video/mp4', 'audio/mp4']) {
+        answer = typed(type, isoMedia);
+        expect(
+          await fetchIdentificationBytes(_item(), fetch: fetch),
+          isNull,
+          reason: type,
+        );
+      }
+    },
+  );
+
+  test('only the media type decides, not parameters such as a name', () async {
+    answer = typed('application/octet-stream; name="html_reef.jpg"', [
+      0xFF,
+      0xD8,
+      0xFF,
+      0xE0,
+      0,
+    ]);
+
+    expect(await fetchIdentificationBytes(_item(), fetch: fetch), isNotNull);
+  });
+
   test('an answer with no content type is read', () async {
     answer = NetworkBytesOk(
       bytes: Uint8List.fromList([4]),
