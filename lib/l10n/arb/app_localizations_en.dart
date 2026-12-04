@@ -68857,4 +68857,143 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => 'Cost';
+
+  @override
+  String get trips_detail_tab_costs => 'Costs';
+
+  @override
+  String get trips_costs_empty =>
+      'Record what this trip costs: packages, rentals, fees. Planned lines are an estimate; paid lines count as spent.';
+
+  @override
+  String get trips_costs_addLine => 'Add line';
+
+  @override
+  String get trips_costs_estimate => 'Estimate from prices';
+
+  @override
+  String get trips_costs_markPaid => 'Mark paid';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Paid $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Planned $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$amount a dive over $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fills (from cylinders)',
+      one: '1 fill (from cylinders)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'Dive $number (own cost)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'A dive (own cost)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'On $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'Couldn\'t load the costs';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'New cost line';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Edit cost line';
+
+  @override
+  String get trips_costs_descriptionLabel => 'What it was for';
+
+  @override
+  String get trips_costs_centerLabel => 'Dive center (optional)';
+
+  @override
+  String get trips_costs_noCenter => 'None';
+
+  @override
+  String get trips_costs_quantityLabel => 'Quantity';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Price each';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Paid on';
+
+  @override
+  String get trips_costs_quantityInvalid => 'Enter a quantity above zero';
+
+  @override
+  String get trips_costs_estimate_center => 'Dive center';
+
+  @override
+  String get trips_costs_estimate_dives => 'Dives on the trip';
+
+  @override
+  String get trips_costs_estimate_currency => 'Prices in';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Cheapest mix of dives';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '1 dive',
+    );
+    return '$amount for $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count single dives',
+      one: '1 single dive',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Also add';
+
+  @override
+  String get trips_costs_estimate_add => 'Add as planned lines';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'This center has no dive prices yet.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'No dive center has prices yet. Add them on a center\'s page.';
 }

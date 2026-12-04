@@ -71009,4 +71009,155 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => 'التكلفة';
+
+  @override
+  String get trips_detail_tab_costs => 'التكاليف';
+
+  @override
+  String get trips_costs_empty =>
+      'سجّل تكلفة هذه الرحلة: الباقات والاستئجار والرسوم. البنود المخططة تقدير؛ والبنود المدفوعة تُحسب مصروفًا.';
+
+  @override
+  String get trips_costs_addLine => 'إضافة بند';
+
+  @override
+  String get trips_costs_estimate => 'تقدير من الأسعار';
+
+  @override
+  String get trips_costs_markPaid => 'تعيين كمدفوع';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'المدفوع $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'المخطط $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$amount للغطسة على $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تعبئة (من الأسطوانات)',
+      many: '$count تعبئة (من الأسطوانات)',
+      few: '$count تعبئات (من الأسطوانات)',
+      two: 'تعبئتان (من الأسطوانات)',
+      one: 'تعبئة واحدة (من الأسطوانات)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'الغطسة $number (تكلفة خاصة)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'غطسة (تكلفة خاصة)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'في $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'تعذّر تحميل التكاليف';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'بند تكلفة جديد';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'تعديل بند التكلفة';
+
+  @override
+  String get trips_costs_descriptionLabel => 'الغرض';
+
+  @override
+  String get trips_costs_centerLabel => 'مركز الغوص (اختياري)';
+
+  @override
+  String get trips_costs_noCenter => 'لا شيء';
+
+  @override
+  String get trips_costs_quantityLabel => 'الكمية';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'سعر الوحدة';
+
+  @override
+  String get trips_costs_paidOnLabel => 'تاريخ الدفع';
+
+  @override
+  String get trips_costs_quantityInvalid => 'أدخل كمية أكبر من صفر';
+
+  @override
+  String get trips_costs_estimate_center => 'مركز الغوص';
+
+  @override
+  String get trips_costs_estimate_dives => 'غطسات الرحلة';
+
+  @override
+  String get trips_costs_estimate_currency => 'الأسعار بعملة';
+
+  @override
+  String get trips_costs_estimate_suggested => 'أرخص مزيج من الغطسات';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return '$amount مقابل $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة منفردة',
+      many: '$count غطسة منفردة',
+      few: '$count غطسات منفردة',
+      two: 'غطستان منفردتان',
+      one: 'غطسة منفردة واحدة',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'أضف أيضًا';
+
+  @override
+  String get trips_costs_estimate_add => 'إضافة كبنود مخططة';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'لا توجد أسعار غطس لهذا المركز بعد.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'لا توجد أسعار لأي مركز بعد. أضفها من صفحة المركز.';
 }

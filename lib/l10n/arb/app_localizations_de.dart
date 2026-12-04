@@ -69765,4 +69765,144 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => 'Kosten';
+
+  @override
+  String get trips_detail_tab_costs => 'Kosten';
+
+  @override
+  String get trips_costs_empty =>
+      'Erfasse, was diese Reise kostet: Pakete, Verleih, Gebühren. Geplante Posten sind eine Schätzung; bezahlte zählen als ausgegeben.';
+
+  @override
+  String get trips_costs_addLine => 'Posten hinzufügen';
+
+  @override
+  String get trips_costs_estimate => 'Aus Preisen schätzen';
+
+  @override
+  String get trips_costs_markPaid => 'Als bezahlt markieren';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Bezahlt $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Geplant $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgängen',
+      one: '1 Tauchgang',
+    );
+    return '$amount pro Tauchgang bei $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Füllungen (aus Flaschen)',
+      one: '1 Füllung (aus Flaschen)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'Tauchgang $number (eigene Kosten)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'Ein Tauchgang (eigene Kosten)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'Auf $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading =>
+      'Die Kosten konnten nicht geladen werden';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'Neuer Kostenposten';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Kostenposten bearbeiten';
+
+  @override
+  String get trips_costs_descriptionLabel => 'Wofür';
+
+  @override
+  String get trips_costs_centerLabel => 'Tauchcenter (optional)';
+
+  @override
+  String get trips_costs_noCenter => 'Keines';
+
+  @override
+  String get trips_costs_quantityLabel => 'Menge';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Preis pro Stück';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Bezahlt am';
+
+  @override
+  String get trips_costs_quantityInvalid => 'Eine Menge über null eingeben';
+
+  @override
+  String get trips_costs_estimate_center => 'Tauchcenter';
+
+  @override
+  String get trips_costs_estimate_dives => 'Tauchgänge auf der Reise';
+
+  @override
+  String get trips_costs_estimate_currency => 'Preise in';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Günstigste Kombination';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '1 Tauchgang',
+    );
+    return '$amount für $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einzeltauchgänge',
+      one: '1 Einzeltauchgang',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Außerdem hinzufügen';
+
+  @override
+  String get trips_costs_estimate_add => 'Als geplante Posten hinzufügen';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'Diese Basis hat noch keine Tauchpreise.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'Noch keine Basis hat Preise. Füge sie auf der Seite einer Basis hinzu.';
 }

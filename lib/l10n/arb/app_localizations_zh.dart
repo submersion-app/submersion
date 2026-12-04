@@ -65531,4 +65531,116 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => '费用';
+
+  @override
+  String get trips_detail_tab_costs => '费用';
+
+  @override
+  String get trips_costs_empty => '记录此次旅行的花费：套餐、租赁、费用。计划项为估算；已付项计入支出。';
+
+  @override
+  String get trips_costs_addLine => '添加项目';
+
+  @override
+  String get trips_costs_estimate => '根据价格估算';
+
+  @override
+  String get trips_costs_markPaid => '标记为已付';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return '已付 $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return '计划 $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$count 次潜水，每潜 $amount';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count 次充气（来自气瓶）';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return '潜水 $number（单独费用）';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => '一次潜水（单独费用）';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '在 $name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => '无法加载费用';
+
+  @override
+  String get trips_costs_sheetTitleNew => '新费用项';
+
+  @override
+  String get trips_costs_sheetTitleEdit => '编辑费用项';
+
+  @override
+  String get trips_costs_descriptionLabel => '用途';
+
+  @override
+  String get trips_costs_centerLabel => '潜水中心（可选）';
+
+  @override
+  String get trips_costs_noCenter => '无';
+
+  @override
+  String get trips_costs_quantityLabel => '数量';
+
+  @override
+  String get trips_costs_unitAmountLabel => '单价';
+
+  @override
+  String get trips_costs_paidOnLabel => '付款日期';
+
+  @override
+  String get trips_costs_quantityInvalid => '请输入大于零的数量';
+
+  @override
+  String get trips_costs_estimate_center => '潜水中心';
+
+  @override
+  String get trips_costs_estimate_dives => '行程潜水次数';
+
+  @override
+  String get trips_costs_estimate_currency => '价格币种';
+
+  @override
+  String get trips_costs_estimate_suggested => '最便宜的组合';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$count 次潜水共 $amount';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '$count 次单次潜水：$amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => '另外添加';
+
+  @override
+  String get trips_costs_estimate_add => '添加为计划项';
+
+  @override
+  String get trips_costs_estimate_noDivePrices => '此中心暂无潜水价格。';
+
+  @override
+  String get trips_costs_estimate_noCenters => '尚无中心有价格。请在中心页面添加。';
 }

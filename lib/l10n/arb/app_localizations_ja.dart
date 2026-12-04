@@ -67061,4 +67061,118 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => '費用';
+
+  @override
+  String get trips_detail_tab_costs => '費用';
+
+  @override
+  String get trips_costs_empty =>
+      'この旅行の費用を記録します：パッケージ、レンタル、料金。予定の項目は見積もりで、支払済みの項目が支出として数えられます。';
+
+  @override
+  String get trips_costs_addLine => '項目を追加';
+
+  @override
+  String get trips_costs_estimate => '料金から見積もる';
+
+  @override
+  String get trips_costs_markPaid => '支払済みにする';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return '支払済み $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return '予定 $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$countダイブで1ダイブあたり $amount';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count回の充填（シリンダーから）';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'ダイブ $number（個別費用）';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'ダイブ（個別費用）';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '$nameで';
+  }
+
+  @override
+  String get trips_costs_errorLoading => '費用を読み込めませんでした';
+
+  @override
+  String get trips_costs_sheetTitleNew => '新しい費用項目';
+
+  @override
+  String get trips_costs_sheetTitleEdit => '費用項目を編集';
+
+  @override
+  String get trips_costs_descriptionLabel => '内容';
+
+  @override
+  String get trips_costs_centerLabel => 'ダイビングセンター（任意）';
+
+  @override
+  String get trips_costs_noCenter => 'なし';
+
+  @override
+  String get trips_costs_quantityLabel => '数量';
+
+  @override
+  String get trips_costs_unitAmountLabel => '単価';
+
+  @override
+  String get trips_costs_paidOnLabel => '支払日';
+
+  @override
+  String get trips_costs_quantityInvalid => '0より大きい数量を入力してください';
+
+  @override
+  String get trips_costs_estimate_center => 'ダイビングセンター';
+
+  @override
+  String get trips_costs_estimate_dives => '旅行のダイブ数';
+
+  @override
+  String get trips_costs_estimate_currency => '通貨';
+
+  @override
+  String get trips_costs_estimate_suggested => '最安の組み合わせ';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$countダイブで $amount';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '単発$countダイブ：$amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'その他に追加';
+
+  @override
+  String get trips_costs_estimate_add => '予定項目として追加';
+
+  @override
+  String get trips_costs_estimate_noDivePrices => 'このセンターにはまだダイブ料金がありません。';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'まだ料金のあるセンターはありません。センターのページで追加してください。';
 }

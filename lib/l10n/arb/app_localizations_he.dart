@@ -68482,4 +68482,143 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => 'עלות';
+
+  @override
+  String get trips_detail_tab_costs => 'עלויות';
+
+  @override
+  String get trips_costs_empty =>
+      'תעדו כמה עולה הטיול: חבילות, השכרות, עמלות. שורות מתוכננות הן הערכה; שורות ששולמו נחשבות להוצאה.';
+
+  @override
+  String get trips_costs_addLine => 'הוספת שורה';
+
+  @override
+  String get trips_costs_estimate => 'הערכה לפי מחירים';
+
+  @override
+  String get trips_costs_markPaid => 'סימון כשולם';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'שולם $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'מתוכנן $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$amount לצלילה על פני $_temp0';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מילויים (מהמכלים)',
+      one: 'מילוי אחד (מהמכלים)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return 'צלילה $number (עלות עצמית)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'צלילה (עלות עצמית)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return 'ב$name';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'לא ניתן לטעון את העלויות';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'שורת עלות חדשה';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'עריכת שורת עלות';
+
+  @override
+  String get trips_costs_descriptionLabel => 'עבור מה';
+
+  @override
+  String get trips_costs_centerLabel => 'מרכז צלילה (רשות)';
+
+  @override
+  String get trips_costs_noCenter => 'ללא';
+
+  @override
+  String get trips_costs_quantityLabel => 'כמות';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'מחיר ליחידה';
+
+  @override
+  String get trips_costs_paidOnLabel => 'שולם בתאריך';
+
+  @override
+  String get trips_costs_quantityInvalid => 'יש להזין כמות גדולה מאפס';
+
+  @override
+  String get trips_costs_estimate_center => 'מרכז צלילה';
+
+  @override
+  String get trips_costs_estimate_dives => 'צלילות בטיול';
+
+  @override
+  String get trips_costs_estimate_currency => 'מחירים ב';
+
+  @override
+  String get trips_costs_estimate_suggested => 'השילוב הזול ביותר';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$amount עבור $_temp0';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות בודדות',
+      one: 'צלילה בודדת אחת',
+    );
+    return '$_temp0: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'להוסיף גם';
+
+  @override
+  String get trips_costs_estimate_add => 'הוספה כשורות מתוכננות';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'אין עדיין מחירי צלילה למרכז הזה.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'לאף מרכז אין עדיין מחירים. הוסיפו אותם בדף של מרכז.';
 }

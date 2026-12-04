@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
+import 'package:submersion/features/trips/domain/services/trip_cost_summary.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_costs_sitting.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_estimate_sheet.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_costs_tab.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../../helpers/mock_providers.dart';
+
+final _trip = Trip(
+  id: 't1',
+  name: 'Red Sea',
+  startDate: DateTime(2026, 11, 2),
+  endDate: DateTime(2026, 11, 7),
+  divesPerDayTarget: 2,
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+final _center = DiveCenter(
+  id: 'c1',
+  name: 'Blue Ocean',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+TripCost _line(
+  String id,
+  String description,
+  double amount, {
+  double quantity = 1,
+  TripCostStatus status = TripCostStatus.paid,
+  String currency = 'EUR',
+}) => TripCost(
+  id: id,
+  tripId: 't1',
+  diverId: 'd1',
+  diveCenterId: 'c1',
+  kind: PriceKind.custom,
+  description: description,
+  quantity: quantity,
+  unitAmount: amount,
+  currency: currency,
+  status: status,
+  paidOn: status == TripCostStatus.paid ? DateTime.utc(2026, 11, 2) : null,
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+);
+
+DiveCenterPrice _price(
+  String id,
+  PriceKind kind,
+  double amount, {
+  int? dives,
+}) => DiveCenterPrice(
+  id: id,
+  diveCenterId: 'c1',
+  kind: kind,
+  diveCount: dives,
+  unit: kind.defaultUnit,
+  amount: amount,
+  currency: 'EUR',
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+);
+
+void main() {
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child, {
+    List<TripCost> lines = const [],
+    int loggedDives = 11,
+    Size size = const Size(800, 1400),
+  }) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          tripCostsProvider('t1').overrideWith((ref) async => lines),
+          tripCostInputsProvider('t1').overrideWith(
+            (ref) async => (
+              fills: const <TripCylinderEvent>[],
+              diveCosts: const <TripDiveCost>[
+                (diveId: 'dv', diveNumber: 413, amount: 45.0, currency: 'EUR'),
+              ],
+              loggedDives: loggedDives,
+              sideTripNames: const <String, String>{},
+            ),
+          ),
+          allDiveCentersProvider.overrideWith((ref) async => [_center]),
+          diveCenterPricesProvider('c1').overrideWith(
+            (ref) async => [
+              _price('single', PriceKind.singleDive, 45),
+              _price('ten', PriceKind.divePackage, 400, dives: 10),
+              _price('rental', PriceKind.gearRental, 25),
+            ],
+          ),
+          divesForTripProvider('t1').overrideWith((ref) async => <Dive>[]),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(body: child),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('lines, a dive cost and totals per currency show', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      TripCostsTab(trip: _trip),
+      lines: [
+        _line('package', '10-dive package', 400),
+        _line('rental', 'Gear rental', 25, quantity: 5),
+        _line(
+          'nitrox',
+          'Nitrox',
+          8,
+          quantity: 10,
+          status: TripCostStatus.planned,
+        ),
+        _line('park', 'Park fee', 150, quantity: 2, currency: 'EGP'),
+      ],
+    );
+    expect(find.text('10-dive package'), findsOneWidget);
+    expect(find.text('Dive 413 (own cost)'), findsOneWidget);
+    expect(find.text('Paid €570.00'), findsOneWidget);
+    expect(find.text('Planned €80.00'), findsOneWidget);
+    expect(find.text('€51.82 a dive over 11 dives'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Paid .*300\.00$')), findsOneWidget);
+    // Read only here: no editing scope, so the buttons do nothing.
+    expect(find.text('Mark paid'), findsNothing);
+  });
+
+  testWidgets('an empty trip explains the tab', (tester) async {
+    await pump(tester, TripCostsTab(trip: _trip), loggedDives: 0);
+    // The one dive cost still shows; with no lines the totals still come.
+    expect(find.text('Add line'), findsOneWidget);
+    expect(find.text('Estimate from prices'), findsOneWidget);
+  });
+
+  testWidgets('fifty lines scroll at phone width', (tester) async {
+    await pump(
+      tester,
+      TripCostsTab(trip: _trip),
+      size: const Size(375, 700),
+      lines: [
+        for (var i = 0; i < 50; i++)
+          _line('l$i', 'A long description of cost line number $i', 10.0 + i),
+      ],
+    );
+    expect(tester.takeException(), isNull);
+    expect(
+      find.text('A long description of cost line number 0'),
+      findsOneWidget,
+    );
+  });
+
+  test('mark paid sets the date and leaves paid lines alone', () {
+    final day = DateTime.utc(2026, 12, 4);
+    final lines = costsMarkedPaid(
+      [_line('a', 'A', 1, status: TripCostStatus.planned), _line('b', 'B', 1)],
+      'a',
+      day,
+    );
+    expect(lines.first.status, TripCostStatus.paid);
+    expect(lines.first.paidOn, day);
+    expect(lines.last.paidOn, DateTime.utc(2026, 11, 2));
+  });
+
+  testWidgets('the estimate suggests the cheapest mix and adds planned lines', (
+    tester,
+  ) async {
+    List<TripCost>? added;
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => added = await showTripCostEstimateSheet(
+            context,
+            trip: _trip,
+            diverId: 'd1',
+            loggedDives: 0,
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    // Two a day over six days: 12 dives.
+    expect(find.text('€490.00 for 12 dives'), findsOneWidget);
+    expect(find.text('12 single dives: €540.00'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('estimate-extra-rental')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('estimate-extra-qty-rental')),
+      '5',
+    );
+    await tester.tap(find.byKey(const ValueKey('estimate-add')));
+    await tester.pumpAndSettle();
+    expect(added!.map((l) => (l.sourcePriceId, l.quantity)), [
+      ('ten', 1),
+      ('single', 2),
+      ('rental', 5),
+    ]);
+    expect(added!.every((l) => l.status == TripCostStatus.planned), isTrue);
+  });
+}

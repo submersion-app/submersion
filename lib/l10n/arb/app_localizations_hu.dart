@@ -69497,4 +69497,120 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_detail_label_cost => 'Költség';
+
+  @override
+  String get trips_detail_tab_costs => 'Költségek';
+
+  @override
+  String get trips_costs_empty =>
+      'Rögzítsd, mennyibe kerül ez az út: csomagok, bérlés, díjak. A tervezett tételek becslések; a fizetettek kiadásnak számítanak.';
+
+  @override
+  String get trips_costs_addLine => 'Tétel hozzáadása';
+
+  @override
+  String get trips_costs_estimate => 'Becslés az árakból';
+
+  @override
+  String get trips_costs_markPaid => 'Fizetettnek jelöl';
+
+  @override
+  String trips_costs_totalPaid(String amount) {
+    return 'Fizetve $amount';
+  }
+
+  @override
+  String trips_costs_totalPlanned(String amount) {
+    return 'Tervezett $amount';
+  }
+
+  @override
+  String trips_costs_perDive(String amount, int count) {
+    return '$amount merülésenként, $count merülés alapján';
+  }
+
+  @override
+  String trips_costs_fillsRow(int count) {
+    return '$count töltés (a palackokból)';
+  }
+
+  @override
+  String trips_costs_diveRow(int number) {
+    return '$number. merülés (saját költség)';
+  }
+
+  @override
+  String get trips_costs_diveRowUnnumbered => 'Egy merülés (saját költség)';
+
+  @override
+  String trips_costs_onSideTrip(String name) {
+    return '$name úton';
+  }
+
+  @override
+  String get trips_costs_errorLoading => 'A költségek nem tölthetők be';
+
+  @override
+  String get trips_costs_sheetTitleNew => 'Új költségtétel';
+
+  @override
+  String get trips_costs_sheetTitleEdit => 'Költségtétel szerkesztése';
+
+  @override
+  String get trips_costs_descriptionLabel => 'Mire';
+
+  @override
+  String get trips_costs_centerLabel => 'Búvárközpont (nem kötelező)';
+
+  @override
+  String get trips_costs_noCenter => 'Nincs';
+
+  @override
+  String get trips_costs_quantityLabel => 'Mennyiség';
+
+  @override
+  String get trips_costs_unitAmountLabel => 'Egységár';
+
+  @override
+  String get trips_costs_paidOnLabel => 'Fizetés dátuma';
+
+  @override
+  String get trips_costs_quantityInvalid =>
+      'Adj meg nullánál nagyobb mennyiséget';
+
+  @override
+  String get trips_costs_estimate_center => 'Búvárközpont';
+
+  @override
+  String get trips_costs_estimate_dives => 'Merülések az úton';
+
+  @override
+  String get trips_costs_estimate_currency => 'Árak pénzneme';
+
+  @override
+  String get trips_costs_estimate_suggested => 'Legolcsóbb összeállítás';
+
+  @override
+  String trips_costs_estimate_total(String amount, int count) {
+    return '$amount $count merülésért';
+  }
+
+  @override
+  String trips_costs_estimate_singles(String amount, int count) {
+    return '$count egyszeri merülés: $amount';
+  }
+
+  @override
+  String get trips_costs_estimate_extras => 'Továbbá';
+
+  @override
+  String get trips_costs_estimate_add => 'Hozzáadás tervezett tételként';
+
+  @override
+  String get trips_costs_estimate_noDivePrices =>
+      'Ennek a központnak még nincsenek merülési árai.';
+
+  @override
+  String get trips_costs_estimate_noCenters =>
+      'Még egyik központnak sincsenek árai. Add meg őket egy központ oldalán.';
 }
