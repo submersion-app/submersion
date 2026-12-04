@@ -567,6 +567,10 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_summaryMaxDepth,
     FieldKind.depth,
   ),
+  'summaryPrintedRuntimeMinutes': ConflictField(
+    (l) => l.settings_conflict_field_summaryPrintedRuntimeMinutes,
+    FieldKind.durationMinutes,
+  ),
   'summaryRuntimeSeconds': ConflictField(
     (l) => l.settings_conflict_field_summaryRuntimeSeconds,
     FieldKind.durationSeconds,

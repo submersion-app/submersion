@@ -27512,6 +27512,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_summaryMaxDepth => '计划最大深度';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes => '计划表中的时长';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => '计划时长';
 
   @override

@@ -17400,6 +17400,7 @@
   "settings_conflict_field_strictOrder": "Items in a fixed order",
   "settings_conflict_field_subject": "Searches",
   "settings_conflict_field_summaryMaxDepth": "Planned maximum depth",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Planned runtime on the table",
   "settings_conflict_field_summaryRuntimeSeconds": "Planned runtime",
   "settings_conflict_field_summaryTtsSeconds": "Planned time to surface",
   "settings_conflict_field_supersedesRuleId": "Replaces built-in rule",

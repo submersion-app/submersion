@@ -29032,6 +29032,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geplande maximale diepte';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Geplande duiktijd volgens tabel';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
       'Geplande duiktijd';
 

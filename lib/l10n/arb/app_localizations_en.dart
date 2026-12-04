@@ -28734,6 +28734,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_summaryMaxDepth => 'Planned maximum depth';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Planned runtime on the table';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'Planned runtime';
 
   @override

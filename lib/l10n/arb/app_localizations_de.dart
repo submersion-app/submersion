@@ -29155,6 +29155,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Geplante maximale Tiefe';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Geplante Laufzeit laut Tabelle';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
       'Geplante Laufzeit';
 

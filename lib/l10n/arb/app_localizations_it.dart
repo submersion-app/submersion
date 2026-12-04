@@ -29223,6 +29223,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Profondità massima prevista';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Durata prevista in tabella';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'Durata prevista';
 
   @override

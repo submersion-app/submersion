@@ -15,7 +15,9 @@ import 'package:submersion/features/planner/data/repositories/dive_plan_mission_
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
@@ -38,11 +40,25 @@ class PlanSummaryData {
   final int runtimeSeconds;
   final int? ttsSeconds;
 
+  /// The runtime the plan's own table prints, in whole minutes (#5240).
+  /// Its last line can print past [runtimeSeconds] rounded, so the lists
+  /// read this rather than rounding the total.
+  final int? printedRuntimeMinutes;
+
   const PlanSummaryData({
     required this.maxDepth,
     required this.runtimeSeconds,
     this.ttsSeconds,
+    this.printedRuntimeMinutes,
   });
+
+  /// The summary of [outcome], as its table prints it.
+  factory PlanSummaryData.fromOutcome(PlanOutcome outcome) => PlanSummaryData(
+    maxDepth: outcome.maxDepth,
+    runtimeSeconds: outcome.runtimeSeconds,
+    ttsSeconds: outcome.ttsAtBottom,
+    printedRuntimeMinutes: planScheduleMinutes(outcome).runtime,
+  );
 }
 
 /// Persistence for saved dive plans (plan + tanks + segments), with full
@@ -642,6 +658,7 @@ class DivePlanRepository {
       maxDepth: row!.summaryMaxDepth!,
       runtimeSeconds: row.summaryRuntimeSeconds ?? 0,
       ttsSeconds: row.summaryTtsSeconds,
+      printedRuntimeMinutes: row.summaryPrintedRuntimeMinutes,
     );
   }
 
@@ -696,6 +713,7 @@ class DivePlanRepository {
         maxDepth: r.summaryMaxDepth,
         runtimeSeconds: r.summaryRuntimeSeconds,
         ttsSeconds: r.summaryTtsSeconds,
+        printedRuntimeMinutes: r.summaryPrintedRuntimeMinutes,
         mode: domain.PlanMode.values.byName(r.mode),
         linkedDiveId: r.linkedDiveId,
         linkedDiveNumber: row.read(dives.diveNumber),
@@ -801,6 +819,7 @@ class DivePlanRepository {
               maxDepth: sourceRow!.summaryMaxDepth!,
               runtimeSeconds: sourceRow.summaryRuntimeSeconds ?? 0,
               ttsSeconds: sourceRow.summaryTtsSeconds,
+              printedRuntimeMinutes: sourceRow.summaryPrintedRuntimeMinutes,
             )
           : null,
     );
@@ -895,6 +914,9 @@ class DivePlanRepository {
           : const Value.absent(),
       summaryTtsSeconds: summary != null
           ? Value(summary.ttsSeconds)
+          : const Value.absent(),
+      summaryPrintedRuntimeMinutes: summary != null
+          ? Value(summary.printedRuntimeMinutes)
           : const Value.absent(),
       createdAt: Value(plan.createdAt.millisecondsSinceEpoch),
       updatedAt: Value(now),

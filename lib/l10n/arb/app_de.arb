@@ -8666,6 +8666,7 @@
   "settings_conflict_field_strictOrder": "Punkte in fester Reihenfolge",
   "settings_conflict_field_subject": "Durchsucht",
   "settings_conflict_field_summaryMaxDepth": "Geplante maximale Tiefe",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Geplante Laufzeit laut Tabelle",
   "settings_conflict_field_summaryRuntimeSeconds": "Geplante Laufzeit",
   "settings_conflict_field_summaryTtsSeconds": "Geplante Zeit bis zur Oberfläche",
   "settings_conflict_field_supersedesRuleId": "Ersetzt integrierte Regel",

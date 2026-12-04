@@ -8534,6 +8534,7 @@
   "settings_conflict_field_strictOrder": "Itens em ordem fixa",
   "settings_conflict_field_subject": "Pesquisa em",
   "settings_conflict_field_summaryMaxDepth": "Profundidade máxima prevista",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Duração prevista na tabela",
   "settings_conflict_field_summaryRuntimeSeconds": "Duração prevista",
   "settings_conflict_field_summaryTtsSeconds": "Tempo até a superfície previsto",
   "settings_conflict_field_supersedesRuleId": "Substitui a regra integrada",

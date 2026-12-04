@@ -29538,6 +29538,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_summaryMaxDepth => 'أقصى عمق مخطط';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'المدة المخططة في الجدول';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'المدة المخططة';
 
   @override

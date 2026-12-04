@@ -8534,6 +8534,7 @@
   "settings_conflict_field_strictOrder": "Items in vaste volgorde",
   "settings_conflict_field_subject": "Zoekt in",
   "settings_conflict_field_summaryMaxDepth": "Geplande maximale diepte",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Geplande duiktijd volgens tabel",
   "settings_conflict_field_summaryRuntimeSeconds": "Geplande duiktijd",
   "settings_conflict_field_summaryTtsSeconds": "Geplande tijd tot de oppervlakte",
   "settings_conflict_field_supersedesRuleId": "Vervangt ingebouwde regel",

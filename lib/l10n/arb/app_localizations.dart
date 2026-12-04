@@ -46138,6 +46138,12 @@ abstract class AppLocalizations {
   /// **'Planned maximum depth'**
   String get settings_conflict_field_summaryMaxDepth;
 
+  /// No description provided for @settings_conflict_field_summaryPrintedRuntimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned runtime on the table'**
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes;
+
   /// No description provided for @settings_conflict_field_summaryRuntimeSeconds.
   ///
   /// In en, this message translates to:

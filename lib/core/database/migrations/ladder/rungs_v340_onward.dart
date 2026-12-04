@@ -487,5 +487,12 @@ extension RungsFromV340 on AppDatabase {
     // not move.
     if (from < 409) await _assertTripSiteWishesTable();
     if (from < 409) await reportProgress();
+
+    // v411 (issue #5240): dive_plans.summary_printed_runtime_minutes, the
+    // runtime a plan's own table prints. Nullable, no backfill: the lists
+    // round the total until the plan is next saved. Re-asserted in
+    // beforeOpen. The floor rises to 411 (see minimumCompatibleSchemaVersion).
+    if (from < 411) await _assertPlanPrintedRuntimeColumn();
+    if (from < 411) await reportProgress();
   }
 }

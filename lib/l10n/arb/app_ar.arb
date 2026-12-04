@@ -8534,6 +8534,7 @@
   "settings_conflict_field_strictOrder": "عناصر بترتيب ثابت",
   "settings_conflict_field_subject": "يبحث في",
   "settings_conflict_field_summaryMaxDepth": "أقصى عمق مخطط",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "المدة المخططة في الجدول",
   "settings_conflict_field_summaryRuntimeSeconds": "المدة المخططة",
   "settings_conflict_field_summaryTtsSeconds": "الوقت المخطط حتى السطح",
   "settings_conflict_field_supersedesRuleId": "يحل محل القاعدة المدمجة",

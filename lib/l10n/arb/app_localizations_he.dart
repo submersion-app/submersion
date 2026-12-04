@@ -28484,6 +28484,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_summaryMaxDepth => 'עומק מרבי מתוכנן';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'משך מתוכנן בטבלה';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'משך מתוכנן';
 
   @override

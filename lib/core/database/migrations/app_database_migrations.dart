@@ -141,6 +141,7 @@ part 'helpers/dive_card_photo_migrations.dart';
 part 'helpers/pinned_profile_migrations.dart';
 part 'helpers/sighting_abundance_migrations.dart';
 part 'helpers/sighting_seen_at_migrations.dart';
+part 'helpers/plan_printed_runtime_migrations.dart';
 part 'helpers/ppo2_deco_band_migrations.dart';
 part 'helpers/hypercapnia_bailout_migrations.dart';
 part 'helpers/list_arrangement_migrations.dart';

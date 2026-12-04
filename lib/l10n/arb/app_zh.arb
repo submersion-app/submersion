@@ -8680,6 +8680,7 @@
   "settings_conflict_field_strictOrder": "条目按固定顺序",
   "settings_conflict_field_subject": "搜索范围",
   "settings_conflict_field_summaryMaxDepth": "计划最大深度",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "计划表中的时长",
   "settings_conflict_field_summaryRuntimeSeconds": "计划时长",
   "settings_conflict_field_summaryTtsSeconds": "计划上升至水面时间",
   "settings_conflict_field_supersedesRuleId": "替换内置规则",
