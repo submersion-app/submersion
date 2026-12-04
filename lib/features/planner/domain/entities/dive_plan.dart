@@ -727,9 +727,8 @@ class DivePlanSummary extends Equatable {
   final int? runtimeSeconds;
   final int? ttsSeconds;
 
-  /// The runtime the plan's own table prints, in whole minutes (#5240):
-  /// null when it was last saved before v410, or by an older peer that
-  /// changed its runtime. Read [listedRuntimeMinutes] to show it.
+  /// The runtime its own table prints, in minutes (#5240); null if saved
+  /// before v410. Show [listedRuntimeMinutes].
   final int? printedRuntimeMinutes;
   final PlanMode mode;
 
@@ -769,14 +768,13 @@ class DivePlanSummary extends Equatable {
     this.diveName,
   });
 
-  /// The runtime a list shows for the plan, in whole minutes: what its own
-  /// table prints when that is stored, else its total as one line from the
-  /// surface. Null when the plan has no summary.
+  /// The runtime a list shows, in minutes: [printedRuntimeMinutes], else the
+  /// total as one line from the surface; null with no summary.
   int? get listedRuntimeMinutes =>
-      switch ((printedRuntimeMinutes, runtimeSeconds)) {
-        (final printed?, _) => printed,
-        (null, final seconds?) => printedPlanRuntimeMinutes(seconds),
-        (null, null) => null,
+      printedRuntimeMinutes ??
+      switch (runtimeSeconds) {
+        final seconds? => printedPlanRuntimeMinutes(seconds),
+        null => null,
       };
 
   @override
