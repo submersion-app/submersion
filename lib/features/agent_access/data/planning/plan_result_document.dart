@@ -137,6 +137,7 @@ Map<String, Object?> _esot(SeriesDiveResult result) {
     start: state.startDateTime,
     airOnly: esotAirOnly(state.mode, state.tanks),
     endDose: total,
+    rebreather: state.mode != PlanMode.oc,
   );
   return {
     'esot_total': _round(total, 1),

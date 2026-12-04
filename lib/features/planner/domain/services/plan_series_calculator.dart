@@ -1,15 +1,18 @@
 import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/diving_day_run.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/series_follow.dart';
+import 'package:submersion/features/planner/domain/services/esot_issue.dart';
 import 'package:submersion/features/planner/domain/services/logged_dive_chain.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
@@ -292,8 +295,9 @@ DivePlanState carriedState(
   EsotDose before;
   EsotRun? run;
   if (index == 0) {
-    before = follow?.esotStatus?.end ?? EsotDose.zero;
-    run = follow?.esotStatus?.run;
+    final status = follow?.esotStatus;
+    before = status?.end ?? _loggedEsot(follow);
+    run = status?.run;
   } else {
     final previous = earlier[index - 1];
     final logged = previous.actual?.esotStatus;
@@ -303,6 +307,7 @@ DivePlanState carriedState(
     } else {
       final state = previous.state;
       final rebreather = state.mode != PlanMode.oc;
+      final airOnly = esotAirOnly(state.mode, state.tanks);
       before = (state.initialEsot ?? EsotDose.zero).plusDive(
         esot: previous.ownEsot,
         exposure: Duration(seconds: previous.runtimeSeconds),
@@ -311,8 +316,6 @@ DivePlanState carriedState(
       final from = state.startDateTime;
       if (from != null) {
         final to = from.add(Duration(seconds: previous.runtimeSeconds));
-        final airOnly =
-            !rebreather && state.tanks.every((tank) => tank.gasMix.o2 <= 21);
         var dived = state.initialEsotRun ?? EsotRun.empty;
         for (
           var day = _day(from);
@@ -411,6 +414,31 @@ DivePlanState carriedState(
   }
   final prior = total - carried;
   return (days: days, prior: prior < 0 ? 0.0 : prior);
+}
+
+/// The dose the followed dive surfaced with, from the logged dives of
+/// [follow] alone, for when its own ESOT status could not be read. A dive
+/// whose ESOT is not known makes the dose a minimum. No run is read from them.
+EsotDose _loggedEsot(SeriesFollow? follow) {
+  if (follow == null) return EsotDose.zero;
+  final logged = follow.loggedDives;
+  final status = esotStatusFor(
+    dives: [
+      for (final dive in logged)
+        EsotDive(
+          id: dive.id,
+          entry: dive.start,
+          exit: dive.end,
+          esot: dive.esot ?? 0,
+          gas: dive.esot == null ? EsotGas.unknown : EsotGas.enriched,
+        ),
+    ],
+    diveId: follow.followed.id,
+    // The logged dives reach back to a 48-hour gap, so nothing before them
+    // carries in.
+    windowStart: logged.first.start.subtract(const Duration(days: 1)),
+  );
+  return status?.end ?? EsotDose.zero;
 }
 
 DateTime _day(DateTime t) => DateTime.utc(t.year, t.month, t.day);

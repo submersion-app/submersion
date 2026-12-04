@@ -27,6 +27,10 @@ class SeriesLoggedDive extends Equatable {
   /// How deep it went; null when not recorded.
   final double? maxDepth;
 
+  /// The ESOT (DMAC 35) of this dive alone, for carrying the dose when the
+  /// followed dive's own status cannot be read; null like [otu].
+  final double? esot;
+
   const SeriesLoggedDive({
     required this.id,
     this.diveNumber,
@@ -36,6 +40,7 @@ class SeriesLoggedDive extends Equatable {
     required this.endInstant,
     this.otu,
     this.maxDepth,
+    this.esot,
   });
 
   SeriesLoggedDive copyWith({
@@ -47,6 +52,7 @@ class SeriesLoggedDive extends Equatable {
     DateTime? endInstant,
     double? otu,
     double? maxDepth,
+    double? esot,
   }) {
     return SeriesLoggedDive(
       id: id ?? this.id,
@@ -57,6 +63,7 @@ class SeriesLoggedDive extends Equatable {
       endInstant: endInstant ?? this.endInstant,
       otu: otu ?? this.otu,
       maxDepth: maxDepth ?? this.maxDepth,
+      esot: esot ?? this.esot,
     );
   }
 
@@ -70,6 +77,7 @@ class SeriesLoggedDive extends Equatable {
     endInstant,
     otu,
     maxDepth,
+    esot,
   ];
 }
 

@@ -4,8 +4,8 @@ import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -65,6 +65,7 @@ final seriesFollowProvider = FutureProvider.autoDispose
             endInstant: diveEndInstant(dive),
             otu: analysis?.o2Exposure.otu,
             maxDepth: dive.maxDepth,
+            esot: analysis?.o2Exposure.esot,
           ),
         );
       }
@@ -77,7 +78,7 @@ final seriesFollowProvider = FutureProvider.autoDispose
       } catch (_) {
         otuRun = null;
       }
-      // Without it the series starts the ESOT chain and run afresh.
+      // Without it the series carries the dose from the dives above alone.
       EsotStatus? esotStatus;
       try {
         esotStatus = await ref.watch(esotStatusProvider(diveId).future);

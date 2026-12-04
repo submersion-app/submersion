@@ -160,6 +160,68 @@ void main() {
     expect(third.dayNumber, 2);
   });
 
+  test('an air dive 3 hours on adds to the dose but not the run', () {
+    var series = PlanSeries.single(
+      seriesDiveState().copyWith(startDateTime: day27),
+    );
+    series = appendDive(series, newId: idSequence());
+    series = updateDiveState(
+      series,
+      1,
+      _air15(
+        series.dives[1].state.id,
+      ).copyWith(surfaceInterval: const Duration(hours: 3)),
+    );
+    series = appendDive(series, newId: idSequence('c'));
+    series = updateDiveState(
+      series,
+      2,
+      series.dives[2].state.copyWith(surfaceInterval: const Duration(hours: 3)),
+    );
+    final results = computeSeries(series.dives, config: _config);
+    final third = results[2].state;
+    expect(results[1].ownEsot, greaterThan(0));
+    expect(
+      third.initialEsot!.dose,
+      closeTo(
+        _endOf(results[1]).afterInterval(const Duration(hours: 3)).dose,
+        1e-9,
+      ),
+    );
+    expect(third.initialEsotRun!.days, 1);
+  });
+
+  test('a follow whose ESOT could not be read carries its logged dives', () {
+    final followedEnd = DateTime.utc(2026, 10, 25, 11);
+    final follow = SeriesFollow(
+      loggedDives: [
+        seriesLoggedDive(
+          'earlier',
+          followedEnd.subtract(const Duration(hours: 3)),
+        ).copyWith(esot: 150),
+        seriesLoggedDive('followed', followedEnd).copyWith(esot: 200),
+      ],
+    );
+    final series = followDive(
+      PlanSeries.single(seriesDiveState()),
+      follow,
+      surfaceInterval: const Duration(hours: 2),
+      newId: idSequence('f'),
+    );
+    final first = computeSeries(
+      series.dives,
+      config: _config,
+      follow: series.follow,
+    ).first;
+    final expected = EsotDose.zero
+        .plusDive(esot: 150, exposure: const Duration(minutes: 45))
+        .afterInterval(const Duration(hours: 2, minutes: 15))
+        .plusDive(esot: 200, exposure: const Duration(minutes: 45))
+        .afterInterval(const Duration(hours: 2));
+    expect(first.state.initialEsot!.dose, closeTo(expected.dose, 1e-9));
+    expect(first.state.initialEsotRun, isNull);
+  });
+
   test('a dived dive carries its logged ESOT, not its plan\'s', () {
     final series = _twoDives(const Duration(hours: 1), start: day27);
     final firstId = series.dives[0].state.id;

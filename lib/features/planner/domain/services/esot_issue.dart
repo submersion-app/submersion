@@ -30,6 +30,7 @@ PlanIssue? esotIssue(
     start: plan.startDateTime,
     airOnly: airOnly,
     endDose: dose,
+    rebreather: plan.mode != domain.PlanMode.oc,
   );
 
   final cap = run.dayCap;
@@ -84,6 +85,7 @@ EsotRun esotRunWithDive({
   required DateTime? start,
   required bool airOnly,
   required double endDose,
+  bool rebreather = false,
 }) {
   final run = before ?? EsotRun.empty;
   final day = start == null
@@ -94,6 +96,12 @@ EsotRun esotRunWithDive({
           day: _undatedDay,
           counted: !airOnly,
           endDose: endDose,
+          rebreather: rebreather,
         )
-      : run.withDive(day: day, counted: !airOnly, endDose: endDose);
+      : run.withDive(
+          day: day,
+          counted: !airOnly,
+          endDose: endDose,
+          rebreather: rebreather,
+        );
 }
