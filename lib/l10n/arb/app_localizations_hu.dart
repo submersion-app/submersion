@@ -69613,4 +69613,33 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'Még egyik központnak sincsenek árai. Add meg őket egy központ oldalán.';
+
+  @override
+  String get insights_spending_title => 'Merülési kiadások';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Kifizetett úti költségek, töltések és merülések';
+
+  @override
+  String get insights_spending_total => 'Elköltve';
+
+  @override
+  String get insights_spending_perDive => 'Merülésenként';
+
+  @override
+  String get insights_spending_byYear => 'Évenként';
+
+  @override
+  String get insights_spending_byCenter => 'Búvárközpontonként';
+
+  @override
+  String get insights_spending_noCenter => 'Nincs búvárközpont';
+
+  @override
+  String get insights_spending_empty =>
+      'Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.';
+
+  @override
+  String get insights_spending_error => 'A merülési kiadások nem tölthetők be';
 }

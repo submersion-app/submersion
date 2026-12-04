@@ -70046,4 +70046,33 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'Nessun centro ha ancora prezzi. Aggiungili nella pagina di un centro.';
+
+  @override
+  String get insights_spending_title => 'Spese per le immersioni';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Costi di viaggio pagati, ricariche e immersioni';
+
+  @override
+  String get insights_spending_total => 'Speso';
+
+  @override
+  String get insights_spending_perDive => 'Per immersione';
+
+  @override
+  String get insights_spending_byYear => 'Per anno';
+
+  @override
+  String get insights_spending_byCenter => 'Per centro immersioni';
+
+  @override
+  String get insights_spending_noCenter => 'Nessun centro immersioni';
+
+  @override
+  String get insights_spending_empty =>
+      'Nessun costo registrato. Aggiungili nella scheda Costi di un viaggio o nei Dettagli di un\'immersione.';
+
+  @override
+  String get insights_spending_error => 'Impossibile caricare le spese';
 }

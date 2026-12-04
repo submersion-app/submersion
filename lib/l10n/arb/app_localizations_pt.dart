@@ -70015,4 +70015,33 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'Nenhum centro tem preços ainda. Adicione-os na página de um centro.';
+
+  @override
+  String get insights_spending_title => 'Gastos com mergulho';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Custos de viagem pagos, recargas e mergulhos';
+
+  @override
+  String get insights_spending_total => 'Gasto';
+
+  @override
+  String get insights_spending_perDive => 'Por mergulho';
+
+  @override
+  String get insights_spending_byYear => 'Por ano';
+
+  @override
+  String get insights_spending_byCenter => 'Por centro de mergulho';
+
+  @override
+  String get insights_spending_noCenter => 'Sem centro de mergulho';
+
+  @override
+  String get insights_spending_empty =>
+      'Nenhum custo registrado ainda. Adicione-os na aba Custos de uma viagem ou nos Detalhes de um mergulho.';
+
+  @override
+  String get insights_spending_error => 'Não foi possível carregar os gastos';
 }

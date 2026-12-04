@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "Adicionar também",
   "trips_costs_estimate_add": "Adicionar como linhas previstas",
   "trips_costs_estimate_noDivePrices": "Este centro ainda não tem preços de mergulho.",
-  "trips_costs_estimate_noCenters": "Nenhum centro tem preços ainda. Adicione-os na página de um centro."
+  "trips_costs_estimate_noCenters": "Nenhum centro tem preços ainda. Adicione-os na página de um centro.",
+  "insights_spending_title": "Gastos com mergulho",
+  "insights_spending_subtitle": "Custos de viagem pagos, recargas e mergulhos",
+  "insights_spending_total": "Gasto",
+  "insights_spending_perDive": "Por mergulho",
+  "insights_spending_byYear": "Por ano",
+  "insights_spending_byCenter": "Por centro de mergulho",
+  "insights_spending_noCenter": "Sem centro de mergulho",
+  "insights_spending_empty": "Nenhum custo registrado ainda. Adicione-os na aba Custos de uma viagem ou nos Detalhes de um mergulho.",
+  "insights_spending_error": "Não foi possível carregar os gastos"
 }

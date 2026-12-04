@@ -68996,4 +68996,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'No dive center has prices yet. Add them on a center\'s page.';
+
+  @override
+  String get insights_spending_title => 'Dive spending';
+
+  @override
+  String get insights_spending_subtitle => 'Paid trip costs, fills and dives';
+
+  @override
+  String get insights_spending_total => 'Spent';
+
+  @override
+  String get insights_spending_perDive => 'Per dive';
+
+  @override
+  String get insights_spending_byYear => 'By year';
+
+  @override
+  String get insights_spending_byCenter => 'By dive center';
+
+  @override
+  String get insights_spending_noCenter => 'No dive center';
+
+  @override
+  String get insights_spending_empty =>
+      'No costs recorded yet. Add them on a trip\'s Costs tab or a dive\'s Details.';
+
+  @override
+  String get insights_spending_error => 'Couldn\'t load dive spending';
 }

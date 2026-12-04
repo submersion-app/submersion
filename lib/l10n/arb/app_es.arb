@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "Añadir también",
   "trips_costs_estimate_add": "Añadir como líneas previstas",
   "trips_costs_estimate_noDivePrices": "Este centro aún no tiene precios de inmersión.",
-  "trips_costs_estimate_noCenters": "Ningún centro tiene precios todavía. Añádelos en la página de un centro."
+  "trips_costs_estimate_noCenters": "Ningún centro tiene precios todavía. Añádelos en la página de un centro.",
+  "insights_spending_title": "Gasto en buceo",
+  "insights_spending_subtitle": "Gastos de viaje pagados, cargas e inmersiones",
+  "insights_spending_total": "Gastado",
+  "insights_spending_perDive": "Por inmersión",
+  "insights_spending_byYear": "Por año",
+  "insights_spending_byCenter": "Por centro de buceo",
+  "insights_spending_noCenter": "Sin centro de buceo",
+  "insights_spending_empty": "Aún no hay gastos. Añádelos en la pestaña Gastos de un viaje o en los Detalles de una inmersión.",
+  "insights_spending_error": "No se pudo cargar el gasto en buceo"
 }

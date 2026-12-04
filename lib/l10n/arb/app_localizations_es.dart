@@ -70086,4 +70086,33 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'Ningún centro tiene precios todavía. Añádelos en la página de un centro.';
+
+  @override
+  String get insights_spending_title => 'Gasto en buceo';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Gastos de viaje pagados, cargas e inmersiones';
+
+  @override
+  String get insights_spending_total => 'Gastado';
+
+  @override
+  String get insights_spending_perDive => 'Por inmersión';
+
+  @override
+  String get insights_spending_byYear => 'Por año';
+
+  @override
+  String get insights_spending_byCenter => 'Por centro de buceo';
+
+  @override
+  String get insights_spending_noCenter => 'Sin centro de buceo';
+
+  @override
+  String get insights_spending_empty =>
+      'Aún no hay gastos. Añádelos en la pestaña Gastos de un viaje o en los Detalles de una inmersión.';
+
+  @override
+  String get insights_spending_error => 'No se pudo cargar el gasto en buceo';
 }

@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "Továbbá",
   "trips_costs_estimate_add": "Hozzáadás tervezett tételként",
   "trips_costs_estimate_noDivePrices": "Ennek a központnak még nincsenek merülési árai.",
-  "trips_costs_estimate_noCenters": "Még egyik központnak sincsenek árai. Add meg őket egy központ oldalán."
+  "trips_costs_estimate_noCenters": "Még egyik központnak sincsenek árai. Add meg őket egy központ oldalán.",
+  "insights_spending_title": "Merülési kiadások",
+  "insights_spending_subtitle": "Kifizetett úti költségek, töltések és merülések",
+  "insights_spending_total": "Elköltve",
+  "insights_spending_perDive": "Merülésenként",
+  "insights_spending_byYear": "Évenként",
+  "insights_spending_byCenter": "Búvárközpontonként",
+  "insights_spending_noCenter": "Nincs búvárközpont",
+  "insights_spending_empty": "Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.",
+  "insights_spending_error": "A merülési kiadások nem tölthetők be"
 }

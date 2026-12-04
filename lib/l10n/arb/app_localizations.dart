@@ -109199,6 +109199,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No dive center has prices yet. Add them on a center\'s page.'**
   String get trips_costs_estimate_noCenters;
+
+  /// Insights section title: what diving has cost
+  ///
+  /// In en, this message translates to:
+  /// **'Dive spending'**
+  String get insights_spending_title;
+
+  /// Insights Dive spending subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Paid trip costs, fills and dives'**
+  String get insights_spending_subtitle;
+
+  /// Insights Dive spending: label under the total spent
+  ///
+  /// In en, this message translates to:
+  /// **'Spent'**
+  String get insights_spending_total;
+
+  /// Insights Dive spending: label under the cost per dive
+  ///
+  /// In en, this message translates to:
+  /// **'Per dive'**
+  String get insights_spending_perDive;
+
+  /// Insights Dive spending: heading of the per-year chart
+  ///
+  /// In en, this message translates to:
+  /// **'By year'**
+  String get insights_spending_byYear;
+
+  /// Insights Dive spending: heading of the per-center list
+  ///
+  /// In en, this message translates to:
+  /// **'By dive center'**
+  String get insights_spending_byCenter;
+
+  /// Insights Dive spending: money with no dive center
+  ///
+  /// In en, this message translates to:
+  /// **'No dive center'**
+  String get insights_spending_noCenter;
+
+  /// Insights Dive spending: shown with no costs recorded
+  ///
+  /// In en, this message translates to:
+  /// **'No costs recorded yet. Add them on a trip\'s Costs tab or a dive\'s Details.'**
+  String get insights_spending_empty;
+
+  /// Insights Dive spending: the report could not be read
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load dive spending'**
+  String get insights_spending_error;
 }
 
 class _AppLocalizationsDelegate

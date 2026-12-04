@@ -65643,4 +65643,31 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_costs_estimate_noCenters => '尚无中心有价格。请在中心页面添加。';
+
+  @override
+  String get insights_spending_title => '潜水支出';
+
+  @override
+  String get insights_spending_subtitle => '已付行程费用、充气和潜水';
+
+  @override
+  String get insights_spending_total => '已花费';
+
+  @override
+  String get insights_spending_perDive => '每次潜水';
+
+  @override
+  String get insights_spending_byYear => '按年份';
+
+  @override
+  String get insights_spending_byCenter => '按潜水中心';
+
+  @override
+  String get insights_spending_noCenter => '无潜水中心';
+
+  @override
+  String get insights_spending_empty => '尚未记录费用。请在行程的“费用”标签或潜水的“详情”中添加。';
+
+  @override
+  String get insights_spending_error => '无法加载潜水支出';
 }

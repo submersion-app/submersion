@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "Ook toevoegen",
   "trips_costs_estimate_add": "Toevoegen als geplande regels",
   "trips_costs_estimate_noDivePrices": "Dit centrum heeft nog geen duikprijzen.",
-  "trips_costs_estimate_noCenters": "Nog geen centrum heeft prijzen. Voeg ze toe op de pagina van een centrum."
+  "trips_costs_estimate_noCenters": "Nog geen centrum heeft prijzen. Voeg ze toe op de pagina van een centrum.",
+  "insights_spending_title": "Duikuitgaven",
+  "insights_spending_subtitle": "Betaalde reiskosten, vullingen en duiken",
+  "insights_spending_total": "Uitgegeven",
+  "insights_spending_perDive": "Per duik",
+  "insights_spending_byYear": "Per jaar",
+  "insights_spending_byCenter": "Per duikcentrum",
+  "insights_spending_noCenter": "Geen duikcentrum",
+  "insights_spending_empty": "Nog geen kosten vastgelegd. Voeg ze toe op het tabblad Kosten van een reis of bij de Details van een duik.",
+  "insights_spending_error": "Duikuitgaven konden niet worden geladen"
 }

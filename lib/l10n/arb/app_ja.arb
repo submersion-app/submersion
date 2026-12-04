@@ -20236,5 +20236,14 @@
   "trips_costs_estimate_extras": "その他に追加",
   "trips_costs_estimate_add": "予定項目として追加",
   "trips_costs_estimate_noDivePrices": "このセンターにはまだダイブ料金がありません。",
-  "trips_costs_estimate_noCenters": "まだ料金のあるセンターはありません。センターのページで追加してください。"
+  "trips_costs_estimate_noCenters": "まだ料金のあるセンターはありません。センターのページで追加してください。",
+  "insights_spending_title": "ダイビングの支出",
+  "insights_spending_subtitle": "支払済みの旅行費用、充填、ダイブ",
+  "insights_spending_total": "支出",
+  "insights_spending_perDive": "1ダイブあたり",
+  "insights_spending_byYear": "年別",
+  "insights_spending_byCenter": "ダイビングセンター別",
+  "insights_spending_noCenter": "センターなし",
+  "insights_spending_empty": "まだ費用は記録されていません。旅行の費用タブやダイブの詳細で追加してください。",
+  "insights_spending_error": "ダイビングの支出を読み込めませんでした"
 }

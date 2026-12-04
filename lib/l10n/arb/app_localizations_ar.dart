@@ -71160,4 +71160,33 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'لا توجد أسعار لأي مركز بعد. أضفها من صفحة المركز.';
+
+  @override
+  String get insights_spending_title => 'الإنفاق على الغوص';
+
+  @override
+  String get insights_spending_subtitle =>
+      'تكاليف الرحلات المدفوعة والتعبئات والغطسات';
+
+  @override
+  String get insights_spending_total => 'المُنفق';
+
+  @override
+  String get insights_spending_perDive => 'لكل غطسة';
+
+  @override
+  String get insights_spending_byYear => 'حسب السنة';
+
+  @override
+  String get insights_spending_byCenter => 'حسب مركز الغوص';
+
+  @override
+  String get insights_spending_noCenter => 'بلا مركز غوص';
+
+  @override
+  String get insights_spending_empty =>
+      'لا توجد تكاليف مسجلة بعد. أضفها في تبويب التكاليف للرحلة أو في تفاصيل الغطسة.';
+
+  @override
+  String get insights_spending_error => 'تعذّر تحميل الإنفاق على الغوص';
 }

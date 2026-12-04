@@ -68621,4 +68621,33 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'לאף מרכז אין עדיין מחירים. הוסיפו אותם בדף של מרכז.';
+
+  @override
+  String get insights_spending_title => 'הוצאות צלילה';
+
+  @override
+  String get insights_spending_subtitle =>
+      'עלויות טיול ששולמו, מילויים וצלילות';
+
+  @override
+  String get insights_spending_total => 'הוצא';
+
+  @override
+  String get insights_spending_perDive => 'לצלילה';
+
+  @override
+  String get insights_spending_byYear => 'לפי שנה';
+
+  @override
+  String get insights_spending_byCenter => 'לפי מרכז צלילה';
+
+  @override
+  String get insights_spending_noCenter => 'ללא מרכז צלילה';
+
+  @override
+  String get insights_spending_empty =>
+      'עדיין לא תועדו עלויות. הוסיפו אותן בלשונית העלויות של טיול או בפרטי צלילה.';
+
+  @override
+  String get insights_spending_error => 'לא ניתן לטעון את הוצאות הצלילה';
 }

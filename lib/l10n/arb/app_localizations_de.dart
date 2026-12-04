@@ -69905,4 +69905,34 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'Noch keine Basis hat Preise. Füge sie auf der Seite einer Basis hinzu.';
+
+  @override
+  String get insights_spending_title => 'Tauchausgaben';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Bezahlte Reisekosten, Füllungen und Tauchgänge';
+
+  @override
+  String get insights_spending_total => 'Ausgegeben';
+
+  @override
+  String get insights_spending_perDive => 'Pro Tauchgang';
+
+  @override
+  String get insights_spending_byYear => 'Nach Jahr';
+
+  @override
+  String get insights_spending_byCenter => 'Nach Tauchcenter';
+
+  @override
+  String get insights_spending_noCenter => 'Kein Tauchcenter';
+
+  @override
+  String get insights_spending_empty =>
+      'Noch keine Kosten erfasst. Füge sie im Kosten-Tab einer Reise oder in den Details eines Tauchgangs hinzu.';
+
+  @override
+  String get insights_spending_error =>
+      'Tauchausgaben konnten nicht geladen werden';
 }

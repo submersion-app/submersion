@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "Ajouter aussi",
   "trips_costs_estimate_add": "Ajouter en lignes prévues",
   "trips_costs_estimate_noDivePrices": "Ce centre n'a pas encore de tarifs de plongée.",
-  "trips_costs_estimate_noCenters": "Aucun centre n'a encore de tarifs. Ajoutez-les sur la page d'un centre."
+  "trips_costs_estimate_noCenters": "Aucun centre n'a encore de tarifs. Ajoutez-les sur la page d'un centre.",
+  "insights_spending_title": "Dépenses de plongée",
+  "insights_spending_subtitle": "Coûts de voyage payés, gonflages et plongées",
+  "insights_spending_total": "Dépensé",
+  "insights_spending_perDive": "Par plongée",
+  "insights_spending_byYear": "Par année",
+  "insights_spending_byCenter": "Par centre de plongée",
+  "insights_spending_noCenter": "Sans centre de plongée",
+  "insights_spending_empty": "Aucun coût pour l'instant. Ajoutez-les dans l'onglet Coûts d'un voyage ou dans les Détails d'une plongée.",
+  "insights_spending_error": "Impossible de charger les dépenses de plongée"
 }

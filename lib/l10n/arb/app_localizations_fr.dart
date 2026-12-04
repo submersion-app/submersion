@@ -70178,4 +70178,34 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'Aucun centre n\'a encore de tarifs. Ajoutez-les sur la page d\'un centre.';
+
+  @override
+  String get insights_spending_title => 'Dépenses de plongée';
+
+  @override
+  String get insights_spending_subtitle =>
+      'Coûts de voyage payés, gonflages et plongées';
+
+  @override
+  String get insights_spending_total => 'Dépensé';
+
+  @override
+  String get insights_spending_perDive => 'Par plongée';
+
+  @override
+  String get insights_spending_byYear => 'Par année';
+
+  @override
+  String get insights_spending_byCenter => 'Par centre de plongée';
+
+  @override
+  String get insights_spending_noCenter => 'Sans centre de plongée';
+
+  @override
+  String get insights_spending_empty =>
+      'Aucun coût pour l\'instant. Ajoutez-les dans l\'onglet Coûts d\'un voyage ou dans les Détails d\'une plongée.';
+
+  @override
+  String get insights_spending_error =>
+      'Impossible de charger les dépenses de plongée';
 }

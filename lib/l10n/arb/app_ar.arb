@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "أضف أيضًا",
   "trips_costs_estimate_add": "إضافة كبنود مخططة",
   "trips_costs_estimate_noDivePrices": "لا توجد أسعار غطس لهذا المركز بعد.",
-  "trips_costs_estimate_noCenters": "لا توجد أسعار لأي مركز بعد. أضفها من صفحة المركز."
+  "trips_costs_estimate_noCenters": "لا توجد أسعار لأي مركز بعد. أضفها من صفحة المركز.",
+  "insights_spending_title": "الإنفاق على الغوص",
+  "insights_spending_subtitle": "تكاليف الرحلات المدفوعة والتعبئات والغطسات",
+  "insights_spending_total": "المُنفق",
+  "insights_spending_perDive": "لكل غطسة",
+  "insights_spending_byYear": "حسب السنة",
+  "insights_spending_byCenter": "حسب مركز الغوص",
+  "insights_spending_noCenter": "بلا مركز غوص",
+  "insights_spending_empty": "لا توجد تكاليف مسجلة بعد. أضفها في تبويب التكاليف للرحلة أو في تفاصيل الغطسة.",
+  "insights_spending_error": "تعذّر تحميل الإنفاق على الغوص"
 }

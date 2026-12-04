@@ -20362,5 +20362,14 @@
   "trips_costs_estimate_extras": "Außerdem hinzufügen",
   "trips_costs_estimate_add": "Als geplante Posten hinzufügen",
   "trips_costs_estimate_noDivePrices": "Diese Basis hat noch keine Tauchpreise.",
-  "trips_costs_estimate_noCenters": "Noch keine Basis hat Preise. Füge sie auf der Seite einer Basis hinzu."
+  "trips_costs_estimate_noCenters": "Noch keine Basis hat Preise. Füge sie auf der Seite einer Basis hinzu.",
+  "insights_spending_title": "Tauchausgaben",
+  "insights_spending_subtitle": "Bezahlte Reisekosten, Füllungen und Tauchgänge",
+  "insights_spending_total": "Ausgegeben",
+  "insights_spending_perDive": "Pro Tauchgang",
+  "insights_spending_byYear": "Nach Jahr",
+  "insights_spending_byCenter": "Nach Tauchcenter",
+  "insights_spending_noCenter": "Kein Tauchcenter",
+  "insights_spending_empty": "Noch keine Kosten erfasst. Füge sie im Kosten-Tab einer Reise oder in den Details eines Tauchgangs hinzu.",
+  "insights_spending_error": "Tauchausgaben konnten nicht geladen werden"
 }

@@ -67175,4 +67175,32 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get trips_costs_estimate_noCenters =>
       'まだ料金のあるセンターはありません。センターのページで追加してください。';
+
+  @override
+  String get insights_spending_title => 'ダイビングの支出';
+
+  @override
+  String get insights_spending_subtitle => '支払済みの旅行費用、充填、ダイブ';
+
+  @override
+  String get insights_spending_total => '支出';
+
+  @override
+  String get insights_spending_perDive => '1ダイブあたり';
+
+  @override
+  String get insights_spending_byYear => '年別';
+
+  @override
+  String get insights_spending_byCenter => 'ダイビングセンター別';
+
+  @override
+  String get insights_spending_noCenter => 'センターなし';
+
+  @override
+  String get insights_spending_empty =>
+      'まだ費用は記録されていません。旅行の費用タブやダイブの詳細で追加してください。';
+
+  @override
+  String get insights_spending_error => 'ダイビングの支出を読み込めませんでした';
 }

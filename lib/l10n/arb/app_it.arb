@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "Aggiungi anche",
   "trips_costs_estimate_add": "Aggiungi come voci previste",
   "trips_costs_estimate_noDivePrices": "Questo centro non ha ancora prezzi delle immersioni.",
-  "trips_costs_estimate_noCenters": "Nessun centro ha ancora prezzi. Aggiungili nella pagina di un centro."
+  "trips_costs_estimate_noCenters": "Nessun centro ha ancora prezzi. Aggiungili nella pagina di un centro.",
+  "insights_spending_title": "Spese per le immersioni",
+  "insights_spending_subtitle": "Costi di viaggio pagati, ricariche e immersioni",
+  "insights_spending_total": "Speso",
+  "insights_spending_perDive": "Per immersione",
+  "insights_spending_byYear": "Per anno",
+  "insights_spending_byCenter": "Per centro immersioni",
+  "insights_spending_noCenter": "Nessun centro immersioni",
+  "insights_spending_empty": "Nessun costo registrato. Aggiungili nella scheda Costi di un viaggio o nei Dettagli di un'immersione.",
+  "insights_spending_error": "Impossibile caricare le spese"
 }

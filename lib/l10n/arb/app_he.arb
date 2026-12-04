@@ -20237,5 +20237,14 @@
   "trips_costs_estimate_extras": "להוסיף גם",
   "trips_costs_estimate_add": "הוספה כשורות מתוכננות",
   "trips_costs_estimate_noDivePrices": "אין עדיין מחירי צלילה למרכז הזה.",
-  "trips_costs_estimate_noCenters": "לאף מרכז אין עדיין מחירים. הוסיפו אותם בדף של מרכז."
+  "trips_costs_estimate_noCenters": "לאף מרכז אין עדיין מחירים. הוסיפו אותם בדף של מרכז.",
+  "insights_spending_title": "הוצאות צלילה",
+  "insights_spending_subtitle": "עלויות טיול ששולמו, מילויים וצלילות",
+  "insights_spending_total": "הוצא",
+  "insights_spending_perDive": "לצלילה",
+  "insights_spending_byYear": "לפי שנה",
+  "insights_spending_byCenter": "לפי מרכז צלילה",
+  "insights_spending_noCenter": "ללא מרכז צלילה",
+  "insights_spending_empty": "עדיין לא תועדו עלויות. הוסיפו אותן בלשונית העלויות של טיול או בפרטי צלילה.",
+  "insights_spending_error": "לא ניתן לטעון את הוצאות הצלילה"
 }
