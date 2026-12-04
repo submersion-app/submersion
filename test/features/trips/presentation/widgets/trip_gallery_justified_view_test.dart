@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -23,7 +26,7 @@ void main() {
         diveId: diveId,
         mediaType: MediaType.photo,
         sourceType: MediaSourceType.localFile,
-        localPath: '/tmp/$id.jpg',
+        localPath: p.join(Directory.systemTemp.path, '$id.jpg'),
         width: w,
         height: h,
         takenAt: DateTime(2026, 5, 3, 9, minute),

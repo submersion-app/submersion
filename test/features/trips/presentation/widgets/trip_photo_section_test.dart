@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -244,7 +246,7 @@ void main() {
         id: 'm$i',
         mediaType: MediaType.photo,
         sourceType: MediaSourceType.localFile,
-        localPath: '/tmp/m$i.jpg',
+        localPath: p.join(Directory.systemTemp.path, 'm$i.jpg'),
         width: 400,
         height: 300,
         takenAt: DateTime(2026, 5, 3, 9, i),
