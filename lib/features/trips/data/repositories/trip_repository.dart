@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.da
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
+import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -354,6 +355,8 @@ class TripRepository {
         await TripCylinderRepository().deleteByTripId(id);
         // Packed gear (issue #2338): deleted and tombstoned before the trip.
         await TripEquipmentRepository().deleteByTripId(id);
+        // Every profile's cost lines (issue #5286), tombstoned.
+        await TripCostRepository().deleteByTripId(id);
 
         // Every profile's hide of the trip (issue #2594), tombstoned.
         await ProfileHidesRepository().deleteHides(SharedItemKind.trip, [id]);
