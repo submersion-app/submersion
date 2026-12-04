@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_memory.dart';
 
@@ -25,11 +26,18 @@ enum LivePause { memory }
 
 /// An animal in the preview: where it is, the suggestion for it (null for
 /// none), and which animal it is across frames.
+///
+/// The suggestion is the candidate, not its name: the pack's name is English,
+/// and only the overlay knows the diver's language (issue #656).
 class LiveBox {
-  const LiveBox({required this.box, required this.name, required this.track});
+  const LiveBox({
+    required this.box,
+    required this.candidate,
+    required this.track,
+  });
 
   final IdentificationBox box;
-  final String? name;
+  final PackCandidate? candidate;
   final int track;
 }
 
@@ -51,7 +59,8 @@ class LiveLabels {
 class LiveNamingController {
   LiveNamingController({
     required Future<VisionAnalysis> Function(Uint8List jpeg) analyze,
-    required Future<List<String?>> Function(List<VisionDetection> found) name,
+    required Future<List<PackCandidate?>> Function(List<VisionDetection> found)
+    name,
     required Future<VisionMemory> Function() memory,
     this.interval = const Duration(milliseconds: 250),
     this.memoryMarginBytes = liveNamingMemoryMarginBytes,
@@ -62,7 +71,8 @@ class LiveNamingController {
        _now = now;
 
   final Future<VisionAnalysis> Function(Uint8List jpeg) _analyze;
-  final Future<List<String?>> Function(List<VisionDetection> found) _name;
+  final Future<List<PackCandidate?>> Function(List<VisionDetection> found)
+  _name;
   final Future<VisionMemory> Function() _memory;
   final DateTime Function() _now;
   final Duration interval;
@@ -108,7 +118,7 @@ class LiveNamingController {
         for (var i = 0; i < found.length; i++)
           LiveBox(
             box: found[i],
-            name: i < names.length ? names[i] : null,
+            candidate: i < names.length ? names[i] : null,
             track: tracks[i] ?? _nextTrack++,
           ),
       ];

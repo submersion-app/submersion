@@ -1,5 +1,7 @@
 import 'package:submersion/core/query/registry/query_entity.dart';
+import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
+import 'package:submersion/features/marine_life/presentation/species_description_lookup.dart';
 import 'package:submersion/features/marine_life/presentation/species_ids.dart';
 import 'package:submersion/features/marine_life/presentation/species_name_lookup.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -43,4 +45,69 @@ Set<String> builtInSpeciesIdsMatching(String term) {
 const kSpeciesTranslatedTextSearch = TextSearchExpansion(
   sql: '{r}.id IN ({values})',
   values: builtInSpeciesIdsMatching,
+);
+
+/// Every built-in species' translated names and descriptions as written, in
+/// each app language but English, keyed on the seed id. English is the
+/// stored text, which the column itself matches.
+final List<AppLocalizations> _translations = [
+  for (final locale in AppLocalizations.supportedLocales)
+    if (locale.languageCode != 'en') lookupAppLocalizations(locale),
+];
+
+final Map<String, List<String>> _translatedNames = _textsById(
+  builtInSpeciesName,
+);
+
+final Map<String, List<String>> _translatedDescriptions = _textsById(
+  builtInSpeciesDescription,
+);
+
+Map<String, List<String>> _textsById(
+  String? Function(AppLocalizations l10n, String id) textOf,
+) => Map.unmodifiable({
+  for (final id in kBuiltInSpeciesIds)
+    id: List<String>.unmodifiable({
+      for (final l10n in _translations) ?textOf(l10n, id),
+    }),
+});
+
+/// The ids in [textsById] with a text matching [typed]: equal to it ignoring
+/// case when [whole], as `=` compares the column, else containing it
+/// ignoring case and accents, as `contains` does.
+Set<String> _idsMatching(
+  Map<String, List<String>> textsById,
+  String typed, {
+  required bool whole,
+}) {
+  if (typed.trim().isEmpty) return const {};
+  final bool Function(String text) hit;
+  if (whole) {
+    final wanted = typed.toLowerCase();
+    hit = (text) => text.toLowerCase() == wanted;
+  } else {
+    final needle = foldForSearch(typed);
+    hit = (text) => foldForSearch(text).contains(needle);
+  }
+  return {
+    for (final MapEntry(key: id, value: texts) in textsById.entries)
+      if (texts.any(hit)) id,
+  };
+}
+
+/// A name condition also matches a built-in species by its translated name
+/// in any app language (issue #656), so a saved search finds the same
+/// species on every device. A custom species has a UUID id, so it can never
+/// be one of the values.
+final kSpeciesTranslatedName = TranslatedTextMatch(
+  sql: '{r}.id IN ({values})',
+  values: (text, {required whole}) =>
+      _idsMatching(_translatedNames, text, whole: whole),
+);
+
+/// [kSpeciesTranslatedName] for the description.
+final kSpeciesTranslatedDescription = TranslatedTextMatch(
+  sql: '{r}.id IN ({values})',
+  values: (text, {required whole}) =>
+      _idsMatching(_translatedDescriptions, text, whole: whole),
 );

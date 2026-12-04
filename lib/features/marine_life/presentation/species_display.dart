@@ -84,6 +84,67 @@ String localizedSpeciesName(
     ? (builtInSpeciesName(l10n, id) ?? storedName)
     : storedName;
 
+/// [species] in the order a list shows them: by the name on screen within
+/// each run of one category.
+///
+/// The repository orders built-ins by their stored English name, so once the
+/// names render translated a German list read as no order at all ("Walhai"
+/// filed under W for "Whale Shark", issue #656). The source's category runs
+/// keep their order, so pass a list the repository grouped by category, or
+/// one category's rows.
+List<Species> speciesInDisplayOrder(
+  Iterable<Species> species,
+  AppLocalizations l10n,
+) => sortedByText(
+  species,
+  (s) => s.localizedCommonName(l10n),
+  groupOf: (s) => s.category,
+);
+
+/// [items] that name a species by id and stored name (sightings, expected
+/// species, site summaries) re-sorted by the localized name.
+///
+/// When [groupOf] is given, only runs of consecutive items with an equal key
+/// are re-sorted, so a leading ORDER BY term (category, sighting count) keeps
+/// its order. The sort is stable.
+List<T> inSpeciesNameOrder<T>(
+  Iterable<T> items,
+  AppLocalizations l10n, {
+  required String Function(T item) idOf,
+  required String Function(T item) nameOf,
+  Object? Function(T item)? groupOf,
+}) => sortedByText(
+  items,
+  (item) => localizedSpeciesName(l10n, idOf(item), nameOf(item)),
+  groupOf: groupOf,
+);
+
+/// [sightings] re-sorted by the localized species name within each run of
+/// one dive and one category, the runs the repository reads them in.
+List<Sighting> sightingsInDisplayOrder(
+  Iterable<Sighting> sightings,
+  AppLocalizations l10n,
+) => inSpeciesNameOrder(
+  sightings,
+  l10n,
+  idOf: (s) => s.speciesId,
+  nameOf: (s) => s.speciesName,
+  groupOf: (s) => (s.diveId, s.speciesCategory),
+);
+
+/// A site's expected species re-sorted by the localized name within each
+/// category, the runs the repository reads them in.
+List<SiteSpeciesEntry> expectedSpeciesInDisplayOrder(
+  Iterable<SiteSpeciesEntry> entries,
+  AppLocalizations l10n,
+) => inSpeciesNameOrder(
+  entries,
+  l10n,
+  idOf: (e) => e.speciesId,
+  nameOf: (e) => e.speciesName,
+  groupOf: (e) => e.category,
+);
+
 /// The catalog ids behind each English catalog name. A name can belong to
 /// more than one row (two seed rows share "Spotted Wobbegong").
 final Map<String, List<String>> _catalogIdsByEnglishName = () {

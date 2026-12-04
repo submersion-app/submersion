@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/presentation/editing/equipment_set
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/features/gps_log/presentation/editing/gps_track_card_ids.dart';
 import 'package:submersion/features/marine_life/presentation/editing/species_card_ids.dart';
+import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/nav_track/presentation/editing/nav_track_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -222,7 +223,16 @@ String changeLogRecordTitle(AppLocalizations l, ChangeLogOperation operation) {
     if (number != null) return l.changeLog_dive_number(number);
     return site ?? l.changeLog_dive;
   }
-  return operation.rootLabel ?? changeLogTableLabel(l, table);
+  final label = operation.rootLabel;
+  if (label == null) return changeLogTableLabel(l, table);
+  // The entry keeps the name stored when it was written, English for a
+  // built-in species; show the catalog translation while it is still that
+  // name (issue #656). A custom species' UUID never matches a catalog id.
+  final id = operation.rootId;
+  if (table == 'species' && id != null) {
+    return localizedSpeciesName(l, id, label);
+  }
+  return label;
 }
 
 /// An entry's headline: its record, or for a bulk action what happened.

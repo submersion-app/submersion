@@ -21,6 +21,7 @@ import 'package:submersion/features/species_id/data/services/video_identificatio
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_level.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/species_pack_manifest.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
@@ -59,7 +60,7 @@ class IdentificationImage {
 /// What [MediaIdentificationService.liveNaming] gives a camera.
 typedef LiveNaming = ({
   Future<VisionAnalysis> Function(Uint8List jpeg) analyze,
-  Future<List<String?>> Function(List<VisionDetection> found) name,
+  Future<List<PackCandidate?>> Function(List<VisionDetection> found) name,
 });
 
 class MediaIdentificationService {
@@ -765,7 +766,8 @@ class MediaIdentificationService {
   int _liveHolds = 0;
 
   /// Names what a camera sees (issue #5122): the frame's animals and, for
-  /// each, the suggestion's common name or null. Nothing is stored. No
+  /// each, the suggested candidate or null. The candidate rather than its
+  /// English name, so the overlay can show the diver's language (#656). Nothing is stored. No
   /// location limits the names: a camera may be pointed at an aquarium.
   ///
   /// Holds the models loaded until [releaseLiveNaming]. Null when the
@@ -796,7 +798,7 @@ class MediaIdentificationService {
         return [
           for (final r in results)
             r.suggestable && r.candidates.isNotEmpty
-                ? r.candidates.first.candidate.commonName
+                ? r.candidates.first.candidate
                 : null,
         ];
       },

@@ -183,4 +183,125 @@ void main() {
       expect(localizedSpeciesName(de, 'not-a-seed', 'Critter'), 'Critter');
     });
   });
+
+  // The repository orders built-ins by their stored English name, which reads
+  // as no order at all once the names render translated (issue #656).
+  group('display order', () {
+    Species shark(String id, String name) => Species(
+      id: id,
+      commonName: name,
+      category: SpeciesCategory.shark,
+      isBuiltIn: true,
+    );
+    const turtle = Species(
+      id: 'sp_green_sea_turtle',
+      commonName: 'Green Sea Turtle',
+      category: SpeciesCategory.turtle,
+      isBuiltIn: true,
+    );
+    // English order: Great White, Nurse, Whale. German order: Ammenhai,
+    // Walhai, Weisser Hai.
+    final english = [
+      shark('sp_great_white_shark', 'Great White Shark'),
+      shark('sp_nurse_shark', 'Nurse Shark'),
+      shark('sp_whale_shark', 'Whale Shark'),
+      turtle,
+    ];
+
+    test('species sort by the name on screen within each category', () {
+      expect(speciesInDisplayOrder(english, de).map((s) => s.id), [
+        'sp_nurse_shark',
+        'sp_whale_shark',
+        'sp_great_white_shark',
+        turtle.id,
+      ]);
+      expect(speciesInDisplayOrder(english, en), english);
+    });
+
+    test('a renamed built-in sorts by the diver name', () {
+      final renamed = [...english.take(3), shark('sp_tiger_shark', 'Aaron')];
+
+      expect(speciesInDisplayOrder(renamed, de).first.commonName, 'Aaron');
+    });
+
+    test('rows naming a species by id sort by its localized name', () {
+      final rows = [
+        ('sp_great_white_shark', 'Great White Shark'),
+        ('sp_nurse_shark', 'Nurse Shark'),
+        ('sp_whale_shark', 'Whale Shark'),
+      ];
+
+      expect(
+        inSpeciesNameOrder(
+          rows,
+          de,
+          idOf: (r) => r.$1,
+          nameOf: (r) => r.$2,
+        ).map((r) => r.$1),
+        ['sp_nurse_shark', 'sp_whale_shark', 'sp_great_white_shark'],
+      );
+    });
+
+    test('sightings sort within each dive and category', () {
+      Sighting seen(String dive, String id, String name) => Sighting(
+        id: '$dive-$id',
+        diveId: dive,
+        speciesId: id,
+        speciesName: name,
+        speciesCategory: SpeciesCategory.shark,
+      );
+      final sightings = [
+        seen('d1', 'sp_great_white_shark', 'Great White Shark'),
+        seen('d1', 'sp_whale_shark', 'Whale Shark'),
+        seen('d2', 'sp_great_white_shark', 'Great White Shark'),
+        seen('d2', 'sp_nurse_shark', 'Nurse Shark'),
+      ];
+
+      expect(sightingsInDisplayOrder(sightings, de).map((s) => s.id), [
+        'd1-sp_whale_shark',
+        'd1-sp_great_white_shark',
+        'd2-sp_nurse_shark',
+        'd2-sp_great_white_shark',
+      ]);
+    });
+
+    test('expected species sort within each category', () {
+      SiteSpeciesEntry expected(String id, String name) => SiteSpeciesEntry(
+        id: 'e-$id',
+        siteId: 's1',
+        speciesId: id,
+        speciesName: name,
+        category: SpeciesCategory.shark,
+        createdAt: DateTime(2026),
+      );
+      final entries = [
+        expected('sp_great_white_shark', 'Great White Shark'),
+        expected('sp_whale_shark', 'Whale Shark'),
+      ];
+
+      expect(
+        expectedSpeciesInDisplayOrder(entries, de).map((e) => e.speciesId),
+        ['sp_whale_shark', 'sp_great_white_shark'],
+      );
+    });
+
+    test('a group key keeps the source runs in their order', () {
+      final rows = [
+        ('sp_whale_shark', 'Whale Shark', 2),
+        ('sp_nurse_shark', 'Nurse Shark', 2),
+        ('sp_great_white_shark', 'Great White Shark', 1),
+      ];
+
+      expect(
+        inSpeciesNameOrder(
+          rows,
+          de,
+          idOf: (r) => r.$1,
+          nameOf: (r) => r.$2,
+          groupOf: (r) => r.$3,
+        ).map((r) => r.$1),
+        ['sp_nurse_shark', 'sp_whale_shark', 'sp_great_white_shark'],
+      );
+    });
+  });
 }

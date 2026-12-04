@@ -58,10 +58,11 @@ class SpeciesMapSiteCard extends ConsumerWidget {
           return byCount != 0 ? byCount : compareTextForSort(a.name, b.name);
         });
     final expectedAsync = ref.watch(siteExpectedSpeciesProvider(pin.siteId));
-    final expected = [
+    // By the names shown (issue #656).
+    final expected = expectedSpeciesInDisplayOrder([
       for (final entry in expectedAsync.value ?? const <SiteSpeciesEntry>[])
         if (!loggedIds.contains(entry.speciesId)) entry,
-    ];
+    ], l10n);
     final publicOn = ref.watch(speciesMapPublicLayerProvider);
     void openSpecies(String id) => context.push('/species/$id');
 

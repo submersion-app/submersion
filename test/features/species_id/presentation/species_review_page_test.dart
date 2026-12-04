@@ -84,11 +84,13 @@ void main() {
     List<ReviewRow> suggestedRows = const [],
     NearbySpecies? nearby,
     Completer<NearbySpecies?>? pending,
+    Locale locale = const Locale('en'),
   }) async {
     saver = _Saver();
     nearbyAsked = [];
     await tester.pumpWidget(
       await mediaTestApp(
+        locale: locale,
         overrides: [
           speciesReviewProvider(scope).overrideWith(
             (ref) async => [
@@ -410,6 +412,36 @@ void main() {
         lessThan(tester.getBottomLeft(name).dy),
       );
     });
+  });
+
+  // Issue #656: the app's tags arrive ordered by their stored English names;
+  // the rows follow the names they show.
+  testWidgets('tagged rows read in the order of their shown names', (
+    tester,
+  ) async {
+    ReviewRow shark(String id, String name) => ReviewRow(
+      key: 's:$id',
+      species: Species(
+        id: id,
+        commonName: name,
+        category: SpeciesCategory.shark,
+        isBuiltIn: true,
+      ),
+      items: [tagged],
+    );
+    await pump(
+      tester,
+      locale: const Locale('de'),
+      taggedRows: [
+        shark('sp_great_white_shark', 'Great White Shark'),
+        shark('sp_whale_shark', 'Whale Shark'),
+      ],
+    );
+
+    expect(
+      tester.getTopLeft(find.text('Walhai')).dy,
+      lessThan(tester.getTopLeft(find.text('Weißer Hai')).dy),
+    );
   });
 
   testWidgets('both sections, with the dive in the title', (tester) async {

@@ -104,4 +104,74 @@ void main() {
     expect(await ids('sightings.count = 1'), {'t_grouper'});
     expect(await ids('sightings.count >= 1'), {'t_whale', 't_grouper'});
   });
+
+  // Issue #656: a built-in species is named and described in the diver's
+  // language, so a name or description condition matches its translation
+  // too, in any app language, as free-text search does (#2884).
+  group('built-in translations', () {
+    Future<Set<String>> catalogIds(String text) async {
+      final parsed = parser.parse(text);
+      expect(parsed, isA<ParseOk>(), reason: '$parsed');
+      final node = (parsed as ParseOk).node;
+      final q = compileQuery(node, species, appQueryRegistry);
+      final rows = await db
+          .customSelect(
+            q.idSubquery(),
+            variables: [for (final p in q.params) Variable(p)],
+          )
+          .get();
+      return {
+        for (final r in rows)
+          if (const {
+            'sp_whale_shark',
+            'sp_nurse_shark',
+            't_whale',
+          }.contains(r.read<String>('id')))
+            r.read<String>('id'),
+      };
+    }
+
+    setUp(() async {
+      await db.customStatement(
+        'INSERT OR IGNORE INTO species (id, common_name, category, '
+        'description, is_built_in) VALUES '
+        "('sp_whale_shark', 'Whale Shark', 'shark', "
+        "'Largest fish in the ocean, gentle filter feeder with distinctive spotted pattern.', 1), "
+        "('sp_nurse_shark', 'Nurse Shark', 'shark', "
+        "'Slow-moving bottom dweller often found resting under coral ledges.', 1)",
+      );
+    });
+
+    test('name contains a translation', () async {
+      expect(await catalogIds('name:walhai'), {'sp_whale_shark'});
+      expect(await catalogIds('name:"requin-baleine"'), {'sp_whale_shark'});
+      // The stored English name still matches.
+      expect(await catalogIds('name:whale'), {'sp_whale_shark', 't_whale'});
+    });
+
+    test('name equals or lists a whole translation', () async {
+      expect(await catalogIds('name = Walhai'), {'sp_whale_shark'});
+      expect(await catalogIds('name = Wal'), isEmpty);
+      expect(await catalogIds('name in [Walhai, Ammenhai]'), {
+        'sp_whale_shark',
+        'sp_nurse_shark',
+      });
+    });
+
+    test('name not equal leaves out the translation', () async {
+      expect(await catalogIds('name != Walhai'), {'sp_nurse_shark', 't_whale'});
+    });
+
+    test('description contains a translation', () async {
+      expect(await catalogIds('description:filtrierer'), {'sp_whale_shark'});
+    });
+
+    test('a custom species is never matched by a translation', () async {
+      await db.customStatement(
+        'INSERT INTO species (id, common_name, category, is_built_in) '
+        "VALUES ('t_walhai', 'Whale Shark', 'shark', 0)",
+      );
+      expect(await catalogIds('name = Walhai'), {'sp_whale_shark'});
+    });
+  });
 }
