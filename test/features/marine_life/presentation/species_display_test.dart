@@ -285,6 +285,41 @@ void main() {
       );
     });
 
+    // An editor appends what the diver picks, so one category can come in
+    // two runs; the list still reads by category, then by the names shown.
+    test('expected species from an edit regroup by category', () {
+      SiteSpeciesEntry expected(
+        String id,
+        String name,
+        SpeciesCategory category,
+      ) => SiteSpeciesEntry(
+        id: 'e-$id',
+        siteId: 's1',
+        speciesId: id,
+        speciesName: name,
+        category: category,
+        createdAt: DateTime(2026),
+      );
+      final edited = [
+        expected(
+          'sp_great_white_shark',
+          'Great White Shark',
+          SpeciesCategory.shark,
+        ),
+        expected(
+          'sp_green_sea_turtle',
+          'Green Sea Turtle',
+          SpeciesCategory.turtle,
+        ),
+        expected('sp_whale_shark', 'Whale Shark', SpeciesCategory.shark),
+      ];
+
+      expect(
+        expectedSpeciesInDisplayOrder(edited, de).map((e) => e.speciesId),
+        ['sp_whale_shark', 'sp_great_white_shark', 'sp_green_sea_turtle'],
+      );
+    });
+
     test('a group key keeps the source runs in their order', () {
       final rows = [
         ('sp_whale_shark', 'Whale Shark', 2),

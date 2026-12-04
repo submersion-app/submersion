@@ -132,18 +132,26 @@ List<Sighting> sightingsInDisplayOrder(
   groupOf: (s) => (s.diveId, s.speciesCategory),
 );
 
-/// A site's expected species re-sorted by the localized name within each
-/// category, the runs the repository reads them in.
+/// A site's expected species by category, then by the localized name.
+///
+/// Categories order by their stored name, as the repository's
+/// `ORDER BY category` does, so a list it read keeps its order. An editor
+/// appends what the diver picks, which can split one category in two runs;
+/// gathering the categories first keeps that list in order too.
 List<SiteSpeciesEntry> expectedSpeciesInDisplayOrder(
   Iterable<SiteSpeciesEntry> entries,
   AppLocalizations l10n,
-) => inSpeciesNameOrder(
-  entries,
-  l10n,
-  idOf: (e) => e.speciesId,
-  nameOf: (e) => e.speciesName,
-  groupOf: (e) => e.category,
-);
+) {
+  // A stable sort, so each category keeps the order it came in.
+  final byCategory = sortedByText(entries, (e) => e.category.name);
+  return inSpeciesNameOrder(
+    byCategory,
+    l10n,
+    idOf: (e) => e.speciesId,
+    nameOf: (e) => e.speciesName,
+    groupOf: (e) => e.category,
+  );
+}
 
 /// The catalog ids behind each English catalog name. A name can belong to
 /// more than one row (two seed rows share "Spotted Wobbegong").
