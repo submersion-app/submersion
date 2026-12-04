@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-
-final _log = LoggerService.forClass(BuddyFavoriteButton);
+import 'package:submersion/shared/widgets/favorite_tap.dart';
 
 /// The favourite star on every buddy surface: the list tiles, the detail
 /// page and the "Add buddy" picker sheet (issues #1336, #638). A tap saves
 /// the favourite at once, without unlocking the buddy (issue #5298): the
 /// favourite sorts the diver's lists and is not part of the record a
 /// sitting guards. A sitting open on the same buddy keeps following it.
+/// A quick second tap undoes the first ([FavoriteTap]).
 ///
 /// [unselectedColor] lets a list row match its own secondary-text tint;
 /// left null, the star inherits the surrounding IconTheme (the app bar's
@@ -22,7 +21,7 @@ final _log = LoggerService.forClass(BuddyFavoriteButton);
 /// without it a small star shrinks the button's hit area to the icon, and a
 /// near miss falls through to the row's own navigation. On touch platforms
 /// the theme's padded tap-target size lifts it to the 48x48 minimum.
-class BuddyFavoriteButton extends ConsumerWidget {
+class BuddyFavoriteButton extends ConsumerStatefulWidget {
   final String buddyId;
   final bool isFavorite;
   final double iconSize;
@@ -37,36 +36,43 @@ class BuddyFavoriteButton extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BuddyFavoriteButton> createState() =>
+      _BuddyFavoriteButtonState();
+}
+
+class _BuddyFavoriteButtonState extends ConsumerState<BuddyFavoriteButton>
+    with FavoriteTap {
+  @override
+  bool get storedFavorite => widget.isFavorite;
+
+  @override
+  void didUpdateWidget(BuddyFavoriteButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    followStoredFavorite(oldWidget.isFavorite);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final favorite = shownFavorite(widget.isFavorite);
     return IconButton(
       icon: Icon(
-        isFavorite ? Icons.star : Icons.star_border,
-        size: iconSize,
-        color: isFavorite
+        favorite ? Icons.star : Icons.star_border,
+        size: widget.iconSize,
+        color: favorite
             ? Theme.of(context).colorScheme.primary
-            : unselectedColor,
+            : widget.unselectedColor,
       ),
-      tooltip: isFavorite
+      tooltip: favorite
           ? l10n.diveLog_detail_tooltip_removeFromFavorites
           : l10n.diveLog_detail_tooltip_addToFavorites,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      onPressed: () => _save(context, ref),
+      onPressed: () => tapFavorite(
+        (next) => ref
+            .read(buddyListNotifierProvider.notifier)
+            .setFavorite(widget.buddyId, next),
+        BuddyFavoriteButton,
+      ),
     );
-  }
-
-  /// Saves the flipped favourite; a write that fails is logged and the
-  /// diver is told, since the star then stays as it was.
-  Future<void> _save(BuildContext context, WidgetRef ref) async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final failed = context.l10n.recordEdit_saveFailed;
-    try {
-      await ref
-          .read(buddyListNotifierProvider.notifier)
-          .setFavorite(buddyId, !isFavorite);
-    } catch (e, stackTrace) {
-      _log.error('Failed to set favourite', error: e, stackTrace: stackTrace);
-      messenger?.showSnackBar(SnackBar(content: Text(failed)));
-    }
   }
 }

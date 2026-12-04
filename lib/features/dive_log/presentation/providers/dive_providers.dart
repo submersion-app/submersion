@@ -1556,8 +1556,9 @@ class PaginatedDiveListNotifier
     return complete;
   }
 
-  /// The favourite writes started per dive, so a failed write can tell
-  /// whether a later tap on the same dive has flipped the row since.
+  /// The favourite writes started per dive while any is running, so a
+  /// failed write can tell whether a later tap on the same dive has flipped
+  /// the row since.
   final _favoriteWrites = <String, int>{};
 
   /// The favourite writes still running per dive.
@@ -1604,6 +1605,7 @@ class PaginatedDiveListNotifier
       } else {
         _favoritesInFlight.remove(diveId);
         _storedFavorites.remove(diveId);
+        _favoriteWrites.remove(diveId);
       }
     }
     if (_loadedUnderFilter) await _silentReloadLoadedPages();

@@ -40,6 +40,28 @@ void main() {
     expect(find.byTooltip('Unlock to edit'), findsOneWidget);
   });
 
+  testWidgets('a second quick tap on the heart undoes the first', (
+    tester,
+  ) async {
+    late FavoriteSpyList list;
+    await pumpPage(
+      tester,
+      embedded: true,
+      size: pane,
+      stored: dive.copyWith(isFavorite: true),
+      extra: [favoriteSpyOverride((made) => list = made)],
+    );
+
+    // The spy writes nothing, so the stored dive stays a favourite: the
+    // second tap must still go from what the first tap showed.
+    await tester.tap(find.byTooltip('Remove from favorites'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await settle(tester);
+
+    expect(list.favoriteWrites, [(dive.id, false), (dive.id, true)]);
+  });
+
   testWidgets('a favourite that fails to save says so', (tester) async {
     await pumpPage(
       tester,

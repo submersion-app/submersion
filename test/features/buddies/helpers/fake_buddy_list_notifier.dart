@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
@@ -20,10 +22,16 @@ class FakeBuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>>
   /// Thrown by [setFavorite] when set, standing in for a failed write.
   Object? favoriteError;
 
+  /// When set, every favourite write waits for it, standing in for a slow
+  /// disk so a second tap can land while the first is still writing.
+  Completer<void>? favoriteGate;
+
   @override
   Future<void> setFavorite(String buddyId, bool isFavorite) async {
     calls.add(#setFavorite);
     favoriteWrites.add((buddyId, isFavorite));
+    final gate = favoriteGate;
+    if (gate != null) await gate.future;
     final error = favoriteError;
     if (error != null) throw error;
   }

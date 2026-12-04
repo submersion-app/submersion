@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
@@ -76,5 +78,24 @@ void main() {
     await tester.pump();
 
     expect(find.text(l.recordEdit_saveFailed), findsOneWidget);
+  });
+
+  testWidgets('a second quick tap undoes the first while it is still '
+      'saving', (tester) async {
+    final gate = Completer<void>();
+    final notifier = await pumpStar(tester, isFavorite: false);
+    notifier.favoriteGate = gate;
+
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pump();
+    // The star turns at once, before the write lands.
+    expect(find.byIcon(Icons.star), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.star));
+    await tester.pump();
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(notifier.favoriteWrites, [('buddy-1', true), ('buddy-1', false)]);
+    expect(find.byIcon(Icons.star_border), findsOneWidget);
   });
 }
