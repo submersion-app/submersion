@@ -14,6 +14,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_media_prov
 import 'package:submersion/features/trips/presentation/widgets/trip_photo_section.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/learned_aspect.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
@@ -260,6 +261,8 @@ void main() {
         required int total,
         required double width,
         void Function(BuildContext)? onOpenGallery,
+        FakeAspectCacheRepository? shapes,
+        bool settle = true,
       }) async {
         tester.view.physicalSize = Size(width, 600);
         tester.view.devicePixelRatio = 1;
@@ -270,7 +273,7 @@ void main() {
             resolverData: const UnavailableData(kind: UnavailableKind.notFound),
             overrides: [
               mediaAspectCacheRepositoryProvider.overrideWithValue(
-                FakeAspectCacheRepository(),
+                shapes ?? FakeAspectCacheRepository(),
               ),
               mediaCountForTripProvider('t').overrideWith((ref) async => total),
               tripMediaPreviewProvider(
@@ -282,7 +285,7 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
+        if (settle) await tester.pumpAndSettle();
       }
 
       testWidgets('one row of photos at their shapes', (tester) async {
@@ -315,6 +318,49 @@ void main() {
 
         expect(find.byType(MediaThumbnailTile), findsNWidgets(3));
         expect(find.byType(MediaMoreOverlay), findsNothing);
+      });
+
+      testWidgets('holds the row height while the learned shapes load', (
+        tester,
+      ) async {
+        final load = Completer<Map<String, LearnedAspect>>();
+        await pumpStrip(
+          tester,
+          previewed: 3,
+          total: 3,
+          width: 900,
+          shapes: FakeAspectCacheRepository.held(load.future),
+          settle: false,
+        );
+        await tester.pump();
+        expect(find.byType(MediaThumbnailTile), findsNothing);
+        expect(find.text('View All'), findsOneWidget);
+
+        load.complete(const {});
+        await tester.pumpAndSettle();
+        expect(find.byType(MediaThumbnailTile), findsNWidgets(3));
+      });
+
+      testWidgets('a decoded thumbnail teaches its shape to the strip', (
+        tester,
+      ) async {
+        final shapes = FakeAspectCacheRepository();
+        await pumpStrip(
+          tester,
+          previewed: 1,
+          total: 1,
+          width: 900,
+          shapes: shapes,
+        );
+
+        tester
+            .widget<MediaThumbnailTile>(find.byType(MediaThumbnailTile))
+            .onImageSize!(const Size(300, 400));
+        await tester.pumpAndSettle();
+
+        final size = tester.getSize(find.byType(MediaThumbnailTile));
+        expect(size.width / size.height, closeTo(3 / 4, 0.02));
+        expect(shapes.written, contains('m0'));
       });
 
       testWidgets('a tile and the +N open the gallery', (tester) async {

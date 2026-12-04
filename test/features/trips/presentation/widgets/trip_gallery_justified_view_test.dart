@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/learned_aspect.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/pages/trip_photo_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
@@ -46,6 +48,8 @@ void main() {
     Map<Dive, List<MediaItem>> mediaByDive, {
     Size size = const Size(800, 900),
     double textScale = 1,
+    FakeAspectCacheRepository? shapes,
+    bool settle = true,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -57,7 +61,7 @@ void main() {
         resolverData: const UnavailableData(kind: UnavailableKind.notFound),
         overrides: [
           mediaAspectCacheRepositoryProvider.overrideWithValue(
-            FakeAspectCacheRepository(),
+            shapes ?? FakeAspectCacheRepository(),
           ),
           flatMediaListForTripProvider('t').overrideWith((ref) async => flat),
         ],
@@ -76,7 +80,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    if (settle) await tester.pumpAndSettle();
   }
 
   testWidgets('lays photos out at their stored shapes', (tester) async {
@@ -99,6 +103,51 @@ void main() {
       final want = tile.item.width! / tile.item.height!;
       expect(size.width / size.height, closeTo(want, want * 0.02));
     }
+  });
+
+  testWidgets('waits for the learned shapes before the first layout', (
+    tester,
+  ) async {
+    final load = Completer<Map<String, LearnedAspect>>();
+    await pump(
+      tester,
+      {
+        dive('d1', 3, DateTime(2026, 5, 3), site: 'Blue Corner'): [
+          photo('a', 'd1', 400, 300),
+        ],
+      },
+      shapes: FakeAspectCacheRepository.held(load.future),
+      settle: false,
+    );
+    await tester.pump();
+    expect(find.byType(MediaThumbnailTile), findsNothing);
+
+    load.complete(const {});
+    await tester.pumpAndSettle();
+    expect(find.byType(MediaThumbnailTile), findsOneWidget);
+  });
+
+  testWidgets('a decoded thumbnail teaches its shape to the layout', (
+    tester,
+  ) async {
+    // Stored 4:3, but the decoded thumbnail is portrait (an EXIF rotation
+    // the stored size did not carry): the tile re-lays out at 3:4.
+    final shapes = FakeAspectCacheRepository();
+    await pump(tester, {
+      dive('d1', 3, DateTime(2026, 5, 3), site: 'Blue Corner'): [
+        photo('a', 'd1', 400, 300),
+      ],
+    }, shapes: shapes);
+
+    final tile = tester.widget<MediaThumbnailTile>(
+      find.byType(MediaThumbnailTile),
+    );
+    tile.onImageSize!(const Size(300, 400));
+    await tester.pumpAndSettle();
+
+    final size = tester.getSize(find.byType(MediaThumbnailTile));
+    expect(size.width / size.height, closeTo(3 / 4, 0.02));
+    expect(shapes.written, contains('a'));
   });
 
   testWidgets('a header per dive in date order', (tester) async {
