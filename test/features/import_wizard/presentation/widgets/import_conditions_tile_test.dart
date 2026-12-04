@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
 import 'package:submersion/features/import_wizard/presentation/widgets/import_conditions_tile.dart';
 import 'package:submersion/features/weather/data/services/bulk_conditions_service.dart';
 import 'package:submersion/features/weather/data/services/weather_service.dart';
@@ -47,8 +48,8 @@ class _RecordingService extends BulkConditionsService {
   }) async {
     runs.add((diverId: diverId, diveIds: diveIds));
     return BulkConditionsResult(
-      filled: diveIds?.length ?? 0,
-      unavailable: 0,
+      filled: 0,
+      unavailable: diveIds?.length ?? 0,
       unchanged: 0,
       total: diveIds?.length ?? 0,
       cancelled: false,
@@ -145,5 +146,43 @@ void main() {
     expect(service.runs, hasLength(1));
     expect(service.runs.single.diveIds, {'d1', 'd2', 'd3'});
     expect(service.runs.single.diverId, isNull);
+  });
+
+  // The archive can have nothing for a place or day, which leaves those
+  // dives counted; offering the same run again would only repeat it.
+  testWidgets('hides once a run from it has completed, even when the archive '
+      'had nothing for the dives', (tester) async {
+    final service = _RecordingService();
+    final counts = await pumpTile(tester, service: service);
+    await emit(tester, counts, 3);
+
+    await tester.tap(find.text('Fetch conditions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await emit(tester, counts, 3);
+
+    expect(find.byType(ListTile), findsNothing);
+  });
+
+  group('conditionsDiveIds', () {
+    test('takes every saved dive in any profile, and the filled plans', () {
+      expect(
+        conditionsDiveIds(
+          importedDiveIds: const ['a', 'b'],
+          diverOutcomes: const [
+            DiverImportOutcome(
+              diverId: 'other',
+              name: 'Other',
+              isNew: false,
+              isActive: false,
+              diveIds: ['b', 'c'],
+            ),
+          ],
+          filledDiveIds: const ['p'],
+        ),
+        ['a', 'b', 'c', 'p'],
+      );
+    });
   });
 }

@@ -68,6 +68,25 @@ class _RunFailsService extends BulkConditionsService {
   }) async => throw StateError('run exploded');
 }
 
+/// Fails the two counts only the confirm dialog reads, so a flow that skips
+/// the dialog proves it never asked for them.
+class _DialogCountsFailService extends BulkConditionsService {
+  _DialogCountsFailService({
+    required super.diveRepository,
+    required super.weatherService,
+  });
+
+  @override
+  Future<int> countWithoutLocation({
+    String? diverId,
+    Set<String>? diveIds,
+  }) async => throw StateError('dialog-only count');
+
+  @override
+  Future<int> countLogged(Set<String> diveIds) async =>
+      throw StateError('dialog-only count');
+}
+
 void main() {
   late AppDatabase db;
   late DiveRepository repository;
@@ -609,6 +628,35 @@ void main() {
         db.dives,
       )..where((t) => t.id.equals('d1'))).getSingle();
       expect(row.humidity, 70.0);
+    });
+
+    testWidgets('without confirm, skips the counts only the dialog reads', (
+      tester,
+    ) async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', 's1', DateTime.utc(2024, 6, 15, 9));
+      BulkActionOutcome? outcome;
+      final service = _DialogCountsFailService(
+        diveRepository: repository,
+        weatherService: WeatherService(
+          client: MockClient((_) async => http.Response(_payload(), 200)),
+        ),
+      );
+
+      await tester.pumpWidget(
+        hostFor(
+          service,
+          diveIds: {'d1'},
+          confirm: false,
+          onOutcome: (o) => outcome = o,
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(outcome, BulkActionOutcome.completed);
     });
 
     testWidgets('says none of the selection is missing conditions', (

@@ -44,8 +44,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
     final counts = await Future.wait<int>([
       service.countCandidates(diverId: diverId, diveIds: diveIds),
       // Only a selection says what it will skip: across the whole logbook
-      // the menu entry has always meant "whatever can be filled".
-      if (diveIds != null) ...[
+      // the menu entry has always meant "whatever can be filled". Both
+      // counts word the confirm dialog, so without one they are not read.
+      if (diveIds != null && confirm) ...[
         service.countWithoutLocation(diverId: diverId, diveIds: diveIds),
         // Planned dives are never fetched for, so "3 of 5 selected" would
         // leave two checked dives unexplained. The share is of logged dives.
@@ -53,8 +54,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
       ],
     ]);
     candidates = counts.first;
-    unlocated = diveIds == null ? 0 : counts[1];
-    selected = diveIds == null ? null : counts[2];
+    final asked = diveIds != null && confirm;
+    unlocated = asked ? counts[1] : 0;
+    selected = asked ? counts[2] : null;
   } catch (e) {
     if (context.mounted) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));

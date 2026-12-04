@@ -237,6 +237,60 @@ void main() {
     });
   });
 
+  group('BulkConditionsService.watchCandidateCount bursts and failures', () {
+    Future<void> touch(String id, double temp) =>
+        (db.update(db.dives)..where((t) => t.id.equals(id))).write(
+          DivesCompanion(airTemp: Value(temp)),
+        );
+
+    // A fetch writes one dive at a time, so an import's run would otherwise
+    // queue one count per dive while it writes (#5336).
+    test('counts a burst of writes once', () async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+      final service = _CountingService(repository);
+
+      final counts = <int>[];
+      final sub = service
+          .watchCandidateCount(diveIds: {'d1'})
+          .listen(counts.add);
+      addTearDown(sub.cancel);
+      await pumpEventQueue();
+      for (var i = 0; i < 5; i++) {
+        await touch('d1', 20.0 + i);
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+
+      expect(service.calls, 2, reason: 'one at listen, one for the burst');
+      expect(counts, [1, 1]);
+      // Letting go must not wait for another write: an `async*` loop parked
+      // in `await for` would hang here until one came.
+      await sub.cancel().timeout(const Duration(seconds: 2));
+    });
+
+    test(
+      'a failed count is reported and the next write counts again',
+      () async {
+        await insertSite('s1', 12.5, -68.25);
+        await insertDive('d1', siteId: 's1', at: DateTime.utc(2024, 6, 15, 10));
+        final service = _CountingService(repository, failOnCall: 2);
+
+        final events = <Object>[];
+        final sub = service
+            .watchCandidateCount(diveIds: {'d1'})
+            .listen(events.add, onError: (Object e) => events.add('error'));
+        addTearDown(sub.cancel);
+        await pumpEventQueue();
+        await touch('d1', 20);
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await touch('d1', 21);
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+
+        expect(events, [1, 'error', 1]);
+      },
+    );
+  });
+
   group('BulkConditionsService.run', () {
     test('touches only the chosen dives when given a selection', () async {
       await insertSite('s1', 12.5, -68.25);
@@ -553,4 +607,25 @@ void main() {
       expect(result.unchanged, 1);
     });
   });
+}
+
+/// Counts [countCandidates] calls, and throws on call [failOnCall] when set.
+class _CountingService extends BulkConditionsService {
+  _CountingService(DiveRepository repository, {this.failOnCall})
+    : super(
+        diveRepository: repository,
+        weatherService: WeatherService(
+          client: MockClient((_) async => http.Response('{}', 500)),
+        ),
+      );
+
+  final int? failOnCall;
+  int calls = 0;
+
+  @override
+  Future<int> countCandidates({String? diverId, Set<String>? diveIds}) {
+    calls++;
+    if (calls == failOnCall) throw StateError('database is locked');
+    return super.countCandidates(diverId: diverId, diveIds: diveIds);
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
@@ -23,7 +24,7 @@ PopupMenuItem<String> fetchConditionsMenuItem(
   child: Row(
     children: [
       Icon(Icons.cloud_download_outlined, size: iconSize),
-      const SizedBox(width: 12),
+      const SizedBox(width: Spacing.s12),
       Flexible(child: Text(context.l10n.diveLog_listPage_menuFetchConditions)),
     ],
   ),

@@ -3,28 +3,56 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/data_quality/presentation/providers/quality_inbox_providers.dart';
+import 'package:submersion/features/import_wizard/domain/models/diver_import_outcome.dart';
 import 'package:submersion/features/weather/presentation/providers/weather_providers.dart';
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_flow.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 
 /// The import summary's offer to fetch conditions for the dives it just
 /// saved (#5336): "9 dives are missing conditions" with a Fetch action.
 ///
-/// Shown only while at least one imported dive is logged, located and has an
-/// empty weather field. The count is live, so a site match made from the
-/// summary can raise it and a completed fetch hides the row. A count that is
-/// still loading or failed shows nothing: the row is an offer, not a status.
-class ImportConditionsTile extends ConsumerWidget {
+/// Shown only while at least one of [importedDiveIds] is logged, located and
+/// has an empty weather field. The count is live, so a site match made from
+/// the summary can raise it. A count that is still loading or failed shows
+/// nothing: the row is an offer, not a status. Once a run from the row has
+/// completed the row is gone for good: dives the archive had nothing for stay
+/// counted, and offering the same run again would only repeat it.
+class ImportConditionsTile extends ConsumerStatefulWidget {
   const ImportConditionsTile({super.key, required this.importedDiveIds});
 
+  /// Built with [conditionsDiveIds].
   final List<String> importedDiveIds;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ImportConditionsTile> createState() =>
+      _ImportConditionsTileState();
+}
+
+class _ImportConditionsTileState extends ConsumerState<ImportConditionsTile> {
+  bool _ran = false;
+
+  Future<void> _fetch() async {
+    // Tapping the row is the request, so no second confirm. Scoped by dive
+    // ids alone: an import can save to several profiles.
+    final outcome = await showFetchConditionsFlow(
+      context: context,
+      service: ref.read(bulkConditionsServiceProvider),
+      diveIds: widget.importedDiveIds.toSet(),
+      confirm: false,
+    );
+    if (outcome == BulkActionOutcome.completed && mounted) {
+      setState(() => _ran = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_ran) return const SizedBox.shrink();
     final state = ref.watch(
       importedDivesMissingConditionsCountProvider(
-        importedDivesFindingsKey(importedDiveIds),
+        importedDivesFindingsKey(widget.importedDiveIds),
       ),
     );
     // Only a current count: an error keeps the previous value on the state,
@@ -42,14 +70,7 @@ class ImportConditionsTile extends ConsumerWidget {
       subtitle: TileSubtitleAction(
         label: l10n.importSummary_fetchConditions,
         onPressed: () => logFailure(
-          // Tapping the row is the request, so no second confirm. Scoped by
-          // dive ids alone: an import can save to several profiles.
-          showFetchConditionsFlow(
-            context: context,
-            service: ref.read(bulkConditionsServiceProvider),
-            diveIds: importedDiveIds.toSet(),
-            confirm: false,
-          ),
+          _fetch(),
           ImportConditionsTile,
           'fetch conditions for imported dives',
         ),
@@ -57,3 +78,19 @@ class ImportConditionsTile extends ConsumerWidget {
     );
   }
 }
+
+/// The dives [ImportConditionsTile] offers to fill: every dive the import
+/// saved as new, in whichever profile ([importedDiveIds] holds only the
+/// active profile's; a download filed under another profile reports its
+/// dives through [diverOutcomes] alone), plus the planned dives it filled,
+/// which are logged dives now and as likely to lack weather. In first-seen
+/// order, each once.
+List<String> conditionsDiveIds({
+  required List<String> importedDiveIds,
+  required List<DiverImportOutcome> diverOutcomes,
+  required Iterable<String> filledDiveIds,
+}) => {
+  ...importedDiveIds,
+  for (final outcome in diverOutcomes) ...outcome.diveIds,
+  ...filledDiveIds,
+}.toList();
