@@ -3570,7 +3570,8 @@ class DiveRepository {
             'd.dive_type, d.dive_mode, '
             'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
             's.name AS site_name, s.country AS site_country, s.country_code AS site_country_code, '
-            's.region AS site_region, s.latitude AS site_latitude, '
+            's.region AS site_region, s.city AS site_city, s.island AS site_island, '
+            's.latitude AS site_latitude, '
             's.longitude AS site_longitude, '
             // Trip identity for the list's group headers (#1193). Four
             // scalars off a primary-key lookup, not a hydrated Trip.
@@ -4497,7 +4498,8 @@ class DiveRepository {
           'd.dive_type, d.dive_mode, '
           'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
           's.name AS site_name, s.country AS site_country, s.country_code AS site_country_code, '
-          's.region AS site_region, s.latitude AS site_latitude, '
+          's.region AS site_region, s.city AS site_city, s.island AS site_island, '
+          's.latitude AS site_latitude, '
           's.longitude AS site_longitude, '
           // Trip identity for the list's group headers (#1193).
           't.id AS trip_id, t.name AS trip_name, '
@@ -4619,6 +4621,8 @@ class DiveRepository {
         siteCountry: row.readNullable<String>('site_country'),
         siteCountryCode: row.readNullable<String>('site_country_code'),
         siteRegion: row.readNullable<String>('site_region'),
+        siteCity: row.readNullable<String>('site_city'),
+        siteIsland: row.readNullable<String>('site_island'),
         siteLatitude: row.readNullable<double>('site_latitude'),
         siteLongitude: row.readNullable<double>('site_longitude'),
         tripId: row.readNullable<String>('trip_id'),
