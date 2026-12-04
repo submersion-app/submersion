@@ -129,6 +129,28 @@ final gasSwitchSegmentsProvider = FutureProvider.autoDispose
       );
     });
 
+/// The Gas consumption by segment card's 5-minute columns: each takes its
+/// share of the cylinders' logged drops over its underwater minutes, so the
+/// columns add up to the Cylinders card (issue #5308). Null when no cylinder
+/// has pressures to split.
+final timeSegmentsProvider = FutureProvider.autoDispose
+    .family<List<SacSegment>?, DiveSourceKey>((ref, key) async {
+      retainDiveData(ref);
+      final inputs = await _segmentInputs(ref, key);
+      if (inputs == null || inputs.profile.isEmpty) return null;
+      final service = ref.watch(gasAnalysisServiceProvider);
+      return service.calculateTimeSegments(
+        profile: inputs.profile,
+        tanks: inputs.tanks,
+        gasSwitches: inputs.gasSwitches.isEmpty ? null : inputs.gasSwitches,
+        tankPressures: inputs.tankPressures.isEmpty
+            ? null
+            : inputs.tankPressures,
+        environment: inputs.environment,
+        onLoop: inputs.onLoop,
+      );
+    });
+
 /// Provider for depth-phase based SAC segments
 ///
 /// Automatically detects dive phases: descent, bottom, ascent, safety stop.

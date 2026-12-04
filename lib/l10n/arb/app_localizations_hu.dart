@@ -11106,6 +11106,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'A jeladó adatai $total percből csak $covered percet fednek le, ezért a felhasznált gáz és a fogyasztás a kezdő- és végnyomásból számol';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Hurokfogyasztás $rate';
   }

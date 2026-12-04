@@ -3743,6 +3743,7 @@
   "diveLog_cylinders_figureNowEstimated": "Jetzt {pressure} (gesch.)",
   "diveLog_cylinders_gasSemantics": "Gas {mix}",
   "diveLog_cylinders_gasUsed": "Gasverbrauch {amount}",
+  "diveLog_cylinders_partialSeries": "Senderdaten decken {covered} von {total} min ab, daher beruhen Gasverbrauch und Raten auf Anfangs- und Enddruck",
   "diveLog_cylinders_loopUse": "Loop-Verbrauch {rate}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",

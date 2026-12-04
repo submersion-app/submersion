@@ -3717,6 +3717,7 @@
   "diveLog_cylinders_figureNowEstimated": "Ahora {pressure} (est.)",
   "diveLog_cylinders_gasSemantics": "Gas {mix}",
   "diveLog_cylinders_gasUsed": "Gas usado {amount}",
+  "diveLog_cylinders_partialSeries": "Las lecturas del transmisor cubren {covered} de {total} min, así que el gas usado y las tasas usan las presiones inicial y final",
   "diveLog_cylinders_loopUse": "Uso en el circuito {rate}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",

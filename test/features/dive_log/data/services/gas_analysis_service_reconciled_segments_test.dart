@@ -1,0 +1,117 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
+import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+
+/// Issue #5308: every breakdown splits the cylinders' logged drops, so the
+/// parts add up to the Cylinders card and their mean is the dive's rate.
+void main() {
+  // Example A: 55 minutes, a 3.5-minute surface interval mid-dive, and a
+  // transmitter that stopped after six minutes.
+  final profile = [
+    const DiveProfilePoint(timestamp: 0, depth: 0),
+    for (var t = 10; t <= 300; t += 10)
+      DiveProfilePoint(timestamp: t, depth: t < 60 ? t / 10 : 6),
+    for (var t = 320; t <= 530; t += 10)
+      DiveProfilePoint(timestamp: t, depth: 0.5),
+    for (var t = 540; t <= 3300; t += 10)
+      DiveProfilePoint(timestamp: t, depth: t < 3200 ? 7 : 4),
+    const DiveProfilePoint(timestamp: 3330, depth: 0),
+  ];
+  const tank = DiveTank(
+    id: 't',
+    volume: 11.1,
+    startPressure: 204,
+    endPressure: 81,
+  );
+  final dive = Dive(
+    id: 'd',
+    dateTime: DateTime(2024, 11, 3),
+    runtime: const Duration(seconds: 3330),
+    avgDepth: 5.7,
+    tanks: const [tank],
+    profile: profile,
+  );
+  final pressures = {
+    't': [
+      for (var t = 10; t <= 370; t += 5)
+        TankPressurePoint(
+          tankId: 't',
+          timestamp: t,
+          pressure: 204.5 - 18.6 * (t - 10) / 360,
+        ),
+    ],
+  };
+
+  double liters(List<SacSegment> segments) =>
+      segments.fold(0.0, (sum, s) => sum + s.gasLiters!);
+  double rmv(List<SacSegment> segments) =>
+      liters(segments) /
+      segments.fold(0.0, (sum, s) => sum + s.exposureBarMinutes!);
+
+  for (final model in GasModel.values) {
+    final service = GasAnalysisService(gasModel: model);
+    final cylinder = service
+        .calculateCylinderSac(
+          dive: dive,
+          profile: profile,
+          tankPressures: pressures,
+        )
+        .single;
+
+    test('time columns add up to the cylinder and its rate ($model)', () {
+      final segments = service.calculateTimeSegments(
+        profile: profile,
+        tanks: dive.tanks,
+        tankPressures: pressures,
+      )!;
+      expect(liters(segments), closeTo(cylinder.gasUsedLiters!, 1e-6));
+      expect(rmv(segments), closeTo(dive.rmvFor(model)!, 1e-9));
+      expect(rmv(segments), closeTo(cylinder.rmv!, 1e-9));
+      // No column holds the mid-dive surface interval's minutes.
+      final minutes = segments.fold(0, (sum, s) => sum + s.breathingSeconds!);
+      expect(minutes, dive.gasUse!.seconds);
+      expect(dive.gasUse!.seconds, lessThan(3330 - 200));
+      // No column runs away: the rate past the series' end is no less real.
+      for (final s in segments) {
+        expect(s.rmvRate, lessThan(4 * cylinder.rmv!));
+      }
+    });
+
+    test('phase rows add up to the cylinder and its rate ($model)', () {
+      final segments = service.calculatePhaseSegments(
+        profile: profile,
+        tanks: dive.tanks,
+        tankPressures: pressures,
+      )!;
+      expect(liters(segments), closeTo(cylinder.gasUsedLiters!, 1e-6));
+      expect(rmv(segments), closeTo(dive.rmvFor(model)!, 1e-9));
+    });
+  }
+
+  test('the pressure lane adds up to the dive SAC', () {
+    final segments = const GasAnalysisService().calculateTimeSegments(
+      profile: profile,
+      tanks: dive.tanks,
+      tankPressures: pressures,
+    )!;
+    final bar = segments.fold(0.0, (sum, s) => sum + s.gasConsumed);
+    final exposure = segments.fold(
+      0.0,
+      (sum, s) => sum + s.exposureBarMinutes!,
+    );
+    expect(bar, closeTo(123, 1e-9));
+    expect(bar / exposure, closeTo(dive.sac!, 1e-9));
+  });
+
+  test('no pressures give no time columns', () {
+    expect(
+      const GasAnalysisService().calculateTimeSegments(
+        profile: profile,
+        tanks: const [DiveTank(id: 't', volume: 11.1)],
+      ),
+      isNull,
+    );
+  });
+}

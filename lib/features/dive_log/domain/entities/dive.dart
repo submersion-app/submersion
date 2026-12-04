@@ -676,9 +676,10 @@ class Dive extends Equatable {
 
   /// The underwater part of the recording, which [sac] and [rmvFor] divide by
   /// (issue #2930), stretched over the [surfaceBreathing] the cache found:
-  /// from the profile when this dive carries one, else [storedGasUse]. Null
-  /// when there is no surface time at either end to leave out, and then the
-  /// rates use [measuredRuntime] and [avgDepth] as they are.
+  /// from the profile when this dive carries one, else [storedGasUse].
+  /// Surface intervals in the middle of the dive are left out too (issue
+  /// #5308). Null without a profile or a stored window, and then the rates
+  /// use [measuredRuntime] and [avgDepth] as they are.
   /// `gasUseSecondsSql` and `gasUseAvgDepthSql` are the SQL forms.
   GasUse? get gasUse {
     if (profile.length < 2) return storedGasUse;
@@ -708,14 +709,19 @@ class Dive extends Equatable {
   /// [measuredRuntime], cut to [gasUse] when that is shorter (a runtime
   /// already shortened by hand is not cut twice), at the depth of [gasUse],
   /// else the recorded [avgDepth]. Null when no rate can be given: a
-  /// rebreather, no runtime or no average depth. Each rate checks its own
-  /// cylinders.
+  /// rebreather, no runtime or no average depth. An average depth of 0 is
+  /// none recorded, as the SQL rates read it (`avg_depth > 0`), so a dive
+  /// gets a rate on the dive page exactly when it gets one in a chart
+  /// (issue #5308). Each rate checks its own cylinders.
   ({double minutes, double avgPressureBar})? _consumptionBasis(
     int surfaceSeconds,
   ) {
     final runtime = measuredRuntime;
     final recordedDepth = avgDepth;
-    if (isRebreather || runtime == null || recordedDepth == null) {
+    if (isRebreather ||
+        runtime == null ||
+        recordedDepth == null ||
+        recordedDepth <= 0) {
       return null;
     }
     final use = gasUse;

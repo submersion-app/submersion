@@ -32,7 +32,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_revi
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/profile_extent_sync.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/features/dive_log/presentation/utils/sac_curve_volume.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cell_divergence_highlight.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/planned_profile_overlay.dart';
@@ -660,10 +660,12 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             gtrCurve: analysis?.gtrCurve,
                             cnsCurve: analysis?.cnsCurve,
                             otuCurve: analysis?.otuCurve,
-                            // In bar of the reference cylinder (#3109).
-                            tankVolume: dive.sacReferenceVolume,
-                            sacNormalizationFactor:
-                                calculateSacNormalizationFactor(dive, analysis),
+                            // In bar of the reference cylinder (#3109),
+                            // converted under the gas model (#5308).
+                            tankVolume: sacCurveLitersPerBar(
+                              dive,
+                              ref.watch(gasModelProvider),
+                            ),
                             markers: _calculateMarkers(
                               profile: chartProfile,
                               tanks: dive.tanks,

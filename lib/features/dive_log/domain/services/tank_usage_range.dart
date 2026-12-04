@@ -32,6 +32,25 @@ extension TankUsageWindows on List<TankUsageWindow> {
       if (w.start < end && w.end > start)
         (start: math.max(w.start, start), end: math.min(w.end, end)),
   ];
+
+  /// These periods with [gaps] cut out of them, such as the surface
+  /// intervals the gas-use window leaves out (issue #5308).
+  List<TankUsageWindow> without(Iterable<TankUsageWindow> gaps) {
+    var result = this;
+    for (final gap in gaps) {
+      result = [
+        for (final w in result) ...[
+          if (w.start < gap.start)
+            (start: w.start, end: math.min(w.end, gap.start)),
+          if (w.end > gap.end) (start: math.max(w.start, gap.end), end: w.end),
+        ],
+      ];
+    }
+    return [
+      for (final w in result)
+        if (w.end > w.start) w,
+    ];
+  }
 }
 
 /// [windows] as one breathing time, in time order: overlapping or touching

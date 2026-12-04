@@ -41,7 +41,8 @@ typedef CylinderUsage = ({
 /// for every cylinder of a dive, so the caller works it out once with
 /// `diveGasUseWindow`, which keeps surface time a switch logged on the
 /// surface or a pressure still falling there says a cylinder was breathed in.
-/// Null when there is no surface time to leave out.
+/// Null when the profile has no sample underwater. Surface intervals in the
+/// middle of the dive are cut out of every window (issue #5308).
 CylinderUsage? cylinderUsage({
   required DiveTank tank,
   required List<DiveTank> tanks,
@@ -75,15 +76,21 @@ CylinderUsage? cylinderUsage({
       ? gasUse.endSeconds
       : math.min(gasUse.endSeconds, gasUse.startSeconds + diveEnd);
 
-  final windows = hasRecordedUsage
-      ? [(start: start, end: end > 0 ? end : recordedSeconds)]
-      : tankUsageWindows(
-          tank: tank,
-          gasSwitches: gasSwitches,
-          diveStart: start,
-          diveEnd: end,
-          tanks: tanks,
-        );
+  // Surface intervals in the middle of the dive are no breathing time
+  // either (issue #5308).
+  final windows =
+      (hasRecordedUsage
+              ? <TankUsageWindow>[
+                  (start: start, end: end > 0 ? end : recordedSeconds),
+                ]
+              : tankUsageWindows(
+                  tank: tank,
+                  gasSwitches: gasSwitches,
+                  diveStart: start,
+                  diveEnd: end,
+                  tanks: tanks,
+                ))
+          .without(gasUse?.gaps ?? const []);
   if (windows.isEmpty) return null;
 
   // A duration the source recorded may include the surface runs the window

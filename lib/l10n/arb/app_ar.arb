@@ -3717,6 +3717,7 @@
   "diveLog_cylinders_figureNowEstimated": "الآن {pressure} (تقديري)",
   "diveLog_cylinders_gasSemantics": "غاز {mix}",
   "diveLog_cylinders_gasUsed": "الغاز المستخدم {amount}",
+  "diveLog_cylinders_partialSeries": "تغطي قراءات جهاز الإرسال {covered} من {total} دقيقة، لذا يعتمد الغاز المستخدم والمعدلات على ضغطي البداية والنهاية",
   "diveLog_cylinders_loopUse": "استهلاك الحلقة {rate}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",

@@ -10719,6 +10719,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'トランスミッターの記録は$total分中$covered分のみのため、使用ガス量と消費率は開始圧と終了圧から算出しています';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'ループ使用量$rate';
   }

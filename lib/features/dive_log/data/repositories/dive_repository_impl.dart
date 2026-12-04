@@ -78,6 +78,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
+import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -928,8 +929,7 @@ class DiveRepository {
   /// The stored gas-use window of each of [diveIds] that has one (issue
   /// #2930): what `Dive.sac` and `Dive.rmvFor` divide by on a dive read
   /// without its samples, so a list row reports the rate the detail page
-  /// works out from the profile. Only dives with surface time at the ends of
-  /// their recording have a window.
+  /// works out from the profile.
   // stats-scope-exempt: hydrates the dives of a list, and aggregates nothing
   Future<Map<String, ({GasUse? use, SurfaceBreathing? breathing})>> _gasUsesFor(
     List<String> diveIds,
@@ -943,10 +943,17 @@ class DiveRepository {
             'surface_breathed_from_s, surface_breathed_until_s '
             'FROM dive_derived_metrics '
             'WHERE dive_id IN ($placeholders) '
+            // A row an older engine built holds a window drawn by other
+            // rules (issue #5308): the dive reads its runtime until the
+            // sweep rebuilds it, as SQL does.
+            'AND engine_version >= ? '
             'AND ((gas_use_s > 0 AND gas_use_avg_depth_m IS NOT NULL) '
             'OR surface_breathed_from_s IS NOT NULL '
             'OR surface_breathed_until_s IS NOT NULL)',
-            variables: [for (final id in chunk) Variable<String>(id)],
+            variables: [
+              for (final id in chunk) Variable<String>(id),
+              const Variable<int>(DerivedMetricsService.version),
+            ],
             readsFrom: {_db.diveDerivedMetricsRows},
           )
           .get();

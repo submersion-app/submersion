@@ -11286,6 +11286,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'تغطي قراءات جهاز الإرسال $covered من $total دقيقة، لذا يعتمد الغاز المستخدم والمعدلات على ضغطي البداية والنهاية';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'استهلاك الحلقة $rate';
   }

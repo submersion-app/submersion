@@ -3408,6 +3408,7 @@
   "diveLog_cylinders_figureNowEstimated": "現在{pressure}（推定）",
   "diveLog_cylinders_gasSemantics": "ガス{mix}",
   "diveLog_cylinders_gasUsed": "使用ガス量{amount}",
+  "diveLog_cylinders_partialSeries": "トランスミッターの記録は{total}分中{covered}分のみのため、使用ガス量と消費率は開始圧と終了圧から算出しています",
   "diveLog_cylinders_loopUse": "ループ使用量{rate}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",

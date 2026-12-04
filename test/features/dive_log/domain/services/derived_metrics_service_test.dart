@@ -404,4 +404,51 @@ void main() {
       expect(m.finalStopState, FinalStopState.stable, reason: '$mode');
     }
   });
+
+  group('SAC over the underwater time (#5308)', () {
+    test('a surface interval mid-dive adds no minutes to the mean', () {
+      // 10 minutes at 10 m, 10 at the surface, 10 at 10 m, draining 2 bar
+      // a minute underwater and nothing on the surface.
+      final samples = [
+        for (var t = 0; t <= 1800; t += 10)
+          ProfileSample(timestamp: t, depth: t >= 600 && t < 1200 ? 0.2 : 10),
+      ];
+      double barAt(int t) =>
+          200 - 2 * (t.clamp(0, 600) + (t - 1200).clamp(0, 600)) / 60;
+      final m = run(
+        samples: samples,
+        tanks: [
+          TankPressureSeries(
+            tankId: 't1',
+            volumeLiters: 12,
+            points: [
+              for (var t = 0; t <= 1800; t += 10) (timestamp: t, bar: barAt(t)),
+            ],
+          ),
+        ],
+      );
+      // 2 bar/min at 2 bar ambient.
+      expect(m.sacMeanBarPerMin, closeTo(1.0, 0.03));
+    });
+
+    test('every cylinder with a series adds its gas', () {
+      final samples = squareProfile(bottomDepth: 10, stopDepth: 10);
+      final m = run(
+        samples: samples,
+        tanks: [
+          steadyTank(barPerMin: 1),
+          TankPressureSeries(
+            tankId: 't2',
+            volumeLiters: 12,
+            points: [
+              for (var t = 0; t <= 2100; t += 10)
+                (timestamp: t, bar: 200 - t / 60),
+            ],
+          ),
+        ],
+      );
+      // Two 12 L cylinders at 1 bar/min each: 2 bar/min of the reference.
+      expect(m.sacMeanBarPerMin, closeTo(2 / 2.0, 0.03));
+    });
+  });
 }

@@ -4,12 +4,14 @@
 ///
 /// SQL cannot decode a packed profile, so these read the window the derived
 /// metrics sweep stored from the same `gasUseWindowOf` the entity runs. A dive
-/// whose row is not built yet, or that had nothing to leave out, reads the
-/// measured runtime and recorded average depth, as it did before.
+/// whose row is not built yet, or was built by an older engine with other
+/// rules (issue #5308), reads the measured runtime and recorded average
+/// depth until the sweep rebuilds it.
 library;
 
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
 import 'package:submersion/features/dive_log/data/sql/multi_cylinder_sac_sql.dart';
+import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
 
 /// What the gas-use expressions read beyond the dive row and the
 /// [measuredRuntimeTables], by SQL name: a query or tick over a whole-dive
@@ -32,7 +34,8 @@ String _unloggedSql(String tank) =>
 
 String _cached(String dive, String column) =>
     '(SELECT gu.$column FROM dive_derived_metrics gu '
-    'WHERE gu.dive_id = $dive.id)';
+    'WHERE gu.dive_id = $dive.id '
+    'AND gu.engine_version >= ${DerivedMetricsService.version})';
 
 /// The recorded seconds a whole-dive rate of the `dives` row aliased [dive]
 /// divides by: the stored window, never longer than the measured runtime (a

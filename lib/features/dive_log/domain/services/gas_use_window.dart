@@ -43,36 +43,65 @@ class GasUse {
   String toString() => 'GasUse($seconds s, $avgDepth m)';
 }
 
+/// A stretch of a recording, in its own seconds.
+typedef GasUseInterval = ({int start, int end});
+
 /// The [GasUse] of one recording, with where in it the window sits, in the
 /// recording's own seconds.
 class GasUseWindow {
   final int startSeconds;
   final int endSeconds;
 
-  /// Metres, time-weighted from [startSeconds] to [endSeconds].
+  /// Surface intervals inside the window that are left out of it, in time
+  /// order (issue #5308): the diver came up in the middle of the dive.
+  final List<GasUseInterval> gaps;
+
+  /// Metres, time-weighted over [intervals].
   final double avgDepth;
 
   const GasUseWindow({
     required this.startSeconds,
     required this.endSeconds,
     required this.avgDepth,
+    this.gaps = const [],
   });
 
-  int get seconds => endSeconds - startSeconds;
+  /// The underwater time: the window less its [gaps].
+  int get seconds =>
+      endSeconds -
+      startSeconds -
+      gaps.fold(0, (total, g) => total + g.end - g.start);
+
+  /// The stretches of the window the diver was underwater, in time order:
+  /// from [startSeconds] to [endSeconds] with the [gaps] cut out.
+  List<GasUseInterval> get intervals {
+    final result = <GasUseInterval>[];
+    var from = startSeconds;
+    for (final gap in gaps) {
+      if (gap.start > from) result.add((start: from, end: gap.start));
+      from = gap.end;
+    }
+    if (endSeconds > from) result.add((start: from, end: endSeconds));
+    return result;
+  }
 
   GasUse get use => GasUse(seconds: seconds, avgDepth: avgDepth);
 }
 
 /// The window of [samples] from the end of the leading surface run to the
-/// start of the trailing one, or null when there is nothing to leave out.
+/// start of the trailing one, less the surface intervals in between.
 ///
 /// The window opens at the sample just before the first one deeper than
 /// [kGasUseSurfaceDepthM], where the descent starts, and closes at the sample
-/// just after the last one, where the ascent ends. Only the two ends are
-/// trimmed: a surface interval in the middle of the dive stays in. Null with
-/// fewer than two samples, with none underwater, or when the window would be
-/// the whole recording, so a dive with no surface time keeps exactly the rate
-/// it has today.
+/// just after the last one, where the ascent ends. A surface interval in the
+/// middle of the dive, two or more samples in a row at the surface, is left
+/// out the same way, from the sample where the ascent ends to the one where
+/// the next descent starts (issue #5308). Any gas breathed there still counts
+/// in what the cylinders lost; only the minutes do not. Null with fewer than
+/// two samples or with none underwater. A recording with no surface time
+/// still has a window, the whole of it, so every rate of a dive with a
+/// profile reads its time and depth from the samples, never from the
+/// computer's summary on one dive and the samples on the next (issue #5308).
 ///
 /// [surfaceBreathing] stretches the window back over surface time a cylinder
 /// was breathed in (see `surfaceBreathingOf`): to the sample at or before its
@@ -103,21 +132,52 @@ GasUseWindow? gasUseWindowOf<T>(
     final at = ordered.indexWhere((s) => s.t >= until);
     endIndex = math.max(endIndex, at < 0 ? ordered.length - 1 : at);
   }
-  if (startIndex == 0 && endIndex == ordered.length - 1) return null;
+
+  // Runs of surface samples between two underwater ones, inside the window.
+  final gaps = <GasUseInterval>[];
+  var i = first + 1;
+  while (i < last) {
+    if (ordered[i].d > kGasUseSurfaceDepthM) {
+      i++;
+      continue;
+    }
+    var j = i;
+    while (j + 1 < last && ordered[j + 1].d <= kGasUseSurfaceDepthM) {
+      j++;
+    }
+    final gap = (start: ordered[i].t, end: ordered[j].t);
+    if (gap.end > gap.start &&
+        gap.start >= ordered[startIndex].t &&
+        gap.end <= ordered[endIndex].t) {
+      gaps.add(gap);
+    }
+    i = j + 1;
+  }
 
   final inside = ordered.sublist(startIndex, endIndex + 1);
-  final avgDepth = timeWeightedMean(
-    inside,
-    time: (s) => s.t,
-    value: (s) => s.d,
-  );
   final startSeconds = inside.first.t;
   final endSeconds = inside.last.t;
-  if (avgDepth == null || endSeconds <= startSeconds) return null;
+  if (endSeconds <= startSeconds) return null;
+  final window = GasUseWindow(
+    startSeconds: startSeconds,
+    endSeconds: endSeconds,
+    avgDepth: 0,
+    gaps: gaps,
+  );
+  final avgDepth = gaps.isEmpty
+      ? timeWeightedMean(inside, time: (s) => s.t, value: (s) => s.d)
+      : timeWeightedMeanAcross(
+          inside,
+          windows: window.intervals,
+          time: (s) => s.t,
+          value: (s) => s.d,
+        );
+  if (avgDepth == null) return null;
 
   return GasUseWindow(
     startSeconds: startSeconds,
     endSeconds: endSeconds,
     avgDepth: avgDepth,
+    gaps: gaps,
   );
 }

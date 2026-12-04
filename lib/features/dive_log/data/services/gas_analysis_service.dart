@@ -9,8 +9,10 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_cylinder_use.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_drawdown.dart';
 import 'package:submersion/features/dive_log/domain/services/cylinder_usage.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_stop_windows.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_lookup.dart';
@@ -65,7 +67,6 @@ class GasAnalysisService {
       return null;
     }
 
-    final resolvedPressures = resolveTankPressureSeries(tanks, tankPressures);
     final segments = <SacSegment>[];
     final diveEndTimestamp = profile.last.timestamp;
 
@@ -78,6 +79,18 @@ class GasAnalysisService {
     // mix with, leaving none to segment at.
     if (sortedSwitches.isEmpty) return null;
 
+    // Every stretch splits the cylinders' logged drops, so the rows add up
+    // to what the Cylinders card says each cylinder gave (issue #5308).
+    final drawdowns = DiveGasDrawdowns.of(
+      profile: profile,
+      tanks: tanks,
+      gasSwitches: sortedSwitches,
+      tankPressures: tankPressures,
+      environment: environment,
+      gasModel: gasModel,
+      onLoop: onLoop,
+    );
+
     void addStretch({
       required int startTime,
       required int until,
@@ -88,52 +101,17 @@ class GasAnalysisService {
       // A switch can be recorded after the last sample.
       final endTime = math.min(until, diveEndTimestamp);
       if (endTime - startTime < minSegmentDuration) return;
-
-      // Calculate depth statistics
-      final segmentDepths = _segmentDepths(profile, startTime, endTime);
-      if (segmentDepths == null) return;
-      final (:avgDepth, :minDepth, :maxDepth) = segmentDepths;
-
-      // Calculate SAC for this segment
-      final sacRate = _calculateSegmentSac(
-        environment: environment,
-        avgDepth: avgDepth,
-        tank: tank,
-        tankVolume: consumptionVolume(tank, tanks),
-        tankPressures: resolvedPressures[tank.id],
-        startTime: startTime,
-        endTime: endTime,
-        prorationWindows: _prorationWindows(
-          tank: tank,
-          tanks: tanks,
-          profile: profile,
-          gasSwitches: sortedSwitches,
-          onLoop: onLoop,
-        ),
+      final segment = _segmentOf(
+        drawdowns.stretch(startTime, endTime, tankId: tank.id),
+        profile: profile,
+        start: startTime,
+        end: endTime,
+        tankId: tank.id,
+        tankName: tankName,
+        gasMix: gasMix,
+        type: SacSegmentationType.gasSwitch,
       );
-
-      if (sacRate == null) return;
-
-      // Calculate gas consumed
-      final durationMin = (endTime - startTime) / 60.0;
-      final ambientPressureBar = environment.pressureAtDepth(avgDepth);
-      final gasConsumed = sacRate * durationMin * ambientPressureBar;
-
-      segments.add(
-        SacSegment(
-          startTimestamp: startTime,
-          endTimestamp: endTime,
-          avgDepth: avgDepth,
-          minDepth: minDepth,
-          maxDepth: maxDepth,
-          sacRate: sacRate,
-          gasConsumed: gasConsumed,
-          tankId: tank.id,
-          tankName: tankName,
-          gasMix: gasMix,
-          segmentationType: SacSegmentationType.gasSwitch,
-        ),
-      );
+      if (segment != null) segments.add(segment);
     }
 
     // The dive starts on a cylinder too, though only some computers log a
@@ -209,8 +187,6 @@ class GasAnalysisService {
       gasSwitches = breathingGasSwitches(gasSwitches, tanks);
     }
 
-    final resolvedPressures = resolveTankPressureSeries(tanks, tankPressures);
-
     // Find max depth
     final maxDepth = profile.map((p) => p.depth).reduce(math.max);
     if (maxDepth < 3.0) return null; // Too shallow
@@ -266,82 +242,132 @@ class GasAnalysisService {
     // Merge small segments (< minSegmentDuration) into adjacent ones
     final mergedSegments = _mergeSmallSegments(rawSegments);
 
-    // Calculate SAC for each phase segment
-    final segments = <SacSegment>[];
-    for (final seg in mergedSegments) {
-      // Find active tank for this segment
-      final tank = activeTankAt(
-        tanks: tanks,
-        gasSwitches: gasSwitches,
-        timestamp: seg.start,
-        diveStart: profile.first.timestamp,
-        onLoop: onLoop,
-      );
-      if (tank == null) continue;
-
-      // Calculate depth statistics
-      final segmentDepths = _segmentDepths(profile, seg.start, seg.end);
-      if (segmentDepths == null) continue;
-      final (:avgDepth, minDepth: minD, maxDepth: maxD) = segmentDepths;
-
-      // Calculate SAC
-      final usageWindows = _prorationWindows(
-        tank: tank,
-        tanks: tanks,
-        profile: profile,
-        gasSwitches: gasSwitches,
-        onLoop: onLoop,
-      );
-      // A phase can outlast its cylinder's breathing time; only what was
-      // breathed of it drew on this tank, at the depths it was breathed.
-      final breathedWindows = usageWindows.within(seg.start, seg.end);
-      final breathedDepth =
-          timeWeightedMeanAcross(
-            profile,
-            windows: breathedWindows,
-            time: (p) => p.timestamp,
-            value: (p) => p.depth,
-          ) ??
-          avgDepth;
-
-      final sacRate = _calculateSegmentSac(
-        environment: environment,
-        avgDepth: breathedDepth,
-        tank: tank,
-        tankVolume: consumptionVolume(tank, tanks),
-        tankPressures: resolvedPressures[tank.id],
-        startTime: seg.start,
-        endTime: seg.end,
-        prorationWindows: usageWindows,
-      );
-
-      if (sacRate == null) continue;
-
-      final breathedSec = breathedWindows.breathedSeconds;
-      final durationMin =
-          (breathedSec > 0 ? breathedSec : seg.end - seg.start) / 60.0;
-      final ambientPressureBar = environment.pressureAtDepth(breathedDepth);
-      final gasConsumed = sacRate * durationMin * ambientPressureBar;
-
-      segments.add(
-        SacSegment(
-          startTimestamp: seg.start,
-          endTimestamp: seg.end,
-          avgDepth: avgDepth,
-          minDepth: minD,
-          maxDepth: maxD,
-          sacRate: sacRate,
-          gasConsumed: gasConsumed,
-          tankId: tank.id,
-          tankName: tank.name,
-          gasMix: tank.gasMix,
+    // Each phase takes its share of every cylinder's logged drop over its
+    // underwater minutes, so the rows add up to the dive's gas used and
+    // their mean is the dive's rate (issue #5308). A phase can span a gas
+    // switch, so it counts every cylinder breathed in it.
+    final drawdowns = DiveGasDrawdowns.of(
+      profile: profile,
+      tanks: tanks,
+      gasSwitches: gasSwitches,
+      tankPressures: tankPressures,
+      environment: environment,
+      gasModel: gasModel,
+      onLoop: onLoop,
+    );
+    if (drawdowns.isEmpty) return null;
+    final segments = <SacSegment>[
+      for (final seg in mergedSegments)
+        ?_segmentOf(
+          drawdowns.stretch(seg.start, seg.end),
+          profile: profile,
+          start: seg.start,
+          end: seg.end,
           phase: seg.phase,
-          segmentationType: SacSegmentationType.depthPhase,
+          type: SacSegmentationType.depthPhase,
         ),
-      );
-    }
+    ];
 
     return segments.isEmpty ? null : segments;
+  }
+
+  /// The dive in fixed [intervalSeconds] stretches of its underwater time,
+  /// each taking its share of every cylinder's logged drop (issue #5308), so
+  /// the columns add up to the dive's gas used and their mean is its rate.
+  /// Stretches the diver spent at the surface are left out. Null when no
+  /// cylinder has pressures to split.
+  List<SacSegment>? calculateTimeSegments({
+    required List<DiveProfilePoint> profile,
+    required List<DiveTank> tanks,
+    List<GasSwitchWithTank>? gasSwitches,
+    Map<String, List<TankPressurePoint>>? tankPressures,
+    DiveEnvironment environment = DiveEnvironment.standard,
+    bool onLoop = false,
+    int intervalSeconds = 300,
+  }) {
+    if (profile.length < 2 || onLoop) return null;
+    final drawdowns = DiveGasDrawdowns.of(
+      profile: profile,
+      tanks: tanks,
+      gasSwitches: gasSwitches,
+      tankPressures: tankPressures,
+      environment: environment,
+      gasModel: gasModel,
+    );
+    if (drawdowns.isEmpty || drawdowns.intervals.isEmpty) return null;
+    final first = drawdowns.intervals.first.start;
+    final last = drawdowns.intervals.last.end;
+    // A stretch with too little underwater time for a steady rate (the end
+    // of the dive, or one mostly at the surface) joins the next one, the
+    // last joins the one before, so no gas falls between the columns.
+    final bounds = <({int start, int end})>[];
+    var from = first;
+    for (
+      var edge = first + intervalSeconds;
+      from < last;
+      edge += intervalSeconds
+    ) {
+      final end = math.min(edge, last);
+      final breathed = drawdowns.stretch(from, end)?.breathingSeconds ?? 0;
+      if (breathed >= minSegmentDuration || end == last) {
+        bounds.add((start: from, end: end));
+        from = end;
+      }
+    }
+    if (bounds.length > 1 &&
+        (drawdowns
+                    .stretch(bounds.last.start, bounds.last.end)
+                    ?.breathingSeconds ??
+                0) <
+            minSegmentDuration) {
+      final tail = bounds.removeLast();
+      bounds[bounds.length - 1] = (start: bounds.last.start, end: tail.end);
+    }
+    final segments = <SacSegment>[
+      for (final b in bounds)
+        ?_segmentOf(
+          drawdowns.stretch(b.start, b.end),
+          profile: profile,
+          start: b.start,
+          end: b.end,
+          type: SacSegmentationType.timeInterval,
+        ),
+    ];
+    return segments.isEmpty ? null : segments;
+  }
+
+  /// A segment from [start] to [end] carrying [gas], or null without it.
+  static SacSegment? _segmentOf(
+    StretchGas? gas, {
+    required List<DiveProfilePoint> profile,
+    required int start,
+    required int end,
+    required SacSegmentationType type,
+    String? tankId,
+    String? tankName,
+    GasMix? gasMix,
+    DivePhase? phase,
+  }) {
+    if (gas == null) return null;
+    final depths = _segmentDepths(profile, start, end);
+    final minutes = gas.breathingSeconds / 60.0;
+    return SacSegment(
+      startTimestamp: start,
+      endTimestamp: end,
+      avgDepth: gas.avgDepth,
+      minDepth: depths?.minDepth ?? gas.avgDepth,
+      maxDepth: depths?.maxDepth ?? gas.avgDepth,
+      sacRate: gas.referenceBar / minutes / gas.ambientBar,
+      gasConsumed: gas.referenceBar,
+      gasLiters: gas.liters,
+      breathingSeconds: gas.breathingSeconds,
+      ambientBar: gas.ambientBar,
+      tankId: tankId,
+      tankName: tankName,
+      gasMix: gasMix,
+      phase: phase,
+      segmentationType: type,
+    );
   }
 
   /// Calculate SAC for each cylinder independently.
@@ -423,49 +449,40 @@ class GasAnalysisService {
       // Check if we have time-series pressure data for this tank (matched by
       // id, or adopted from a re-keyed/orphaned series).
       final tsPressures = resolvedPressures[tank.id];
-      final hasTsData = tsPressures != null;
+      final hasTsData = tsPressures != null && tsPressures.isNotEmpty;
 
-      // Calculate SAC rate
+      // Gas used and the rate both read the cylinder's start and end
+      // pressures, as the dive's own SAC and RMV do; a series fills in only
+      // what was not logged (issue #5308). A series that stops part way
+      // through the dive would otherwise read as a cylinder barely breathed.
+      final (startBar, endBar) = resolvedTankPressures(tank, tsPressures);
+      final drawdown = startBar == null || endBar == null
+          ? null
+          : cylinderDrawdown(
+              startBar: startBar,
+              endBar: endBar,
+              windows: usageWindows,
+              profile: profile,
+              environment: environment,
+              series: tsPressures,
+            );
+
       double? sacRate;
       // The ambient pressure the rate was divided by (issue #771).
       double? rateAmbientBar;
       // Surface minutes the diver entered that the rate counts (issue #2930).
       var surfaceSeconds = 0;
 
-      if (tsPressures != null && tsPressures.length >= 2) {
-        // Enhanced calculation using time-series data
-        final seriesDepth = avgDepthDuringUse ?? dive.avgDepth ?? 10.0;
-        sacRate = _calculateSacFromTimeSeries(
-          pressurePoints: tsPressures,
-          // A cylinder holds its pressure between breathing periods, so the
-          // drop from the first to the last is the gas breathed in them all.
-          startTime: usageWindows.first.start,
-          endTime: usageWindows.last.end,
-          avgDepth: seriesDepth,
-          environment: environment,
-          tankVolume: volume,
-          gasMix: tank.gasMix,
-          breathingSeconds: usageSeconds,
-        );
-        if (sacRate != null) {
-          rateAmbientBar = environment.pressureAtDepth(seriesDepth);
-        }
-      }
-      // A series that shows no drop over the window (a flat or lost
-      // transmitter) falls back to the logged pressures (issue #3373).
-      if (sacRate == null &&
-          tank.startPressure != null &&
-          tank.endPressure != null &&
+      if (startBar != null &&
+          endBar != null &&
           (avgDepthDuringUse ?? dive.avgDepth) != null) {
-        // Basic calculation from start/end pressures with Z-factor correction.
-        //
         // Fall back to the dive's average depth when there are no profile
         // samples in the usage window (older or manually-logged dives store a
         // summary avgDepth but no depth profile). Without this the ambient
         // pressure correction below could not run and SAC by cylinder would be
         // blank for every profileless dive (issue #510).
         final effectiveAvgDepth = avgDepthDuringUse ?? dive.avgDepth!;
-        final pressureUsed = tank.startPressure! - tank.endPressure!;
+        final pressureUsed = startBar - endBar;
         if (pressureUsed > 0) {
           // An end pressure read off the gauge includes gas breathed at the
           // surface after the computer stopped, so the minutes the diver
@@ -483,8 +500,8 @@ class GasAnalysisService {
             if (volume != null) {
               sacRate = _zCorrectedSacRate(
                 tankVolume: volume,
-                startPressureBar: tank.startPressure!,
-                endPressureBar: tank.endPressure!,
+                startPressureBar: startBar,
+                endPressureBar: endBar,
                 o2Percent: tank.gasMix.o2,
                 hePercent: tank.gasMix.he,
                 durationMin: durationMin,
@@ -511,8 +528,8 @@ class GasAnalysisService {
           role: tank.role,
           tankVolume: volume,
           sacRate: sacRate,
-          startPressure: tank.startPressure,
-          endPressure: tank.endPressure,
+          startPressure: startBar,
+          endPressure: endBar,
           gasModel: gasModel,
           usageDuration: Duration(seconds: usageSeconds + surfaceSeconds),
           avgDepthDuringUse: avgDepthDuringUse,
@@ -522,6 +539,7 @@ class GasAnalysisService {
           usageFromRecordedDuration: usage.fromRecordedDuration,
           rateAmbientBar: rateAmbientBar,
           surfaceSeconds: surfaceSeconds,
+          seriesCoverage: hasTsData ? drawdown?.seriesCoverage : null,
         ),
       );
     }
@@ -534,34 +552,6 @@ class GasAnalysisService {
   // ─────────────────────────────────────────────────────────────────────────
   // Private Helper Methods
   // ─────────────────────────────────────────────────────────────────────────
-
-  /// When [tank]'s logged pressure drop happened, to share it among segments:
-  /// its usage windows when the gas switches identify any, else the whole
-  /// dive. A tank only breathed for part of the dive must not have its drop
-  /// spread across all of it. Empty when the switches name other cylinders
-  /// and never this one: a stale switch that fell back to it says nothing.
-  static List<TankUsageWindow> _prorationWindows({
-    required DiveTank tank,
-    required List<DiveTank> tanks,
-    required List<DiveProfilePoint> profile,
-    required List<GasSwitchWithTank>? gasSwitches,
-    required bool onLoop,
-  }) {
-    final diveStart = profile.first.timestamp;
-    final diveEnd = profile.last.timestamp;
-    final windows = tankUsageWindows(
-      tank: tank,
-      gasSwitches: gasSwitches,
-      diveStart: diveStart,
-      diveEnd: diveEnd,
-      tanks: tanks,
-      onLoop: onLoop,
-    );
-    if (windows.isNotEmpty) return windows;
-    return knownGasSwitches(tanks, gasSwitches, before: diveEnd).isEmpty
-        ? [(start: diveStart, end: diveEnd)]
-        : const [];
-  }
 
   /// Depth over the whole of a segment, reading the profile at its edges so a
   /// stint between two samples still has one. Null when the profile does not
@@ -622,144 +612,5 @@ class GasAnalysisService {
     final gasUsedLiters = startVol - endVol;
     if (gasUsedLiters <= 0) return null;
     return gasUsedLiters / tankVolume / durationMin / ambientPressureBar;
-  }
-
-  /// Calculate SAC for a segment from profile data
-  double? _calculateSegmentSac({
-    required double avgDepth,
-    required DiveTank tank,
-    // The tank's own size, else its matched partner's (issue #3109).
-    required double? tankVolume,
-    List<TankPressurePoint>? tankPressures,
-    required int startTime,
-    required int endTime,
-    required List<TankUsageWindow> prorationWindows,
-    required DiveEnvironment environment,
-  }) {
-    // An Avelo Hydrotank's pressure rises with the water pumped in, so no
-    // segment of it has a SAC (issue #4657).
-    if (!tank.role.pressureMeasuresGasUse) return null;
-
-    final durationSec = endTime - startTime;
-    if (durationSec < minSegmentDuration) return null;
-
-    if (avgDepth <= 0) return null;
-
-    double? pressureUsed;
-    double? startPressure;
-    double? endPressure;
-    // A phase can outlast the tank's breathing time, which is what its drop
-    // happened over. None at all is a segment a stale switch handed to it,
-    // where only a transmitter can say the tank was on the regulator.
-    final breathedInSegment = prorationWindows
-        .within(startTime, endTime)
-        .breathedSeconds;
-
-    // Try time-series pressure data first
-    if (tankPressures != null && tankPressures.length >= 2) {
-      startPressure = pressureAtTime(tankPressures, startTime);
-      endPressure = pressureAtTime(tankPressures, endTime);
-      if (startPressure != null && endPressure != null) {
-        pressureUsed = startPressure - endPressure;
-      }
-    }
-
-    // Fallback: estimate from tank start/end (less accurate for segments)
-    if (pressureUsed == null || pressureUsed <= 0) {
-      if (tank.startPressure != null && tank.endPressure != null) {
-        // Prorate across the window the tank was actually breathed, NOT the
-        // segment's own span: dividing by that made proportion ~1.0 and
-        // charged every segment the entire cylinder (#110). The window is the
-        // tank's usage range when gas switches identify it -- spreading a
-        // stage/deco tank's drop over the whole dive would understate its SAC
-        // by the ratio of its stint to the dive, and calculateCylinderSac
-        // already prorates this way. Time counts only inside the window,
-        // which a tank the diver came back to leaves and re-enters and a
-        // phase can outlast (#3900).
-        final totalDuration = prorationWindows.breathedSeconds;
-        if (totalDuration > 0) {
-          final tankPressureUsed = tank.startPressure! - tank.endPressure!;
-          final breathedBefore = prorationWindows.breathedBefore(startTime);
-          pressureUsed = tankPressureUsed * breathedInSegment / totalDuration;
-          // Estimate absolute pressures for this segment
-          startPressure =
-              tank.startPressure! -
-              (tankPressureUsed * breathedBefore / totalDuration);
-          endPressure = startPressure - pressureUsed;
-        }
-      }
-    }
-
-    if (pressureUsed == null || pressureUsed <= 0) return null;
-
-    // Calculate SAC under the configured gas model
-    final durationMin =
-        (breathedInSegment > 0 ? breathedInSegment : durationSec) / 60.0;
-    final ambientPressureBar = environment.pressureAtDepth(avgDepth);
-
-    // Use volume-corrected SAC when tank data available
-    if (tankVolume != null && startPressure != null && endPressure != null) {
-      final result = _zCorrectedSacRate(
-        tankVolume: tankVolume,
-        startPressureBar: startPressure,
-        endPressureBar: endPressure,
-        o2Percent: tank.gasMix.o2,
-        hePercent: tank.gasMix.he,
-        durationMin: durationMin,
-        ambientPressureBar: ambientPressureBar,
-        model: gasModel,
-      );
-      if (result != null) return result;
-    }
-
-    return pressureUsed / durationMin / ambientPressureBar;
-  }
-
-  /// Calculate SAC from time-series pressure data
-  double? _calculateSacFromTimeSeries({
-    required List<TankPressurePoint> pressurePoints,
-    required int startTime,
-    required int endTime,
-    required double avgDepth,
-    required DiveEnvironment environment,
-    double? tankVolume,
-    GasMix gasMix = const GasMix(),
-    // The breathing time when it is not the window's length: a recorded
-    // usage duration (issue #1496) measured over a whole-dive window, or the
-    // periods of a cylinder the diver came back to (issue #3900).
-    int? breathingSeconds,
-  }) {
-    if (pressurePoints.length < 2) return null;
-
-    final startPressure = pressureAtTime(pressurePoints, startTime);
-    final endPressure = pressureAtTime(pressurePoints, endTime);
-
-    if (startPressure == null || endPressure == null) return null;
-
-    final pressureUsed = startPressure - endPressure;
-    if (pressureUsed <= 0) return null;
-
-    final durationMin = (breathingSeconds ?? endTime - startTime) / 60.0;
-    if (durationMin <= 0) return null;
-
-    final ambientPressureBar = environment.pressureAtDepth(avgDepth);
-
-    // Use volume-corrected SAC if tank size is known
-    if (tankVolume != null && tankVolume > 0) {
-      final result = _zCorrectedSacRate(
-        tankVolume: tankVolume,
-        startPressureBar: startPressure,
-        endPressureBar: endPressure,
-        o2Percent: gasMix.o2,
-        hePercent: gasMix.he,
-        durationMin: durationMin,
-        ambientPressureBar: ambientPressureBar,
-        model: gasModel,
-      );
-      if (result != null) return result;
-    }
-
-    // Fallback: simple pressure-based (no volume correction possible)
-    return pressureUsed / durationMin / ambientPressureBar;
   }
 }

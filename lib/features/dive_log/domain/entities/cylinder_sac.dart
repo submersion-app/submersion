@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_drawdown.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 
 /// SAC calculation result for a single cylinder/tank.
@@ -106,6 +107,19 @@ class CylinderSac extends Equatable {
   /// end before it (see `DiveTank.hasPressureSeries`).
   final int surfaceSeconds;
 
+  /// The share of this cylinder's breathing time its transmitter series has
+  /// readings for (see `CylinderDrawdown.seriesCoverage`); null without a
+  /// series. The figures here read the start and end pressures either way
+  /// (issue #5308).
+  final double? seriesCoverage;
+
+  /// Whether the transmitter series covers only part of the time this
+  /// cylinder was breathed, so its readings say nothing about the rest.
+  bool get partialSeries {
+    final coverage = seriesCoverage;
+    return coverage != null && coverage < kPartialSeriesCoverage;
+  }
+
   const CylinderSac({
     required this.tankId,
     this.tankName,
@@ -125,6 +139,7 @@ class CylinderSac extends Equatable {
     this.usageFromRecordedDuration = false,
     this.rateAmbientBar,
     this.surfaceSeconds = 0,
+    this.seriesCoverage,
   });
 
   /// Whether we have enough data to calculate SAC
@@ -165,6 +180,7 @@ class CylinderSac extends Equatable {
     bool? usageFromRecordedDuration,
     double? rateAmbientBar,
     int? surfaceSeconds,
+    double? seriesCoverage,
   }) {
     return CylinderSac(
       tankId: tankId ?? this.tankId,
@@ -186,6 +202,7 @@ class CylinderSac extends Equatable {
           usageFromRecordedDuration ?? this.usageFromRecordedDuration,
       rateAmbientBar: rateAmbientBar ?? this.rateAmbientBar,
       surfaceSeconds: surfaceSeconds ?? this.surfaceSeconds,
+      seriesCoverage: seriesCoverage ?? this.seriesCoverage,
     );
   }
 
@@ -209,5 +226,6 @@ class CylinderSac extends Equatable {
     usageFromRecordedDuration,
     rateAmbientBar,
     surfaceSeconds,
+    seriesCoverage,
   ];
 }

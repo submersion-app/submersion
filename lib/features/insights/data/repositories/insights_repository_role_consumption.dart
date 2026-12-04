@@ -121,8 +121,8 @@ extension InsightsRepositoryRoleConsumption on InsightsRepository {
   }
 
   /// Works out consumption by cylinder role for the dives [ids], one chunk:
-  /// the dive detail's own per-cylinder calculation on each, with depth from
-  /// its 120-point profile summary.
+  /// the dive detail's own per-cylinder calculation on each, on its primary
+  /// profile at full resolution.
   ///
   /// A dive is [incomplete] when the gas switch or profile summary read left
   /// it out although it has some. Both reads log a failure and return
@@ -140,7 +140,13 @@ extension InsightsRepositoryRoleConsumption on InsightsRepository {
     final switches = await _diveRepository.getGasSwitchesForDives(ids);
     final pressures = await _tankPressureRepository
         .getDisplayedTankPressuresForDives(ids);
-    final profiles = await _diveRepository.getBatchProfileSummaries(ids);
+    // Every sample, not the list's 120-point summary: the gas-use window's
+    // edges and its surface gaps fall where the dive page puts them only on
+    // the samples the dive page reads (issue #5308).
+    final profiles = await _diveRepository.getBatchProfileSummaries(
+      ids,
+      maxSamples: 1 << 30,
+    );
 
     final service = GasAnalysisService(gasModel: gasModel);
     final uses = <String, DiveRoleConsumption>{};

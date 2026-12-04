@@ -17616,6 +17616,12 @@ abstract class AppLocalizations {
   /// **'Gas used {amount}'**
   String diveLog_cylinders_gasUsed(String amount);
 
+  /// Cylinders card note under a cylinder whose transmitter pressure series covers only part of the time it was breathed (issue #5308): the series stopped early, so the card's figures come from the logged start and end pressures. covered and total are whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures'**
+  String diveLog_cylinders_partialSeries(String covered, String total);
+
   /// Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction, e.g. "Loop use 1.8 L/min"
   ///
   /// In en, this message translates to:
