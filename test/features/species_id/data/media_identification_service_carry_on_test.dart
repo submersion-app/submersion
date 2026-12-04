@@ -1,0 +1,325 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
+import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/video_detections.dart';
+
+import '../../../helpers/temp_dir.dart';
+import '../../../helpers/wait_until.dart';
+import 'fake_vision_engine.dart';
+import 'media_identification_service_fixtures.dart';
+
+/// A video's scan carries on in the background after the diver leaves it
+/// (issue #5334): it reads the video only from a copy on this device, waits
+/// behind whatever the diver is looking at, and goes before a Find species
+/// run's media.
+void main() {
+  late AppDatabase library;
+  late LocalCacheDatabase local;
+  late Directory support;
+  late MediaIdentificationRepository identifications;
+  late FakeEngine engine;
+  late MediaIdentificationService service;
+  late List<String> storedReads;
+  var ids = 0;
+  var generation = 0;
+  var onOpen = true;
+  var onDevice = true;
+
+  Future<VideoFileReader?> storedVideo(MediaItem item) async {
+    storedReads.add(item.id);
+    if (!onDevice) return null;
+    return <T>(Future<T> Function(String path) read) =>
+        read('/stored/${item.id}.mp4');
+  }
+
+  MediaIdentificationService make({bool carryOn = true}) =>
+      MediaIdentificationService(
+        engine: engine,
+        loadPack: () async => pack(),
+        identifications: identifications,
+        embeddings: IdentificationEmbeddingRepository(database: local),
+        crops: IdentificationCropStore(supportPath: () async => support.path),
+        resolveImage: (item) async =>
+            IdentificationImage.path('/photos/${item.id}.jpeg'),
+        resolveVideo: (item) async =>
+            <T>(Future<T> Function(String path) read) =>
+                read('/videos/${item.id}.mp4'),
+        resolveStoredVideo: carryOn ? storedVideo : null,
+        taggedSpecies: (_) async => const [],
+        enabled: () => onOpen,
+        runEnabled: () => true,
+        databaseGeneration: () => generation,
+        now: () => DateTime.utc(2026, 12, 4),
+        newId: () => 'id-${ids++}',
+        idleUnload: const Duration(milliseconds: 50),
+        firstVideoChunkMs: 10000,
+      );
+
+  setUp(() async {
+    library = AppDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    local = LocalCacheDatabase(NativeDatabase.memory());
+    support = await Directory.systemTemp.createTemp('identification_carry_on');
+    identifications = MediaIdentificationRepository(database: library);
+    engine = FakeEngine();
+    storedReads = [];
+    ids = 0;
+    generation = 0;
+    onOpen = true;
+    onDevice = true;
+    service = make();
+  });
+  tearDown(() async {
+    await service.dispose();
+    await library.close();
+    await local.close();
+    await deleteTempDir(support);
+  });
+
+  MediaItem video(String id) => photo(id, type: MediaType.video);
+
+  /// A fish in view from 1 s to 4 s, named in pass 2 of the first chunk.
+  void oneFish() {
+    engine.videoFrames = {
+      for (var ms = 1000; ms < 4000; ms += 250)
+        ms: [
+          const DetectedBox(
+            box: IdentificationBox(x: 0.1, y: 0.4, width: 0.2, height: 0.1),
+            score: 0.9,
+          ),
+        ],
+    };
+  }
+
+  /// Queues [ids] in the background lane, with no place known.
+  void carry(List<String> ids) => service.carryOn([
+    for (final id in ids) (item: video(id), location: null),
+  ]);
+
+  Future<bool> complete(String id) async =>
+      (await identifications.runFor(id))?.scanComplete ?? false;
+
+  /// Opens [id], waits for its first chunk to start, and leaves it while
+  /// that chunk is held: the scan stops part-way.
+  Future<void> openAndLeave(String id, {bool byHand = false}) async {
+    engine.videoGate = Completer<void>();
+    final calls = engine.detectCalls.length;
+    final viewer = service.request(video(id), byHand: byHand);
+    await waitUntil(() async => engine.detectCalls.length > calls);
+    expect(service.cancelPending(id), isTrue);
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await viewer;
+  }
+
+  test('leaving a video mid-scan carries the scan on to the end', () async {
+    oneFish();
+    await openAndLeave('v1');
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(await complete('v1'), isTrue);
+    expect(storedReads, ['v1']);
+  });
+
+  test(
+    'without a stored-video resolver, leaving stops the scan as before',
+    () async {
+      await service.dispose();
+      service = make(carryOn: false);
+      oneFish();
+      await openAndLeave('v1');
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isFalse);
+      expect(storedReads, isEmpty);
+    },
+  );
+
+  test('a video with no copy on this device stays unfinished', () async {
+    onDevice = false;
+    oneFish();
+    await openAndLeave('v1');
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(await complete('v1'), isFalse);
+    expect(storedReads, ['v1']);
+  });
+
+  test('a request that never started is dropped on leaving', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    final first = service.request(video('v1'));
+    await waitUntil(() async => engine.detectCalls.length == 1);
+    unawaited(service.request(video('v2')));
+    expect(service.cancelPending('v2'), isTrue);
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await first;
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(await identifications.runFor('v2'), isNull);
+    expect(service.isBusy('v2'), isFalse);
+  });
+
+  test(
+    'a scan put back for a pack change carries on when it is left',
+    () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      final viewer = service.request(video('v1'));
+      await waitUntil(() async => engine.detectCalls.length == 1);
+      // A pack change puts the started scan back in the viewer's queue.
+      final changing = Completer<void>();
+      final change = service.changePack(() => changing.future);
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      await waitUntil(() async => service.progressOf('v1') == null);
+      // The diver leaves while it waits there.
+      expect(service.cancelPending('v1'), isTrue);
+      await viewer;
+      changing.complete();
+      await change;
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
+      expect(storedReads, ['v1']);
+    },
+  );
+
+  test('a photo the diver opens comes before a carried-on scan', () async {
+    oneFish();
+    carry(['v1']);
+    engine.videoGate = Completer<void>();
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    final viewer = service.request(photo('p1'));
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await viewer;
+    expect(engine.analysed, hasLength(1));
+    // The video is not done yet: it waited for the photo.
+    expect(service.isBusy('v1'), isTrue);
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(await complete('v1'), isTrue);
+  });
+
+  test('coming back to a queued carry-on runs it as the viewer scan, '
+      'once', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    carry(['v1', 'v2']);
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    final viewer = service.request(video('v2'));
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await viewer;
+    await waitUntil(() async => !service.isBusy('v1') && !service.isBusy('v2'));
+    expect(await complete('v2'), isTrue);
+    // v2 was read through the viewer's player, never as a carry-on.
+    expect(storedReads.where((id) => id == 'v2'), isEmpty);
+  });
+
+  test('a Find species run item waits behind a carried-on scan', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    carry(['v1']);
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    final run = service.requestFromRun(
+      photo('p2'),
+      resolveImage: (_) async => const IdentificationImage.path('/run/p2.jpeg'),
+      resolveVideo: (_) async => null,
+    );
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await run;
+    expect(await complete('v1'), isTrue);
+    expect(
+      engine.events.indexOf('analyze:/run/p2.jpeg'),
+      greaterThan(engine.events.lastIndexOf('detectVideo:20000')),
+    );
+  });
+
+  test(
+    'identify on opening off still finishes a scan already started',
+    () async {
+      onOpen = false;
+      oneFish();
+      await openAndLeave('v1', byHand: true);
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
+    },
+  );
+
+  test('another logbook drops queued carry-ons', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    unawaited(service.request(video('v0')));
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    carry(['v1']);
+    generation++;
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(await identifications.runFor('v1'), isNull);
+  });
+
+  test('settle drops a queued carry-on and stops a running one for '
+      'good', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    carry(['v1', 'v2']);
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    await service.settle(['v2']);
+    expect(service.isBusy('v2'), isFalse);
+    final settling = service.settle(['v1']);
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await settling;
+    expect(service.isBusy('v1'), isFalse);
+    expect(await complete('v1'), isFalse);
+  });
+
+  test('a pack change puts a running carry-on back, and it carries on '
+      'after', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    carry(['v1']);
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    final change = service.changePack(() async {});
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await change;
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(await complete('v1'), isTrue);
+  });
+
+  test('carryOn skips media already queued or running', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    carry(['v1']);
+    await waitUntil(() async => engine.detectCalls.isNotEmpty);
+    carry(['v1']);
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(storedReads, ['v1']);
+  });
+}

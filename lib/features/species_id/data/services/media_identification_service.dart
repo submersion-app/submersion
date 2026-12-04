@@ -34,6 +34,7 @@ import 'package:submersion/features/species_id/domain/services/video_scan_order.
 import 'package:submersion/features/species_id/domain/services/video_tracker.dart';
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
+part 'media_identification_carry_on.dart';
 part 'media_identification_fresh.dart';
 part 'media_identification_queue.dart';
 part 'media_identification_readiness.dart';
@@ -72,6 +73,7 @@ class MediaIdentificationService {
     required IdentificationCropStore crops,
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
+    Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -95,6 +97,7 @@ class MediaIdentificationService {
        _crops = crops,
        _resolveImage = resolveImage,
        _resolveVideo = resolveVideo ?? ((_) async => null),
+       _resolveStoredVideo = resolveStoredVideo,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -122,6 +125,11 @@ class MediaIdentificationService {
 
   /// The file the player opened for a video, or null (issue #4675).
   final Future<VideoFileReader?> Function(MediaItem) _resolveVideo;
+
+  /// A copy of a video already on this device, never downloaded, for a scan
+  /// carried on in the background (issue #5334); null when the video has
+  /// none. Without it a left video's scan stops, as it did before.
+  final Future<VideoFileReader?> Function(MediaItem)? _resolveStoredVideo;
   final Future<List<TaggedSpecies>> Function(String) _taggedSpecies;
   final bool Function() _enabled;
 
@@ -190,6 +198,13 @@ class MediaIdentificationService {
   /// A Find species run's requests (issue #4727), oldest first: served only
   /// when no viewer request waits, and never dropped by the viewer.
   var _runWaiting = <String, _Job>{};
+
+  /// Scans carried on in the background (issue #5334), oldest first:
+  /// served after every viewer request and before a run's.
+  var _carryOnWaiting = <String, _Job>{};
+
+  /// Media being settled for good: never carried on.
+  final _settling = <String>{};
   _Job? _running;
 
   /// Completes when the running job's work is over, whether or not its
@@ -257,6 +272,7 @@ class MediaIdentificationService {
       if (byHand) running.byHand = true;
       return running.done.future;
     }
+    _takeOverCarryOn(item.id);
     final queued = _waiting.remove(item.id);
     // A later location replaces a queued one; the callers' future stays.
     final job = queued == null
@@ -289,16 +305,18 @@ class MediaIdentificationService {
   bool cancelPending(String mediaId) {
     final job = _waiting.remove(mediaId);
     if (job != null) {
-      job.done.complete();
+      // A video put back after it started carries on in the background.
+      if (!_carryOnLeft(job)) job.done.complete();
       _changed();
       return true;
     }
     final running = _running;
     // A run's scan is the run's to stop (cancelRun), not the viewer's: a
     // diver swiping past a video the run is scanning must not cut it short
-    // (issue #4727).
+    // (issue #4727). Nor is a carried-on scan (issue #5334).
     if (running != null &&
         !running.fromRun &&
+        !running.carryOn &&
         running.item.id == mediaId &&
         running.item.mediaType == MediaType.video &&
         !running.cancelled) {
@@ -345,6 +363,7 @@ class MediaIdentificationService {
   bool isBusy(String mediaId) =>
       _running?.item.id == mediaId ||
       _waiting.containsKey(mediaId) ||
+      _carryOnWaiting.containsKey(mediaId) ||
       _runWaiting.containsKey(mediaId);
 
   /// How far the scan of the video [mediaId] has got, 0 to 1, while it is
@@ -434,20 +453,30 @@ class MediaIdentificationService {
   /// written before the caller purges it rather than after.
   Future<void> settle(Iterable<String> mediaIds) async {
     final ids = mediaIds.toSet();
-    for (final id in ids) {
-      cancelPending(id);
-      cancelRun(id);
-    }
-    while (_running != null && ids.contains(_running!.item.id)) {
-      await _runningEnded;
+    _settling.addAll(ids);
+    try {
+      for (final id in ids) {
+        _dropCarryOn(id);
+        cancelPending(id);
+        cancelRun(id);
+      }
+      while (_running != null && ids.contains(_running!.item.id)) {
+        await _runningEnded;
+      }
+    } finally {
+      _settling.removeAll(ids);
     }
   }
 
   /// Before every identification is cleared: drops every queued request
   /// and waits for the one running, stopping a video's scan after its
   /// chunk, so nothing is written back after the clear.
-  Future<void> settleAll() =>
-      settle({..._waiting.keys, ..._runWaiting.keys, ?_running?.item.id});
+  Future<void> settleAll() => settle({
+    ..._waiting.keys,
+    ..._carryOnWaiting.keys,
+    ..._runWaiting.keys,
+    ?_running?.item.id,
+  });
 
   /// Runs [change] (installing, updating or removing the pack) with no
   /// analysis under way: waits for the one running, holds queued requests,
@@ -476,11 +505,16 @@ class MediaIdentificationService {
   Future<void> dispose() async {
     _disposed = true;
     _idleTimer?.cancel();
-    for (final job in [..._waiting.values, ..._runWaiting.values]) {
+    for (final job in [
+      ..._waiting.values,
+      ..._carryOnWaiting.values,
+      ..._runWaiting.values,
+    ]) {
       job.outcome = RunItemOutcome.skipped;
       job.done.complete();
     }
     _waiting.clear();
+    _carryOnWaiting.clear();
     _runWaiting.clear();
     await _runningEnded;
     await _unloadModels();
@@ -511,7 +545,11 @@ class MediaIdentificationService {
         job.outcome = RunItemOutcome.skipped;
         return false;
       }
-      if (!(job.fromRun || job.byHand ? _runEnabled() : _enabled())) {
+      // A carried-on scan was started already, on opening or by hand: it
+      // finishes whether or not media are identified on opening.
+      if (!(job.fromRun || job.byHand || job.carryOn
+          ? _runEnabled()
+          : _enabled())) {
         job.outcome = RunItemOutcome.skipped;
         return false;
       }

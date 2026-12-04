@@ -5,16 +5,20 @@ part of 'media_identification_service.dart';
 extension _Queue on MediaIdentificationService {
   void _pump() {
     if (_running != null ||
-        (_waiting.isEmpty && _runWaiting.isEmpty) ||
+        (_waiting.isEmpty && _carryOnWaiting.isEmpty && _runWaiting.isEmpty) ||
         _disposed ||
         _paused > 0) {
       return;
     }
-    // The viewer's newest request first; a run's oldest only when none
+    // The viewer's newest request first, then the oldest scan carried on
+    // in the background (issue #5334); a run's oldest only when neither
     // waits (issue #4727).
     final job = _waiting.isNotEmpty
         ? _waiting.remove(_waiting.keys.last)!
+        : _carryOnWaiting.isNotEmpty
+        ? _carryOnWaiting.remove(_carryOnWaiting.keys.first)!
         : _runWaiting.remove(_runWaiting.keys.first)!;
+    job.started = true;
     _running = job;
     job.stopSeen = false;
     _changed();
@@ -23,7 +27,10 @@ extension _Queue on MediaIdentificationService {
       _videoProgress = null;
       // A video stopped for a newer request or a pack change goes to the
       // oldest end, to carry on once the rest is done.
-      if (putBack && !_disposed && job.fromRun) {
+      if (putBack && !_disposed && job.carryOn) {
+        // Stopped for the viewer or a pack change: first in its lane.
+        _carryOnWaiting = {job.item.id: job, ..._carryOnWaiting};
+      } else if (putBack && !_disposed && job.fromRun) {
         _runWaiting = {job.item.id: job, ..._runWaiting};
       } else if (putBack && !_disposed && !_waiting.containsKey(job.item.id)) {
         _waiting = {job.item.id: job, ..._waiting};
@@ -34,6 +41,9 @@ extension _Queue on MediaIdentificationService {
         // leave and stopped: it carries on, as the newest request, so the
         // caller who came back is answered by a scan (issue #4872).
         _waiting[job.item.id] = job;
+      } else if (job.cancelled && job.stopSeen && _carryOnLeft(job)) {
+        // The diver left the video part-way: the scan carries on in the
+        // background (issue #5334).
       } else {
         job.done.complete();
       }

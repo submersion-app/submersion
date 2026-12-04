@@ -114,6 +114,17 @@ class _Job {
     this.fresh = false,
   ]) : done = done ?? Completer<void>();
 
+  /// A scan carried on in the background (issue #5334), reading the video
+  /// through [resolveVideo], a copy on this device.
+  factory _Job.carriedOn(
+    MediaItem item,
+    GeoPoint? location,
+    int generation,
+    Future<VideoFileReader?> Function(MediaItem) resolveVideo,
+  ) =>
+      _Job(item, location, generation, null, false, null, resolveVideo)
+        ..carryOn = true;
+
   /// The viewer's request.
   _Job.byViewer(
     MediaItem item,
@@ -156,6 +167,14 @@ class _Job {
     fresh = false;
     wasFresh = true;
   }
+
+  /// Carried on in the background (issue #5334): never stopped by the
+  /// viewer leaving, and served after every viewer request.
+  var carryOn = false;
+
+  /// Taken from the queue at least once: a video left after this carries
+  /// on in the background rather than being dropped (issue #5334).
+  var started = false;
 
   /// What became of it, for a run's summary.
   var outcome = RunItemOutcome.done;
