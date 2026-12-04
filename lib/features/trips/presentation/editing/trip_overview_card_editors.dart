@@ -20,6 +20,7 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 import 'package:submersion/shared/widgets/record_editing/record_field_marks.dart';
 import 'package:submersion/shared/widgets/record_editing/reveal_answering.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The editors of the trip Overview's cards (issue #4527, phase 3).
 
@@ -50,7 +51,7 @@ class _TripNotesCardEditorState extends State<TripNotesCardEditor> {
   Widget build(BuildContext context) => MarkdownNotesField(
     key: const Key('trip-edit-notes'),
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       labelText: context.l10n.trips_edit_label_notes,
       prefixIcon: const Icon(Icons.notes),
@@ -83,7 +84,7 @@ class TripPlanCardEditor extends StatelessWidget {
           label: l10n.trips_edit_label_divesPerDay,
           hint: l10n.trips_edit_hint_divesPerDay,
           icon: Icons.today_outlined,
-          autofocus: true,
+          autofocus: RecordCardFrameScope.autofocusOf(context),
         ),
         const SizedBox(height: 12),
         _PlanNumberField(
@@ -362,7 +363,7 @@ class _TripVesselCardEditorState extends ConsumerState<TripVesselCardEditor> {
         TextField(
           key: const Key('trip-edit-vessel-name'),
           controller: _name,
-          autofocus: true,
+          autofocus: RecordCardFrameScope.autofocusOf(context),
           textCapitalization: TextCapitalization.words,
           onChanged: (v) => _set(_row.copyWith(vesselName: v.trim())),
           decoration: InputDecoration(
@@ -561,7 +562,7 @@ class _TripDayPlanCardEditorState extends State<TripDayPlanCardEditor> {
   Widget build(BuildContext context) => MarkdownNotesField(
     key: const Key('trip-edit-day-note'),
     controller: _controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     onChanged: _onChanged,
     decoration: InputDecoration(
       labelText: context.l10n.trips_story_dayLabel(widget.day.dayNumber),

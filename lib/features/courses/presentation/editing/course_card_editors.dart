@@ -12,6 +12,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The course page's card editors (issue #4527, phase 3). Each sets only
 /// its own card's values, with the old edit form's widgets and rules.
@@ -280,7 +281,7 @@ class _CourseNotesCardEditorState extends State<CourseNotesCardEditor> {
   @override
   Widget build(BuildContext context) => MarkdownNotesField(
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       labelText: context.l10n.courses_field_notes,
       prefixIcon: const Icon(Icons.notes),

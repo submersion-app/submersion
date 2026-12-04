@@ -73,6 +73,7 @@ class RecordEditController<T> extends ChangeNotifier {
   Object? _saveError;
   final Set<String> _openCardIds = {};
   final Set<String> _addedCardIds = {};
+  String? _focusCardId;
 
   /// The cards that had changes when listeners were last told.
   Set<String> _toldChangedCardIds = const {};
@@ -133,6 +134,13 @@ class RecordEditController<T> extends ChangeNotifier {
   Object? get saveError => _saveError;
 
   Set<String> get openCardIds => Set.unmodifiable(_openCardIds);
+
+  /// The card whose editor may take the focus as it is built: the one the
+  /// diver last opened or brought in from the Add strip, or a new record's
+  /// first laid-out card. No other open card's editor takes it: a card
+  /// laid out below the fold is built only as the page scrolls to it, and
+  /// taking the focus then pulls the page down to it (issue #5285).
+  String? get focusCardId => _focusCardId;
 
   /// Cards brought in from the Add strip during this sitting.
   Set<String> get addedCardIds => Set.unmodifiable(_addedCardIds);
@@ -219,6 +227,7 @@ class RecordEditController<T> extends ChangeNotifier {
     _toldRevisions = {};
     final session = _session = EditSession<T>(stored, isNew: creating)
       ..addListener(_onSessionChanged);
+    _focusCardId = laidOut.firstOrNull;
     for (final cardId in laidOut) {
       _holdLayoutFor(session);
       _addedCardIds.add(cardId);
@@ -245,6 +254,7 @@ class RecordEditController<T> extends ChangeNotifier {
     _dropSession(session);
     _openCardIds.clear();
     _addedCardIds.clear();
+    _focusCardId = null;
     _invalidFields.clear();
     _refusedForInvalidInput = false;
     _revealRequest = null;
@@ -269,11 +279,14 @@ class RecordEditController<T> extends ChangeNotifier {
   }
 
   /// Opens [cardId]'s editor. Like every change to the cards, it is
-  /// refused while a save is running.
-  void openCard(String cardId) {
+  /// refused while a save is running. The editor may take the focus
+  /// ([focusCardId]) unless [focus] is false: a card the page opens of its
+  /// own accord, not one the diver asked for.
+  void openCard(String cardId, {bool focus = true}) {
     final session = _session;
     if (session == null || isBusy) return;
     if (_openCardIds.contains(cardId)) return;
+    if (focus) _focusCardId = cardId;
     _holdLayoutFor(session);
     _openCardIds.add(cardId);
     _toldRevisions[cardId] = session.revisionOf(cardId);
@@ -334,6 +347,7 @@ class RecordEditController<T> extends ChangeNotifier {
       return;
     }
     _holdLayoutFor(session);
+    _focusCardId = cardId;
     _addedCardIds.add(cardId);
     _openCardIds.add(cardId);
     _toldRevisions[cardId] = session.revisionOf(cardId);
@@ -546,6 +560,7 @@ class RecordEditController<T> extends ChangeNotifier {
     }
     _openCardIds.clear();
     _addedCardIds.clear();
+    _focusCardId = null;
     _invalidFields.clear();
     _refusedForInvalidInput = false;
     _revealRequest = null;

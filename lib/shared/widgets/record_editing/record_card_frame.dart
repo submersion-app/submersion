@@ -71,6 +71,7 @@ class _RecordCardFrameState<T> extends State<RecordCardFrame<T>>
         isChanged: session.changedCardIds.contains(card.id),
         onOpen: () => controller.openCard(card.id),
         onDone: () => controller.closeCard(card.id),
+        autofocus: isOpen && controller.focusCardId == card.id,
       ),
       child: isOpen
           ? _OpenCard<T>(card: card, session: session, topGap: widget.topGap)

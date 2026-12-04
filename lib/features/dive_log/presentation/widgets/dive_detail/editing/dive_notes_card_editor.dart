@@ -14,6 +14,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/text_keeping_caret.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The Notes card's editor: the dive's notes as Markdown, written through
 /// to the sitting as the diver types.
@@ -105,7 +106,7 @@ class _DiveNotesCardEditorState extends ConsumerState<DiveNotesCardEditor> {
   Widget build(BuildContext context) {
     return MarkdownNotesField(
       controller: _controller,
-      autofocus: true,
+      autofocus: RecordCardFrameScope.autofocusOf(context),
       decoration: _linksIntact
           ? null
           : InputDecoration(
