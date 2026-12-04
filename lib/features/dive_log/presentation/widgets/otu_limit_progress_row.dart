@@ -9,21 +9,39 @@ import 'package:submersion/l10n/l10n_extension.dart';
 String otuRunLabel(AppLocalizations l10n, OtuRun run) =>
     l10n.o2Toxicity_otuRun(run.startedEarlier ? '${run.days}+' : '${run.days}');
 
-/// One OTU total against its limit: "label  value / limit OTU (pct%)" over a
-/// progress bar coloured by how close the total is to the limit.
+/// One oxygen total against its limit: "label  value / limit OTU (pct%)"
+/// over a progress bar coloured by how close the total is to the limit.
 ///
-/// Shared by [O2ToxicityCard]'s daily and run rows and the CNS/OTU
-/// readout's totals card, so the limit colours stay in one place.
+/// Shared by [O2ToxicityCard]'s OTU and ESOT rows and the CNS/OTU readout's
+/// totals card, so the limit colours stay in one place.
 class OtuLimitProgressRow extends StatelessWidget {
   final String label;
   final double value;
   final double limit;
+
+  /// The unit after the readout, such as OTU or ESOT.
+  final String unit;
+
+  /// Reads as an advisory rather than a limit: a full amber bar, never the
+  /// error colour.
+  final bool advisory;
+
+  /// Whether the readout gives "value / limit unit (pct%)" or the percent
+  /// alone, for a row whose label already says the values.
+  final bool showValues;
+
+  /// What a screen reader announces, in place of the OTU sentence.
+  final String? semanticsLabel;
 
   const OtuLimitProgressRow({
     super.key,
     required this.label,
     required this.value,
     required this.limit,
+    this.unit = 'OTU',
+    this.advisory = false,
+    this.showValues = true,
+    this.semanticsLabel,
   });
 
   @override
@@ -32,15 +50,18 @@ class OtuLimitProgressRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     // Nothing left for the day (a 0 limit) reads as full.
     final percent = limit > 0 ? (value / limit) * 100 : 100.0;
-    final color = _limitColor(percent, colorScheme);
+    final color = advisory ? Colors.amber : _limitColor(percent, colorScheme);
+    final percentText = '${percent.toStringAsFixed(0)}%';
 
     return Semantics(
-      label: context.l10n.o2Toxicity_otuSemantics(
-        label,
-        value.toStringAsFixed(0),
-        limit.toStringAsFixed(0),
-        percent.toStringAsFixed(0),
-      ),
+      label:
+          semanticsLabel ??
+          context.l10n.o2Toxicity_otuSemantics(
+            label,
+            value.toStringAsFixed(0),
+            limit.toStringAsFixed(0),
+            percent.toStringAsFixed(0),
+          ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -60,8 +81,10 @@ class OtuLimitProgressRow extends StatelessWidget {
               // width, so the label takes all the rest and the value stays
               // at the right edge (an Expanded/Flexible pair splits 50/50).
               Text(
-                '${value.toStringAsFixed(0)} / ${limit.toStringAsFixed(0)} OTU '
-                '(${percent.toStringAsFixed(0)}%)',
+                showValues
+                    ? '${value.toStringAsFixed(0)} / '
+                          '${limit.toStringAsFixed(0)} $unit ($percentText)'
+                    : percentText,
                 style: textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color,
@@ -73,7 +96,7 @@ class OtuLimitProgressRow extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(5),
             child: LinearProgressIndicator(
-              value: (percent / 100).clamp(0.0, 1.0),
+              value: advisory ? 1.0 : (percent / 100).clamp(0.0, 1.0),
               minHeight: 10,
               backgroundColor: colorScheme.surfaceContainerHighest,
               valueColor: AlwaysStoppedAnimation<Color>(color),

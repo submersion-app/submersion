@@ -7,7 +7,9 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/compact_card_title.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/esot_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/otu_limit_progress_row.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -65,6 +67,9 @@ class O2ToxicityCard extends StatelessWidget {
   /// window, however long its OTU keeps the card on screen.
   final bool showCnsMinimumNote;
 
+  /// ESOT (DMAC 35) with its chain and run, null until loaded (#5254).
+  final EsotStatus? esotStatus;
+
   /// Unit preferences, so the max-ppO2 depth renders in m or ft.
   ///
   /// Passed rather than read from a provider: this widget is a plain
@@ -82,6 +87,7 @@ class O2ToxicityCard extends StatelessWidget {
     this.otuRun,
     this.liveCns,
     this.showCnsMinimumNote = true,
+    this.esotStatus,
   });
 
   bool get _isLive => liveCns != null;
@@ -175,6 +181,11 @@ class O2ToxicityCard extends StatelessWidget {
 
         // OTU Display
         _buildOtuDisplay(context),
+
+        if (esotStatus case final esot?) ...[
+          const SizedBox(height: 16),
+          EsotSection(status: esot, showThisDive: !_isLive),
+        ],
 
         // Detailed breakdown
         if (showDetails) ...[
@@ -514,6 +525,12 @@ class CompactO2ToxicityPanel extends StatelessWidget {
   /// OTU over the run of consecutive diving days, null until loaded.
   final OtuRun? otuRun;
 
+  /// ESOT (DMAC 35) with its chain and run, null until loaded (#5254).
+  final EsotStatus? esotStatus;
+
+  /// The dive's own ESOT at the profile cursor.
+  final double? selectedEsot;
+
   /// Whether to wrap content in a Card
   final bool useCard;
 
@@ -525,6 +542,8 @@ class CompactO2ToxicityPanel extends StatelessWidget {
     this.selectedOtu,
     this.subtitle,
     this.otuRun,
+    this.esotStatus,
+    this.selectedEsot,
     this.useCard = true,
   });
 
@@ -547,6 +566,16 @@ class CompactO2ToxicityPanel extends StatelessWidget {
         // OTU progress bars (Daily + days in a row)
         _buildOtuProgress(context, colorScheme, textTheme),
         const SizedBox(height: 4),
+
+        if (esotStatus case final esot?) ...[
+          const SizedBox(height: 4),
+          EsotSection(
+            status: esot,
+            showThisDive: false,
+            selectedEsot: selectedEsot,
+          ),
+          const SizedBox(height: 8),
+        ],
 
         // ppO2 metrics row
         _buildPpO2Row(context, colorScheme, textTheme),

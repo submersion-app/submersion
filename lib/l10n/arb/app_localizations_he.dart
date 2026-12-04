@@ -1738,6 +1738,44 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'זמן חמצן שטח שקול';
+
+  @override
+  String get o2Toxicity_esotDose => 'מאז מנוחה של 12 שעות';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'ימי צלילה: $days מתוך $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => '7+ ימים: יש להתייעץ עם רופא צלילה';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'המגבלות של DMAC 35 לא נכתבו לצלילת פנאי עם מערכת נשימה חוזרת.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value מתוך $limit ESOT, $percent אחוזים';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent אחוזים';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'קודם: $value OTU';
   }

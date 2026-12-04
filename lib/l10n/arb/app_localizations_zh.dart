@@ -1689,6 +1689,43 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => '等效水面氧气时间';
+
+  @override
+  String get o2Toxicity_esotDose => '自 12 小时休息起';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return '潜水天数：$days/$allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => '7 天以上：请咨询潜水医学医生';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote => 'DMAC 35 的限值并非为休闲循环呼吸器潜水而写。';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label：$limit ESOT 中的 $value，$percent 百分比';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label，$percent 百分比';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return '此前：$value OTU';
   }

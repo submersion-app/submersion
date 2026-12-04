@@ -2745,6 +2745,59 @@ abstract class AppLocalizations {
   /// **'{label}: {value} OTU'**
   String o2Toxicity_otuValueSemantics(Object label, Object value);
 
+  /// No description provided for @o2Toxicity_esotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent Surface Oxygen Time'**
+  String get o2Toxicity_esotTitle;
+
+  /// No description provided for @o2Toxicity_esotDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Since 12 h rest'**
+  String get o2Toxicity_esotDose;
+
+  /// No description provided for @o2Toxicity_esotDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Diving days: {days} of {allowed}'**
+  String o2Toxicity_esotDays(Object days, Object allowed);
+
+  /// No description provided for @o2Toxicity_esotDaysBeyond.
+  ///
+  /// In en, this message translates to:
+  /// **'7+ days: see a diving medical advisor'**
+  String get o2Toxicity_esotDaysBeyond;
+
+  /// No description provided for @o2Toxicity_esotRebreatherNote.
+  ///
+  /// In en, this message translates to:
+  /// **'DMAC 35\'s limits were not written for recreational rebreather diving.'**
+  String get o2Toxicity_esotRebreatherNote;
+
+  /// No description provided for @o2Toxicity_esotSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} of {limit} ESOT, {percent} percent'**
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  );
+
+  /// No description provided for @o2Toxicity_esotValueSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} ESOT'**
+  String o2Toxicity_esotValueSemantics(Object label, Object value);
+
+  /// No description provided for @o2Toxicity_esotDaysSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {percent} percent'**
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent);
+
   /// No description provided for @o2Toxicity_prior.
   ///
   /// In en, this message translates to:

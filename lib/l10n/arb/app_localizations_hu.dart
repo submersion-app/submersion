@@ -1759,6 +1759,45 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'Egyenértékű felszíni oxigénidő';
+
+  @override
+  String get o2Toxicity_esotDose => '12 órás pihenő óta';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Merülőnapok: $days / $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ nap: kérd ki egy búvárorvos véleményét';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'A DMAC 35 határértékeit nem rekreációs rebreatheres merülésre írták.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value / $limit ESOT, $percent százalék';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent százalék';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Korábbi: $value OTU';
   }

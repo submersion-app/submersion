@@ -1759,6 +1759,45 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'Äquivalente Oberflächen-Sauerstoffzeit';
+
+  @override
+  String get o2Toxicity_esotDose => 'Seit 12 h Pause';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Tauchtage: $days von $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ Tage: einen Tauchmediziner fragen';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'Die Grenzwerte von DMAC 35 wurden nicht für das Rebreather-Tauchen im Freizeitbereich geschrieben.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value von $limit ESOT, $percent Prozent';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent Prozent';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Vorher: $value OTU';
   }

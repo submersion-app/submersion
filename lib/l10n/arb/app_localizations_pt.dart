@@ -1761,6 +1761,46 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle =>
+      'Tempo equivalente de oxigênio na superfície';
+
+  @override
+  String get o2Toxicity_esotDose => 'Desde 12 h de descanso';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Dias de mergulho: $days de $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ dias: consulte um médico de mergulho';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'Os limites do DMAC 35 não foram escritos para mergulho recreativo com rebreather.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value de $limit ESOT, $percent por cento';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent por cento';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Anterior: $value OTU';
   }

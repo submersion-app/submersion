@@ -1715,6 +1715,44 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => '等価表面酸素時間';
+
+  @override
+  String get o2Toxicity_esotDose => '12時間の休息以降';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'ダイビング日数：$allowed日中$days日';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => '7日以上：潜水医学の専門医に相談してください';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'DMAC 35の制限は、レクリエーションのリブリーザーダイビング向けに書かれたものではありません。';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label：$limit ESOT中$value ESOT、$percentパーセント';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label、$percentパーセント';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'それまで：$value OTU';
   }

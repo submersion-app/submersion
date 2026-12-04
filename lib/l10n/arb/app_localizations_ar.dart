@@ -1804,6 +1804,44 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'زمن الأكسجين السطحي المكافئ';
+
+  @override
+  String get o2Toxicity_esotDose => 'منذ راحة 12 ساعة';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'أيام الغوص: $days من $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => 'أكثر من 7 أيام: استشر طبيب غوص';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'لم تُكتب حدود DMAC 35 لغوص الهواة بأجهزة إعادة التنفس.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value من $limit ESOT، $percent بالمئة';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label، $percent بالمئة';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'سابق: $value OTU';
   }

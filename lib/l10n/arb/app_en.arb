@@ -1030,6 +1030,60 @@
       }
     }
   },
+  "o2Toxicity_esotTitle": "Equivalent Surface Oxygen Time",
+  "o2Toxicity_esotDose": "Since 12 h rest",
+  "o2Toxicity_esotDays": "Diving days: {days} of {allowed}",
+  "@o2Toxicity_esotDays": {
+    "placeholders": {
+      "days": {
+        "type": "Object"
+      },
+      "allowed": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotDaysBeyond": "7+ days: see a diving medical advisor",
+  "o2Toxicity_esotRebreatherNote": "DMAC 35's limits were not written for recreational rebreather diving.",
+  "o2Toxicity_esotSemantics": "{label}: {value} of {limit} ESOT, {percent} percent",
+  "@o2Toxicity_esotSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      },
+      "limit": {
+        "type": "Object"
+      },
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "@o2Toxicity_esotValueSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "value": {
+        "type": "Object"
+      }
+    }
+  },
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} percent",
+  "@o2Toxicity_esotDaysSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "Object"
+      },
+      "percent": {
+        "type": "Object"
+      }
+    }
+  },
   "o2Toxicity_prior": "Prior: {value} OTU",
   "@o2Toxicity_prior": {
     "placeholders": {
