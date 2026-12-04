@@ -212,6 +212,28 @@ void main() {
       );
     });
 
+    testWidgets('the compact panel reads the shown computer\'s ESOT', (
+      tester,
+    ) async {
+      // The source on screen gives 190 for the dive; the default analysis
+      // behind the status gave 210.
+      await tester.pumpWidget(
+        localizedMaterialApp(
+          locale: const Locale('en'),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: CompactO2ToxicityPanel(
+                exposure: const O2Exposure(cnsEnd: 20, otu: 120, esot: 190),
+                esotStatus: _status(start: 100, esot: 210),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('190 ESOT'), findsOneWidget);
+      expect(find.text('290 / 500 ESOT (58%)'), findsOneWidget);
+    });
+
     testWidgets('the compact panel scrubs the dose too', (tester) async {
       await tester.pumpWidget(
         localizedMaterialApp(

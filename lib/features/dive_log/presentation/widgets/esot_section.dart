@@ -19,11 +19,17 @@ class EsotSection extends StatelessWidget {
   /// row reads it, and the dose row reads the carried dose plus it.
   final double? selectedEsot;
 
+  /// The dive's own ESOT as the shown computer read it, when that may differ
+  /// from the analysis [status] was built from (a consolidated dive viewed
+  /// with another source). The dose row is then the carried start plus it.
+  final double? ownEsot;
+
   const EsotSection({
     super.key,
     required this.status,
     this.showThisDive = true,
     this.selectedEsot,
+    this.ownEsot,
   });
 
   @override
@@ -39,9 +45,10 @@ class EsotSection extends StatelessWidget {
     final cursor = selectedEsot;
     // Rounded up against its cap, so a dose a fraction over never reads as
     // exactly at it.
-    final dose = (cursor == null ? status.end.dose : status.start.dose + cursor)
+    final own = cursor ?? ownEsot;
+    final dose = (own == null ? status.end.dose : status.start.dose + own)
         .ceilToDouble();
-    final ownEsot = cursor ?? status.esot;
+    final shownOwn = own ?? status.esot;
     final cap = run.dayCap;
     final dosePercent = cap > 0 ? dose / cap * 100 : 100.0;
 
@@ -66,7 +73,7 @@ class EsotSection extends StatelessWidget {
           Semantics(
             label: l10n.o2Toxicity_esotValueSemantics(
               l10n.o2Toxicity_thisDive,
-              ownEsot.toStringAsFixed(0),
+              shownOwn.toStringAsFixed(0),
             ),
             child: ExcludeSemantics(
               child: Row(
@@ -80,7 +87,7 @@ class EsotSection extends StatelessWidget {
                   ),
                   const SizedBox(width: Spacing.s8),
                   Text(
-                    '${ownEsot.toStringAsFixed(0)} ESOT',
+                    '${shownOwn.toStringAsFixed(0)} ESOT',
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

@@ -1167,7 +1167,11 @@ class ProfileAnalysisService {
     final esotCurve =
         ocGasMetrics?.esotCurve ??
         _calculateEsotCurve(ppO2Curve: ppO2Curve, timestamps: timestamps);
-    final esotGas = isRebreather
+    // A loop with no ppO2 data at all (no cells, no setpoint) reads zero on
+    // every sample: its oxygen is unknown, as on a gauge dive.
+    final esotGas = isRebreather && ppO2Curve.every((p) => p == 0)
+        ? EsotGas.unknown
+        : isRebreather
         ? EsotGas.rebreather
         : (ocGasMetrics?.o2Fractions ?? [o2Fraction]).any(
             (fraction) => fraction > airO2Fraction + 1e-6,

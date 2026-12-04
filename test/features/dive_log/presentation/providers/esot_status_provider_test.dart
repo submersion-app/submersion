@@ -181,6 +181,31 @@ void main() {
     },
   );
 
+  test('a chain known to start inside the window is not a minimum', () async {
+    // A 13 h rest ends just after the window opens (09:00 on 1 April); from
+    // there dives every 10 hours reach the target.
+    await dive('before-gap', DateTime.utc(2026, 3, 31, 18));
+    final target = DateTime.utc(2026, 5, 1, 9);
+    var at = DateTime.utc(2026, 4, 1, 8, 50);
+    var n = 0;
+    while (at.isBefore(target)) {
+      await dive('c${n++}', at);
+      at = at.add(const Duration(hours: 10));
+    }
+    await dive('target', target);
+    final c = ProviderContainer(
+      overrides: [
+        profileAnalysisProvider.overrideWith((ref, id) async => ean32(10)),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    final status = await c.read(esotStatusProvider('target').future);
+
+    expect(status!.start.dose, greaterThan(0));
+    expect(status.start.isMinimum, isFalse);
+  });
+
   test("another diver's dives are not this diver's dose", () async {
     await dive('bob-dive', DateTime.utc(2026, 5, 2, 8), diverId: 'bob');
     await dive('alice-dive', DateTime.utc(2026, 5, 2, 10));
@@ -211,6 +236,24 @@ void main() {
 
     expect(status!.end.dose, 100);
     expect(status.run.highestDose, 100);
+  });
+
+  test('the reach reads the latest end among overlapping dives', () {
+    DiveTimes times(String id, DateTime entry, Duration runtime) => DiveTimes(
+      id: id,
+      dateTime: entry,
+      entryTime: entry,
+      exitTime: entry.add(runtime),
+    );
+    final dives = [
+      // A long logged span with a short dive inside it, as two unmerged
+      // computer logs can be.
+      times('long', DateTime.utc(2026, 5, 1, 8), const Duration(hours: 14)),
+      times('short', DateTime.utc(2026, 5, 1, 8, 30), const Duration(hours: 1)),
+      // 13 h after the short dive ends, but 11 h after the long one does.
+      times('next', DateTime.utc(2026, 5, 1, 22, 30), const Duration(hours: 1)),
+    ];
+    expect(esotReachStart(dives), 0);
   });
 
   test('a dive that is not in the log has no status', () async {

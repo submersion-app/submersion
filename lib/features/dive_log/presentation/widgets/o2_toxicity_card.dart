@@ -570,7 +570,11 @@ class CompactO2ToxicityPanel extends StatelessWidget {
 
         if (esotStatus case final esot?) ...[
           const SizedBox(height: 4),
-          EsotSection(status: esot, selectedEsot: selectedEsot),
+          EsotSection(
+            status: esot,
+            selectedEsot: selectedEsot,
+            ownEsot: exposure.esot,
+          ),
           const SizedBox(height: 8),
         ],
 

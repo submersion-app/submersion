@@ -75,6 +75,12 @@ void main() {
     );
   });
 
+  test('a rebreather dive with no loop ppO2 data is unknown, not zero', () {
+    final analysis = analyze(diveMode: DiveMode.ccr);
+    expect(analysis.o2Exposure.esot, 0);
+    expect(analysis.esotGas, EsotGas.unknown);
+  });
+
   test('a switch to EAN50 steps the curve up like OTU', () {
     const bottomOnly = [ProfileGasSegment(startTimestamp: 0, fN2: 0.68)];
     const withSwitch = [
