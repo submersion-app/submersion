@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:collection/collection.dart';
@@ -33,6 +34,7 @@ import 'package:submersion/features/species_id/data/services/identification_clea
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/carry_on_providers.dart';
 import 'package:submersion/features/species_id/data/services/named_crop_backfill.dart';
 import 'package:submersion/features/species_id/data/services/network_identification_image.dart';
 import 'package:submersion/features/species_id/data/services/naming_bars_fill.dart';
@@ -309,6 +311,7 @@ Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
   await fillIdentificationNamingBarsAtLaunch(container);
   await backfillNamedCropsAtLaunch(container);
   await trimVideoCropsAtLaunch(container);
+  await resumeUnfinishedScansAtLaunch(container);
 }
 
 /// Trims every video this device analysed down to the crops it keeps
@@ -376,6 +379,9 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         crops: ref.watch(identificationCropStoreProvider),
         resolveImage: (item) => identificationImageOf(ref, item),
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
+        // A scan the diver left carries on from a copy here (issue #5334).
+        resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
+        holds: ref.watch(backgroundHoldsProvider),
         taggedSpecies: identifications.taggedSpecies,
         videoRuns: () => visionVideoRuns(defaultTargetPlatform),
         enabled: () =>
@@ -398,6 +404,12 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         boxLimit: () => ref.read(boxLimitNotifierProvider),
       );
       ref.onDispose(service.dispose);
+      // Each logbook opened later carries on its own unfinished scans; the
+      // first is carried on by the launch steps (issue #5334).
+      final generations = DatabaseService.instance.generationChanges.listen(
+        (_) => unawaited(resumeUnfinishedScansAtLaunch(ref.container)),
+      );
+      ref.onDispose(generations.cancel);
       return service;
     });
 
