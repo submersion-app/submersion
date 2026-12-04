@@ -167,7 +167,11 @@ class _SiteSpeciesCardEditorState extends State<SiteSpeciesCardEditor>
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final entry in current)
+                  // By the names shown (issue #656).
+                  for (final entry in expectedSpeciesInDisplayOrder(
+                    current,
+                    l10n,
+                  ))
                     InputChip(
                       label: Text(
                         localizedSpeciesName(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_geometry.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_paint_utils.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
 import 'package:submersion/features/planner/presentation/chart/stop_tag_layouter.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
@@ -34,11 +35,18 @@ class PlanChartSeriesPainter extends CustomPainter {
     required this.ghost,
     this.sourceDive,
     required this.stopTags,
+    this.decoZone = const [],
+    this.decoZoneEntry,
     required this.meanDepthLabel,
     required this.labelStyle,
     required this.tagStyle,
     required this.textDirection,
   });
+
+  /// The deco zone and where the ascent enters it (issue #5275); empty while
+  /// its line is off.
+  final List<CanvasPoint> decoZone;
+  final CanvasPoint? decoZoneEntry;
 
   /// The gas switches the flags mark: the previewed dive's when one is shown, or
   /// the live plan's otherwise, as with the stop tags and the ceiling.
@@ -125,6 +133,19 @@ class PlanChartSeriesPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..style = PaintingStyle.stroke,
       );
+    }
+
+    if (decoZone.isNotEmpty) {
+      paintDecoZone(canvas, geometry, decoZone, palette.decoZoneLine);
+      if (decoZoneEntry case final entry?) {
+        paintDecoZoneEntry(
+          canvas,
+          geometry,
+          entry,
+          color: palette.decoZoneLine,
+          ring: palette.backdrop,
+        );
+      }
     }
 
     // Gas-switch flags: dashed stem from the surface to the switch, pill on
@@ -272,6 +293,8 @@ class PlanChartSeriesPainter extends CustomPainter {
       oldDelegate.series != series ||
       oldDelegate.ghost != ghost ||
       oldDelegate.sourceDive != sourceDive ||
+      !listEquals(oldDelegate.decoZone, decoZone) ||
+      oldDelegate.decoZoneEntry != decoZoneEntry ||
       oldDelegate.meanDepthLabel != meanDepthLabel ||
       !listEquals(oldDelegate.stopTags, stopTags) ||
       oldDelegate.labelStyle != labelStyle ||

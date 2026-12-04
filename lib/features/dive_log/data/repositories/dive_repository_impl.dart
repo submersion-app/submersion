@@ -78,6 +78,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -3570,7 +3571,8 @@ class DiveRepository {
             'd.dive_type, d.dive_mode, '
             'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
             's.name AS site_name, s.country AS site_country, s.country_code AS site_country_code, '
-            's.region AS site_region, s.latitude AS site_latitude, '
+            's.region AS site_region, s.city AS site_city, s.island AS site_island, '
+            's.latitude AS site_latitude, '
             's.longitude AS site_longitude, '
             // Trip identity for the list's group headers (#1193). Four
             // scalars off a primary-key lookup, not a hydrated Trip.
@@ -4497,7 +4499,8 @@ class DiveRepository {
           'd.dive_type, d.dive_mode, '
           'COALESCE(d.entry_time, d.dive_date_time) AS sort_timestamp, '
           's.name AS site_name, s.country AS site_country, s.country_code AS site_country_code, '
-          's.region AS site_region, s.latitude AS site_latitude, '
+          's.region AS site_region, s.city AS site_city, s.island AS site_island, '
+          's.latitude AS site_latitude, '
           's.longitude AS site_longitude, '
           // Trip identity for the list's group headers (#1193).
           't.id AS trip_id, t.name AS trip_name, '
@@ -4619,6 +4622,8 @@ class DiveRepository {
         siteCountry: row.readNullable<String>('site_country'),
         siteCountryCode: row.readNullable<String>('site_country_code'),
         siteRegion: row.readNullable<String>('site_region'),
+        siteCity: row.readNullable<String>('site_city'),
+        siteIsland: row.readNullable<String>('site_island'),
         siteLatitude: row.readNullable<double>('site_latitude'),
         siteLongitude: row.readNullable<double>('site_longitude'),
         tripId: row.readNullable<String>('trip_id'),
@@ -5489,28 +5494,17 @@ class DiveRepository {
     );
   }
 
-  /// The band a sample temperature has to fall in to be believed, Celsius.
-  ///
-  /// The same one every other temperature path applies (the v36 water_temp
-  /// backfill in database.dart, and the four UDDF import checks): a computer
-  /// with no thermistor, or a transmitter standing in for one, reports a
-  /// sentinel such as -128, and taking the raw minimum would put that on the
-  /// dive. `isFinite` covers the decoder's own NaN/infinity.
-  static const double _minPlausibleWaterTempC = -2;
-  static const double _maxPlausibleWaterTempC = 40;
-
   /// Minimum plausible sample temperature across [points], for a dive whose
-  /// `water_temp` column is unset. Some imports populate per-sample
+  /// `water_temp` column is unset. Plausible as
+  /// [ProfileTemperatureStats.isPlausible] has it: a sentinel such as -128
+  /// would otherwise land on the dive. Some imports populate per-sample
   /// temperature but miss the dive-level field. Returns null when [points]
   /// carries no usable temperature.
   static double? _minProfileTemp(List<domain.DiveProfilePoint> points) {
     double? min;
     for (final point in points) {
       final temp = point.temperature;
-      if (temp == null ||
-          !temp.isFinite ||
-          temp < _minPlausibleWaterTempC ||
-          temp > _maxPlausibleWaterTempC) {
+      if (temp == null || !ProfileTemperatureStats.isPlausible(temp)) {
         continue;
       }
       if (min == null || temp < min) min = temp;
@@ -6049,9 +6043,21 @@ class DiveRepository {
     try {
       _log.info('Setting favorite=$isFavorite for dive: $diveId');
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(isFavorite: Value(isFavorite), updatedAt: Value(now)),
-      );
+      final updated =
+          await (_db.update(
+            _db.dives,
+          )..where((t) => t.id.equals(diveId))).write(
+            DivesCompanion(
+              isFavorite: Value(isFavorite),
+              updatedAt: Value(now),
+            ),
+          );
+      // A stale or deleted diveId updates nothing; marking it pending would
+      // leave a sync record pointing at a row that does not exist.
+      if (updated == 0) {
+        _log.info('No dive matched id, skipping favorite update: $diveId');
+        return;
+      }
       await _syncRepository.markRecordPending(
         entityType: 'dives',
         recordId: diveId,

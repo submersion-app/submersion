@@ -4584,6 +4584,54 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Removed {count} backup from the cloud folder} other{Removed {count} backups from the cloud folder}}'**
   String backup_retention_removed(int count);
 
+  /// No description provided for @backup_retention_confirm_bodyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping the last {keep} backups removes these ({size} in all).'**
+  String backup_retention_confirm_bodyAll(int keep, String size);
+
+  /// No description provided for @backup_retention_section_device.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on this device'**
+  String get backup_retention_section_device;
+
+  /// No description provided for @backup_retention_section_cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Other backups in the cloud folder'**
+  String get backup_retention_section_cloud;
+
+  /// No description provided for @backup_retention_where_device.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get backup_retention_where_device;
+
+  /// No description provided for @backup_retention_where_deviceAndCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device and in the cloud folder'**
+  String get backup_retention_where_deviceAndCloud;
+
+  /// No description provided for @backup_retention_where_cloud.
+  ///
+  /// In en, this message translates to:
+  /// **'In the cloud folder'**
+  String get backup_retention_where_cloud;
+
+  /// No description provided for @backup_retention_removedOld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Removed {count} old backup} other{Removed {count} old backups}}'**
+  String backup_retention_removedOld(int count);
+
+  /// No description provided for @backup_schedule_retention_preMigrationNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups taken before an app update are not counted; the last {count} are kept.'**
+  String backup_schedule_retention_preMigrationNote(int count);
+
   /// No description provided for @backup_section_history.
   ///
   /// In en, this message translates to:
@@ -9368,6 +9416,12 @@ abstract class AppLocalizations {
   /// **'Started {date}'**
   String courses_card_started(Object date);
 
+  /// Start date of a course that has not begun yet
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String courses_card_starts(Object date);
+
   /// No description provided for @courses_detail_noTrainingDives.
   ///
   /// In en, this message translates to:
@@ -9773,14 +9827,14 @@ abstract class AppLocalizations {
   /// No description provided for @courses_status_daysSinceStart.
   ///
   /// In en, this message translates to:
-  /// **'{days} days since start'**
-  String courses_status_daysSinceStart(Object days);
+  /// **'{days, plural, =1{1 day since start} other{{days} days since start}}'**
+  String courses_status_daysSinceStart(int days);
 
   /// No description provided for @courses_status_durationDays.
   ///
   /// In en, this message translates to:
-  /// **'{days} days'**
-  String courses_status_durationDays(Object days);
+  /// **'{days, plural, =1{1 day} other{{days} days}}'**
+  String courses_status_durationDays(int days);
 
   /// No description provided for @courses_status_inProgress.
   ///
@@ -9793,6 +9847,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{status}, {duration}'**
   String courses_status_semanticLabel(Object status, Object duration);
+
+  /// Course that has not begun or begins today: calendar days until its start date
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Starts today} =1{Starts tomorrow} other{Starts in {days} days}}'**
+  String courses_status_startsIn(int days);
+
+  /// Status of one course whose start date is after today
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get courses_status_upcoming;
 
   /// No description provided for @courses_template_addsCount.
   ///
@@ -12602,11 +12668,23 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_waterTemp.
+  /// No description provided for @diveLog_detail_stat_minWaterTemp.
   ///
   /// In en, this message translates to:
-  /// **'Water Temp'**
-  String get diveLog_detail_stat_waterTemp;
+  /// **'Min Water Temp'**
+  String get diveLog_detail_stat_minWaterTemp;
+
+  /// No description provided for @diveLog_detail_stat_avgTempValue.
+  ///
+  /// In en, this message translates to:
+  /// **'avg {value}'**
+  String diveLog_detail_stat_avgTempValue(String value);
+
+  /// No description provided for @diveLog_detail_stat_maxTempValue.
+  ///
+  /// In en, this message translates to:
+  /// **'max {value}'**
+  String diveLog_detail_stat_maxTempValue(String value);
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -14675,6 +14753,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV (computer)'**
   String get diveLog_legend_label_computerRmv;
+
+  /// No description provided for @diveLog_legend_label_decoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone'**
+  String get diveLog_legend_label_decoZone;
 
   /// No description provided for @diveLog_legend_label_trim.
   ///
@@ -18198,11 +18282,11 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get diveLog_sources_row_duration;
 
-  /// No description provided for @diveLog_sources_row_waterTemp.
+  /// No description provided for @diveLog_sources_row_minWaterTemp.
   ///
   /// In en, this message translates to:
-  /// **'Water Temp'**
-  String get diveLog_sources_row_waterTemp;
+  /// **'Min Water Temp'**
+  String get diveLog_sources_row_minWaterTemp;
 
   /// No description provided for @diveLog_sources_row_cns.
   ///
@@ -36841,6 +36925,12 @@ abstract class AppLocalizations {
   /// **'Could not be calculated'**
   String get plannerCanvas_results_failed;
 
+  /// No description provided for @plannerCanvas_results_decoZoneFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone from {depth}'**
+  String plannerCanvas_results_decoZoneFrom(String depth);
+
   /// No description provided for @plannerCanvas_results_noDeco.
   ///
   /// In en, this message translates to:
@@ -37188,6 +37278,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile shows buoyancy'**
   String get settings_conflict_field_defaultShowBuoyancy;
+
+  /// No description provided for @settings_conflict_field_defaultShowDecoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile shows deco zone'**
+  String get settings_conflict_field_defaultShowDecoZone;
 
   /// No description provided for @settings_conflict_field_defaultShowTrim.
   ///
@@ -39708,6 +39804,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV (computer)'**
   String get settings_appearance_metric_computerRmv;
+
+  /// No description provided for @settings_appearance_metric_decoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone'**
+  String get settings_appearance_metric_decoZone;
 
   /// No description provided for @settings_appearance_metric_trim.
   ///
@@ -46125,6 +46227,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planned maximum depth'**
   String get settings_conflict_field_summaryMaxDepth;
+
+  /// No description provided for @settings_conflict_field_summaryPrintedRuntimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned runtime on the table'**
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes;
 
   /// No description provided for @settings_conflict_field_summaryRuntimeSeconds.
   ///
@@ -104509,6 +104617,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minutes left at the current depth before the model calls for decompression stops. It counts down while the diver stays deep and grows again on the way up.'**
   String get info_term_ndl_body;
+
+  /// No description provided for @info_term_decoZone_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone'**
+  String get info_term_decoZone_label;
+
+  /// No description provided for @info_term_decoZone_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The depth where the most loaded tissue is exactly at the pressure around you. Shallower than this, you are decompressing.'**
+  String get info_term_decoZone_body;
 
   /// No description provided for @info_term_ceiling_label.
   ///

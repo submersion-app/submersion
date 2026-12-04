@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/certification_entry_display.dart';
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_context.dart';
@@ -255,13 +256,21 @@ class _CourseMultiPickerSheetState
     final agency = context.certificationCatalog
         .agency(course.agency)
         .localizedName(l10n);
-    final started = l10n.courses_card_started(
+    final text = CourseStatusText(
+      l10n,
+      course,
+      today: ref.watch(courseTodayProvider),
+    );
+    final started = text.start(
       ref.watch(unitFormatterProvider).formatDate(course.startDate),
     );
+    final chip = text.isUpcoming
+        ? l10n.courses_status_upcoming
+        : l10n.courses_picker_active;
     final label =
         '$agency ${course.name}, $started'
         '${selected ? ', ${l10n.courses_picker_selected}' : ''}'
-        '${course.isInProgress ? ', ${l10n.courses_picker_active}' : ''}';
+        '${course.isInProgress ? ', $chip' : ''}';
 
     return Semantics(
       label: label,
@@ -279,7 +288,7 @@ class _CourseMultiPickerSheetState
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  l10n.courses_picker_active,
+                  chip,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: colorScheme.onPrimaryContainer,
                   ),

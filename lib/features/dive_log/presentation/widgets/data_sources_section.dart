@@ -595,7 +595,7 @@ class _MetricsRow extends StatelessWidget {
             : '--',
       ),
       (
-        l10n.diveLog_sources_row_waterTemp,
+        l10n.diveLog_sources_row_minWaterTemp,
         units.formatTemperature(source.waterTemp, decimals: 1),
       ),
       (l10n.diveLog_sources_row_cns, _cnsText(source) ?? '--'),

@@ -14,6 +14,7 @@ class RecordCardFrameData {
     required this.isChanged,
     required this.onOpen,
     required this.onDone,
+    this.autofocus = false,
   });
 
   /// Whether the card's editor is showing in place of its read layout.
@@ -24,6 +25,10 @@ class RecordCardFrameData {
 
   final VoidCallback onOpen;
   final VoidCallback onDone;
+
+  /// Whether the card's editor may take the focus as it is built: it is
+  /// the card the diver opened (the controller's `focusCardId`).
+  final bool autofocus;
 }
 
 /// Set by a `RecordCardFrame` around its card. [data] is null while the
@@ -41,10 +46,17 @@ class RecordCardFrameScope extends InheritedWidget {
   static RecordCardFrameData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RecordCardFrameScope>()?.data;
 
+  /// Whether a card editor's first field takes the focus as it is built.
+  /// Inside an open card, only the card the diver opened does (issue
+  /// #5285); an editor shown on its own, outside any frame, does.
+  static bool autofocusOf(BuildContext context) =>
+      maybeOf(context)?.autofocus ?? true;
+
   @override
   bool updateShouldNotify(RecordCardFrameScope oldWidget) =>
       data?.isOpen != oldWidget.data?.isOpen ||
       data?.isChanged != oldWidget.data?.isChanged ||
+      data?.autofocus != oldWidget.data?.autofocus ||
       (data == null) != (oldWidget.data == null);
 }
 

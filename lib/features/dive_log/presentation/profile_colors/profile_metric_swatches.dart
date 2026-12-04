@@ -34,6 +34,8 @@ const List<Color> profileMetricSwatches = [
   ProfileMetricColors.aveloBuoyancy,
   // Brown 400, the trim line's default (#5098).
   ProfileMetricColors.trim,
+  // Teal 700, the deco zone line's default (#5275).
+  ProfileMetricColors.decoZone,
   Color(0xFFE040FB), // Purple A200
   Color(0xFFF50057), // Pink A400
   Color(0xFF00E676), // Green A400

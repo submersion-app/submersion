@@ -37,6 +37,7 @@ Future<Widget> mediaTestApp({
   required Widget home,
   List<Override> overrides = const [],
   MediaSourceData? resolverData,
+  Locale locale = const Locale('en'),
 }) async {
   final base = await getBaseOverrides();
   return ProviderScope(
@@ -46,7 +47,7 @@ Future<Widget> mediaTestApp({
       ...overrides,
     ],
     child: MaterialApp(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: home,

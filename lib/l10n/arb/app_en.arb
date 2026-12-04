@@ -1811,6 +1811,17 @@
   "backup_retention_listFailed": "Could not read the cloud backup folder, so nothing was changed.",
   "backup_retention_removed": "{count, plural, one{Removed {count} backup from the cloud folder} other{Removed {count} backups from the cloud folder}}",
   "@backup_retention_removed": {"placeholders": {"count": {"type": "int"}}},
+  "backup_retention_confirm_bodyAll": "Keeping the last {keep} backups removes these ({size} in all).",
+  "@backup_retention_confirm_bodyAll": {"placeholders": {"keep": {"type": "int"}, "size": {"type": "String"}}},
+  "backup_retention_section_device": "Made on this device",
+  "backup_retention_section_cloud": "Other backups in the cloud folder",
+  "backup_retention_where_device": "On this device",
+  "backup_retention_where_deviceAndCloud": "On this device and in the cloud folder",
+  "backup_retention_where_cloud": "In the cloud folder",
+  "backup_retention_removedOld": "{count, plural, one{Removed {count} old backup} other{Removed {count} old backups}}",
+  "@backup_retention_removedOld": {"placeholders": {"count": {"type": "int"}}},
+  "backup_schedule_retention_preMigrationNote": "Backups taken before an app update are not counted; the last {count} are kept.",
+  "@backup_schedule_retention_preMigrationNote": {"placeholders": {"count": {"type": "int"}}},
   "backup_section_history": "History",
   "backup_status_lastBackup": "Last backup: {time}",
   "@backup_status_lastBackup": {
@@ -3670,6 +3681,7 @@
   "courses_action_sortTitle": "Sort Courses",
   "courses_card_instructor": "Instructor: {name}",
   "courses_card_started": "Started {date}",
+  "courses_card_starts": "Starts {date}",
   "courses_detail_noTrainingDives": "No training dives linked yet",
   "courses_detail_notFound": "Course not found",
   "courses_dialog_complete": "Complete",
@@ -3761,10 +3773,12 @@
   "courses_section_requirements": "Requirements",
   "courses_section_trainingDives": "Training Dives",
   "courses_status_completed": "Completed",
-  "courses_status_daysSinceStart": "{days} days since start",
-  "courses_status_durationDays": "{days} days",
+  "courses_status_daysSinceStart": "{days, plural, =1{1 day since start} other{{days} days since start}}",
+  "courses_status_durationDays": "{days, plural, =1{1 day} other{{days} days}}",
   "courses_status_inProgress": "In Progress",
   "courses_status_semanticLabel": "{status}, {duration}",
+  "courses_status_startsIn": "{days, plural, =0{Starts today} =1{Starts tomorrow} other{Starts in {days} days}}",
+  "courses_status_upcoming": "Upcoming",
   "courses_template_addsCount": "Adds {count} requirements",
   "courses_summary_overview": "Overview",
   "courses_summary_quickActions": "Quick Actions",
@@ -3800,6 +3814,14 @@
   "@courses_card_instructor": {
     "placeholders": {
       "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@courses_card_starts": {
+    "description": "Start date of a course that has not begun yet",
+    "placeholders": {
+      "date": {
         "type": "Object"
       }
     }
@@ -3889,16 +3911,27 @@
   "@courses_status_daysSinceStart": {
     "placeholders": {
       "days": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
   "@courses_status_durationDays": {
     "placeholders": {
       "days": {
-        "type": "Object"
+        "type": "int"
       }
     }
+  },
+  "@courses_status_startsIn": {
+    "description": "Course that has not begun or begins today: calendar days until its start date",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@courses_status_upcoming": {
+    "description": "Status of one course whose start date is after today"
   },
   "@courses_status_semanticLabel": {
     "placeholders": {
@@ -4857,7 +4890,11 @@
   "diveLog_detail_stat_bottomTime": "Bottom Time",
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
-  "diveLog_detail_stat_waterTemp": "Water Temp",
+  "diveLog_detail_stat_minWaterTemp": "Min Water Temp",
+  "diveLog_detail_stat_avgTempValue": "avg {value}",
+  "@diveLog_detail_stat_avgTempValue": {"placeholders": {"value": {"type": "String"}}},
+  "diveLog_detail_stat_maxTempValue": "max {value}",
+  "@diveLog_detail_stat_maxTempValue": {"placeholders": {"value": {"type": "String"}}},
   "diveLog_detail_tagCount": "{count} {count, plural, =1{tag} other{tags}}",
   "diveLog_detail_tideCalculated": "Calculated from tide model",
   "diveLog_detail_tooltip_addToFavorites": "Add to favorites",
@@ -5494,6 +5531,7 @@
   "diveLog_legend_label_aveloBuoyancy": "Avelo buoyancy",
   "diveLog_legend_label_aveloGasRemaining": "Gas remaining",
   "diveLog_legend_label_computerRmv": "RMV (computer)",
+  "diveLog_legend_label_decoZone": "Deco zone",
   "diveLog_legend_label_trim": "Trim",
   "diveLog_legend_source_dc": "DC",
   "diveLog_legend_source_calc": "Calc",
@@ -6552,7 +6590,7 @@
   "diveLog_sources_row_maxDepth": "Max Depth",
   "diveLog_sources_row_avgDepth": "Avg Depth",
   "diveLog_sources_row_duration": "Duration",
-  "diveLog_sources_row_waterTemp": "Water Temp",
+  "diveLog_sources_row_minWaterTemp": "Min Water Temp",
   "diveLog_sources_row_cns": "CNS",
   "diveLog_sources_row_otu": "OTU",
   "diveLog_sources_row_decoAlgorithm": "Deco Algorithm",
@@ -15053,6 +15091,8 @@
   "plannerCanvas_range_title": "Range table",
   "plannerCanvas_results_calculating": "Calculating",
   "plannerCanvas_results_failed": "Could not be calculated",
+  "plannerCanvas_results_decoZoneFrom": "Deco zone from {depth}",
+  "@plannerCanvas_results_decoZoneFrom": {"placeholders": {"depth": {"type": "String"}}},
   "plannerCanvas_results_noDeco": "No decompression required",
   "plannerCanvas_results_updating": "Updating",
   "plannerCanvas_sac_useLogged": "Use logged average ({sac})",
@@ -15156,6 +15196,7 @@
   "planning_disclaimer_dialog_confirm": "I Understand",
   "settings_conflict_field_defaultShowCounterdiffusion": "Profile shows isobaric counterdiffusion",
   "settings_conflict_field_defaultShowBuoyancy": "Profile shows buoyancy",
+  "settings_conflict_field_defaultShowDecoZone": "Profile shows deco zone",
   "settings_conflict_field_defaultShowTrim": "Profile shows trim",
   "settings_conflict_field_defaultShowAveloBuoyancy": "Profile shows Avelo buoyancy",
   "settings_conflict_field_defaultShowAveloGasRemaining": "Profile shows gas remaining",
@@ -15953,6 +15994,7 @@
   "settings_appearance_metric_aveloBuoyancy": "Avelo buoyancy",
   "settings_appearance_metric_aveloGasRemaining": "Gas remaining (Avelo)",
   "settings_appearance_metric_computerRmv": "RMV (computer)",
+  "settings_appearance_metric_decoZone": "Deco zone",
   "settings_appearance_metric_trim": "Trim",
   "settings_appearance_metric_events": "Events",
   "settings_appearance_metric_estimatedTankPressure": "Estimated Cylinder Pressure",
@@ -17396,6 +17438,7 @@
   "settings_conflict_field_strictOrder": "Items in a fixed order",
   "settings_conflict_field_subject": "Searches",
   "settings_conflict_field_summaryMaxDepth": "Planned maximum depth",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Planned runtime on the table",
   "settings_conflict_field_summaryRuntimeSeconds": "Planned runtime",
   "settings_conflict_field_summaryTtsSeconds": "Planned time to surface",
   "settings_conflict_field_supersedesRuleId": "Replaces built-in rule",
@@ -39352,6 +39395,8 @@
   "info_sheet_close": "Close",
   "info_term_ndl_label": "NDL (no-decompression limit)",
   "info_term_ndl_body": "Minutes left at the current depth before the model calls for decompression stops. It counts down while the diver stays deep and grows again on the way up.",
+  "info_term_decoZone_label": "Deco zone",
+  "info_term_decoZone_body": "The depth where the most loaded tissue is exactly at the pressure around you. Shallower than this, you are decompressing.",
   "info_term_ceiling_label": "Ceiling",
   "info_term_ceiling_body": "The shallowest depth the decompression model allows at that moment. Zero means a direct ascent to the surface fits the model.",
   "info_term_decoStops_label": "Deco stops",

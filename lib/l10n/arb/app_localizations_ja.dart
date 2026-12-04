@@ -2894,6 +2894,41 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return '最新の $keep 件を残すと、これらが削除されます(合計 $size)。';
+  }
+
+  @override
+  String get backup_retention_section_device => 'このデバイスで作成';
+
+  @override
+  String get backup_retention_section_cloud => 'クラウドフォルダのその他のバックアップ';
+
+  @override
+  String get backup_retention_where_device => 'このデバイス';
+
+  @override
+  String get backup_retention_where_deviceAndCloud => 'このデバイスとクラウドフォルダ';
+
+  @override
+  String get backup_retention_where_cloud => 'クラウドフォルダ';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '古いバックアップを $count 件削除しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'アプリ更新前のバックアップは数えません。最新の $count 件が保持されます。';
+  }
+
+  @override
   String get backup_section_history => '履歴';
 
   @override
@@ -5774,6 +5809,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return '開始予定$date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives => 'リンクされたトレーニングダイブはまだありません';
 
   @override
@@ -5996,13 +6036,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_status_completed => '修了';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '開始から$days日';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '開始から$days日',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days日間';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日間',
+      one: '1日間',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6012,6 +6063,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status、$duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days日後に開始',
+      one: '明日開始',
+      zero: '今日開始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => '開始前';
 
   @override
   String courses_template_addsCount(int count) {
@@ -7776,7 +7842,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'ランタイム';
 
   @override
-  String get diveLog_detail_stat_waterTemp => '水温';
+  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return '最高 $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -8958,6 +9034,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get diveLog_legend_label_decoZone => '減圧ゾーン';
 
   @override
   String get diveLog_legend_label_trim => 'トリム';
@@ -11088,7 +11167,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_sources_row_duration => '時間';
 
   @override
-  String get diveLog_sources_row_waterTemp => '水温';
+  String get diveLog_sources_row_minWaterTemp => '最低水温';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -22586,6 +22665,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerCanvas_results_failed => '計算できませんでした';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return '減圧ゾーンの開始: $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => '減圧不要';
 
   @override
@@ -22774,6 +22858,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'プロファイルに浮力を表示';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone => 'プロファイルに減圧ゾーンを表示';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'プロファイルにトリムを表示';
@@ -24295,6 +24382,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（コンピューター）';
+
+  @override
+  String get settings_appearance_metric_decoZone => '減圧ゾーン';
 
   @override
   String get settings_appearance_metric_trim => 'トリム';
@@ -27930,6 +28020,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => '予定最大水深';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      '表の予定ランタイム';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => '予定ランタイム';
@@ -64248,6 +64342,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       '減圧モデルが減圧停止を必要とするまでに、現在の水深で残っている時間（分）です。深い水深にとどまる間は減っていき、浮上すると再び増えます。';
+
+  @override
+  String get info_term_decoZone_label => '減圧ゾーン';
+
+  @override
+  String get info_term_decoZone_body =>
+      '最も負荷の高い組織がちょうど周囲圧と等しくなる水深です。これより浅いと減圧が進みます。';
 
   @override
   String get info_term_ceiling_label => 'シーリング';

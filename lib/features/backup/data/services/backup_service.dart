@@ -192,6 +192,13 @@ class BackupService {
   /// network, and well inside the 10 minutes Android gives a background
   /// worker after its upload.
   static const Duration defaultCloudListingTimeout = Duration(seconds: 60);
+
+  /// The end of the last prune of each history store in this isolate, so the
+  /// next one waits for it (PR #5305 review). Kept per store rather than per
+  /// service, since the provider may build a new service while a prune is
+  /// still running.
+  static final _pruneTails = Expando<Future<void>>('backup prune');
+
   final _log = LoggerService.forClass(BackupService);
   final _uuid = const Uuid();
 

@@ -101,12 +101,17 @@ class CompactDecoStatusCard extends ConsumerWidget {
   /// the media thumbnails jumped under a finger or a pointer sweeping them.
   final List<DecoStatus> diveStatuses;
 
+  /// The deco zone at [status]'s moment in meters, negative above the
+  /// surface (issue #5275). Null on a dive that owed no deco.
+  final double? decoZoneMeters;
+
   const CompactDecoStatusCard({
     super.key,
     required this.status,
     this.gfSource,
     this.subtitle,
     this.diveStatuses = const [],
+    this.decoZoneMeters,
   });
 
   @override
@@ -186,6 +191,7 @@ class CompactDecoStatusCard extends ConsumerWidget {
             infoUnits(context),
             inDeco: status.inDeco,
             hasStops: status.decoStops.isNotEmpty,
+            hasDecoZone: decoZoneMeters != null,
           ),
         ),
       ],
@@ -214,6 +220,17 @@ class CompactDecoStatusCard extends ConsumerWidget {
             colorScheme: colorScheme,
           ),
         ),
+
+        if (decoZoneMeters case final zone?)
+          Expanded(
+            child: _buildCompactMetric(
+              context,
+              value: zone > 0 ? units.formatDepth(zone) : '-',
+              label: context.l10n.diveLog_legend_label_decoZone,
+              textTheme: textTheme,
+              colorScheme: colorScheme,
+            ),
+          ),
 
         // TTS
         Expanded(
@@ -264,28 +281,18 @@ class CompactDecoStatusCard extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Column(
           children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                value,
-                maxLines: 1,
-                style: textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+            _fittedLine(
+              value,
+              textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             // One line, as the value: NDL becomes Ceiling as the cursor
             // enters deco, and a label that wrapped at a large text size
             // changed the card's height (issue #5217).
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                label,
-                maxLines: 1,
-                style: textTheme.labelSmall?.copyWith(
-                  fontSize: 10,
-                  color: colorScheme.onSurfaceVariant,
-                ),
+            _fittedLine(
+              label,
+              textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -293,6 +300,19 @@ class CompactDecoStatusCard extends ConsumerWidget {
       ),
     );
   }
+
+  /// [text] shrunk to fit on one line, on a line of constant height: scaled
+  /// text is shorter, and the card must not move with it (issue #5217).
+  Widget _fittedLine(String text, TextStyle? style) => Stack(
+    alignment: Alignment.center,
+    children: [
+      ExcludeSemantics(child: Text('', style: style)),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, maxLines: 1, style: style),
+      ),
+    ],
+  );
 
   Widget _buildBottomRow(
     BuildContext context,

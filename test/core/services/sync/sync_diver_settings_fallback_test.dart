@@ -683,6 +683,47 @@ void main() {
     expect(row.defaultShowComputerRmv, isFalse);
   });
 
+  test('applies a pre-v410 diver_settings payload missing the deco zone '
+      'default', () async {
+    await db.customStatement('PRAGMA foreign_keys = OFF');
+
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.diverSettings)
+        .insert(
+          DiverSettingsCompanion.insert(
+            id: 'ds-decozone',
+            diverId: 'diver-decozone',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
+    final exported = await serializer.fetchRecord(
+      'diverSettings',
+      'ds-decozone',
+    );
+    expect(exported, isNotNull);
+
+    // A peer still on v409 exports neither. The visibility column is NOT
+    // NULL; the schema-defaults pass must fill it from its Drift default, or
+    // DiverSetting.fromJson would throw (#5275).
+    final legacy = Map<String, dynamic>.from(exported!)
+      ..remove('defaultShowDecoZone')
+      ..remove('profileColorDecoZone');
+
+    await (db.delete(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-decozone'))).go();
+
+    await serializer.upsertRecord('diverSettings', legacy);
+
+    final row = await (db.select(
+      db.diverSettings,
+    )..where((t) => t.id.equals('ds-decozone'))).getSingle();
+    expect(row.defaultShowDecoZone, isFalse);
+    expect(row.profileColorDecoZone, isNull);
+  });
+
   test('applies a pre-v406 diver_settings payload missing the trim line '
       'default', () async {
     await db.customStatement('PRAGMA foreign_keys = OFF');

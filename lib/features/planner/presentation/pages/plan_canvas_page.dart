@@ -643,13 +643,7 @@ class _PlanCanvasPageState extends ConsumerState<PlanCanvasPage>
     if (ref.read(planSeriesNotifierProvider).savesAsSeries) {
       await saveCurrentSeries(ref.container);
     } else {
-      await notifier.save(
-        summary: PlanSummaryData(
-          maxDepth: outcome.maxDepth,
-          runtimeSeconds: outcome.runtimeSeconds,
-          ttsSeconds: outcome.ttsAtBottom,
-        ),
-      );
+      await notifier.save(summary: PlanSummaryData.fromOutcome(outcome));
     }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(

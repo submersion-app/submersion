@@ -253,6 +253,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setDefaultShowAveloGasRemaining(!d.defaultShowAveloGasRemaining),
     n.setDefaultShowComputerRmv(!d.defaultShowComputerRmv),
     n.setDefaultShowTrim(!d.defaultShowTrim),
+    n.setDefaultShowDecoZone(!d.defaultShowDecoZone),
     n.setDefaultShowEstimatedTankPressure(!d.defaultShowEstimatedTankPressure),
     n.setDefaultShowAscentRateLine(!d.defaultShowAscentRateLine),
     n.setNotificationsEnabled(false),

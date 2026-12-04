@@ -450,6 +450,7 @@ class DiverSettingsRepository {
                 ),
                 defaultShowComputerRmv: Value(s.defaultShowComputerRmv),
                 defaultShowTrim: Value(s.defaultShowTrim),
+                defaultShowDecoZone: Value(s.defaultShowDecoZone),
                 favouriteDiveTypeIds: Value(
                   _encodeDisabledRules(s.favouriteDiveTypeIds),
                 ),
@@ -873,6 +874,7 @@ class DiverSettingsRepository {
       ),
       defaultShowComputerRmv: Value(settings.defaultShowComputerRmv),
       defaultShowTrim: Value(settings.defaultShowTrim),
+      defaultShowDecoZone: Value(settings.defaultShowDecoZone),
       favouriteDiveTypeIds: Value(
         _encodeDisabledRules(settings.favouriteDiveTypeIds),
       ),
@@ -1179,6 +1181,7 @@ class DiverSettingsRepository {
       defaultShowAveloGasRemaining: row.defaultShowAveloGasRemaining,
       defaultShowComputerRmv: row.defaultShowComputerRmv,
       defaultShowTrim: row.defaultShowTrim,
+      defaultShowDecoZone: row.defaultShowDecoZone,
       favouriteDiveTypeIds: _decodeDisabledRules(row.favouriteDiveTypeIds),
       defaultShowEstimatedTankPressure: row.defaultShowEstimatedTankPressure,
       defaultShowAscentRateLine: row.defaultShowAscentRateLine,

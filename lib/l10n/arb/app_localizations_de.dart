@@ -2994,6 +2994,44 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Wenn die letzten $keep Sicherungen behalten werden, werden diese entfernt ($size insgesamt).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Auf diesem Gerät erstellt';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Weitere Sicherungen im Cloud-Ordner';
+
+  @override
+  String get backup_retention_where_device => 'Auf diesem Gerät';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Auf diesem Gerät und im Cloud-Ordner';
+
+  @override
+  String get backup_retention_where_cloud => 'Im Cloud-Ordner';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alte Sicherungen entfernt',
+      one: '$count alte Sicherung entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Sicherungen vor einem App-Update werden nicht mitgezählt; die letzten $count bleiben erhalten.';
+  }
+
+  @override
   String get backup_section_history => 'Verlauf';
 
   @override
@@ -6002,6 +6040,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Beginnt am $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Noch keine Ausbildungstauchgänge verknüpft';
 
@@ -6231,13 +6274,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get courses_status_completed => 'Abgeschlossen';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days Tage seit Beginn';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage seit Beginn',
+      one: '1 Tag seit Beginn',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days Tage';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage',
+      one: '$days Tag',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6247,6 +6302,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Beginnt in $days Tagen',
+      one: 'Beginnt morgen',
+      zero: 'Beginnt heute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Bevorstehend';
 
   @override
   String courses_template_addsCount(int count) {
@@ -8068,7 +8138,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Laufzeit';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Wassertemp.';
+  String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'Ø $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max. $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9298,6 +9378,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (Tauchcomputer)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Dekozone';
 
   @override
   String get diveLog_legend_label_trim => 'Trimm';
@@ -11499,7 +11582,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Dauer';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Wassertemp.';
+  String get diveLog_sources_row_minWaterTemp => 'Min. Wassertemp.';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23416,6 +23499,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Konnte nicht berechnet werden';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Dekozone ab $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Keine Dekompression erforderlich';
 
   @override
@@ -23612,6 +23700,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profil zeigt Auftrieb';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profil zeigt Dekozone';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Profil zeigt Trimm';
@@ -25207,6 +25299,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (Tauchcomputer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Dekozone';
 
   @override
   String get settings_appearance_metric_trim => 'Trimm';
@@ -29143,6 +29238,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Geplante maximale Tiefe';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Geplante Laufzeit laut Tabelle';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
@@ -66854,6 +66953,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minuten, die auf der aktuellen Tiefe bleiben, bevor das Modell Dekompressionsstopps verlangt. Der Wert sinkt, solange der Taucher tief bleibt, und steigt beim Aufstieg wieder.';
+
+  @override
+  String get info_term_decoZone_label => 'Dekozone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'Die Tiefe, in der das am stärksten gesättigte Gewebe genau den Umgebungsdruck hat. Flacher als das dekomprimierst du.';
 
   @override
   String get info_term_ceiling_label => 'Deko-Ceiling';

@@ -18,6 +18,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_chart_overla
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_series_painter.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_top_readouts.dart';
+import 'package:submersion/features/planner/presentation/chart/plan_deco_zone_provider.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_issue_marker_layer.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_plot_clipper.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.dart';
@@ -270,7 +271,8 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
     final sourceDive = ref.watch(sourceDiveOverlaySeriesProvider);
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final palette = PlanChartPalette.of(theme);
+    final decoZone = ref.watch(planChartDecoZoneProvider);
+    final palette = PlanChartPalette.of(theme, decoZone: decoZone.color);
 
     if (series.isEmpty) {
       // The Listener goes with the chart, so a drag in progress never sees
@@ -290,13 +292,7 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
 
     // Axes stretch to cover every drawn series: plan, ghost and the source
     // dive's actual profile.
-    var maxTime = series.maxTimeSeconds;
-    var maxDepth = series.maxDepth;
-    for (final extra in [ghost, sourceDive]) {
-      if (extra == null) continue;
-      if (extra.maxTimeSeconds > maxTime) maxTime = extra.maxTimeSeconds;
-      if (extra.maxDepth > maxDepth) maxDepth = extra.maxDepth;
-    }
+    var (:maxTime, :maxDepth) = planChartExtent([series, ghost, sourceDive]);
     final labelStyle =
         theme.textTheme.labelSmall ?? const TextStyle(fontSize: 10);
     final tagStyle = (theme.textTheme.labelSmall ?? const TextStyle()).copyWith(
@@ -707,6 +703,8 @@ class _PlanProfileChartState extends ConsumerState<PlanProfileChart> {
                               ghost: ghost,
                               sourceDive: sourceDive,
                               stopTags: stopTags,
+                              decoZone: decoZone.line,
+                              decoZoneEntry: decoZone.entry,
                               meanDepthLabel: meanDepthLabel,
                               labelStyle: labelStyle,
                               tagStyle: tagStyle,

@@ -43,6 +43,23 @@ enum FieldDimension {
   none,
 }
 
+/// The rows a text field also shows translated, by the text typed.
+///
+/// Built-in species are stored with English names and descriptions and shown
+/// in the diver's language (issue #656), so a condition on the column alone
+/// cannot match what is on screen. [values] gets a typed value and whether
+/// the operator asks for the whole text (`=`, `!=`, `in`) or a part
+/// (`contains`), and returns the ids whose translation matches; [sql] names
+/// them, with `{values}` standing for their placeholders. The compiler adds
+/// them to the column's own match, so it stays free of the active locale.
+@immutable
+class TranslatedTextMatch {
+  final String sql;
+  final Iterable<String> Function(String text, {required bool whole}) values;
+
+  const TranslatedTextMatch({required this.sql, required this.values});
+}
+
 const Set<QueryOp> kOrderingOps = {
   QueryOp.eq,
   QueryOp.neq,
@@ -137,6 +154,10 @@ class QueryField {
   /// inside weight's emptySql, the profile tables inside deco), for ticks.
   final List<String> tables;
 
+  /// For a [FieldType.text] field whose built-in rows show a translation:
+  /// how a typed value reaches them. Null for ordinary fields.
+  final TranslatedTextMatch? translated;
+
   const QueryField({
     required this.key,
     this.aliases = const [],
@@ -156,6 +177,7 @@ class QueryField {
     this.displayDecimals,
     this.dateFrame = DateFrame.wallClockUtc,
     this.tables = const [],
+    this.translated,
   }) : _ops = ops;
 
   static Set<QueryOp> _defaultOps(FieldType type) => switch (type) {

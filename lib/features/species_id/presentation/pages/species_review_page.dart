@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
@@ -154,7 +155,13 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             ],
           ),
         ),
-        for (final row in group.tagged) _row(row),
+        // The rules order the tags by their stored English names; list them
+        // by the names shown (issue #656).
+        for (final row in sortedByText(
+          group.tagged,
+          (row) => reviewRowName(l10n, row),
+        ))
+          _row(row),
       ],
       if (group.suggested.isNotEmpty) ...[
         section(l10n.speciesReview_suggested),

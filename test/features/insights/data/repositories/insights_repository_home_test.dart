@@ -259,10 +259,20 @@ void main() {
         recentDives: 2,
         limit: 5,
       );
-      expect(rows.map((r) => (r.name, r.diveCount)).toList(), [
-        ('Green turtle', 2),
-        ('French angelfish', 1),
+      expect(rows.map((r) => (r.id, r.name, r.diveCount)).toList(), [
+        ('turtle', 'Green turtle', 2),
+        ('angel', 'French angelfish', 1),
       ]);
+    });
+
+    // The home panel breaks count ties by the localized name, so it reads
+    // every row and makes the cut itself (issue #656).
+    test('no limit returns every species seen', () async {
+      final rows = await repository.getRecentSpeciesSightings(
+        recentDives: 3,
+        limit: null,
+      );
+      expect(rows.map((r) => r.id), ['turtle', 'angel', 'moray']);
     });
   });
 

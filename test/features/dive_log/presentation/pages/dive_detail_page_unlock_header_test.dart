@@ -316,10 +316,11 @@ void main() {
         ],
       );
 
+      // The bar's heart is left out: it saves the favourite at once by
+      // design (issue #5298).
       for (final target in [
         find.byIcon(Icons.close),
         find.text('Create Site'),
-        find.byIcon(Icons.favorite),
       ]) {
         await tester.tap(target.first, warnIfMissed: false);
         await settle(tester);

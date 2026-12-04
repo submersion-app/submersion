@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 
@@ -94,6 +95,108 @@ void main() {
         final summary = DiveSummary.fromDive(dive);
         expect(summary.bottomTime, isNull);
         expect(summary.runtime, isNull);
+      });
+    });
+
+    // The list row's location must read the same as the full dive's
+    // DiveSite.locationString, city included (issue #5277).
+    group('siteLocation', () {
+      DiveSummary located({
+        String? city,
+        String? island,
+        String? region,
+        String? country,
+      }) => DiveSummary(
+        id: 'dive-loc',
+        dateTime: now,
+        sortTimestamp: now.millisecondsSinceEpoch,
+        siteCity: city,
+        siteIsland: island,
+        siteRegion: region,
+        siteCountry: country,
+      );
+
+      test('leads with the city before region and country', () {
+        expect(
+          located(
+            city: 'St Malo',
+            region: 'Bretagne',
+            country: 'France',
+          ).siteLocation,
+          'St Malo \u00b7 Bretagne, France',
+        );
+      });
+
+      test('falls back to the island when there is no city', () {
+        expect(
+          located(island: 'Gozo', country: 'Malta').siteLocation,
+          'Gozo \u00b7 Malta',
+        );
+      });
+
+      test('prefers the city over the island', () {
+        expect(
+          located(city: 'Victoria', island: 'Gozo').siteLocation,
+          'Victoria',
+        );
+      });
+
+      test('keeps region and country alone when there is no locality', () {
+        expect(
+          located(region: 'Bretagne', country: 'France').siteLocation,
+          'Bretagne, France',
+        );
+      });
+
+      test('ignores whitespace-only parts and is null when empty', () {
+        expect(located(city: '  ', region: ' ').siteLocation, isNull);
+        expect(located().siteLocation, isNull);
+      });
+
+      test('matches DiveSite.locationString through fromDive', () {
+        const site = DiveSite(
+          id: 's1',
+          name: 'Le Fort',
+          city: 'St Malo',
+          island: 'Ignored',
+          region: 'Bretagne',
+          country: 'France',
+        );
+        final dive = Dive(
+          id: 'dive-site',
+          dateTime: now,
+          site: site,
+          tanks: const [],
+          profile: const [],
+          gear: looseGear(const []),
+          notes: '',
+          photoIds: const [],
+          sightings: const [],
+          weights: const [],
+          tags: const [],
+        );
+
+        final summary = DiveSummary.fromDive(dive);
+
+        expect(summary.siteCity, 'St Malo');
+        expect(summary.siteIsland, 'Ignored');
+        expect(summary.siteLocation, site.locationString);
+      });
+
+      test('copyWith carries the city and island', () {
+        final copy = located(
+          city: 'St Malo',
+          island: 'Gozo',
+        ).copyWith(rating: 3);
+        expect(copy.siteCity, 'St Malo');
+        expect(copy.siteIsland, 'Gozo');
+      });
+
+      test('equality notices a different city', () {
+        expect(
+          located(city: 'St Malo'),
+          isNot(equals(located(city: 'Dinard'))),
+        );
       });
     });
 

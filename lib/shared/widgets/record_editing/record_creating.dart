@@ -214,13 +214,16 @@ mixin RecordCreating<W extends ConsumerStatefulWidget, T>
   }
 
   /// Opens the cards in [ids], laid out anew by a change to [session]'s
-  /// record, once the change has been told: opening one tells again.
+  /// record, once the change has been told: opening one tells again. None
+  /// takes the focus from the field the diver is in.
   void _openLaidOutAnew(EditSession<T> session, Set<String> ids) {
     final controller = editController;
     Future.microtask(() {
       if (!mounted || controller.session != session) return;
       for (final id in ids) {
-        if (!controller.openCardIds.contains(id)) controller.openCard(id);
+        if (!controller.openCardIds.contains(id)) {
+          controller.openCard(id, focus: false);
+        }
       }
     });
   }

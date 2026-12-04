@@ -68,7 +68,7 @@ class _SourceComparisonGrid extends StatelessWidget {
             : null,
       ),
       (
-        l10n.diveLog_sources_row_waterTemp,
+        l10n.diveLog_sources_row_minWaterTemp,
         (s) => s.waterTemp != null
             ? units.formatTemperature(s.waterTemp!, decimals: 1)
             : null,

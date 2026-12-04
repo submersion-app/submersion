@@ -19,6 +19,8 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:meta/meta.dart';
+
 const int _arrayLength = 16;
 
 /// ln(2), precomputed (dart:math has no ln2 constant).
@@ -370,6 +372,9 @@ class VpmBAlgorithm {
   double _rate = 0.0;
   double _stepSize = 0.0;
   double _depthStartOfDecoZone = 0.0;
+
+  @visibleForTesting
+  double get depthStartOfDecoZone => _depthStartOfDecoZone;
   double _firstStopDepth = 0.0;
   double _decoStopDepth = 0.0;
   double _ascentCeilingDepth = 0.0;

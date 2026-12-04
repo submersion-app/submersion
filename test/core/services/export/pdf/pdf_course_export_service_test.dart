@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,9 +112,10 @@ void main() {
     List<Dive> dives, {
     UnitFormatter units = metric,
     PdfLocalization? localization,
+    Course? of,
   }) async {
     final path = await service.exportCourseTrainingLogToPdf(
-      course,
+      of ?? course,
       dives,
       dates: isoDates,
       units: units,
@@ -123,6 +125,22 @@ void main() {
     expect(String.fromCharCodes(bytes.take(4)), '%PDF');
     return pdfVisibleText(bytes);
   }
+
+  test('the status of a course still to come is Upcoming (#5281)', () async {
+    final open = course.clearCompletionDate();
+    final before = await withClock(
+      Clock.fixed(DateTime(2026, 5, 24, 20)),
+      () => exportText([], of: open),
+    );
+    expect(before, contains('Upcoming'));
+    expect(before, isNot(contains('In Progress')));
+
+    final onTheDay = await withClock(
+      Clock.fixed(DateTime(2026, 5, 27, 8)),
+      () => exportText([], of: open),
+    );
+    expect(onTheDay, contains('In Progress'));
+  });
 
   test('Total Minutes sums runtime, not bottom time', () async {
     final text = await exportText([

@@ -35,7 +35,8 @@ void main() {
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(403));
+    // A later rung may raise it (v411 did); this one did not.
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(403));
   });
 
   test('upgrading from v402 adds a null preferred_currency_codes and keeps '

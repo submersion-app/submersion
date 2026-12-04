@@ -11,6 +11,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// Opens the online species lookup with [query] typed in, as the old edit
 /// form did; a seam, so a page test can answer for it.
@@ -98,7 +99,7 @@ class _SpeciesHeaderCardEditorState
             TextField(
               key: const ValueKey('species_header_common_name'),
               controller: _common.controller,
-              autofocus: true,
+              autofocus: RecordCardFrameScope.autofocusOf(context),
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: l10n.marineLife_speciesEdit_commonNameLabel,

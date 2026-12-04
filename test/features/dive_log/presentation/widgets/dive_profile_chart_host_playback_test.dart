@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_c
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 
 /// The inline chart host must not subscribe to playback state (#2231).
@@ -47,7 +49,10 @@ void main() {
 
   /// Pumps the host until every async chart input has settled, so a later
   /// rebuild can only have come from the playback ticker.
-  Future<(Dive, ProviderContainer)> pumpHost(WidgetTester tester) async {
+  Future<(Dive, ProviderContainer)> pumpHost(
+    WidgetTester tester, {
+    ProfileAnalysis? analysis,
+  }) async {
     final dive = createTestDiveWithBottomTime().copyWith(profile: profile);
     final base = await getBaseOverrides();
 
@@ -75,7 +80,7 @@ void main() {
           sourceProfileAnalysisProvider((
             diveId: dive.id,
             sourceId: null,
-          )).overrideWith((ref) async => null),
+          )).overrideWith((ref) async => analysis),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -100,6 +105,18 @@ void main() {
     );
     return (dive, container);
   }
+
+  testWidgets('the host hands the chart the deco zone (#5275)', (tester) async {
+    final analysis = decoZoneAnalysis();
+    expect(analysis.decoZoneCurve, isNotEmpty);
+    await pumpHost(tester, analysis: analysis);
+
+    final chart = tester.widget<DiveProfileChart>(
+      find.byType(DiveProfileChart),
+    );
+    expect(identical(chart.decoZoneCurve, analysis.decoZoneCurve), isTrue);
+    expect(chart.decoZoneEntry, isNotNull);
+  });
 
   testWidgets('a playback tick does not rebuild the inline chart host', (
     tester,

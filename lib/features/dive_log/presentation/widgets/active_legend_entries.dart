@@ -280,7 +280,7 @@ List<ActiveLegendEntry> activeLegendEntries(
   // Decompression
   addPerSource(
     LegendMetric.decoStops,
-    config.hasDecoStopCurve,
+    config.hasDecoStopCurve && !config.hidesActiveDecoStops,
     state.showDecoStops,
     l10n.diveLog_legend_label_decoStops,
     ProfileMetricColors.decoStops,
@@ -295,6 +295,12 @@ List<ActiveLegendEntry> activeLegendEntries(
       context,
       calculated: overlay.labelCeilingAsCalculated,
     ),
+  );
+  add(
+    config.hasDecoZone,
+    state.showDecoZone,
+    l10n.diveLog_legend_label_decoZone,
+    palette.colorOf(ProfileMetric.decoZone),
   );
   addPerSource(
     LegendMetric.ndl,

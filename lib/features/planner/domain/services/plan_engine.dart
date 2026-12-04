@@ -19,12 +19,14 @@ import 'package:submersion/core/deco/o2_toxicity_calculator.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/issue_onset.dart';
 import 'package:submersion/features/planner/domain/services/otu_issue.dart';
+import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
@@ -1048,7 +1050,7 @@ class PlanEngine {
     // The same replay walks the authored legs at that resolution, so it is
     // also where a leg that takes the diver above the ceiling shows up, and
     // it ends at the surface, so its last state is the surfaced tissue.
-    final (:trace, :breaches, :surfaced) = _ceilingTrace(
+    final (:trace, :decoZone, :breaches, :surfaced) = _ceilingTrace(
       model,
       plan,
       legs,
@@ -1173,6 +1175,8 @@ class PlanEngine {
       tissueTimeline: timeline,
       surfacedTissue: surfaced,
       ceilingTrace: trace,
+      decoZoneTrace: decoZone,
+      ascentStartSeconds: planAscentStartSeconds(legs),
     );
   }
 
@@ -1180,6 +1184,23 @@ class PlanEngine {
   /// enough that the chart draws a smooth curve, coarse enough that even
   /// a long technical plan stays a few hundred samples.
   static const ceilingSampleSeconds = 30;
+
+  /// A ceiling at or below this depth (in meters) counts as clear to the
+  /// surface. Deliberately tiny: it exists only to absorb the sub-centimeter
+  /// residue that gradient-factor interpolation leaves on the final sample
+  /// of [PlanOutcome.ceilingTrace], not to hide a real obligation. A larger
+  /// value would end each run at a sample that is still meters deep, so the
+  /// band would cut off in mid-water instead of tapering to the surface.
+  static const clearCeilingEpsilon = 0.05;
+
+  /// [samples] of a dive whose ceiling is [ceilingTrace]: none unless it owed
+  /// deco, since every dive surfaces supersaturated (issue #5275).
+  static List<DecoZoneSample> decoZoneWhenOwed(
+    List<DecoZoneSample> samples,
+    List<(int, double)> ceilingTrace,
+  ) => ceilingTrace.any((point) => point.$2 > clearCeilingEpsilon)
+      ? samples
+      : const [];
 
   /// Replays the dive (user segments, then the computed travel legs and
   /// stops) on a scratch tissue state, sampling the ceiling every
@@ -1203,6 +1224,7 @@ class PlanEngine {
   /// reaching the surface, stops and air breaks included.
   ({
     List<(int, double)> trace,
+    List<DecoZoneSample> decoZone,
     Iterable<_CeilingBreach> breaches,
     BuhlmannState surfaced,
   })
@@ -1216,6 +1238,7 @@ class PlanEngine {
     TissueState initialState,
   ) {
     final trace = <(int, double)>[];
+    final decoZone = <DecoZoneSample>[];
     // Keyed by the authored segment, so the stretches one segment expands
     // into (a rate-split travel and hold, the two sides of a setpoint switch)
     // report as that one segment.
@@ -1270,6 +1293,11 @@ class PlanEngine {
         final ceiling = owesDeco ? model.ceilingMeters(traceState) : 0.0;
         if (elapsed % ceilingSampleSeconds == 0 || elapsed == durationSeconds) {
           trace.add((runtime, ceiling));
+          decoZone.add((
+            seconds: runtime,
+            depthMeters: legEnd,
+            zoneMeters: model.decoZoneMeters(traceState),
+          ));
         }
         // The scheduler's own test for leaving a stop: the ceiling may not be
         // above the diver at any point of the leg, arrival included
@@ -1382,6 +1410,7 @@ class PlanEngine {
 
     return (
       trace: trace,
+      decoZone: decoZoneWhenOwed(decoZone, trace),
       breaches: breaches.values,
       surfaced: traceState as BuhlmannState,
     );

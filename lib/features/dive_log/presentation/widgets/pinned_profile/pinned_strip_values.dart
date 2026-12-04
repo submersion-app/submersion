@@ -125,12 +125,14 @@ String _ceilMinutes(int seconds) => '${(seconds / 60).ceil()}';
 ///
 /// Labels are the full chart's tooltip labels, and each bullet is the colour
 /// the strip draws that line in: [palette], the diver's chart colours, or
-/// the defaults without one.
+/// the defaults without one. With [hidesStops] the strip draws no stop,
+/// so the tooltip names none either, as the full chart's.
 List<TooltipRow> pinnedStripTooltipRows(
   PinnedStripValues values,
   UnitFormatter units,
   AppLocalizations l10n, {
   ProfileMetricPalette? palette,
+  bool hidesStops = false,
 }) {
   Color colorOf(ProfileMetric metric) =>
       palette?.colorOf(metric) ?? metric.defaultColor!;
@@ -170,14 +172,15 @@ List<TooltipRow> pinnedStripTooltipRows(
       ],
       // Rounded up, as the deco status card's stop chips are.
       StopSlot(:final depthMeters, :final durationSeconds) => [
-        TooltipRow(
-          label: l10n.diveLog_tooltip_decoStop,
-          value: [
-            units.formatDepth(depthMeters, decimals: 0),
-            l10n.diveLog_deco_minutesValue(_ceilMinutes(durationSeconds)),
-          ].join(' · '),
-          bulletColor: decoStopBandColor,
-        ),
+        if (!hidesStops)
+          TooltipRow(
+            label: l10n.diveLog_tooltip_decoStop,
+            value: [
+              units.formatDepth(depthMeters, decimals: 0),
+              l10n.diveLog_deco_minutesValue(_ceilMinutes(durationSeconds)),
+            ].join(' · '),
+            bulletColor: decoStopBandColor,
+          ),
         TooltipRow(
           label: l10n.diveLog_tooltip_ceiling,
           // Zero is a cleared ceiling, not a depth, as the chart reads it.

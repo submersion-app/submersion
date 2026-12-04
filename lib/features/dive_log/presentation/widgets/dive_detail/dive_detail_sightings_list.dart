@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/presentation/widgets/dive_sighting_row.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -85,7 +86,8 @@ class _DiveSightingsListState extends State<DiveSightingsList> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final all = widget.sightings;
+    // Read by the names shown, before a collapsed list cuts it (issue #656).
+    final all = sightingsInDisplayOrder(widget.sightings, l10n);
     final collapsible = all.length > kSightingsCollapseAbove;
     final shown = collapsible && !_expanded
         ? all.take(kSightingsCollapsedCount).toList()

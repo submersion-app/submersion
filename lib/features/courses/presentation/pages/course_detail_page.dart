@@ -20,6 +20,7 @@ import 'package:submersion/features/certifications/presentation/certification_ti
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
+import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/features/courses/presentation/editing/course_certifications_sitting.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_cards.dart';
@@ -238,7 +239,7 @@ class _CourseDetailContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _framed(CourseCardId.status, _buildStatusCard(context)),
+          _framed(CourseCardId.status, _buildStatusCard(context, ref)),
           const SizedBox(height: 16),
 
           _framed(CourseCardId.details, _buildDetailsCard(context, formatter)),

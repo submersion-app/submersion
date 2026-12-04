@@ -27,6 +27,7 @@ import 'package:submersion/shared/widgets/record_editing/record_sharing_sitting.
 import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart';
 import 'package:submersion/shared/widgets/shared_items/share_target_dialog.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The trip page's header block (issue #4527, phase 3): its line on the
 /// Overview and its editor.
@@ -415,7 +416,7 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
         TextField(
           key: const Key('trip-edit-name'),
           controller: _name.controller,
-          autofocus: true,
+          autofocus: RecordCardFrameScope.autofocusOf(context),
           textCapitalization: TextCapitalization.words,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(

@@ -74,7 +74,7 @@ class TimeSlider extends ConsumerWidget {
               max: 120,
               divisions: 120 - minTime,
               onChanged: (value) {
-                ref.read(calcTimeProvider.notifier).state = value.toInt();
+                ref.read(calcTimeProvider.notifier).state = value.round();
               },
             ),
           ),

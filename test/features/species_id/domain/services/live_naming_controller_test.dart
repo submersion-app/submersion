@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_memory.dart';
 import 'package:submersion/features/species_id/domain/services/live_naming_controller.dart';
@@ -24,6 +26,13 @@ const _plenty = VisionMemory(
 );
 
 /// Live suggestions over the Identify camera (issue #5122).
+const clownfish = PackCandidate(
+  gbifKey: 1,
+  scientificName: 'Amphiprion ocellaris',
+  commonName: 'Clownfish',
+  category: SpeciesCategory.fish,
+);
+
 void main() {
   late DateTime clock;
   late List<VisionDetection> seen;
@@ -46,7 +55,7 @@ void main() {
         await holdAnalysis?.future;
         return VisionAnalysis(imageWidth: 1, imageHeight: 1, detections: seen);
       },
-      name: (found) async => [for (final _ in found) 'Clownfish'],
+      name: (found) async => [for (final _ in found) clownfish],
       memory: () async => memory,
       now: () => clock,
     );
@@ -64,7 +73,7 @@ void main() {
     await settle();
 
     expect(analysed, 1);
-    expect(emitted.single.boxes.single.name, 'Clownfish');
+    expect(emitted.single.boxes.single.candidate, clownfish);
 
     clock = clock.add(const Duration(milliseconds: 200));
     await controller.offer(frame);

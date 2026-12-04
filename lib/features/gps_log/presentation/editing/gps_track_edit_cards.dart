@@ -8,6 +8,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The GPS track page's cards that can be edited in place (issue #4527,
 /// phase 3), by card id.
@@ -62,7 +63,7 @@ class _GpsTrackHeaderCardEditorState extends State<GpsTrackHeaderCardEditor> {
   Widget build(BuildContext context) => TextField(
     key: const ValueKey('gps-track-name-field'),
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       hintText: context.l10n.gpsTrack_editCard_nameHint,
     ),

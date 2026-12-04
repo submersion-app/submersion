@@ -214,6 +214,7 @@ _decoPanelCards(
     // Every moment's stops, so the card keeps the height of the tallest as
     // the cursor moves (issue #5217).
     diveStatuses: analysis.decoStatuses,
+    decoZoneMeters: analysis.decoZoneCurve.elementAtOrNull(index),
   );
 
   final efficiency = analysis.gasSwitchEfficiency;

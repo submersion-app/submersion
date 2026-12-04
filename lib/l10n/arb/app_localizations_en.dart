@@ -2963,6 +2963,44 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Keeping the last $keep backups removes these ($size in all).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Made on this device';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Other backups in the cloud folder';
+
+  @override
+  String get backup_retention_where_device => 'On this device';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'On this device and in the cloud folder';
+
+  @override
+  String get backup_retention_where_cloud => 'In the cloud folder';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count old backups',
+      one: 'Removed $count old backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Backups taken before an app update are not counted; the last $count are kept.';
+  }
+
+  @override
   String get backup_section_history => 'History';
 
   @override
@@ -5912,6 +5950,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Starts $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives => 'No training dives linked yet';
 
   @override
@@ -6136,13 +6179,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_status_completed => 'Completed';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days days since start';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days since start',
+      one: '1 day since start',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days days';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6152,6 +6207,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Starts in $days days',
+      one: 'Starts tomorrow',
+      zero: 'Starts today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Upcoming';
 
   @override
   String courses_template_addsCount(int count) {
@@ -7950,7 +8020,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Runtime';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Water Temp';
+  String get diveLog_detail_stat_minWaterTemp => 'Min Water Temp';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'avg $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9164,6 +9244,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (computer)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Deco zone';
 
   @override
   String get diveLog_legend_label_trim => 'Trim';
@@ -11334,7 +11417,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Duration';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Water Temp';
+  String get diveLog_sources_row_minWaterTemp => 'Min Water Temp';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23100,6 +23183,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Could not be calculated';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Deco zone from $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'No decompression required';
 
   @override
@@ -23295,6 +23383,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profile shows buoyancy';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profile shows deco zone';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Profile shows trim';
@@ -24878,6 +24970,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (computer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Deco zone';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -28722,6 +28817,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => 'Planned maximum depth';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Planned runtime on the table';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'Planned runtime';
@@ -65961,6 +66060,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minutes left at the current depth before the model calls for decompression stops. It counts down while the diver stays deep and grows again on the way up.';
+
+  @override
+  String get info_term_decoZone_label => 'Deco zone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'The depth where the most loaded tissue is exactly at the pressure around you. Shallower than this, you are decompressing.';
 
   @override
   String get info_term_ceiling_label => 'Ceiling';

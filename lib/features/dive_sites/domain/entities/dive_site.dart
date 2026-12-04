@@ -168,18 +168,37 @@ class DiveSite extends Equatable {
 
   /// The town a site belongs to: its [city], falling back to its [island],
   /// trimmed; empty when neither is set.
-  String get locality {
-    final cityTrimmed = city?.trim() ?? '';
-    return cityTrimmed.isNotEmpty ? cityTrimmed : (island?.trim() ?? '');
-  }
+  String get locality => localityOf(city: city, island: island);
 
   /// Compact one-line location formatted as `locality · region, country`.
   /// Locality prefers [city], falling back to [island]. [bodyOfWater] is
   /// intentionally excluded to keep list tiles and map popups tight.
-  String get locationString {
+  String get locationString => formatLocation(
+    city: city,
+    island: island,
+    region: region,
+    country: country,
+  );
+
+  /// [locality] for loose site parts, so a row that carries only these
+  /// columns (the dive list's summary, issue #5277) names the same town.
+  static String localityOf({String? city, String? island}) {
+    final cityTrimmed = city?.trim() ?? '';
+    return cityTrimmed.isNotEmpty ? cityTrimmed : (island?.trim() ?? '');
+  }
+
+  /// [locationString] for loose site parts, so the dive list's summary row
+  /// reads exactly like the full site (issue #5277).
+  static String formatLocation({
+    String? city,
+    String? island,
+    String? region,
+    String? country,
+  }) {
     // Trim before testing meaningfulness and before rendering so whitespace-
     // only values (e.g. from imported/synced data) are ignored and the output
-    // is normalized — consistent with the save/merge paths' trim().isNotEmpty.
+    // is normalized, consistent with the save/merge paths' trim().isNotEmpty.
+    final locality = localityOf(city: city, island: island);
     final regionTrimmed = region?.trim() ?? '';
     final countryTrimmed = country?.trim() ?? '';
     final base = <String>[];

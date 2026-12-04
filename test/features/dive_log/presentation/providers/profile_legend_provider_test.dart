@@ -1034,6 +1034,14 @@ void main() {
             (n) => n.toggleComputerRmv(),
             const AppSettings(defaultShowComputerRmv: true),
           ),
+          // Issue #5275: the deco zone follows the same pattern.
+          (
+            'deco zone',
+            (s) => s.showDecoZone,
+            (s) => s.copyWith(showDecoZone: true),
+            (n) => n.toggleDecoZone(),
+            const AppSettings(defaultShowDecoZone: true),
+          ),
           // Issue #5098: the trim angle follows the same pattern.
           (
             'trim',

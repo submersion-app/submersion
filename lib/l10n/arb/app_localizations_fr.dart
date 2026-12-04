@@ -3008,6 +3008,44 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Conserver les $keep dernières sauvegardes supprime celles-ci ($size au total).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Créées sur cet appareil';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Autres sauvegardes du dossier cloud';
+
+  @override
+  String get backup_retention_where_device => 'Sur cet appareil';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Sur cet appareil et dans le dossier cloud';
+
+  @override
+  String get backup_retention_where_cloud => 'Dans le dossier cloud';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count anciennes sauvegardes supprimées',
+      one: '$count ancienne sauvegarde supprimée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Les sauvegardes faites avant une mise à jour de l\'app ne sont pas comptées ; les $count dernières sont conservées.';
+  }
+
+  @override
   String get backup_section_history => 'Historique';
 
   @override
@@ -6012,6 +6050,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Commence le $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Aucune plongée de formation associée pour le moment';
 
@@ -6242,13 +6285,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get courses_status_completed => 'Terminé';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days jours depuis le début';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours depuis le début',
+      one: '$days jour depuis le début',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days jours';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '$days jour',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6258,6 +6313,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Commence dans $days jours',
+      one: 'Commence demain',
+      zero: 'Commence aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'À venir';
 
   @override
   String courses_template_addsCount(int count) {
@@ -8085,7 +8155,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Durée totale';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Temp eau';
+  String get diveLog_detail_stat_minWaterTemp => 'Temp eau min';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'moy. $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9332,6 +9412,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (ordinateur)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Zone de déco';
 
   @override
   String get diveLog_legend_label_trim => 'Trim';
@@ -11542,7 +11625,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Durée';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Temp. eau';
+  String get diveLog_sources_row_minWaterTemp => 'Temp. eau min';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23488,6 +23571,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Calcul impossible';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Zone de déco à partir de $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Aucune décompression requise';
 
   @override
@@ -23684,6 +23772,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Le profil affiche la flottabilité';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Le profil affiche la zone de déco';
 
   @override
   String get settings_conflict_field_defaultShowTrim =>
@@ -25289,6 +25381,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (ordinateur)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Zone de déco';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -29259,6 +29354,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Profondeur maximale prévue';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Durée prévue dans le tableau';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'Durée prévue';
@@ -67125,6 +67224,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minutes restantes à la profondeur actuelle avant que le modèle impose des paliers de décompression. La valeur diminue tant que le plongeur reste en profondeur et remonte pendant la remontée.';
+
+  @override
+  String get info_term_decoZone_label => 'Zone de déco';
+
+  @override
+  String get info_term_decoZone_body =>
+      'La profondeur où le tissu le plus chargé est exactement à la pression ambiante. Au-dessus, vous décompressez.';
 
   @override
   String get info_term_ceiling_label => 'Plafond';

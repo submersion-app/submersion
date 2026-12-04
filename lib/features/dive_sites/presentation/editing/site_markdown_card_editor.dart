@@ -5,6 +5,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The editor of a site card holding one Markdown field (Description,
 /// Notes): the field as Markdown, written through to the sitting as the
@@ -63,7 +64,7 @@ class _SiteMarkdownCardEditorState extends State<SiteMarkdownCardEditor> {
     final placeholder = widget.placeholder;
     return MarkdownNotesField(
       controller: _binding.controller,
-      autofocus: true,
+      autofocus: RecordCardFrameScope.autofocusOf(context),
       decoration: placeholder == null
           ? null
           : InputDecoration(hintText: placeholder),
