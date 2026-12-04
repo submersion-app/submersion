@@ -241,16 +241,17 @@ void main() {
     });
   });
 
-  test('items tied on dives order by name, then id', () async {
-    for (final id in ['c', 'A', 'b']) {
+  test('items tied on dives order by name ignoring case', () async {
+    // Binary order would put C before b.
+    for (final id in ['C', 'A', 'b']) {
       await equipment(id, 'other');
     }
     await dive('d1', 1);
-    for (final id in ['c', 'A', 'b']) {
+    for (final id in ['C', 'A', 'b']) {
       await link('d1', id);
     }
 
     final ranking = await repository.getMostUsedGear();
-    expect(ranking.map((r) => r.id), ['A', 'b', 'c']);
+    expect(ranking.map((r) => r.id), ['A', 'b', 'C']);
   });
 }
