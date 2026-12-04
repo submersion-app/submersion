@@ -28,7 +28,10 @@ the twin-species fold.
 
 ## Non-goals
 
-- No change to the upgrade pass, the suggestion form or any screen.
+- No change to the suggestion form or any screen. The upgrade pass gains one
+  step, added after review: it folds a diver's custom species into the
+  catalog row with the same scientific name (any case), so an animal logged
+  before the catalog carried it is not listed twice.
 - No species-pack (on-device identification) change: the pack's label set lives
   in `submersion-app/species-pack` and is released separately.
 - No rewrite of the historical freshwater spec and plan; they stay as records.
