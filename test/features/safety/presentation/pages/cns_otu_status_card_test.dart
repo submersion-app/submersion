@@ -5,11 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_types/domain/entities/dive_type_entity.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
@@ -96,9 +99,11 @@ void main() {
     DateTime? otuRunLastDay,
     DateTime? computedAt,
     List<TissueCompartment>? endOfDiveCompartments,
+    EsotStatus? esot,
   }) {
     final now = NoFlyService.wallClockNowUtc();
     return CnsOtuSnapshot(
+      esot: esot,
       lastDiveId: 'dive-1',
       lastDiveEnd: lastDiveEnd,
       exposure: exposure,
@@ -545,6 +550,70 @@ void main() {
 
       expect(find.text('Tissue Loading'), findsOneWidget);
       expect(find.text('No residual tissue load'), findsNothing);
+    });
+  });
+
+  group('ESOT (#5254)', () {
+    EsotStatus esotOf(double dose) {
+      final today = NoFlyService.wallClockNowUtc();
+      return EsotStatus(
+        esot: dose,
+        start: EsotDose.zero,
+        end: EsotDose(dose: dose, exposureHours: 1),
+        run: EsotRun(
+          countedDays: [DateTime.utc(today.year, today.month, today.day)],
+          highestDose: dose,
+        ),
+      );
+    }
+
+    testWidgets('shows the dose now and the run under the OTU rows', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
+          otuRun: const OtuRun.singleDay(50.0),
+          esot: esotOf(200),
+        ),
+      );
+
+      expect(find.text('Equivalent Surface Oxygen Time'), findsOneWidget);
+      expect(find.text('Since 12 h rest'), findsOneWidget);
+      expect(find.text('Diving days: 1 of 7'), findsOneWidget);
+      // A live readout, not a dive: no "This Dive" ESOT row.
+      expect(find.text('200 ESOT'), findsNothing);
+    });
+
+    testWidgets('omits the section when the status is unknown', (tester) async {
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0, otu: 20.0),
+          otuRun: const OtuRun.singleDay(50.0),
+        ),
+      );
+
+      expect(find.text('Equivalent Surface Oxygen Time'), findsNothing);
+    });
+
+    testWidgets('shows it beside OTU when the last dive has no profile', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(minutes: 30)),
+          exposure: null,
+          otuRun: const OtuRun.singleDay(50.0),
+          esot: esotOf(150),
+        ),
+      );
+
+      expect(find.text('Equivalent Surface Oxygen Time'), findsOneWidget);
     });
   });
 }

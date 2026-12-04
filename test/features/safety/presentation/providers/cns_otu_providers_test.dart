@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -13,6 +15,8 @@ import 'package:submersion/features/dive_log/data/repositories/dive_repository_i
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_times.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
+import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -394,6 +398,55 @@ void main() {
       expect(snapshot.otuRunLastDay, today);
     },
   );
+
+  group('ESOT (#5254)', () {
+    final lastDive = DiveTimes(
+      id: 'dive-1',
+      dateTime: today.add(const Duration(minutes: -60)),
+    );
+    final atEnd = EsotStatus(
+      esot: 180,
+      start: EsotDose.zero,
+      end: const EsotDose(dose: 180, exposureHours: 1),
+      run: EsotRun(countedDays: [today], highestDose: 180),
+    );
+
+    ProviderContainer withEsot(Future<EsotStatus?> Function() status) {
+      final diverNotifier = MockCurrentDiverIdNotifier();
+      diverNotifier.setCurrentDiver('diver-1');
+      final container = ProviderContainer(
+        overrides: [
+          diveRepositoryProvider.overrideWithValue(
+            _StubDiveRepository(lastDive, weekDives: [lastDive]),
+          ),
+          currentDiverIdProvider.overrideWith((ref) => diverNotifier),
+          profileAnalysisProvider.overrideWith(
+            (ref, diveId) async => ProfileAnalysis.empty().copyWith(
+              o2Exposure: const O2Exposure(cnsEnd: 30),
+            ),
+          ),
+          diveProvider.overrideWith((ref, diveId) async => null),
+          esotStatusProvider.overrideWith((ref, diveId) => status()),
+        ],
+      );
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    test('carries the last dive\'s ESOT status', () async {
+      final snapshot = await snapshotOf(withEsot(() async => atEnd));
+      expect(snapshot!.esot, atEnd);
+    });
+
+    test('a failed ESOT read leaves ESOT out and keeps CNS', () async {
+      final snapshot = await snapshotOf(
+        withEsot(() async => throw StateError('simulated failure')),
+      );
+      expect(snapshot, isNotNull);
+      expect(snapshot!.esot, isNull);
+      expect(snapshot.cnsAtDiveEnd, 30);
+    });
+  });
 
   test('a last dive with no analysis still yields a snapshot, with unknown '
       'exposure and the totals of the dives that have one', () async {

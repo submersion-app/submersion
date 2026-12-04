@@ -2,6 +2,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 
 /// Static inputs for the current CNS/OTU readout, captured from the diver's
 /// most recent dive and the OTU totals around it.
@@ -58,6 +59,10 @@ class CnsOtuSnapshot {
   /// residual loading. Assumes the diver is still at that surface.
   final DiveEnvironment surfaceEnvironment;
 
+  /// The ESOT status at the end of the last dive (#5254), projected to now by
+  /// `CnsOtuLiveService.currentEsot`. Null when it could not be read.
+  final EsotStatus? esot;
+
   const CnsOtuSnapshot({
     required this.lastDiveId,
     required this.lastDiveEnd,
@@ -67,6 +72,7 @@ class CnsOtuSnapshot {
     required this.computedAt,
     this.endOfDiveCompartments,
     this.surfaceEnvironment = DiveEnvironment.standard,
+    this.esot,
   });
 
   /// Whether the last dive's own CNS% and OTU are known.
@@ -74,8 +80,8 @@ class CnsOtuSnapshot {
 
   double? get cnsAtDiveEnd => exposure?.cnsEnd;
 
-  /// [clearExposure] and [clearOtuRun] set [exposure] and the run to null,
-  /// which a null argument cannot.
+  /// [clearExposure], [clearOtuRun] and [clearEsot] set [exposure], the run
+  /// and [esot] to null, which a null argument cannot.
   CnsOtuSnapshot copyWith({
     String? lastDiveId,
     DateTime? lastDiveEnd,
@@ -87,6 +93,8 @@ class CnsOtuSnapshot {
     DateTime? computedAt,
     List<TissueCompartment>? endOfDiveCompartments,
     DiveEnvironment? surfaceEnvironment,
+    EsotStatus? esot,
+    bool clearEsot = false,
   }) {
     return CnsOtuSnapshot(
       lastDiveId: lastDiveId ?? this.lastDiveId,
@@ -98,6 +106,7 @@ class CnsOtuSnapshot {
       endOfDiveCompartments:
           endOfDiveCompartments ?? this.endOfDiveCompartments,
       surfaceEnvironment: surfaceEnvironment ?? this.surfaceEnvironment,
+      esot: clearEsot ? null : esot ?? this.esot,
     );
   }
 }
