@@ -36,7 +36,10 @@ String tripCostStatusName(AppLocalizations l10n, TripCostStatus status) =>
 /// The name a price shows: the diver's own label, else the kind's name.
 String priceDisplayName(AppLocalizations l10n, DiveCenterPrice price) {
   final label = price.label?.trim();
-  return label == null || label.isEmpty
-      ? priceKindName(l10n, price.kind)
-      : label;
+  if (label != null && label.isNotEmpty) return label;
+  final dives = price.divesCovered;
+  if (price.kind == PriceKind.divePackage && dives != null) {
+    return l10n.diveCenters_prices_packageName(dives);
+  }
+  return priceKindName(l10n, price.kind);
 }

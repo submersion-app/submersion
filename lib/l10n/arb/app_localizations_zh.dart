@@ -65378,4 +65378,72 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => '已付';
+
+  @override
+  String get diveCenters_prices_sectionTitle => '价格';
+
+  @override
+  String get diveCenters_prices_empty => '此中心暂无价格。';
+
+  @override
+  String get diveCenters_prices_add => '添加价格';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '截至 $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => '今天已核对';
+
+  @override
+  String get diveCenters_prices_clearAsOf => '清除日期';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '每潜 $amount';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count潜套餐',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => '新价格';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => '编辑价格';
+
+  @override
+  String get diveCenters_prices_kindLabel => '类型';
+
+  @override
+  String get diveCenters_prices_labelLabel => '名称（可选）';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => '套餐潜水次数';
+
+  @override
+  String get diveCenters_prices_amountLabel => '价格';
+
+  @override
+  String get diveCenters_prices_currencyLabel => '币种';
+
+  @override
+  String get diveCenters_prices_unitLabel => '计费';
+
+  @override
+  String get diveCenters_prices_notesLabel => '备注';
+
+  @override
+  String get diveCenters_prices_amountInvalid => '请输入大于或等于零的价格';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid => '请输入潜水次数，至少为 1';
 }

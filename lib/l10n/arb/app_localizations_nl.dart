@@ -69332,4 +69332,75 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'Betaald';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prijzen';
+
+  @override
+  String get diveCenters_prices_empty => 'Nog geen prijzen voor dit centrum.';
+
+  @override
+  String get diveCenters_prices_add => 'Prijs toevoegen';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'per $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Vandaag gecontroleerd';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Datum wissen';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount per duik';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pakket van $count duiken',
+      one: 'Pakket van 1 duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Nieuwe prijs';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Prijs bewerken';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Soort';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Naam (optioneel)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Duiken in het pakket';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Prijs';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Valuta';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Berekend';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notities';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Voer een prijs van nul of meer in';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Voer het aantal duiken in, 1 of meer';
 }

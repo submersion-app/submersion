@@ -108809,6 +108809,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Paid'**
   String get trips_costs_status_paid;
+
+  /// Dive center page: title of the price list card
+  ///
+  /// In en, this message translates to:
+  /// **'Prices'**
+  String get diveCenters_prices_sectionTitle;
+
+  /// Dive center price card: shown while the center has no prices
+  ///
+  /// In en, this message translates to:
+  /// **'No prices for this center yet.'**
+  String get diveCenters_prices_empty;
+
+  /// Dive center price card: tooltip of the add button
+  ///
+  /// In en, this message translates to:
+  /// **'Add price'**
+  String get diveCenters_prices_add;
+
+  /// Dive center price card: when the diver last checked the prices, e.g. 'as of Mar 2026'
+  ///
+  /// In en, this message translates to:
+  /// **'as of {date}'**
+  String diveCenters_prices_asOf(String date);
+
+  /// Dive center price card editor: sets the prices' as-of date to today
+  ///
+  /// In en, this message translates to:
+  /// **'Checked today'**
+  String get diveCenters_prices_checkedToday;
+
+  /// Dive center price card editor: removes the prices' as-of date
+  ///
+  /// In en, this message translates to:
+  /// **'Clear date'**
+  String get diveCenters_prices_clearAsOf;
+
+  /// Dive center price card: what one dive costs in a package, e.g. '€40.00 a dive'
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a dive'**
+  String diveCenters_prices_perDive(String amount);
+
+  /// Dive center price: the name of a dive package that has no name of its own
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1-dive package} other{{count}-dive package}}'**
+  String diveCenters_prices_packageName(int count);
+
+  /// Dive center price sheet title when adding
+  ///
+  /// In en, this message translates to:
+  /// **'New price'**
+  String get diveCenters_prices_sheetTitleNew;
+
+  /// Dive center price sheet title when editing
+  ///
+  /// In en, this message translates to:
+  /// **'Edit price'**
+  String get diveCenters_prices_sheetTitleEdit;
+
+  /// Dive center price sheet: the kind of price field
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get diveCenters_prices_kindLabel;
+
+  /// Dive center price sheet: the diver's own name for the price; blank uses the type
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get diveCenters_prices_labelLabel;
+
+  /// Dive center price sheet: how many dives a package covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in the package'**
+  String get diveCenters_prices_diveCountLabel;
+
+  /// Dive center price sheet: the amount field; for a package, the whole package's price
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get diveCenters_prices_amountLabel;
+
+  /// Dive center price sheet: the currency field
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get diveCenters_prices_currencyLabel;
+
+  /// Dive center price sheet: what the price is charged per (per dive, per day...)
+  ///
+  /// In en, this message translates to:
+  /// **'Charged'**
+  String get diveCenters_prices_unitLabel;
+
+  /// Dive center price sheet: notes field
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get diveCenters_prices_notesLabel;
+
+  /// Dive center price sheet: error when the price is missing or negative
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a price of zero or more'**
+  String get diveCenters_prices_amountInvalid;
+
+  /// Dive center price sheet: error when a package has no valid dive count
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many dives, 1 or more'**
+  String get diveCenters_prices_diveCountInvalid;
 }
 
 class _AppLocalizationsDelegate

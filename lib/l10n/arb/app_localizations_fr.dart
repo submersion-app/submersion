@@ -69878,4 +69878,76 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'Payé';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Tarifs';
+
+  @override
+  String get diveCenters_prices_empty =>
+      'Aucun tarif pour ce centre pour l\'instant.';
+
+  @override
+  String get diveCenters_prices_add => 'Ajouter un tarif';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'au $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Vérifié aujourd\'hui';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Effacer la date';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount la plongée';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Forfait $count plongées',
+      one: 'Forfait 1 plongée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Nouveau tarif';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Modifier le tarif';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Type';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Nom (facultatif)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Plongées dans le forfait';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Prix';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Devise';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Facturé';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notes';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Saisissez un prix nul ou positif';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Saisissez le nombre de plongées, 1 ou plus';
 }

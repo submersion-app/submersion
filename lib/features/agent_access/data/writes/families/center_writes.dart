@@ -171,6 +171,7 @@ class CenterWrites extends WritableEntry {
           v['is_permanently_closed'] as bool? ?? center.isPermanentlyClosed,
       // Agents cannot set a logo; an edit keeps the one the diver picked.
       logo: center.logo,
+      pricesAsOf: center.pricesAsOf,
       createdAt: center.createdAt,
       updatedAt: center.updatedAt,
     );

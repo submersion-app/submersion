@@ -46,6 +46,7 @@ mixin _DiveCenterDetailPageEditing
     // Read now, so the Rental gear card shows the sitting's list once it
     // changes.
     diveCenterRentalList.load(session);
+    diveCenterPriceList.load(session);
     holdDocumentLinks(
       session,
       container.read,

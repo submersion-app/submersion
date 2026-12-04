@@ -70833,4 +70833,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'مدفوع';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'الأسعار';
+
+  @override
+  String get diveCenters_prices_empty => 'لا توجد أسعار لهذا المركز بعد.';
+
+  @override
+  String get diveCenters_prices_add => 'إضافة سعر';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'بتاريخ $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'تم التحقق اليوم';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'مسح التاريخ';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount للغطسة';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'باقة $count غطسات',
+      one: 'باقة غطسة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'سعر جديد';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'تعديل السعر';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'النوع';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'الاسم (اختياري)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'عدد الغطسات في الباقة';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'السعر';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'العملة';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'يُحتسب';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'ملاحظات';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'أدخل سعرًا يساوي صفرًا أو أكثر';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'أدخل عدد الغطسات، 1 أو أكثر';
 }

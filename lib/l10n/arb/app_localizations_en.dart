@@ -68699,4 +68699,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'Paid';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prices';
+
+  @override
+  String get diveCenters_prices_empty => 'No prices for this center yet.';
+
+  @override
+  String get diveCenters_prices_add => 'Add price';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'as of $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Checked today';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Clear date';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount a dive';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count-dive package',
+      one: '1-dive package',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'New price';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Edit price';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Type';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Name (optional)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Dives in the package';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Price';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Currency';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Charged';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notes';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Enter a price of zero or more';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Enter how many dives, 1 or more';
 }

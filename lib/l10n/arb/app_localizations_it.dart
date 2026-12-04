@@ -69748,4 +69748,75 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'Pagato';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Prezzi';
+
+  @override
+  String get diveCenters_prices_empty => 'Nessun prezzo per questo centro.';
+
+  @override
+  String get diveCenters_prices_add => 'Aggiungi prezzo';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'aggiornati al $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Controllati oggi';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Cancella data';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount a immersione';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Pacchetto da $count immersioni',
+      one: 'Pacchetto da 1 immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Nuovo prezzo';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Modifica prezzo';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Tipo';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Nome (facoltativo)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Immersioni nel pacchetto';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Prezzo';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Valuta';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Addebitato';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Note';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Inserisci un prezzo pari o superiore a zero';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Inserisci quante immersioni, almeno 1';
 }

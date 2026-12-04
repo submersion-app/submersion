@@ -69606,4 +69606,76 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'Bezahlt';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Preise';
+
+  @override
+  String get diveCenters_prices_empty =>
+      'Für diese Basis sind noch keine Preise erfasst.';
+
+  @override
+  String get diveCenters_prices_add => 'Preis hinzufügen';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'Stand $date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Heute geprüft';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Datum entfernen';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount pro Tauchgang';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Paket mit $count Tauchgängen',
+      one: 'Paket mit 1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Neuer Preis';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Preis bearbeiten';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Art';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Name (optional)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Tauchgänge im Paket';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Preis';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Währung';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Berechnet';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Notizen';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Einen Preis von null oder mehr eingeben';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Anzahl der Tauchgänge eingeben, mindestens 1';
 }

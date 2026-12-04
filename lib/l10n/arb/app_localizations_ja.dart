@@ -66907,4 +66907,72 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => '支払済み';
+
+  @override
+  String get diveCenters_prices_sectionTitle => '料金';
+
+  @override
+  String get diveCenters_prices_empty => 'このセンターの料金はまだありません。';
+
+  @override
+  String get diveCenters_prices_add => '料金を追加';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '$date時点';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => '今日確認';
+
+  @override
+  String get diveCenters_prices_clearAsOf => '日付を消去';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '1ダイブ $amount';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countダイブパッケージ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => '新しい料金';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => '料金を編集';
+
+  @override
+  String get diveCenters_prices_kindLabel => '種類';
+
+  @override
+  String get diveCenters_prices_labelLabel => '名前（任意）';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'パッケージのダイブ数';
+
+  @override
+  String get diveCenters_prices_amountLabel => '料金';
+
+  @override
+  String get diveCenters_prices_currencyLabel => '通貨';
+
+  @override
+  String get diveCenters_prices_unitLabel => '課金';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'メモ';
+
+  @override
+  String get diveCenters_prices_amountInvalid => '0以上の料金を入力してください';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid => 'ダイブ数を1以上で入力してください';
 }

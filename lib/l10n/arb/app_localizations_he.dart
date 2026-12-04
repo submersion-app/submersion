@@ -68325,4 +68325,74 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'שולם';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'מחירים';
+
+  @override
+  String get diveCenters_prices_empty => 'אין עדיין מחירים למרכז הזה.';
+
+  @override
+  String get diveCenters_prices_add => 'הוספת מחיר';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return 'נכון ל-$date';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'נבדק היום';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'ניקוי תאריך';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount לצלילה';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'חבילת $count צלילות',
+      one: 'חבילת צלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'מחיר חדש';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'עריכת מחיר';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'סוג';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'שם (רשות)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'צלילות בחבילה';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'מחיר';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'מטבע';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'מחויב';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'הערות';
+
+  @override
+  String get diveCenters_prices_amountInvalid => 'יש להזין מחיר של אפס ומעלה';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'יש להזין מספר צלילות, 1 ומעלה';
 }

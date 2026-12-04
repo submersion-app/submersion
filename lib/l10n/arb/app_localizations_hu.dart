@@ -69339,4 +69339,75 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_costs_status_paid => 'Fizetve';
+
+  @override
+  String get diveCenters_prices_sectionTitle => 'Árak';
+
+  @override
+  String get diveCenters_prices_empty =>
+      'Ehhez a központhoz még nincsenek árak.';
+
+  @override
+  String get diveCenters_prices_add => 'Ár hozzáadása';
+
+  @override
+  String diveCenters_prices_asOf(String date) {
+    return '$date szerint';
+  }
+
+  @override
+  String get diveCenters_prices_checkedToday => 'Ma ellenőrizve';
+
+  @override
+  String get diveCenters_prices_clearAsOf => 'Dátum törlése';
+
+  @override
+  String diveCenters_prices_perDive(String amount) {
+    return '$amount merülésenként';
+  }
+
+  @override
+  String diveCenters_prices_packageName(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülésből álló csomag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_prices_sheetTitleNew => 'Új ár';
+
+  @override
+  String get diveCenters_prices_sheetTitleEdit => 'Ár szerkesztése';
+
+  @override
+  String get diveCenters_prices_kindLabel => 'Típus';
+
+  @override
+  String get diveCenters_prices_labelLabel => 'Név (nem kötelező)';
+
+  @override
+  String get diveCenters_prices_diveCountLabel => 'Merülések a csomagban';
+
+  @override
+  String get diveCenters_prices_amountLabel => 'Ár';
+
+  @override
+  String get diveCenters_prices_currencyLabel => 'Pénznem';
+
+  @override
+  String get diveCenters_prices_unitLabel => 'Elszámolás';
+
+  @override
+  String get diveCenters_prices_notesLabel => 'Jegyzetek';
+
+  @override
+  String get diveCenters_prices_amountInvalid =>
+      'Adj meg nulla vagy nagyobb árat';
+
+  @override
+  String get diveCenters_prices_diveCountInvalid =>
+      'Add meg a merülések számát, legalább 1';
 }
