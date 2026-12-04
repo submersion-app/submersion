@@ -359,18 +359,14 @@ void main() {
         gasSwitches: alternating,
       );
 
-      // The pressure lane is bar, which no gas model changes (#5308); the
-      // litres of each period are read at the pressures it ran between.
+      // The pressure lane is bar, which no gas model changes (#5308). Each
+      // period's litres are its share of the cylinder's real-gas litres, at
+      // one figure per bar, so two equal periods of breathing read alike.
       final leftSegments = segments!.where((s) => s.tankId == 'left');
       expect(leftSegments.first.sacRate, closeTo(50 / 10 / 3, 1e-9));
-      expect(
-        leftSegments.first.gasLiters,
-        closeTo(volumeAt(200) - volumeAt(150), 1e-9),
-      );
-      expect(
-        leftSegments.last.gasLiters,
-        closeTo(volumeAt(150) - volumeAt(100), 1e-9),
-      );
+      final half = (volumeAt(200) - volumeAt(100)) / 2;
+      expect(leftSegments.first.gasLiters, closeTo(half, 1e-9));
+      expect(leftSegments.last.gasLiters, closeTo(half, 1e-9));
     });
   });
 

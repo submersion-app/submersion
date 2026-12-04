@@ -48,7 +48,14 @@ typedef StretchGas = ({
 typedef _Cylinder = ({
   DiveTank tank,
   CylinderDrawdown drawdown,
-  double? volume,
+
+  /// The cylinder's litres under the gas model over its whole drop, per bar
+  /// of it: every stretch's bar converts at this one figure, as the segment
+  /// card converts it, so a steady breather reads a steady rate under real
+  /// gas too. Read at each stretch's own pressures instead, Z would make the
+  /// rate climb through the dive with no change in breathing. Null without a
+  /// size.
+  double? litersPerBar,
   double? referenceRatio,
 
   /// Whether a switch (or the dive's only cylinder) says when it was
@@ -163,10 +170,23 @@ class DiveGasDrawdowns {
           series: series,
         );
         if (drawdown == null) continue;
+        final volume = consumptionVolume(tank, tanks);
         cylinders.add((
           tank: tank,
           drawdown: drawdown,
-          volume: consumptionVolume(tank, tanks),
+          litersPerBar: volume == null
+              ? null
+              : drawdown.totalDrop > 0
+              ? gasVolumeBetween(
+                      tankSizeLiters: volume,
+                      startBar: drawdown.startBar,
+                      endBar: drawdown.endBar,
+                      o2Percent: tank.gasMix.o2,
+                      hePercent: tank.gasMix.he,
+                      model: gasModel,
+                    ) /
+                    drawdown.totalDrop
+              : volume,
           referenceRatio: reference == null
               ? null
               : referenceBarsPerBar(tank, reference, tanks),
@@ -255,18 +275,11 @@ class DiveGasDrawdowns {
       if (drop <= 0) continue;
       final ratio = tankId == null ? c.referenceRatio : 1.0;
       if (ratio != null) referenceBar += drop * ratio;
-      final volume = c.volume;
-      if (volume == null) {
+      final perBar = c.litersPerBar;
+      if (perBar == null) {
         liters = null;
       } else if (liters != null) {
-        liters += gasVolumeBetween(
-          tankSizeLiters: volume,
-          startBar: c.drawdown.pressureAt(from),
-          endBar: c.drawdown.pressureAt(to),
-          o2Percent: c.tank.gasMix.o2,
-          hePercent: c.tank.gasMix.he,
-          model: gasModel,
-        );
+        liters += drop * perBar;
       }
     }
     return (

@@ -169,4 +169,40 @@ void main() {
     expect(row.usageDuration, const Duration(minutes: 40));
     expect(bar / exposure, closeTo(row.sacRate!, 1e-9));
   });
+
+  test('a steady breather reads steady columns under real gas', () {
+    // No transmitter, a flat 20 m profile: every column breathed alike, so
+    // every column's RMV is the same under the real gas model, with no
+    // climb from the compressibility of a draining cylinder (PR review).
+    final flat = [
+      for (var t = 0; t <= 3600; t += 30)
+        DiveProfilePoint(timestamp: t, depth: 20),
+    ];
+    const tank = DiveTank(
+      id: 't',
+      volume: 11.1,
+      startPressure: 230,
+      endPressure: 50,
+    );
+    final segments = const GasAnalysisService().calculateTimeSegments(
+      profile: flat,
+      tanks: const [tank],
+    )!;
+    final first = segments.first.rmvRate!;
+    for (final s in segments) {
+      expect(s.rmvRate, closeTo(first, 1e-9));
+    }
+    final rows = const GasAnalysisService().calculateCylinderSac(
+      dive: Dive(
+        id: 'flat',
+        dateTime: DateTime(2026),
+        runtime: const Duration(hours: 1),
+        avgDepth: 20,
+        tanks: const [tank],
+        profile: flat,
+      ),
+      profile: flat,
+    );
+    expect(liters(segments), closeTo(rows.single.gasUsedLiters!, 1e-6));
+  });
 }
