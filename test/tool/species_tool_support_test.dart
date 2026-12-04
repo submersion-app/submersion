@@ -311,6 +311,31 @@ void main() {
       );
     });
 
+    test('validateSpeciesNameOverrides refuses a name that is not text', () {
+      expect(
+        () => validateSpeciesNameOverrides(
+          {
+            'sp_new_fish': {'ja': 123},
+          },
+          [seedRow()],
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => validateSpeciesNameOverrides(
+          {
+            'sp_new_fish': {'ja': ''},
+          },
+          [seedRow()],
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => validateSpeciesNameOverrides({'sp_new_fish': 'X'}, [seedRow()]),
+        throwsStateError,
+      );
+    });
+
     test('validateSpeciesNameOverrides refuses an unknown id or locale', () {
       expect(
         () => validateSpeciesNameOverrides(

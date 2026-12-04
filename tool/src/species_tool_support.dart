@@ -314,8 +314,9 @@ const List<String> speciesCategoryNames = [
   'other',
 ];
 
-/// Refuses an override filed under an id the seed does not add, or under a
-/// locale the app does not have, which would otherwise be ignored silently.
+/// Refuses an override filed under an id the seed does not add, under a
+/// locale the app does not have, or holding anything but a non-empty name,
+/// all of which would otherwise be ignored silently.
 void validateSpeciesNameOverrides(
   Map<String, dynamic> overrides,
   List<Map<String, dynamic>> seed,
@@ -325,11 +326,20 @@ void validateSpeciesNameOverrides(
     if (!seedIds.contains(entry.key)) {
       throw StateError('Override for ${entry.key}, which the seed lacks');
     }
-    for (final locale in (entry.value as Map<String, dynamic>).keys) {
+    final names = entry.value;
+    if (names is! Map<String, dynamic>) {
+      throw StateError('Override for ${entry.key} is not a locale map');
+    }
+    for (final MapEntry(key: locale, value: name) in names.entries) {
       if (!appLocales.contains(locale)) {
         throw StateError(
           'Override for ${entry.key} has unknown locale $locale',
         );
+      }
+      // applyCuratedNames skips anything but text, which would ship the
+      // iNaturalist or fallback name without a word.
+      if (name is! String || name.trim().isEmpty) {
+        throw StateError('Override for ${entry.key} $locale is not a name');
       }
     }
   }
