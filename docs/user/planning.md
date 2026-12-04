@@ -95,9 +95,12 @@ keys change its depth (up and down) or its time by a minute (left and right),
 and Delete removes it.
 
 For a quick start, choose **Quick Plan** from the menu: give a depth (5 to
-40 m, default 18) and a time (5 to 120 minutes, default 45), and it replaces the
-segments with a simple square dive. **Plan as DPV mission** instead builds the
-profile from a scooter route.
+40 m, default 18) and a bottom time (up to 120 minutes, default 45), and it
+replaces the segments with a simple square dive. The bottom time counts from
+leaving the surface to the start of the ascent, the descent included, the way
+the logbook and the dive tables count it, so it is at least the descent plus a
+minute at depth. **Plan as DPV mission** instead builds
+the profile from a scooter route.
 
 ### Plan settings
 
@@ -163,7 +166,7 @@ The planner warns about:
 | END | Above your END limit (30 m by default) |
 | Gas density | Above 5.2 g/L, or critical above 6.2 g/L |
 | CNS | At 80%, or critical at 100% |
-| OTU | Above 300 for the dive |
+| OTU | Above 850 for the day, or above the REPEX limit for the run of consecutive diving days the dive joins (1400 for two days, 2660 for seven) |
 | Gas supply | A cylinder running empty, a reserve broken, or a cylinder ending below its minimum gas |
 | Missing gas | An open-circuit deco dive with no deco gas, or a rebreather deco dive with no bailout gas |
 | Bailout gas | A rebreather plan deeper than the maximum operating depth of every bailout gas, or bailout gases that turn hypoxic on the way to the surface. These do not stop a plan being diveable |
@@ -174,7 +177,9 @@ The planner warns about:
 | Reverse profile | A dive more than 12 m deeper than the dive before it |
 
 On a series, CNS and OTU count the dives before: each dive starts from what the
-earlier ones left.
+earlier ones left. A dive with a date also joins the run of consecutive diving
+days before it, logged dives included when the series follows one; a calendar
+day without a dive starts a new run.
 
 ### Saving, sharing and comparing plans
 
@@ -280,10 +285,14 @@ Your current plan stays as you left it while you move around the app.
 ## Deco Calculator
 
 The deco calculator is a quick, single-screen alternative to the planner for a
-square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (0 to
+square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (up to
 120 minutes, default 30), and the **Gas Mix**: Air, EAN32, EAN36, EAN50,
 Tx 21/35 or Tx 18/45, or a custom trimix with 18 to 100% oxygen and up to 65%
-helium. You can also set the altitude and water type.
+helium. You can also set the altitude and water type. The bottom time counts
+from leaving the surface, as in the planner's Quick Plan: the descent, at the
+planner's descent rate from Settings, is part of it, so the shortest time is
+the descent plus a minute at depth. **Add to Planner** hands the planner that
+same dive, at the descent rate from Settings.
 
 The results update as you move the sliders: NDL, ceiling, TTS, GF99, surfacing
 GF, any deco stops, and the loading of all 16 tissue compartments. A gas panel
@@ -369,8 +378,14 @@ setting). See [Safety](safety.md#flying-after-diving).
 ## Current CNS/OTU load
 
 Your oxygen exposure right now. CNS decays with a 90-minute half-time and the
-page updates every minute. OTU is shown against the daily limit of 300 and the
-weekly limit of 850. When everything has cleared, it reads "No active load".
+page updates every minute. OTU is shown for the run of consecutive diving days
+your last dive belongs to, against the REPEX limit for that many days (850 for
+one day, 1400 for two, 2660 for seven, 4500 for fifteen), and no single day may
+go above 850. A whole calendar day without a dive ends the run. OTU itself is
+counted minute by minute while ppO₂ is above 0.5 bar, each minute adding
+((ppO₂ − 0.5) / 0.5)^0.83. Some dive computers are more conservative and warn at
+300 OTU a day; Submersion follows the published REPEX tables (Hamilton, SPUMS
+Journal 1997). When everything has cleared, it reads "No active load".
 
 ---
 

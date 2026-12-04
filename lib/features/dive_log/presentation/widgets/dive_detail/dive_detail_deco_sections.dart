@@ -137,8 +137,7 @@ _decoPanelCards(
         )
       : null;
 
-  final weeklyOtuAsync = ref.watch(weeklyOtuProvider(dive.id));
-  final weeklyOtu = weeklyOtuAsync.valueOrNull;
+  final otuRun = ref.watch(otuRunProvider(dive.id)).valueOrNull;
 
   final o2Card = CompactO2ToxicityPanel(
     exposure: analysis.o2Exposure,
@@ -160,7 +159,7 @@ _decoPanelCards(
         ? analysis.otuCurve![selectedPointIndex]
         : null,
     subtitle: timeSubtitle,
-    weeklyOtu: weeklyOtu,
+    otuRun: otuRun,
   );
 
   // A rebreather loop the analysis could not model (#2593): say why in place

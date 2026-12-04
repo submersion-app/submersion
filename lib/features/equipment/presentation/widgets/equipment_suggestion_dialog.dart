@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_suggestion.dart';
-import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/widgets/equipment_type_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Asks the diver for a new equipment category or subcategory (issue
@@ -12,15 +12,18 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// An item filed as Other has no fitting type, so it starts as a new
 /// category instead. [example] is the item's brand and model, offered
 /// behind an unticked checkbox and never sent unless the diver ticks it.
+/// [name] fills the name field, which the diver can still change.
 Future<EquipmentSuggestion?> showEquipmentSuggestionDialog(
   BuildContext context, {
   required EquipmentType currentType,
   String? example,
+  String? name,
 }) => showDialog<EquipmentSuggestion>(
   context: context,
   builder: (_) => _EquipmentSuggestionDialog(
     currentType: currentType,
     example: example?.trim() ?? '',
+    name: name?.trim() ?? '',
   ),
 );
 
@@ -28,10 +31,12 @@ class _EquipmentSuggestionDialog extends StatefulWidget {
   const _EquipmentSuggestionDialog({
     required this.currentType,
     required this.example,
+    required this.name,
   });
 
   final EquipmentType currentType;
   final String example;
+  final String name;
 
   @override
   State<_EquipmentSuggestionDialog> createState() =>
@@ -43,7 +48,7 @@ class _EquipmentSuggestionDialogState
   late EquipmentSuggestionKind _kind;
   EquipmentType? _parent;
   bool _includeExample = false;
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.name);
   final _reason = TextEditingController();
 
   @override
@@ -88,7 +93,6 @@ class _EquipmentSuggestionDialogState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final types = EquipmentType.values.sortedByLocalizedName(l10n);
     return AlertDialog(
       title: Text(l10n.equipment_suggest_title),
       content: SizedBox(
@@ -137,36 +141,18 @@ class _EquipmentSuggestionDialogState
                 ),
               ),
               const SizedBox(height: 16),
-              // Rebuilt when the kind changes: a subcategory offers no None,
-              // so the field's items and value change with it.
-              KeyedSubtree(
-                key: ValueKey(_kind),
-                child: DropdownButtonFormField<EquipmentType?>(
-                  key: const ValueKey('equipment-suggest-parent'),
-                  initialValue: _parent,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: _isSubcategory
-                        ? l10n.equipment_suggest_parentSubcategoryLabel
-                        : l10n.equipment_suggest_parentCategoryLabel,
-                  ),
-                  items: [
-                    if (!_isSubcategory)
-                      DropdownMenuItem(
-                        value: null,
-                        child: Text(l10n.equipment_suggest_parentNone),
-                      ),
-                    for (final type in types)
-                      DropdownMenuItem(
-                        value: type,
-                        child: Text(
-                          type.localizedName(l10n),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (type) => setState(() => _parent = type),
-                ),
+              // A subcategory offers no None. The grouped picker (#5248)
+              // offers no Suggest link here: it would open this dialog again.
+              EquipmentTypeField(
+                key: const ValueKey('equipment-suggest-parent'),
+                label: _isSubcategory
+                    ? l10n.equipment_suggest_parentSubcategoryLabel
+                    : l10n.equipment_suggest_parentCategoryLabel,
+                value: _parent,
+                noneLabel: _isSubcategory
+                    ? null
+                    : l10n.equipment_suggest_parentNone,
+                onChanged: (type) => setState(() => _parent = type),
               ),
               const SizedBox(height: 16),
               TextField(

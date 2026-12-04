@@ -213,6 +213,14 @@ static unsigned int uwatec_ble_alias_model(const char *name) {
 // to the first family row and reported the device as an "OSTC 2". The model is
 // the same either way, so this is a labelling fix, not a download fix.
 //
+// Issue #5294: a Mares Genius advertises "Mares Genius", with the vendor word
+// in front (the spelling comes from dc_filter_mares's own BLE list).
+// dc_filter_mares accepts it for every Mares BLE row, and it is neither the
+// product "Genius" nor prefixed by it, so the scan reported the first family
+// row, a "Mares Smart". The download was unaffected: the Smart and the Genius
+// share the fixed-packet BLE protocol, and the backend reads the real model
+// from the device's version packet.
+//
 // Aliases are compared with product_prefix_len, so an entry also covers the
 // serial-suffixed form and will not match a longer word ("OSTCsomething").
 // Only add an alias with a real advertised name behind it: a wrong guess here
@@ -223,7 +231,8 @@ static const char *ble_alias_product(const char *name) {
         const char *alias;
         const char *product;
     } aliases[] = {
-        {"OSTCs", "OSTC Sport"}, // issue #1246
+        {"OSTCs", "OSTC Sport"},     // issue #1246
+        {"Mares Genius", "Genius"}, // issue #5294
     };
     if (name == NULL) {
         return NULL;

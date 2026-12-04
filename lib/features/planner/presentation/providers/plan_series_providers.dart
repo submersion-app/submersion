@@ -123,11 +123,17 @@ class PlanSeriesNotifier extends StateNotifier<PlanSeries> {
         follow: state.follow,
       );
       if (carried.initialOtu != next.initialOtu ||
+          carried.initialOtuRunDays != next.initialOtuRunDays ||
+          carried.initialOtuRunPrior != next.initialOtuRunPrior ||
+          carried.initialOtuEarlierDays != next.initialOtuEarlierDays ||
           carried.startDateTime != next.startDateTime ||
           !_sameStartPressures(carried.tanks, next.tanks)) {
         _push(
           next.copyWith(
             initialOtu: carried.initialOtu,
+            initialOtuRunDays: carried.initialOtuRunDays,
+            initialOtuRunPrior: carried.initialOtuRunPrior,
+            initialOtuEarlierDays: carried.initialOtuEarlierDays,
             startDateTime: carried.startDateTime,
             clearStartDateTime: carried.startDateTime == null,
             tanks: carried.tanks,

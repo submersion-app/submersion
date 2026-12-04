@@ -266,7 +266,8 @@ Map<String, Object?> effectiveSettings(DivePlan plan, PlanEngineConfig config) {
     'sac_stressed_l_min': fromSettings(
       _round(resolved.sacStressedFor(plan), 2),
     ),
-    // The OTU otuHigh issues are raised against: no Setting holds it.
+    // The single-day OTU cap otuHigh issues check; a run of days is also held
+    // to the REPEX total for its length. No Setting holds it.
     'otu_limit': {'value': config.otuLimit, 'source': 'default'},
     // A loop's own: the setpoints it breathes, and a pSCR's bypass ratio.
     if (plan.mode == PlanMode.ccr) ...{

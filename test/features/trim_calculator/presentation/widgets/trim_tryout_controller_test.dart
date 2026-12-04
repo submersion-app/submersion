@@ -3,7 +3,9 @@ import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
 import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
+import 'package:submersion/features/dive_log/domain/services/trim/trim_placement.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
+import 'package:submersion/features/trim_calculator/domain/trim_fixes.dart';
 import 'package:submersion/features/trim_calculator/domain/trim_lead_row.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
 
@@ -332,5 +334,270 @@ void main() {
     expect(c.leadRows.single.kg, 8);
     expect(c.pose.armReach, 0);
     expect(c.scene.modelNetKg, closeTo(-3 - 2, 1e-9));
+  });
+
+  group('applying a fix (issue #5249)', () {
+    final body = TrimBody(heightCm: 175, bodyMassKg: 80);
+    TrimElement lead(
+      String id,
+      double kg,
+      TrimSpot spot, {
+      TrimLateral lateral = TrimLateral.centre,
+    }) => TrimElement(
+      id: id,
+      label: id,
+      kind: TrimElementKind.lead,
+      sinkKg: kg,
+      spot: spot,
+      lateral: lateral,
+    );
+    const fins = TrimElement(
+      id: 'fins',
+      label: 'Fins',
+      kind: TrimElementKind.gear,
+      sinkKg: kVentedFinSinkKg,
+      spot: TrimSpot.fins,
+    );
+    const tank = TrimElement(
+      id: 'tank',
+      label: 'AL80',
+      kind: TrimElementKind.tank,
+      sinkKg: -1.4,
+      spot: TrimSpot.backTank,
+      valveSinkKg: 0.7,
+    );
+    const steel = TrimElement(
+      id: 'steel',
+      label: 'Steel 15',
+      kind: TrimElementKind.tank,
+      sinkKg: 1.5,
+      spot: TrimSpot.backTank,
+      valveSinkKg: 0.7,
+    );
+    TrimTryoutController of(List<TrimElement> elements, {double net = -1}) {
+      final scene = TrimScene(
+        elements: elements,
+        modelNetKg: net,
+        liftSpot: TrimSpot.wing,
+        body: body,
+        timestamp: 0,
+        suitLiftKg: 7,
+      );
+      final c = TrimTryoutController(
+        sceneAt: (_) => scene,
+        openingTimestamp: 0,
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    final rigs = <TrimFixKind, TrimTryoutController Function()>{
+      TrimFixKind.lessLead: () =>
+          of([tank, lead('belt', 8, TrimSpot.waist), fins], net: -3),
+      TrimFixKind.tankHeight: () =>
+          of([tank, lead('belt', 8, TrimSpot.waist), fins]),
+      TrimFixKind.moveLead: () => of([
+        steel,
+        lead('plate', 3, TrimSpot.backplate),
+        lead('trim', 4, TrimSpot.trimPockets),
+      ]),
+      TrimFixKind.moveAcross: () => of([
+        tank,
+        lead('left', 3, TrimSpot.hipPockets, lateral: TrimLateral.left),
+        lead('trim', 2, TrimSpot.trimPockets),
+      ]),
+    };
+    TrimFix fixOf(TrimTryoutController c, TrimFixKind kind) =>
+        c.fixes(0.5).firstWhere((f) => f.kind == kind);
+
+    test('after Apply the try-out is where the fix said it would be', () {
+      for (final MapEntry(key: kind, value: make) in rigs.entries) {
+        final c = make();
+        final fix = fixOf(c, kind);
+        c.applyFix(fix);
+        expect(
+          c.result.pitchKgM,
+          closeTo(fix.result.pitchKgM, 1e-6),
+          reason: '$kind',
+        );
+        expect(
+          c.result.rollKgM,
+          closeTo(fix.result.rollKgM, 1e-6),
+          reason: '$kind',
+        );
+      }
+    });
+
+    test('moved lead joins a row at the same pocket and side', () {
+      final c = of([
+        tank,
+        lead('belt', 8, TrimSpot.waist),
+        lead('trim', 1, TrimSpot.trimPockets),
+        fins,
+      ]);
+      final fix = fixOf(c, TrimFixKind.moveLead);
+      expect(fix.to, TrimSpot.trimPockets);
+      c.applyFix(fix);
+      expect(c.leadRows.map((r) => r.id), ['belt', 'trim']);
+      expect(
+        c.leadRows.singleWhere((r) => r.id == 'trim').kg,
+        closeTo(1 + fix.kg!, 1e-9),
+      );
+      expect(c.leadTotalKg, closeTo(9, 1e-9));
+    });
+
+    test('moved lead with no row to join adds one, named for its pocket', () {
+      final c = rigs[TrimFixKind.moveLead]!();
+      final fix = fixOf(c, TrimFixKind.moveLead);
+      c.applyFix(fix);
+      final added = c.leadRows.last;
+      expect(c.leadRows, hasLength(3));
+      expect(added.spot, TrimSpot.hipPockets);
+      expect(added.lateral, TrimLateral.centre);
+      expect(added.label, isEmpty);
+      expect(added.kg, closeTo(fix.kg!, 1e-9));
+    });
+
+    test('lead moved across joins the other side, or adds a row there', () {
+      final c = rigs[TrimFixKind.moveAcross]!();
+      final fix = fixOf(c, TrimFixKind.moveAcross);
+      c.applyFix(fix);
+      final hips = c.leadRows.where((r) => r.spot == TrimSpot.hipPockets);
+      expect(hips.map((r) => r.lateral), [TrimLateral.left, TrimLateral.right]);
+      expect(hips.last.kg, closeTo(fix.kg!, 1e-9));
+      expect(hips.first.kg, closeTo(3 - fix.kg!, 1e-9));
+    });
+
+    test('a row a fix empties is removed', () {
+      final c = of([
+        tank,
+        lead('ankle', 1, TrimSpot.ankles),
+        lead('plate', 6, TrimSpot.backplate),
+        fins,
+      ]);
+      final fix = fixOf(c, TrimFixKind.moveLead);
+      // The whole kilo moves, or the test rig is wrong.
+      expect(fix.from, TrimSpot.ankles);
+      expect(fix.kg, 1);
+      c.select('ankle');
+      c.applyFix(fix);
+      expect(c.leadRows.map((r) => r.spot), [
+        TrimSpot.backplate,
+        TrimSpot.trimPockets,
+      ]);
+      expect(c.leadTotalKg, closeTo(7, 1e-9));
+      expect(c.selectedId, isNull);
+    });
+
+    test('only less lead changes the total', () {
+      for (final MapEntry(key: kind, value: make) in rigs.entries) {
+        final c = make();
+        final before = c.leadTotalKg;
+        final fix = fixOf(c, kind);
+        c.applyFix(fix);
+        expect(
+          c.leadTotalKg,
+          closeTo(
+            kind == TrimFixKind.lessLead ? before - fix.kg! : before,
+            1e-9,
+          ),
+          reason: '$kind',
+        );
+      }
+    });
+
+    test('a fins fix does nothing', () {
+      final c = rigs[TrimFixKind.tankHeight]!();
+      final fins = c
+          .fixes(0.5)
+          .firstWhere((f) => f.kind == TrimFixKind.lighterFins);
+      var notified = 0;
+      c.addListener(() => notified++);
+      final before = c.result.pitchKgM;
+      c.applyFix(fins);
+      expect(c.result.pitchKgM, before);
+      expect(notified, 0);
+    });
+
+    test('Apply notifies once, and Reset undoes it', () {
+      final c = rigs[TrimFixKind.moveLead]!();
+      final before = c.result.pitchKgM;
+      var notified = 0;
+      c.addListener(() => notified++);
+      c.applyFix(fixOf(c, TrimFixKind.moveLead));
+      expect(notified, 1);
+      c.reset();
+      expect(c.result.pitchKgM, closeTo(before, 1e-9));
+      expect(c.leadRows, hasLength(2));
+    });
+  });
+
+  group('what the page shows of the try-out (issue #5249)', () {
+    test('isChanged follows every kind of edit and Reset clears it', () {
+      final c = controller();
+      addTearDown(c.dispose);
+      expect(c.isChanged, isFalse);
+      for (final edit in <void Function()>[
+        () => c.setLeadKg('lead', 9),
+        () => c.setLeadSpot('lead', TrimSpot.hipPockets),
+        () => c.setLeadSide('lead', TrimLateral.left),
+        // Gear only swaps sides; it does not move.
+        () => c.setSide('light', TrimLateral.right),
+        () => c.setPose(TrimPose(armReach: 1, kneeBendDeg: 0)),
+        () => c.setTankShift(0.05),
+        () => c.addTestItem('Reel', 0.3),
+        () => c.setTimestamp(0),
+        c.addLeadRow,
+        () => c.removeLeadRow('lead'),
+      ]) {
+        edit();
+        expect(c.isChanged, isTrue);
+        c.reset();
+        expect(c.isChanged, isFalse);
+      }
+    });
+
+    test('an edit put back by hand is not a change', () {
+      final c = controller();
+      addTearDown(c.dispose);
+      c.setLeadKg('lead', 9);
+      c.setLeadKg('lead', 6);
+      expect(c.isChanged, isFalse);
+    });
+
+    test('select picks, the same id again clears, and it notifies', () {
+      final c = controller();
+      addTearDown(c.dispose);
+      var notified = 0;
+      c.addListener(() => notified++);
+      expect(c.selectedId, isNull);
+      c.select('lead');
+      expect(c.selectedId, 'lead');
+      c.select('light');
+      expect(c.selectedId, 'light');
+      c.select('light');
+      expect(c.selectedId, isNull);
+      c.select('lead');
+      c.select(null);
+      expect(c.selectedId, isNull);
+      expect(notified, 5);
+    });
+
+    test('selecting is not a change, and Reset clears it', () {
+      final c = controller();
+      addTearDown(c.dispose);
+      c.select('lead');
+      expect(c.isChanged, isFalse);
+      c.reset();
+      expect(c.selectedId, isNull);
+    });
+
+    test('a selected weight that is removed is no longer selected', () {
+      final c = controller();
+      addTearDown(c.dispose);
+      c.select('lead');
+      c.removeLeadRow('lead');
+      expect(c.selectedId, isNull);
+    });
   });
 }

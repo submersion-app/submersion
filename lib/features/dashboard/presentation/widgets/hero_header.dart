@@ -51,9 +51,8 @@ class HeroHeader extends ConsumerWidget {
           ),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // A wide desktop banner holds the search pill between the
-              // greeting and the stats; a narrower one keeps the room for
-              // the stats and puts a search icon by the logo.
+              // A wide desktop banner has room for the search pill by the
+              // logo; a narrower one puts a search icon in its place.
               final pill =
                   isDesktop && constraints.maxWidth >= _searchPillRowWidth;
               return Row(
@@ -166,11 +165,10 @@ class HeroHeader extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  // Search sits right of the stats, by the logo, at every
+                  // desktop width (issue #5258): the pill where there is
+                  // room, else the icon.
                   if (pill) ...[
-                    const SizedBox(width: 24),
-                    // What the greeting and the stats leave, so no ocean is
-                    // left empty beside them.
-                    const Expanded(child: Center(child: HeroSearchButton())),
                     const SizedBox(width: 24),
                     // Their own width, up to the cap; past it they scale down.
                     ConstrainedBox(
@@ -178,6 +176,15 @@ class HeroHeader extends ConsumerWidget {
                         maxWidth: _statsMaxWidth,
                       ),
                       child: const _QuietStats(),
+                    ),
+                    const SizedBox(width: 24),
+                    // What the greeting and the stats leave, so no ocean is
+                    // left empty beside them.
+                    const Expanded(
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: HeroSearchButton(),
+                      ),
                     ),
                   ] else if (isDesktop) ...[
                     const SizedBox(width: 24),

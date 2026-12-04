@@ -1784,6 +1784,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get o2Toxicity_daily => 'يومي';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'أيام متتالية: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1823,9 +1828,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'الغطسة الأخيرة: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'أسبوعي';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -11076,7 +11078,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_sitePicker_noSites => 'لا توجد مواقع غوص بعد';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => 'بالقرب من مواقع غطساتك الأخرى';
+  String get diveLog_sitePicker_sortedByArea =>
+      'مواقع هذه الرحلة والقريبة منها';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'مرتبة حسب المسافة';
@@ -24670,10 +24673,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم تعد تلك الغطسة في سجلك. اختر غطسة أخرى.';
 
   @override
-  String get trim_tryout_hint =>
-      'اسحب الملصق لنقله. انقر عليه لتغيير الجانب. لا يُحفظ شيء هنا.';
-
-  @override
   String get trim_tryout_arms => 'الذراعان';
 
   @override
@@ -24720,6 +24719,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_tryout_reset => 'إعادة تعيين';
 
   @override
+  String get trim_bar_changed => 'تم التعديل';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'الوزن ($unit)';
   }
@@ -24741,6 +24743,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'ما الذي يجعلك مستويًا';
+
+  @override
+  String get trim_fix_apply => 'تطبيق';
+
+  @override
+  String get trim_level_noFix => 'لا يوجد تعديل بسيط يوازنك';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'وازِنّي: $count تعديل',
+      many: 'وازِنّي: $count تعديلًا',
+      few: 'وازِنّي: $count تعديلات',
+      two: 'وازِنّي: تعديلان',
+      one: 'وازِنّي: تعديل واحد',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24854,16 +24876,59 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_behind_title => 'من الخلف';
 
   @override
-  String get trim_behind_hint => 'اسحب الوزن إلى الجهة الأخرى لتغيير جانبه.';
+  String get trim_stage_tryout => 'تجربة: لا يُحفظ شيء.';
 
   @override
-  String get trim_gear_title => 'معدات هذا التجهيز';
+  String get trim_stage_dragHint => 'اسحب ثقلًا على أيٍّ من الغواصَين لنقله.';
+
+  @override
+  String get trim_stage_atStop => 'توقف الأمان';
+
+  @override
+  String get trim_stage_side => 'من الجانب';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر خفيف غير معروض',
+      many: '$count عنصرًا خفيفًا غير معروض',
+      few: '$count عناصر خفيفة غير معروضة',
+      two: 'عنصران خفيفان غير معروضين',
+      one: 'عنصر خفيف واحد غير معروض',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'جرّب عنصرًا';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر خفيف آخر',
+      many: '$count عنصرًا خفيفًا آخر',
+      few: '$count عناصر خفيفة أخرى',
+      two: 'عنصران خفيفان آخران',
+      one: 'عنصر خفيف آخر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'المعدات';
 
   @override
   String get trim_gear_removeTest => 'إزالة هذا العنصر';
 
   @override
-  String get trim_lead_title => 'أثقالك';
+  String get trim_weights_none => 'لا توجد أثقال بعد.';
+
+  @override
+  String get trim_weights_title => 'الأثقال';
 
   @override
   String trim_lead_total(String weight) {
@@ -24885,7 +24950,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_lead_side => 'الجانب';
 
   @override
-  String get trim_lead_splitEvenly => 'مقسّم بالتساوي';
+  String get trim_side_split => 'مقسّم';
 
   @override
   String get trim_lead_add => 'إضافة وزن';
@@ -24900,7 +24965,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trim_start_dive => 'من غطسة';
 
   @override
-  String get trim_rig_title => 'تجهيزك';
+  String get trim_rig_heading => 'التجهيز';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24909,12 +24974,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'أضف أسطوانة لرؤية توازنك.';
-
-  @override
-  String get trim_section_diver => 'غطاسك';
-
-  @override
-  String get trim_section_trim => 'التوازن';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -38148,6 +38207,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_picker_sheetTitle => 'اختيار رحلة';
 
   @override
+  String get trips_detail_dives_planDive => 'التخطيط لغوصة';
+
+  @override
+  String get trips_picker_section_diveDate => 'في تاريخ هذه الغوصة';
+
+  @override
+  String get trips_picker_section_otherTrips => 'رحلات أخرى';
+
+  @override
+  String get trips_picker_searchHint => 'البحث في الرحلات';
+
+  @override
+  String get trips_picker_noSearchMatches => 'لا توجد رحلات مطابقة للبحث';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'مقترح: $name';
   }
@@ -40947,6 +41021,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'قاع $depth لمدة $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'قاع $depth لمدة $minutes min، شاملًا النزول';
   }
 
   @override
@@ -57123,7 +57205,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة، صعود مع توقف أمان';
+    return 'معاينة الخطة: نزول إلى $depth، وقت القاع $minutes دقيقة شاملًا النزول، صعود مع توقف أمان';
   }
 
   @override
@@ -57136,7 +57218,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'وقت القاع: $minutes دقيقة';
+    return 'وقت القاع: $minutes دقيقة، شاملًا النزول';
   }
 
   @override
@@ -67997,7 +68079,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار.';
+      'جرعة أكسجين أبطأ تخص الجسم كله وتتراكم على مدى عدة أيام من الغوص. وحدة OTU واحدة هي دقيقة من الأكسجين النقي عند 1 بار؛ وتضيف كل دقيقة فوق ضغط جزئي للأكسجين ppO2 قدره 0.5 بار مقدار ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (الضغط الجزئي للأكسجين)';
@@ -68460,11 +68542,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'البداية هي نسبة CNS المنقولة من الغطسات السابقة بعد انخفاضها بمرور الوقت. وهذه الغطسة هي ما أضافته الغطسة نفسها فوق ذلك.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU اليومي والأسبوعي';
+  String get info_term_otuWindows_label => 'OTU على أيام الغوص المتتالية';
 
   @override
   String get info_term_otuWindows_body =>
-      'يحسب OTU اليومي كل الغطسات منذ منتصف الليل، وOTU الأسبوعي مجموع متحرك لآخر سبعة أيام. ويُعرض كل منهما مقابل حد التطبيق لتلك الفترة.';
+      'تتراكم وحدات OTU عبر أيام الغوص المتتالية وتُقارن بحد REPEX لهذا العدد من الأيام: 850 ليوم واحد، و1400 ليومين، و2660 لسبعة أيام، و4500 لخمسة عشر يومًا أو أكثر. يُظهر شريط اليوم ما تبقى من ذلك لهذا اليوم، بحد أقصى 850؛ ويبدأ يوم تقويمي بلا غوص عدًّا جديدًا.';
 
   @override
   String get info_term_maxPpO2_label => 'أقصى ppO2';
@@ -68875,7 +68957,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يُعاد ضبط OTU اليومي عند منتصف الليل ويغطي OTU الأسبوعي آخر سبعة أيام.';
+      'تتبع نسبة CNS حدود التعرض لضغط الأكسجين الجزئي لدى NOAA وتنخفض بنصف عمر قدره 90 دقيقة بعد الغطسة. يتراكم OTU عبر أيام الغوص المتتالية مقابل حدود REPEX، ويبدأ من جديد بعد يوم بلا غوص. تُنبّه بعض حواسيب الغوص في وقت أبكر، عند 300 OTU في اليوم؛ أما الحدود هنا فتتبع جداول REPEX المنشورة (Hamilton، 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -69327,7 +69409,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة.';
+      'اضبط العمق والوقت والغاز وظروف الماء. تتحدث حدود الغاز والتوقفات ومخطط الأنسجة مع تغير كل قيمة. يُحسب الوقت من مغادرة السطح، لذا فإن النزول بسرعة النزول في المخطِّط جزء منه.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -70548,4 +70630,37 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'ابحث في الغوصات والمواقع وزملاء الغوص والمعدات';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'دعم الحياة';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'الطفو والتوازن';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'الحماية الحرارية';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'الرؤية والدفع';
+
+  @override
+  String get equipment_typeGroup_instruments => 'الأدوات';
+
+  @override
+  String get equipment_typeGroup_accessories => 'الملحقات';
+
+  @override
+  String get equipment_typeGroup_transport => 'النقل';
+
+  @override
+  String get equipment_typeGroup_consumables => 'المستهلكات وغيرها';
+
+  @override
+  String get equipment_typePicker_searchHint => 'البحث بالاسم أو المصطلح';
+
+  @override
+  String get equipment_typePicker_noMatches => 'لا يوجد نوع مطابق';
+
+  @override
+  String get equipment_typePicker_anyType => 'أي نوع';
 }

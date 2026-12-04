@@ -1718,6 +1718,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get o2Toxicity_daily => 'יומי';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'ימים ברצף: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1757,9 +1762,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'צלילה אחרונה: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'שבועי';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -10683,7 +10685,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'ליד האתרים של הצלילות האחרות שלך';
+      'האתרים של הטיול הזה ואלה שלידם';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'ממוין לפי מרחק';
@@ -23734,10 +23736,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצלילה הזו כבר לא ביומן שלך. בחר צלילה אחרת.';
 
   @override
-  String get trim_tryout_hint =>
-      'גרור תווית כדי להזיז אותה. הקש עליה כדי להחליף צד. דבר כאן לא נשמר.';
-
-  @override
   String get trim_tryout_arms => 'ידיים';
 
   @override
@@ -23784,6 +23782,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_tryout_reset => 'איפוס';
 
   @override
+  String get trim_bar_changed => 'שונה';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'משקל ($unit)';
   }
@@ -23805,6 +23806,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'מה ייישר אותך';
+
+  @override
+  String get trim_fix_apply => 'החל';
+
+  @override
+  String get trim_level_noFix => 'אין תיקון פשוט שיאזן אותך';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'אזן אותי: $count תיקונים',
+      one: 'אזן אותי: תיקון אחד',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -23918,16 +23936,54 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_behind_title => 'מאחור';
 
   @override
-  String get trim_behind_hint => 'גרור משקולת לצד השני כדי לשנות את הצד שלה.';
+  String get trim_stage_tryout => 'ניסיון: שום דבר לא נשמר.';
 
   @override
-  String get trim_gear_title => 'הציוד בתצורה הזו';
+  String get trim_stage_dragHint =>
+      'גררו משקולת על אחד מהצוללים כדי להזיז אותה.';
+
+  @override
+  String get trim_stage_atStop => 'עצירת בטיחות';
+
+  @override
+  String get trim_stage_side => 'מהצד';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים קלים לא מוצגים',
+      one: 'פריט קל אחד לא מוצג',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'נסו פריט';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים קלים נוספים',
+      one: 'פריט קל נוסף',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'ציוד';
 
   @override
   String get trim_gear_removeTest => 'הסר פריט זה';
 
   @override
-  String get trim_lead_title => 'המשקולות שלך';
+  String get trim_weights_none => 'אין עדיין משקולות.';
+
+  @override
+  String get trim_weights_title => 'משקולות';
 
   @override
   String trim_lead_total(String weight) {
@@ -23949,7 +24005,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_lead_side => 'צד';
 
   @override
-  String get trim_lead_splitEvenly => 'מחולק שווה';
+  String get trim_side_split => 'מחולק';
 
   @override
   String get trim_lead_add => 'הוסף משקולת';
@@ -23964,7 +24020,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trim_start_dive => 'מצלילה';
 
   @override
-  String get trim_rig_title => 'התצורה שלך';
+  String get trim_rig_heading => 'התצורה';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -23973,12 +24029,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'הוסף בלון כדי לראות את האיזון שלך.';
-
-  @override
-  String get trim_section_diver => 'הצולל שלך';
-
-  @override
-  String get trim_section_trim => 'איזון';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -36784,6 +36834,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_picker_sheetTitle => 'בחר טיול';
 
   @override
+  String get trips_detail_dives_planDive => 'תכנון צלילה';
+
+  @override
+  String get trips_picker_section_diveDate => 'בתאריך הצלילה הזו';
+
+  @override
+  String get trips_picker_section_otherTrips => 'טיולים אחרים';
+
+  @override
+  String get trips_picker_searchHint => 'חיפוש טיולים';
+
+  @override
+  String get trips_picker_noSearchMatches => 'אין טיולים התואמים לחיפוש';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'מוצע: $name';
   }
@@ -39419,6 +39484,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'תחתית $depth למשך $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'תחתית $depth למשך $minutes min, כולל הירידה';
   }
 
   @override
@@ -55132,7 +55205,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'תצוגה מקדימה של התכנית: ירידה ל-$depth, זמן תחתית $minutes דקות, עלייה עם עצירת בטיחות';
+    return 'תצוגה מקדימה של התכנית: ירידה ל-$depth, זמן תחתית $minutes דקות כולל הירידה, עלייה עם עצירת בטיחות';
   }
 
   @override
@@ -55145,7 +55218,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'זמן תחתית: $minutes דקות';
+    return 'זמן תחתית: $minutes דקות, כולל הירידה';
   }
 
   @override
@@ -65560,7 +65633,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'מנת חמצן איטית יותר לכל הגוף שמצטברת לאורך כמה ימי צלילה. OTU אחת היא דקה של חמצן טהור ב-1 בר.';
+      'מנת חמצן איטית יותר לכל הגוף שמצטברת לאורך כמה ימי צלילה. OTU אחת היא דקה של חמצן טהור ב-1 בר; כל דקה מעל ppO2 של 0.5 בר מוסיפה ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (לחץ חלקי של חמצן)';
@@ -66021,11 +66094,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'התחלה הוא ה-CNS% שנותר מצלילות קודמות, אחרי שכבר ירד עם הזמן שעבר. הצלילה הזו היא מה שהצלילה עצמה הוסיפה מעליו.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU יומי ושבועי';
+  String get info_term_otuWindows_label => 'OTU לאורך ימי צלילה רצופים';
 
   @override
   String get info_term_otuWindows_body =>
-      'OTU יומי סופר כל צלילה מאז חצות, ו-OTU שבועי הוא סכום מתגלגל של שבעת הימים האחרונים. כל אחד מוצג מול הגבול של האפליקציה לאותה תקופה.';
+      'יחידות OTU מצטברות לאורך ימי צלילה רצופים ומושוות למגבלת REPEX עבור מספר ימים זה: 850 ליום אחד, 1400 לשניים, 2660 לשבעה, 4500 לחמישה עשר ומעלה. פס היום מציג מה שנותר מכך ליום, לכל היותר 850; יום קלנדרי ללא צלילה מתחיל ספירה חדשה.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 מרבי';
@@ -66437,7 +66510,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'ה-CNS% עוקב אחר גבולות החשיפה ל-ppO2 של NOAA ויורד בזמן מחצית של 90 דקות אחרי הצלילה. ה-OTU היומי מתאפס בחצות וה-OTU השבועי מכסה את שבעת הימים האחרונים.';
+      'ה-CNS% עוקב אחר גבולות החשיפה ל-ppO2 של NOAA ויורד בזמן מחצית של 90 דקות אחרי הצלילה. ה-OTU מצטבר לאורך ימי צלילה רצופים מול מגבלות REPEX ומתחיל מחדש אחרי יום ללא צלילה. חלק ממחשבי הצלילה מזהירים מוקדם יותר, ב-300 OTU ליום; המגבלות כאן עוקבות אחר טבלאות REPEX שפורסמו (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -66888,7 +66961,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'קבעו את העומק, הזמן, הגז ותנאי המים. גבולות הגז, העצירות ותרשים הרקמות מתעדכנים עם כל שינוי.';
+      'קבעו את העומק, הזמן, הגז ותנאי המים. גבולות הגז, העצירות ותרשים הרקמות מתעדכנים עם כל שינוי. הזמן נספר מעזיבת פני המים, כך שהירידה בקצב הירידה של המתכנן היא חלק ממנו.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -68061,4 +68134,37 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => 'חיפוש צלילות, אתרים, שותפים, ציוד';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'תמיכת חיים';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'ציפה ואיזון';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'הגנה תרמית';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'ראייה והנעה';
+
+  @override
+  String get equipment_typeGroup_instruments => 'מכשירים';
+
+  @override
+  String get equipment_typeGroup_accessories => 'אביזרים';
+
+  @override
+  String get equipment_typeGroup_transport => 'הובלה';
+
+  @override
+  String get equipment_typeGroup_consumables => 'מתכלים ואחר';
+
+  @override
+  String get equipment_typePicker_searchHint => 'חיפוש לפי שם או מונח';
+
+  @override
+  String get equipment_typePicker_noMatches => 'אין סוג תואם';
+
+  @override
+  String get equipment_typePicker_anyType => 'כל סוג';
 }

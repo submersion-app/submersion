@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/deco/entities/otu_run.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+/// "Days in a row: 3", or "15+" for a run that began before the 15 days
+/// REPEX tabulates.
+String otuRunLabel(AppLocalizations l10n, OtuRun run) =>
+    l10n.o2Toxicity_otuRun(run.startedEarlier ? '${run.days}+' : '${run.days}');
 
 /// One OTU total against its limit: "label  value / limit OTU (pct%)" over a
 /// progress bar coloured by how close the total is to the limit.
 ///
-/// Shared by [O2ToxicityCard]'s daily and weekly rows and the CNS/OTU
+/// Shared by [O2ToxicityCard]'s daily and run rows and the CNS/OTU
 /// readout's totals card, so the limit colours stay in one place.
 class OtuLimitProgressRow extends StatelessWidget {
   final String label;
@@ -23,7 +30,8 @@ class OtuLimitProgressRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final percent = limit > 0 ? (value / limit) * 100 : 0.0;
+    // Nothing left for the day (a 0 limit) reads as full.
+    final percent = limit > 0 ? (value / limit) * 100 : 100.0;
     final color = _limitColor(percent, colorScheme);
 
     return Semantics(

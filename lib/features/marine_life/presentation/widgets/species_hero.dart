@@ -11,9 +11,10 @@ import 'package:submersion/features/media/presentation/widgets/media_item_view.d
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The longer side of the rendition the hero asks for: sharp at any hero
-/// size without fetching a full original.
-const kSpeciesHeroTarget = Size(1600, 1600);
+/// The longer side of the rendition the hero asks for, in points: 1600
+/// pixels on a 2x display, sharp at any hero size without fetching a full
+/// original. MediaItemView turns points into the screen's pixels.
+const kSpeciesHeroTarget = Size(800, 800);
 
 /// The part of the image, normalised 0 to 1, the hero shows for [box]: the
 /// box padded by [margin] of its longer side, clamped to the image.

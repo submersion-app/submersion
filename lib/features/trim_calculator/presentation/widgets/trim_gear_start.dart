@@ -9,9 +9,9 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
 import 'package:submersion/features/trim_calculator/presentation/providers/plan_trim_source_provider.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_section_card.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_panel_row.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_controller.dart';
-import 'package:submersion/features/trim_calculator/presentation/widgets/trim_tryout_view.dart';
+import 'package:submersion/features/trim_calculator/presentation/widgets/trim_workbench.dart';
 import 'package:submersion/features/weight_planner/presentation/helpers/plan_rig_body.dart';
 import 'package:submersion/features/weight_planner/presentation/providers/plan_rig_provider.dart';
 import 'package:submersion/features/weight_planner/presentation/widgets/plan_rig_editor.dart';
@@ -21,9 +21,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// the Weight Calculator, edited here, and the trim of a planned dive on it,
 /// checked at the safety stop with cylinders at the default reserve.
 class TrimGearStart extends ConsumerStatefulWidget {
-  const TrimGearStart({super.key});
+  const TrimGearStart({super.key, required this.startSwitch});
 
-  static const resetKey = ValueKey('trim-calculator-reset');
+  /// The page's From your gear | From a dive control, shown in the bar.
+  final Widget startSwitch;
+
+  static const resetKey = TrimWorkbench.resetKey;
 
   @override
   ConsumerState<TrimGearStart> createState() => _TrimGearStartState();
@@ -110,61 +113,48 @@ class _TrimGearStartState extends ConsumerState<TrimGearStart> {
         ? null
         : _controllerFor(source, source.setIds, body);
 
-    final Widget figure;
-    if (source != null && controller != null) {
-      figure = TrimTryoutView(
-        controller: controller,
-        caption: l10n.trim_card_caption,
-        moments: [
-          for (final s in source.outcome.result.samples)
-            TrimMoment(timestamp: s.timestamp, depthM: s.depthM),
-        ],
-        units: units,
-        suggestedLeadKg: source.suggestedKg,
-      );
+    final theme = Theme.of(context);
+    // What stands where the divers will, until there is a rig to weigh.
+    final Widget? waiting;
+    if (controller != null) {
+      waiting = null;
     } else if (rig.tanks.isNotEmpty && sourceAsync.isLoading) {
-      figure = const Padding(
-        padding: EdgeInsets.all(Spacing.s32),
-        child: Center(child: CircularProgressIndicator()),
-      );
+      waiting = const CircularProgressIndicator();
     } else if (sourceAsync.hasError) {
-      figure = Padding(
-        padding: const EdgeInsets.all(Spacing.s16),
-        child: Text(l10n.common_error_tryAgain),
-      );
+      waiting = Text(l10n.common_error_tryAgain);
     } else {
-      figure = Padding(
-        padding: const EdgeInsets.all(Spacing.s24),
-        child: Text(l10n.trim_rig_needCylinder, textAlign: TextAlign.center),
-      );
+      waiting = Text(l10n.trim_rig_needCylinder, textAlign: TextAlign.center);
     }
 
-    return TrimStartScroll(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-          child: TrimSectionCard(
-            icon: Icons.backpack_outlined,
-            title: l10n.trim_rig_title,
-            help: [
-              l10n.trim_rig_checkedAt(
-                units.formatPressure(BuoyancyPhysics.defaultReserveBar),
-              ),
-            ],
-            trailing: controller == null
-                ? null
-                : OutlinedButton.icon(
-                    key: TrimGearStart.resetKey,
-                    onPressed: controller.reset,
-                    icon: const Icon(Icons.restart_alt),
-                    label: Text(l10n.trim_tryout_reset),
-                  ),
-            child: const PlanRigEditor(showProfile: true),
-          ),
-        ),
-        const SizedBox(height: Spacing.s12),
-        figure,
+    return TrimWorkbench(
+      startSwitch: widget.startSwitch,
+      units: units,
+      controller: controller,
+      moments: [
+        if (source != null)
+          for (final s in source.outcome.result.samples)
+            TrimMoment(timestamp: s.timestamp, depthM: s.depthM),
       ],
+      suggestedLeadKg: source?.suggestedKg,
+      caption: l10n.trim_card_caption,
+      placeholder: waiting,
+      rig: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TrimPanelHeading(title: l10n.trim_rig_heading),
+          Text(
+            l10n.trim_rig_checkedAt(
+              units.formatPressure(BuoyancyPhysics.defaultReserveBar),
+            ),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: Spacing.s8),
+          const PlanRigEditor(showProfile: true, framed: false),
+        ],
+      ),
     );
   }
 }

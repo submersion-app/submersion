@@ -12,6 +12,7 @@ import 'package:submersion/core/deco/deco_ppo2_limits.dart';
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/gas_density.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/core/deco/o2_toxicity_calculator.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/issue_onset.dart';
+import 'package:submersion/features/planner/domain/services/otu_issue.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
@@ -100,6 +102,8 @@ class PlanEngineConfig extends Equatable {
   /// [endLimitMeters] warning.
   final double bestMixEndMeters;
 
+  /// The most OTU for one day (REPEX); a run of days is also held to the
+  /// REPEX total for its length (#5215).
   final double otuLimit;
 
   /// CCR metabolic O2 consumption (surface liters per minute).
@@ -212,7 +216,7 @@ class PlanEngineConfig extends Equatable {
     this.o2Narcotic = true,
     this.endLimitMeters = 30.0,
     this.bestMixEndMeters = 30.0,
-    this.otuLimit = 300.0,
+    this.otuLimit = OtuRun.singleDayLimit,
     this.o2MetabolicRateLpm = 1.0,
     this.loopVolumeLiters = 6.0,
     this.buddyFactor = 2.0,
@@ -2340,22 +2344,14 @@ class PlanEngine {
         ),
       );
     }
-    if (otu > config.otuLimit) {
-      issues.add(
-        PlanIssue(
-          type: PlanIssueType.otuHigh,
-          severity: PlanIssueSeverity.warning,
-          message: 'OTU ${otu.toStringAsFixed(0)} exceeds the daily guideline',
-          atRuntime: runtimeReaching(
-            onsets.otuSteps,
-            threshold: config.otuLimit,
-            start: otuStart,
-          ),
-          value: otu,
-          threshold: config.otuLimit,
-        ),
-      );
-    }
+    final otuWarning = otuIssue(
+      plan,
+      onsets.otuSteps,
+      otu: otu,
+      otuStart: otuStart,
+      dayLimit: config.otuLimit,
+    );
+    if (otuWarning != null) issues.add(otuWarning);
 
     for (final usage in tankUsages) {
       final remaining = usage.remainingPressure;

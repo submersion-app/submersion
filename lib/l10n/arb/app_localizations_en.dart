@@ -1726,6 +1726,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get o2Toxicity_daily => 'Daily';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Days in a row: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1765,9 +1770,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Last dive: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Weekly';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -10755,7 +10757,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Near the sites of your other dives';
+      'This trip\'s sites and those near them';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Sorted by distance';
@@ -23908,10 +23910,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'That dive is no longer in your log. Choose another dive.';
 
   @override
-  String get trim_tryout_hint =>
-      'Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.';
-
-  @override
   String get trim_tryout_arms => 'Arms';
 
   @override
@@ -23958,6 +23956,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_tryout_reset => 'Reset';
 
   @override
+  String get trim_bar_changed => 'Changed';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Weight ($unit)';
   }
@@ -23979,6 +23980,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'What would level you';
+
+  @override
+  String get trim_fix_apply => 'Apply';
+
+  @override
+  String get trim_level_noFix => 'Nothing simple would level you';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Level me: $count fixes',
+      one: 'Level me: 1 fix',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24092,16 +24110,53 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_behind_title => 'From behind';
 
   @override
-  String get trim_behind_hint => 'Drag a weight across to change its side.';
+  String get trim_stage_tryout => 'Try-out: nothing is saved.';
 
   @override
-  String get trim_gear_title => 'Gear on this rig';
+  String get trim_stage_dragHint => 'Drag a weight on either diver to move it.';
+
+  @override
+  String get trim_stage_atStop => 'safety stop';
+
+  @override
+  String get trim_stage_side => 'From the side';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count light items not shown',
+      one: '1 light item not shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Try an item';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more light items',
+      one: '1 more light item',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Gear';
 
   @override
   String get trim_gear_removeTest => 'Remove this item';
 
   @override
-  String get trim_lead_title => 'Your lead';
+  String get trim_weights_none => 'No weights yet.';
+
+  @override
+  String get trim_weights_title => 'Weights';
 
   @override
   String trim_lead_total(String weight) {
@@ -24123,7 +24178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_lead_side => 'Side';
 
   @override
-  String get trim_lead_splitEvenly => 'Split evenly';
+  String get trim_side_split => 'Split';
 
   @override
   String get trim_lead_add => 'Add a weight';
@@ -24138,7 +24193,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trim_start_dive => 'From a dive';
 
   @override
-  String get trim_rig_title => 'Your rig';
+  String get trim_rig_heading => 'Rig';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24147,12 +24202,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Add a cylinder to see your trim.';
-
-  @override
-  String get trim_section_diver => 'Your diver';
-
-  @override
-  String get trim_section_trim => 'Trim';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -37092,6 +37141,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Select Trip';
 
   @override
+  String get trips_detail_dives_planDive => 'Plan dive';
+
+  @override
+  String get trips_picker_section_diveDate => 'On this dive\'s date';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Other trips';
+
+  @override
+  String get trips_picker_searchHint => 'Search trips';
+
+  @override
+  String get trips_picker_noSearchMatches => 'No trips match your search';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Suggested: $name';
   }
@@ -39740,6 +39804,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'Bottom $depth for $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Bottom $depth for $minutes min, descent included';
   }
 
   @override
@@ -55461,7 +55533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Plan preview: Descent to $depth, bottom time $minutes minutes, ascent with safety stop';
+    return 'Plan preview: Descent to $depth, bottom time $minutes minutes including the descent, ascent with safety stop';
   }
 
   @override
@@ -55474,7 +55546,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Bottom time: $minutes min';
+    return 'Bottom time: $minutes min, descent included';
   }
 
   @override
@@ -65923,7 +65995,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar.';
+      'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar; each minute above a ppO2 of 0.5 bar adds ((ppO2 − 0.5) / 0.5)^0.83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (oxygen partial pressure)';
@@ -66386,11 +66458,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Start is the CNS% carried in from earlier dives, already reduced by the time since. This dive is what the dive itself added on top.';
 
   @override
-  String get info_term_otuWindows_label => 'Daily and weekly OTU';
+  String get info_term_otuWindows_label => 'OTU over consecutive diving days';
 
   @override
   String get info_term_otuWindows_body =>
-      'Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app\'s limit for that period.';
+      'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.';
 
   @override
   String get info_term_maxPpO2_label => 'Max ppO2';
@@ -66803,7 +66875,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.';
+      'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving. Some dive computers warn sooner, at 300 OTU a day; the limits here follow the published REPEX tables (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -67256,7 +67328,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.';
+      'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -68437,4 +68509,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => 'Search dives, sites, buddies, gear';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Life support';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Buoyancy & trim';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Exposure protection';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Vision & propulsion';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Instruments';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Accessories';
+
+  @override
+  String get equipment_typeGroup_transport => 'Transport';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Consumables & other';
+
+  @override
+  String get equipment_typePicker_searchHint => 'Search by name or term';
+
+  @override
+  String get equipment_typePicker_noMatches => 'No type matches';
+
+  @override
+  String get equipment_typePicker_anyType => 'Any type';
 }

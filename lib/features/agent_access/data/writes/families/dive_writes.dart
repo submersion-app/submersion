@@ -132,6 +132,7 @@ class DiveWrites extends WritableEntry {
     'courses': RelationSpec(refEntity: 'courses'),
     'roles': RelationSpec(refEntity: 'dive_roles'),
     'trip': RelationSpec(refEntity: 'trips', single: true),
+    'center': RelationSpec(refEntity: 'centers', single: true),
   };
 
   @override
@@ -139,10 +140,12 @@ class DiveWrites extends WritableEntry {
       'buddy_roles names every buddy on the dive, each with its role ids '
       '(an empty list is Buddy), and replaces the list; buddies adds or '
       'removes buddies as Buddy. A dive put on a trip, or moved to another '
-      'day on one, stretches the trip to cover it. A dive with an exit_time '
-      'has the runtime its timestamps give: setting exit_time sets runtime_s, '
-      'and a runtime_s that disagrees with the exit is refused. bottom_time_s '
-      'stands alone. surface_interval_s reads as the stored interval, else '
+      'day on one, stretches the trip to cover it. center links the dive to '
+      'a dive center, read as dive_center; dive_operator stays free text. A '
+      'dive with an exit_time has the runtime its timestamps give: setting '
+      'exit_time sets runtime_s, and a runtime_s that disagrees with the exit '
+      'is refused. bottom_time_s stands alone. surface_interval_s reads as '
+      'the stored interval, else '
       'the gap from the previous dive\'s exit, as the app shows it; a write '
       'stores it, and null clears it back to that gap. A dive holds one '
       'visibility: a band (visibility), a measurement (visibility_m) or a '
@@ -189,6 +192,7 @@ class DiveWrites extends WritableEntry {
       'courses' => _ids('dive_courses', 'course_id', id),
       'roles' => (await _roles(id)).toSet(),
       'trip' => {?(await _row(id))?.tripId},
+      'center' => {?(await _row(id))?.diveCenterId},
       _ => const {},
     };
   }
@@ -496,10 +500,12 @@ class DiveWrites extends WritableEntry {
       await _moveTo(id, moved);
     }
     final trip = update.relations['trip'];
+    final center = update.relations['center'];
     final base = _scalars(update.values, await _runtimeFromExit(id, update));
-    final scalars = trip == null
-        ? base
-        : base.copyWith(tripId: Value(trip.add.firstOrNull));
+    final scalars = base.copyWith(
+      tripId: trip == null ? null : Value(trip.add.firstOrNull),
+      diveCenterId: center == null ? null : Value(center.add.firstOrNull),
+    );
     final ops = await _ops(id, update.relations);
     if (scalars.toColumns(false).isNotEmpty || ops.isNotEmpty) {
       await _edits.apply(

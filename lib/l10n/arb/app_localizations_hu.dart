@@ -1739,6 +1739,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get o2Toxicity_daily => 'Napi';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Egymást követő napok: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1778,9 +1783,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Utolsó merülés: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Heti';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -10899,7 +10901,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'A többi merülésed helyszíneinek közelében';
+      'Az út helyszínei és a közelükben lévők';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Távolság szerint rendezve';
@@ -24162,10 +24164,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez a merülés már nincs a naplódban. Válassz másik merülést.';
 
   @override
-  String get trim_tryout_hint =>
-      'Húzd a címkét az áthelyezéshez. Koppints rá az oldal váltásához. Itt semmi sem mentődik.';
-
-  @override
   String get trim_tryout_arms => 'Karok';
 
   @override
@@ -24212,6 +24210,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_tryout_reset => 'Visszaállítás';
 
   @override
+  String get trim_bar_changed => 'Módosítva';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Súly ($unit)';
   }
@@ -24233,6 +24234,23 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'Mi hozna vízszintbe';
+
+  @override
+  String get trim_fix_apply => 'Alkalmaz';
+
+  @override
+  String get trim_level_noFix => 'Semmi egyszerű nem egyensúlyozna ki';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kiegyensúlyozás: $count javaslat',
+      one: 'Kiegyensúlyozás: 1 javaslat',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24346,17 +24364,54 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_behind_title => 'Hátulról';
 
   @override
-  String get trim_behind_hint =>
-      'Húzz át egy súlyt a másik oldalra, hogy oldalt válts.';
+  String get trim_stage_tryout => 'Próba: semmi sem kerül mentésre.';
 
   @override
-  String get trim_gear_title => 'A felszerelés ezen a szetten';
+  String get trim_stage_dragHint =>
+      'Húzz el egy súlyt bármelyik búváron az áthelyezéséhez.';
+
+  @override
+  String get trim_stage_atStop => 'biztonsági megálló';
+
+  @override
+  String get trim_stage_side => 'Oldalról';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count könnyű tétel nincs megjelenítve',
+      one: '1 könnyű tétel nincs megjelenítve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Tétel kipróbálása';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count könnyű tétel',
+      one: 'még 1 könnyű tétel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Felszerelés';
 
   @override
   String get trim_gear_removeTest => 'Elem eltávolítása';
 
   @override
-  String get trim_lead_title => 'Az ólmod';
+  String get trim_weights_none => 'Még nincs súly.';
+
+  @override
+  String get trim_weights_title => 'Súlyok';
 
   @override
   String trim_lead_total(String weight) {
@@ -24378,7 +24433,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_lead_side => 'Oldal';
 
   @override
-  String get trim_lead_splitEvenly => 'Egyenlően elosztva';
+  String get trim_side_split => 'Megosztva';
 
   @override
   String get trim_lead_add => 'Súly hozzáadása';
@@ -24393,7 +24448,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trim_start_dive => 'Egy merülésből';
 
   @override
-  String get trim_rig_title => 'A szetted';
+  String get trim_rig_heading => 'Szett';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24403,12 +24458,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trim_rig_needCylinder =>
       'Adj hozzá egy palackot, hogy lásd a trimmedet.';
-
-  @override
-  String get trim_section_diver => 'A búvárod';
-
-  @override
-  String get trim_section_trim => 'Trimm';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -37499,6 +37548,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Út kiválasztása';
 
   @override
+  String get trips_detail_dives_planDive => 'Merülés tervezése';
+
+  @override
+  String get trips_picker_section_diveDate => 'A merülés dátumán';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Egyéb utak';
+
+  @override
+  String get trips_picker_searchHint => 'Utak keresése';
+
+  @override
+  String get trips_picker_noSearchMatches => 'Nincs a keresésnek megfelelő út';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Javasolt: $name';
   }
@@ -40174,6 +40238,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'Fenék $depth, $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Fenék $depth, $minutes min, a leereszkedéssel együtt';
   }
 
   @override
@@ -55979,7 +56051,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Terv előnézete: leereszkedés $depth mélységig, $minutes perc fenéken töltött idő, felemelkedés biztonsági megállóval';
+    return 'Terv előnézete: leereszkedés $depth mélységig, $minutes perc fenéken töltött idő a leereszkedéssel együtt, felemelkedés biztonsági megállóval';
   }
 
   @override
@@ -55992,7 +56064,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Fenéken töltött idő: $minutes perc';
+    return 'Fenéken töltött idő: $minutes perc, a leereszkedéssel együtt';
   }
 
   @override
@@ -66550,7 +66622,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Lassabb, az egész testre ható oxigéndózis, amely több búvárnap alatt összeadódik. Egy OTU egy perc tiszta oxigén 1 bar nyomáson.';
+      'Lassabb, az egész testre ható oxigéndózis, amely több búvárnap alatt összeadódik. Egy OTU egy perc tiszta oxigén 1 bar nyomáson; minden perc 0,5 bar feletti ppO2 mellett ((ppO2 − 0,5) / 0,5)^0,83 OTU-t ad hozzá.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (oxigén parciális nyomása)';
@@ -67016,11 +67088,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kezdet a korábbi merülésekből áthozott CNS%, az azóta eltelt idővel már csökkentve. Ez a merülés az, amit maga a merülés hozzáadott.';
 
   @override
-  String get info_term_otuWindows_label => 'Napi és heti OTU';
+  String get info_term_otuWindows_label => 'OTU egymást követő merülőnapokon';
 
   @override
   String get info_term_otuWindows_body =>
-      'A napi OTU az éjfél óta tett merüléseket számolja, a heti OTU az utolsó hét nap gördülő összege. Mindkettő az alkalmazás adott időszakra vonatkozó határa mellett látható.';
+      'Az OTU az egymást követő merülőnapokon összeadódik, és az adott napszámra vonatkozó REPEX-határértékhez mérjük: egy napra 850, kettőre 1400, hétre 2660, tizenöt vagy több napra 4500. A napi sáv azt mutatja, mennyi marad ebből az adott napra, legfeljebb 850; egy merülés nélküli naptári nap új számlálást indít.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';
@@ -67432,7 +67504,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'A CNS% a NOAA ppO2-terhelési határait követi, és a merülés után 90 perces felezési idővel csökken. A napi OTU éjfélkor nullázódik, a heti OTU az utolsó hét napot fedi le.';
+      'A CNS% a NOAA ppO2-terhelési határait követi, és a merülés után 90 perces felezési idővel csökken. Az OTU az egymást követő merülőnapokon összeadódik a REPEX-határértékekhez mérve, és egy merülés nélküli nap után újraindul. Egyes búvárkomputerek korábban, napi 300 OTU-nál figyelmeztetnek; az itteni határértékek a közzétett REPEX-táblázatokat követik (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -67885,7 +67957,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Adja meg a mélységet, az időt, a gázt és a vízviszonyokat. A gázhatárok, a megállók és a szövetdiagram minden változáskor frissülnek.';
+      'Adja meg a mélységet, az időt, a gázt és a vízviszonyokat. A gázhatárok, a megállók és a szövetdiagram minden változáskor frissülnek. Az idő a felszín elhagyásától számít, így a tervező merülési sebességével végzett leereszkedés is beletartozik.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -69078,4 +69150,38 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Merülések, merülőhelyek, búvártársak, felszerelés keresése';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Légzés';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Felhajtóerő és trimm';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Hővédelem';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Látás és meghajtás';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Műszerek';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Kiegészítők';
+
+  @override
+  String get equipment_typeGroup_transport => 'Szállítás';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Fogyóeszközök és egyéb';
+
+  @override
+  String get equipment_typePicker_searchHint =>
+      'Keresés név vagy kifejezés alapján';
+
+  @override
+  String get equipment_typePicker_noMatches => 'Nincs egyező típus';
+
+  @override
+  String get equipment_typePicker_anyType => 'Bármely típus';
 }

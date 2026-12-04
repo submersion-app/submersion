@@ -9,6 +9,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_withdrawal.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/presentation/helpers/site_link_launcher.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_header.dart';
@@ -38,12 +39,17 @@ void main() {
     Future<CatalogueWithdrawal?>? withdrawalFuture,
     Future<CatalogueSite?>? catalogueSiteFuture,
     List<String>? withdrawalsAsked,
+    List<Uri>? opened,
   }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           siteTypesForSiteProvider(site.id).overrideWith((_) async => types),
           showCountryFlagsProvider.overrideWithValue(flags),
+          siteLinkLauncherProvider.overrideWithValue((uri) async {
+            opened?.add(uri);
+            return true;
+          }),
           catalogueSiteProvider.overrideWith(
             (ref, id) => catalogueSiteFuture ?? Future.value(catalogueSite),
           ),
@@ -251,10 +257,10 @@ void main() {
       expect(find.text('Website'), findsNothing);
     });
 
-    testWidgets('links the website the catalogue holds', (tester) async {
+    testWidgets("links the site's own website", (tester) async {
       await pumpHeader(
         tester,
-        adopted,
+        adopted.copyWith(website: 'https://example.org/salt-pier'),
         catalogueSite: const CatalogueSite(
           id: 'osm_node_1',
           name: 'Salt Pier',
@@ -268,12 +274,56 @@ void main() {
       expect(find.text('Website'), findsOneWidget);
     });
 
-    testWidgets('does not link a website that is not a web address', (
+    // Issue #5300: clearing the website in Contact left the catalogue's
+    // link in the header, with no way to remove it.
+    testWidgets('links nothing once the diver cleared the website', (
       tester,
     ) async {
       await pumpHeader(
         tester,
         adopted,
+        catalogueSite: const CatalogueSite(
+          id: 'osm_node_1',
+          name: 'Salt Pier',
+          website: 'https://example.org/salt-pier',
+          source: 'osm',
+        ),
+        catalogueSource: osm,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('built-in site catalogue'), findsOneWidget);
+      expect(find.text('Website'), findsNothing);
+    });
+
+    testWidgets('opens the website the diver typed, not the catalogue\'s', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      await pumpHeader(
+        tester,
+        adopted.copyWith(website: 'saltpier.example.com'),
+        catalogueSite: const CatalogueSite(
+          id: 'osm_node_1',
+          name: 'Salt Pier',
+          website: 'https://example.org/salt-pier',
+          source: 'osm',
+        ),
+        catalogueSource: osm,
+        opened: opened,
+      );
+      await tester.tap(find.text('Website'));
+      await tester.pumpAndSettle();
+
+      expect(opened, [Uri.parse('https://saltpier.example.com')]);
+    });
+
+    testWidgets('does not link a website that is not a web address', (
+      tester,
+    ) async {
+      await pumpHeader(
+        tester,
+        adopted.copyWith(website: 'intent://scan/#Intent;scheme=zxing;end'),
         catalogueSite: const CatalogueSite(
           id: 'osm_node_1',
           name: 'Salt Pier',

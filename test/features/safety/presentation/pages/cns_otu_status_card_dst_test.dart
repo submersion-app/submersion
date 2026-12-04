@@ -7,6 +7,7 @@ import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -57,8 +58,8 @@ void main() {
     required DateTime now,
     required DateTime diveEnd,
     double cnsEnd = 100.0,
-    double dailyOtu = 0.0,
-    DateTime? computedAt,
+    OtuRun? otuRun,
+    DateTime? otuRunLastDay,
     List<TissueCompartment>? compartments,
   }) => withClock(Clock.fixed(now.toLocal()), () async {
     await tester.pumpWidget(
@@ -81,9 +82,9 @@ void main() {
                   lastDiveId: 'dive-1',
                   lastDiveEnd: diveEnd.toUtc(),
                   exposure: O2Exposure(cnsEnd: cnsEnd),
-                  dailyOtu: dailyOtu,
-                  weeklyOtu: 0.0,
-                  computedAt: computedAt ?? asWallClockUtc(now.toLocal()),
+                  otuRun: otuRun,
+                  otuRunLastDay: otuRunLastDay,
+                  computedAt: asWallClockUtc(now.toLocal()),
                   endOfDiveCompartments: compartments,
                 ),
                 units: units,
@@ -191,20 +192,26 @@ void main() {
     }, skip: zoneHasNoDst);
   });
 
-  // Daily OTU keeps its calendar day: moving it onto true instants too would
+  // The OTU run keeps calendar days: moving it onto true instants too would
   // shift the day boundary by the zone's UTC offset.
-  testWidgets('daily OTU still follows the local calendar day', (tester) async {
+  testWidgets('the OTU run still follows the local calendar day', (
+    tester,
+  ) async {
+    const run = OtuRun(otu: 40.0, days: 2, dayOtu: 20.0);
+    final lastDay = DateTime.utc(2027, 1, 14);
+
     final lateEvening = DateTime(2027, 1, 15, 23, 30);
     await pumpAt(
       tester,
       now: lateEvening,
       diveEnd: lateEvening.subtract(const Duration(hours: 1)),
-      dailyOtu: 40.0,
-      computedAt: DateTime.utc(2027, 1, 15, 0, 5),
+      otuRun: run,
+      otuRunLastDay: lastDay,
     );
+    // Computed the day after the run's last diving day: it already holds it.
     expect(
-      tester.widget<O2ToxicityCard>(find.byType(O2ToxicityCard)).dailyOtu,
-      40.0,
+      tester.widget<O2ToxicityCard>(find.byType(O2ToxicityCard)).otuRun,
+      run,
     );
 
     final earlyMorning = DateTime(2027, 1, 16, 0, 30);
@@ -212,12 +219,12 @@ void main() {
       tester,
       now: earlyMorning,
       diveEnd: earlyMorning.subtract(const Duration(hours: 2)),
-      dailyOtu: 40.0,
-      computedAt: DateTime.utc(2027, 1, 15, 0, 5),
+      otuRun: run,
+      otuRunLastDay: lastDay,
     );
     expect(
-      tester.widget<O2ToxicityCard>(find.byType(O2ToxicityCard)).dailyOtu,
-      0.0,
+      tester.widget<O2ToxicityCard>(find.byType(O2ToxicityCard)).otuRun,
+      isNull,
     );
   });
 }

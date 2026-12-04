@@ -68,7 +68,10 @@ void main() {
         'Hilma Hooker',
       ]);
       expect(find.textContaining(' away'), findsNothing);
-      expect(find.text('Near the sites of your other dives'), findsOneWidget);
+      expect(
+        find.text("This trip's sites and those near them"),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a search typed before the device fix arrives is run again '
@@ -152,6 +155,80 @@ void main() {
 
       expect(pickerRowTitles(tester).take(2), ['Alpha Reef', 'Zebra Reef']);
       expect(find.textContaining(' away'), findsNothing);
+    });
+
+    testWidgets("a trip's sites are nearby however far away, and with no "
+        'coordinates', (tester) async {
+      // A road trip across lakes 100 km apart (#5191): every stop so far
+      // leads, beside the sites around the latest one.
+      await pumpPicker(
+        tester,
+        areaAnchor: const SiteAreaAnchor(
+          point: saltPier,
+          placeLabel: 'Bonaire',
+          siteIds: {'far-stop', 'unlocated-stop'},
+        ),
+        catalogueSites: const [],
+        sites: [
+          DiveSite(
+            id: 'near',
+            name: 'Near Reef',
+            location: GeoPoint(saltPier.latitude + 0.001, saltPier.longitude),
+          ),
+          DiveSite(
+            id: 'far-stop',
+            name: 'Far Lake',
+            location: GeoPoint(saltPier.latitude + 1, saltPier.longitude),
+          ),
+          const DiveSite(id: 'unlocated-stop', name: 'Bay Without GPS'),
+          DiveSite(
+            id: 'elsewhere',
+            name: 'Elsewhere',
+            location: GeoPoint(saltPier.latitude + 2, saltPier.longitude),
+          ),
+        ],
+      );
+
+      expect(pickerRowTitles(tester).take(3), [
+        'Bay Without GPS',
+        'Far Lake',
+        'Near Reef',
+      ]);
+      expect(find.text('Nearby'), findsOneWidget);
+      expect(find.textContaining(' away'), findsNothing);
+      expect(
+        find.text("This trip's sites and those near them"),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a trip with no located site lists its sites, and asks the '
+        'device for the rest', (tester) async {
+      final h = await pumpPicker(
+        tester,
+        areaAnchor: const SiteAreaAnchor(siteIds: {'unlocated-stop'}),
+        deviceLocation: LocationResult(
+          latitude: saltPier.latitude,
+          longitude: saltPier.longitude,
+        ),
+        sites: [
+          const DiveSite(id: 'unlocated-stop', name: 'Bay Without GPS'),
+          DiveSite(
+            id: 'near-device',
+            name: 'Near The Boat',
+            location: GeoPoint(saltPier.latitude + 0.001, saltPier.longitude),
+          ),
+          const DiveSite(id: 'other', name: 'Another Bay'),
+        ],
+      );
+
+      expect(h.location.calls, 1);
+      expect(find.text('Nearby'), findsOneWidget);
+      expect(pickerRowTitles(tester).take(2), [
+        'Bay Without GPS',
+        'Near The Boat',
+      ]);
+      expect(find.byType(CatalogueSiteTile), findsWidgets);
     });
 
     testWidgets('an inferred area does not ask the device where it is', (

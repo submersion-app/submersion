@@ -51,19 +51,14 @@ class TrimFigure extends StatelessWidget {
   final Rect? dragGhost;
 
   /// Lead and test items always; with [showAllChips], tanks and any gear
-  /// heavy or light enough to matter too. Gear lighter than [minChipKg], and
+  /// heavy or light enough to matter too. Gear under [kTrimNamedMinKg], and
   /// a suit spread over the body, would only crowd the figure; the trim
   /// calculator's Weights and gear list names them.
   bool _chipped(TrimElement e) => switch (e.kind) {
     TrimElementKind.lead || TrimElementKind.test => true,
     TrimElementKind.tank => showAllChips,
-    _ =>
-      showAllChips &&
-          e.spot != TrimSpot.floatPoint &&
-          e.totalSinkKg.abs() >= minChipKg,
+    _ => showAllChips && e.spot != TrimSpot.floatPoint && trimIsNamed(e),
   };
-
-  static const double minChipKg = 0.2;
 
   String chipText(TrimElement e, BuildContext context) {
     final l10n = context.l10n;

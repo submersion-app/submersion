@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/constants/dive_detail_sections.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -135,7 +136,9 @@ void main() {
           sourceProfilesProvider(
             id,
           ).overrideWith((ref) async => <String, SourceProfile>{}),
-          weeklyOtuProvider(id).overrideWith((ref) async => 0.0),
+          otuRunProvider(
+            id,
+          ).overrideWith((ref) async => const OtuRun.singleDay(0)),
           buddiesForDiveProvider(id).overrideWith((ref) async => buddies),
           diveSightingsProvider(id).overrideWith((ref) async => sightings),
           surfaceIntervalProvider(

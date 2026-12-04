@@ -1695,6 +1695,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get o2Toxicity_daily => '1日';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return '連続日数: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1734,9 +1739,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return '前回のダイブ：+$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => '1週間';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -10516,7 +10518,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_sitePicker_noSites => 'ダイブサイトはまだありません';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => '他のダイブのサイトの近く';
+  String get diveLog_sitePicker_sortedByArea => 'この旅行のサイトとその周辺';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => '距離順';
@@ -23368,10 +23370,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_calculator_diveMissing => 'そのダイブはログにありません。別のダイブを選択してください。';
 
   @override
-  String get trim_tryout_hint =>
-      'ラベルをドラッグして移動します。タップすると左右が切り替わります。ここでの変更は保存されません。';
-
-  @override
   String get trim_tryout_arms => '腕';
 
   @override
@@ -23418,6 +23416,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_tryout_reset => 'リセット';
 
   @override
+  String get trim_bar_changed => '変更あり';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return '重さ（$unit）';
   }
@@ -23439,6 +23440,22 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_fixes_title => '水平にするには';
+
+  @override
+  String get trim_fix_apply => '適用';
+
+  @override
+  String get trim_level_noFix => '簡単に水平にできる方法はありません';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水平にする：$count件の調整',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -23552,16 +23569,51 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_behind_title => '後ろから';
 
   @override
-  String get trim_behind_hint => 'ウェイトを反対側へドラッグすると左右を変えられます。';
+  String get trim_stage_tryout => 'お試し：何も保存されません。';
 
   @override
-  String get trim_gear_title => 'この器材構成のギア';
+  String get trim_stage_dragHint => 'どちらかのダイバー上でウェイトをドラッグすると移動できます。';
+
+  @override
+  String get trim_stage_atStop => '安全停止';
+
+  @override
+  String get trim_stage_side => '横から';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '軽いアイテム$count点は非表示',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'アイテムを試す';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ほかに軽いアイテム$count点',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => '器材';
 
   @override
   String get trim_gear_removeTest => 'この品目を削除';
 
   @override
-  String get trim_lead_title => 'あなたのウェイト';
+  String get trim_weights_none => 'ウェイトはまだありません。';
+
+  @override
+  String get trim_weights_title => 'ウェイト';
 
   @override
   String trim_lead_total(String weight) {
@@ -23583,7 +23635,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_lead_side => '左右';
 
   @override
-  String get trim_lead_splitEvenly => '均等に分ける';
+  String get trim_side_split => '均等';
 
   @override
   String get trim_lead_add => 'ウェイトを追加';
@@ -23598,7 +23650,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trim_start_dive => 'ダイブから';
 
   @override
-  String get trim_rig_title => 'あなたの器材構成';
+  String get trim_rig_heading => '器材構成';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -23607,12 +23659,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'シリンダーを追加するとトリムが表示されます。';
-
-  @override
-  String get trim_section_diver => 'あなたのダイバー';
-
-  @override
-  String get trim_section_trim => 'トリム';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -36040,6 +36086,21 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_picker_sheetTitle => 'トリップを選択';
 
   @override
+  String get trips_detail_dives_planDive => 'ダイブを計画';
+
+  @override
+  String get trips_picker_section_diveDate => 'このダイブの日付';
+
+  @override
+  String get trips_picker_section_otherTrips => 'その他のトリップ';
+
+  @override
+  String get trips_picker_searchHint => 'トリップを検索';
+
+  @override
+  String get trips_picker_noSearchMatches => '検索に一致するトリップはありません';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return '候補：$name';
   }
@@ -38649,6 +38710,14 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'ボトム$depthで$minutes分';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'ボトム$depthで$minutes分（潜降を含む）';
   }
 
   @override
@@ -54026,7 +54095,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'プランのプレビュー：$depthまで潜降、ボトムタイム$minutes分、安全停止を含む浮上';
+    return 'プランのプレビュー：$depthまで潜降、潜降を含むボトムタイム$minutes分、安全停止を含む浮上';
   }
 
   @override
@@ -54039,7 +54108,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'ボトムタイム：$minutes分';
+    return 'ボトムタイム：$minutes分（潜降を含む）';
   }
 
   @override
@@ -64213,7 +64282,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      '数日間のダイビングで蓄積する、全身への緩やかな酸素量です。1 OTUは1 barの純酸素を1分間吸った量です。';
+      '数日間のダイビングで蓄積する、全身への緩やかな酸素量です。1 OTUは1 barの純酸素を1分間吸った量で、ppO2が0.5 barを超える1分ごとに((ppO2 − 0.5) / 0.5)^0.83 OTUが加わります。';
 
   @override
   String get info_term_ppO2_label => 'ppO2（酸素分圧）';
@@ -64665,11 +64734,11 @@ class AppLocalizationsJa extends AppLocalizations {
       '開始時は、それまでのダイブから持ち越したCNS% で、経過時間の分だけすでに減少しています。このダイブは、このダイブ自体で加算された分です。';
 
   @override
-  String get info_term_otuWindows_label => '1日と1週間のOTU';
+  String get info_term_otuWindows_label => '連続潜水日のOTU';
 
   @override
   String get info_term_otuWindows_body =>
-      '1日のOTUは午前0時以降のすべてのダイブを、1週間のOTUは直近7日間の移動合計を数えます。それぞれその期間のアプリの上限と比べて表示します。';
+      'OTUは連続した潜水日にわたって積算され、その日数に対するREPEXの上限（1日850、2日1400、7日2660、15日以上4500）と比較されます。日のバーはその日に残る量を最大850まで示し、潜水のない暦日があるとカウントは新しく始まります。';
 
   @override
   String get info_term_maxPpO2_label => '最大ppO2';
@@ -65069,7 +65138,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% はNOAAのppO2曝露限界に従い、ダイブ後は90分の半減期で下がります。1日のOTUは午前0時にリセットされ、1週間のOTUは直近7日間を対象とします。';
+      'CNS% はNOAAのppO2曝露限界に従い、ダイブ後は90分の半減期で下がります。OTUは連続した潜水日にわたってREPEXの上限に対して積算され、潜水のない日の後に新しく始まります。一部のダイブコンピューターは1日300 OTUでより早く警告しますが、ここでの上限は公表されたREPEXの表（Hamilton, 1997）に従います。';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -65497,7 +65566,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      '水深、時間、ガス、水の条件を設定します。各値を変更すると、ガスの制限、停止、組織のグラフが更新されます。';
+      '水深、時間、ガス、水の条件を設定します。各値を変更すると、ガスの制限、停止、組織のグラフが更新されます。時間は水面を離れた時点から数えるため、プランナーの潜降速度での潜降も含まれます。';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -66653,4 +66722,37 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => 'ダイブ、サイト、バディ、器材を検索';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => '生命維持';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => '浮力・トリム';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => '保温・保護';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => '視界・推進';
+
+  @override
+  String get equipment_typeGroup_instruments => '計器';
+
+  @override
+  String get equipment_typeGroup_accessories => 'アクセサリー';
+
+  @override
+  String get equipment_typeGroup_transport => '運搬';
+
+  @override
+  String get equipment_typeGroup_consumables => '消耗品・その他';
+
+  @override
+  String get equipment_typePicker_searchHint => '名前や用語で検索';
+
+  @override
+  String get equipment_typePicker_noMatches => '一致する種類がありません';
+
+  @override
+  String get equipment_typePicker_anyType => 'すべての種類';
 }

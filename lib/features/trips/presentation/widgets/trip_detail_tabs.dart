@@ -142,7 +142,7 @@ class _TripDetailTabsState extends ConsumerState<TripDetailTabs> {
               kept(TripItineraryTab(tripId: trip.id)),
               kept(TripGearTab(trip: trip, editing: editing)),
               kept(_ChecklistTab(trip: trip, editing: editing)),
-              kept(TripDivesTab(tripId: trip.id)),
+              kept(TripDivesTab(trip: trip)),
               kept(TripPhotosTab(tripId: trip.id)),
             ],
           ),

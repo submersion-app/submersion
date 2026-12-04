@@ -993,6 +993,15 @@
     }
   },
   "o2Toxicity_daily": "Daily",
+  "o2Toxicity_otuRun": "Days in a row: {days}",
+  "@o2Toxicity_otuRun": {
+    "description": "Label of the OTU bar for a run of consecutive diving days; days is e.g. 3 or 15+",
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "o2Toxicity_otuSemantics": "{label}: {value} of {limit} OTU, {percent} percent",
   "@o2Toxicity_otuSemantics": {
     "placeholders": {
@@ -1055,7 +1064,6 @@
       }
     }
   },
-  "o2Toxicity_weekly": "Weekly",
   "trips_story_dayLabel": "Day {number}",
   "@trips_story_dayLabel": {
     "placeholders": {
@@ -6299,7 +6307,7 @@
   "diveLog_sitePicker_errorLoading": "Error loading sites: {error}",
   "diveLog_sitePicker_newDiveSite": "New Dive Site",
   "diveLog_sitePicker_noSites": "No dive sites yet",
-  "diveLog_sitePicker_sortedByArea": "Near the sites of your other dives",
+  "diveLog_sitePicker_sortedByArea": "This trip's sites and those near them",
   "diveLog_sitePicker_sortedByDistance": "Sorted by distance",
   "diveLog_sitePicker_title": "Select Dive Site",
   "diveLog_sort_title": "Sort Dives",
@@ -15513,7 +15521,6 @@
   "trim_calculator_noDives": "Log a dive to check its trim. The calculator opens on your latest dive.",
   "trim_calculator_cannotModel": "This dive has no cylinders or exposure suit, so its trim can't be worked out. Choose another dive.",
   "trim_calculator_diveMissing": "That dive is no longer in your log. Choose another dive.",
-  "trim_tryout_hint": "Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.",
   "trim_tryout_arms": "Arms",
   "trim_tryout_armsSides": "At your sides",
   "trim_tryout_armsAhead": "Reaching ahead",
@@ -15530,6 +15537,7 @@
   "trim_tryout_testName": "Name",
   "trim_tryout_nameRequired": "Enter a name",
   "trim_tryout_reset": "Reset",
+  "trim_bar_changed": "Changed",
   "trim_tryout_testWeight": "Weight ({unit})",
   "@trim_tryout_testWeight": {"placeholders": {"unit": {"type": "String"}}},
   "trim_tryout_weightRange": "Enter a weight from {min} to {max}",
@@ -15538,6 +15546,10 @@
   "@trim_tryout_timeLabel": {"placeholders": {"time": {"type": "String"}, "depth": {"type": "String"}}},
   "trim_tryout_moments": "Pitch {pitch}, roll {roll}",
   "trim_fixes_title": "What would level you",
+  "trim_fix_apply": "Apply",
+  "trim_level_noFix": "Nothing simple would level you",
+  "trim_level_button": "{count, plural, =1{Level me: 1 fix} other{Level me: {count} fixes}}",
+  "@trim_level_button": {"placeholders": {"count": {"type": "int"}}},
   "trim_fix_lessLead": "Carry {weight} less lead",
   "@trim_fix_lessLead": {"placeholders": {"weight": {"type": "String"}}},
   "trim_fix_tankUp": "Slide the cylinder {distance} up the band",
@@ -15579,10 +15591,19 @@
   "trim_gauge_left": "Left",
   "trim_gauge_right": "Right",
   "trim_behind_title": "From behind",
-  "trim_behind_hint": "Drag a weight across to change its side.",
-  "trim_gear_title": "Gear on this rig",
+  "trim_stage_tryout": "Try-out: nothing is saved.",
+  "trim_stage_dragHint": "Drag a weight on either diver to move it.",
+  "trim_stage_atStop": "safety stop",
+  "trim_stage_side": "From the side",
+  "trim_behind_lightHidden": "{count, plural, =1{1 light item not shown} other{{count} light items not shown}}",
+  "@trim_behind_lightHidden": {"placeholders": {"count": {"type": "int"}}},
+  "trim_gear_try": "Try an item",
+  "trim_gear_light": "{count, plural, =1{1 more light item} other{{count} more light items}}",
+  "@trim_gear_light": {"placeholders": {"count": {"type": "int"}}},
+  "trim_gear_heading": "Gear",
   "trim_gear_removeTest": "Remove this item",
-  "trim_lead_title": "Your lead",
+  "trim_weights_none": "No weights yet.",
+  "trim_weights_title": "Weights",
   "trim_lead_total": "{weight} in all",
   "@trim_lead_total": {"placeholders": {"weight": {"type": "String"}}},
   "trim_lead_need": "You need about {weight}.",
@@ -15590,17 +15611,15 @@
   "trim_lead_weight": "Weight",
   "trim_lead_carriedIn": "Carried in",
   "trim_lead_side": "Side",
-  "trim_lead_splitEvenly": "Split evenly",
+  "trim_side_split": "Split",
   "trim_lead_add": "Add a weight",
   "trim_lead_remove": "Remove this weight",
   "trim_start_gear": "From your gear",
   "trim_start_dive": "From a dive",
-  "trim_rig_title": "Your rig",
+  "trim_rig_heading": "Rig",
   "trim_rig_checkedAt": "Checked at the safety stop, cylinders at {pressure}.",
   "@trim_rig_checkedAt": {"placeholders": {"pressure": {"type": "String"}}},
   "trim_rig_needCylinder": "Add a cylinder to see your trim.",
-  "trim_section_diver": "Your diver",
-  "trim_section_trim": "Trim",
   "trim_weights_sinks": "Sinks {weight}",
   "@trim_weights_sinks": {"placeholders": {"weight": {"type": "String"}}},
   "trim_weights_floats": "Floats {weight}",
@@ -21852,6 +21871,11 @@
   "trips_picker_newTrip": "New Trip",
   "trips_picker_noSelection": "No trip selected",
   "trips_picker_sheetTitle": "Select Trip",
+  "trips_detail_dives_planDive": "Plan dive",
+  "trips_picker_section_diveDate": "On this dive's date",
+  "trips_picker_section_otherTrips": "Other trips",
+  "trips_picker_searchHint": "Search trips",
+  "trips_picker_noSearchMatches": "No trips match your search",
   "trips_picker_suggestedPrefix": "Suggested: {name}",
   "trips_picker_suggestedUse": "Use",
   "trips_summary_header_subtitle": "Select a trip from the list to view details",
@@ -24313,6 +24337,17 @@
   },
   "divePlanner_segmentList_bottom": "Bottom {depth} for {minutes} min",
   "@divePlanner_segmentList_bottom": {
+    "placeholders": {
+      "depth": {
+        "type": "Object"
+      },
+      "minutes": {
+        "type": "Object"
+      }
+    }
+  },
+  "divePlanner_segmentList_bottomWithDescent": "Bottom {depth} for {minutes} min, descent included",
+  "@divePlanner_segmentList_bottomWithDescent": {
     "placeholders": {
       "depth": {
         "type": "Object"
@@ -33065,10 +33100,10 @@
   "divePlanner_quickPlan_depthSemantics": "Depth: {depth}",
   "divePlanner_quickPlan_timeLabel": "Time:",
   "divePlanner_quickPlan_bottomTimeSemantics": "{minutes, plural, =1{Bottom time: 1 minute} other{Bottom time: {minutes} minutes}}",
-  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes, ascent with safety stop",
+  "divePlanner_quickPlan_previewSemantics": "Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop",
   "divePlanner_quickPlan_previewTitle": "Plan Preview:",
   "divePlanner_quickPlan_previewDescent": "Descent to {depth}",
-  "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min",
+  "divePlanner_quickPlan_previewBottomTime": "Bottom time: {minutes} min, descent included",
   "divePlanner_quickPlan_previewAscent": "Ascent with safety stop",
   "divePlanner_quickPlan_create": "Create",
   "divePlanner_semantics_sacRate": "RMV: {value} {volumeSymbol} per minute",
@@ -39300,7 +39335,7 @@
   "info_term_cns_label": "CNS% (central nervous system oxygen)",
   "info_term_cns_body": "Share of the single-dive oxygen limit for the brain and nerves, taken from the NOAA ppO2 table. It falls by about half every 90 minutes on the surface.",
   "info_term_otu_label": "OTU (oxygen tolerance units)",
-  "info_term_otu_body": "A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar.",
+  "info_term_otu_body": "A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar; each minute above a ppO2 of 0.5 bar adds ((ppO2 − 0.5) / 0.5)^0.83 OTU.",
   "info_term_ppO2_label": "ppO2 (oxygen partial pressure)",
   "info_term_ppO2_body": "The pressure oxygen alone exerts in the breathing gas at this depth, in bar. Common limits are 1.4 bar while working and 1.6 bar during decompression.",
   "info_term_ppN2_label": "ppN2 (nitrogen partial pressure)",
@@ -39434,8 +39469,8 @@
   "info_term_decoStatus_body": "NO DECO means a direct ascent fits the model at that moment. DECO means at least one stop is required before surfacing.",
   "info_term_cnsStartAdded_label": "Start and this dive",
   "info_term_cnsStartAdded_body": "Start is the CNS% carried in from earlier dives, already reduced by the time since. This dive is what the dive itself added on top.",
-  "info_term_otuWindows_label": "Daily and weekly OTU",
-  "info_term_otuWindows_body": "Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app's limit for that period.",
+  "info_term_otuWindows_label": "OTU over consecutive diving days",
+  "info_term_otuWindows_body": "OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.",
   "info_term_maxPpO2_label": "Max ppO2",
   "info_term_maxPpO2_body": "The highest oxygen partial pressure breathed during the dive.",
   "info_term_timeAboveLimit_label": "Time above the ppO2 limit",
@@ -39565,7 +39600,7 @@
   "info_diveLog_decoStatus_summary": "What the decompression model reports at the cursor time: whether stops are needed, and how much time or depth remains.",
   "info_diveLog_decoStatus_background": "The app runs the Buhlmann ZHL-16C model with the gradient factors on the GF chip. A dive computer with another model or settings can show different numbers.",
   "info_diveLog_o2Toxicity_summary": "How much oxygen exposure the dive added, on the short-term CNS clock and the slower OTU dose.",
-  "info_diveLog_o2Toxicity_background": "CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.",
+  "info_diveLog_o2Toxicity_background": "CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving. Some dive computers warn sooner, at 300 OTU a day; the limits here follow the published REPEX tables (Hamilton, 1997).",
   "info_diveLog_gasSwitches_summary": "How each gas switch compared with the deepest point where that gas was within its ppO2 limit.",
   "info_diveLog_tissueLoading_summary": "How loaded each of the model's 16 compartments is with inert gas at the cursor time.",
   "info_diveLog_tissueLoading_background": "The model is Buhlmann ZHL-16C, which tracks nitrogen and helium separately in each compartment. Load counts only what sits above the surface level, so fully off-gassed bars never read zero.",
@@ -39679,7 +39714,7 @@
   "info_calculators_blender_background": "Each gas is added up to the pressure shown and the cylinder is left to settle before the next. Fill gases and their order are configurable, so the last gas can be EAN32 instead of air.",
   "info_calculators_blender_howToUse": "Enter what is already in the cylinder and the target mix. The last step of every blend is analyzing the finished mix.",
   "info_decoCalculator_summary": "A single-level dive run through the Buhlmann ZHL-16C model, showing its gas limits, stops and tissue loading.",
-  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.",
+  "info_decoCalculator_howToUse": "Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner's descent rate is part of it.",
   "info_surfaceIntervalTool_summary": "Whether a second dive fits within no-stop limits after a surface interval, from the tissue loading carried over from the first dive.",
   "info_surfaceIntervalTool_background": "The model's 16 compartments release gas during the interval, fast ones within minutes and slow ones over hours. The leading compartment is the most loaded one and usually sets the NDL.",
   "info_surfaceIntervalTool_howToUse": "Set the first dive, the second dive and the surface interval. The result shows the minimum interval and the NDL for the second dive.",
@@ -40119,5 +40154,27 @@
   "@dashboard_hero_minutesUnderwater": {"placeholders": {"minutes": {"type": "Object"}}},
   "dashboard_semantics_greetingBanner": "Dashboard greeting banner",
   "dashboard_hero_search": "Search dives, sites, buddies, gear",
-  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search field that opens global search; names what it finds, short"}
+  "@dashboard_hero_search": {"description": "Home welcome banner on desktop: the search field that opens global search; names what it finds, short"},
+  "equipment_typeGroup_lifeSupport": "Life support",
+  "@equipment_typeGroup_lifeSupport": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_buoyancyTrim": "Buoyancy & trim",
+  "@equipment_typeGroup_buoyancyTrim": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_exposureProtection": "Exposure protection",
+  "@equipment_typeGroup_exposureProtection": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_visionPropulsion": "Vision & propulsion",
+  "@equipment_typeGroup_visionPropulsion": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_instruments": "Instruments",
+  "@equipment_typeGroup_instruments": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_accessories": "Accessories",
+  "@equipment_typeGroup_accessories": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_transport": "Transport",
+  "@equipment_typeGroup_transport": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typeGroup_consumables": "Consumables & other",
+  "@equipment_typeGroup_consumables": {"description": "Heading of a group of equipment types in the equipment type picker"},
+  "equipment_typePicker_searchHint": "Search by name or term",
+  "@equipment_typePicker_searchHint": {"description": "Hint in the search field of the equipment type picker; it searches the localized name, the English name and common synonyms"},
+  "equipment_typePicker_noMatches": "No type matches",
+  "@equipment_typePicker_noMatches": {"description": "Shown in the equipment type picker when the search matches no type"},
+  "equipment_typePicker_anyType": "Any type",
+  "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"}
 }
