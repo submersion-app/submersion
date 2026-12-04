@@ -7661,7 +7661,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_runtime => '运行时间';
 
   @override
-  String get diveLog_detail_stat_waterTemp => '水温';
+  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return '最高 $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -10943,7 +10953,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_sources_row_duration => '时长';
 
   @override
-  String get diveLog_sources_row_waterTemp => '水温';
+  String get diveLog_sources_row_minWaterTemp => '最低水温';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -27514,6 +27524,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => '计划最大深度';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes => '计划表中的时长';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => '计划时长';

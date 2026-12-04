@@ -78,6 +78,7 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -5489,28 +5490,17 @@ class DiveRepository {
     );
   }
 
-  /// The band a sample temperature has to fall in to be believed, Celsius.
-  ///
-  /// The same one every other temperature path applies (the v36 water_temp
-  /// backfill in database.dart, and the four UDDF import checks): a computer
-  /// with no thermistor, or a transmitter standing in for one, reports a
-  /// sentinel such as -128, and taking the raw minimum would put that on the
-  /// dive. `isFinite` covers the decoder's own NaN/infinity.
-  static const double _minPlausibleWaterTempC = -2;
-  static const double _maxPlausibleWaterTempC = 40;
-
   /// Minimum plausible sample temperature across [points], for a dive whose
-  /// `water_temp` column is unset. Some imports populate per-sample
+  /// `water_temp` column is unset. Plausible as
+  /// [ProfileTemperatureStats.isPlausible] has it: a sentinel such as -128
+  /// would otherwise land on the dive. Some imports populate per-sample
   /// temperature but miss the dive-level field. Returns null when [points]
   /// carries no usable temperature.
   static double? _minProfileTemp(List<domain.DiveProfilePoint> points) {
     double? min;
     for (final point in points) {
       final temp = point.temperature;
-      if (temp == null ||
-          !temp.isFinite ||
-          temp < _minPlausibleWaterTempC ||
-          temp > _maxPlausibleWaterTempC) {
+      if (temp == null || !ProfileTemperatureStats.isPlausible(temp)) {
         continue;
       }
       if (min == null || temp < min) min = temp;
@@ -6049,9 +6039,21 @@ class DiveRepository {
     try {
       _log.info('Setting favorite=$isFavorite for dive: $diveId');
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(isFavorite: Value(isFavorite), updatedAt: Value(now)),
-      );
+      final updated =
+          await (_db.update(
+            _db.dives,
+          )..where((t) => t.id.equals(diveId))).write(
+            DivesCompanion(
+              isFavorite: Value(isFavorite),
+              updatedAt: Value(now),
+            ),
+          );
+      // A stale or deleted diveId updates nothing; marking it pending would
+      // leave a sync record pointing at a row that does not exist.
+      if (updated == 0) {
+        _log.info('No dive matched id, skipping favorite update: $diveId');
+        return;
+      }
       await _syncRepository.markRecordPending(
         entityType: 'dives',
         recordId: diveId,

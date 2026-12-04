@@ -382,11 +382,7 @@ class DivePlanWrites extends WritableEntry {
       ).compute(next);
       saved = await _r.divePlans.savePlan(
         next,
-        summary: PlanSummaryData(
-          maxDepth: outcome.maxDepth,
-          runtimeSeconds: outcome.runtimeSeconds,
-          ttsSeconds: outcome.ttsAtBottom,
-        ),
+        summary: PlanSummaryData.fromOutcome(outcome),
       );
     }
     if (link) {

@@ -209,6 +209,13 @@ class DivePlans extends Table {
   RealColumn get summaryMaxDepth => real().nullable()();
   IntColumn get summaryRuntimeSeconds => integer().nullable()();
   IntColumn get summaryTtsSeconds => integer().nullable()();
+
+  /// v411 (issue #5240): the runtime the plan's own table prints, in whole
+  /// minutes. Its last line can print past [summaryRuntimeSeconds] rounded,
+  /// because every line that takes time prints at least a minute. Null for
+  /// a plan last saved before v411, or by an older peer that changed its
+  /// runtime; the lists then round the total.
+  IntColumn get summaryPrintedRuntimeMinutes => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

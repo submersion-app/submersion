@@ -103,6 +103,7 @@ class DivePlanSeriesRepository {
                     maxDepth: dive.summaryMaxDepth ?? 0,
                     runtimeSeconds: dive.summaryRuntimeSeconds!,
                     ttsSeconds: dive.summaryTtsSeconds,
+                    printedRuntimeMinutes: dive.summaryPrintedRuntimeMinutes,
                   ),
           );
           final ids = {
@@ -227,6 +228,7 @@ class DivePlanSeriesRepository {
           summaryMaxDepth: planRow.summaryMaxDepth,
           summaryRuntimeSeconds: planRow.summaryRuntimeSeconds,
           summaryTtsSeconds: planRow.summaryTtsSeconds,
+          summaryPrintedRuntimeMinutes: planRow.summaryPrintedRuntimeMinutes,
         ),
       );
     }

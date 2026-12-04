@@ -210,7 +210,11 @@ final homeTopBuddiesProvider = FutureProvider<List<RankingItem>>((ref) async {
   );
 });
 
-/// Species seen most over the diver's last 20 dives.
+/// Every species seen over the diver's last 20 dives, most dives first.
+///
+/// Unlimited because ties are broken by the name on screen, which only the
+/// panel knows: `SpeciesSeenPanel` re-sorts and shows the top
+/// [kHomeSpeciesShown] (issue #656).
 final homeRecentSpeciesProvider = FutureProvider<List<SpeciesSighting>>((
   ref,
 ) async {
@@ -219,9 +223,12 @@ final homeRecentSpeciesProvider = FutureProvider<List<SpeciesSighting>>((
   return repository.getRecentSpeciesSightings(
     diverId: ref.watch(currentDiverIdProvider),
     recentDives: 20,
-    limit: 3,
+    limit: null,
   );
 });
+
+/// How many species the home "Species seen" panel lists.
+const kHomeSpeciesShown = 3;
 
 /// The newest dive with its depth profile thinned to at most 120 points,
 /// as (seconds, metres) pairs. Read through the detail provider, as the old

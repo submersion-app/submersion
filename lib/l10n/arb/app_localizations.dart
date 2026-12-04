@@ -12602,11 +12602,23 @@ abstract class AppLocalizations {
   /// **'Runtime'**
   String get diveLog_detail_stat_runtime;
 
-  /// No description provided for @diveLog_detail_stat_waterTemp.
+  /// No description provided for @diveLog_detail_stat_minWaterTemp.
   ///
   /// In en, this message translates to:
-  /// **'Water Temp'**
-  String get diveLog_detail_stat_waterTemp;
+  /// **'Min Water Temp'**
+  String get diveLog_detail_stat_minWaterTemp;
+
+  /// No description provided for @diveLog_detail_stat_avgTempValue.
+  ///
+  /// In en, this message translates to:
+  /// **'avg {value}'**
+  String diveLog_detail_stat_avgTempValue(String value);
+
+  /// No description provided for @diveLog_detail_stat_maxTempValue.
+  ///
+  /// In en, this message translates to:
+  /// **'max {value}'**
+  String diveLog_detail_stat_maxTempValue(String value);
 
   /// No description provided for @diveLog_detail_tagCount.
   ///
@@ -18204,11 +18216,11 @@ abstract class AppLocalizations {
   /// **'Duration'**
   String get diveLog_sources_row_duration;
 
-  /// No description provided for @diveLog_sources_row_waterTemp.
+  /// No description provided for @diveLog_sources_row_minWaterTemp.
   ///
   /// In en, this message translates to:
-  /// **'Water Temp'**
-  String get diveLog_sources_row_waterTemp;
+  /// **'Min Water Temp'**
+  String get diveLog_sources_row_minWaterTemp;
 
   /// No description provided for @diveLog_sources_row_cns.
   ///
@@ -46149,6 +46161,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planned maximum depth'**
   String get settings_conflict_field_summaryMaxDepth;
+
+  /// No description provided for @settings_conflict_field_summaryPrintedRuntimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned runtime on the table'**
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes;
 
   /// No description provided for @settings_conflict_field_summaryRuntimeSeconds.
   ///

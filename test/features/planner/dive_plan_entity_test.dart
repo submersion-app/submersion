@@ -279,7 +279,24 @@ void main() {
       expect(summary(), equals(summary()));
       expect(summary().hashCode, summary().hashCode);
       expect(summary(), isNot(equals(summary(name: 'Wreck'))));
-      expect(summary().props, hasLength(15));
+      expect(summary().props, hasLength(16));
+    });
+
+    test('the printed runtime is a difference (#5240)', () {
+      final printed = DivePlanSummary(
+        id: 'p',
+        name: 'n',
+        updatedAt: DateTime(2026),
+        runtimeSeconds: 666,
+        printedRuntimeMinutes: 12,
+      );
+      final unstored = DivePlanSummary(
+        id: 'p',
+        name: 'n',
+        updatedAt: DateTime(2026),
+        runtimeSeconds: 666,
+      );
+      expect(printed, isNot(equals(unstored)));
     });
 
     test('a link to a dive no longer in the log is a difference', () {

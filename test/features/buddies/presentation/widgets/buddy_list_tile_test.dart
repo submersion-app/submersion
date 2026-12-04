@@ -388,33 +388,34 @@ void main() {
       expect(find.byIcon(Icons.star_border), findsNothing);
     });
 
-    testWidgets('tapping the star writes nothing and opens the buddy', (
-      tester,
-    ) async {
-      final notifier = FakeBuddyListNotifier();
-      var rowTaps = 0;
-      await tester.pumpWidget(
-        testApp(
-          overrides: [
-            ...await _overrides(),
-            buddyListNotifierProvider.overrideWith((ref) => notifier),
-          ],
-          child: BuddyListTile(
-            entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
-            onTap: () => rowTaps++,
+    testWidgets(
+      'tapping the star makes the buddy a favourite and stays on the list (issue #5298)',
+      (tester) async {
+        final notifier = FakeBuddyListNotifier();
+        var rowTaps = 0;
+        await tester.pumpWidget(
+          testApp(
+            overrides: [
+              ...await _overrides(),
+              buddyListNotifierProvider.overrideWith((ref) => notifier),
+            ],
+            child: BuddyListTile(
+              entry: BuddyWithDiveCount(buddy: _buddy(), diveCount: 0),
+              onTap: () => rowTaps++,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.star_border));
-      await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.star_border));
+        await tester.pumpAndSettle();
 
-      // The star only shows the favourite (issue #4527, plan 12): a tap
-      // on it is the row's.
-      expect(notifier.calls, isEmpty);
-      expect(rowTaps, 1);
-    });
+        // The star saves at once, locked or not, and the tap is not the
+        // row's (issue #5298).
+        expect(notifier.favoriteWrites.single.$2, isTrue);
+        expect(rowTaps, 0);
+      },
+    );
 
     testWidgets('stays visible in selection mode', (tester) async {
       await tester.pumpWidget(

@@ -227,6 +227,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'start_date_time': 'Planned start time (Unix seconds)',
     'stop_minimums_json': 'Diver-authored minimum stop hold times (replan-this-dive feature)',
     'summary_max_depth': 'Denormalized list-display summary (no engine run per list row)',
+    'summary_printed_runtime_minutes': 'the runtime the plan\'s own table prints, in whole minutes',
     'turn_pressure_rule': 'TurnPressureRule enum name',
     'water_type': 'WaterType enum name',
   },

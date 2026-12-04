@@ -8068,7 +8068,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Laufzeit';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Wassertemp.';
+  String get diveLog_detail_stat_minWaterTemp => 'Min. Wassertemp.';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'Ø $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max. $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11502,7 +11512,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Dauer';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Wassertemp.';
+  String get diveLog_sources_row_minWaterTemp => 'Min. Wassertemp.';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -29158,6 +29168,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Geplante maximale Tiefe';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Geplante Laufzeit laut Tabelle';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds =>

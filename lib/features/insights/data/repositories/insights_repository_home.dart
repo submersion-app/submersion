@@ -17,11 +17,19 @@ class HomeAverages {
 }
 
 /// One species and how many of the counted dives it was seen on.
+///
+/// [name] is the stored `common_name`, English for a built-in; [id] lets the
+/// panel show the catalog translation instead.
 class SpeciesSighting {
+  final String id;
   final String name;
   final int diveCount;
 
-  const SpeciesSighting({required this.name, required this.diveCount});
+  const SpeciesSighting({
+    required this.id,
+    required this.name,
+    required this.diveCount,
+  });
 }
 
 /// The read queries behind the Home panels (issue #4824), kept beside the
@@ -241,18 +249,22 @@ extension InsightsRepositoryHome on InsightsRepository {
   }
 
   /// Species seen on the diver's newest [recentDives] dives, ranked by the
-  /// number of those dives each was seen on, at most [limit].
+  /// number of those dives each was seen on, at most [limit] (every one when
+  /// null).
+  ///
+  /// Ties fall back to the stored English name. A caller showing translated
+  /// names re-sorts and cuts the list itself, so it reads with no limit.
   Future<List<SpeciesSighting>> getRecentSpeciesSightings({
     String? diverId,
     required int recentDives,
-    required int limit,
+    required int? limit,
   }) async {
     try {
       final diverFilter = diverId != null ? 'AND diver_id = ?' : '';
       final rows = await _db
           .customSelect(
             '''
-        SELECT sp.common_name AS name, COUNT(DISTINCT s.dive_id) AS dives
+        SELECT sp.id AS id, sp.common_name AS name, COUNT(DISTINCT s.dive_id) AS dives
         FROM sightings s
         JOIN species sp ON sp.id = s.species_id
         WHERE s.dive_id IN (
@@ -268,13 +280,15 @@ extension InsightsRepositoryHome on InsightsRepository {
             variables: [
               if (diverId != null) Variable<String>(diverId),
               Variable<int>(recentDives),
-              Variable<int>(limit),
+              // SQLite reads a negative LIMIT as no limit.
+              Variable<int>(limit ?? -1),
             ],
           )
           .get();
       return [
         for (final row in rows)
           SpeciesSighting(
+            id: row.read<String>('id'),
             name: row.read<String>('name'),
             diveCount: row.read<int>('dives'),
           ),

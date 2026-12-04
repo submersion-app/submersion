@@ -8050,7 +8050,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Futásidő';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Víz hőm.';
+  String get diveLog_detail_stat_minWaterTemp => 'Min víz hőm.';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'átl. $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11486,7 +11496,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Időtartam';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Víz hőm.';
+  String get diveLog_sources_row_minWaterTemp => 'Min víz hőm.';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -29060,6 +29070,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Tervezett legnagyobb mélység';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Tervezett merülési idő a táblázatban';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds =>

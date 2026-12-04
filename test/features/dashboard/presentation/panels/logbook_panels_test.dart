@@ -229,8 +229,12 @@ void main() {
       overrides: [
         homeRecentSpeciesProvider.overrideWith(
           (ref) async => const [
-            SpeciesSighting(name: 'Green turtle', diveCount: 6),
-            SpeciesSighting(name: 'French angelfish', diveCount: 5),
+            SpeciesSighting(id: 'turtle', name: 'Green turtle', diveCount: 6),
+            SpeciesSighting(
+              id: 'angel',
+              name: 'French angelfish',
+              diveCount: 5,
+            ),
           ],
         ),
         homeSpeciesCountProvider.overrideWith((ref) async => 143),
@@ -238,6 +242,51 @@ void main() {
     );
     expect(find.text('Green turtle'), findsOneWidget);
     expect(find.text('143 total'), findsOneWidget);
+  });
+
+  // Issue #656: built-in species render in the diver's language, and a tie
+  // on the cut is broken by the name on screen, not the stored English one.
+  testWidgets('species seen lately are named and cut in the locale', (
+    tester,
+  ) async {
+    await pumpPanel(
+      tester,
+      const SpeciesSeenPanel(),
+      locale: const Locale('de'),
+      overrides: [
+        homeRecentSpeciesProvider.overrideWith(
+          // The query's order: count, then the stored English name.
+          (ref) async => const [
+            SpeciesSighting(
+              id: 'sp_green_sea_turtle',
+              name: 'Green Sea Turtle',
+              diveCount: 4,
+            ),
+            SpeciesSighting(
+              id: 'sp_great_white_shark',
+              name: 'Great White Shark',
+              diveCount: 2,
+            ),
+            SpeciesSighting(
+              id: 'sp_nurse_shark',
+              name: 'Nurse Shark',
+              diveCount: 2,
+            ),
+            SpeciesSighting(
+              id: 'sp_whale_shark',
+              name: 'Whale Shark',
+              diveCount: 2,
+            ),
+          ],
+        ),
+        homeSpeciesCountProvider.overrideWith((ref) async => 4),
+      ],
+    );
+    expect(find.text('Suppenschildkröte'), findsOneWidget);
+    expect(find.text('Ammenhai'), findsOneWidget);
+    expect(find.text('Walhai'), findsOneWidget);
+    expect(find.text('Weißer Hai'), findsNothing);
+    expect(find.text('Whale Shark'), findsNothing);
   });
 
   testWidgets('the first-dive panel offers to log or import', (tester) async {

@@ -8209,7 +8209,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'وقت التشغيل';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'درجة حرارة الماء';
+  String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'الأعلى $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11679,7 +11689,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_sources_row_duration => 'المدة';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'حرارة الماء';
+  String get diveLog_sources_row_minWaterTemp => 'أدنى حرارة للماء';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -29541,6 +29551,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => 'أقصى عمق مخطط';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'المدة المخططة في الجدول';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'المدة المخططة';

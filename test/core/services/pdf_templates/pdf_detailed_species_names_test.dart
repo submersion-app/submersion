@@ -70,4 +70,54 @@ void main() {
 
     expect(text, contains('European Perch x4'));
   });
+
+  // Issue #656: the sightings print by the names printed. A dive's
+  // sightings carry no category in the report, so it is one alphabetical
+  // run in every language.
+  group('order', () {
+    final sharks = Dive(
+      id: 'd2',
+      diveNumber: 4,
+      dateTime: DateTime(2026, 9, 21, 10),
+      runtime: const Duration(minutes: 40),
+      maxDepth: 12,
+      sightings: const [
+        MarineSighting(
+          id: 'a',
+          speciesId: 'sp_great_white_shark',
+          speciesName: 'Great White Shark',
+        ),
+        MarineSighting(
+          id: 'b',
+          speciesId: 'sp_whale_shark',
+          speciesName: 'Whale Shark',
+        ),
+      ],
+    );
+
+    Future<String> renderSharks(String languageCode) async => pdfVisibleText(
+      await PdfTemplateDetailed().buildPdf(
+        dives: [sharks],
+        pageSize: PdfPageSize.a4,
+        dates: dates,
+        units: units,
+        localization: PdfLocalization.forLanguageCode(languageCode),
+      ),
+    );
+
+    test('German prints by the German names', () async {
+      final text = await renderSharks('de');
+
+      expect(text.indexOf('Walhai'), lessThan(text.indexOf('Weißer Hai')));
+    });
+
+    test('English prints by the English names', () async {
+      final text = await renderSharks('en');
+
+      expect(
+        text.indexOf('Great White Shark'),
+        lessThan(text.indexOf('Whale Shark')),
+      );
+    });
+  });
 }

@@ -733,6 +733,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                   ),
                 ),
               BuddyFavoriteButton(
+                buddyId: buddy.id,
                 isFavorite: buddy.isFavorite,
                 iconSize: 20,
                 unselectedColor: Theme.of(context).colorScheme.onSurfaceVariant,

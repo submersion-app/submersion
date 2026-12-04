@@ -120,6 +120,8 @@ Widget _host(
     EquipmentItem(id: 'x', name: 'Primary', type: EquipmentType.regulator),
   ],
   Future<void>? extras,
+  List<Species> species = const [_species],
+  Locale locale = const Locale('en'),
 }) => ProviderScope(
   overrides: [
     sharedPreferencesProvider.overrideWithValue(_prefs),
@@ -223,7 +225,7 @@ Widget _host(
         ),
       ],
     ),
-    globalSearchSpeciesProvider.overrideWith((ref, key) async => [_species]),
+    globalSearchSpeciesProvider.overrideWith((ref, key) async => species),
     globalSearchSeenSpeciesProvider.overrideWith((ref, key) async {
       await extras;
       return {for (final entry in seen) entry.species.id: entry};
@@ -271,7 +273,7 @@ Widget _host(
     ),
   ],
   child: MaterialApp(
-    locale: const Locale('en'),
+    locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
@@ -459,6 +461,35 @@ void main() {
       tester.getTopLeft(find.text('Buddy b')).dy,
       lessThan(tester.getTopLeft(find.text('Buddy a')).dy),
     );
+  });
+
+  // Issue #656: species are found in the order of their stored English
+  // names; the rows follow the names they show.
+  testWidgets('species read in the order of their shown names', (tester) async {
+    Species shark(String id, String name) => Species(
+      id: id,
+      commonName: name,
+      category: SpeciesCategory.shark,
+      isBuiltIn: true,
+    );
+    await tester.pumpWidget(
+      _host(
+        GlobalSearchKind.species,
+        locale: const Locale('de'),
+        ids: const ['sp_great_white_shark', 'sp_nurse_shark', 'sp_whale_shark'],
+        species: [
+          shark('sp_great_white_shark', 'Great White Shark'),
+          shark('sp_nurse_shark', 'Nurse Shark'),
+          shark('sp_whale_shark', 'Whale Shark'),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Ammenhai'), lessThan(top('Walhai')));
+    expect(top('Walhai'), lessThan(top('Weißer Hai')));
   });
 
   testWidgets('a saved series is one row, opening on the dive found', (

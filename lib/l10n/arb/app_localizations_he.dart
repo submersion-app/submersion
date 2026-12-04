@@ -7901,7 +7901,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'זמן ריצה';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'טמפ\' מים';
+  String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'ממוצע $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'מרבית $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11262,7 +11272,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_sources_row_duration => 'משך';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'טמפ\' מים';
+  String get diveLog_sources_row_minWaterTemp => 'טמפ\' מים מזערית';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -28487,6 +28497,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => 'עומק מרבי מתוכנן';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'משך מתוכנן בטבלה';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'משך מתוכנן';

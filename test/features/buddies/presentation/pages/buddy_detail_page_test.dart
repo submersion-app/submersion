@@ -486,7 +486,7 @@ void main() {
       divesForBuddyProvider(buddy.id).overrideWith((ref) async => []),
     ];
 
-    testWidgets('shows a star in the embedded header; a tap writes nothing', (
+    testWidgets('a tap on the embedded header\'s star saves the favourite', (
       tester,
     ) async {
       final notifier = FakeBuddyListNotifier();
@@ -511,13 +511,12 @@ void main() {
       await tester.tap(find.byIcon(Icons.star_border));
       await tester.pumpAndSettle();
 
-      // The star only shows the favourite: it is set on the buddy's header
-      // block, in a sitting (issue #4527, plan 12, Review Focus 5).
-      expect(notifier.calls, isEmpty);
+      // The star saves at once on a locked page (issue #5298).
+      expect(notifier.favoriteWrites, [(buddy.id, true)]);
     });
 
-    testWidgets('shows a star in the app bar of the standalone page; a tap '
-        'writes nothing', (tester) async {
+    testWidgets('a tap on the standalone page\'s app bar star saves the '
+        'favourite', (tester) async {
       tester.view.devicePixelRatio = 1.0;
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(() {
@@ -547,9 +546,8 @@ void main() {
       await tester.tap(find.byIcon(Icons.star_border));
       await tester.pumpAndSettle();
 
-      // The star only shows the favourite: it is set on the buddy's header
-      // block, in a sitting (issue #4527, plan 12, Review Focus 5).
-      expect(notifier.calls, isEmpty);
+      // The star saves at once on a locked page (issue #5298).
+      expect(notifier.favoriteWrites, [(buddy.id, true)]);
     });
 
     testWidgets('shows a filled star for an already-favorite buddy', (
