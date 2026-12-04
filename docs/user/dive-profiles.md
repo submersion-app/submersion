@@ -129,7 +129,10 @@ alongside the figures it calculates itself from the depth samples. The switch
 lets you compare the two:
 
 - **DC** (the default) shows the values your dive computer recorded, and falls
-  back to Submersion's calculation where the computer recorded none.
+  back to Submersion's calculation where the computer recorded none. For **Deco
+  stops**, it shows none if the computer recorded decompression data but no
+  stops. If it recorded no decompression data at all, or was in deco but never
+  said how deep the stop was, **DC** is greyed out and **Calc** is used.
 - **Calc** shows Submersion's own Bühlmann calculation.
 
 The two can differ: your computer may use a different algorithm, conservatism

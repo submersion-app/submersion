@@ -48,12 +48,16 @@ class LegendOverlaySource {
   /// calculated, so its ceiling entry says so (issue #2552).
   final bool labelCeilingAsCalculated;
 
+  /// See [ProfileLegendConfig.hasComputerStopInfo].
+  final bool? hasComputerStopInfo;
+
   const LegendOverlaySource({
     required this.name,
     required this.metrics,
     this.tintByMetric = true,
     this.color = Colors.transparent,
     this.labelCeilingAsCalculated = false,
+    this.hasComputerStopInfo,
   });
 }
 
@@ -80,7 +84,19 @@ class ProfileLegendConfig {
   /// The active source's band is the computer's stops while its ceiling line
   /// is calculated, so the ceiling is named "Ceiling (calc)" (issue #2552).
   final bool labelCeilingAsCalculated;
+
+  /// Whether the active source says which stops its computer asked for; null
+  /// when unknown.
+  final bool? hasComputerStopInfo;
+
+  /// Whether the deco stops can be switched to the computer (#5288).
+  bool get canUseComputerDecoStops =>
+      (hasComputerStopInfo ?? true) ||
+      overlays.any((o) => o.hasComputerStopInfo ?? false);
   final bool hasDecoStopCurve;
+
+  /// The active source's stops are left out of the chart (#5288).
+  final bool hidesActiveDecoStops;
   final bool hasAscentRates;
   final bool hasEvents;
 
@@ -189,7 +205,9 @@ class ProfileLegendConfig {
     this.hasCeilingCurve = false,
     this.hasDecoZone = false,
     this.labelCeilingAsCalculated = false,
+    this.hasComputerStopInfo,
     this.hasDecoStopCurve = false,
+    this.hidesActiveDecoStops = false,
     this.hasAscentRates = false,
     this.hasEvents = false,
     this.hasComputedEvents = false,

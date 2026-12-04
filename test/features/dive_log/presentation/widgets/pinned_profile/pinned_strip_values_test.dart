@@ -350,6 +350,19 @@ void main() {
       expect(rows[4].bulletColor, ProfileMetricColors.ceiling);
     });
 
+    test('hidden stops leave out the Deco stop row, as the chart does '
+        '(#5288)', () {
+      const v = PinnedStripValues(
+        runtimeSeconds: 1860,
+        depthMeters: 6,
+        ppO2Bar: 0.34,
+        deco: StopSlot(depthMeters: 6, durationSeconds: 210),
+        ceilingMeters: 5.1,
+      );
+      final rows = pinnedStripTooltipRows(v, metric, l10n, hidesStops: true);
+      expect(labels(rows), ['Time', 'Depth', 'ppO2', 'Ceiling']);
+    });
+
     test('a stop shows its depth and rounded-up minutes', () {
       const v = PinnedStripValues(
         runtimeSeconds: 61,

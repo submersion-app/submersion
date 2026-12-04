@@ -59,6 +59,7 @@ void main() {
     ThemeData? theme,
     StripLayerState layers = StripLayerState.none,
     ProfileAnalysis? ownAnalysis,
+    ProfileAnalysis? overlayAnalysis,
   }) async {
     final base = await getBaseOverrides();
     const strip = SizedBox(width: stripWidth);
@@ -71,9 +72,18 @@ void main() {
             diveId: dive.id,
             sourceId: null,
           )).overrideWith((ref) async => ownAnalysis ?? analysis),
+          if (overlayAnalysis != null) ...[
+            overlaySourcesProvider(dive.id).overrideWith((ref) => {'other'}),
+            sourceProfileAnalysisProvider((
+              diveId: dive.id,
+              sourceId: 'other',
+            )).overrideWith((ref) async => overlayAnalysis),
+          ],
         ],
         child: MaterialApp(
           theme: theme,
+          // The semantics tests read the English labels.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -248,6 +258,75 @@ void main() {
     expect(identical(painter.ceilingCurve, analysis.ceilingCurve), isTrue);
     expect(identical(painter.decoStopCurve, analysis.decoStopCurve), isTrue);
   });
+
+  for (final (overlayHas, drawn) in [(true, false), (false, true)]) {
+    testWidgets('deco stops on DC beside an overlaid source with stop info '
+        '$overlayHas: drawn $drawn (#5288)', (tester) async {
+      final withStops = analysis.copyWith(
+        decoStopCurve: [for (final _ in _profile) 3.0],
+        hasComputerStopInfo: false,
+      );
+      await pump(
+        tester,
+        ownAnalysis: withStops,
+        overlayAnalysis: analysis.copyWith(hasComputerStopInfo: overlayHas),
+      );
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (w) =>
+                          w is CustomPaint && w.painter is PinnedStripPainter,
+                    ),
+                  )
+                  .painter!
+              as PinnedStripPainter;
+      expect(painter.decoStopCurve, drawn ? withStops.decoStopCurve : isNull);
+    });
+  }
+
+  // On DC the computer recorded no stop, so the strip draws none; the model's
+  // stop is not read out either (#5288, PR #5297 review).
+  for (final (fallback, named) in [(true, false), (false, true)]) {
+    testWidgets('calculated stop with a DC fallback $fallback: '
+        'named $named (#5288)', (tester) async {
+      final handle = tester.ensureSemantics();
+      final inDeco = analysis.copyWith(
+        ndlCurve: [for (final _ in _profile) -1],
+        decoStatuses: [
+          for (final _ in _profile)
+            const DecoStatus(
+              compartments: [],
+              ndlSeconds: -1,
+              ceilingMeters: 4,
+              ttsSeconds: 300,
+              gfLow: 0.3,
+              gfHigh: 0.7,
+              decoStops: [DecoStop(depthMeters: 6, durationSeconds: 180)],
+              currentDepthMeters: 10,
+              ambientPressureBar: 2,
+            ),
+        ],
+        decoStopFallback: fallback ? [for (final _ in _profile) 6.0] : null,
+      );
+      final c = await pump(tester, ownAnalysis: inDeco);
+      await setCursor(c, tester, 75);
+      final node = tester.getSemantics(
+        find
+            .descendant(
+              of: find.byType(PinnedProfileStrip),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      expect(
+        node.value,
+        named ? contains('Deco stop') : isNot(contains('Deco stop')),
+      );
+      expect(node.value, contains('Ceiling'));
+      handle.dispose();
+    });
+  }
 
   for (final on in [true, false]) {
     testWidgets('the deco zone line follows its switch: $on (#5275)', (
@@ -486,6 +565,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: theme,
+          // The semantics tests read the English labels.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(

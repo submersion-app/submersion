@@ -263,10 +263,23 @@ class ProfileAnalysis {
   /// computer-supplied ppO2 was available). Used to label the chart tooltip.
   final bool ppO2FromSensorAverage;
 
-  /// True when [decoStopCurve] holds the computer's recorded stops while
-  /// [ceilingCurve] stays the calculated curve, so the chart draws two models
-  /// on one axis and labels the ceiling as calculated (issue #2552).
+  /// True when [decoStopCurve] is the computer's while [ceilingCurve] stays the
+  /// calculated curve, so the chart labels the ceiling as calculated, with or
+  /// without stops to draw (issues #2552, #5288).
   final bool computerStopsWithCalculatedCeiling;
+
+  /// Whether the recorded data says which stops the computer asked for, none
+  /// included; null when no computer data was looked at.
+  final bool? hasComputerStopInfo;
+
+  /// The calculated stops when [decoStopCurve] is the computer's but the
+  /// computer recorded no stops; null otherwise. Never drawn.
+  final List<double>? decoStopFallback;
+
+  /// [decoStopCurve], or the calculated stops where the computer recorded none.
+  /// For figures, which would otherwise read "no deco".
+  List<double> get decoStopCurveWithFallback =>
+      decoStopFallback ?? decoStopCurve;
 
   /// SAC rate at each point (bar/min at surface) - null if no pressure data
   final List<double>? sacCurve;
@@ -395,6 +408,8 @@ class ProfileAnalysis {
     this.o2CellMvCurves,
     this.ppO2FromSensorAverage = false,
     this.computerStopsWithCalculatedCeiling = false,
+    this.hasComputerStopInfo,
+    this.decoStopFallback,
     this.sacCurve,
     this.smoothedSacCurve,
     this.sacSegments,
@@ -503,6 +518,8 @@ class ProfileAnalysis {
     List<List<int?>>? o2CellMvCurves,
     bool? ppO2FromSensorAverage,
     bool? computerStopsWithCalculatedCeiling,
+    bool? hasComputerStopInfo,
+    List<double>? decoStopFallback,
     List<double>? sacCurve,
     List<double>? smoothedSacCurve,
     List<SacSegment>? sacSegments,
@@ -550,6 +567,8 @@ class ProfileAnalysis {
       computerStopsWithCalculatedCeiling:
           computerStopsWithCalculatedCeiling ??
           this.computerStopsWithCalculatedCeiling,
+      hasComputerStopInfo: hasComputerStopInfo ?? this.hasComputerStopInfo,
+      decoStopFallback: decoStopFallback ?? this.decoStopFallback,
       sacCurve: sacCurve ?? this.sacCurve,
       smoothedSacCurve: smoothedSacCurve ?? this.smoothedSacCurve,
       sacSegments: sacSegments ?? this.sacSegments,

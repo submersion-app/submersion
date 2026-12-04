@@ -384,6 +384,7 @@ class _DiveProfilePanelContentState
               decoStopCurve: analysis?.decoStopCurve,
               labelCeilingAsCalculated:
                   analysis?.computerStopsWithCalculatedCeiling ?? false,
+              hasComputerStopInfo: analysis?.hasComputerStopInfo,
               ascentRates: analysis?.ascentRates,
               events: chartEvents,
               ndlCurve: analysis?.ndlCurve,

@@ -591,6 +591,25 @@ const int _ndlInDeco = -1;
 bool _isComputerDecoSample(DiveProfilePoint point) =>
     point.decoType == kDecoTypeDecoStop;
 
+/// Whether the recorded data says which stops the computer asked for, none
+/// included (#5288). A deco or deep stop flag without any stop depth does
+/// not.
+bool _hasComputerStopInfo(List<DiveProfilePoint> profile) =>
+    profile.any((p) => (p.ceiling ?? 0) > 0) ||
+    (!profile.any((p) => decoStopCeiling(p.decoType, 0) != null) &&
+        profile.any(
+          (p) =>
+              _isKnownDecoType(p.decoType) ||
+              (p.ndl ?? 0) > 0 ||
+              (p.tts ?? 0) > 0,
+        ));
+
+/// Whether [decoType] is one of libdivecomputer's deco states.
+bool _isKnownDecoType(int? decoType) =>
+    decoType != null &&
+    decoType >= kDecoTypeNdl &&
+    decoType <= kDecoTypeDeepStop;
+
 /// The computer's CNS curve, one value per [profile] sample.
 ///
 /// Many computers log CNS only every few samples (the OSTC family on every
@@ -619,7 +638,8 @@ List<double> _overlayComputerCns(
 /// [MetricDataSource.computer] and computer data exists in the profile,
 /// those values take priority over the Buhlmann-calculated values. Points
 /// without computer data fall back to the calculated values, except that a
-/// computer NDL sample at a deco stop reads as in deco.
+/// computer NDL sample at a deco stop reads as in deco, and that the deco stops
+/// are calculated only when the computer's stops are unknown.
 ///
 /// The deco stop band ([decoStopSource]) resolves against the incoming
 /// (calculated) [ProfileAnalysis.decoStopCurve] rather than against the
@@ -675,8 +695,11 @@ List<double> _overlayComputerCns(
   final useGtr = gtrSource == MetricDataSource.computer && hasComputerGtr;
   // Resolved independently of useCeiling: the deco stop band must not be
   // dragged along when the user picks "computer" for the ceiling line alone.
+  // A computer that recorded deco data but no stops had none to show, so the
+  // band is calculated only where the stops are unknown (#5288).
+  final hasComputerStopInfo = _hasComputerStopInfo(profile);
   final useDecoStop =
-      decoStopSource == MetricDataSource.computer && hasComputerCeiling;
+      decoStopSource == MetricDataSource.computer && hasComputerStopInfo;
 
   // ---- ppO2 / O2 cell overlay (CCR/SCR) ----
   // For rebreather dives the displayed ppO2 must come from sensor data or the
@@ -705,6 +728,8 @@ List<double> _overlayComputerCns(
         : MetricDataSource.calculated,
     gtrActual: useGtr ? MetricDataSource.computer : MetricDataSource.calculated,
   );
+
+  analysis = analysis.copyWith(hasComputerStopInfo: hasComputerStopInfo);
 
   if (!useNdl &&
       !useCeiling &&
@@ -785,6 +810,9 @@ List<double> _overlayComputerCns(
     o2CellMvCurves: o2CellMvCurves,
     ppO2FromSensorAverage: resolvedPpO2 != null ? ppO2FromSensorAverage : null,
     computerStopsWithCalculatedCeiling: useDecoStop && !useCeiling,
+    decoStopFallback: useDecoStop && !hasComputerCeiling
+        ? analysis.decoStopCurve
+        : null,
   );
 
   return (_withDecoStopsSplitOut(overlaid, profile), sourceInfo);

@@ -474,14 +474,14 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
             color: sourceColorById[id] ?? sourceColorAt(0),
             computerId: sourceProfiles[id]!.computerId,
             points: sourceProfiles[id]!.points,
-            analysis: ref
-                .watch(
-                  sourceProfileAnalysisProvider((
-                    diveId: widget.diveId,
-                    sourceId: id,
-                  )),
-                )
-                .valueOrNull,
+            // The last analysis stays while it reloads, as on the detail
+            // page, so its stops do not blink.
+            analysis: ref.watch(
+              sourceProfileAnalysisProvider((
+                diveId: widget.diveId,
+                sourceId: id,
+              )).select((a) => a.value),
+            ),
           ),
       ?planned.overlay,
     ];
@@ -630,6 +630,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             labelCeilingAsCalculated:
                                 analysis?.computerStopsWithCalculatedCeiling ??
                                 false,
+                            hasComputerStopInfo: analysis?.hasComputerStopInfo,
                             ascentRates: analysis?.ascentRates,
                             events: chartEvents,
                             annotationPlacement: annotationPlacement != null,

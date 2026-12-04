@@ -58,6 +58,21 @@ Future<List<ActiveLegendEntry>> _entries(
 
 void main() {
   group('activeLegendEntries', () {
+    testWidgets('leaves out hidden deco stops of the active source (#5288)', (
+      tester,
+    ) async {
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasDecoStopCurve: true,
+          hidesActiveDecoStops: true,
+        ),
+        state: const ProfileLegendState(),
+      );
+
+      expect(entries.map((e) => e.label), isNot(contains('Deco stops')));
+    });
+
     testWidgets('calls the ceiling calculated under the computer\'s stops '
         '(#2552)', (tester) async {
       final entries = await _entries(
