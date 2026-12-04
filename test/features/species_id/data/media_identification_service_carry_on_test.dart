@@ -365,6 +365,24 @@ void main() {
       },
     );
 
+    test('coming back to a running carry-on makes it the viewer scan, '
+        'which playing the video does not hold', () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      carry(['v1']);
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      final viewer = service.request(video('v1'));
+      // The diver plays the video: that holds background scans only.
+      final release = holds.hold();
+      addTearDown(release);
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      await viewer;
+      expect(await complete('v1'), isTrue);
+      expect(service.isBusy('v1'), isFalse);
+    });
+
     test('a Find species item is served while carry-ons are held', () async {
       oneFish();
       final release = holds.hold();

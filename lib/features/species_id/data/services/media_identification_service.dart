@@ -295,6 +295,10 @@ class MediaIdentificationService {
       // Asked by hand, it runs whether or not media are identified on
       // opening, revived or not.
       if (byHand) running.byHand = true;
+      // A scan carried on in the background becomes the viewer's again
+      // (issue #5334): it follows the playhead and is not held back by the
+      // diver playing this very video.
+      running.carryOn = false;
       return running.done.future;
     }
     _takeOverCarryOn(item.id);
