@@ -458,11 +458,11 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
   }
 
   /// Saves [buddyId]'s favourite at once, without a sitting (issue #5298).
+  /// The lists reload on the buddies table's tick, silently; only the
+  /// buddy's own page is read again here, so its star turns at once.
   Future<void> setFavorite(String buddyId, bool isFavorite) async {
     await _repository.setFavorite(buddyId, isFavorite);
     _ref.invalidate(buddyByIdProvider(buddyId));
-    _ref.invalidate(allBuddiesWithDiveCountProvider);
-    await refresh();
   }
 
   Future<void> deleteBuddy(String id) async {

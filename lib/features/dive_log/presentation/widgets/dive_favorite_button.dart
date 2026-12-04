@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/app_colors.dart';
-import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+final _log = LoggerService.forClass(DiveFavoriteButton);
 
 /// The heart on a locked dive page's bar and the list pane's header. A tap
 /// saves the favourite at once, without unlocking the dive (issue #5298):
@@ -38,13 +40,22 @@ class DiveFavoriteButton extends ConsumerWidget {
       tooltip: isFavorite
           ? l10n.diveLog_detail_tooltip_removeFromFavorites
           : l10n.diveLog_detail_tooltip_addToFavorites,
-      onPressed: () => logFailure(
-        ref
-            .read(paginatedDiveListProvider.notifier)
-            .setFavorite(diveId, !isFavorite),
-        DiveFavoriteButton,
-        'set favourite',
-      ),
+      onPressed: () => _save(context, ref),
     );
+  }
+
+  /// Saves the flipped favourite; a write that fails is logged and the
+  /// diver is told, since the heart then stays as it was.
+  Future<void> _save(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.recordEdit_saveFailed;
+    try {
+      await ref
+          .read(paginatedDiveListProvider.notifier)
+          .setFavorite(diveId, !isFavorite);
+    } catch (e, stackTrace) {
+      _log.error('Failed to set favourite', error: e, stackTrace: stackTrace);
+      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 }

@@ -17,10 +17,15 @@ class FakeBuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>>
   /// The favourites set, as (buddy id, favourite) pairs, in order.
   final List<(String, bool)> favoriteWrites = [];
 
+  /// Thrown by [setFavorite] when set, standing in for a failed write.
+  Object? favoriteError;
+
   @override
   Future<void> setFavorite(String buddyId, bool isFavorite) async {
     calls.add(#setFavorite);
     favoriteWrites.add((buddyId, isFavorite));
+    final error = favoriteError;
+    if (error != null) throw error;
   }
 
   @override

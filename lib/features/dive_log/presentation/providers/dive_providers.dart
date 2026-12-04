@@ -1556,6 +1556,23 @@ class PaginatedDiveListNotifier
     return complete;
   }
 
+  /// Puts [diveId]'s favourite back as [before] held it, after a write that
+  /// failed: the list must not show a favourite the log does not hold. Only
+  /// that row's flag changes, so a reload that landed meanwhile stays.
+  void _restoreFavorite(String diveId, PaginatedDiveListState? before) {
+    final now = state.valueOrNull;
+    final row = before?.dives.where((d) => d.id == diveId).firstOrNull;
+    if (now == null || row == null) return;
+    state = AsyncValue.data(
+      now.copyWith(
+        dives: [
+          for (final d in now.dives)
+            d.id == diveId ? d.copyWith(isFavorite: row.isFavorite) : d,
+        ],
+      ),
+    );
+  }
+
   Future<void> toggleFavorite(String diveId) async {
     // Optimistic: flip isFavorite immediately
     final current = state.valueOrNull;
@@ -1566,7 +1583,12 @@ class PaginatedDiveListNotifier
       state = AsyncValue.data(current.copyWith(dives: updated));
     }
 
-    await _repository.toggleFavorite(diveId);
+    try {
+      await _repository.toggleFavorite(diveId);
+    } catch (_) {
+      _restoreFavorite(diveId, current);
+      rethrow;
+    }
     if (_loadedUnderFilter) await _silentReloadLoadedPages();
     _ref.invalidate(diveProvider(diveId));
     _invalidateOldProvider();
@@ -1582,7 +1604,12 @@ class PaginatedDiveListNotifier
       state = AsyncValue.data(current.copyWith(dives: updated));
     }
 
-    await _repository.setFavorite(diveId, isFavorite);
+    try {
+      await _repository.setFavorite(diveId, isFavorite);
+    } catch (_) {
+      _restoreFavorite(diveId, current);
+      rethrow;
+    }
     if (_loadedUnderFilter) await _silentReloadLoadedPages();
     _ref.invalidate(diveProvider(diveId));
     _invalidateOldProvider();

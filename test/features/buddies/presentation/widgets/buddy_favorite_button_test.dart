@@ -14,16 +14,19 @@ void main() {
     WidgetTester tester, {
     required bool isFavorite,
     double iconSize = 24,
+    Object? error,
   }) async {
-    final notifier = FakeBuddyListNotifier();
+    final notifier = FakeBuddyListNotifier()..favoriteError = error;
     await tester.pumpWidget(
       testApp(
         overrides: [buddyListNotifierProvider.overrideWith((ref) => notifier)],
-        child: Center(
-          child: BuddyFavoriteButton(
-            buddyId: 'buddy-1',
-            isFavorite: isFavorite,
-            iconSize: iconSize,
+        child: Scaffold(
+          body: Center(
+            child: BuddyFavoriteButton(
+              buddyId: 'buddy-1',
+              isFavorite: isFavorite,
+              iconSize: iconSize,
+            ),
           ),
         ),
       ),
@@ -64,5 +67,14 @@ void main() {
     final size = tester.getSize(find.byType(IconButton));
     expect(size.width, greaterThanOrEqualTo(32));
     expect(size.height, greaterThanOrEqualTo(32));
+  });
+
+  testWidgets('a favourite that fails to save says so', (tester) async {
+    await pumpStar(tester, isFavorite: false, error: StateError('disk full'));
+
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pump();
+
+    expect(find.text(l.recordEdit_saveFailed), findsOneWidget);
   });
 }

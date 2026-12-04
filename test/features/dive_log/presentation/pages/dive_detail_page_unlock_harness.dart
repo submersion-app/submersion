@@ -116,9 +116,15 @@ class FavoriteSpyList extends PaginatedDiveListNotifier {
   /// The favourites set, as (dive id, favourite) pairs, in order.
   final favoriteWrites = <(String, bool)>[];
 
+  /// Thrown by [setFavorite] when set, standing in for a failed write.
+  Object? favoriteError;
+
   @override
-  Future<void> setFavorite(String diveId, bool isFavorite) async =>
-      favoriteWrites.add((diveId, isFavorite));
+  Future<void> setFavorite(String diveId, bool isFavorite) async {
+    favoriteWrites.add((diveId, isFavorite));
+    final error = favoriteError;
+    if (error != null) throw error;
+  }
 }
 
 /// Overrides the dive list with a [FavoriteSpyList], handed to [onMade].

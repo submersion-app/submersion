@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+
+final _log = LoggerService.forClass(BuddyFavoriteButton);
 
 /// The favourite star on every buddy surface: the list tiles, the detail
 /// page and the "Add buddy" picker sheet (issues #1336, #638). A tap saves
@@ -49,13 +51,22 @@ class BuddyFavoriteButton extends ConsumerWidget {
           ? l10n.diveLog_detail_tooltip_removeFromFavorites
           : l10n.diveLog_detail_tooltip_addToFavorites,
       constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      onPressed: () => logFailure(
-        ref
-            .read(buddyListNotifierProvider.notifier)
-            .setFavorite(buddyId, !isFavorite),
-        BuddyFavoriteButton,
-        'set favourite',
-      ),
+      onPressed: () => _save(context, ref),
     );
+  }
+
+  /// Saves the flipped favourite; a write that fails is logged and the
+  /// diver is told, since the star then stays as it was.
+  Future<void> _save(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final failed = context.l10n.recordEdit_saveFailed;
+    try {
+      await ref
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorite(buddyId, !isFavorite);
+    } catch (e, stackTrace) {
+      _log.error('Failed to set favourite', error: e, stackTrace: stackTrace);
+      messenger?.showSnackBar(SnackBar(content: Text(failed)));
+    }
   }
 }

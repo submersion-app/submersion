@@ -40,6 +40,28 @@ void main() {
     expect(find.byTooltip('Unlock to edit'), findsOneWidget);
   });
 
+  testWidgets('a favourite that fails to save says so', (tester) async {
+    await pumpPage(
+      tester,
+      embedded: true,
+      size: pane,
+      stored: dive,
+      extra: [
+        favoriteSpyOverride(
+          (made) => made.favoriteError = StateError('disk full'),
+        ),
+      ],
+    );
+
+    await tester.tap(find.byTooltip('Add to favorites'));
+    await settle(tester);
+
+    expect(
+      find.text("Couldn't save your changes. Nothing was changed."),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('unlocking the pane: Cancel and Save in its header, the same '
       'height', (tester) async {
     await pumpPage(tester, embedded: true, size: pane);
