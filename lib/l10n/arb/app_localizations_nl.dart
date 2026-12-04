@@ -11144,6 +11144,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Zenderwaarden dekken $covered van $total min, dus gas gebruikt en verbruik gaan uit van de begin- en einddruk';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Loopverbruik $rate';
   }

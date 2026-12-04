@@ -11248,6 +11248,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Les relevés de l\'émetteur couvrent $covered sur $total min, donc le gaz utilisé et les débits reposent sur les pressions de début et de fin';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Consommation sur boucle $rate';
   }

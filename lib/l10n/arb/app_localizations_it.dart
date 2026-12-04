@@ -11217,6 +11217,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Le letture del trasmettitore coprono $covered di $total min, quindi gas usato e consumi si basano sulle pressioni iniziale e finale';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Uso sul loop $rate';
   }

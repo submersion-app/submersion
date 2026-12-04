@@ -285,7 +285,6 @@ void main() {
             AppSettings(pressureUnit: PressureUnit.psi),
           ),
           lane: GasConsumptionLane.sac,
-          normalizationFactor: 1.0,
           volumeFor: (_) => null,
         ),
       );

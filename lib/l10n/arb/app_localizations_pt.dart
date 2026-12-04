@@ -11210,6 +11210,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'As leituras do transmissor cobrem $covered de $total min, por isso o gás usado e as taxas usam as pressões inicial e final';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Uso no circuito $rate';
   }

@@ -10971,6 +10971,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'קריאות המשדר מכסות $covered מתוך $total דק׳, ולכן הגז שנוצל והקצבים מבוססים על לחצי ההתחלה והסיום';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'צריכה בלולאה $rate';
   }

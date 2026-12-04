@@ -3731,6 +3731,7 @@
   "diveLog_cylinders_figureNowEstimated": "Nu {pressure} (gesch.)",
   "diveLog_cylinders_gasSemantics": "Gas {mix}",
   "diveLog_cylinders_gasUsed": "Gas gebruikt {amount}",
+  "diveLog_cylinders_partialSeries": "Zenderwaarden dekken {covered} van {total} min, dus gas gebruikt en verbruik gaan uit van de begin- en einddruk",
   "diveLog_cylinders_loopUse": "Loopverbruik {rate}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",

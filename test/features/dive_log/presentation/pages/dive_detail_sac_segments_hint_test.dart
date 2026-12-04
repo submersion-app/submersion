@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
@@ -95,6 +98,7 @@ void main() {
     required Dive dive,
     required AppSettings settings,
     String? segmentTankId,
+    List<CylinderSac>? cylinderSacs,
   }) async {
     final base = await getBaseOverrides(
       settingsNotifier: MockSettingsNotifier(settings),
@@ -120,6 +124,11 @@ void main() {
           gasSwitchesProvider(
             dive.id,
           ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+          // The columns come from the analysis above, attributed as each
+          // case needs, rather than from the dive's split drops (#5308).
+          timeSegmentsProvider.overrideWith((ref, key) async => null),
+          if (cylinderSacs != null)
+            cylinderSacProvider.overrideWith((ref, id) async => cylinderSacs),
           tankPressuresProvider(
             dive.id,
           ).overrideWith((ref) async => <String, List<TankPressurePoint>>{}),
@@ -258,6 +267,9 @@ void main() {
           gasSwitchesProvider(
             dive.id,
           ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+          // The columns come from the analysis above, attributed as each
+          // case needs, rather than from the dive's split drops (#5308).
+          timeSegmentsProvider.overrideWith((ref, key) async => null),
           tankPressuresProvider(
             dive.id,
           ).overrideWith((ref) async => <String, List<TankPressurePoint>>{}),
@@ -374,5 +386,42 @@ void main() {
       ),
     );
     expect(find.byType(SegmentedButton<GasConsumptionLane>), findsNothing);
+  });
+
+  testWidgets('an attributed segment converts at its cylinder\'s own litres '
+      'per bar (#5308)', (tester) async {
+    // Real gas: the Cylinders card's litres over the cylinder's drop, not
+    // the water volume, so the segment adds up to the card.
+    const row = CylinderSac(
+      tankId: 'back-gas',
+      gasMix: GasMix(),
+      role: TankRole.backGas,
+      tankVolume: 12,
+      startPressure: 200,
+      endPressure: 50,
+      gasModel: GasModel.real,
+    );
+    final perBar = row.gasUsedLiters! / 150;
+    expect(perBar, lessThan(12));
+    await pumpWith(
+      tester,
+      dive: diveWithProfile(tanks: const [backGasWithVolume]),
+      settings: const AppSettings(
+        gasConsumptionDisplay: GasConsumptionDisplay.rmv,
+      ),
+      segmentTankId: 'back-gas',
+      cylinderSacs: const [row],
+    );
+
+    final card = sacCard(tester);
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining(
+          '${(0.8 * perBar).toStringAsFixed(1)} L/min',
+        ),
+      ),
+      findsWidgets,
+    );
   });
 }

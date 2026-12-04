@@ -4,8 +4,10 @@
 ///
 /// SQL cannot decode a packed profile, so these read the window the derived
 /// metrics sweep stored from the same `gasUseWindowOf` the entity runs. A dive
-/// whose row is not built yet, or that had nothing to leave out, reads the
-/// measured runtime and recorded average depth, as it did before.
+/// whose row is not built yet reads the measured runtime and recorded average
+/// depth. A row an older engine built (ends trimmed, no mid-dive gaps) is
+/// still read until the sweep rebuilds it: it is closer to the dive page's
+/// window than the untrimmed runtime (issue #5308).
 library;
 
 import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.dart';
@@ -95,6 +97,15 @@ String _surfaceSeconds(String dive, GasUseLane lane) =>
 /// Mirrors `Dive._consumptionBasis`.
 String gasUseSecondsSql(String dive, {required GasUseLane lane}) =>
     '(${_recordedSeconds(dive)} + ${_surfaceSeconds(dive, lane)})';
+
+/// Whether a whole-dive rate of the `dives` row aliased [dive] has a depth
+/// to take its ambient pressure at: a recorded average depth, which is above
+/// 0 unless a stored window gives the depth instead. Mirrors the guard in
+/// `Dive._consumptionBasis`, so a dive gets a rate in a chart exactly when it
+/// gets one on its page (issue #5308).
+String gasUseDepthKnownSql(String dive) =>
+    '($dive.avg_depth IS NOT NULL AND ($dive.avg_depth > 0 OR '
+    '${_cached(dive, 'gas_use_avg_depth_m')} IS NOT NULL))';
 
 /// The depth in metres a whole-dive rate of the `dives` row aliased [dive]
 /// takes its ambient pressure at: the stored window's mean depth, else the

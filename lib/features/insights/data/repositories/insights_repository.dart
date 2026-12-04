@@ -451,7 +451,7 @@ class InsightsRepository with InsightsChartDives {
         WHERE 1 = 1 $diverFilter ${df.clause}
           AND NOT ${diveBreathesUnmeasuredTankSql('d')}
           AND ${measuredRuntimeSecondsSql('d')} > 0
-          AND d.avg_depth > 0
+          AND ${gasUseDepthKnownSql('d')}
           AND t.start_pressure > t.end_pressure
         ''';
       final sql = limit == null
@@ -578,7 +578,7 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           WHERE 1 = 1 $diverFilter ${df.clause}
             AND ${measuredRuntimeSecondsSql('d')} > 0
-            AND d.avg_depth > 0
+            AND ${gasUseDepthKnownSql('d')}
         )
         WHERE sac IS NOT NULL
         ORDER BY dive_date_time ${limit == null ? '' : 'DESC LIMIT ?'}
@@ -689,7 +689,7 @@ class InsightsRepository with InsightsChartDives {
         LEFT JOIN dive_sites ds ON ds.id = d.site_id
         WHERE NOT ${diveBreathesUnmeasuredTankSql('d')}
           AND ${measuredRuntimeSecondsSql('d')} > 0
-          AND d.avg_depth > 0
+          AND ${gasUseDepthKnownSql('d')}
           AND t.start_pressure > t.end_pressure
          
           $diverFilter ${df.clause}
@@ -809,7 +809,7 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           LEFT JOIN dive_sites ds ON ds.id = d.site_id
           WHERE ${measuredRuntimeSecondsSql('d')} > 0
-            AND d.avg_depth > 0
+            AND ${gasUseDepthKnownSql('d')}
             $diverFilter ${df.clause}
         )
         WHERE sac IS NOT NULL

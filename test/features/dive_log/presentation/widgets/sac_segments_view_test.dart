@@ -185,7 +185,6 @@ void main() {
         rates: SacRateDisplay(
           units: const UnitFormatter(AppSettings()),
           lane: GasConsumptionLane.sac,
-          normalizationFactor: 1.0,
           volumeFor: (_) => null,
         ),
       );

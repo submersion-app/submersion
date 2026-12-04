@@ -10650,6 +10650,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return '发射器读数仅覆盖$total分钟中的$covered分钟，因此已用气体和消耗率按起始和结束压力计算';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return '回路用量 $rate';
   }

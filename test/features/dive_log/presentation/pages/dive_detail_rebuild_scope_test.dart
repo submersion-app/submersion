@@ -355,7 +355,7 @@ void main() {
       },
       {
         'DiveChartInputs',
-        'calculateSacNormalizationFactor',
+        'sacCurveLitersPerBar',
         'watchChartProfile',
         // The section's own build, split so the open card can follow its
         // sitting: its body is in the section, scanned above.

@@ -11042,6 +11042,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Transmitter readings cover $covered of $total min, so gas used and rates read the start and end pressures';
+  }
+
+  @override
   String diveLog_cylinders_loopUse(String rate) {
     return 'Loop use $rate';
   }

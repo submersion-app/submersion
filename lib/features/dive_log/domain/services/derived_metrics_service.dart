@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
+import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/dive_log/domain/entities/derived_metrics.dart';
+import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
+import 'package:submersion/features/dive_log/domain/services/tank_usage_range.dart';
 
 /// One tank's pressure over time, already decoded, with the volume needed to
 /// turn a pressure drop into gas.
@@ -28,8 +31,11 @@ abstract final class DerivedMetricsService {
   /// Bump whenever a rule below changes; every stored row with a lower
   /// version is rebuilt by the sweep. 4 added the gas-use window (#2930),
   /// which `DerivedMetricsRepository` works out from the merged profile; 5
-  /// stretched it over surface time a cylinder was breathed in.
-  static const int version = 5;
+  /// stretched it over surface time a cylinder was breathed in; 6 cut
+  /// surface intervals in the middle of the dive out of it, gave every
+  /// recording a window, and read the SAC drift over the underwater time
+  /// alone (#5308).
+  static const int version = 6;
 
   /// Depth under which a level run counts as a final stop.
   static const double finalStopMaxDepthMeters = 7.0;
@@ -225,6 +231,14 @@ abstract final class DerivedMetricsService {
     return run.sublist(from, to + 1);
   }
 
+  /// The SAC drift over the dive, read from the transmitter series in five
+  /// minute buckets of the dive's underwater time (issue #5308): surface
+  /// time at either end and in the middle is left out, as the dive's own
+  /// SAC leaves it out, and each bucket's depth is time-weighted over its
+  /// underwater seconds. Every cylinder with a series adds its drop, in bar
+  /// of the one that did the most work where both sizes are known, and the
+  /// mean is the gas of every bucket over their time and depth together, so
+  /// a long bucket weighs as much as it lasted.
   static ({
     List<SacBucket> buckets,
     double mean,
@@ -236,45 +250,110 @@ abstract final class DerivedMetricsService {
     List<TankPressureSeries> tanks,
     DiveEnvironment environment,
   ) {
-    final tank = _referenceTank(tanks);
-    if (tank == null) return null;
+    final reference = _referenceTank(tanks);
+    if (reference == null) return null;
+    final counted = <({TankPressureSeries tank, double ratio})>[
+      for (final tank in tanks)
+        if (tank.points.length >= 2)
+          if (_ratio(tank, reference) case final ratio?)
+            (tank: _sorted(tank), ratio: ratio),
+    ];
 
-    final lastTime = samples.last.timestamp;
+    final window = gasUseWindowOf(
+      samples,
+      time: (s) => s.timestamp,
+      depth: (s) => s.depth,
+    );
+    if (window == null) return null;
+    final intervals = <TankUsageWindow>[
+      for (final i in window.intervals) (start: i.start, end: i.end),
+    ];
+    // Buckets are five minutes of underwater time, not of the recording: a
+    // bucket's edges are where the diver had been underwater that long, so
+    // a surface gap neither swallows a bucket nor shifts the later ones.
+    final underwaterSeconds = window.seconds;
     final buckets = <SacBucket>[];
     final midMinutes = <double>[];
+    var totalBar = 0.0;
+    var totalExposure = 0.0;
 
-    for (var index = 0; index * kSacBucketSeconds <= lastTime; index++) {
-      final from = index * kSacBucketSeconds;
-      final to = math.min(from + kSacBucketSeconds, lastTime);
-      // A slice under half a bucket (the last seconds before surfacing,
-      // often at one atmosphere) would weigh as much as five minutes at
-      // depth in the mean, the slope and the change.
-      if (to - from < kSacBucketSeconds ~/ 2) continue;
-      final startBar = _pressureAt(tank, from);
-      final endBar = _pressureAt(tank, to);
-      if (startBar == null || endBar == null) continue;
-      final drop = startBar - endBar;
-      // A non-negative drop is a tank change or a sensor glitch, not a
-      // breath: recording it as zero would drag the mean and the slope.
-      if (drop <= 0) continue;
-      final minutes = (to - from) / 60.0;
-      if (minutes <= 0) continue;
-      final ata = environment.pressureAtDepth(_meanDepth(samples, from, to));
+    for (
+      var index = 0;
+      index * kSacBucketSeconds < underwaterSeconds;
+      index++
+    ) {
+      final elapsed = index * kSacBucketSeconds;
+      final elapsedEnd = math.min(
+        elapsed + kSacBucketSeconds,
+        underwaterSeconds,
+      );
+      final from = window.endAfterUnderwater(elapsed);
+      final to = window.endAfterUnderwater(elapsedEnd);
+      final underwater = intervals.within(from, to);
+      final seconds = underwater.breathedSeconds;
+      // A slice under half a bucket of underwater time (the last seconds
+      // before surfacing, or a bucket mostly at the surface) would weigh as
+      // much as five minutes at depth in the slope and the change.
+      if (seconds < kSacBucketSeconds ~/ 2) continue;
+      var drop = 0.0;
+      var known = false;
+      for (final c in counted) {
+        final startBar = _pressureAt(c.tank, from);
+        final endBar = _pressureAt(c.tank, to);
+        if (startBar == null || endBar == null) continue;
+        known = true;
+        if (startBar > endBar) drop += (startBar - endBar) * c.ratio;
+      }
+      // A bucket no series reaches, or one with no fall (a tank change or a
+      // sensor glitch), is no breath: recording it as zero would drag the
+      // slope.
+      if (!known || drop <= 0) continue;
+      final depth =
+          timeWeightedMeanAcross(
+            samples,
+            windows: underwater,
+            time: (s) => s.timestamp,
+            value: (s) => s.depth,
+          ) ??
+          0;
+      final ata = environment.pressureAtDepth(depth);
       if (ata <= 0) continue;
+      final minutes = seconds / 60.0;
       buckets.add(SacBucket(index: index, sacBarPerMin: drop / minutes / ata));
-      midMinutes.add((from + to) / 2 / 60.0);
+      midMinutes.add((elapsed + elapsedEnd) / 2 / 60.0);
+      totalBar += drop;
+      totalExposure += minutes * ata;
     }
 
-    if (buckets.isEmpty) return null;
+    if (buckets.isEmpty || totalExposure <= 0) return null;
     final values = buckets.map((b) => b.sacBarPerMin).toList();
-    final mean = values.reduce((a, b) => a + b) / values.length;
     return (
       buckets: buckets,
-      mean: mean,
+      mean: totalBar / totalExposure,
       slope: _slope(midMinutes, values),
-      change: _change(midMinutes, values, lastTime / 2 / 60.0),
+      change: _change(midMinutes, values, underwaterSeconds / 2 / 60.0),
     );
   }
+
+  /// What one bar of [tank] is worth in bar of [reference]: their volume
+  /// ratio, one for the reference itself, null when a size is unknown.
+  static double? _ratio(TankPressureSeries tank, TankPressureSeries reference) {
+    if (tank.tankId == reference.tankId) return 1;
+    final volume = tank.volumeLiters;
+    final referenceVolume = reference.volumeLiters;
+    if (volume == null || referenceVolume == null || referenceVolume <= 0) {
+      return null;
+    }
+    return volume / referenceVolume;
+  }
+
+  static TankPressureSeries _sorted(TankPressureSeries tank) =>
+      TankPressureSeries(
+        tankId: tank.tankId,
+        volumeLiters: tank.volumeLiters,
+        points: [...tank.points]
+          ..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
+      );
 
   /// Percent change of the mean SAC after [halfMinutes] against before it.
   /// Null unless both halves have a bucket: one side alone is not a change.
@@ -334,15 +413,6 @@ abstract final class DerivedMetricsService {
       }
     }
     return points.last.bar;
-  }
-
-  static double _meanDepth(List<ProfileSample> samples, int from, int to) {
-    final inWindow = samples
-        .where((s) => s.timestamp >= from && s.timestamp < to)
-        .map((s) => s.depth)
-        .toList();
-    if (inWindow.isEmpty) return 0;
-    return inWindow.reduce((a, b) => a + b) / inWindow.length;
   }
 
   /// Least squares. Null under two points: a single bucket has no trend, and
