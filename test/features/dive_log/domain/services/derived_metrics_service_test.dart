@@ -429,6 +429,8 @@ void main() {
       );
       // 2 bar/min at 2 bar ambient.
       expect(m.sacMeanBarPerMin, closeTo(1.0, 0.03));
+      // Twenty underwater minutes make four buckets, none lost to the gap.
+      expect([for (final b in m.sacBuckets) b.index], [0, 1, 2, 3]);
     });
 
     test('every cylinder with a series adds its gas', () {

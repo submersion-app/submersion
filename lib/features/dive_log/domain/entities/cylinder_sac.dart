@@ -115,9 +115,14 @@ class CylinderSac extends Equatable {
 
   /// Whether the transmitter series covers only part of the time this
   /// cylinder was breathed, so its readings say nothing about the rest.
+  /// A coverage of 0 is a flat or lost series that gave no drop, not one
+  /// that stopped early, so it is not partial (as
+  /// `CylinderDrawdown.partialSeries`).
   bool get partialSeries {
     final coverage = seriesCoverage;
-    return coverage != null && coverage < kPartialSeriesCoverage;
+    return coverage != null &&
+        coverage > 0 &&
+        coverage < kPartialSeriesCoverage;
   }
 
   const CylinderSac({

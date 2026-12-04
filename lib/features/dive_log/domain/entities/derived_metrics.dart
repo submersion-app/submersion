@@ -46,8 +46,8 @@ enum SacTrend { rising, steady, falling }
 /// One five-minute slice of SAC. Computed by the engine and used for the
 /// mean, slope and change; not stored.
 class SacBucket {
-  /// Zero-based, so bucket n covers the n-th five minutes from the start of
-  /// the underwater time (issue #5308).
+  /// Zero-based, so bucket n covers the n-th five minutes of the dive's
+  /// underwater time, surface gaps left out (issue #5308).
   final int index;
 
   /// Bar per minute at surface pressure.

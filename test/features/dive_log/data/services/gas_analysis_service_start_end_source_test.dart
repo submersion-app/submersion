@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 /// Issue #5308: the Cylinders card's gas used and RMV read one source, the
@@ -111,5 +113,17 @@ void main() {
     expect(row.startPressure, 204.5);
     expect(row.endPressure, 81);
     expect(row.sacRate, isNotNull);
+  });
+
+  test('a flat series covers nothing and is not partial', () {
+    // A transmitter that read but never fell gives no drop to shape the
+    // split: coverage 0, which is not a series that stopped early.
+    const row = CylinderSac(
+      tankId: 't',
+      gasMix: GasMix(),
+      role: TankRole.backGas,
+      seriesCoverage: 0,
+    );
+    expect(row.partialSeries, isFalse);
   });
 }

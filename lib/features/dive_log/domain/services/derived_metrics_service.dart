@@ -268,8 +268,10 @@ abstract final class DerivedMetricsService {
     final intervals = <TankUsageWindow>[
       for (final i in window.intervals) (start: i.start, end: i.end),
     ];
-    final firstTime = intervals.first.start;
-    final lastTime = intervals.last.end;
+    // Buckets are five minutes of underwater time, not of the recording: a
+    // bucket's edges are where the diver had been underwater that long, so
+    // a surface gap neither swallows a bucket nor shifts the later ones.
+    final underwaterSeconds = window.seconds;
     final buckets = <SacBucket>[];
     final midMinutes = <double>[];
     var totalBar = 0.0;
@@ -277,11 +279,16 @@ abstract final class DerivedMetricsService {
 
     for (
       var index = 0;
-      firstTime + index * kSacBucketSeconds < lastTime;
+      index * kSacBucketSeconds < underwaterSeconds;
       index++
     ) {
-      final from = firstTime + index * kSacBucketSeconds;
-      final to = math.min(from + kSacBucketSeconds, lastTime);
+      final elapsed = index * kSacBucketSeconds;
+      final elapsedEnd = math.min(
+        elapsed + kSacBucketSeconds,
+        underwaterSeconds,
+      );
+      final from = window.endAfterUnderwater(elapsed);
+      final to = window.endAfterUnderwater(elapsedEnd);
       final underwater = intervals.within(from, to);
       final seconds = underwater.breathedSeconds;
       // A slice under half a bucket of underwater time (the last seconds
@@ -313,7 +320,7 @@ abstract final class DerivedMetricsService {
       if (ata <= 0) continue;
       final minutes = seconds / 60.0;
       buckets.add(SacBucket(index: index, sacBarPerMin: drop / minutes / ata));
-      midMinutes.add((from + to) / 2 / 60.0);
+      midMinutes.add((elapsed + elapsedEnd) / 2 / 60.0);
       totalBar += drop;
       totalExposure += minutes * ata;
     }
@@ -324,7 +331,7 @@ abstract final class DerivedMetricsService {
       buckets: buckets,
       mean: totalBar / totalExposure,
       slope: _slope(midMinutes, values),
-      change: _change(midMinutes, values, (firstTime + lastTime) / 2 / 60.0),
+      change: _change(midMinutes, values, underwaterSeconds / 2 / 60.0),
     );
   }
 

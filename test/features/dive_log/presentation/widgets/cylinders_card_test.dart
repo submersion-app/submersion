@@ -1386,7 +1386,12 @@ void main() {
 
     testWidgets('a series that stops early is flagged', (tester) async {
       await tester.pumpWidget(
-        _buildCard(dive: dive, cylinderSacs: rows(), tankPressures: partial),
+        _buildCard(
+          dive: dive,
+          cylinderSacs: rows(),
+          tankPressures: partial,
+          locale: const Locale('en'),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('tank-partial-series-tank-1')), findsOne);

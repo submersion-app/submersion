@@ -120,6 +120,12 @@ extension InsightsRepositoryRoleConsumption on InsightsRepository {
     return refresh;
   }
 
+  /// How many dives' full-resolution profiles one read brings back.
+  static const int _fullProfileBatch = 25;
+
+  /// A summary length no profile reaches, so the summary is every sample.
+  static const int _everySample = 1 << 30;
+
   /// Works out consumption by cylinder role for the dives [ids], one chunk:
   /// the dive detail's own per-cylinder calculation on each, on its primary
   /// profile at full resolution.
@@ -140,46 +146,52 @@ extension InsightsRepositoryRoleConsumption on InsightsRepository {
     final switches = await _diveRepository.getGasSwitchesForDives(ids);
     final pressures = await _tankPressureRepository
         .getDisplayedTankPressuresForDives(ids);
-    // Every sample, not the list's 120-point summary: the gas-use window's
-    // edges and its surface gaps fall where the dive page puts them only on
-    // the samples the dive page reads (issue #5308).
-    final profiles = await _diveRepository.getBatchProfileSummaries(
-      ids,
-      maxSamples: 1 << 30,
-    );
-
     final service = GasAnalysisService(gasModel: gasModel);
     final uses = <String, DiveRoleConsumption>{};
-    for (final id in ids) {
-      final dive = dives[id];
-      if (dive == null) continue;
-      final row = rowsById[id]!;
-      final profile = profiles[id] ?? const <DiveProfilePoint>[];
-      // A dive consolidated from two computers can keep a copy of a
-      // cylinder from each, and these figures add cylinders up.
-      final counted = countedCylinderIds(
-        dive.tanks,
-        primarySourceId: row.primarySourceId,
-        primaryComputerId: row.primaryComputerId,
-        rebreather: dive.isRebreather,
+    final withProfile = <String>{};
+    // Every sample, not the list's 120-point summary: the gas-use window's
+    // edges and its surface gaps fall where the dive page puts them only on
+    // the samples the dive page reads (issue #5308). Read a few dives at a
+    // time, so a chunk never holds every full profile at once.
+    for (var at = 0; at < ids.length; at += _fullProfileBatch) {
+      final end = at + _fullProfileBatch;
+      final batch = ids.sublist(at, end < ids.length ? end : ids.length);
+      final profiles = await _diveRepository.getBatchProfileSummaries(
+        batch,
+        maxSamples: _everySample,
       );
-      uses[id] = roleConsumptionForDive(
-        dive: dive,
-        cylinders: service.calculateCylinderSac(
+      withProfile.addAll(profiles.keys);
+      for (final id in batch) {
+        final dive = dives[id];
+        if (dive == null) continue;
+        final row = rowsById[id]!;
+        final profile = profiles[id] ?? const <DiveProfilePoint>[];
+        // A dive consolidated from two computers can keep a copy of a
+        // cylinder from each, and these figures add cylinders up.
+        final counted = countedCylinderIds(
+          dive.tanks,
+          primarySourceId: row.primarySourceId,
+          primaryComputerId: row.primaryComputerId,
+          rebreather: dive.isRebreather,
+        );
+        uses[id] = roleConsumptionForDive(
           dive: dive,
+          cylinders: service.calculateCylinderSac(
+            dive: dive,
+            profile: profile,
+            gasSwitches: switches[id],
+            tankPressures: pressures[id],
+          ),
           profile: profile,
-          gasSwitches: switches[id],
           tankPressures: pressures[id],
-        ),
-        profile: profile,
-        tankPressures: pressures[id],
-        counted: (tank) => counted.contains(tank.id),
-      );
+          counted: (tank) => counted.contains(tank.id),
+        );
+      }
     }
     final incomplete = {
       for (final id in uses.keys)
         if ((rowsById[id]!.hasSwitches && !switches.containsKey(id)) ||
-            (rowsById[id]!.hasProfile && !profiles.containsKey(id)))
+            (rowsById[id]!.hasProfile && !withProfile.contains(id)))
           id,
     };
     return (uses: uses, incomplete: incomplete);
