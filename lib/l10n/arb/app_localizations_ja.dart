@@ -56253,18 +56253,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_suggested => 'アプリが候補と考える種';
 
   @override
-  String get speciesReview_confirm => '確定';
-
-  @override
-  String get speciesReview_remove => '削除';
-
-  @override
-  String get speciesReview_confirmAll => 'すべて確定';
-
-  @override
-  String get speciesReview_confirmAllDives => 'すべてのダイブを確定';
-
-  @override
   String speciesReview_taggedInDives(int species, int dives) {
     String _temp0 = intl.Intl.pluralLogic(
       dives,
@@ -56277,14 +56265,6 @@ class AppLocalizationsJa extends AppLocalizations {
       other: '$species種がタグ付け済み',
     );
     return '$_temp0で$_temp1';
-  }
-
-  @override
-  String get speciesReview_add => '追加';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$nameを却下';
   }
 
   @override
@@ -56313,29 +56293,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '写真・動画$count件';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '（タグ付け$tagged件、候補$suggested件）';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'アプリがタグ付け';
-
-  @override
-  String get speciesReview_itemSuggested => '候補';
-
-  @override
-  String get speciesReview_confirmed => '確定済み';
-
-  @override
-  String get speciesReview_removed => '削除済み';
-
-  @override
-  String get speciesReview_added => '追加済み';
-
-  @override
-  String get speciesReview_dismissed => '却下済み';
 
   @override
   String get speciesReview_undo => '元に戻す';
@@ -56448,9 +56405,6 @@ class AppLocalizationsJa extends AppLocalizations {
   ) {
     return '$photosと$videosをチェックしました。$speciesをタグ付けし、$toReviewが確認待ちです。';
   }
-
-  @override
-  String get speciesReview_decided => '判定済み';
 
   @override
   String get speciesReview_saveFailed => '保存できませんでした。再度お試しください。';

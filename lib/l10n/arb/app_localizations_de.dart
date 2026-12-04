@@ -58532,18 +58532,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesReview_suggested => 'Die App vermutet diese';
 
   @override
-  String get speciesReview_confirm => 'Bestätigen';
-
-  @override
-  String get speciesReview_remove => 'Entfernen';
-
-  @override
-  String get speciesReview_confirmAll => 'Alle bestätigen';
-
-  @override
-  String get speciesReview_confirmAllDives => 'Alle Tauchgänge bestätigen';
-
-  @override
   String speciesReview_taggedInDives(int species, int dives) {
     String _temp0 = intl.Intl.pluralLogic(
       species,
@@ -58558,14 +58546,6 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Tauchgang',
     );
     return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'Hinzufügen';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$name verwerfen';
   }
 
   @override
@@ -58594,29 +58574,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'auf $count Fotos und Videos';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged markiert, $suggested vorgeschlagen)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Von der App markiert';
-
-  @override
-  String get speciesReview_itemSuggested => 'Vorgeschlagen';
-
-  @override
-  String get speciesReview_confirmed => 'Bestätigt';
-
-  @override
-  String get speciesReview_removed => 'Entfernt';
-
-  @override
-  String get speciesReview_added => 'Hinzugefügt';
-
-  @override
-  String get speciesReview_dismissed => 'Verworfen';
 
   @override
   String get speciesReview_undo => 'Rückgängig';
@@ -58732,9 +58689,6 @@ class AppLocalizationsDe extends AppLocalizations {
   ) {
     return '$photos und $videos geprüft. $species markiert; $toReview zu prüfen.';
   }
-
-  @override
-  String get speciesReview_decided => 'Entschieden';
 
   @override
   String get speciesReview_saveFailed =>

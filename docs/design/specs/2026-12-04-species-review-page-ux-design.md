@@ -166,9 +166,9 @@ Dive 42, Punta Sur
 
 ## Data
 
-`ReviewItem` gains `box` (`IdentificationBox?`), carried along the same
-paths that set `cropIdentificationId` today (`species_review_rules.dart`,
-from `TagEvidence` and `SpeciesSuggestion`). No
+The box is read only for the photo on screen, by `reviewBoxProvider`
+(media id and the item's `cropIdentificationId`), from the identifications
+this device holds for that photo. `ReviewItem` does not change. No
 schema change, no sync change.
 
 ## Words

@@ -58331,18 +58331,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesReview_suggested => 'Az alkalmazás szerint ezek lehetnek';
 
   @override
-  String get speciesReview_confirm => 'Megerősítés';
-
-  @override
-  String get speciesReview_remove => 'Eltávolítás';
-
-  @override
-  String get speciesReview_confirmAll => 'Összes megerősítése';
-
-  @override
-  String get speciesReview_confirmAllDives => 'Összes merülés megerősítése';
-
-  @override
   String speciesReview_taggedInDives(int species, int dives) {
     String _temp0 = intl.Intl.pluralLogic(
       species,
@@ -58357,14 +58345,6 @@ class AppLocalizationsHu extends AppLocalizations {
       one: '1 merülésben',
     );
     return '$_temp0 $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'Hozzáadás';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$name elvetése';
   }
 
   @override
@@ -58393,29 +58373,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '$count fotón és videóban';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged címkézve, $suggested javasolva)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Az alkalmazás címkézte';
-
-  @override
-  String get speciesReview_itemSuggested => 'Javasolt';
-
-  @override
-  String get speciesReview_confirmed => 'Megerősítve';
-
-  @override
-  String get speciesReview_removed => 'Eltávolítva';
-
-  @override
-  String get speciesReview_added => 'Hozzáadva';
-
-  @override
-  String get speciesReview_dismissed => 'Elvetve';
 
   @override
   String get speciesReview_undo => 'Visszavonás';
@@ -58529,9 +58486,6 @@ class AppLocalizationsHu extends AppLocalizations {
   ) {
     return '$photos és $videos ellenőrizve. $species címkézve; $toReview ellenőrizendő.';
   }
-
-  @override
-  String get speciesReview_decided => 'Eldöntve';
 
   @override
   String get speciesReview_saveFailed => 'A mentés nem sikerült. Próbáld újra.';

@@ -57444,18 +57444,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesReview_suggested => 'האפליקציה חושבת שאלה עשויים להיות';
 
   @override
-  String get speciesReview_confirm => 'אישור';
-
-  @override
-  String get speciesReview_remove => 'הסרה';
-
-  @override
-  String get speciesReview_confirmAll => 'אישור הכול';
-
-  @override
-  String get speciesReview_confirmAllDives => 'אישור כל הצלילות';
-
-  @override
   String speciesReview_taggedInDives(int species, int dives) {
     String _temp0 = intl.Intl.pluralLogic(
       species,
@@ -57470,14 +57458,6 @@ class AppLocalizationsHe extends AppLocalizations {
       one: 'צלילה אחת',
     );
     return '$_temp0 ב$_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'הוספה';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return 'דחיית $name';
   }
 
   @override
@@ -57506,29 +57486,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'ב-$count תמונות וסרטונים';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged מתויגים, $suggested מוצעים)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'תויג על ידי האפליקציה';
-
-  @override
-  String get speciesReview_itemSuggested => 'מוצע';
-
-  @override
-  String get speciesReview_confirmed => 'אושר';
-
-  @override
-  String get speciesReview_removed => 'הוסר';
-
-  @override
-  String get speciesReview_added => 'נוסף';
-
-  @override
-  String get speciesReview_dismissed => 'נדחה';
 
   @override
   String get speciesReview_undo => 'ביטול';
@@ -57641,9 +57598,6 @@ class AppLocalizationsHe extends AppLocalizations {
   ) {
     return 'נבדקו $photos ו$videos. תויגו $species; $toReview לבדיקה.';
   }
-
-  @override
-  String get speciesReview_decided => 'הוחלט';
 
   @override
   String get speciesReview_saveFailed => 'השמירה נכשלה. נסו שוב.';

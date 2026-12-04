@@ -58305,18 +58305,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesReview_suggested => 'De app denkt dat dit deze kunnen zijn';
 
   @override
-  String get speciesReview_confirm => 'Bevestigen';
-
-  @override
-  String get speciesReview_remove => 'Verwijderen';
-
-  @override
-  String get speciesReview_confirmAll => 'Alles bevestigen';
-
-  @override
-  String get speciesReview_confirmAllDives => 'Alle duiken bevestigen';
-
-  @override
   String speciesReview_taggedInDives(int species, int dives) {
     String _temp0 = intl.Intl.pluralLogic(
       species,
@@ -58331,14 +58319,6 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '1 duik',
     );
     return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String get speciesReview_add => 'Toevoegen';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '$name negeren';
   }
 
   @override
@@ -58367,29 +58347,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return 'op $count foto\'s en video\'s';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '($tagged getagd, $suggested voorgesteld)';
-  }
-
-  @override
-  String get speciesReview_itemTagged => 'Getagd door de app';
-
-  @override
-  String get speciesReview_itemSuggested => 'Voorgesteld';
-
-  @override
-  String get speciesReview_confirmed => 'Bevestigd';
-
-  @override
-  String get speciesReview_removed => 'Verwijderd';
-
-  @override
-  String get speciesReview_added => 'Toegevoegd';
-
-  @override
-  String get speciesReview_dismissed => 'Genegeerd';
 
   @override
   String get speciesReview_undo => 'Ongedaan maken';
@@ -58505,9 +58462,6 @@ class AppLocalizationsNl extends AppLocalizations {
   ) {
     return '$photos en $videos gecontroleerd. $species getagd; $toReview te controleren.';
   }
-
-  @override
-  String get speciesReview_decided => 'Besloten';
 
   @override
   String get speciesReview_saveFailed =>

@@ -91711,47 +91711,11 @@ abstract class AppLocalizations {
   /// **'The app thinks these might be'**
   String get speciesReview_suggested;
 
-  /// No description provided for @speciesReview_confirm.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get speciesReview_confirm;
-
-  /// No description provided for @speciesReview_remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get speciesReview_remove;
-
-  /// No description provided for @speciesReview_confirmAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm all'**
-  String get speciesReview_confirmAll;
-
-  /// No description provided for @speciesReview_confirmAllDives.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm all dives'**
-  String get speciesReview_confirmAllDives;
-
   /// No description provided for @speciesReview_taggedInDives.
   ///
   /// In en, this message translates to:
   /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
   String speciesReview_taggedInDives(int species, int dives);
-
-  /// No description provided for @speciesReview_add.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get speciesReview_add;
-
-  /// No description provided for @speciesReview_dismiss.
-  ///
-  /// In en, this message translates to:
-  /// **'Dismiss {name}'**
-  String speciesReview_dismiss(String name);
 
   /// No description provided for @speciesReview_onPhotos.
   ///
@@ -91770,48 +91734,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'on {count} photos and videos'**
   String speciesReview_onPhotosAndVideos(int count);
-
-  /// No description provided for @speciesReview_mixed.
-  ///
-  /// In en, this message translates to:
-  /// **'({tagged} tagged, {suggested} suggested)'**
-  String speciesReview_mixed(int tagged, int suggested);
-
-  /// No description provided for @speciesReview_itemTagged.
-  ///
-  /// In en, this message translates to:
-  /// **'Tagged by the app'**
-  String get speciesReview_itemTagged;
-
-  /// No description provided for @speciesReview_itemSuggested.
-  ///
-  /// In en, this message translates to:
-  /// **'Suggested'**
-  String get speciesReview_itemSuggested;
-
-  /// No description provided for @speciesReview_confirmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmed'**
-  String get speciesReview_confirmed;
-
-  /// No description provided for @speciesReview_removed.
-  ///
-  /// In en, this message translates to:
-  /// **'Removed'**
-  String get speciesReview_removed;
-
-  /// No description provided for @speciesReview_added.
-  ///
-  /// In en, this message translates to:
-  /// **'Added'**
-  String get speciesReview_added;
-
-  /// No description provided for @speciesReview_dismissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Dismissed'**
-  String get speciesReview_dismissed;
 
   /// No description provided for @speciesReview_undo.
   ///
@@ -91937,12 +91859,6 @@ abstract class AppLocalizations {
     String species,
     int toReview,
   );
-
-  /// No description provided for @speciesReview_decided.
-  ///
-  /// In en, this message translates to:
-  /// **'Decided'**
-  String get speciesReview_decided;
 
   /// No description provided for @speciesReview_saveFailed.
   ///

@@ -54992,18 +54992,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_suggested => '应用认为可能是这些';
 
   @override
-  String get speciesReview_confirm => '确认';
-
-  @override
-  String get speciesReview_remove => '移除';
-
-  @override
-  String get speciesReview_confirmAll => '全部确认';
-
-  @override
-  String get speciesReview_confirmAllDives => '确认所有潜水';
-
-  @override
   String speciesReview_taggedInDives(int species, int dives) {
     String _temp0 = intl.Intl.pluralLogic(
       dives,
@@ -55016,14 +55004,6 @@ class AppLocalizationsZh extends AppLocalizations {
       other: ' $species 个已标记物种',
     );
     return '$_temp0中有$_temp1';
-  }
-
-  @override
-  String get speciesReview_add => '添加';
-
-  @override
-  String speciesReview_dismiss(String name) {
-    return '忽略$name';
   }
 
   @override
@@ -55052,29 +55032,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String speciesReview_onPhotosAndVideos(int count) {
     return '在 $count 张照片和视频中';
   }
-
-  @override
-  String speciesReview_mixed(int tagged, int suggested) {
-    return '（$tagged 个已标记，$suggested 个建议）';
-  }
-
-  @override
-  String get speciesReview_itemTagged => '由应用标记';
-
-  @override
-  String get speciesReview_itemSuggested => '建议';
-
-  @override
-  String get speciesReview_confirmed => '已确认';
-
-  @override
-  String get speciesReview_removed => '已移除';
-
-  @override
-  String get speciesReview_added => '已添加';
-
-  @override
-  String get speciesReview_dismissed => '已忽略';
 
   @override
   String get speciesReview_undo => '撤销';
@@ -55187,9 +55144,6 @@ class AppLocalizationsZh extends AppLocalizations {
   ) {
     return '已检查 $photos和 $videos。已标记 $species；$toReview 个待审核。';
   }
-
-  @override
-  String get speciesReview_decided => '已决定';
 
   @override
   String get speciesReview_saveFailed => '无法保存。请重试。';
