@@ -1777,6 +1777,10 @@ class AppLocalizationsPt extends AppLocalizations {
       '7+ dias: consulte um médico de mergulho';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Mergulhos anteriores não têm dados de oxigênio ou remontam a mais de 30 dias, então o valor pode ser maior.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'Os limites do DMAC 35 não foram escritos para mergulho recreativo com rebreather.';
 

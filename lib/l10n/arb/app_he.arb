@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "מאז מנוחה של 12 שעות",
   "o2Toxicity_esotDays": "ימי צלילה: {days} מתוך {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ ימים: יש להתייעץ עם רופא צלילה",
+  "o2Toxicity_esotMinimum": "לצלילות קודמות חסרים נתוני חמצן או שהן חוזרות יותר מ-30 יום אחורה, ולכן הערך עשוי להיות גבוה יותר.",
   "o2Toxicity_esotRebreatherNote": "המגבלות של DMAC 35 לא נכתבו לצלילת פנאי עם מערכת נשימה חוזרת.",
   "o2Toxicity_esotSemantics": "{label}: {value} מתוך {limit} ESOT, {percent} אחוזים",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

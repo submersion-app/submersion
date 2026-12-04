@@ -1774,6 +1774,10 @@ class AppLocalizationsDe extends AppLocalizations {
       '7+ Tage: einen Tauchmediziner fragen';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Frühere Tauchgänge haben keine Sauerstoffdaten oder reichen über 30 Tage zurück, daher kann der Wert höher sein.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'Die Grenzwerte von DMAC 35 wurden nicht für das Rebreather-Tauchen im Freizeitbereich geschrieben.';
 

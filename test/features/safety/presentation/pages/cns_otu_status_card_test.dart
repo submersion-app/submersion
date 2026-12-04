@@ -587,6 +587,35 @@ void main() {
       expect(find.text('200 ESOT'), findsNothing);
     });
 
+    testWidgets('a run that still binds is an active load', (tester) async {
+      // Five days at 480 ended two days ago: the dose has long cleared and
+      // OTU's run is over, but a dive today would be day 6 of a 5-day run.
+      final today = NoFlyService.wallClockNowUtc();
+      final lastDay = DateTime.utc(today.year, today.month, today.day - 1);
+      await pumpCard(
+        tester,
+        snapshotOf(
+          lastDiveEnd: endedAgo(const Duration(hours: 30)),
+          exposure: const O2Exposure(cnsEnd: 40.0),
+          esot: EsotStatus(
+            esot: 200,
+            start: EsotDose.zero,
+            end: const EsotDose(dose: 480, exposureHours: 10),
+            run: EsotRun(
+              countedDays: [
+                for (var d = 4; d >= 0; d--)
+                  DateTime.utc(lastDay.year, lastDay.month, lastDay.day - d),
+              ],
+              highestDose: 480,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('No active load'), findsNothing);
+      expect(find.text('Diving days: 5 of 5'), findsOneWidget);
+    });
+
     testWidgets('omits the section when the status is unknown', (tester) async {
       await pumpCard(
         tester,

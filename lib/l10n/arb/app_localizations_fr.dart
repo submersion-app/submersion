@@ -1778,6 +1778,10 @@ class AppLocalizationsFr extends AppLocalizations {
       '7+ jours : consultez un médecin de plongée';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Des plongées antérieures n\'ont pas de données d\'oxygène ou remontent à plus de 30 jours, la valeur peut donc être plus élevée.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'Les limites de la DMAC 35 n\'ont pas été écrites pour la plongée loisir en recycleur.';
 

@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "12 órás pihenő óta",
   "o2Toxicity_esotDays": "Merülőnapok: {days} / {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ nap: kérd ki egy búvárorvos véleményét",
+  "o2Toxicity_esotMinimum": "Korábbi merüléseknél hiányzik az oxigénadat, vagy 30 napnál régebbre nyúlnak vissza, így az érték magasabb lehet.",
   "o2Toxicity_esotRebreatherNote": "A DMAC 35 határértékeit nem rekreációs rebreatheres merülésre írták.",
   "o2Toxicity_esotSemantics": "{label}: {value} / {limit} ESOT, {percent} százalék",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

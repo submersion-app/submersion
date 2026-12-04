@@ -1818,6 +1818,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get o2Toxicity_esotDaysBeyond => 'أكثر من 7 أيام: استشر طبيب غوص';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'تفتقد غطسات سابقة إلى بيانات الأكسجين أو تعود إلى أكثر من 30 يومًا، لذا قد تكون القيمة أعلى.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'لم تُكتب حدود DMAC 35 لغوص الهواة بأجهزة إعادة التنفس.';
 

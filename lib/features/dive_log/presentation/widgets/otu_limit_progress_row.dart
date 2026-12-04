@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/deco/entities/otu_run.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -33,6 +34,10 @@ class OtuLimitProgressRow extends StatelessWidget {
   /// What a screen reader announces, in place of the OTU sentence.
   final String? semanticsLabel;
 
+  /// Whether reaching [limit] exactly is still within it, as for days a run
+  /// allows: only going past it takes the error colour.
+  final bool limitIsAllowed;
+
   const OtuLimitProgressRow({
     super.key,
     required this.label,
@@ -42,6 +47,7 @@ class OtuLimitProgressRow extends StatelessWidget {
     this.advisory = false,
     this.showValues = true,
     this.semanticsLabel,
+    this.limitIsAllowed = false,
   });
 
   @override
@@ -50,7 +56,11 @@ class OtuLimitProgressRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     // Nothing left for the day (a 0 limit) reads as full.
     final percent = limit > 0 ? (value / limit) * 100 : 100.0;
-    final color = advisory ? Colors.amber : _limitColor(percent, colorScheme);
+    final color = advisory
+        ? StatusColors.of(context).warn.accent
+        : limitIsAllowed && limit > 0 && value <= limit && percent >= 100
+        ? _limitColor(80, colorScheme)
+        : _limitColor(percent, colorScheme);
     final percentText = '${percent.toStringAsFixed(0)}%';
 
     return Semantics(

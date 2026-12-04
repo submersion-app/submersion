@@ -2769,6 +2769,12 @@ abstract class AppLocalizations {
   /// **'7+ days: see a diving medical advisor'**
   String get o2Toxicity_esotDaysBeyond;
 
+  /// No description provided for @o2Toxicity_esotMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier dives are missing oxygen data or reach back past 30 days, so this may be higher.'**
+  String get o2Toxicity_esotMinimum;
+
   /// No description provided for @o2Toxicity_esotRebreatherNote.
   ///
   /// In en, this message translates to:

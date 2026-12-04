@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "Depuis 12 h de repos",
   "o2Toxicity_esotDays": "Jours de plongée : {days} sur {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ jours : consultez un médecin de plongée",
+  "o2Toxicity_esotMinimum": "Des plongées antérieures n'ont pas de données d'oxygène ou remontent à plus de 30 jours, la valeur peut donc être plus élevée.",
   "o2Toxicity_esotRebreatherNote": "Les limites de la DMAC 35 n'ont pas été écrites pour la plongée loisir en recycleur.",
   "o2Toxicity_esotSemantics": "{label} : {value} sur {limit} ESOT, {percent} pour cent",
   "o2Toxicity_esotValueSemantics": "{label} : {value} ESOT",

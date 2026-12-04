@@ -1761,6 +1761,10 @@ class AppLocalizationsEn extends AppLocalizations {
       '7+ days: see a diving medical advisor';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Earlier dives are missing oxygen data or reach back past 30 days, so this may be higher.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'DMAC 35\'s limits were not written for recreational rebreather diving.';
 

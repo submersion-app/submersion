@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "Desde 12 h de descanso",
   "o2Toxicity_esotDays": "Días de buceo: {days} de {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ días: consulta a un médico de buceo",
+  "o2Toxicity_esotMinimum": "A inmersiones anteriores les faltan datos de oxígeno o se remontan a más de 30 días, así que puede ser mayor.",
   "o2Toxicity_esotRebreatherNote": "Los límites de DMAC 35 no se escribieron para el buceo recreativo con rebreather.",
   "o2Toxicity_esotSemantics": "{label}: {value} de {limit} ESOT, {percent} por ciento",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

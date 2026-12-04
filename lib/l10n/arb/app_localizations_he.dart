@@ -1752,6 +1752,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get o2Toxicity_esotDaysBeyond => '7+ ימים: יש להתייעץ עם רופא צלילה';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'לצלילות קודמות חסרים נתוני חמצן או שהן חוזרות יותר מ-30 יום אחורה, ולכן הערך עשוי להיות גבוה יותר.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'המגבלות של DMAC 35 לא נכתבו לצלילת פנאי עם מערכת נשימה חוזרת.';
 

@@ -1766,6 +1766,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get o2Toxicity_esotDaysBeyond => '7+ dagen: raadpleeg een duikarts';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Eerdere duiken missen zuurstofgegevens of gaan verder terug dan 30 dagen, dus dit kan hoger zijn.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'De limieten van DMAC 35 zijn niet geschreven voor recreatief duiken met een rebreather.';
 

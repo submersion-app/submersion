@@ -171,7 +171,10 @@ class CnsOtuStatusCard extends StatelessWidget {
       now: now,
       today: wallClockNow,
     );
-    final esotLoaded = (esot?.end.dose ?? 0) >= _loadEpsilon;
+    // A dose still carried, or a run of diving days still open: a dive today
+    // would join it, so its days and day cap still bind.
+    final esotLoaded =
+        (esot?.end.dose ?? 0) >= _loadEpsilon || (esot?.run.days ?? 0) > 0;
 
     // Independent of exposure: a gauge-mode or gas-segment-less rebreather
     // dive can have a known exposure but withheld tissue data (see

@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "Da 12 h di riposo",
   "o2Toxicity_esotDays": "Giorni di immersione: {days} su {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ giorni: consulta un medico subacqueo",
+  "o2Toxicity_esotMinimum": "Ad alcune immersioni precedenti mancano i dati sull'ossigeno o risalgono a più di 30 giorni fa, quindi il valore può essere più alto.",
   "o2Toxicity_esotRebreatherNote": "I limiti DMAC 35 non sono stati scritti per l'immersione ricreativa con rebreather.",
   "o2Toxicity_esotSemantics": "{label}: {value} su {limit} ESOT, {percent} percento",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

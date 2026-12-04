@@ -1703,6 +1703,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get o2Toxicity_esotDaysBeyond => '7 天以上：请咨询潜水医学医生';
 
   @override
+  String get o2Toxicity_esotMinimum => '之前的潜水缺少氧气数据或可追溯到 30 天以前，因此实际值可能更高。';
+
+  @override
   String get o2Toxicity_esotRebreatherNote => 'DMAC 35 的限值并非为休闲循环呼吸器潜水而写。';
 
   @override

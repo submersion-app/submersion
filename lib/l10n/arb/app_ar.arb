@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "منذ راحة 12 ساعة",
   "o2Toxicity_esotDays": "أيام الغوص: {days} من {allowed}",
   "o2Toxicity_esotDaysBeyond": "أكثر من 7 أيام: استشر طبيب غوص",
+  "o2Toxicity_esotMinimum": "تفتقد غطسات سابقة إلى بيانات الأكسجين أو تعود إلى أكثر من 30 يومًا، لذا قد تكون القيمة أعلى.",
   "o2Toxicity_esotRebreatherNote": "لم تُكتب حدود DMAC 35 لغوص الهواة بأجهزة إعادة التنفس.",
   "o2Toxicity_esotSemantics": "{label}: {value} من {limit} ESOT، {percent} بالمئة",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

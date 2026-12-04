@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "Desde 12 h de descanso",
   "o2Toxicity_esotDays": "Dias de mergulho: {days} de {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ dias: consulte um médico de mergulho",
+  "o2Toxicity_esotMinimum": "Mergulhos anteriores não têm dados de oxigênio ou remontam a mais de 30 dias, então o valor pode ser maior.",
   "o2Toxicity_esotRebreatherNote": "Os limites do DMAC 35 não foram escritos para mergulho recreativo com rebreather.",
   "o2Toxicity_esotSemantics": "{label}: {value} de {limit} ESOT, {percent} por cento",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

@@ -367,6 +367,7 @@
   "o2Toxicity_esotDose": "Sinds 12 u rust",
   "o2Toxicity_esotDays": "Duikdagen: {days} van {allowed}",
   "o2Toxicity_esotDaysBeyond": "7+ dagen: raadpleeg een duikarts",
+  "o2Toxicity_esotMinimum": "Eerdere duiken missen zuurstofgegevens of gaan verder terug dan 30 dagen, dus dit kan hoger zijn.",
   "o2Toxicity_esotRebreatherNote": "De limieten van DMAC 35 zijn niet geschreven voor recreatief duiken met een rebreather.",
   "o2Toxicity_esotSemantics": "{label}: {value} van {limit} ESOT, {percent} procent",
   "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",

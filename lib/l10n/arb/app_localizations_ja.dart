@@ -1729,6 +1729,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get o2Toxicity_esotDaysBeyond => '7日以上：潜水医学の専門医に相談してください';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      '以前のダイビングに酸素データがないか、30日より前にさかのぼるため、実際はこれより高い可能性があります。';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'DMAC 35の制限は、レクリエーションのリブリーザーダイビング向けに書かれたものではありません。';
 

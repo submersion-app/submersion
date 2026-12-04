@@ -1774,6 +1774,10 @@ class AppLocalizationsHu extends AppLocalizations {
       '7+ nap: kérd ki egy búvárorvos véleményét';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Korábbi merüléseknél hiányzik az oxigénadat, vagy 30 napnál régebbre nyúlnak vissza, így az érték magasabb lehet.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'A DMAC 35 határértékeit nem rekreációs rebreatheres merülésre írták.';
 

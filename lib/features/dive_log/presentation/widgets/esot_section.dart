@@ -15,7 +15,8 @@ class EsotSection extends StatelessWidget {
   /// Whether to show the dive's own ESOT row (not on the live readout).
   final bool showThisDive;
 
-  /// The dive's own ESOT at the profile cursor, while scrubbing.
+  /// The dive's own ESOT at the profile cursor, while scrubbing: the dive
+  /// row reads it, and the dose row reads the carried dose plus it.
   final double? selectedEsot;
 
   const EsotSection({
@@ -36,7 +37,11 @@ class EsotSection extends StatelessWidget {
     );
 
     final cursor = selectedEsot;
-    final dose = cursor == null ? status.end.dose : status.start.dose + cursor;
+    // Rounded up against its cap, so a dose a fraction over never reads as
+    // exactly at it.
+    final dose = (cursor == null ? status.end.dose : status.start.dose + cursor)
+        .ceilToDouble();
+    final ownEsot = cursor ?? status.esot;
     final cap = run.dayCap;
     final dosePercent = cap > 0 ? dose / cap * 100 : 100.0;
 
@@ -61,7 +66,7 @@ class EsotSection extends StatelessWidget {
           Semantics(
             label: l10n.o2Toxicity_esotValueSemantics(
               l10n.o2Toxicity_thisDive,
-              status.esot.toStringAsFixed(0),
+              ownEsot.toStringAsFixed(0),
             ),
             child: ExcludeSemantics(
               child: Row(
@@ -75,7 +80,7 @@ class EsotSection extends StatelessWidget {
                   ),
                   const SizedBox(width: Spacing.s8),
                   Text(
-                    '${status.esot.toStringAsFixed(0)} ESOT',
+                    '${ownEsot.toStringAsFixed(0)} ESOT',
                     style: textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -104,6 +109,7 @@ class EsotSection extends StatelessWidget {
           value: run.days.toDouble(),
           limit: run.allowedDays.toDouble(),
           advisory: advisory,
+          limitIsAllowed: true,
           showValues: false,
           semanticsLabel: l10n.o2Toxicity_esotDaysSemantics(
             daysLabel,
@@ -112,7 +118,7 @@ class EsotSection extends StatelessWidget {
         ),
         if (status.end.isMinimum) ...[
           const SizedBox(height: Spacing.s4),
-          Text(l10n.diveLog_o2tox_cnsMinimumNote, style: noteStyle),
+          Text(l10n.o2Toxicity_esotMinimum, style: noteStyle),
         ],
         if (status.end.includesRebreather || run.includesRebreather) ...[
           const SizedBox(height: Spacing.s4),

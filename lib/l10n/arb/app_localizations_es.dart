@@ -1776,6 +1776,10 @@ class AppLocalizationsEs extends AppLocalizations {
       '7+ días: consulta a un médico de buceo';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'A inmersiones anteriores les faltan datos de oxígeno o se remontan a más de 30 días, así que puede ser mayor.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'Los límites de DMAC 35 no se escribieron para el buceo recreativo con rebreather.';
 

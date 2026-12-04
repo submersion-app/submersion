@@ -1780,6 +1780,10 @@ class AppLocalizationsIt extends AppLocalizations {
       '7+ giorni: consulta un medico subacqueo';
 
   @override
+  String get o2Toxicity_esotMinimum =>
+      'Ad alcune immersioni precedenti mancano i dati sull\'ossigeno o risalgono a più di 30 giorni fa, quindi il valore può essere più alto.';
+
+  @override
   String get o2Toxicity_esotRebreatherNote =>
       'I limiti DMAC 35 non sono stati scritti per l\'immersione ricreativa con rebreather.';
 

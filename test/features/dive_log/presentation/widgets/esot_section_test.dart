@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/esot_section.dart';
@@ -56,7 +57,8 @@ Color? _barColor(WidgetTester tester, String label) {
 
 void main() {
   const minimumNote =
-      'An earlier dive has no oxygen data, so this may be higher.';
+      'Earlier dives are missing oxygen data or reach back past 30 days, '
+      'so this may be higher.';
   const rebreatherNote =
       "DMAC 35's limits were not written for recreational rebreather diving.";
   const advisor = '7+ days: see a diving medical advisor';
@@ -106,10 +108,34 @@ void main() {
 
     expect(find.text(advisor), findsOneWidget);
     expect(find.textContaining('Diving days'), findsNothing);
-    final theme = Theme.of(tester.element(find.text(advisor)));
+    final context = tester.element(find.text(advisor));
     final color = _barColor(tester, advisor);
-    expect(color, Colors.amber);
-    expect(color, isNot(theme.colorScheme.error));
+    expect(color, StatusColors.of(context).warn.accent);
+    expect(color, isNot(Theme.of(context).colorScheme.error));
+  });
+
+  for (final (days, highest) in const [(7, 400.0), (5, 480.0), (1, 600.0)]) {
+    testWidgets('$days of $days days is at the allowance, not over it', (
+      tester,
+    ) async {
+      await tester.pumpWidget(section(_status(days: days, highest: highest)));
+      await tester.pump();
+
+      final label = 'Diving days: $days of $days';
+      expect(find.text(label), findsOneWidget);
+      final context = tester.element(find.text(label));
+      expect(
+        _barColor(tester, label),
+        isNot(Theme.of(context).colorScheme.error),
+      );
+    });
+  }
+
+  testWidgets('a dose a fraction over the cap reads over it', (tester) async {
+    await tester.pumpWidget(
+      section(_status(days: 6, highest: 450.3, esot: 450.3)),
+    );
+    expect(find.text('451 / 450 ESOT (100%)'), findsOneWidget);
   });
 
   testWidgets('over the days its dose allows, it is red', (tester) async {
@@ -202,7 +228,9 @@ void main() {
         ),
       );
       expect(find.text('150 / 500 ESOT (30%)'), findsOneWidget);
-      expect(find.text('This Dive'), findsNothing);
+      // The dive's own ESOT, at the cursor.
+      expect(find.text('This Dive'), findsOneWidget);
+      expect(find.text('50 ESOT'), findsOneWidget);
     });
   });
 }

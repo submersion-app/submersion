@@ -503,6 +503,7 @@
   "o2Toxicity_esotDose": "12時間の休息以降",
   "o2Toxicity_esotDays": "ダイビング日数：{allowed}日中{days}日",
   "o2Toxicity_esotDaysBeyond": "7日以上：潜水医学の専門医に相談してください",
+  "o2Toxicity_esotMinimum": "以前のダイビングに酸素データがないか、30日より前にさかのぼるため、実際はこれより高い可能性があります。",
   "o2Toxicity_esotRebreatherNote": "DMAC 35の制限は、レクリエーションのリブリーザーダイビング向けに書かれたものではありません。",
   "o2Toxicity_esotSemantics": "{label}：{limit} ESOT中{value} ESOT、{percent}パーセント",
   "o2Toxicity_esotValueSemantics": "{label}：{value} ESOT",
