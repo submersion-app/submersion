@@ -7950,7 +7950,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Runtime';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Water Temp';
+  String get diveLog_detail_stat_minWaterTemp => 'Min Water Temp';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'avg $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9164,6 +9174,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (computer)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Deco zone';
 
   @override
   String get diveLog_legend_label_trim => 'Trim';
@@ -11334,7 +11347,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Duration';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Water Temp';
+  String get diveLog_sources_row_minWaterTemp => 'Min Water Temp';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23100,6 +23113,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Could not be calculated';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Deco zone from $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'No decompression required';
 
   @override
@@ -23295,6 +23313,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profile shows buoyancy';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profile shows deco zone';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Profile shows trim';
@@ -24878,6 +24900,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (computer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Deco zone';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -28722,6 +28747,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => 'Planned maximum depth';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Planned runtime on the table';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'Planned runtime';
@@ -65907,6 +65936,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minutes left at the current depth before the model calls for decompression stops. It counts down while the diver stays deep and grows again on the way up.';
+
+  @override
+  String get info_term_decoZone_label => 'Deco zone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'The depth where the most loaded tissue is exactly at the pressure around you. Shallower than this, you are decompressing.';
 
   @override
   String get info_term_ceiling_label => 'Ceiling';

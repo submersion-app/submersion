@@ -11,6 +11,7 @@ import 'package:submersion/features/species_id/data/repositories/identification_
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 
 import '../../../helpers/temp_dir.dart';
 import 'fake_vision_engine.dart';
@@ -70,6 +71,22 @@ void main() {
 
     expect(analysis.detections, isNotEmpty);
     expect(engine.loads, hasLength(2));
+    service.releaseLiveNaming();
+  });
+
+  // Issue #656: the camera is given the suggested candidate, not its English
+  // name, so its label can follow the diver's language.
+  test('live naming names a frame\'s animals by candidate', () async {
+    final live = (await service.liveNaming())!;
+    final analysis = await live.analyze(frame);
+
+    final named = await live.name(analysis.detections);
+
+    expect(named, hasLength(analysis.detections.length));
+    expect(named.whereType<PackCandidate>(), isNotEmpty);
+    for (final candidate in named.whereType<PackCandidate>()) {
+      expect(installed.candidates, contains(candidate));
+    }
     service.releaseLiveNaming();
   });
 

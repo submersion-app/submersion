@@ -8,10 +8,12 @@ import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/ascent_rate_calculator.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
+import 'package:submersion/core/deco/deco_zone.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_gas_schedule.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_time_remaining.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
@@ -381,6 +383,14 @@ class ProfileAnalysis {
   /// [gasSwitchEfficiency]; none when tissue loading is withheld.
   final CounterdiffusionAnalysis counterdiffusion;
 
+  /// The deco zone at each sample in meters, negative above the surface
+  /// (issue #5275). Empty unless the calculated profile owed deco: every dive
+  /// surfaces supersaturated. Never overlaid with computer data.
+  final List<double> decoZoneCurve;
+
+  /// Where the final ascent enters the deco zone, if it does.
+  final DecoZoneEntry? decoZoneEntry;
+
   const ProfileAnalysis({
     required this.ascentRates,
     required this.ascentRateStats,
@@ -424,6 +434,8 @@ class ProfileAnalysis {
     this.inputsFingerprint,
     this.gasSwitchEfficiency,
     this.counterdiffusion = CounterdiffusionAnalysis.none,
+    this.decoZoneCurve = const [],
+    this.decoZoneEntry,
   });
 
   /// Whether diver went into decompression obligation
@@ -532,6 +544,8 @@ class ProfileAnalysis {
     String? inputsFingerprint,
     GasSwitchEfficiency? gasSwitchEfficiency,
     CounterdiffusionAnalysis? counterdiffusion,
+    List<double>? decoZoneCurve,
+    DecoZoneEntry? decoZoneEntry,
   }) {
     return ProfileAnalysis(
       ascentRates: ascentRates ?? this.ascentRates,
@@ -580,6 +594,8 @@ class ProfileAnalysis {
       inputsFingerprint: inputsFingerprint ?? this.inputsFingerprint,
       gasSwitchEfficiency: gasSwitchEfficiency ?? this.gasSwitchEfficiency,
       counterdiffusion: counterdiffusion ?? this.counterdiffusion,
+      decoZoneCurve: decoZoneCurve ?? this.decoZoneCurve,
+      decoZoneEntry: decoZoneEntry ?? this.decoZoneEntry,
     );
   }
 
@@ -848,6 +864,12 @@ class ProfileAnalysisService {
       stopIncrement: _buhlmannAlgorithm.stopIncrement,
     );
     final ndlCurve = decoStatuses.map((s) => s.ndlSeconds).toList();
+    final decoZoneCurve = ndlCurve.any((ndl) => ndl < 0)
+        ? [
+            for (final status in decoStatuses)
+              decoZoneMeters(status.compartments, _environment),
+          ]
+        : const <double>[];
 
     final ocGasMetrics = useOcGasSegments
         ? _calculateOcGasAwareMetrics(
@@ -1190,6 +1212,17 @@ class ProfileAnalysisService {
       tissueLoadingWithheld: tissueLoadingWithheld,
       gasSwitchEfficiency: gasSwitchEfficiency,
       counterdiffusion: counterdiffusion,
+      decoZoneCurve: decoZoneCurve,
+      decoZoneEntry: decoZoneCurve.isEmpty
+          ? null
+          : decoZoneEntryOf([
+              for (var i = 0; i < decoZoneCurve.length; i++)
+                (
+                  seconds: timestamps[i],
+                  depthMeters: depths[i],
+                  zoneMeters: decoZoneCurve[i],
+                ),
+            ]),
     );
   }
 

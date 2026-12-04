@@ -20,6 +20,7 @@ import 'package:submersion/features/change_log/domain/entities/change_log_operat
 import 'package:submersion/features/change_log/domain/entities/change_log_event.dart';
 import 'package:submersion/features/change_log/presentation/change_log_labels.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 void main() {
@@ -52,6 +53,43 @@ void main() {
     );
 
     expect(changeLogTitle(l, operation), 'Fix buddy names');
+  });
+
+  // Issue #656: the entry stores the species' English name; a built-in that
+  // still carries it is titled in the diver's language.
+  group('a species entry', () {
+    ChangeLogOperation speciesEdit(String id, String label) =>
+        ChangeLogOperation(
+          id: 'op',
+          source: ChangeLogSource.manual,
+          rootTable: 'species',
+          rootId: id,
+          rootLabel: label,
+          startedAt: DateTime(2026, 11, 2),
+          endedAt: DateTime(2026, 11, 2),
+        );
+
+    test('a built-in species is titled in the locale', () {
+      final de = AppLocalizationsDe();
+
+      expect(
+        changeLogRecordTitle(de, speciesEdit('sp_whale_shark', 'Whale Shark')),
+        'Walhai',
+      );
+    });
+
+    test('a renamed or custom species keeps its stored name', () {
+      final de = AppLocalizationsDe();
+
+      expect(
+        changeLogRecordTitle(de, speciesEdit('sp_whale_shark', 'Spotty')),
+        'Spotty',
+      );
+      expect(
+        changeLogRecordTitle(de, speciesEdit('a-uuid', 'Whale Shark')),
+        'Whale Shark',
+      );
+    });
   });
 
   group('an editing sitting', () {

@@ -28,6 +28,7 @@ import 'package:submersion/features/equipment/presentation/providers/dive_sensor
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/deco_zone_analysis.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/disposing_provider_scope.dart';
 
@@ -186,6 +187,26 @@ void main() {
       find.byType(DiveProfileChart),
     );
     expect(chart.labelCeilingAsCalculated, isTrue);
+  });
+
+  testWidgets('chart gets the deco zone (#5275)', (tester) async {
+    final analysis = decoZoneAnalysis();
+    await tester.pumpWidget(
+      _wrap([
+        ..._defaultOverrides(),
+        sourceProfileAnalysisProvider((
+          diveId: 'd1',
+          sourceId: null,
+        )).overrideWith((ref) async => analysis),
+      ]),
+    );
+    await tester.pumpAndSettle();
+
+    final chart = tester.widget<DiveProfileChart>(
+      find.byType(DiveProfileChart),
+    );
+    expect(identical(chart.decoZoneCurve, analysis.decoZoneCurve), isTrue);
+    expect(chart.decoZoneEntry, isNotNull);
   });
 
   testWidgets('chart runs its cursor-following in-chart tooltip', (

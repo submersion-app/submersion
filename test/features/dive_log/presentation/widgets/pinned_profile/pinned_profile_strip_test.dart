@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_log/data/services/profile_analysis_serv
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/pinned_strip_layer_animator.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/layers/strip_layer.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/deco_zone_analysis.dart';
 import '../../../../../helpers/mock_providers.dart';
 
 /// 0 to 1500 s in 10 s steps: index i is at i * 10 seconds.
@@ -56,7 +58,7 @@ void main() {
     bool insideScrollView = false,
     ThemeData? theme,
     StripLayerState layers = StripLayerState.none,
-    ProfileAnalysis? activeAnalysis,
+    ProfileAnalysis? ownAnalysis,
     ProfileAnalysis? overlayAnalysis,
   }) async {
     final base = await getBaseOverrides();
@@ -69,7 +71,7 @@ void main() {
           sourceProfileAnalysisProvider((
             diveId: dive.id,
             sourceId: null,
-          )).overrideWith((ref) async => activeAnalysis ?? analysis),
+          )).overrideWith((ref) async => ownAnalysis ?? analysis),
           if (overlayAnalysis != null) ...[
             overlaySourcesProvider(dive.id).overrideWith((ref) => {'other'}),
             sourceProfileAnalysisProvider((
@@ -266,7 +268,7 @@ void main() {
       );
       await pump(
         tester,
-        activeAnalysis: withStops,
+        ownAnalysis: withStops,
         overlayAnalysis: analysis.copyWith(hasComputerStopInfo: overlayHas),
       );
       final painter =
@@ -307,7 +309,7 @@ void main() {
         ],
         decoStopFallback: fallback ? [for (final _ in _profile) 6.0] : null,
       );
-      final c = await pump(tester, activeAnalysis: inDeco);
+      final c = await pump(tester, ownAnalysis: inDeco);
       await setCursor(c, tester, 75);
       final node = tester.getSemantics(
         find
@@ -323,6 +325,29 @@ void main() {
       );
       expect(node.value, contains('Ceiling'));
       handle.dispose();
+    });
+  }
+
+  for (final on in [true, false]) {
+    testWidgets('the deco zone line follows its switch: $on (#5275)', (
+      tester,
+    ) async {
+      final own = decoZoneAnalysis();
+      final container = await pump(tester, ownAnalysis: own);
+      if (on) container.read(profileLegendProvider.notifier).toggleDecoZone();
+      await tester.pump();
+
+      final painter =
+          tester
+                  .widget<CustomPaint>(
+                    find.byWidgetPredicate(
+                      (w) =>
+                          w is CustomPaint && w.painter is PinnedStripPainter,
+                    ),
+                  )
+                  .painter!
+              as PinnedStripPainter;
+      expect(painter.decoZoneCurve, on ? same(own.decoZoneCurve) : isNull);
     });
   }
 

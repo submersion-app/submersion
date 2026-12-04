@@ -18,6 +18,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_satellite.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The underwater track page's cards that can be edited in place (issue
 /// #4527, phase 3, plan 5), by card id. Every card shows its "none" row
@@ -71,7 +72,7 @@ class _NavTrackHeaderCardEditorState extends State<NavTrackHeaderCardEditor> {
   Widget build(BuildContext context) => TextField(
     key: const ValueKey('nav-track-name-field'),
     controller: _binding.controller,
-    autofocus: true,
+    autofocus: RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       hintText:
           widget.session.stored.sourceRef ??

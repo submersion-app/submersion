@@ -261,9 +261,13 @@ final QueryEntity diveQueryEntity = QueryEntity(
     "search_fold({r}.boat_name) LIKE ? ESCAPE '\\'",
     "search_fold({r}.boat_captain) LIKE ? ESCAPE '\\'",
     "search_fold({r}.surface_conditions) LIKE ? ESCAPE '\\'",
+    // The city and island lead the site's location in the dive list
+    // (#5277), so a search for the town finds the dive.
     'EXISTS (SELECT 1 FROM dive_sites ts WHERE ts.id = {r}.site_id '
         "AND (search_fold(ts.name) LIKE ? ESCAPE '\\' OR search_fold(ts.country) LIKE ? ESCAPE '\\' "
-        "OR search_fold(ts.region) LIKE ? ESCAPE '\\'))",
+        "OR search_fold(ts.region) LIKE ? ESCAPE '\\' "
+        "OR search_fold(ts.city) LIKE ? ESCAPE '\\' "
+        "OR search_fold(ts.island) LIKE ? ESCAPE '\\'))",
     'EXISTS (SELECT 1 FROM dive_centers tc WHERE tc.id = {r}.dive_center_id '
         "AND search_fold(tc.name) LIKE ? ESCAPE '\\')",
     'EXISTS (SELECT 1 FROM dive_buddies tdb JOIN buddies tb '

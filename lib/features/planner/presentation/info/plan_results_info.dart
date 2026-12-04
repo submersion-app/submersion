@@ -22,19 +22,23 @@ InfoContent planResultsTilesInfo(
 }
 
 /// The Decompression schedule section and its table columns.
-InfoContent planDecoScheduleInfo(AppLocalizations l10n, UnitFormatter units) =>
-    termsInfo(
-      l10n,
-      units,
-      title: l10n.divePlanner_label_decoSchedule,
-      summary: l10n.info_planner_decoSchedule_summary,
-      terms: const [
-        DiveTerm.decoStops,
-        DiveTerm.runtime,
-        DiveTerm.ppO2,
-        DiveTerm.end,
-      ],
-    );
+InfoContent planDecoScheduleInfo(
+  AppLocalizations l10n,
+  UnitFormatter units, {
+  bool hasDecoZone = false,
+}) => termsInfo(
+  l10n,
+  units,
+  title: l10n.divePlanner_label_decoSchedule,
+  summary: l10n.info_planner_decoSchedule_summary,
+  terms: [
+    DiveTerm.decoStops,
+    if (hasDecoZone) DiveTerm.decoZone,
+    DiveTerm.runtime,
+    DiveTerm.ppO2,
+    DiveTerm.end,
+  ],
+);
 
 /// The Gas section.
 InfoContent planGasInfo(AppLocalizations l10n, UnitFormatter units) =>

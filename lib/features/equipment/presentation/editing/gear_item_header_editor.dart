@@ -18,6 +18,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The item's tags held in its page's sitting (issue #4527, phase 3, plan
 /// 6): chosen on the header block, written at Save. Only the difference is
@@ -162,7 +163,7 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
             TextField(
               key: const ValueKey('gear-edit-name'),
               controller: _name.controller,
-              autofocus: true,
+              autofocus: RecordCardFrameScope.autofocusOf(context),
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(
                 labelText: l10n.equipment_edit_nameLabel,

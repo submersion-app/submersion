@@ -10,6 +10,7 @@ import 'package:submersion/features/marine_life/presentation/species_display.dar
 import 'package:submersion/features/marine_life/presentation/utils/species_category_color.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/site_marine_life_section.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/site_species_chip_groups.dart';
 import 'package:submersion/features/reef/domain/entities/nearby_species.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -21,6 +22,7 @@ import 'site_marine_life_section_harness.dart';
 /// sections read as sections, each category beside its chips (issue #5128).
 void main() {
   final l = AppLocalizationsEn();
+  const shark = SpeciesCategory.shark;
 
   testWidgets('a species recorded nearby opens its page and adds nothing', (
     tester,
@@ -33,6 +35,39 @@ void main() {
 
     expect(find.text('SPECIES sp_whale_shark'), findsOneWidget);
     expect(repository.added, isEmpty);
+  });
+
+  // Issue #656: the species arrive ordered by the stored English names; the
+  // chips follow the names they show, and a count tie breaks the same way.
+  testWidgets('chips read in the order of their shown names', (tester) async {
+    await pumpCard(
+      tester,
+      locale: const Locale('de'),
+      spotted: [
+        spottedSummary('sp_great_white_shark', 'Great White Shark', shark),
+        spottedSummary('sp_whale_shark', 'Whale Shark', shark),
+      ],
+      expected: [
+        expectedEntry(
+          'sp_great_hammerhead_shark',
+          'Great Hammerhead Shark',
+          shark,
+        ),
+        expectedEntry('sp_nurse_shark', 'Nurse Shark', shark),
+      ],
+    );
+
+    // Within Spotted and Expected; Recorded nearby lists species too.
+    double left(String text) => tester
+        .getTopLeft(
+          find.descendant(
+            of: find.byType(SiteSpeciesChipGroups),
+            matching: find.textContaining(text),
+          ),
+        )
+        .dx;
+    expect(left('Walhai'), lessThan(left('Weißer Hai')));
+    expect(left('Ammenhai'), lessThan(left('Großer Hammerhai')));
   });
 
   testWidgets('the card has no pencil of its own for the expected species', (

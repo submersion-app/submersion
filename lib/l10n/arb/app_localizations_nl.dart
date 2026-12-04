@@ -8021,7 +8021,17 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Looptijd';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Watertemp.';
+  String get diveLog_detail_stat_minWaterTemp => 'Min. watertemp.';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'gem. $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max. $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9250,6 +9260,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (duikcomputer)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Decozone';
 
   @override
   String get diveLog_legend_label_trim => 'Trim';
@@ -11440,7 +11453,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Duur';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Watertemp.';
+  String get diveLog_sources_row_minWaterTemp => 'Min. watertemp.';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23303,6 +23316,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Kon niet worden berekend';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Decozone vanaf $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Geen decompressie vereist';
 
   @override
@@ -23498,6 +23516,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profiel toont drijfvermogen';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profiel toont decozone';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Profiel toont trim';
@@ -25091,6 +25113,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (duikcomputer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Decozone';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -29020,6 +29045,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Geplande maximale diepte';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Geplande duiktijd volgens tabel';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
@@ -66528,6 +66557,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minuten die op de huidige diepte resten voordat het model decompressiestops vraagt. Het getal daalt zolang de duiker diep blijft en stijgt weer tijdens de opstijging.';
+
+  @override
+  String get info_term_decoZone_label => 'Decozone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'De diepte waar het meest verzadigde weefsel precies op de omgevingsdruk zit. Ondieper dan dat ben je aan het decomprimeren.';
 
   @override
   String get info_term_ceiling_label => 'Plafond';

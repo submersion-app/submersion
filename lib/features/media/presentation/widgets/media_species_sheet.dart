@@ -81,9 +81,13 @@ class MediaSpeciesSheet extends ConsumerWidget {
       for (final chip in speciesChipsShown(ref, item.id, sitting))
         chip.speciesId,
     };
+    // Read by the names shown (issue #656).
     final sightings = diveId == null
         ? null
-        : ref.watch(diveSightingsProvider(diveId)).value ?? const [];
+        : sightingsInDisplayOrder(
+            ref.watch(diveSightingsProvider(diveId)).value ?? const [],
+            l10n,
+          );
 
     return ListView(
       controller: scrollController,

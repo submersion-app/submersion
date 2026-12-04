@@ -59,7 +59,11 @@ extension _BuddyDetailPaneHeader on _BuddyDetailContent {
             ),
           ),
           host.lockButton(buddy, compact: true),
-          BuddyFavoriteButton(isFavorite: buddy.isFavorite, iconSize: 20),
+          BuddyFavoriteButton(
+            buddyId: buddy.id,
+            isFavorite: buddy.isFavorite,
+            iconSize: 20,
+          ),
           _menu(context, ref, compact: true),
         ],
       ),

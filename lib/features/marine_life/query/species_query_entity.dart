@@ -11,19 +11,26 @@ const _sightingDiveLink =
     'ad.id IN (SELECT s.dive_id FROM sightings s '
     'WHERE s.species_id = {r}.id)';
 
-QueryField _text(String key, String column) => QueryField(
+QueryField _text(
+  String key,
+  String column, {
+  TranslatedTextMatch? translated,
+}) => QueryField(
   key: key,
   type: FieldType.text,
   sql: '{r}.$column',
   emptySql: "({r}.$column IS NULL OR TRIM({r}.$column) = '')",
   labelKey: 'query_species_$key',
+  translated: translated,
 );
 
 /// Every field and relation a species query can name (#2365). Both species
 /// pages root here (the diver's sighted species and the catalog); dives
 /// reach it through `sightings.species`. Species are global (no diver
 /// column). SQL sees the stored English common name, so a built-in species'
-/// translated names are matched by [kSpeciesTranslatedTextSearch].
+/// translated names are matched by [kSpeciesTranslatedTextSearch], and a
+/// name or description condition by [kSpeciesTranslatedName] and
+/// [kSpeciesTranslatedDescription] (issue #656).
 final speciesQueryEntity = QueryEntity(
   subject: QuerySubject.species,
   table: 'species',
@@ -34,7 +41,7 @@ final speciesQueryEntity = QueryEntity(
   ],
   textSearchExpansions: const [kSpeciesTranslatedTextSearch],
   fields: [
-    _text('name', 'common_name'),
+    _text('name', 'common_name', translated: kSpeciesTranslatedName),
     _text('scientificName', 'scientific_name'),
     QueryField(
       key: 'category',
@@ -45,7 +52,11 @@ final speciesQueryEntity = QueryEntity(
       enumValues: [for (final c in SpeciesCategory.values) c.name],
     ),
     _text('taxonomyClass', 'taxonomy_class'),
-    _text('description', 'description'),
+    _text(
+      'description',
+      'description',
+      translated: kSpeciesTranslatedDescription,
+    ),
     const QueryField(
       key: 'builtIn',
       type: FieldType.bool,

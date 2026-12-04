@@ -11,8 +11,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
 /// The dive log's chart, pared back for a dive shown in the planner: depth,
-/// NDL, deco stops and the ceiling, and nothing else until the diver turns
-/// it on. Scoped to the view, so the dive log keeps its own choices.
+/// NDL, deco stops, the ceiling and, where it is a default, the deco zone,
+/// and nothing else until the diver turns it on. Scoped to the view, so the dive log keeps its own choices.
 final loggedDiveChartOverrides = [
   profileLegendProvider.overrideWith(_LoggedDiveLegend.new),
   showMaxDepthMarkerProvider.overrideWithValue(false),

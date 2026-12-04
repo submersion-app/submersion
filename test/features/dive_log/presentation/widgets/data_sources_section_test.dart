@@ -758,7 +758,7 @@ void main() {
       // Verify labels are present
       expect(find.text('Max Depth'), findsOneWidget);
       expect(find.text('Duration'), findsOneWidget);
-      expect(find.text('Water Temp'), findsOneWidget);
+      expect(find.text('Min Water Temp'), findsOneWidget);
       expect(find.text('CNS'), findsOneWidget);
     });
 
@@ -791,7 +791,7 @@ void main() {
       // One label per metric: the per-card metrics rows are gone.
       expect(find.text('Max Depth'), findsOneWidget);
       expect(find.text('Duration'), findsOneWidget);
-      expect(find.text('Water Temp'), findsOneWidget);
+      expect(find.text('Min Water Temp'), findsOneWidget);
       expect(find.text('CNS'), findsOneWidget);
       // Each source's value appears exactly once, in its table column.
       expect(find.text('30.0m'), findsOneWidget);
@@ -1819,7 +1819,7 @@ void main() {
         expect(
           find.descendant(
             of: dataTableFinder,
-            matching: find.text('Water Temp'),
+            matching: find.text('Min Water Temp'),
           ),
           findsOneWidget,
         );

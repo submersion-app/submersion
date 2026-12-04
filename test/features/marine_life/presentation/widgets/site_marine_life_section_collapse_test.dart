@@ -23,28 +23,28 @@ void main() {
     testWidgets('to 12 species, with Show all and Show fewer', (tester) async {
       await pumpCard(tester, expected: expectedFish(20));
 
-      expect(find.text('Fish 11'), findsOneWidget);
-      expect(find.text('Fish 12'), findsNothing);
+      expect(find.text(fishName(11)), findsOneWidget);
+      expect(find.text(fishName(12)), findsNothing);
       final showAll = find.text(l.marineLife_speciesDetail_showAll(20));
       expect(showAll, findsOneWidget);
 
       await tester.ensureVisible(showAll);
       await tester.tap(showAll);
       await tester.pumpAndSettle();
-      expect(find.text('Fish 19'), findsOneWidget);
+      expect(find.text(fishName(19)), findsOneWidget);
 
       final showFewer = find.text(l.marineLife_speciesDetail_showFewer);
       await tester.ensureVisible(showFewer);
       await tester.tap(showFewer);
       await tester.pumpAndSettle();
-      expect(find.text('Fish 12'), findsNothing);
+      expect(find.text(fishName(12)), findsNothing);
       expect(find.text(l.marineLife_speciesDetail_showAll(20)), findsOneWidget);
     });
 
     testWidgets('not at all when it holds 12 or fewer', (tester) async {
       await pumpCard(tester, expected: expectedFish(12));
 
-      expect(find.text('Fish 11'), findsOneWidget);
+      expect(find.text(fishName(11)), findsOneWidget);
       expect(find.text(l.marineLife_speciesDetail_showAll(12)), findsNothing);
     });
 
@@ -66,7 +66,7 @@ void main() {
       await tester.tap(showAll);
       await tester.pumpAndSettle();
       expect(find.text('Seen 13 (1)'), findsOneWidget);
-      expect(find.text('Fish 15'), findsNothing);
+      expect(find.text(fishName(15)), findsNothing);
     });
 
     testWidgets('dropping a category the limit leaves out entirely', (
@@ -101,12 +101,12 @@ void main() {
         expected: [
           ...expectedFish(11),
           expectedEntry('t1', 'Hawksbill Turtle', SpeciesCategory.turtle),
-          expectedEntry('f11', 'Fish 11', SpeciesCategory.fish),
-          expectedEntry('f12', 'Fish 12', SpeciesCategory.fish),
+          expectedEntry('f11', fishName(11), SpeciesCategory.fish),
+          expectedEntry('f12', fishName(12), SpeciesCategory.fish),
         ],
       );
 
-      expect(find.text('Fish 11'), findsOneWidget);
+      expect(find.text(fishName(11)), findsOneWidget);
       expect(find.text('Hawksbill Turtle'), findsNothing);
     });
 
@@ -176,7 +176,7 @@ void main() {
       expected.value = expectedFish(20);
       await tester.pumpAndSettle();
 
-      expect(find.text('Fish 19'), findsNothing);
+      expect(find.text(fishName(19)), findsNothing);
       expect(find.text(l.marineLife_speciesDetail_showAll(20)), findsOneWidget);
     });
 
@@ -269,11 +269,11 @@ void main() {
       await tester.ensureVisible(showAll);
       await tester.tap(showAll);
       await tester.pumpAndSettle();
-      expect(find.text('Fish 19'), findsOneWidget);
+      expect(find.text(fishName(19)), findsOneWidget);
 
       siteId.value = 'site-2';
       await tester.pumpAndSettle();
-      expect(find.text('Fish 19'), findsNothing);
+      expect(find.text(fishName(19)), findsNothing);
       expect(find.text(l.marineLife_speciesDetail_showAll(20)), findsOneWidget);
     });
   });
