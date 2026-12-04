@@ -254,4 +254,19 @@ void main() {
     final ranking = await repository.getMostUsedGear();
     expect(ranking.map((r) => r.id), ['A', 'b', 'C']);
   });
+
+  test('a corrupt provenance loop hides none of its members', () async {
+    for (final id in ['a', 'b', 'self', 'part']) {
+      await equipment(id, 'other');
+    }
+    await dive('d1', 1);
+    // A sync merge can leave a via loop; GearTree promotes a member to root.
+    await linkVia('d1', 'a', 'b');
+    await linkVia('d1', 'b', 'a');
+    await linkVia('d1', 'self', 'self');
+    await linkVia('d1', 'part', 'self');
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => r.id).toSet(), {'a', 'b', 'self', 'part'});
+  });
 }

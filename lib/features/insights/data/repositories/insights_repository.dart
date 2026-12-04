@@ -2483,6 +2483,8 @@ class InsightsRepository with InsightsChartDives {
   /// on a dive where any row hangs beneath it the assembly's own row is left
   /// out and the parts stand for it (#5295). An assembly dived with no part
   /// rows (logged before it had a template) still counts on that dive.
+  /// A row whose via chain leads back to itself, a corrupt loop a sync merge
+  /// can leave, is never left out, so a loop hides none of its members.
   Future<List<RankingItem>> getMostUsedGear({
     String? diverId,
     int? limit = 10,
@@ -2494,6 +2496,16 @@ class InsightsRepository with InsightsChartDives {
       final params = [?diverId, ...df.params, ?limit];
 
       final results = await _db.customSelect('''
+        WITH RECURSIVE up(dive_id, start_id, via_id) AS (
+          SELECT dive_id, equipment_id, via_equipment_id
+            FROM dive_equipment WHERE via_equipment_id IS NOT NULL
+          UNION
+          SELECT up.dive_id, up.start_id, de.via_equipment_id
+            FROM up
+            JOIN dive_equipment de
+              ON de.dive_id = up.dive_id AND de.equipment_id = up.via_id
+            WHERE de.via_equipment_id IS NOT NULL
+        )
         SELECT
           e.id,
           e.name,
@@ -2504,11 +2516,17 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE NOT EXISTS (
+        WHERE (NOT EXISTS (
             SELECT 1 FROM dive_equipment part
             WHERE part.dive_id = u.dive_id
               AND part.via_equipment_id = u.equipment_id
-          ) $diverFilter ${df.clause}
+          )
+          OR EXISTS (
+            SELECT 1 FROM up
+            WHERE up.dive_id = u.dive_id
+              AND up.start_id = u.equipment_id
+              AND up.via_id = u.equipment_id
+          )) $diverFilter ${df.clause}
         GROUP BY e.id
         -- Ties break by name, then id, so the order and the limited list
         -- hold steady between reloads.
