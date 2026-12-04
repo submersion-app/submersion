@@ -72,6 +72,20 @@ class GasUseWindow {
       startSeconds -
       gaps.fold(0, (total, g) => total + g.end - g.start);
 
+  /// When, in the recording's seconds, the diver had been underwater for
+  /// [seconds] since [startSeconds]: a runtime is a length of underwater
+  /// time, so a cap at it skips the [gaps] (issue #5308). [endSeconds] when
+  /// the window is shorter.
+  int endAfterUnderwater(int seconds) {
+    var left = seconds;
+    for (final i in intervals) {
+      final length = i.end - i.start;
+      if (left <= length) return i.start + left;
+      left -= length;
+    }
+    return endSeconds;
+  }
+
   /// The stretches of the window the diver was underwater, in time order:
   /// from [startSeconds] to [endSeconds] with the [gaps] cut out.
   List<GasUseInterval> get intervals {

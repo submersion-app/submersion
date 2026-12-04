@@ -74,7 +74,7 @@ CylinderUsage? cylinderUsage({
       ? diveEnd
       : diveEnd <= 0
       ? gasUse.endSeconds
-      : math.min(gasUse.endSeconds, gasUse.startSeconds + diveEnd);
+      : gasUse.endAfterUnderwater(diveEnd);
 
   // Surface intervals in the middle of the dive are no breathing time
   // either (issue #5308).

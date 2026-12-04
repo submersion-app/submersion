@@ -24,6 +24,7 @@ final gasAnalysisServiceProvider = Provider<GasAnalysisService>((ref) {
 
 /// What a segment breakdown reads, for the data source in view.
 typedef _SegmentInputs = ({
+  int? runtimeSeconds,
   SourceProfile? source,
   List<DiveProfilePoint> profile,
   List<DiveTank> tanks,
@@ -65,6 +66,8 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
   final computerId = source?.computerId;
   if (computerId == null) {
     return (
+      // The dive's own runtime caps the merged timeline, as its SAC does.
+      runtimeSeconds: source == null ? dive.measuredRuntime?.inSeconds : null,
       source: source,
       profile: source?.points ?? dive.profile,
       tanks: dive.tanks,
@@ -95,6 +98,7 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
   ];
   final tankIds = {for (final t in tanks) t.id};
   return (
+    runtimeSeconds: null,
     source: source,
     profile: source.points,
     tanks: tanks,
@@ -128,6 +132,7 @@ final gasSwitchSegmentsProvider = FutureProvider.autoDispose
 
       final service = ref.watch(gasAnalysisServiceProvider);
       return service.calculateGasSwitchSegments(
+        runtimeSeconds: inputs.runtimeSeconds,
         profile: inputs.profile,
         tanks: inputs.tanks,
         gasSwitches: inputs.gasSwitches,
@@ -150,6 +155,7 @@ final timeSegmentsProvider = FutureProvider.autoDispose
       if (inputs == null || inputs.profile.isEmpty) return null;
       final service = ref.watch(gasAnalysisServiceProvider);
       return service.calculateTimeSegments(
+        runtimeSeconds: inputs.runtimeSeconds,
         profile: inputs.profile,
         tanks: inputs.tanks,
         gasSwitches: inputs.gasSwitches.isEmpty ? null : inputs.gasSwitches,
@@ -178,6 +184,7 @@ final phaseSegmentsProvider = FutureProvider.autoDispose
       final service = ref.watch(gasAnalysisServiceProvider);
       final source = inputs.source;
       return service.calculatePhaseSegments(
+        runtimeSeconds: inputs.runtimeSeconds,
         profile: inputs.profile,
         tanks: inputs.tanks,
         tankPressures: inputs.tankPressures.isEmpty

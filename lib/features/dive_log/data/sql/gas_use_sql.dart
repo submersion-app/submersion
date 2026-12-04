@@ -98,6 +98,15 @@ String _surfaceSeconds(String dive, GasUseLane lane) =>
 String gasUseSecondsSql(String dive, {required GasUseLane lane}) =>
     '(${_recordedSeconds(dive)} + ${_surfaceSeconds(dive, lane)})';
 
+/// Whether a whole-dive rate of the `dives` row aliased [dive] has a depth
+/// to take its ambient pressure at: a recorded average depth, which is above
+/// 0 unless a stored window gives the depth instead. Mirrors the guard in
+/// `Dive._consumptionBasis`, so a dive gets a rate in a chart exactly when it
+/// gets one on its page (issue #5308).
+String gasUseDepthKnownSql(String dive) =>
+    '($dive.avg_depth IS NOT NULL AND ($dive.avg_depth > 0 OR '
+    '${_cached(dive, 'gas_use_avg_depth_m')} IS NOT NULL))';
+
 /// The depth in metres a whole-dive rate of the `dives` row aliased [dive]
 /// takes its ambient pressure at: the stored window's mean depth, else the
 /// recorded average depth, with any surface minutes entered counted at 0 m.

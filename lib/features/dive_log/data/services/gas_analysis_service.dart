@@ -61,6 +61,7 @@ class GasAnalysisService {
     Map<String, List<TankPressurePoint>>? tankPressures,
     DiveEnvironment environment = DiveEnvironment.standard,
     bool onLoop = false,
+    int? runtimeSeconds,
   }) {
     final breathing = breathingTanks(tanks);
     if (profile.isEmpty || gasSwitches.isEmpty || breathing.isEmpty) {
@@ -89,6 +90,7 @@ class GasAnalysisService {
       environment: environment,
       gasModel: gasModel,
       onLoop: onLoop,
+      runtimeSeconds: runtimeSeconds,
     );
 
     void addStretch({
@@ -178,6 +180,7 @@ class GasAnalysisService {
     List<StopWindow> safetyStops = const [],
     List<int> ndlCurve = const [],
     bool onLoop = false,
+    int? runtimeSeconds,
   }) {
     if (profile.length < 10) return null;
     // A switch to a suit inflation bottle counts against the breathing
@@ -254,6 +257,7 @@ class GasAnalysisService {
       environment: environment,
       gasModel: gasModel,
       onLoop: onLoop,
+      runtimeSeconds: runtimeSeconds,
     );
     if (drawdowns.isEmpty) return null;
     SacSegment? phaseSegment(({int start, int end, DivePhase phase}) seg) {
@@ -296,6 +300,7 @@ class GasAnalysisService {
     Map<String, List<TankPressurePoint>>? tankPressures,
     DiveEnvironment environment = DiveEnvironment.standard,
     bool onLoop = false,
+    int? runtimeSeconds,
     int intervalSeconds = 300,
   }) {
     if (profile.length < 2 || onLoop) return null;
@@ -306,6 +311,7 @@ class GasAnalysisService {
       tankPressures: tankPressures,
       environment: environment,
       gasModel: gasModel,
+      runtimeSeconds: runtimeSeconds,
     );
     if (drawdowns.isEmpty || drawdowns.intervals.isEmpty) return null;
     final first = drawdowns.intervals.first.start;

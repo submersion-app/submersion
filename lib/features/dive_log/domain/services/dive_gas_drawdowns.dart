@@ -78,6 +78,9 @@ class DiveGasDrawdowns {
 
   /// The drawdowns of [tanks] over [profile]. [onLoop] is a rebreather
   /// dive, where a cylinder's windows are its bailout periods.
+  /// [runtimeSeconds], the dive's measured runtime, caps the underwater time
+  /// from the window's start, as `Dive.sac` and the Cylinders card cap it (a
+  /// runtime shortened by hand); null leaves the profile's own end.
   factory DiveGasDrawdowns.of({
     required List<DiveProfilePoint> profile,
     required List<DiveTank> tanks,
@@ -86,6 +89,7 @@ class DiveGasDrawdowns {
     required DiveEnvironment environment,
     required GasModel gasModel,
     bool onLoop = false,
+    int? runtimeSeconds,
   }) {
     final switches = gasSwitches == null
         ? null
@@ -105,10 +109,18 @@ class DiveGasDrawdowns {
             ],
             tankPressures: tankPressures,
           ).window;
-    final intervals = window?.intervals ?? const <GasUseInterval>[];
+    final cap = window == null || runtimeSeconds == null || runtimeSeconds <= 0
+        ? null
+        : window.endAfterUnderwater(runtimeSeconds);
+    final intervals = [
+      for (final i in window?.intervals ?? const <GasUseInterval>[])
+        if (cap == null || i.start < cap)
+          (start: i.start, end: cap == null || i.end < cap ? i.end : cap),
+    ];
     final breathing = breathingTanks(tanks);
     final reference = sacReferenceTankOf(tanks);
-    final diveEnd = profile.isEmpty ? 0 : profile.last.timestamp;
+    final diveEnd =
+        runtimeSeconds ?? (profile.isEmpty ? 0 : profile.last.timestamp);
 
     final cylinders = <_Cylinder>[];
     // A cylinder whose pressure is not the gas used (an Avelo Hydrotank,

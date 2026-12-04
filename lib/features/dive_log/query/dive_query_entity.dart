@@ -241,7 +241,8 @@ String _derived(String column) =>
 /// average depth, and on a CCR or SCR dive (issue #3673).
 final String kDiveSacSql =
     '(CASE WHEN ${measuredRuntimeSecondsSql('{r}')} > 0 '
-    'AND {r}.avg_depth > 0 THEN ${diveSacPressureSql('{r}')} END)';
+    'AND ${gasUseDepthKnownSql('{r}')} '
+    'THEN ${diveSacPressureSql('{r}')} END)';
 
 /// [measuredRuntimeTables] as a field's table list (issue #3537).
 const List<String> _measuredRuntimeTables = [...measuredRuntimeTables];

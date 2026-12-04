@@ -138,4 +138,35 @@ void main() {
     expect(total, closeTo(100 * 12 + 50 * 7, 1e-6));
     expect(rmv(segments), closeTo(d.rmvFor(GasModel.ideal)!, 1e-9));
   });
+
+  test('a runtime shortened by hand caps the columns as it caps the SAC', () {
+    final short = dive.copyWith(runtime: const Duration(minutes: 40));
+    final segments = const GasAnalysisService().calculateTimeSegments(
+      profile: profile,
+      tanks: short.tanks,
+      tankPressures: pressures,
+      runtimeSeconds: short.measuredRuntime!.inSeconds,
+    )!;
+    final bar = segments.fold(0.0, (sum, s) => sum + s.gasConsumed);
+    final exposure = segments.fold(
+      0.0,
+      (sum, s) => sum + s.exposureBarMinutes!,
+    );
+    // The runtime is a length of underwater time, as the dive's SAC reads
+    // it, and the columns hold all of the gas within it.
+    final seconds = segments.fold(0, (sum, s) => sum + s.breathingSeconds!);
+    expect(seconds, 40 * 60);
+    expect(bar, closeTo(123, 1e-9));
+    // The same time and depth as the Cylinders card's row (whose bar/min is
+    // in litres per cylinder volume, so ideal gas compares bar with bar).
+    final row = const GasAnalysisService(gasModel: GasModel.ideal)
+        .calculateCylinderSac(
+          dive: short,
+          profile: profile,
+          tankPressures: pressures,
+        )
+        .single;
+    expect(row.usageDuration, const Duration(minutes: 40));
+    expect(bar / exposure, closeTo(row.sacRate!, 1e-9));
+  });
 }

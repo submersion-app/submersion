@@ -1553,6 +1553,9 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
         tankPressures: scopedTankPressures,
         environment: environment,
         gasModel: GasModel.ideal,
+        runtimeSeconds: computerId == null
+            ? dive.measuredRuntime?.inSeconds
+            : null,
       );
       if (!drawdowns.isEmpty) {
         consumptionPressures = [
