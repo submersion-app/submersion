@@ -14,6 +14,7 @@ import 'package:submersion/features/species_id/presentation/widgets/species_revi
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/app_bar_text_action.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
 /// The largest a desktop preview dialog grows; a smaller window clamps it.
@@ -205,10 +206,10 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
               ],
             ),
             actions: [
-              TextButton(
+              AppBarTextAction(
                 key: const ValueKey('species_review_preview_open_viewer'),
+                label: l10n.speciesReview_openInViewer,
                 onPressed: () => _openViewer(items, item),
-                child: Text(l10n.speciesReview_openInViewer),
               ),
             ],
           ),

@@ -58841,7 +58841,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: 'mais $count fotos',
-      one: 'mais 1 foto',
+      one: 'mais $count foto',
     );
     return '$_temp0';
   }

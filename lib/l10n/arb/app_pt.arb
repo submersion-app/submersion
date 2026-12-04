@@ -17204,7 +17204,7 @@
   "speciesReview_yesToAll": "Sim para todas",
   "speciesReview_yesToAllDives": "Sim em todos os mergulhos",
   "speciesReview_more": "+{count}",
-  "speciesReview_moreLabel": "{count, plural, =1{mais 1 foto} other{mais {count} fotos}}",
+  "speciesReview_moreLabel": "{count, plural, =1{mais {count} foto} other{mais {count} fotos}}",
   "speciesReview_photoOf": "{name}, foto {index} de {total}",
   "speciesReview_previewTagged": "Marcada pelo app",
   "speciesReview_previewSuggested": "Sugerida pelo app",
