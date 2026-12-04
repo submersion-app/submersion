@@ -9297,6 +9297,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (komputer)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'Dekózóna';
+
+  @override
   String get diveLog_legend_label_trim => 'Trimm';
 
   @override
@@ -23352,6 +23355,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Nem sikerült kiszámítani';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Dekózóna kezdete: $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Nincs szükség dekompresszióra';
 
   @override
@@ -23548,6 +23556,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'A profil mutatja a felhajtóerőt';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'A profil mutatja a dekózónát';
 
   @override
   String get settings_conflict_field_defaultShowTrim =>
@@ -25149,6 +25161,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (komputer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Dekózóna';
 
   @override
   String get settings_appearance_metric_trim => 'Trimm';
@@ -66545,6 +66560,13 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'A jelenlegi mélységben hátralévő percek, mielőtt a modell dekompressziós megállókat ír elő. Csökken, amíg a búvár mélyen marad, és felemelkedéskor újra nő.';
+
+  @override
+  String get info_term_decoZone_label => 'Dekózóna';
+
+  @override
+  String get info_term_decoZone_body =>
+      'Az a mélység, ahol a leginkább telített szövet éppen a környezeti nyomáson van. Ennél sekélyebben már dekompresszálsz.';
 
   @override
   String get info_term_ceiling_label => 'Plafon';

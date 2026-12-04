@@ -9262,6 +9262,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (duikcomputer)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'Decozone';
+
+  @override
   String get diveLog_legend_label_trim => 'Trim';
 
   @override
@@ -23313,6 +23316,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Kon niet worden berekend';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Decozone vanaf $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Geen decompressie vereist';
 
   @override
@@ -23508,6 +23516,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profiel toont drijfvermogen';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profiel toont decozone';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Profiel toont trim';
@@ -25101,6 +25113,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (duikcomputer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Decozone';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -66542,6 +66557,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minuten die op de huidige diepte resten voordat het model decompressiestops vraagt. Het getal daalt zolang de duiker diep blijft en stijgt weer tijdens de opstijging.';
+
+  @override
+  String get info_term_decoZone_label => 'Decozone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'De diepte waar het meest verzadigde weefsel precies op de omgevingsdruk zit. Ondieper dan dat ben je aan het decomprimeren.';
 
   @override
   String get info_term_ceiling_label => 'Plafond';

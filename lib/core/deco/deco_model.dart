@@ -1,5 +1,6 @@
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
+import 'package:submersion/core/deco/deco_zone.dart' as deco_zone;
 import 'package:submersion/core/deco/entities/breathing_config.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
@@ -74,6 +75,11 @@ abstract class DecoModel {
   /// is owed. Distinct from [ceilingMeters], which can be non-zero mid-dive
   /// on a profile that still owes nothing.
   double surfaceCeilingMeters(TissueState state);
+
+  /// Depth in meters where the most loaded tissue is exactly at ambient
+  /// pressure (issue #5275): the start of the deco zone. Negative while that
+  /// is above the surface. Only the tissue loading moves it.
+  double decoZoneMeters(TissueState state);
 
   /// No-deco limit in seconds at [depthMeters] on [breathing];
   /// -1 when already in deco.
@@ -194,6 +200,12 @@ class BuhlmannGf implements DecoModel {
     _restore(state);
     return _algorithm.surfaceTargetCeiling();
   }
+
+  @override
+  double decoZoneMeters(TissueState state) => deco_zone.decoZoneMeters(
+    (state as BuhlmannState).compartments,
+    _algorithm.environment,
+  );
 
   @override
   int ndlSeconds(

@@ -36,7 +36,8 @@ enum ProfileMetric {
   aveloBuoyancy(ProfileMetricColors.aveloBuoyancy),
   aveloGasRemaining(ProfileMetricColors.aveloGasRemaining),
   computerRmv(ProfileMetricColors.computerRmv),
-  trim(ProfileMetricColors.trim);
+  trim(ProfileMetricColors.trim),
+  decoZone(ProfileMetricColors.decoZone);
 
   const ProfileMetric(this.defaultColor);
 

@@ -9319,6 +9319,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (computador)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'Zona de deco';
+
+  @override
   String get diveLog_legend_label_trim => 'Trim';
 
   @override
@@ -23447,6 +23450,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Não foi possível calcular';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Zona de deco a partir de $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Nenhuma descompressão necessária';
 
   @override
@@ -23643,6 +23651,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Perfil mostra a flutuabilidade';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Perfil mostra a zona de deco';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Perfil mostra o trim';
@@ -25242,6 +25254,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (computador)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Zona de deco';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -66916,6 +66931,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minutos restantes na profundidade atual antes de o modelo exigir paragens de descompressão. Diminui enquanto o mergulhador fica em profundidade e volta a subir durante a subida.';
+
+  @override
+  String get info_term_decoZone_label => 'Zona de deco';
+
+  @override
+  String get info_term_decoZone_body =>
+      'A profundidade em que o tecido mais carregado está exatamente à pressão ambiente. Acima dela, você está a descomprimir.';
 
   @override
   String get info_term_ceiling_label => 'Teto';

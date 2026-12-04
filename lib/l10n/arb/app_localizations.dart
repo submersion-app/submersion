@@ -14688,6 +14688,12 @@ abstract class AppLocalizations {
   /// **'RMV (computer)'**
   String get diveLog_legend_label_computerRmv;
 
+  /// No description provided for @diveLog_legend_label_decoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone'**
+  String get diveLog_legend_label_decoZone;
+
   /// No description provided for @diveLog_legend_label_trim.
   ///
   /// In en, this message translates to:
@@ -36853,6 +36859,12 @@ abstract class AppLocalizations {
   /// **'Could not be calculated'**
   String get plannerCanvas_results_failed;
 
+  /// No description provided for @plannerCanvas_results_decoZoneFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone from {depth}'**
+  String plannerCanvas_results_decoZoneFrom(String depth);
+
   /// No description provided for @plannerCanvas_results_noDeco.
   ///
   /// In en, this message translates to:
@@ -37200,6 +37212,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile shows buoyancy'**
   String get settings_conflict_field_defaultShowBuoyancy;
+
+  /// No description provided for @settings_conflict_field_defaultShowDecoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile shows deco zone'**
+  String get settings_conflict_field_defaultShowDecoZone;
 
   /// No description provided for @settings_conflict_field_defaultShowTrim.
   ///
@@ -39720,6 +39738,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'RMV (computer)'**
   String get settings_appearance_metric_computerRmv;
+
+  /// No description provided for @settings_appearance_metric_decoZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone'**
+  String get settings_appearance_metric_decoZone;
 
   /// No description provided for @settings_appearance_metric_trim.
   ///
@@ -104443,6 +104467,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minutes left at the current depth before the model calls for decompression stops. It counts down while the diver stays deep and grows again on the way up.'**
   String get info_term_ndl_body;
+
+  /// No description provided for @info_term_decoZone_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco zone'**
+  String get info_term_decoZone_label;
+
+  /// No description provided for @info_term_decoZone_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The depth where the most loaded tissue is exactly at the pressure around you. Shallower than this, you are decompressing.'**
+  String get info_term_decoZone_body;
 
   /// No description provided for @info_term_ceiling_label.
   ///

@@ -9344,6 +9344,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (ordinateur)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'Zone de déco';
+
+  @override
   String get diveLog_legend_label_trim => 'Trim';
 
   @override
@@ -23498,6 +23501,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Calcul impossible';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Zone de déco à partir de $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Aucune décompression requise';
 
   @override
@@ -23694,6 +23702,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Le profil affiche la flottabilité';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Le profil affiche la zone de déco';
 
   @override
   String get settings_conflict_field_defaultShowTrim =>
@@ -25299,6 +25311,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (ordinateur)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Zone de déco';
 
   @override
   String get settings_appearance_metric_trim => 'Trim';
@@ -67080,6 +67095,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minutes restantes à la profondeur actuelle avant que le modèle impose des paliers de décompression. La valeur diminue tant que le plongeur reste en profondeur et remonte pendant la remontée.';
+
+  @override
+  String get info_term_decoZone_label => 'Zone de déco';
+
+  @override
+  String get info_term_decoZone_body =>
+      'La profondeur où le tissu le plus chargé est exactement à la pression ambiante. Au-dessus, vous décompressez.';
 
   @override
   String get info_term_ceiling_label => 'Plafond';

@@ -9,6 +9,7 @@ InfoContent decoStatusInfo(
   UnitFormatter units, {
   required bool inDeco,
   required bool hasStops,
+  bool hasDecoZone = false,
 }) {
   return InfoContent(
     title: l10n.diveLog_detail_section_decoStatus,
@@ -16,6 +17,7 @@ InfoContent decoStatusInfo(
     terms: diveTermEntries(l10n, units, [
       DiveTerm.decoStatus,
       inDeco ? DiveTerm.ceiling : DiveTerm.ndl,
+      if (hasDecoZone) DiveTerm.decoZone,
       DiveTerm.tts,
       DiveTerm.gf99,
       DiveTerm.surfaceGf,

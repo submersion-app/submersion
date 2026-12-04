@@ -75,6 +75,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // diver_settings (issue #5098).
     await _assertTrimLineColumns();
 
+    // v410 backstop: the deco zone line's visibility and colour columns on
+    // diver_settings (issue #5275).
+    await _assertDecoZoneColumns();
+
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();

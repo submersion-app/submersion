@@ -747,6 +747,10 @@ class AppSettings implements UnitFormatterSettings {
   /// computer such as the Halcyon Symbios logs (issue #5098).
   final bool defaultShowTrim;
 
+  /// Default visibility of the deco zone line on the dive profile and the
+  /// planner's graph (issue #5275).
+  final bool defaultShowDecoZone;
+
   /// The dive types this diver starred, listed first in the dive type
   /// pickers (issue #4413). Ids that match no type are ignored.
   final Set<String> favouriteDiveTypeIds;
@@ -1091,6 +1095,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowAveloGasRemaining = false,
     this.defaultShowComputerRmv = false,
     this.defaultShowTrim = false,
+    this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
@@ -1346,6 +1351,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? defaultShowAveloGasRemaining,
     bool? defaultShowComputerRmv,
     bool? defaultShowTrim,
+    bool? defaultShowDecoZone,
     Set<String>? favouriteDiveTypeIds,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
@@ -1614,6 +1620,7 @@ class AppSettings implements UnitFormatterSettings {
       defaultShowComputerRmv:
           defaultShowComputerRmv ?? this.defaultShowComputerRmv,
       defaultShowTrim: defaultShowTrim ?? this.defaultShowTrim,
+      defaultShowDecoZone: defaultShowDecoZone ?? this.defaultShowDecoZone,
       favouriteDiveTypeIds: favouriteDiveTypeIds ?? this.favouriteDiveTypeIds,
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
@@ -3588,6 +3595,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setDefaultShowTrim(bool value) =>
       _update((s) => s.copyWith(defaultShowTrim: value));
+
+  Future<void> setDefaultShowDecoZone(bool value) =>
+      _update((s) => s.copyWith(defaultShowDecoZone: value));
 
   Future<void> setDefaultShowEstimatedTankPressure(bool value) =>
       _update((s) => s.copyWith(defaultShowEstimatedTankPressure: value));

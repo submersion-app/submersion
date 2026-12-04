@@ -487,6 +487,14 @@ class ChartOptionsDialog extends StatelessWidget {
           isEnabled: legendState.showCeiling,
           onTap: legendNotifier.toggleCeiling,
         ),
+      if (config.hasDecoZone)
+        buildToggleItem(
+          context,
+          label: context.l10n.diveLog_legend_label_decoZone,
+          color: palette.colorOf(ProfileMetric.decoZone),
+          isEnabled: legendState.showDecoZone,
+          onTap: legendNotifier.toggleDecoZone,
+        ),
       if (config.hasNdlData)
         buildToggleWithSource(
           context,

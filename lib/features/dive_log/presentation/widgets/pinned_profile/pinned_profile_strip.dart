@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -218,6 +219,9 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
     // frame either way.
     final lift = background >= 1 ? condense : 0.0;
     final showTooltip = rows.isNotEmpty && condense >= 1;
+    final showDecoZone = ref.watch(
+      profileLegendProvider.select((legend) => legend.showDecoZone),
+    );
     final stripPainter = PinnedStripPainter(
       profile: profile,
       curveColor: depthColor,
@@ -227,10 +231,12 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
       morph: condense,
       ndlCurve: analysis?.ndlCurve,
       ceilingCurve: analysis?.ceilingCurve,
+      decoZoneCurve: showDecoZone ? analysis?.decoZoneCurve : null,
       decoStopCurve: analysis?.decoStopCurve,
       surfaceColor: card.fill,
       ndlColor: palette.colorOf(ProfileMetric.ndl),
       ceilingColor: palette.colorOf(ProfileMetric.ceiling),
+      decoZoneColor: palette.colorOf(ProfileMetric.decoZone),
       maxDepthColor: palette.colorOf(ProfileMetric.maxDepth),
       curveHeight: stripHeight,
       extraMaxDepthMeters: _ghostDepth(profile, layers),

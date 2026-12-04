@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_geometry.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_paint_utils.dart';
 import 'package:submersion/features/planner/presentation/chart/plan_chart_palette.dart';
@@ -120,13 +120,8 @@ class PlanChartBackdropPainter extends CustomPainter {
     }
   }
 
-  /// A ceiling at or below this depth (in meters) counts as clear to the
-  /// surface. Deliberately tiny: it exists only to absorb the sub-centimeter
-  /// residue that gradient-factor interpolation leaves on the final sample
-  /// of [PlanOutcome.ceilingTrace], not to hide a real obligation. A larger
-  /// value would end each run at a sample that is still meters deep, so the
-  /// band would cut off in mid-water instead of tapering to the surface.
-  static const clearCeilingEpsilon = 0.05;
+  /// See [PlanEngine.clearCeilingEpsilon].
+  static const clearCeilingEpsilon = PlanEngine.clearCeilingEpsilon;
 
   /// Splits [ceiling] into contiguous runs where the ceiling is actually
   /// above the surface (> [clearCeilingEpsilon]), each bookended by the

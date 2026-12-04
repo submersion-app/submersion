@@ -296,6 +296,12 @@ List<ActiveLegendEntry> activeLegendEntries(
       calculated: overlay.labelCeilingAsCalculated,
     ),
   );
+  add(
+    config.hasDecoZone,
+    state.showDecoZone,
+    l10n.diveLog_legend_label_decoZone,
+    palette.colorOf(ProfileMetric.decoZone),
+  );
   addPerSource(
     LegendMetric.ndl,
     config.hasNdlData,

@@ -1949,6 +1949,7 @@ class AppDatabase extends _$AppDatabase {
     // trip. A new synced entity; the floor does not move. Numbered 409:
     // main holds 397 to 408 and open work claims 404.
     409,
+    410,
     // v411: dive_plans.summary_printed_runtime_minutes, the runtime a plan's
     // own table prints, for the saved plans lists (issue #5240). Nullable,
     // no backfill; the floor rises to 411. Numbered 411: main holds up to

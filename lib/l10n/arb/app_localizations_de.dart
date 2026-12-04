@@ -9310,6 +9310,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (Tauchcomputer)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'Dekozone';
+
+  @override
   String get diveLog_legend_label_trim => 'Trimm';
 
   @override
@@ -23426,6 +23429,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Konnte nicht berechnet werden';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Dekozone ab $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Keine Dekompression erforderlich';
 
   @override
@@ -23622,6 +23630,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'Profil zeigt Auftrieb';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'Profil zeigt Dekozone';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'Profil zeigt Trimm';
@@ -25217,6 +25229,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (Tauchcomputer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Dekozone';
 
   @override
   String get settings_appearance_metric_trim => 'Trimm';
@@ -66811,6 +66826,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minuten, die auf der aktuellen Tiefe bleiben, bevor das Modell Dekompressionsstopps verlangt. Der Wert sinkt, solange der Taucher tief bleibt, und steigt beim Aufstieg wieder.';
+
+  @override
+  String get info_term_decoZone_label => 'Dekozone';
+
+  @override
+  String get info_term_decoZone_body =>
+      'Die Tiefe, in der das am stärksten gesättigte Gewebe genau den Umgebungsdruck hat. Flacher als das dekomprimierst du.';
 
   @override
   String get info_term_ceiling_label => 'Deko-Ceiling';

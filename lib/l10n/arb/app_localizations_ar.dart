@@ -9451,6 +9451,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_legend_label_computerRmv => 'RMV (الكمبيوتر)';
 
   @override
+  String get diveLog_legend_label_decoZone => 'نطاق تخفيف الضغط';
+
+  @override
   String get diveLog_legend_label_trim => 'الوضعية';
 
   @override
@@ -23852,6 +23855,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerCanvas_results_failed => 'تعذّر الحساب';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'يبدأ نطاق تخفيف الضغط من $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'لا يلزم تخفيف الضغط';
 
   @override
@@ -24046,6 +24054,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'الملف يعرض الطفو';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'الملف يعرض نطاق تخفيف الضغط';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'الملف يعرض الوضعية';
@@ -25660,6 +25672,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (الكمبيوتر)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'نطاق تخفيف الضغط';
 
   @override
   String get settings_appearance_metric_trim => 'الوضعية';
@@ -68006,6 +68021,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'الدقائق المتبقية على العمق الحالي قبل أن يطلب النموذج توقفات لإزالة الضغط. تتناقص ما دام الغواص في العمق وتزداد مجددًا أثناء الصعود.';
+
+  @override
+  String get info_term_decoZone_label => 'نطاق تخفيف الضغط';
+
+  @override
+  String get info_term_decoZone_body =>
+      'العمق الذي يتساوى عنده النسيج الأكثر تحميلاً مع الضغط المحيط تماماً. في عمق أقل منه يبدأ تخفيف الضغط.';
 
   @override
   String get info_term_ceiling_label => 'السقف';
