@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:submersion/core/query/registry/query_entity.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
@@ -95,19 +96,43 @@ Set<String> _idsMatching(
   };
 }
 
+/// Separates a catalog id from the catalog's English text in a value of
+/// [kSpeciesTranslatedName] and [kSpeciesTranslatedDescription]; SQL writes
+/// it as `char(31)`. Neither an id nor catalog text holds it.
+const _unitSeparator = '\u001f';
+
+final AppLocalizations _english = lookupAppLocalizations(const Locale('en'));
+
+/// [_idsMatching] as `id` + separator + the catalog's English text, which
+/// a row holds while the diver has not edited that field. A renamed built-in
+/// is the diver's own text in every language (#3669), so it must not match
+/// the catalog's translation.
+Iterable<String> _unedited(
+  Set<String> ids,
+  String? Function(AppLocalizations l10n, String id) textOf,
+) => [
+  for (final id in ids)
+    if (textOf(_english, id) case final english?) '$id$_unitSeparator$english',
+];
+
 /// A name condition also matches a built-in species by its translated name
 /// in any app language (issue #656), so a saved search finds the same
 /// species on every device. A custom species has a UUID id, so it can never
 /// be one of the values.
 final kSpeciesTranslatedName = TranslatedTextMatch(
-  sql: '{r}.id IN ({values})',
-  values: (text, {required whole}) =>
-      _idsMatching(_translatedNames, text, whole: whole),
+  sql: "({r}.id || char(31) || {r}.common_name) IN ({values})",
+  values: (text, {required whole}) => _unedited(
+    _idsMatching(_translatedNames, text, whole: whole),
+    builtInSpeciesName,
+  ),
 );
 
-/// [kSpeciesTranslatedName] for the description.
+/// [kSpeciesTranslatedName] for the description. A built-in whose
+/// description was cleared holds NULL, which matches nothing.
 final kSpeciesTranslatedDescription = TranslatedTextMatch(
-  sql: '{r}.id IN ({values})',
-  values: (text, {required whole}) =>
-      _idsMatching(_translatedDescriptions, text, whole: whole),
+  sql: "({r}.id || char(31) || {r}.description) IN ({values})",
+  values: (text, {required whole}) => _unedited(
+    _idsMatching(_translatedDescriptions, text, whole: whole),
+    builtInSpeciesDescription,
+  ),
 );

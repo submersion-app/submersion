@@ -166,6 +166,22 @@ void main() {
       expect(await catalogIds('description:filtrierer'), {'sp_whale_shark'});
     });
 
+    // As on screen (#3669): a renamed built-in is the diver's own name, so
+    // the catalog's translation no longer names it.
+    test('a renamed built-in is not matched by its old translation', () async {
+      await db.customStatement(
+        "UPDATE species SET common_name = 'Spotty', description = 'Mine' "
+        "WHERE id = 'sp_whale_shark'",
+      );
+      expect(await catalogIds('name = Walhai'), isEmpty);
+      expect(await catalogIds('name != Walhai'), {
+        'sp_whale_shark',
+        'sp_nurse_shark',
+        't_whale',
+      });
+      expect(await catalogIds('description:filtrierer'), isEmpty);
+    });
+
     test('a custom species is never matched by a translation', () async {
       await db.customStatement(
         'INSERT INTO species (id, common_name, category, is_built_in) '
