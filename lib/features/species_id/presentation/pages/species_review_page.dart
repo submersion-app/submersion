@@ -8,6 +8,7 @@ import 'package:submersion/features/species_id/domain/entities/species_review.da
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_bar_text_action.dart';
@@ -32,7 +33,6 @@ class SpeciesReviewPage extends ConsumerStatefulWidget {
 class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
   static final _log = LoggerService.forClass(SpeciesReviewPage);
   var _edits = SpeciesReviewEdits.none;
-  final _expanded = <String>{};
   var _saving = false;
 
   bool get _dirty => !_edits.isEmpty;
@@ -221,28 +221,16 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     );
   }
 
-  Widget _row(ReviewRow row) {
-    final expandKey = '${row.key}|${row.items.first.media.id}';
-    return SpeciesReviewRowTile(
-      row: row,
-      edits: _edits,
-      expanded: _expanded.contains(expandKey),
-      onToggle: () => setState(() {
-        if (!_expanded.remove(expandKey)) _expanded.add(expandKey);
-      }),
-      onRow: (keep) => setState(() {
-        _edits = keep == null
-            ? _edits.undoRow(row)
-            : _edits.decideRow(row, keep: keep);
-      }),
-      onItem: (item, keep) => setState(() {
-        _edits = keep == null
-            ? _edits.undoItem(row, item)
-            : _edits.decideItem(row, item, keep: keep);
-      }),
-      onOpen: (item) => _open(row, item),
-    );
-  }
+  Widget _row(ReviewRow row) => SpeciesReviewRowTile(
+    row: row,
+    edits: _edits,
+    onRow: (keep) => setState(() {
+      _edits = keep == null
+          ? _edits.undoRow(row)
+          : _edits.decideRow(row, keep: keep);
+    }),
+    onOpen: (index) => _open(row, reviewOrder(row)[index]),
+  );
 
   Future<void> _open(ReviewRow row, ReviewItem item) async {
     if (_dirty && !await showDiscardDialog(context)) return;

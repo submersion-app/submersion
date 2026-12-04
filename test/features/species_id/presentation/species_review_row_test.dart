@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/species_id/domain/entities/species_review.dart';
+import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
+import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+
+import '../../media/presentation/support/media_widget_harness.dart';
+
+/// A row of Species to review: a species and the strip of its photos
+/// (issue #5340).
+void main() {
+  final l10n = AppLocalizationsEn();
+
+  ReviewItem tagged(String id, {double? score}) => ReviewItem(
+    media: testMediaItem(id: id, diveId: 'd1'),
+    tag: MediaSpeciesTag(
+      id: 't$id',
+      mediaId: id,
+      speciesId: 'sp1',
+      createdAt: DateTime.utc(2026),
+      unconfirmed: true,
+    ),
+    score: score,
+  );
+
+  ReviewRow row(int photos) => ReviewRow(
+    key: 's:sp1',
+    species: const Species(
+      id: 'sp1',
+      commonName: 'Rock Beauty',
+      category: SpeciesCategory.fish,
+    ),
+    items: [for (var i = 0; i < photos; i++) tagged('m$i')],
+  );
+
+  group('stripSlots', () {
+    test('fits every crop when there is room', () {
+      expect(stripSlots(328, 3, tile: 56, gap: 6), (crops: 3, more: 0));
+    });
+
+    test('keeps the last slot for +N', () {
+      expect(stripSlots(328, 40, tile: 56, gap: 6), (crops: 4, more: 36));
+    });
+
+    test('shows at least the +N tile on a tiny width', () {
+      expect(stripSlots(40, 5, tile: 56, gap: 6), (crops: 0, more: 5));
+    });
+
+    test('a single crop on a tiny width still shows', () {
+      expect(stripSlots(40, 1, tile: 56, gap: 6), (crops: 1, more: 0));
+    });
+  });
+
+  test('reviewOrder puts the best-scored item first', () {
+    final r = ReviewRow(
+      key: 's:sp1',
+      items: [
+        tagged('a', score: .2),
+        tagged('b', score: .9),
+        tagged('c', score: .5),
+      ],
+    );
+    expect([for (final i in reviewOrder(r)) i.media.id], ['b', 'a', 'c']);
+  });
+
+  group('reviewRowResult', () {
+    final r = row(3);
+    SpeciesReviewEdits decide(List<bool> keeps) {
+      var edits = SpeciesReviewEdits.none;
+      for (var i = 0; i < keeps.length; i++) {
+        edits = edits.decideItem(r, r.items[i], keep: keeps[i]);
+      }
+      return edits;
+    }
+
+    test('is null while a photo is undecided', () {
+      expect(reviewRowResult(l10n, r, decide([true, true])), isNull);
+    });
+
+    test('reads Tagged when every photo is kept', () {
+      expect(reviewRowResult(l10n, r, decide([true, true, true])), 'Tagged');
+    });
+
+    test('reads Not tagged when none is', () {
+      expect(
+        reviewRowResult(l10n, r, decide([false, false, false])),
+        'Not tagged',
+      );
+    });
+
+    test('reads how many when the answers differ', () {
+      expect(
+        reviewRowResult(l10n, r, decide([true, false, true])),
+        'Tagged on 2 of 3',
+      );
+    });
+  });
+
+  group('SpeciesReviewRowTile', () {
+    late List<bool?> rowCalls;
+    late List<int> opened;
+
+    Future<void> pump(
+      WidgetTester tester,
+      ReviewRow r, {
+      double width = 360,
+      SpeciesReviewEdits edits = SpeciesReviewEdits.none,
+    }) async {
+      rowCalls = [];
+      opened = [];
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = Size(width, 800);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        await mediaTestApp(
+          overrides: [
+            recordedNearbyListProvider.overrideWith((ref, _) async => null),
+          ],
+          home: Scaffold(
+            body: ListView(
+              children: [
+                SpeciesReviewRowTile(
+                  row: r,
+                  edits: edits,
+                  onRow: rowCalls.add,
+                  onOpen: opened.add,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Finder crop(String id) =>
+        find.byKey(ValueKey('species_review_crop_s:sp1_$id'));
+    final more = find.byKey(const ValueKey('species_review_more_s:sp1'));
+
+    testWidgets('a row of 40 photos on a phone is one line with +36', (
+      tester,
+    ) async {
+      await pump(tester, row(1));
+      final oneHigh = tester.getSize(find.byType(SpeciesReviewRowTile)).height;
+      await pump(tester, row(40));
+
+      expect(find.descendant(of: more, matching: find.text('+36')), findsOne);
+      expect(
+        find.byWidgetPredicate(
+          (w) =>
+              w.key is ValueKey<String> &&
+              (w.key! as ValueKey<String>).value.startsWith(
+                'species_review_crop_',
+              ),
+        ),
+        findsNWidgets(4),
+      );
+      expect(tester.getSize(find.byType(SpeciesReviewRowTile)).height, oneHigh);
+      expect(find.bySemanticsLabel('36 more photos'), findsOne);
+    });
+
+    testWidgets('each crop reads its species and place', (tester) async {
+      await pump(tester, row(3));
+      expect(find.bySemanticsLabel('Rock Beauty, photo 2 of 3'), findsOne);
+    });
+
+    testWidgets('tapping the third crop opens index 2', (tester) async {
+      await pump(tester, row(3));
+      await tester.tap(crop('m2'));
+      expect(opened, [2]);
+    });
+
+    testWidgets('tapping +N opens the first hidden photo', (tester) async {
+      await pump(tester, row(40));
+      await tester.tap(more);
+      expect(opened, [4]);
+    });
+
+    testWidgets('a decided crop shows its badge', (tester) async {
+      final r = row(3);
+      await pump(
+        tester,
+        r,
+        edits: SpeciesReviewEdits.none
+            .decideItem(r, r.items[0], keep: true)
+            .decideItem(r, r.items[1], keep: false),
+      );
+      expect(find.byKey(const ValueKey('species_review_badge_m0')), findsOne);
+      expect(find.byKey(const ValueKey('species_review_badge_m1')), findsOne);
+      expect(
+        find.byKey(const ValueKey('species_review_badge_m2')),
+        findsNothing,
+      );
+    });
+
+    testWidgets('Yes and No answer the whole row', (tester) async {
+      await pump(tester, row(2));
+      expect(find.text('Yes'), findsOne);
+      expect(find.byTooltip('Not Rock Beauty'), findsOne);
+      await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+      await tester.tap(find.byKey(const ValueKey('species_review_drop_s:sp1')));
+      expect(rowCalls, [true, false]);
+    });
+
+    testWidgets('a settled row shows its result and Undo', (tester) async {
+      final r = row(2);
+      await pump(
+        tester,
+        r,
+        edits: SpeciesReviewEdits.none
+            .decideItem(r, r.items[0], keep: true)
+            .decideItem(r, r.items[1], keep: false),
+      );
+      expect(find.text('Tagged on 1 of 2'), findsOne);
+      await tester.tap(find.byKey(const ValueKey('species_review_undo_s:sp1')));
+      expect(rowCalls, [null]);
+    });
+
+    testWidgets('a video crop opens like a photo', (tester) async {
+      final r = row(1).copyWith(
+        items: [
+          ReviewItem(
+            media: testMediaItem(id: 'v1', mediaType: MediaType.video),
+            tag: tagged('v1').tag,
+          ),
+        ],
+      );
+      await pump(tester, r);
+      await tester.tap(crop('v1'));
+      expect(opened, [0]);
+    });
+  });
+}
