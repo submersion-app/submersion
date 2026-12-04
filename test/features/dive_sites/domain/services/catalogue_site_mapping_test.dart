@@ -139,4 +139,29 @@ void main() {
       'https://stoneycove.com/dive',
     );
   });
+
+  // Issue #5300: dive-links.com is gone (its pages answer 404 and the
+  // domain is for sale), yet hundreds of OpenStreetMap tags still name it.
+  test('a website on a dead host is not adopted', () {
+    for (final dead in [
+      'http://www.dive-links.com/tauchplatz.php?id=482',
+      'https://dive-links.com/',
+      'HTTP://WWW.DIVE-LINKS.COM/tauchplatz.php?id=97',
+      'http://www.dive-links.com./tauchplatz.php?id=482',
+    ]) {
+      expect(catalogueWebsiteText(dead), isNull, reason: dead);
+    }
+    const record = CatalogueSite(
+      id: 'osm_node_11',
+      name: 'Kreidesee',
+      website: 'http://www.dive-links.com/tauchplatz.php?id=482',
+      source: 'osm',
+    );
+    expect(catalogueSiteToDiveSite(record).website, isNull);
+    // Only that domain: a host that merely ends in the same letters stays.
+    expect(
+      catalogueWebsiteText('https://best-dive-links.com/'),
+      'https://best-dive-links.com/',
+    );
+  });
 }
