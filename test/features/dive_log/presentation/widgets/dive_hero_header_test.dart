@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/app_enums.dart';
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_hero_header.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_type_badge_row.dart';
@@ -32,6 +34,7 @@ void main() {
     DiveHeroHeader header, {
     bool flags = true,
     TextDirection textDirection = TextDirection.ltr,
+    Locale locale = const Locale('en'),
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -42,7 +45,7 @@ void main() {
           showDiveCountryFlagsProvider.overrideWithValue(flags),
         ],
         child: localizedMaterialApp(
-          locale: const Locale('en'),
+          locale: locale,
           home: Directionality(
             textDirection: textDirection,
             child: Scaffold(body: header),
@@ -377,5 +380,103 @@ void main() {
       expect(cardRect(tester).height, heightWithout);
       expect(tester.getRect(location).width, locationWithout);
     });
+  });
+
+  group('water temperature (issue #5273)', () {
+    final cold = Dive(
+      id: 'd9',
+      diveNumber: 21,
+      dateTime: DateTime.utc(2026, 5, 9, 9),
+      runtime: const Duration(minutes: 58),
+      waterTemp: 14,
+    );
+    const profileTemps = ProfileTemperatureStats(average: 19.2, maximum: 24);
+
+    testWidgets('labels the stored value as the minimum', (tester) async {
+      await pump(tester, DiveHeroHeader(dive: cold, units: units));
+
+      expect(find.text('14°C'), findsOneWidget);
+      expect(find.text('Min Water Temp'), findsOneWidget);
+      expect(find.text('Water Temp'), findsNothing);
+    });
+
+    testWidgets('shows the profile average and maximum under it', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        DiveHeroHeader(
+          dive: cold,
+          units: units,
+          profileTemperatures: profileTemps,
+        ),
+      );
+
+      expect(find.text('avg 19.2°C'), findsOneWidget);
+      expect(find.text('max 24°C'), findsOneWidget);
+      // Under the label, in the same column.
+      expect(
+        tester.getRect(find.text('avg 19.2°C')).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.text('Min Water Temp')).bottom,
+        ),
+      );
+    });
+
+    testWidgets('no average or maximum without profile temperatures', (
+      tester,
+    ) async {
+      await pump(tester, DiveHeroHeader(dive: cold, units: units));
+
+      expect(find.textContaining('avg '), findsNothing);
+      expect(find.textContaining('max '), findsNothing);
+    });
+
+    testWidgets('follows the diver\'s temperature unit', (tester) async {
+      const fahrenheit = UnitFormatter(
+        AppSettings(temperatureUnit: TemperatureUnit.fahrenheit),
+      );
+      await pump(
+        tester,
+        DiveHeroHeader(
+          dive: cold,
+          units: fahrenheit,
+          profileTemperatures: profileTemps,
+        ),
+      );
+
+      expect(find.text('57.2°F'), findsOneWidget);
+      expect(find.text('avg 66.6°F'), findsOneWidget);
+      expect(find.text('max 75.2°F'), findsOneWidget);
+    });
+
+    for (final locale in const [Locale('en'), Locale('de'), Locale('hu')]) {
+      testWidgets('fits a phone width in ${locale.languageCode}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(320, 800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const fahrenheit = UnitFormatter(
+          AppSettings(temperatureUnit: TemperatureUnit.fahrenheit),
+        );
+        await pump(
+          tester,
+          DiveHeroHeader(
+            dive: cold.copyWith(maxDepth: 112.4),
+            units: fahrenheit,
+            runtimeText: '245 min',
+            bottomTimeText: '38 min',
+            profileTemperatures: const ProfileTemperatureStats(
+              average: 21.35,
+              maximum: 27.85,
+            ),
+          ),
+          locale: locale,
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

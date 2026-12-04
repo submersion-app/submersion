@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/profile_temperature_stats.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_locations_map.dart';
@@ -32,8 +33,13 @@ class DiveHeroHeader extends ConsumerWidget {
   /// Max depth to show in place of the dive's own (a viewed source's).
   final double? maxDepth;
 
-  /// Water temperature to show in place of the dive's own.
+  /// Water temperature to show in place of the dive's own. Like the dive's
+  /// own, it is the minimum the computer logged, and is labelled so.
   final double? waterTemp;
+
+  /// The profile's average and warmest temperature, shown under the minimum
+  /// (issue #5273). Null shows the minimum alone.
+  final ProfileTemperatureStats? profileTemperatures;
 
   /// Runtime text in place of [formatRuntime] of the dive.
   final String? runtimeText;
@@ -67,6 +73,7 @@ class DiveHeroHeader extends ConsumerWidget {
     required this.units,
     this.maxDepth,
     this.waterTemp,
+    this.profileTemperatures,
     this.runtimeText,
     this.bottomTimeText,
     this.belowTitle,
@@ -294,7 +301,9 @@ class DiveHeroHeader extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            // Top-aligned: the temperature column can run a line or two
+            // longer than the others.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _statItem(
                 context,
@@ -318,7 +327,17 @@ class DiveHeroHeader extends ConsumerWidget {
                 context,
                 Icons.thermostat,
                 units.formatTemperature(waterTemp ?? dive.waterTemp),
-                context.l10n.diveLog_detail_stat_waterTemp,
+                context.l10n.diveLog_detail_stat_minWaterTemp,
+                details: [
+                  if (profileTemperatures case final temps?) ...[
+                    context.l10n.diveLog_detail_stat_avgTempValue(
+                      units.formatTemperature(temps.average),
+                    ),
+                    context.l10n.diveLog_detail_stat_maxTempValue(
+                      units.formatTemperature(temps.maximum),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
@@ -373,26 +392,42 @@ class DiveHeroHeader extends ConsumerWidget {
     );
   }
 
+  /// One stat column: icon, value, label, then any [details] in smaller
+  /// type. Each column takes an equal share of the row and wraps its text,
+  /// so a long label in another language or unit stays inside its share at
+  /// a phone's width rather than overflowing the card.
   Widget _statItem(
     BuildContext context,
     IconData icon,
     String value,
-    String label,
-  ) {
-    return Column(
-      children: [
-        ExcludeSemantics(
-          child: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        ),
-        const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+    String label, {
+    List<String> details = const [],
+  }) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurfaceVariant;
+    return Expanded(
+      child: Column(
+        children: [
+          ExcludeSemantics(child: Icon(icon, color: theme.colorScheme.primary)),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: theme.textTheme.titleMedium,
+            textAlign: TextAlign.center,
           ),
-        ),
-      ],
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            textAlign: TextAlign.center,
+          ),
+          for (final detail in details)
+            Text(
+              detail,
+              style: theme.textTheme.labelSmall?.copyWith(color: muted),
+              textAlign: TextAlign.center,
+            ),
+        ],
+      ),
     );
   }
 }

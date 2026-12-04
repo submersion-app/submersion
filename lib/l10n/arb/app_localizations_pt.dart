@@ -8071,7 +8071,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tempo Total';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Temp da Água';
+  String get diveLog_detail_stat_minWaterTemp => 'Temp. Mín. da Água';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'méd. $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'máx. $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -11507,7 +11517,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Duração';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Temp. Água';
+  String get diveLog_sources_row_minWaterTemp => 'Temp. Mín. Água';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
