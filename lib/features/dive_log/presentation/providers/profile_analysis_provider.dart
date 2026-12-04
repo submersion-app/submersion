@@ -1529,7 +1529,12 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // The consumption curve splits the cylinders' logged drops, shaped by
     // the transmitters, so it adds up to the dive's own gas and rate with
     // no factor to align it (issue #5308). Drawn where the measured track
-    // would be, open circuit only. A computer's own analysis splits its own
+    // would be, open circuit only. A dive with only logged start and end
+    // pressures gets none on purpose: with no readings to shape it, the
+    // split follows time and ambient pressure alone, so the curve would be
+    // flat at the dive's mean by construction and look like a measured
+    // trend. Its segment and phase rows still carry the same totals and
+    // mean. A computer's own analysis splits its own
     // series' drop: the logged start and end pressures of a cylinder two
     // computers shared are the primary's.
     List<double>? consumptionPressures;
