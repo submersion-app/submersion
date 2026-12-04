@@ -173,6 +173,22 @@ class MediaCacheStore {
     if (indexed != null) await _deleteEntry(contentHash, kind);
   }
 
+  /// Removes every [kind] entry whose key starts with [prefix], as [remove]
+  /// removes one (issue #5332). The prefix is matched literally.
+  Future<void> removeWithPrefix(String prefix, MediaCacheKind kind) async {
+    if (prefix.isEmpty) return;
+    final rows =
+        await (_db.select(_db.mediaCacheEntries)..where(
+              (t) =>
+                  t.kind.equals(_kindName(kind)) &
+                  t.contentHash.substr(1, prefix.length).equals(prefix),
+            ))
+            .get();
+    for (final row in rows) {
+      await remove(row.contentHash, kind);
+    }
+  }
+
   /// Cached file for [contentHash], or null on a miss. A hit refreshes the
   /// LRU timestamp; a dangling index row (file deleted externally) is
   /// removed and reported as a miss.

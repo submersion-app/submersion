@@ -46,9 +46,10 @@ void main() {
   final jpeg = Uint8List.fromList([0xFF, 0xD8, 1, 2, 3, 0xFF, 0xD9]);
 
   group('keyFor', () {
-    test('is 64 hex characters, the same for the same request', () {
+    test("is the row's prefix and the size, the same for the same request", () {
       final key = GalleryDiskThumbnails.keyFor(item(), 800, 800);
-      expect(key, matches(RegExp(r'^[0-9a-f]{64}$')));
+      expect(key, matches(RegExp(r'^[0-9a-f]{64}800x800$')));
+      expect(key, startsWith(GalleryDiskThumbnails.prefixFor(item())));
       expect(GalleryDiskThumbnails.keyFor(item(), 800, 800), key);
     });
 
@@ -96,7 +97,7 @@ void main() {
     expect(await later.cached(item(), 800, 800), isNotNull);
   });
 
-  test('remove deletes every size this session stored or found', () async {
+  test('remove deletes every size of the row and nothing else', () async {
     await thumbs.put(item(), 400, 400, jpeg);
     await thumbs.put(item(), 800, 800, jpeg);
     await thumbs.put(item(id: 'm2'), 800, 800, jpeg);
@@ -108,14 +109,27 @@ void main() {
     expect(await thumbs.cached(item(id: 'm2'), 800, 800), isNotNull);
   });
 
-  test('remove reaches a thumbnail a fresh instance only found', () async {
+  // Deleting a row after a restart, or one not drawn this session, used to
+  // leave its copies on disk until eviction.
+  test('remove reaches copies a fresh instance never touched', () async {
+    await thumbs.put(item(), 400, 400, jpeg);
     await thumbs.put(item(), 800, 800, jpeg);
     final later = GalleryDiskThumbnails(store: () async => store);
-    await later.cached(item(), 800, 800);
 
     await later.remove(item());
 
+    expect(await later.cached(item(), 400, 400), isNull);
     expect(await later.cached(item(), 800, 800), isNull);
+  });
+
+  test('removeCopy deletes one size only', () async {
+    await thumbs.put(item(), 400, 400, jpeg);
+    await thumbs.put(item(), 800, 800, jpeg);
+
+    await thumbs.removeCopy(item(), 800, 800);
+
+    expect(await thumbs.cached(item(), 400, 400), isNotNull);
+    expect(await thumbs.cached(item(), 800, 800), isNull);
   });
 
   group('never throws', () {
@@ -137,6 +151,7 @@ void main() {
 
     test('a removal does nothing', () async {
       await broken.remove(item());
+      await broken.removeCopy(item(), 800, 800);
     });
   });
 

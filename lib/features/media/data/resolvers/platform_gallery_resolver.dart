@@ -117,14 +117,23 @@ class PlatformGalleryResolver
   /// memory with it.
   final Future<void> Function(MediaItem item)? _onThumbnailDropped;
 
-  /// Rows whose photo has been checked, or read from the library, this
-  /// session.
-  final Set<String> _originChecked = {};
+  /// What [_checkRow] found for each row this session, by [_rowKey]: the
+  /// check runs once per row, and every copy of the row is held to it.
+  final Map<String, Future<_RowCheck>> _rowChecks = {};
 
-  /// Rows whose copy [_checkOrigin] dropped this session. Their copies at
-  /// other sizes, from earlier sessions, are as stale and were never
-  /// checked, so none is served again until the next session's check.
-  final Set<String> _dropped = {};
+  /// [_rowChecks] that have finished, so a copy can be held to one before
+  /// it is served.
+  final Map<String, _RowCheck> _rowResults = {};
+
+  /// The copies, by disk key, that have been checked or written this
+  /// session.
+  final Set<String> _checkedCopies = {};
+
+  /// Whether the last copy written reached the disk. While copies are
+  /// written, a disk miss reads the library afresh (see
+  /// [resolveTileThumbnail]); while they cannot be, the byte cache is all a
+  /// returning tile has.
+  bool _copiesWritten = true;
 
   /// The checks behind copies, one at a time: each is a few photo library
   /// requests, and a scroll serves hundreds of copies.
@@ -283,7 +292,13 @@ class PlatformGalleryResolver
   static String _bytesKey(MediaItem item, int width, int height) =>
       '${_bytesKeyPrefix(item)}${width}x$height';
 
-  static String _bytesKeyPrefix(MediaItem item) => '${item.id}@';
+  /// The asset id is part of it, so a row relinked to another photo does
+  /// not find the old one's bytes.
+  static String _bytesKeyPrefix(MediaItem item) => '${_rowKey(item)}@';
+
+  /// A row and the photo it points at, which is what a check is about.
+  static String _rowKey(MediaItem item) =>
+      '${item.id}\u0000${item.platformAssetId ?? ''}';
 
   /// [resolveThumbnail], with the answer kept on disk and served from there
   /// next time (issue #5332).
@@ -291,8 +306,10 @@ class PlatformGalleryResolver
   /// A copy is served without asking the library, so a tile scrolled back
   /// into view, or shown after a restart, is a file read and paints on its
   /// first frame. What the library would have proved is checked once per
-  /// row and session behind it ([_checkOriginOnce]). An orphaned row skips
-  /// the copy: its photo decides whether the flag clears.
+  /// row and session behind it, and every copy is held to that check
+  /// ([_checkCopy]): once it is in, a copy of a photo gone or edited since
+  /// is not served at all. An orphaned row skips the copies: its photo
+  /// decides whether the flag clears.
   @override
   Future<MediaSourceData> resolveTileThumbnail(
     MediaItem item, {
@@ -308,10 +325,15 @@ class PlatformGalleryResolver
     }
     final width = target.width.toInt();
     final height = target.height.toInt();
-    if (!item.isOrphaned && !_dropped.contains(item.id)) {
+    final key = GalleryDiskThumbnails.keyFor(item, width, height);
+    if (!item.isOrphaned) {
       final copy = await disk.cached(item, width, height);
-      if (copy != null) {
-        _checkOriginOnce(item, copy);
+      if (copy != null && await _servable(item, copy, width, height)) {
+        if (_checkedCopies.add(key)) {
+          _originCheckQueue = _originCheckQueue.then(
+            (_) => _checkCopy(item, copy, width, height),
+          );
+        }
         return FileData(
           file: copy,
           isPoster: item.isVideo,
@@ -321,12 +343,18 @@ class PlatformGalleryResolver
         );
       }
     }
+    // A copy is written from what the library hands over now. Bytes held
+    // in memory may predate an edit, and written out they would carry a
+    // new time and pass every later check.
+    if (_copiesWritten) {
+      _thumbnailCache.invalidate(_bytesKey(item, width, height));
+    }
     final fetched = await resolveThumbnail(item, target: target);
     if (fetched is! BytesData) return fetched;
-    // The library just answered for this row: nothing to check behind it.
-    _originChecked.add(item.id);
     final copy = await disk.put(item, width, height, fetched.bytes);
+    _copiesWritten = copy != null;
     if (copy == null) return fetched;
+    _checkedCopies.add(key);
     return FileData(
       file: copy,
       isPoster: item.isVideo,
@@ -335,39 +363,81 @@ class PlatformGalleryResolver
     );
   }
 
-  /// Queues [_checkOrigin] for [item], once per row and session.
-  void _checkOriginOnce(MediaItem item, File copy) {
-    if (!_originChecked.add(item.id)) return;
-    _originCheckQueue = _originCheckQueue.then((_) => _checkOrigin(item, copy));
+  /// Whether [copy] may be served by what this session already knows of
+  /// its row. A copy the finished check finds stale is removed here, so
+  /// the library is asked instead.
+  Future<bool> _servable(
+    MediaItem item,
+    File copy,
+    int width,
+    int height,
+  ) async {
+    final row = _rowResults[_rowKey(item)];
+    if (row == null) return true;
+    if (!row.available) return false;
+    if (!await _olderThan(copy, row.modified)) return true;
+    await _dropCopy(item, width, height);
+    return false;
   }
 
-  /// Asks the library about [item] behind its [copy], off the tile's path.
+  /// Holds [copy] to its row's check, off the tile's path.
   ///
-  /// Writes down the verdict, as a tile's own resolution would have, and
-  /// drops the copy of a photo that is gone, out of reach, or edited since
-  /// the copy was made, so the next request reads the library again.
-  Future<void> _checkOrigin(MediaItem item, File copy) async {
+  /// The check runs once per row ([_checkRow]). A photo gone or out of
+  /// reach loses every copy; one edited since [copy] was made loses this
+  /// one, and the next request reads the library again.
+  Future<void> _checkCopy(
+    MediaItem item,
+    File copy,
+    int width,
+    int height,
+  ) async {
     try {
-      final verdict = await verify(item);
-      await _onOriginChecked?.call(item, verdict);
-      final stale =
-          verdict != VerifyResult.available || await _editedSince(item, copy);
-      if (!stale) return;
-      _dropped.add(item.id);
-      await _diskThumbnails?.remove(item);
-      final prefix = _bytesKeyPrefix(item);
-      _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
-      await _onThumbnailDropped?.call(item);
+      final rowKey = _rowKey(item);
+      final row = await (_rowChecks[rowKey] ??= _checkRow(item));
+      _rowResults[rowKey] = row;
+      if (!row.available) {
+        await _diskThumbnails?.remove(item);
+        final prefix = _bytesKeyPrefix(item);
+        _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
+        await _onThumbnailDropped?.call(item);
+      } else if (await _olderThan(copy, row.modified)) {
+        await _dropCopy(item, width, height);
+      }
     } on Object catch (e) {
       _log.debug('Photo check failed for item ${item.id}', error: e);
     }
   }
 
-  /// Whether the library changed [item]'s photo after [copy] was written.
-  Future<bool> _editedSince(MediaItem item, File copy) async {
+  /// Asks the library about [item]'s photo: whether it is there, writing
+  /// down the verdict as a tile's own resolution would have, and when it
+  /// last changed.
+  Future<_RowCheck> _checkRow(MediaItem item) async {
+    final verdict = await verify(item);
+    try {
+      await _onOriginChecked?.call(item, verdict);
+    } on Object catch (e) {
+      // A verdict not written down still says whether to keep the copies.
+      _log.debug('Could not record the photo check of ${item.id}', error: e);
+    }
+    if (verdict != VerifyResult.available) {
+      return const (available: false, modified: null);
+    }
     final id = await _resolveId(item);
-    if (id == null) return false;
-    final modified = await _reader.modifiedAt(id);
+    return (
+      available: true,
+      modified: id == null ? null : await _reader.modifiedAt(id),
+    );
+  }
+
+  /// Removes [item]'s copy at [width] x [height] and its bytes.
+  Future<void> _dropCopy(MediaItem item, int width, int height) async {
+    await _diskThumbnails?.removeCopy(item, width, height);
+    _thumbnailCache.invalidate(_bytesKey(item, width, height));
+    await _onThumbnailDropped?.call(item);
+  }
+
+  /// Whether [copy] was written before [modified].
+  static Future<bool> _olderThan(File copy, DateTime? modified) async {
     if (modified == null) return false;
     try {
       return modified.isAfter(await copy.lastModified());
@@ -444,3 +514,7 @@ class PlatformGalleryResolver
     return result.localAssetId;
   }
 }
+
+/// What a check found about a row's photo: whether the library has it, and
+/// when it last changed, if known.
+typedef _RowCheck = ({bool available, DateTime? modified});

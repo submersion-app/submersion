@@ -43,34 +43,37 @@ class GalleryDiskThumbnails {
     category: LogCategory.media,
   );
 
-  /// The keys stored or found this session, by media id, which is what
-  /// [remove] can reach. A size is part of the key, and the sizes a row was
-  /// drawn at are not written down anywhere; a copy no session touches
-  /// leaves through the pool's ordinary eviction.
-  final Map<String, Set<String>> _keysByItem = {};
+  /// The pool key of [item]'s thumbnail at [width] x [height] pixels: the
+  /// row's [prefixFor], then the size. The prefix is what lets [remove]
+  /// find every size of a row, whichever session stored it.
+  static String keyFor(MediaItem item, int width, int height) =>
+      '${prefixFor(item)}${width}x$height';
 
-  /// The pool key of [item]'s thumbnail at [width] x [height] pixels.
+  /// The first part of every key of [item]'s copies: a hash of the row and
+  /// the photo it points at.
   ///
   /// The asset id is part of it, so a row relinked to another photo does not
   /// find the old one's picture, and the row id, so two rows never share a
-  /// copy that one of them may remove. The prefix keeps these apart from the
-  /// pool's content-hash keys and from local file thumbnails, and carries a
-  /// version so a change of format can leave the old copies behind.
-  static String keyFor(MediaItem item, int width, int height) {
-    final basis =
-        'gallery-thumb-v1\u0000${item.platformAssetId ?? ''}'
-        '\u0000${item.id}\u0000${width}x$height';
-    return sha256.convert(utf8.encode(basis)).toString();
-  }
+  /// copy that one of them may remove. The hashed basis keeps these apart
+  /// from the pool's content-hash keys and from local file thumbnails, and
+  /// carries a version so a change of format can leave the old copies
+  /// behind. Hex, so it holds nothing a prefix match could read as a
+  /// pattern.
+  static String prefixFor(MediaItem item) => sha256
+      .convert(
+        utf8.encode(
+          'gallery-thumb-v2\u0000${item.platformAssetId ?? ''}'
+          '\u0000${item.id}',
+        ),
+      )
+      .toString();
 
   /// [item]'s copy at [width] x [height], or null when there is none.
   /// A stat, with no database read.
   Future<File?> cached(MediaItem item, int width, int height) async {
     final key = keyFor(item, width, height);
     try {
-      final file = await (await _store()).peekThumb(key);
-      if (file != null) _note(item, key);
-      return file;
+      return await (await _store()).peekThumb(key);
     } on Object catch (e) {
       _log.debug(
         'Gallery thumbnail cache unavailable for ${item.id}',
@@ -101,7 +104,6 @@ class GalleryDiskThumbnails {
         staged,
         extension: MediaCacheStore.thumbExtension,
       );
-      _note(item, key);
       return file;
     } on Object catch (e) {
       _log.debug(
@@ -113,15 +115,13 @@ class GalleryDiskThumbnails {
     }
   }
 
-  /// Deletes [item]'s copies stored or found this session.
+  /// Deletes every copy of [item], at every size.
   Future<void> remove(MediaItem item) async {
-    final keys = _keysByItem.remove(item.id);
-    if (keys == null) return;
     try {
-      final store = await _store();
-      for (final key in keys) {
-        await store.remove(key, MediaCacheKind.thumb);
-      }
+      await (await _store()).removeWithPrefix(
+        prefixFor(item),
+        MediaCacheKind.thumb,
+      );
     } on Object catch (e) {
       _log.debug(
         'Could not remove the gallery thumbnails of ${item.id}',
@@ -130,8 +130,20 @@ class GalleryDiskThumbnails {
     }
   }
 
-  void _note(MediaItem item, String key) =>
-      (_keysByItem[item.id] ??= <String>{}).add(key);
+  /// Deletes [item]'s copy at [width] x [height], if there is one.
+  Future<void> removeCopy(MediaItem item, int width, int height) async {
+    try {
+      await (await _store()).remove(
+        keyFor(item, width, height),
+        MediaCacheKind.thumb,
+      );
+    } on Object catch (e) {
+      _log.debug(
+        'Could not remove a gallery thumbnail of ${item.id}',
+        error: e,
+      );
+    }
+  }
 
   Future<void> _discard(File? staged) async {
     if (staged == null) return;
