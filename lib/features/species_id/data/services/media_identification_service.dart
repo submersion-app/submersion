@@ -13,6 +13,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/pack/species_pack_store.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
+import 'package:submersion/features/species_id/data/services/background_holds.dart';
 import 'package:submersion/features/species_id/data/services/crop_naming.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
@@ -74,6 +75,7 @@ class MediaIdentificationService {
     required Future<IdentificationImage?> Function(MediaItem item) resolveImage,
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
+    BackgroundHolds? holds,
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -98,6 +100,7 @@ class MediaIdentificationService {
        _resolveImage = resolveImage,
        _resolveVideo = resolveVideo ?? ((_) async => null),
        _resolveStoredVideo = resolveStoredVideo,
+       _holds = holds,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -114,7 +117,9 @@ class MediaIdentificationService {
        _chosenLevel = chosenLevel,
        _deviceId = deviceId ?? syncDeviceIdOrNull,
        _newRunId = newRunId ?? const Uuid().v4,
-       _boxLimit = boxLimit ?? (() => null);
+       _boxLimit = boxLimit ?? (() => null) {
+    _holds?.addListener(_onHoldsChanged);
+  }
 
   final VisionEngine _engine;
   final Future<LoadedPack?> Function() _loadPack;
@@ -130,6 +135,19 @@ class MediaIdentificationService {
   /// carried on in the background (issue #5334); null when the video has
   /// none. Without it a left video's scan stops, as it did before.
   final Future<VideoFileReader?> Function(MediaItem)? _resolveStoredVideo;
+
+  /// What the diver is using now that background scans wait for (issue
+  /// #5334); this service's live naming takes one while it lasts.
+  final BackgroundHolds? _holds;
+  void Function()? _liveRelease;
+
+  /// The app went to the background under a carried-on scan: the lane
+  /// waits for [CarryOnLane.appResumed].
+  var _carryOnAway = false;
+
+  /// The device grew too warm for a carried-on scan: none runs again for
+  /// the life of this service.
+  var _carryOnHot = false;
   final Future<List<TaggedSpecies>> Function(String) _taggedSpecies;
   final bool Function() _enabled;
 
@@ -504,6 +522,9 @@ class MediaIdentificationService {
 
   Future<void> dispose() async {
     _disposed = true;
+    _holds?.removeListener(_onHoldsChanged);
+    _liveRelease?.call();
+    _liveRelease = null;
     _idleTimer?.cancel();
     for (final job in [
       ..._waiting.values,
@@ -519,6 +540,11 @@ class MediaIdentificationService {
     await _runningEnded;
     await _unloadModels();
     await _activity.close();
+  }
+
+  /// Background scans held back may go on once nothing holds them.
+  void _onHoldsChanged() {
+    if (!(_holds?.held ?? false)) _pump();
   }
 
   void _changed() {
@@ -819,7 +845,7 @@ class MediaIdentificationService {
     final pack = _pack ??= await _loadPack();
     if (pack == null) return null;
     await _ensureLoaded(pack);
-    _liveHolds++;
+    if (_liveHolds++ == 0) _liveRelease = _holds?.hold();
     _idleTimer?.cancel();
     return (
       // Through the same reload-once as a photo: the models can be unloaded
@@ -859,7 +885,10 @@ class MediaIdentificationService {
   void releaseLiveNaming() {
     if (_liveHolds == 0) return;
     _liveHolds--;
-    if (_liveHolds == 0 && !_disposed) _armIdleUnload();
+    if (_liveHolds > 0) return;
+    _liveRelease?.call();
+    _liveRelease = null;
+    if (!_disposed) _armIdleUnload();
   }
 
   Future<void> _ensureLoaded(LoadedPack pack) async {

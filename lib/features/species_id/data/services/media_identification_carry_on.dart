@@ -18,7 +18,7 @@ extension CarryOnLane on MediaIdentificationService {
   /// or no stored-video resolver was given, are left out.
   void carryOn(Iterable<CarryOnItem> items) {
     final resolve = _resolveStoredVideo;
-    if (resolve == null || _disposed || !_videoRuns()) return;
+    if (resolve == null || _disposed || _carryOnHot || !_videoRuns()) return;
     var added = false;
     for (final (:item, :location) in items) {
       if (item.mediaType != MediaType.video || isBusy(item.id)) continue;
@@ -40,19 +40,30 @@ extension CarryOnLane on MediaIdentificationService {
   /// answered. Returns whether it did; otherwise [job] is the caller's to
   /// finish.
   bool _carryOnLeft(_Job job) {
-    final resolve = _resolveStoredVideo;
-    if (resolve == null ||
-        _disposed ||
-        !job.started ||
+    if (!job.started ||
         job.fromRun ||
         job.carryOn ||
         job.item.mediaType != MediaType.video ||
-        job.outcome != RunItemOutcome.done ||
+        job.outcome != RunItemOutcome.done) {
+      return false;
+    }
+    return _carryOnAgain(job);
+  }
+
+  /// Puts [job]'s video at the head of the carry-on lane, answering
+  /// [job]'s callers. Returns whether it did: not without a stored-video
+  /// resolver, once the device grew too warm, for media being settled, or
+  /// in another logbook.
+  bool _carryOnAgain(_Job job) {
+    final resolve = _resolveStoredVideo;
+    if (resolve == null ||
+        _disposed ||
+        _carryOnHot ||
         _settling.contains(job.item.id) ||
         _databaseGeneration() != job.generation) {
       return false;
     }
-    job.done.complete();
+    if (!job.done.isCompleted) job.done.complete();
     _carryOnWaiting = {
       job.item.id: _Job.carriedOn(
         job.item,
@@ -65,10 +76,51 @@ extension CarryOnLane on MediaIdentificationService {
     return true;
   }
 
-  /// The viewer asks for [mediaId] again while it waits in the carry-on
-  /// lane: the viewer's request takes its place.
-  void _takeOverCarryOn(String mediaId) {
-    _carryOnWaiting.remove(mediaId)?.done.complete();
+  /// Something else asks for [mediaId] while it waits in the carry-on lane
+  /// (the viewer, or a run): its request takes the place. Returns whether
+  /// one was waiting.
+  bool _takeOverCarryOn(String mediaId) {
+    final job = _carryOnWaiting.remove(mediaId);
+    job?.done.complete();
+    return job != null;
+  }
+
+  /// The app is in the foreground again: carried-on scans go on.
+  void appResumed() {
+    if (!_carryOnAway) return;
+    _carryOnAway = false;
+    _pump();
+  }
+
+  /// Whether carried-on scans must wait: something the diver is using holds
+  /// them, the app is in the background, or the device grew too warm.
+  bool get _carryOnBlocked =>
+      (_holds?.held ?? false) || _carryOnAway || _carryOnHot;
+
+  /// A carried-on [job] stopped where it cannot go on now. In the
+  /// background it goes back first in its lane to wait for [appResumed],
+  /// and this returns true. Too warm, it and every other carried-on scan
+  /// are dropped for this session (the next launch carries them on), and
+  /// this returns false, leaving [job] to be answered as it ended.
+  bool _carryOnStopped(_Job job) {
+    if (_disposed) return false;
+    switch (job.outcome) {
+      case RunItemOutcome.notForeground:
+        _carryOnAway = true;
+        job.outcome = RunItemOutcome.done;
+        _carryOnWaiting = {job.item.id: job, ..._carryOnWaiting};
+        return true;
+      case RunItemOutcome.tooHot:
+        _carryOnHot = true;
+        for (final waiting in _carryOnWaiting.values) {
+          waiting.outcome = RunItemOutcome.skipped;
+          waiting.done.complete();
+        }
+        _carryOnWaiting = {};
+        return false;
+      default:
+        return false;
+    }
   }
 
   /// [mediaId] is going for good: dropped from the carry-on lane, and its

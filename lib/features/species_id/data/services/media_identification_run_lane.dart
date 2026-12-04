@@ -39,6 +39,26 @@ extension RunLane on MediaIdentificationService {
         running.item.id == item.id) {
       return running.done.future.then((_) => running.outcome);
     }
+    // A scan carried on in the background is joined too (issue #5334);
+    // one that could not reach a copy here leaves the run to read it.
+    if (!fresh &&
+        running != null &&
+        running.carryOn &&
+        running.item.id == item.id) {
+      return running.done.future.then(
+        (_) => running.outcome == RunItemOutcome.unreadable
+            ? requestFromRun(
+                item,
+                location: location,
+                resolveImage: resolveImage,
+                resolveVideo: resolveVideo,
+              )
+            : Future.value(running.outcome),
+      );
+    }
+    // One waiting in the background lane is taken over, with the run's own
+    // way to reach the video; cancelling the run hands it back.
+    job.wasCarriedOn = !fresh && _takeOverCarryOn(item.id);
     final replaced = _runWaiting.remove(item.id);
     if (replaced != null) {
       replaced.outcome = RunItemOutcome.skipped;
@@ -58,7 +78,9 @@ extension RunLane on MediaIdentificationService {
     if (job != null) {
       job.outcome = RunItemOutcome.skipped;
       job.done.complete();
+      if (job.wasCarriedOn) _carryOnAgain(job);
       _changed();
+      _pump();
       return true;
     }
     final running = _running;
@@ -171,6 +193,10 @@ class _Job {
   /// Carried on in the background (issue #5334): never stopped by the
   /// viewer leaving, and served after every viewer request.
   var carryOn = false;
+
+  /// A run's request that took the place of a scan carried on in the
+  /// background (issue #5334): cancelling it hands the scan back.
+  var wasCarriedOn = false;
 
   /// Taken from the queue at least once: a video left after this carries
   /// on in the background rather than being dropped (issue #5334).
