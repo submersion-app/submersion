@@ -13,6 +13,7 @@ import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/marine_life/data/services/builtin_species_seed_version_store.dart';
+import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
 import 'package:submersion/features/marine_life/data/services/retired_species_merger.dart';
 import 'package:submersion/features/marine_life/data/services/species_seed_service.dart';
 import 'package:submersion/features/marine_life/domain/entities/bundled_species_catalog.dart';
@@ -673,10 +674,11 @@ class SpeciesRepository {
         _db,
         _syncRepository,
       ).merge(catalog.retired, keepEdited: true);
-      final foldedTwins = await RetiredSpeciesMerger(
+      final foldedTwins = await foldCustomSpeciesTwins(
         _db,
         _syncRepository,
-      ).foldCustomTwins(await _customTwins(catalog));
+        catalog: catalog,
+      );
       if (merged || foldedTwins) SyncEventBus.notifyLocalChange();
       return true;
     } catch (e, stackTrace) {
@@ -689,30 +691,6 @@ class SpeciesRepository {
       SyncEventBus.notifyLocalChange();
       return false;
     }
-  }
-
-  /// Each custom species whose scientific name (trimmed, any case) is a
-  /// catalog row's, mapped to that row's id: a diver who logged an animal
-  /// before the catalog carried it would otherwise see it twice.
-  Future<Map<String, String>> _customTwins(
-    BundledSpeciesCatalog catalog,
-  ) async {
-    final byName = <String, String>{
-      for (final species in catalog.species)
-        if (species.scientificName case final name?)
-          name.trim().toLowerCase(): species.id,
-    };
-    final rows = await _db.customSelect('''
-      SELECT id, scientific_name FROM species
-      WHERE is_built_in = 0 AND scientific_name IS NOT NULL
-    ''').get();
-    return {
-      for (final row in rows)
-        row.data['id'] as String:
-            ?byName[(row.data['scientific_name'] as String)
-                .trim()
-                .toLowerCase()],
-    };
   }
 
   /// Reset built-in species to their default values.

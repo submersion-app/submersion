@@ -8,6 +8,8 @@ built-in ids a release dropped and the row that replaces each one. The same
 pass folds a diver's custom species into the catalog row with the same
 scientific name (any case), so an animal logged before the catalog carried it
 is not listed twice; its sightings, photo tags and site entries move across.
+Each sync apply repeats that fold, because a device still on an older
+catalog goes on sending the custom row.
 The
 user-facing side is described in the user guide's
 [Marine Life and Photos](../user/marine-life-and-photos.md) page.
