@@ -43,6 +43,10 @@ Future<void> changeRetentionCount(
   WidgetRef ref,
   int count,
 ) async {
+  // A cross-device change in flight lists or prunes with the number it read;
+  // no new number is saved under it, not even a higher one (PR #5305 review).
+  // The tile is disabled meanwhile; this covers a picker opened just before.
+  if (ref.read(crossDeviceRetentionBusyProvider)) return;
   final notifier = ref.read(backupSettingsProvider.notifier);
   final lowering = count < ref.read(backupSettingsProvider).retentionCount;
   if (!lowering) return notifier.setRetentionCount(count);

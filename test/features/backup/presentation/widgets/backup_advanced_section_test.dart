@@ -26,6 +26,7 @@ import 'package:submersion/features/backup/domain/entities/backup_settings.dart'
 import 'package:submersion/features/backup/domain/entities/backup_type.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_copy_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/backup/presentation/providers/cross_device_retention_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/quarantined_database_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_advanced_section.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -645,6 +646,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
       expect(ownIds(), hasLength(7));
+    });
+
+    testWidgets('no number is saved while a cross-device change is in '
+        'flight, not even a higher one', (tester) async {
+      await pump(tester, initial: {'backup_retention_count': 10});
+      await tester.tap(find.text('Keep the last 10 backups'));
+      await tester.pumpAndSettle();
+      // The change starts after the picker opened, so the tile was enabled.
+      ProviderScope.containerOf(
+        tester.element(find.byType(BackupAdvancedSection)),
+      ).read(crossDeviceRetentionBusyProvider.notifier).set(true);
+      await tester.tap(find.text('20').last);
+      await tester.pumpAndSettle();
+
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 10);
     });
 
     testWidgets('Cancel keeps the old number and every backup', (tester) async {
