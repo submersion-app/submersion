@@ -556,7 +556,6 @@ class _MasterDetailScaffoldState extends ConsumerState<MasterDetailScaffold> {
                         summaryBuilder: widget.summaryBuilder,
                         editBuilder: widget.editBuilder,
                         createBuilder: widget.createBuilder,
-                        onClose: () => _onItemSelected(null),
                         onSaved: _onSaved,
                         onCancel: _onCancel,
                         detailScrollOffset: _detailScrollOffset,
@@ -662,7 +661,6 @@ class _DetailPane extends StatelessWidget {
     VoidCallback onCancel,
   )?
   createBuilder;
-  final VoidCallback onClose;
   final void Function(String savedId) onSaved;
   final VoidCallback onCancel;
 
@@ -677,7 +675,6 @@ class _DetailPane extends StatelessWidget {
     required this.mode,
     required this.detailBuilder,
     required this.summaryBuilder,
-    required this.onClose,
     required this.onSaved,
     required this.onCancel,
     required this.detailScrollOffset,

@@ -19,10 +19,22 @@ import 'package:submersion/shared/widgets/section_title_toggle.dart';
 Widget _master(
   void Function(String?) onItemSelected, {
   TabController? controller,
+  bool expandedTitle = false,
 }) {
   return Column(
     children: [
-      if (controller == null)
+      if (expandedTitle)
+        // As the plain-title lists lay out their pane bar.
+        const Row(
+          key: Key('title-row'),
+          children: [
+            Expanded(
+              child: FeatureAppBarTitle(featureId: 'items', title: 'Items'),
+            ),
+            Icon(Icons.search),
+          ],
+        )
+      else if (controller == null)
         const FeatureAppBarTitle(featureId: 'items', title: 'Items')
       else
         SectionTitleToggle(
@@ -43,6 +55,7 @@ Future<(GoRouter, ProviderContainer)> _pump(
   required String initialLocation,
   double width = 1200,
   TabController? controller,
+  bool expandedTitle = false,
 }) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = Size(width, 800);
@@ -61,8 +74,11 @@ Future<(GoRouter, ProviderContainer)> _pump(
         path: '/items',
         builder: (context, state) => MasterDetailScaffold(
           sectionId: 'items',
-          masterBuilder: (_, onItemSelected, _) =>
-              _master(onItemSelected, controller: controller),
+          masterBuilder: (_, onItemSelected, _) => _master(
+            onItemSelected,
+            controller: controller,
+            expandedTitle: expandedTitle,
+          ),
           detailBuilder: (_, id) => Text('DETAIL $id'),
           summaryBuilder: (_) => const Text('SUMMARY'),
           createBuilder: (_, _, _) => const Text('CREATE'),
@@ -148,6 +164,24 @@ void main() {
       expect(semantics.hint, 'Back to the summary');
     });
 
+    testWidgets('blank header space beside the title is not the button', (
+      tester,
+    ) async {
+      final (router, _) = await _pump(
+        tester,
+        initialLocation: '/items?selected=a',
+        expandedTitle: true,
+      );
+      final row = tester.getRect(find.byKey(const Key('title-row')));
+      await tester.tapAt(Offset(row.right - 20, row.center.dy));
+      await tester.pumpAndSettle();
+      expect(_location(router), '/items?selected=a');
+
+      await tester.tap(find.text('Items'));
+      await tester.pumpAndSettle();
+      expect(_location(router), '/items');
+    });
+
     testWidgets('does nothing on a phone', (tester) async {
       await _pump(tester, initialLocation: '/items', width: 400);
 
@@ -218,6 +252,23 @@ void main() {
       await tester.tap(find.text('Others'));
       await tester.pumpAndSettle();
       expect(_location(router), '/items');
+    });
+
+    testWidgets('the name showing does nothing on a phone', (tester) async {
+      final controller = TabController(length: 2, vsync: const TestVSync());
+      addTearDown(controller.dispose);
+      final (router, _) = await _pump(
+        tester,
+        initialLocation: '/items',
+        width: 400,
+        controller: controller,
+      );
+
+      await tester.tap(find.text('Items'));
+      await tester.pumpAndSettle();
+      expect(controller.index, 0);
+      expect(_location(router), '/items');
+      expect(find.text('Pick a'), findsOneWidget);
     });
 
     testWidgets('a programmatic switch is not read as a later re-tap', (

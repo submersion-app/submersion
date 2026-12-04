@@ -240,7 +240,7 @@ class _SectionTitleToggleState extends State<SectionTitleToggle> {
     _indexJustChanged = false;
     if (!reselected) return;
     // Null on a phone, or while the pane already shows the summary.
-    MasterDetailSummaryScope.of(context)?.call();
+    MasterDetailSummaryScope.read(context)?.call();
   }
 
   @override

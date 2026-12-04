@@ -27,6 +27,11 @@ class MasterDetailSummaryScope extends InheritedWidget {
       .dependOnInheritedWidgetOfExactType<MasterDetailSummaryScope>()
       ?.showSummary;
 
+  /// [of] without depending on the scope, for an event handler.
+  static VoidCallback? read(BuildContext context) => context
+      .getInheritedWidgetOfExactType<MasterDetailSummaryScope>()
+      ?.showSummary;
+
   @override
   bool updateShouldNotify(MasterDetailSummaryScope oldWidget) =>
       (showSummary == null) != (oldWidget.showSummary == null);
@@ -50,25 +55,32 @@ class MasterDetailSummaryLink extends StatelessWidget {
       context,
       AppLocalizations,
     )?.common_hint_backToSummary;
-    // One node: the title read out as a button, not a label beside one.
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        hint: hint,
-        onTap: showSummary,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: showSummary,
-            // The hint already reads it out; the tooltip is for the pointer.
-            child: hint == null
-                ? child
-                : Tooltip(
-                    message: hint,
-                    excludeFromSemantics: true,
-                    child: child,
-                  ),
+    // The title's own width, not the row it is given: a title in an Expanded
+    // would otherwise turn the blank header beside it into the button.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      // One node: the title read out as a button, not a label beside one.
+      child: MergeSemantics(
+        child: Semantics(
+          button: true,
+          hint: hint,
+          onTap: showSummary,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: showSummary,
+              // The hint already reads it out; the tooltip is for the pointer.
+              child: hint == null
+                  ? child
+                  : Tooltip(
+                      message: hint,
+                      excludeFromSemantics: true,
+                      child: child,
+                    ),
+            ),
           ),
         ),
       ),
