@@ -25,16 +25,18 @@ void main() {
         _p(10, 18.5),
         _p(20, null),
       ])!;
+      expect(stats.minimum, 18.5);
       expect(stats.average, 18.5);
       expect(stats.maximum, 18.5);
     });
 
-    test('the maximum is the warmest reading', () {
+    test('the minimum and maximum are the extreme readings', () {
       final stats = ProfileTemperatureStats.fromProfile([
         _p(0, 24),
         _p(60, 19),
         _p(120, 14),
       ])!;
+      expect(stats.minimum, 14);
       expect(stats.maximum, 24);
     });
 

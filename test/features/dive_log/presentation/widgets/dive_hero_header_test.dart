@@ -390,7 +390,11 @@ void main() {
       runtime: const Duration(minutes: 58),
       waterTemp: 14,
     );
-    const profileTemps = ProfileTemperatureStats(average: 19.2, maximum: 24);
+    const profileTemps = ProfileTemperatureStats(
+      minimum: 13.5,
+      average: 19.2,
+      maximum: 24,
+    );
 
     testWidgets('labels the stored value as the minimum', (tester) async {
       await pump(tester, DiveHeroHeader(dive: cold, units: units));
@@ -421,6 +425,43 @@ void main() {
           tester.getRect(find.text('Min Water Temp')).bottom,
         ),
       );
+    });
+
+    testWidgets('the stored minimum wins over the profile\'s coldest', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        DiveHeroHeader(
+          dive: cold,
+          units: units,
+          profileTemperatures: profileTemps,
+        ),
+      );
+
+      expect(find.text('14°C'), findsOneWidget);
+      expect(find.text('13.5°C'), findsNothing);
+    });
+
+    testWidgets('the profile\'s coldest stands in for a missing minimum', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        DiveHeroHeader(
+          // Every other stat has a value, so any '--' is the temperature's.
+          dive: cold.copyWith(
+            clearWaterTemp: true,
+            maxDepth: 18,
+            bottomTime: const Duration(minutes: 40),
+          ),
+          units: units,
+          profileTemperatures: profileTemps,
+        ),
+      );
+
+      expect(find.text('13.5°C'), findsOneWidget);
+      expect(find.text('--'), findsNothing);
     });
 
     testWidgets('no average or maximum without profile temperatures', (
@@ -468,6 +509,7 @@ void main() {
             runtimeText: '245 min',
             bottomTimeText: '38 min',
             profileTemperatures: const ProfileTemperatureStats(
+              minimum: 12.5,
               average: 21.35,
               maximum: 27.85,
             ),

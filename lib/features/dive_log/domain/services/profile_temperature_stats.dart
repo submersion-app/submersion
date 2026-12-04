@@ -6,7 +6,15 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 /// Celsius. A dive's stored water temperature is the minimum its computer
 /// logged, so these sit beside it rather than replacing it (issue #5273).
 class ProfileTemperatureStats {
-  const ProfileTemperatureStats({required this.average, required this.maximum});
+  const ProfileTemperatureStats({
+    required this.minimum,
+    required this.average,
+    required this.maximum,
+  });
+
+  /// The coldest reading: what an import stores as the dive's water
+  /// temperature when its computer records no minimum of its own.
+  final double minimum;
 
   /// The temperature over the dive's time, each stretch between two readings
   /// counted for as long as it lasted.
@@ -33,6 +41,7 @@ class ProfileTemperatureStats {
     ];
     if (readings.isEmpty) return null;
 
+    var minimum = readings.first.celsius;
     var maximum = readings.first.celsius;
     var sum = readings.first.celsius;
     var weighted = 0.0;
@@ -40,6 +49,7 @@ class ProfileTemperatureStats {
     for (var i = 1; i < readings.length; i++) {
       final prev = readings[i - 1];
       final cur = readings[i];
+      minimum = math.min(minimum, cur.celsius);
       maximum = math.max(maximum, cur.celsius);
       sum += cur.celsius;
       final dt = cur.seconds - prev.seconds;
@@ -48,6 +58,7 @@ class ProfileTemperatureStats {
       span += dt;
     }
     return ProfileTemperatureStats(
+      minimum: minimum,
       average: span > 0 ? weighted / span : sum / readings.length,
       maximum: maximum,
     );

@@ -38,7 +38,8 @@ class DiveHeroHeader extends ConsumerWidget {
   final double? waterTemp;
 
   /// The profile's average and warmest temperature, shown under the minimum
-  /// (issue #5273). Null shows the minimum alone.
+  /// (issue #5273), and its coldest, shown as the minimum when the dive
+  /// stores none. Null shows the stored minimum alone.
   final ProfileTemperatureStats? profileTemperatures;
 
   /// Runtime text in place of [formatRuntime] of the dive.
@@ -326,7 +327,9 @@ class DiveHeroHeader extends ConsumerWidget {
               _statItem(
                 context,
                 Icons.thermostat,
-                units.formatTemperature(waterTemp ?? dive.waterTemp),
+                units.formatTemperature(
+                  waterTemp ?? dive.waterTemp ?? profileTemperatures?.minimum,
+                ),
                 context.l10n.diveLog_detail_stat_minWaterTemp,
                 details: [
                   if (profileTemperatures case final temps?) ...[
