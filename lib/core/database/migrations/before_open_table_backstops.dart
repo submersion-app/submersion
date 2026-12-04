@@ -198,5 +198,10 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
+
+    // v412 backstop: dive centre prices, trip cost lines, the dive cost and
+    // prices-as-of columns, and the centre tag junction (synced,
+    // idempotent). _beforeOpen asserts the tag scope columns earlier.
+    await _assertDiveCenterPricesSchema();
   }
 }

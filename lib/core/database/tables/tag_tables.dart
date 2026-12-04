@@ -50,6 +50,11 @@ class Tags extends Table {
   BoolColumn get appliesToDocuments =>
       boolean().withDefault(const Constant(false))();
 
+  /// Whether the tag is offered on dive centres (v412, issue #5286). No tag
+  /// that existed before v412 is a centre tag.
+  BoolColumn get appliesToCenters =>
+      boolean().withDefault(const Constant(false))();
+
   @override
   Set<Column> get primaryKey => {id};
 }

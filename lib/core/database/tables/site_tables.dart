@@ -167,6 +167,10 @@ class DiveCenters extends Table {
   /// `lib/core/services/images/profile_photo_codec.dart` (issue #4460).
   /// Stored on the row so it syncs with the center, as a buddy's photo does.
   BlobColumn get logo => blob().nullable()();
+
+  /// v412: when the diver last checked the centre's price list, epoch ms
+  /// (issue #5286); null when never set.
+  IntColumn get pricesAsOf => integer().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -176,6 +180,26 @@ class DiveCenters extends Table {
 
   @override
   Set<Column> get primaryKey => {id};
+}
+
+/// Junction table for a dive centre's tags (many-to-many, v412, issue
+/// #5286), the twin of [SiteTags]. Surrogate uuid primary key, so a
+/// re-inserted pair never collides with its predecessor's tombstone (#347);
+/// the (dive_center_id, tag_id) unique index lives in tag_uniqueness.dart.
+class DiveCenterTags extends Table {
+  TextColumn get id => text()();
+  TextColumn get diveCenterId =>
+      text().references(DiveCenters, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tagId =>
+      text().references(Tags, #id, onDelete: KeyAction.cascade)();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+
+  /// This child's own clock, stamped when it is marked pending
+  /// (SyncDataSerializer.parentGatedChildEntities).
+  TextColumn get hlc => text().nullable()();
 }
 
 /// Dive site type vocabulary (v217, issue #1765). The twin of [DiveTypes]:
