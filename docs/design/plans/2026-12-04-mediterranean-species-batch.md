@@ -51,7 +51,7 @@ generator chain.
   - `class SpeciesBatchPaths { final String seed; final String overrides; final String localized; }`
   - `SpeciesBatchPaths speciesBatchPaths(String seedPath)`: `x/foo_seed.json` gives overrides `x/foo_name_overrides.json` and localized `x/foo_localized.json`; throws `ArgumentError` unless the basename ends in `_seed.json`. Use `package:path`.
   - `void validateSpeciesSeed(List<Map<String, dynamic>> seed, List<Map<String, dynamic>> catalogRows)`: the checks the script makes today (slug, duplicate in seed, id in catalog, scientific name in catalog, description in every `appLocales` entry), throwing `StateError`.
-  - `Map<String, dynamic> nextCatalog(Map<String, dynamic> catalog, List<Map<String, dynamic>> added)`: `{'version': old + 1 (1 when absent), 'retired': as given (key omitted when absent), 'species': [...old, ...added]}`, key order version, retired, species.
+  - `Map<String, dynamic> nextCatalog(Map<String, dynamic> catalog, List<Map<String, dynamic>> added)`: `{'version': old + 1 (2 when absent, since the app reads a missing version as 1), 'retired': as given (key omitted when absent), 'species': [...old, ...added]}`, key order version, retired, species.
 
 - [ ] **Step 1: Write the failing tests** in `test/tool/species_tool_support_test.dart`:
   - `speciesBatchPaths derives the overrides and localized files`: `speciesBatchPaths(p.join('a','med_seed.json'))` gives `p.join('a','med_name_overrides.json')` and `p.join('a','med_localized.json')`; `speciesBatchPaths('med.json')` throws `isArgumentError`.

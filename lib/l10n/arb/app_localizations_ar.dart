@@ -55050,7 +55050,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get species_two_banded_seabream_desc =>
-      'سمكة دنيس فضية بحزامين أسودين عريضين، أحدهما عند القفا والآخر قبل الذيل، تسبح في أسراب فوق الشعاب الصخرية في البحر المتوسط وشرق الأطلسي.';
+      'سمكة سرغوس فضية بحزامين أسودين عريضين، أحدهما عند القفا والآخر قبل الذيل، تسبح في أسراب فوق الشعاب الصخرية في البحر المتوسط وشرق الأطلسي.';
 
   @override
   String get common_action_done => 'تم';
