@@ -128,6 +128,23 @@ class EsotRun extends Equatable {
     return 0;
   }
 
+  /// This run with the given fields replaced. [clearAsOfDay] sets the
+  /// reading day to null, which a null argument cannot.
+  EsotRun copyWith({
+    List<DateTime>? countedDays,
+    double? highestDose,
+    bool? includesRebreather,
+    DateTime? asOfDay,
+    bool clearAsOfDay = false,
+  }) {
+    return EsotRun(
+      countedDays: countedDays ?? this.countedDays,
+      highestDose: highestDose ?? this.highestDose,
+      includesRebreather: includesRebreather ?? this.includesRebreather,
+      asOfDay: clearAsOfDay ? null : (asOfDay ?? this.asOfDay),
+    );
+  }
+
   static DateTime _dateOf(DateTime day) =>
       DateTime.utc(day.year, day.month, day.day);
 

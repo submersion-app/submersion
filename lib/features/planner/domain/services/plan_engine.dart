@@ -2402,6 +2402,9 @@ class PlanEngine {
       onsets.esotSteps,
       esot: onsets.esotSteps.fold(0.0, (sum, step) => sum + step.amount),
       airOnly: esotAirOnly(plan.mode, plan.tanks),
+      runtimeSeconds: onsets.schedule.isEmpty
+          ? 0
+          : onsets.schedule.last.runtimeSeconds,
     );
     if (esotWarning != null) issues.add(esotWarning);
 

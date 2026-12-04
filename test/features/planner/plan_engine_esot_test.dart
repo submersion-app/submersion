@@ -163,6 +163,26 @@ void main() {
     expect(_esotIssues(outcome), isEmpty);
   });
 
+  test('a night dive across midnight counts both days', () {
+    // Day 5 of a run: the dive from 23:20 runs into day 6, where the cap
+    // falls from 500 to 450, and it surfaces between the two.
+    final outcome = _engine.compute(
+      _plan(
+        minutes: 60,
+        start: _day(5).add(const Duration(hours: 23, minutes: 20)),
+        startEsot: const EsotDose(dose: 340, exposureHours: 2),
+        startEsotRun: EsotRun(
+          countedDays: [for (var d = 1; d <= 4; d++) _day(d)],
+          highestDose: 300,
+        ).asOf(_day(5)),
+      ),
+    );
+    final issue = _esotIssues(outcome).single;
+    expect(issue.type, PlanIssueType.esotHigh);
+    // Day 6 caps at 450, not day 5's 500.
+    expect(issue.threshold, 450);
+  });
+
   test('an undated plan with no run is day one and never throws', () {
     final outcome = _engine.compute(
       _plan(

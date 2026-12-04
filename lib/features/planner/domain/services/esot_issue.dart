@@ -1,5 +1,6 @@
 import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/diving_day_run.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
@@ -22,6 +23,7 @@ PlanIssue? esotIssue(
   List<RuntimeIncrement> steps, {
   required double esot,
   required bool airOnly,
+  int runtimeSeconds = 0,
 }) {
   final start = plan.startEsot.dose;
   final dose = start + esot;
@@ -31,6 +33,7 @@ PlanIssue? esotIssue(
     airOnly: airOnly,
     endDose: dose,
     rebreather: plan.mode != domain.PlanMode.oc,
+    runtimeSeconds: runtimeSeconds,
   );
 
   final cap = run.dayCap;
@@ -78,30 +81,40 @@ bool esotAirOnly(domain.PlanMode mode, Iterable<DiveTank> tanks) =>
     mode == domain.PlanMode.oc && tanks.every((tank) => tank.gasMix.o2 <= 21);
 
 /// The run of diving days [before] (null for none) once a dive starting at
-/// [start] that surfaces with [endDose] is in it. A dive with no start is
-/// read on the run's own day, or as day one of a new run.
+/// [start] and lasting [runtimeSeconds] that surfaces with [endDose] is in
+/// it. A dive across midnight marks every day it spans, as a logged one does.
+/// A dive with no start is read on the run's own day, or as day one of a new
+/// run.
 EsotRun esotRunWithDive({
   required EsotRun? before,
   required DateTime? start,
   required bool airOnly,
   required double endDose,
   bool rebreather = false,
+  int runtimeSeconds = 0,
 }) {
   final run = before ?? EsotRun.empty;
-  final day = start == null
-      ? run.asOfDay
-      : DateTime.utc(start.year, start.month, start.day);
-  return day == null
-      ? EsotRun.empty.withDive(
-          day: _undatedDay,
-          counted: !airOnly,
-          endDose: endDose,
-          rebreather: rebreather,
-        )
-      : run.withDive(
-          day: day,
-          counted: !airOnly,
-          endDose: endDose,
-          rebreather: rebreather,
-        );
+  EsotRun onDay(EsotRun run, DateTime day) => run.withDive(
+    day: day,
+    counted: !airOnly,
+    endDose: endDose,
+    rebreather: rebreather,
+  );
+  if (start == null) {
+    final day = run.asOfDay;
+    return day == null ? onDay(EsotRun.empty, _undatedDay) : onDay(run, day);
+  }
+  final lastDay = lastDayOfDive(
+    start,
+    start.add(Duration(seconds: runtimeSeconds)),
+  );
+  var marked = run;
+  for (
+    var day = DateTime.utc(start.year, start.month, start.day);
+    !day.isAfter(lastDay);
+    day = DateTime.utc(day.year, day.month, day.day + 1)
+  ) {
+    marked = onDay(marked, day);
+  }
+  return marked;
 }

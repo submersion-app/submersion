@@ -209,4 +209,15 @@ void main() {
       expect(run.beyondTable, isTrue);
     });
   });
+
+  test('copyWith replaces what it is given and can clear the reading day', () {
+    final run = _days([300]).asOf(_day(2));
+    final raised = run.copyWith(highestDose: 480, includesRebreather: true);
+    expect(raised.highestDose, 480);
+    expect(raised.includesRebreather, isTrue);
+    expect(raised.countedDays, run.countedDays);
+    expect(raised.asOfDay, _day(2));
+    expect(run.copyWith(clearAsOfDay: true).asOfDay, isNull);
+    expect(run.copyWith(), run);
+  });
 }
