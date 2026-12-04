@@ -359,24 +359,26 @@ void main() {
         gasSwitches: alternating,
       );
 
+      // The pressure lane is bar, which no gas model changes (#5308); the
+      // litres of each period are read at the pressures it ran between.
       final leftSegments = segments!.where((s) => s.tankId == 'left');
+      expect(leftSegments.first.sacRate, closeTo(50 / 10 / 3, 1e-9));
       expect(
-        leftSegments.first.sacRate,
-        closeTo((volumeAt(200) - volumeAt(150)) / 12 / 10 / 3, 1e-9),
+        leftSegments.first.gasLiters,
+        closeTo(volumeAt(200) - volumeAt(150), 1e-9),
       );
       expect(
-        leftSegments.last.sacRate,
-        closeTo((volumeAt(150) - volumeAt(100)) / 12 / 10 / 3, 1e-9),
+        leftSegments.last.gasLiters,
+        closeTo(volumeAt(150) - volumeAt(100), 1e-9),
       );
     });
   });
 
   group('calculatePhaseSegments', () {
-    test('charges a phase only for the time its cylinder was breathed', () {
-      // A flat profile is one bottom phase, attributed to the cylinder on the
-      // regulator as it starts, which is left for half of the phase. A drop
-      // small enough to stay above 0 bar keeps gasVolume from clamping an
-      // overcharged estimate back onto the right answer.
+    test('a phase across a switch counts both cylinders (#5308)', () {
+      // A flat profile is one bottom phase, and the diver swaps between the
+      // pair in it: the phase holds both drops, one to one as a pair, so
+      // the phase rows add up to the Cylinders card.
       const lightlyUsed = DiveTank(
         id: 'left',
         volume: 12,
@@ -393,9 +395,9 @@ void main() {
       );
 
       expect(segments, hasLength(1));
-      expect(segments!.single.tankId, 'left');
-      expect(segments.single.sacRate, closeTo(50 / 20 / 3, 1e-9));
-      expect(segments.single.gasConsumed, closeTo(50, 1e-9));
+      expect(segments!.single.tankId, isNull);
+      expect(segments.single.sacRate, closeTo(150 / 40 / 3, 1e-9));
+      expect(segments.single.gasConsumed, closeTo(150, 1e-9));
     });
 
     test('measures a transmitter drop over the time it was breathed', () {
@@ -419,9 +421,11 @@ void main() {
         },
       );
 
+      // Left's measured 100 bar and right's logged 100 bar, over the whole
+      // forty minutes the pair was breathed.
       expect(segments, hasLength(1));
-      expect(segments!.single.sacRate, closeTo(100 / 20 / 3, 1e-9));
-      expect(segments.single.gasConsumed, closeTo(100, 1e-9));
+      expect(segments!.single.sacRate, closeTo(200 / 40 / 3, 1e-9));
+      expect(segments.single.gasConsumed, closeTo(200, 1e-9));
     });
 
     test('takes the depth of a phase from the time it was breathed', () {
@@ -460,11 +464,15 @@ void main() {
         gasSwitches: [switchTo('deco', 900)],
       );
 
+      // The ascent spans the switch, so it counts both: the phases add up to
+      // the back gas's 100 bar and the deco gas's 50 bar in back-gas bar.
       final ascent = segments!.last;
-      expect(ascent.tankId, 'back');
+      expect(ascent.tankId, isNull);
       expect(ascent.startTimestamp, 600);
-      expect(ascent.sacRate, closeTo(100 / 15 / 4, 1e-9));
-      expect(ascent.gasConsumed, closeTo(100 / 3, 1e-9));
+      final total = segments.fold(0.0, (sum, s) => sum + s.gasConsumed);
+      expect(total, closeTo(100 + 50 * 7 / 12, 1e-9));
+      // The deco gas's whole drop falls in the ascent.
+      expect(ascent.gasConsumed, greaterThan(50 * 7 / 12));
     });
 
     test('keeps a phase in a later period on its share of the drop', () {
@@ -493,13 +501,14 @@ void main() {
       // The bottom phase holds 30 m but for its last two minutes, and left
       // misses the ten at 30 m on right: 48120 m.s over 1620 s. The ascent
       // climbs steadily from 22 m to 10 m.
+      // The bottom phase spans the switch to right and counts both; the
+      // ascent is on left alone, in left's bar. Together they hold both
+      // cylinders' drops.
       expect(segments, hasLength(2));
-      expect(segments!.every((s) => s.tankId == 'left'), isTrue);
-      expect(
-        segments.first.sacRate,
-        closeTo(100 / 30 / (48120 / 1620 / 10 + 1), 1e-9),
-      );
-      expect(segments.last.sacRate, closeTo(100 / 30 / 2.6, 1e-9));
+      expect(segments!.first.tankId, isNull);
+      expect(segments.last.tankId, 'left');
+      final total = segments.fold(0.0, (sum, s) => sum + s.gasConsumed);
+      expect(total, closeTo(200, 1e-9));
     });
   });
 }

@@ -1528,14 +1528,21 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // The consumption curve splits the cylinders' logged drops, shaped by
     // the transmitters, so it adds up to the dive's own gas and rate with
     // no factor to align it (issue #5308). Drawn where the measured track
-    // would be, open circuit only.
+    // would be, open circuit only. A computer's own analysis splits its own
+    // series' drop: the logged start and end pressures of a cylinder two
+    // computers shared are the primary's.
     List<double>? consumptionPressures;
     if (pressures != null &&
         scopedTankPressures != null &&
         dive.diveMode == DiveMode.oc) {
       final drawdowns = DiveGasDrawdowns.of(
         profile: profile,
-        tanks: tanks,
+        tanks: computerId == null
+            ? tanks
+            : [
+                for (final t in tanks)
+                  t.copyWith(clearStartPressure: true, clearEndPressure: true),
+              ],
         gasSwitches: await scopedGasSwitches(),
         tankPressures: scopedTankPressures,
         environment: environment,

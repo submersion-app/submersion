@@ -50,6 +50,11 @@ typedef _Cylinder = ({
   CylinderDrawdown drawdown,
   double? volume,
   double? referenceRatio,
+
+  /// Whether a switch (or the dive's only cylinder) says when it was
+  /// breathed. One that nothing places is laid over the whole dive for the
+  /// dive's totals, but is never charged a stretch of its own.
+  bool placed,
 });
 
 class DiveGasDrawdowns {
@@ -114,6 +119,16 @@ class DiveGasDrawdowns {
         final series = resolved[tank.id];
         final (start, end) = resolvedTankPressures(tank, series);
         if (start == null || end == null) continue;
+        final usage = onLoop
+            ? null
+            : cylinderUsage(
+                tank: tank,
+                tanks: tanks,
+                profile: profile,
+                gasSwitches: switches,
+                diveEnd: diveEnd,
+                gasUse: window,
+              );
         final windows = onLoop
             ? tankUsageWindows(
                 tank: tank,
@@ -123,18 +138,10 @@ class DiveGasDrawdowns {
                 tanks: tanks,
                 onLoop: true,
               ).without(window.gaps)
-            : cylinderUsage(
-                    tank: tank,
-                    tanks: tanks,
-                    profile: profile,
-                    gasSwitches: switches,
-                    diveEnd: diveEnd,
-                    gasUse: window,
-                  )?.windows ??
-                  // A cylinder with no switch to say when it was breathed
-                  // still gave its gas, and the dive's own RMV counts it
-                  // over the whole dive.
-                  intervals;
+            // A cylinder with no switch to say when it was breathed still
+            // gave its gas, and the dive's own RMV counts it over the whole
+            // dive.
+            : usage?.windows ?? intervals;
         final drawdown = cylinderDrawdown(
           startBar: start,
           endBar: end,
@@ -151,6 +158,9 @@ class DiveGasDrawdowns {
           referenceRatio: reference == null
               ? null
               : referenceBarsPerBar(tank, reference, tanks),
+          // A falling series is direct evidence the cylinder was on the
+          // regulator, whatever a stale switch failed to say.
+          placed: onLoop || usage != null || drawdown.seriesCoverage > 0,
         ));
       }
     }
@@ -170,6 +180,14 @@ class DiveGasDrawdowns {
   /// The drawdown of the cylinder with [tankId], if it has one.
   CylinderDrawdown? drawdownOf(String tankId) =>
       _cylinders.where((c) => c.tank.id == tankId).firstOrNull?.drawdown;
+
+  /// The ids of the cylinders breathed from [from] to [to], as their
+  /// windows place them, in the dive's order.
+  List<String> breathedBetween(int from, int to) => [
+    for (final c in _cylinders)
+      if (c.placed && c.drawdown.breathedSecondsBetween(from, to) > 0)
+        c.tank.id,
+  ];
 
   /// The gas left at [t], in bar of the reference cylinder: what a
   /// consumption curve reads drops from. Cylinders that cannot be related
@@ -191,7 +209,7 @@ class DiveGasDrawdowns {
     if (to <= from) return null;
     final cylinders = tankId == null
         ? _cylinders
-        : _cylinders.where((c) => c.tank.id == tankId).toList();
+        : _cylinders.where((c) => c.tank.id == tankId && c.placed).toList();
     final windows = tankId == null
         ? _within(intervals, from, to)
         : cylinders.isEmpty

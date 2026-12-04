@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/database/database.dart';
@@ -39,6 +40,7 @@ void main() {
   Future<void> insertDive({
     int? cachedWindowMinutes,
     int? surfaceBreathingSeconds,
+    int engineVersion = DerivedMetricsService.version,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
@@ -76,7 +78,7 @@ void main() {
           .insert(
             DiveDerivedMetricsRowsCompanion(
               diveId: const Value('d1'),
-              engineVersion: const Value(4),
+              engineVersion: Value(engineVersion),
               sourceUpdatedAt: const Value(0),
               computedAt: const Value(0),
               gasUseS: Value(cachedWindowMinutes * 60),
@@ -139,6 +141,17 @@ void main() {
       ).sac!;
       expect(points.single.value, closeTo(sac, 1e-9));
     });
+  });
+
+  test('a window an older engine stored is not read (#5308)', () async {
+    // Its rules differ, so the rate reads the runtime and the recorded
+    // depth until the sweep rebuilds it.
+    await insertDive(
+      cachedWindowMinutes: windowMinutes,
+      engineVersion: DerivedMetricsService.version - 1,
+    );
+    final points = await repository.getSacPressurePerDive();
+    expect(points.single.value, closeTo(entity().sac!, 1e-9));
   });
 
   group('minutes entered for breathing at the surface', () {

@@ -256,16 +256,29 @@ class GasAnalysisService {
       onLoop: onLoop,
     );
     if (drawdowns.isEmpty) return null;
+    SacSegment? phaseSegment(({int start, int end, DivePhase phase}) seg) {
+      // A phase on one cylinder is that cylinder's, in its own bar, as the
+      // gas rows are; one that spans a switch counts them all in bar of the
+      // reference.
+      final breathed = drawdowns.breathedBetween(seg.start, seg.end);
+      final only = breathed.length == 1
+          ? tanks.firstWhere((t) => t.id == breathed.single)
+          : null;
+      return _segmentOf(
+        drawdowns.stretch(seg.start, seg.end, tankId: only?.id),
+        profile: profile,
+        start: seg.start,
+        end: seg.end,
+        tankId: only?.id,
+        tankName: only?.name,
+        gasMix: only?.gasMix,
+        phase: seg.phase,
+        type: SacSegmentationType.depthPhase,
+      );
+    }
+
     final segments = <SacSegment>[
-      for (final seg in mergedSegments)
-        ?_segmentOf(
-          drawdowns.stretch(seg.start, seg.end),
-          profile: profile,
-          start: seg.start,
-          end: seg.end,
-          phase: seg.phase,
-          type: SacSegmentationType.depthPhase,
-        ),
+      for (final seg in mergedSegments) ?phaseSegment(seg),
     ];
 
     return segments.isEmpty ? null : segments;
@@ -473,22 +486,25 @@ class GasAnalysisService {
       // Surface minutes the diver entered that the rate counts (issue #2930).
       var surfaceSeconds = 0;
 
+      // A recorded average depth of 0 is none recorded, as the dive's own
+      // rates and SQL read it (issue #5308).
+      final recordedDepth = (dive.avgDepth ?? 0) > 0 ? dive.avgDepth : null;
       if (startBar != null &&
           endBar != null &&
-          (avgDepthDuringUse ?? dive.avgDepth) != null) {
+          (avgDepthDuringUse ?? recordedDepth) != null) {
         // Fall back to the dive's average depth when there are no profile
         // samples in the usage window (older or manually-logged dives store a
         // summary avgDepth but no depth profile). Without this the ambient
         // pressure correction below could not run and SAC by cylinder would be
         // blank for every profileless dive (issue #510).
-        final effectiveAvgDepth = avgDepthDuringUse ?? dive.avgDepth!;
+        final effectiveAvgDepth = avgDepthDuringUse ?? recordedDepth!;
         final pressureUsed = startBar - endBar;
         if (pressureUsed > 0) {
           // An end pressure read off the gauge includes gas breathed at the
           // surface after the computer stopped, so the minutes the diver
           // entered for it count here, at 0 m (issue #2930). A transmitter's
           // last reading holds none of it, as the dive's own SAC reads it.
-          final entered = tank.hasPressureSeries
+          final entered = tank.hasPressureSeries || hasTsData
               ? 0
               : tank.surfaceBreathingDuration?.inSeconds ?? 0;
           final totalSeconds = usageSeconds + entered;

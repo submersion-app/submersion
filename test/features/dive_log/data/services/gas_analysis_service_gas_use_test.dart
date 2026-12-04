@@ -112,7 +112,9 @@ void main() {
     ];
     final d = dive(noTail).copyWith(runtime: const Duration(minutes: 30));
     final rows = service.calculateCylinderSac(dive: d, profile: noTail);
-    expect(d.gasUse, isNull);
+    // The whole recording is the window (#5308).
+    expect(d.gasUse!.seconds, 30 * 60);
     expect(rows.single.usageDuration, const Duration(minutes: 30));
+    expect(rows.single.sacRate, closeTo(d.sac!, 1e-9));
   });
 }

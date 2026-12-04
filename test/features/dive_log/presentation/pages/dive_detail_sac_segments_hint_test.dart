@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
@@ -120,6 +121,9 @@ void main() {
           gasSwitchesProvider(
             dive.id,
           ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+          // The columns come from the analysis above, attributed as each
+          // case needs, rather than from the dive's split drops (#5308).
+          timeSegmentsProvider.overrideWith((ref, key) async => null),
           tankPressuresProvider(
             dive.id,
           ).overrideWith((ref) async => <String, List<TankPressurePoint>>{}),
@@ -258,6 +262,9 @@ void main() {
           gasSwitchesProvider(
             dive.id,
           ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+          // The columns come from the analysis above, attributed as each
+          // case needs, rather than from the dive's split drops (#5308).
+          timeSegmentsProvider.overrideWith((ref, key) async => null),
           tankPressuresProvider(
             dive.id,
           ).overrideWith((ref) async => <String, List<TankPressurePoint>>{}),
