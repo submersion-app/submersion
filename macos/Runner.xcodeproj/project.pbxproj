@@ -40,6 +40,7 @@
 		3531C0DE3531C0DE00000012 /* RendererDartProject.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3531C0DE3531C0DE00000011 /* RendererDartProject.swift */; };
 		FA11CA7E0000000000000002 /* QuitWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11CA7E0000000000000001 /* QuitWatchdog.swift */; };
 		FA11CA7E0000000000000004 /* QuitWatchdogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11CA7E0000000000000003 /* QuitWatchdogTests.swift */; };
+		53460A7E0000000000000002 /* UserUpdateCheckGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53460A7E0000000000000001 /* UserUpdateCheckGateTests.swift */; };
 		C0DEC52110000000000000A2 /* VideoPoster.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC52110000000000000A1 /* VideoPoster.swift */; };
 		C0DEC52110000000000000B2 /* SupplementalVideoDecoders.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC52110000000000000B1 /* SupplementalVideoDecoders.swift */; };
 		C0DEC52110000000000000C2 /* VideoPosterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DEC52110000000000000C1 /* VideoPosterTests.swift */; };
@@ -115,6 +116,7 @@
 		3531C0DE3531C0DE00000011 /* RendererDartProject.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererDartProject.swift; sourceTree = "<group>"; };
 		FA11CA7E0000000000000001 /* QuitWatchdog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitWatchdog.swift; sourceTree = "<group>"; };
 		FA11CA7E0000000000000003 /* QuitWatchdogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuitWatchdogTests.swift; sourceTree = "<group>"; };
+		53460A7E0000000000000001 /* UserUpdateCheckGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserUpdateCheckGateTests.swift; sourceTree = "<group>"; };
 		C0DEC52110000000000000A1 /* VideoPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPoster.swift; sourceTree = "<group>"; };
 		C0DEC52110000000000000B1 /* SupplementalVideoDecoders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupplementalVideoDecoders.swift; sourceTree = "<group>"; };
 		C0DEC52110000000000000C1 /* VideoPosterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoPosterTests.swift; sourceTree = "<group>"; };
@@ -160,6 +162,7 @@
 			children = (
 				331C80D7294CF71000263BE5 /* RunnerTests.swift */,
 				FA11CA7E0000000000000003 /* QuitWatchdogTests.swift */,
+				53460A7E0000000000000001 /* UserUpdateCheckGateTests.swift */,
 				C0DEC52110000000000000C1 /* VideoPosterTests.swift */,
 				C0DEC52110000000000000D1 /* SupplementalVideoDecodersTests.swift */,
 			);
@@ -516,6 +519,7 @@
 			files = (
 				331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */,
 				FA11CA7E0000000000000004 /* QuitWatchdogTests.swift in Sources */,
+				53460A7E0000000000000002 /* UserUpdateCheckGateTests.swift in Sources */,
 				C0DEC52110000000000000C2 /* VideoPosterTests.swift in Sources */,
 				C0DEC52110000000000000D2 /* SupplementalVideoDecodersTests.swift in Sources */,
 			);

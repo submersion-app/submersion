@@ -116,7 +116,6 @@ final updateStatusProvider =
 
 class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
   final Ref _ref;
-  bool _backgroundCheckInFlight = false;
 
   UpdateStatusNotifier(this._ref) : super(const UpToDate()) {
     // Delay initial check to not block app startup
@@ -136,37 +135,27 @@ class UpdateStatusNotifier extends StateNotifier<UpdateStatus> {
     final service = await _ref.read(updateServiceProvider.future);
     if (service == null) return;
 
-    _backgroundCheckInFlight = true;
     state = const Checking();
 
-    try {
-      final result = await service.checkForUpdate();
+    final result = await service.checkForUpdate();
 
-      // Record the check time
-      final prefs = _ref.read(updatePreferencesProvider);
-      await prefs.setLastCheckTime(DateTime.now());
+    // Record the check time
+    final prefs = _ref.read(updatePreferencesProvider);
+    await prefs.setLastCheckTime(DateTime.now());
 
-      if (mounted) {
-        state = result;
-      }
-    } finally {
-      _backgroundCheckInFlight = false;
+    if (mounted) {
+      state = result;
     }
   }
 
   /// User-initiated update check. Uses the platform's interactive UI
   /// (e.g. Sparkle's native dialog on macOS) when available.
   ///
-  /// If a background check is still in flight, waits for it to finish
-  /// before issuing the interactive check. This prevents Sparkle from
-  /// suppressing the dialog due to an in-progress session (#107).
+  /// Hands the request over at once, even while a background check runs.
+  /// Only the platform updater knows when its window can show: on macOS the
+  /// vendored auto_updater_macos holds the request until Sparkle's background
+  /// session ends, which Dart cannot see (#5346).
   Future<void> checkForUpdateInteractively() async {
-    // Wait for any in-flight background check to finish so Sparkle's
-    // SPUUpdater is not mid-session when we request the foreground dialog.
-    if (_backgroundCheckInFlight) {
-      await Future.delayed(const Duration(milliseconds: 500));
-    }
-
     final service = await _ref.read(updateServiceProvider.future);
     if (service == null) return;
 

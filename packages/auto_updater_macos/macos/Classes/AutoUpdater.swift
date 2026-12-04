@@ -44,11 +44,16 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
     var _updater: SPUUpdater?
     var feedURL: URL?
     public var onEvent:((String, NSDictionary) -> Void)?
-    
+    private var _canCheckObservation: NSKeyValueObservation?
+    private lazy var _userCheckGate = UserUpdateCheckGate(
+        canCheck: { [weak self] in self?._updater?.canCheckForUpdates ?? false },
+        check: { [weak self] in self?._updater?.checkForUpdates() }
+    )
+
     override init() {
         super.init()
         let hostBundle: Bundle = Bundle.main
-        
+
         _userDriver = SPUStandardUserDriver(hostBundle: hostBundle, delegate: nil)
         _updater = SPUUpdater(
             hostBundle: hostBundle,
@@ -56,6 +61,13 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
             userDriver: _userDriver!,
             delegate: self
         )
+        // The gate is main-thread only, whichever thread Sparkle changes
+        // the property on.
+        _canCheckObservation = _updater?.observe(\.canCheckForUpdates) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?._userCheckGate.canCheckForUpdatesDidChange()
+            }
+        }
         _updater?.clearFeedURLFromUserDefaults()
         try? _updater?.start()
     }
@@ -69,8 +81,10 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
         try? _updater?.start()
     }
     
+    /// User-initiated check. Waits out a background session instead of being
+    /// dropped by Sparkle (issue #5346).
     public func checkForUpdates() {
-        _updater?.checkForUpdates()
+        _userCheckGate.request()
     }
     
     public func checkForUpdatesInBackground() {
