@@ -53234,6 +53234,27 @@ class AppLocalizationsHe extends AppLocalizations {
       'עשב גבוה בעל ראשים נוצתיים היוצר סבכים צפופים לאורך חופי אגמים, וגבעוליו השקועים מספקים מחסה לדגיגים ולזחלי שפיריות.';
 
   @override
+  String get species_red_scorpionfish_name => 'עקרבון אדום';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'דג עקרב גדול ומנומר באדום, עם גדילי עור על הראש וקוצים ארסיים, השוכב ללא תנועה על קרקעית סלעית בים התיכון ובמזרח האוקיינוס האטלנטי.';
+
+  @override
+  String get species_mediterranean_parrotfish_name => 'תוכידג כרתי';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'דג תוכי של הים התיכון ומזרח האוקיינוס האטלנטי שבו הנקבה היא הצבעונית, אדומה עם כתם אוכף צהוב מאחורי הראש, ואילו הזכר אפור ופשוט.';
+
+  @override
+  String get species_two_banded_seabream_name => 'סרגוס כתפי';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'סרגוס כסוף עם שתי רצועות שחורות רחבות, אחת בעורף ואחת לפני הזנב, השוחה בלהקות מעל שוניות סלעיות בים התיכון ובמזרח האוקיינוס האטלנטי.';
+
+  @override
   String get common_action_done => 'סיום';
 
   @override

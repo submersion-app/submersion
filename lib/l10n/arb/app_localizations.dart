@@ -85841,6 +85841,42 @@ abstract class AppLocalizations {
   /// **'Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae.'**
   String get species_common_reed_desc;
 
+  /// No description provided for @species_red_scorpionfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Scorpionfish'**
+  String get species_red_scorpionfish_name;
+
+  /// No description provided for @species_red_scorpionfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms.'**
+  String get species_red_scorpionfish_desc;
+
+  /// No description provided for @species_mediterranean_parrotfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean Parrotfish'**
+  String get species_mediterranean_parrotfish_name;
+
+  /// No description provided for @species_mediterranean_parrotfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.'**
+  String get species_mediterranean_parrotfish_desc;
+
+  /// No description provided for @species_two_banded_seabream_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-banded Seabream'**
+  String get species_two_banded_seabream_name;
+
+  /// No description provided for @species_two_banded_seabream_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.'**
+  String get species_two_banded_seabream_desc;
+
   /// Dismiss a finished operation
   ///
   /// In en, this message translates to:

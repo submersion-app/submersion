@@ -29,6 +29,15 @@ void main() {
       );
     });
 
+    test('maps the Mediterranean species added in catalog version 4', () {
+      // Issues #5274, #4330 and #4334: without a key a species never shows
+      // as recorded nearby, and the 90% floor above would not notice.
+      final speciesKeys = keys['speciesKeys'] as Map<String, dynamic>;
+      expect(speciesKeys['2334574'], 'sp_red_scorpionfish');
+      expect(speciesKeys['2393905'], 'sp_mediterranean_parrotfish');
+      expect(speciesKeys['5210979'], 'sp_two_banded_seabream');
+    });
+
     test('taxon whitelist is non-empty and plausible', () {
       final taxa = (keys['taxonKeys'] as List).cast<int>();
       expect(taxa, isNotEmpty);

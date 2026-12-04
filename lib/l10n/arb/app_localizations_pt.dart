@@ -54403,6 +54403,27 @@ class AppLocalizationsPt extends AppLocalizations {
       'Gramínea alta de panículas plumosas que forma densos caniçais nas margens dos lagos; os seus caules submersos abrigam alevins e larvas de libélula.';
 
   @override
+  String get species_red_scorpionfish_name => 'Rascasso-vermelho';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Grande peixe-escorpião vermelho e manchado, com apêndices carnudos na cabeça e espinhos venenosos, imóvel em fundos rochosos do Mediterrâneo e do Atlântico oriental.';
+
+  @override
+  String get species_mediterranean_parrotfish_name => 'Veja';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Peixe-papagaio do Mediterrâneo e do Atlântico oriental em que a fêmea é a colorida, vermelha com uma sela amarela atrás da cabeça, enquanto o macho é cinzento e discreto.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Safia';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Sargo prateado com duas largas faixas negras, uma na nuca e outra antes da cauda, que forma cardumes sobre recifes rochosos do Mediterrâneo e do Atlântico oriental.';
+
+  @override
   String get common_action_done => 'Concluído';
 
   @override

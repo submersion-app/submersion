@@ -55149,6 +55149,27 @@ class AppLocalizationsAr extends AppLocalizations {
       'عشب طويل بعناقيد ريشية يشكل أحراشاً كثيفة على شواطئ البحيرات، وتؤوي سيقانه المغمورة صغار الأسماك ويرقات اليعسوب.';
 
   @override
+  String get species_red_scorpionfish_name => 'سمكة العقرب الحمراء';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'سمكة عقرب كبيرة مرقّطة بالأحمر، على رأسها زوائد جلدية وأشواكها سامة، ترقد بلا حراك على القيعان الصخرية في البحر المتوسط وشرق الأطلسي.';
+
+  @override
+  String get species_mediterranean_parrotfish_name => 'سمكة الببغاء المتوسطية';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'سمكة ببغاء من البحر المتوسط وشرق الأطلسي تكون فيها الأنثى هي الملوّنة، حمراء مع بقعة سرجية صفراء خلف الرأس، بينما يبقى الذكر رمادياً باهتاً.';
+
+  @override
+  String get species_two_banded_seabream_name => 'سمكة السرغوس ذات الحزامين';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'سمكة سرغوس فضية بحزامين أسودين عريضين، أحدهما عند القفا والآخر قبل الذيل، تسبح في أسراب فوق الشعاب الصخرية في البحر المتوسط وشرق الأطلسي.';
+
+  @override
   String get common_action_done => 'تم';
 
   @override

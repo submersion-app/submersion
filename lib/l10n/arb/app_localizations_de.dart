@@ -54309,6 +54309,28 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hohes Gras mit federartigen Rispen, das dichte Bestände an Seeufern bildet; seine untergetauchten Halme beherbergen Brut und Libellenlarven.';
 
   @override
+  String get species_red_scorpionfish_name => 'Großer Roter Drachenkopf';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Großer, rot gefleckter Drachenkopf mit Hautlappen am Kopf und giftigen Stacheln, der reglos auf felsigem Grund im Mittelmeer und Ostatlantik liegt.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Europäischer Papageifisch';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Papageifisch des Mittelmeers und Ostatlantiks, bei dem das Weibchen das farbige Tier ist, rot mit gelbem Sattelfleck hinter dem Kopf, während das Männchen schlicht grau bleibt.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Zweibindenbrasse';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Silbrige Brasse mit zwei breiten schwarzen Binden, eine im Nacken und eine vor der Schwanzflosse, die in Schwärmen über Felsriffe im Mittelmeer und Ostatlantik zieht.';
+
+  @override
   String get common_action_done => 'Fertig';
 
   @override

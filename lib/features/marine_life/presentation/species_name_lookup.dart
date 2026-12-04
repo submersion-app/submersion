@@ -705,5 +705,8 @@ String? builtInSpeciesName(AppLocalizations l10n, String id) => switch (id) {
   'sp_curly_leaf_pondweed' => l10n.species_curly_leaf_pondweed_name,
   'sp_water_hyacinth' => l10n.species_water_hyacinth_name,
   'sp_common_reed' => l10n.species_common_reed_name,
+  'sp_red_scorpionfish' => l10n.species_red_scorpionfish_name,
+  'sp_mediterranean_parrotfish' => l10n.species_mediterranean_parrotfish_name,
+  'sp_two_banded_seabream' => l10n.species_two_banded_seabream_name,
   _ => null,
 };
