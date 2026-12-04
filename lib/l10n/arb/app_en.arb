@@ -6155,6 +6155,10 @@
       }
     }
   },
+  "importSummary_conditionsMissing": "{count, plural, =1{1 dive is missing conditions} other{{count} dives are missing conditions}}",
+  "@importSummary_conditionsMissing": {"description": "Import summary row: how many imported dives a conditions fetch could fill (issue #5336)", "placeholders": {"count": {"type": "int"}}},
+  "importSummary_fetchConditions": "Fetch conditions",
+  "@importSummary_fetchConditions": {"description": "Action under the import summary's conditions row that fetches weather for the imported dives (issue #5336)"},
   "diveLog_listPage_groupingPausedBySort": "Trip grouping is off while sorted by {sortName}",
   "diveLog_listPage_groupingPausedAction": "Sort by date",
   "diveLog_listPage_menuGroupTrips": "Group trips",

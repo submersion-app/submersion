@@ -16296,6 +16296,18 @@ abstract class AppLocalizations {
   /// **'Match {count} dives to sites'**
   String importSummary_matchSitesButton(int count);
 
+  /// Import summary row: how many imported dives a conditions fetch could fill (issue #5336)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 dive is missing conditions} other{{count} dives are missing conditions}}'**
+  String importSummary_conditionsMissing(int count);
+
+  /// Action under the import summary's conditions row that fetches weather for the imported dives (issue #5336)
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch conditions'**
+  String get importSummary_fetchConditions;
+
   /// Shown above the dive list when the Group trips toggle is on but the active sort scatters a trip's dives.
   ///
   /// In en, this message translates to:
