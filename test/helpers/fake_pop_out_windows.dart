@@ -1,6 +1,7 @@
 import 'package:submersion/features/pop_out/data/pop_out_channel.dart';
 import 'package:submersion/features/pop_out/data/pop_out_windows.dart';
 import 'package:submersion/features/pop_out/domain/pop_out_messages.dart';
+import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
 
 /// A [PopOutChannel] that records what is sent and lets a test deliver what
 /// the other window would send.
@@ -66,4 +67,20 @@ class FakePopOutWindows implements PopOutWindows {
 
   @override
   Future<PopOutLaunch?> currentLaunch() async => launch;
+}
+
+/// A [PopOutHost] that is open and records the media viewer's moments as
+/// `show:<dive>:<seconds>` and `end`, talking to no window.
+class RecordingPopOutHost extends PopOutHost {
+  final calls = <String>[];
+
+  @override
+  bool build() => true;
+
+  @override
+  void showMediaMoment(String? diveId, int? seconds) =>
+      calls.add('show:$diveId:$seconds');
+
+  @override
+  void endMediaMoment() => calls.add('end');
 }
