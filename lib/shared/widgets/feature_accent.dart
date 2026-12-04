@@ -62,9 +62,11 @@ class FeatureAccentIcon extends ConsumerWidget {
 /// An app-bar title that prefixes the feature's filled nav icon, accent
 /// tinted, when the section-headers toggle is on; plain [Text] otherwise.
 ///
-/// Takes a pre-localized [title] so this shared widget never resolves l10n
-/// itself -- consumers keep their own strings and their tests need no extra
-/// localization delegates.
+/// Takes a pre-localized [title] so this shared widget never requires l10n:
+/// consumers keep their own strings and their tests need no extra
+/// localization delegates. Over a wide master-detail list a plain title is
+/// also the way back to the summary ([MasterDetailSummaryLink], issue #5330),
+/// whose hint is looked up only where localizations are present.
 class FeatureAppBarTitle extends ConsumerWidget {
   const FeatureAppBarTitle({
     super.key,
