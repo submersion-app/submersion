@@ -157,6 +157,52 @@ void main() {
     expect(payload.entitiesOf(ImportEntityType.tags), isEmpty);
   });
 
+  // Issue #5278: a Halcyon Symbios logged into Dive Log names the model only
+  // as Buhlmann, with no ZHL-16 variant. The gradient factors are explicit,
+  // so they import; the algorithm stays the generic `buhlmann` rather than an
+  // invented A/B/C variant.
+  for (final (label, sqlValue) in [
+    ('BUHLMANN', "'BUHLMANN GF: 20/85'"),
+    (
+      'BUHLMANN with the exported trailing newline',
+      "'BUHLMANN GF: 20/85' || char(10)",
+    ),
+    ('Buhlmann in mixed case', "'Buhlmann GF:20 / 85'"),
+    ('Bühlmann with the umlaut', "'Bühlmann GF: 20/85'"),
+    ('Buehlmann spelled with ue', "'BUEHLMANN GF: 20/85'"),
+  ]) {
+    test(
+      'imports gradient factors from $label without a ZHL-16 variant',
+      () async {
+        final payload = await _parse(["UPDATE Logbook SET Gas=$sqlValue"]);
+        final dive = payload.entitiesOf(ImportEntityType.dives).single;
+        expect(dive['decoAlgorithm'], 'buhlmann');
+        expect(dive['gradientFactorLow'], 20);
+        expect(dive['gradientFactorHigh'], 85);
+        expect(dive['notes'], isNull);
+      },
+    );
+  }
+
+  test('keeps an invalid Buhlmann gradient factor pair as notes', () async {
+    final payload = await _parse([
+      "UPDATE Logbook SET Gas='BUHLMANN GF: 90/20'",
+    ]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['decoAlgorithm'], isNull);
+    expect(dive['gradientFactorLow'], isNull);
+    expect(dive['gradientFactorHigh'], isNull);
+    expect(dive['notes'], 'Gas / computer settings: BUHLMANN GF: 90/20');
+  });
+
+  test('keeps an unknown algorithm with gradient factors as notes', () async {
+    final payload = await _parse(["UPDATE Logbook SET Gas='VPM-B GF: 20/85'"]);
+    final dive = payload.entitiesOf(ImportEntityType.dives).single;
+    expect(dive['decoAlgorithm'], isNull);
+    expect(dive['gradientFactorLow'], isNull);
+    expect(dive['notes'], 'Gas / computer settings: VPM-B GF: 20/85');
+  });
+
   test('imports gauge mode and preserves unknown values', () async {
     final payload = await _parse([
       "UPDATE Logbook SET Gas='Gauge', Water=99, Entry=99, SupplyType='99', "
