@@ -1,4 +1,4 @@
-// Issue #5240. A peer below v410 sends no printed runtime with a plan.
+// Issue #5240. A peer below v411 sends no printed runtime with a plan.
 // Keeping ours when the peer changed the plan's runtime would show the old
 // plan's figure in the saved plans lists, so the plan lands with none and
 // the lists round its total until it is next saved here.

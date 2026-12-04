@@ -35,7 +35,7 @@ void main() {
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    // A later rung may raise it (v410 did); this one did not.
+    // A later rung may raise it (v411 did); this one did not.
     expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(403));
   });
 

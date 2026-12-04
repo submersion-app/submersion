@@ -1,6 +1,6 @@
-// Issue #5240, through the real merge path. v410 added
+// Issue #5240, through the real merge path. v411 added
 // dive_plans.summary_printed_runtime_minutes, the runtime a plan's own table
-// prints. The floor holds readers below 410, but it is one-directional: an
+// prints. The floor holds readers below 411, but it is one-directional: an
 // older peer's plan payloads still arrive here, WITHOUT the key, and the
 // #474 overlay refills omitted keys from the local row. A peer that changed
 // the plan's runtime must not leave this device listing the old figure.
@@ -34,7 +34,7 @@ void main() {
   test('the floor holds readers that cannot carry the printed runtime', () {
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(410),
+      greaterThanOrEqualTo(411),
     );
   });
 
@@ -57,7 +57,7 @@ void main() {
     return Map<String, dynamic>.from(row);
   }
 
-  /// [row] as a pre-v410 peer republishes it, edited by [edit], with a
+  /// [row] as a pre-v411 peer republishes it, edited by [edit], with a
   /// strictly newer clock so it wins last-writer-wins.
   Future<Map<String, dynamic>> pullPeerEdit(
     Map<String, dynamic> row,

@@ -66,8 +66,8 @@ String? _compositeId(Object? left, Object? right) {
 /// the code is read afresh from the peer's text; one that leaves the
 /// country alone keeps ours.
 ///
-/// Likewise a plan's `summaryPrintedRuntimeMinutes` (v410) is the runtime
-/// its own table prints for its `summaryRuntimeSeconds`. A pre-v410 peer
+/// Likewise a plan's `summaryPrintedRuntimeMinutes` (v411) is the runtime
+/// its own table prints for its `summaryRuntimeSeconds`. A pre-v411 peer
 /// that CHANGES the runtime sends no printed figure, and keeping ours would
 /// show the old plan's runtime in the saved plans lists, so the plan lands
 /// with none and the lists round its total until it is next saved; one

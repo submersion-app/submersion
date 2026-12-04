@@ -10,7 +10,7 @@ void main() {
   test('v409 is in the migration ladder', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(409));
     expect(AppDatabase.migrationVersions, contains(409));
-    // A later rung may raise it (v410 did); this one did not.
+    // A later rung may raise it (v411 did); this one did not.
     expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(409));
   });
 

@@ -110,7 +110,7 @@ void main() {
       );
     });
 
-    test('a plan saved before v410 falls back to its rounded total', () async {
+    test('a plan saved before v411 falls back to its rounded total', () async {
       await plans.savePlan(
         _shortLegsPlan(),
         summary: PlanSummaryData(

@@ -728,7 +728,7 @@ class DivePlanSummary extends Equatable {
   final int? ttsSeconds;
 
   /// The runtime its own table prints, in minutes (#5240); null if saved
-  /// before v410. Show [listedRuntimeMinutes].
+  /// before v411. Show [listedRuntimeMinutes].
   final int? printedRuntimeMinutes;
   final PlanMode mode;
 
