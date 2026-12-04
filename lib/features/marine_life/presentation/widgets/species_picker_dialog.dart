@@ -302,10 +302,15 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
       );
     }
 
-    // Group by category
+    // Group by category, each listed by the names on screen: the catalog
+    // arrives ordered by the stored English names (issue #656).
     final grouped = <SpeciesCategory, List<Species>>{};
     for (final species in filtered) {
       grouped.putIfAbsent(species.category, () => []).add(species);
+    }
+    final l10n = context.l10n;
+    for (final MapEntry(:key, :value) in grouped.entries.toList()) {
+      grouped[key] = speciesInDisplayOrder(value, l10n);
     }
 
     return ListView.builder(

@@ -826,7 +826,14 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     return [
       _sectionTitle(l10n.pdf_sectionMarineLife),
       pw.SizedBox(height: 6),
-      ...dive.sightings.expand((s) => _sightingLines(s, l10n)),
+      // By the names printed (issue #656). A dive's sightings carry no
+      // category here, and the list shows none, so one alphabetical run.
+      ...inSpeciesNameOrder(
+        dive.sightings,
+        l10n,
+        idOf: (s) => s.speciesId,
+        nameOf: (s) => s.speciesName,
+      ).expand((s) => _sightingLines(s, l10n)),
       pw.SizedBox(height: 14),
     ];
   }

@@ -218,7 +218,12 @@ class _SpeciesManagePageState extends ConsumerState<SpeciesManagePage> {
             ref.read(speciesCatalogQueryProvider.notifier).state = null,
       );
     }
-    final filtered = _visibleSpecies(allSpecies, category);
+    // The catalog arrives ordered by the stored English names; list it by
+    // the names on screen (issue #656).
+    final filtered = speciesInDisplayOrder(
+      _visibleSpecies(allSpecies, category),
+      context.l10n,
+    );
 
     if (filtered.isEmpty) {
       return Center(

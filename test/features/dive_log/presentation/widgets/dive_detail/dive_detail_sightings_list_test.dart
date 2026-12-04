@@ -9,6 +9,10 @@ import 'package:submersion/features/media/domain/entities/species_media_count.da
 import '../../../../../helpers/mock_providers.dart';
 import '../../../../../helpers/test_app.dart';
 
+/// The name of the [i]th species of [_sightings], padded so the names'
+/// text order is their index order, as the repository delivers them.
+String _name(int i) => 'Species ${i.toString().padLeft(2, '0')}';
+
 /// A long species list on the dive page (issue #5067).
 List<Sighting> _sightings(int n) => [
   for (var i = 0; i < n; i++)
@@ -16,7 +20,7 @@ List<Sighting> _sightings(int n) => [
       id: 's$i',
       diveId: 'd1',
       speciesId: 'sp$i',
-      speciesName: 'Species $i',
+      speciesName: _name(i),
       speciesCategory: SpeciesCategory.fish,
     ),
 ];
@@ -29,13 +33,14 @@ Future<void> _pump(
   Map<String, SpeciesMediaCount> mediaCounts = const {},
   void Function(Sighting)? onOpen,
   void Function(Sighting)? onOpenMedia,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     testApp(
-      locale: const Locale('en'),
+      locale: locale,
       overrides: await getBaseOverrides(),
       child: Scaffold(
         body: SingleChildScrollView(
@@ -60,6 +65,28 @@ Future<void> _pump(
 }
 
 void main() {
+  // Issue #656: the sightings arrive ordered by the stored English names. A
+  // collapsed list must cut the list as shown, so a species German files
+  // first is among the rows shown.
+  testWidgets('a collapsed list cuts by the names shown', (tester) async {
+    await _pump(tester, locale: const Locale('de'), [
+      ..._sightings(kSightingsCollapseAbove),
+      const Sighting(
+        id: 'walleye',
+        diveId: 'd1',
+        speciesId: 'sp_walleye',
+        speciesName: 'Walleye',
+        speciesCategory: SpeciesCategory.fish,
+      ),
+    ]);
+
+    expect(find.text('Amerikanischer Zander'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Amerikanischer Zander')).dy,
+      lessThan(tester.getTopLeft(find.text(_name(0))).dy),
+    );
+  });
+
   testWidgets('a short list shows every species and no toggle', (tester) async {
     await _pump(tester, _sightings(kSightingsCollapseAbove));
 
@@ -80,17 +107,14 @@ void main() {
       find.byType(DiveSightingRow),
       findsNWidgets(kSightingsCollapsedCount),
     );
-    expect(find.text('Species 0'), findsOneWidget);
-    expect(
-      find.text('Species ${kSightingsCollapsedCount - 1}'),
-      findsOneWidget,
-    );
-    expect(find.text('Species $kSightingsCollapsedCount'), findsNothing);
+    expect(find.text(_name(0)), findsOneWidget);
+    expect(find.text(_name(kSightingsCollapsedCount - 1)), findsOneWidget);
+    expect(find.text(_name(kSightingsCollapsedCount)), findsNothing);
 
     await tester.tap(find.text('Show all (14)'));
     await tester.pumpAndSettle();
     expect(find.byType(DiveSightingRow), findsNWidgets(14));
-    expect(find.text('Species 13'), findsOneWidget);
+    expect(find.text(_name(13)), findsOneWidget);
 
     await tester.tap(find.text('Show fewer'));
     await tester.pumpAndSettle();
@@ -104,7 +128,7 @@ void main() {
     Sighting? opened;
     await _pump(tester, _sightings(3), onOpen: (s) => opened = s);
 
-    await tester.tap(find.text('Species 1'));
+    await tester.tap(find.text(_name(1)));
     expect(opened?.speciesId, 'sp1');
   });
 
@@ -126,9 +150,9 @@ void main() {
   ) async {
     await _pump(tester, _sightings(4), width: 900);
 
-    final first = tester.getTopLeft(find.text('Species 0'));
-    final second = tester.getTopLeft(find.text('Species 1'));
-    final third = tester.getTopLeft(find.text('Species 2'));
+    final first = tester.getTopLeft(find.text(_name(0)));
+    final second = tester.getTopLeft(find.text(_name(1)));
+    final third = tester.getTopLeft(find.text(_name(2)));
     expect(second.dy, first.dy);
     expect(second.dx, greaterThan(first.dx));
     expect(third.dx, first.dx);
@@ -153,8 +177,8 @@ void main() {
   testWidgets('a phone-width card keeps one column', (tester) async {
     await _pump(tester, _sightings(4), width: 400);
 
-    final first = tester.getTopLeft(find.text('Species 0'));
-    final second = tester.getTopLeft(find.text('Species 1'));
+    final first = tester.getTopLeft(find.text(_name(0)));
+    final second = tester.getTopLeft(find.text(_name(1)));
     expect(second.dx, first.dx);
     expect(second.dy, greaterThan(first.dy));
   });

@@ -34,9 +34,10 @@ void main() {
     required List<Species> species,
     Map<String, int> sightingCounts = const {},
     List<Override> extra = const [],
+    Locale locale = const Locale('en'),
   }) {
     return testApp(
-      locale: const Locale('en'),
+      locale: locale,
       overrides: [
         _visibleSpeciesProvider.overrideWith((ref) => species),
         speciesListNotifierProvider.overrideWith(
@@ -51,6 +52,34 @@ void main() {
       child: const SpeciesManagePage(),
     );
   }
+
+  // Issue #656: the catalog arrives ordered by the stored English names; the
+  // list follows the names it shows.
+  testWidgets('built-in species list in the order of their shown names', (
+    tester,
+  ) async {
+    Species shark(String id, String name) => _species(
+      id: id,
+      name: name,
+      isBuiltIn: true,
+      category: SpeciesCategory.shark,
+    );
+    await tester.pumpWidget(
+      host(
+        locale: const Locale('de'),
+        species: [
+          shark('sp_great_white_shark', 'Great White Shark'),
+          shark('sp_nurse_shark', 'Nurse Shark'),
+          shark('sp_whale_shark', 'Whale Shark'),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Ammenhai'), lessThan(top('Walhai')));
+    expect(top('Walhai'), lessThan(top('Weißer Hai')));
+  });
 
   testWidgets('the last species clears the Add button (#2029)', (tester) async {
     await tester.pumpWidget(

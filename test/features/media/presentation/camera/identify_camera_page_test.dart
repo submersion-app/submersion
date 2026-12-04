@@ -6,12 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/media/presentation/camera/identify_camera.dart';
 import 'package:submersion/features/media/presentation/camera/identify_camera_page.dart';
 import 'package:submersion/features/media/presentation/camera/live_label_overlay.dart';
 import 'package:submersion/features/species_id/data/camera/camera_frame_jpeg.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/pack_candidate.dart';
 import 'package:submersion/features/species_id/domain/entities/vision_analysis.dart';
 import 'package:submersion/features/species_id/domain/services/live_naming_controller.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
@@ -30,7 +32,7 @@ class _LiveService extends RecordingIdentificationService {
     return (
       analyze: (Uint8List _) async =>
           const VisionAnalysis(imageWidth: 1, imageHeight: 1, detections: []),
-      name: (List<VisionDetection> _) async => const <String?>[],
+      name: (List<VisionDetection> _) async => const <PackCandidate?>[],
     );
   }
 
@@ -239,6 +241,8 @@ void main() {
   testWidgets('labels name an animal as a suggestion', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: SizedBox(
           width: 300,
           height: 400,
@@ -246,12 +250,17 @@ void main() {
             labels: LiveLabels.boxes([
               LiveBox(
                 box: IdentificationBox(x: 0.1, y: 0.1, width: 0.3, height: 0.2),
-                name: 'Clownfish',
+                candidate: PackCandidate(
+                  gbifKey: 1,
+                  scientificName: 'Amphiprion ocellaris',
+                  commonName: 'Clownfish',
+                  category: SpeciesCategory.fish,
+                ),
                 track: 0,
               ),
               LiveBox(
                 box: IdentificationBox(x: 0.5, y: 0.5, width: 0.2, height: 0.2),
-                name: null,
+                candidate: null,
                 track: 1,
               ),
             ]),
@@ -262,6 +271,40 @@ void main() {
 
     expect(find.text('Clownfish?'), findsOneWidget);
     expect(find.byKey(const ValueKey('live_box_1')), findsOneWidget);
+  });
+
+  // Issue #656: a catalogue species is named in the diver's language.
+  testWidgets('a catalogue species is labelled in the locale', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SizedBox(
+          width: 300,
+          height: 400,
+          child: LiveLabelOverlay(
+            labels: LiveLabels.boxes([
+              LiveBox(
+                box: IdentificationBox(x: 0.1, y: 0.1, width: 0.3, height: 0.2),
+                candidate: PackCandidate(
+                  gbifKey: 2,
+                  scientificName: 'Rhincodon typus',
+                  commonName: 'Whale Shark',
+                  category: SpeciesCategory.shark,
+                  catalogId: 'sp_whale_shark',
+                ),
+                track: 0,
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Walhai?'), findsOneWidget);
+    expect(find.text('Whale Shark?'), findsNothing);
   });
 
   test('only Android keeps frames coming while recording', () {

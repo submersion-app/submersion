@@ -334,6 +334,52 @@ class _Ctx {
     QueryValue? value,
     String alias,
   ) {
+    // Built after the column's own match, so its values bind after the
+    // column's, in the order the SQL is written.
+    final own = _columnPredicate(f, op, value, alias);
+    final translated = f.translated;
+    if (translated == null) return own;
+    return _withTranslations(translated, op, value, alias, own);
+  }
+
+  /// [own] widened to the rows whose translation [translated] finds the
+  /// value in (issue #656): `=`, `in` and `contains` also match them, and
+  /// `!=` leaves them out. Emptiness is the column's alone.
+  String _withTranslations(
+    TranslatedTextMatch translated,
+    QueryOp op,
+    QueryValue? value,
+    String alias,
+    String own,
+  ) {
+    final (whole, texts) = switch (op) {
+      QueryOp.contains => (false, [(value as StringValue).value]),
+      QueryOp.eq || QueryOp.neq => (true, [(value as StringValue).value]),
+      QueryOp.inList => (
+        true,
+        [for (final v in (value as ListValue).items) (v as StringValue).value],
+      ),
+      _ => (true, const <String>[]),
+    };
+    final ids = {
+      for (final text in texts) ...translated.values(text, whole: whole),
+    }.toList();
+    if (ids.isEmpty) return own;
+    final marks = List.filled(ids.length, '?').join(', ');
+    final rows = substituteRow(
+      translated.sql,
+      alias,
+    ).replaceAll('{values}', marks);
+    params.addAll(ids);
+    return op == QueryOp.neq ? '($own AND NOT ($rows))' : '($own OR ($rows))';
+  }
+
+  String _columnPredicate(
+    QueryField f,
+    QueryOp op,
+    QueryValue? value,
+    String alias,
+  ) {
     // Each read of the column is expanded where it is written, before the
     // value it is compared with is bound (its diver token binds too).
     String col() => _field(f.sql, alias);
