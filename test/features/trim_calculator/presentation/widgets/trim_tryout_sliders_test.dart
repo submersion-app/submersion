@@ -87,8 +87,8 @@ void main() {
     WidgetTester tester,
     Key key,
   ) {
-    // The sliders' theme sets no padding, so the Slider's own box is its
-    // drawn slider's.
+    // The sliders' theme sets a zero padding, so the Slider's own box is
+    // its drawn slider's.
     final finder = find.byKey(key);
     final box = tester.renderObject<RenderBox>(finder);
     final theme = SliderTheme.of(tester.element(finder));
