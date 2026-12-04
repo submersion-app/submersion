@@ -430,7 +430,11 @@ EsotDose _loggedEsot(SeriesFollow? follow) {
           entry: dive.start,
           exit: dive.end,
           esot: dive.esot ?? 0,
-          gas: dive.esot == null ? EsotGas.unknown : EsotGas.enriched,
+          // Not analysed: unknown. Analysed: what its analysis read, a
+          // gauge dive staying unknown and a loop a rebreather.
+          gas: dive.esot == null
+              ? EsotGas.unknown
+              : dive.esotGas ?? EsotGas.enriched,
         ),
     ],
     diveId: follow.followed.id,

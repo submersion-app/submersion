@@ -66,6 +66,7 @@ final seriesFollowProvider = FutureProvider.autoDispose
             otu: analysis?.o2Exposure.otu,
             maxDepth: dive.maxDepth,
             esot: analysis?.o2Exposure.esot,
+            esotGas: analysis?.esotGas,
           ),
         );
       }

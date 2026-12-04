@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
@@ -220,6 +221,36 @@ void main() {
         .afterInterval(const Duration(hours: 2));
     expect(first.state.initialEsot!.dose, closeTo(expected.dose, 1e-9));
     expect(first.state.initialEsotRun, isNull);
+  });
+
+  test('the logged fallback keeps a gauge dive\'s minimum and a loop\'s '
+      'rebreather flag', () {
+    final followedEnd = DateTime.utc(2026, 10, 25, 11);
+    final follow = SeriesFollow(
+      loggedDives: [
+        seriesLoggedDive(
+          'gauge',
+          followedEnd.subtract(const Duration(hours: 3)),
+        ).copyWith(esot: 0, esotGas: EsotGas.unknown),
+        seriesLoggedDive(
+          'ccr',
+          followedEnd,
+        ).copyWith(esot: 200, esotGas: EsotGas.rebreather),
+      ],
+    );
+    final series = followDive(
+      PlanSeries.single(seriesDiveState()),
+      follow,
+      surfaceInterval: const Duration(hours: 2),
+      newId: idSequence('g'),
+    );
+    final carried = computeSeries(
+      series.dives,
+      config: _config,
+      follow: series.follow,
+    ).first.state.initialEsot!;
+    expect(carried.isMinimum, isTrue);
+    expect(carried.includesRebreather, isTrue);
   });
 
   test('a dived dive carries its logged ESOT, not its plan\'s', () {

@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/esot_gas.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
@@ -31,6 +32,11 @@ class SeriesLoggedDive extends Equatable {
   /// followed dive's own status cannot be read; null like [otu].
   final double? esot;
 
+  /// What the dive breathed, as its analysis read it: with [esot], so the
+  /// fallback keeps a gauge dive's unknown dose and a loop's rebreather
+  /// flag. Null like [esot].
+  final EsotGas? esotGas;
+
   const SeriesLoggedDive({
     required this.id,
     this.diveNumber,
@@ -41,6 +47,7 @@ class SeriesLoggedDive extends Equatable {
     this.otu,
     this.maxDepth,
     this.esot,
+    this.esotGas,
   });
 
   SeriesLoggedDive copyWith({
@@ -53,6 +60,7 @@ class SeriesLoggedDive extends Equatable {
     double? otu,
     double? maxDepth,
     double? esot,
+    EsotGas? esotGas,
   }) {
     return SeriesLoggedDive(
       id: id ?? this.id,
@@ -64,6 +72,7 @@ class SeriesLoggedDive extends Equatable {
       otu: otu ?? this.otu,
       maxDepth: maxDepth ?? this.maxDepth,
       esot: esot ?? this.esot,
+      esotGas: esotGas ?? this.esotGas,
     );
   }
 
@@ -78,6 +87,7 @@ class SeriesLoggedDive extends Equatable {
     otu,
     maxDepth,
     esot,
+    esotGas,
   ];
 }
 
