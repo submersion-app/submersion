@@ -33,7 +33,7 @@ void main() {
         .insert(
           DiveSitesCompanion(
             id: Value('site-$id'),
-            name: Value('Site $id'),
+            name: const Value('Le Fort'),
             city: Value(city),
             island: Value(island),
             region: Value(region),
@@ -76,5 +76,17 @@ void main() {
 
     expect(summaries.single.siteIsland, 'Gozo');
     expect(summaries.single.siteLocation, 'Gozo · Malta');
+  });
+
+  // The row names the town, so a search for the town finds the dive.
+  test('search finds a dive by its site city or island', () async {
+    await insertDiveAtSite(id: 'malo', city: 'St Malo', country: 'France');
+    await insertDiveAtSite(id: 'gozo', island: 'Gozo', country: 'Malta');
+
+    final byCity = await repository.searchDiveSummaries('malo');
+    final byIsland = await repository.searchDiveSummaries('gozo');
+
+    expect(byCity.map((s) => s.id), ['malo']);
+    expect(byIsland.map((s) => s.id), ['gozo']);
   });
 }
