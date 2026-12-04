@@ -3,6 +3,8 @@
 // (The directory is src, not lib, so that relative import passes the
 // linter.)
 
+import 'package:path/path.dart' as p;
+
 /// App locales, in the order the ARB files are listed.
 const List<String> appLocales = [
   'en',
@@ -255,5 +257,91 @@ Map<String, String> applyCuratedNames(
           : (entry.key == 'en' || entry.value == taxonEnglish)
           ? curatedEnglish
           : entry.value,
+  };
+}
+
+/// The files of one batch of catalog additions under
+/// `tool/data/species_batches/`: the hand-written seed, optional name
+/// overrides and the localized names the generator writes.
+class SpeciesBatchPaths {
+  const SpeciesBatchPaths({
+    required this.seed,
+    required this.overrides,
+    required this.localized,
+  });
+
+  final String seed;
+  final String overrides;
+  final String localized;
+}
+
+const String _seedSuffix = '_seed.json';
+
+/// `x/med_seed.json` -> `x/med_name_overrides.json` and
+/// `x/med_localized.json`. Throws [ArgumentError] for any path whose file
+/// name is not `<batch>_seed.json`.
+SpeciesBatchPaths speciesBatchPaths(String seedPath) {
+  final name = p.basename(seedPath);
+  if (!name.endsWith(_seedSuffix) || name.length == _seedSuffix.length) {
+    throw ArgumentError.value(
+      seedPath,
+      'seedPath',
+      'must name a <batch>$_seedSuffix file',
+    );
+  }
+  final dir = p.dirname(seedPath);
+  final batch = name.substring(0, name.length - _seedSuffix.length);
+  return SpeciesBatchPaths(
+    seed: seedPath,
+    overrides: p.join(dir, '${batch}_name_overrides.json'),
+    localized: p.join(dir, '${batch}_localized.json'),
+  );
+}
+
+/// Refuses a seed that would collide with [catalogRows] or with itself, or
+/// that lacks a description in any of [appLocales]. A collision is an error,
+/// never a skip, so a batch cannot be applied twice.
+void validateSpeciesSeed(
+  List<Map<String, dynamic>> seed,
+  List<Map<String, dynamic>> catalogRows,
+) {
+  final existingIds = catalogRows.map((r) => r['id']).toSet();
+  final existingSci = catalogRows
+      .map((r) => r['scientificName'])
+      .whereType<String>()
+      .toSet();
+  final seenIds = <String>{};
+  for (final entry in seed) {
+    final id = entry['id'] as String;
+    speciesSlug(id);
+    if (!seenIds.add(id)) throw StateError('$id appears twice in the seed');
+    if (existingIds.contains(id)) {
+      throw StateError('$id already in the catalog');
+    }
+    if (existingSci.contains(entry['scientificName'])) {
+      throw StateError('${entry['scientificName']} already in the catalog');
+    }
+    final descriptions = entry['description'] as Map<String, dynamic>;
+    for (final locale in appLocales) {
+      final text = descriptions[locale];
+      if (text is! String || text.isEmpty) {
+        throw StateError('$id lacks a $locale description');
+      }
+    }
+  }
+}
+
+/// The catalog after appending [added]: version raised by one, the
+/// `retired` map carried over untouched (omitted when the catalog has none),
+/// and the existing rows kept in order ahead of the new ones.
+Map<String, dynamic> nextCatalog(
+  Map<String, dynamic> catalog,
+  List<Map<String, dynamic>> added,
+) {
+  final version = catalog['version'] is int ? catalog['version'] as int : 0;
+  return {
+    'version': version + 1,
+    if (catalog.containsKey('retired')) 'retired': catalog['retired'],
+    'species': [...(catalog['species'] as List), ...added],
   };
 }

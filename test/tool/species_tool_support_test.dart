@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import '../../tool/src/species_tool_support.dart';
 
@@ -172,5 +173,102 @@ void main() {
     expect(out['de'], 'Forellenbarsch');
     expect(out['ar'], 'Largemouth Bass');
     expect(out['he'], 'בס גדול פה');
+  });
+
+  group('species batches', () {
+    Map<String, dynamic> seedRow({
+      String id = 'sp_new_fish',
+      String scientificName = 'Novus piscis',
+      Iterable<String> locales = appLocales,
+    }) => {
+      'id': id,
+      'scientificName': scientificName,
+      'commonName': 'New Fish',
+      'description': {for (final l in locales) l: 'Desc $l'},
+    };
+
+    final catalogRows = [
+      {'id': 'sp_old_fish', 'scientificName': 'Vetus piscis'},
+    ];
+
+    test('speciesBatchPaths derives the overrides and localized files', () {
+      final paths = speciesBatchPaths(p.join('a', 'med_seed.json'));
+
+      expect(paths.seed, p.join('a', 'med_seed.json'));
+      expect(paths.overrides, p.join('a', 'med_name_overrides.json'));
+      expect(paths.localized, p.join('a', 'med_localized.json'));
+    });
+
+    test('speciesBatchPaths refuses a path that is not a seed file', () {
+      expect(() => speciesBatchPaths('med.json'), throwsArgumentError);
+      expect(() => speciesBatchPaths('_seed.json'), throwsArgumentError);
+    });
+
+    test('validateSpeciesSeed accepts new rows described in every locale', () {
+      validateSpeciesSeed([seedRow()], catalogRows);
+    });
+
+    test('validateSpeciesSeed refuses an id or scientific name already in the '
+        'catalog', () {
+      expect(
+        () => validateSpeciesSeed([seedRow(id: 'sp_old_fish')], catalogRows),
+        throwsStateError,
+      );
+      expect(
+        () => validateSpeciesSeed([
+          seedRow(scientificName: 'Vetus piscis'),
+        ], catalogRows),
+        throwsStateError,
+      );
+    });
+
+    test('validateSpeciesSeed refuses an id listed twice in the seed', () {
+      expect(
+        () => validateSpeciesSeed([seedRow(), seedRow()], catalogRows),
+        throwsStateError,
+      );
+    });
+
+    test('validateSpeciesSeed refuses a malformed id', () {
+      expect(
+        () => validateSpeciesSeed([seedRow(id: 'New Fish')], catalogRows),
+        throwsFormatException,
+      );
+    });
+
+    test('validateSpeciesSeed refuses a row missing a locale description', () {
+      expect(
+        () => validateSpeciesSeed([
+          seedRow(locales: appLocales.where((l) => l != 'ja')),
+        ], catalogRows),
+        throwsStateError,
+      );
+    });
+
+    test('nextCatalog bumps the version, keeps retired and appends rows', () {
+      final rowA = {'id': 'sp_a'};
+      final rowB = {'id': 'sp_b'};
+
+      final next = nextCatalog(
+        {
+          'version': 3,
+          'retired': {'sp_old': 'sp_new'},
+          'species': [rowA],
+        },
+        [rowB],
+      );
+
+      expect(next.keys, ['version', 'retired', 'species']);
+      expect(next['version'], 4);
+      expect(next['retired'], {'sp_old': 'sp_new'});
+      expect(next['species'], [rowA, rowB]);
+    });
+
+    test('nextCatalog writes no retired key when the catalog had none', () {
+      final next = nextCatalog({'species': <Map<String, dynamic>>[]}, const []);
+
+      expect(next.keys, ['version', 'species']);
+      expect(next['version'], 1);
+    });
   });
 }
