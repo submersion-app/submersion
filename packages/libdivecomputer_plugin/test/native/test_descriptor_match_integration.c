@@ -341,6 +341,31 @@ static void test_seac_cable_only_models_stay_off_ble(void) {
     printf("PASS: test_seac_cable_only_models_stay_off_ble\n");
 }
 
+// Issue #5294: a Mares Genius advertises "Mares Genius", with the vendor word
+// in front. dc_filter_mares prefix-matches that name for EVERY Mares BLE row,
+// and it is neither the product "Genius" nor prefixed by it, so the matcher
+// fell back to the first family row and the scan announced a "Mares Smart".
+// The alias resolves it by product; the Genius has a model code of its own
+// (0x1C), which the result pins as well.
+static void test_mares_genius_resolves_to_genius(void) {
+    expect_ble_match("Mares Genius", "Genius", 0x1C);
+    expect_ble_match("mares genius", "Genius", 0x1C);
+    expect_ble_match("Mares Genius 1234567", "Genius", 0x1C);
+    printf("PASS: test_mares_genius_resolves_to_genius\n");
+}
+
+// The Genius alias must not move the other Mares BLE names, which resolve
+// through the exact-name and prefix tiebreakers. "Mares bluelink pro" is the
+// Bluetooth adapter for cable-only computers: it names no model, so it stays
+// on the family row and the download detects the model from the device.
+static void test_other_mares_names_unchanged(void) {
+    expect_ble_match("Sirius", "Sirius", 0x2F);
+    expect_ble_match("Quad2", "Quad 2", 0x32);
+    expect_ble_match("Puck4", "Puck 4", 0x35);
+    expect_ble_match("Mares bluelink pro", "Smart", 0x10);
+    printf("PASS: test_other_mares_names_unchanged\n");
+}
+
 int main(void) {
     test_hud_resolves_to_g2_hud();
     test_other_short_aliases_resolve();
@@ -364,6 +389,8 @@ int main(void) {
     test_seac_tablet_padded_names_resolve();
     test_seac_vendor_word_spellings_resolve();
     test_seac_cable_only_models_stay_off_ble();
+    test_mares_genius_resolves_to_genius();
+    test_other_mares_names_unchanged();
     printf("\nAll descriptor match integration tests passed.\n");
     return 0;
 }
