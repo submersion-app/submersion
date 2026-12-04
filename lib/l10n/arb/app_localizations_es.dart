@@ -67680,7 +67680,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_term_esot_body =>
-      'La ESOT pondera cada minuto por la ppO2 elevada a 2,285 y se arrastra de una inmersión a otra, recuperándose entre inmersiones hasta que un descanso de 12 h la borra. DMAC 35 la limita a 660 el primer día de una serie, 500 los días 2 a 5 y 450 después, y el día más alto de la serie permite 7, 5 o 1 días de buceo antes de dos días libres.';
+      'La ESOT pondera cada minuto por la ppO2 elevada a 2,285 y se arrastra de una inmersión a otra, recuperándose entre inmersiones hasta que un descanso de 12 h la borra. DMAC 35 (revisión 1, escrita para buceadores profesionales) la limita a 660 el primer día de una serie, 500 los días 2 a 5 y 450 después, y el día más alto de la serie permite 7, 5 o 1 días de buceo antes de dos días libres.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 máxima';

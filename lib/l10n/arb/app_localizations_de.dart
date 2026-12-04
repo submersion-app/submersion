@@ -67497,7 +67497,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get info_term_esot_body =>
-      'ESOT gewichtet jede Minute mit dem ppO2 hoch 2,285 und wird von Tauchgang zu Tauchgang mitgenommen, wobei sie sich zwischen den Tauchgängen abbaut, bis eine Pause von 12 h sie löscht. DMAC 35 begrenzt sie auf 660 am ersten Tag einer Serie, 500 an den Tagen 2 bis 5 und danach 450, und der höchste Tag der Serie erlaubt 7, 5 oder 1 Tauchtage vor zwei freien Tagen.';
+      'ESOT gewichtet jede Minute mit dem ppO2 hoch 2,285 und wird von Tauchgang zu Tauchgang mitgenommen, wobei sie sich zwischen den Tauchgängen abbaut, bis eine Pause von 12 h sie löscht. DMAC 35 (Revision 1, für Berufstaucher geschrieben) begrenzt sie auf 660 am ersten Tag einer Serie, 500 an den Tagen 2 bis 5 und danach 450, und der höchste Tag der Serie erlaubt 7, 5 oder 1 Tauchtage vor zwei freien Tagen.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';

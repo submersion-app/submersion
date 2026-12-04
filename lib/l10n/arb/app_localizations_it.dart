@@ -67637,7 +67637,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_term_esot_body =>
-      'L\'ESOT pesa ogni minuto con la ppO2 elevata a 2,285 e si somma da un\'immersione all\'altra, recuperando tra le immersioni finché un riposo di 12 h la azzera. DMAC 35 la limita a 660 il primo giorno di una serie, 500 dal giorno 2 al 5 e 450 dopo, e il giorno più alto della serie consente 7, 5 o 1 giorni di immersione prima di due giorni di pausa.';
+      'L\'ESOT pesa ogni minuto con la ppO2 elevata a 2,285 e si somma da un\'immersione all\'altra, recuperando tra le immersioni finché un riposo di 12 h la azzera. DMAC 35 (revisione 1, scritta per i subacquei professionisti) la limita a 660 il primo giorno di una serie, 500 dal giorno 2 al 5 e 450 dopo, e il giorno più alto della serie consente 7, 5 o 1 giorni di immersione prima di due giorni di pausa.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 massima';

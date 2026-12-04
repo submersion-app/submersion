@@ -67231,7 +67231,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_term_esot_body =>
-      'Az ESOT minden percet a ppO2 2,285-ödik hatványával súlyoz, és merülésről merülésre továbbviszi, a merülések között csökkenve, amíg egy 12 órás pihenő le nem nullázza. A DMAC 35 egy sorozat első napján 660-ra, a második és az ötödik nap között 500-ra, utána 450-re korlátozza, a sorozat legmagasabb napja pedig 7, 5 vagy 1 merülőnapot enged két szabadnap előtt.';
+      'Az ESOT minden percet a ppO2 2,285-ödik hatványával súlyoz, és merülésről merülésre továbbviszi, a merülések között csökkenve, amíg egy 12 órás pihenő le nem nullázza. A hivatásos búvároknak írt DMAC 35 (első változat) egy sorozat első napján 660-ra, a második és az ötödik nap között 500-ra, utána 450-re korlátozza, a sorozat legmagasabb napja pedig 7, 5 vagy 1 merülőnapot enged két szabadnap előtt.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';

@@ -67226,7 +67226,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get info_term_esot_body =>
-      'ESOT weegt elke minuut met de ppO2 tot de macht 2,285 en loopt door van duik tot duik, met herstel tussen duiken tot een rust van 12 u hem wist. DMAC 35 begrenst hem op 660 op de eerste dag van een reeks, 500 op dag 2 tot 5 en daarna 450, en de hoogste dag van de reeks staat 7, 5 of 1 duikdagen toe voor twee rustdagen.';
+      'ESOT weegt elke minuut met de ppO2 tot de macht 2,285 en loopt door van duik tot duik, met herstel tussen duiken tot een rust van 12 u hem wist. DMAC 35 (revisie 1, geschreven voor beroepsduikers) begrenst hem op 660 op de eerste dag van een reeks, 500 op dag 2 tot 5 en daarna 450, en de hoogste dag van de reeks staat 7, 5 of 1 duikdagen toe voor twee rustdagen.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';

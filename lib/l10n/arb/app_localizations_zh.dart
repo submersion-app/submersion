@@ -63474,7 +63474,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_term_esot_body =>
-      'ESOT 按 ppO2 的 2.285 次方为每分钟加权，并在潜水之间延续，潜水间隔中逐渐恢复，直到 12 小时休息将其清零。DMAC 35 将连续潜水第一天限制为 660，第 2 至 5 天为 500，之后为 450，连续期间最高的一天决定两天休息前可潜水 7、5 或 1 天。';
+      'ESOT 按 ppO2 的 2.285 次方为每分钟加权，并在潜水之间延续，潜水间隔中逐渐恢复，直到 12 小时休息将其清零。DMAC 35（第 1 版，为职业潜水员编写）将连续潜水第一天限制为 660，第 2 至 5 天为 500，之后为 450，连续期间最高的一天决定两天休息前可潜水 7、5 或 1 天。';
 
   @override
   String get info_term_maxPpO2_label => '最大 ppO2';

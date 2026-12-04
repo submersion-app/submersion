@@ -105526,7 +105526,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_esot_body.
   ///
   /// In en, this message translates to:
-  /// **'ESOT weighs each minute by ppO2 to the power 2.285 and carries from dive to dive, recovering between dives until a 12 h rest clears it. DMAC 35 caps it at 660 on a run\'s first day, 500 on days 2 to 5 and 450 after, and the run\'s highest day allows 7, 5 or 1 diving days before two days off.'**
+  /// **'ESOT weighs each minute by ppO2 to the power 2.285 and carries from dive to dive, recovering between dives until a 12 h rest clears it. DMAC 35 (revision 1, written for working divers) caps it at 660 on a run\'s first day, 500 on days 2 to 5 and 450 after, and the run\'s highest day allows 7, 5 or 1 diving days before two days off.'**
   String get info_term_esot_body;
 
   /// No description provided for @info_term_maxPpO2_label.
