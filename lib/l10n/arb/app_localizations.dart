@@ -108659,6 +108659,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any type'**
   String get equipment_typePicker_anyType;
+
+  /// Sync conflict field: the date a dive center's price list was last checked
+  ///
+  /// In en, this message translates to:
+  /// **'Prices as of'**
+  String get settings_conflict_field_pricesAsOf;
+
+  /// Sync conflict field: what a price or cost line is for (single dive, package, rental...)
+  ///
+  /// In en, this message translates to:
+  /// **'Price type'**
+  String get settings_conflict_field_priceKind;
+
+  /// Sync conflict field: what a dive center price is charged per (dive, day, fill, each)
+  ///
+  /// In en, this message translates to:
+  /// **'Charged per'**
+  String get settings_conflict_field_priceUnit;
+
+  /// Sync conflict field: a price's amount
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get settings_conflict_field_amount;
+
+  /// Sync conflict field: the dive center price a trip cost line was made from
+  ///
+  /// In en, this message translates to:
+  /// **'From price'**
+  String get settings_conflict_field_sourcePriceId;
+
+  /// Sync conflict field: how many of a trip cost line's unit price
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get settings_conflict_field_quantity;
+
+  /// Sync conflict field: the price of one unit on a trip cost line
+  ///
+  /// In en, this message translates to:
+  /// **'Unit price'**
+  String get settings_conflict_field_unitAmount;
+
+  /// Sync conflict field: whether a trip cost line is planned or paid
+  ///
+  /// In en, this message translates to:
+  /// **'Planned or paid'**
+  String get settings_conflict_field_costStatus;
+
+  /// Sync conflict field: the date a trip cost line was paid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on'**
+  String get settings_conflict_field_paidOn;
+
+  /// Sync conflict field: whether a tag is offered on dive centers
+  ///
+  /// In en, this message translates to:
+  /// **'Offered on dive centers'**
+  String get settings_conflict_field_appliesToCenters;
+
+  /// Sync conflict field: the currency of a dive's own cost
+  ///
+  /// In en, this message translates to:
+  /// **'Cost currency'**
+  String get settings_conflict_field_costCurrency;
+
+  /// Dive center price kind: the price of one dive
+  ///
+  /// In en, this message translates to:
+  /// **'Single dive'**
+  String get diveCenters_prices_kind_singleDive;
+
+  /// Dive center price kind: a package of several dives for one price
+  ///
+  /// In en, this message translates to:
+  /// **'Dive package'**
+  String get diveCenters_prices_kind_divePackage;
+
+  /// Dive center price kind: renting gear
+  ///
+  /// In en, this message translates to:
+  /// **'Gear rental'**
+  String get diveCenters_prices_kind_gearRental;
+
+  /// Dive center price kind: a nitrox cylinder fill
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox fill'**
+  String get diveCenters_prices_kind_nitrox;
+
+  /// Dive center price kind: a boat fee
+  ///
+  /// In en, this message translates to:
+  /// **'Boat fee'**
+  String get diveCenters_prices_kind_boatFee;
+
+  /// Dive center price kind: a marine park or reserve fee
+  ///
+  /// In en, this message translates to:
+  /// **'Park fee'**
+  String get diveCenters_prices_kind_parkFee;
+
+  /// Dive center price kind: a training course
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get diveCenters_prices_kind_course;
+
+  /// Dive center price kind: anything else, named by the diver
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get diveCenters_prices_kind_custom;
+
+  /// Dive center price unit, shown after an amount: EUR 45 per dive
+  ///
+  /// In en, this message translates to:
+  /// **'per dive'**
+  String get diveCenters_prices_unit_perDive;
+
+  /// Dive center price unit, shown after an amount: EUR 25 per day
+  ///
+  /// In en, this message translates to:
+  /// **'per day'**
+  String get diveCenters_prices_unit_perDay;
+
+  /// Dive center price unit, shown after an amount: EUR 8 per fill
+  ///
+  /// In en, this message translates to:
+  /// **'per fill'**
+  String get diveCenters_prices_unit_perFill;
+
+  /// Dive center price unit: the amount is for the whole item (a package, a course, a fee)
+  ///
+  /// In en, this message translates to:
+  /// **'each'**
+  String get diveCenters_prices_unit_each;
+
+  /// Trip cost line status: an estimate, not yet paid
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get trips_costs_status_planned;
+
+  /// Trip cost line status: money actually paid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get trips_costs_status_paid;
 }
 
 class _AppLocalizationsDelegate

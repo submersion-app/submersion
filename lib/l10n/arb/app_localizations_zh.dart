@@ -65303,4 +65303,79 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => '任意类型';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => '价格截至';
+
+  @override
+  String get settings_conflict_field_priceKind => '价格类型';
+
+  @override
+  String get settings_conflict_field_priceUnit => '计费单位';
+
+  @override
+  String get settings_conflict_field_amount => '金额';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => '来自价格';
+
+  @override
+  String get settings_conflict_field_quantity => '数量';
+
+  @override
+  String get settings_conflict_field_unitAmount => '单价';
+
+  @override
+  String get settings_conflict_field_costStatus => '计划或已付';
+
+  @override
+  String get settings_conflict_field_paidOn => '付款日期';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => '可用于潜水中心';
+
+  @override
+  String get settings_conflict_field_costCurrency => '费用币种';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => '单次潜水';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => '潜水套餐';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => '装备租赁';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => '高氧充气';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => '船费';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => '保护区费';
+
+  @override
+  String get diveCenters_prices_kind_course => '课程';
+
+  @override
+  String get diveCenters_prices_kind_custom => '其他';
+
+  @override
+  String get diveCenters_prices_unit_perDive => '每次潜水';
+
+  @override
+  String get diveCenters_prices_unit_perDay => '每天';
+
+  @override
+  String get diveCenters_prices_unit_perFill => '每次充气';
+
+  @override
+  String get diveCenters_prices_unit_each => '每项';
+
+  @override
+  String get trips_costs_status_planned => '计划';
+
+  @override
+  String get trips_costs_status_paid => '已付';
 }

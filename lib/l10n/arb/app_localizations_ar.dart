@@ -70758,4 +70758,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'أي نوع';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'الأسعار بتاريخ';
+
+  @override
+  String get settings_conflict_field_priceKind => 'نوع السعر';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'يُحتسب لكل';
+
+  @override
+  String get settings_conflict_field_amount => 'المبلغ';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'من السعر';
+
+  @override
+  String get settings_conflict_field_quantity => 'الكمية';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'سعر الوحدة';
+
+  @override
+  String get settings_conflict_field_costStatus => 'مخطط أم مدفوع';
+
+  @override
+  String get settings_conflict_field_paidOn => 'تاريخ الدفع';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => 'متاح لمراكز الغوص';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'عملة التكلفة';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'غطسة واحدة';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'باقة غطسات';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'استئجار المعدات';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'تعبئة نيتروكس';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'رسوم القارب';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'رسوم المحمية';
+
+  @override
+  String get diveCenters_prices_kind_course => 'دورة';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'أخرى';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'لكل غطسة';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'لكل يوم';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'لكل تعبئة';
+
+  @override
+  String get diveCenters_prices_unit_each => 'للواحد';
+
+  @override
+  String get trips_costs_status_planned => 'مخطط';
+
+  @override
+  String get trips_costs_status_paid => 'مدفوع';
 }

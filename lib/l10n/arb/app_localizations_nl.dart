@@ -69256,4 +69256,80 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Elk type';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prijzen per';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Prijssoort';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Berekend per';
+
+  @override
+  String get settings_conflict_field_amount => 'Bedrag';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Uit prijs';
+
+  @override
+  String get settings_conflict_field_quantity => 'Aantal';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Prijs per stuk';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Gepland of betaald';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Betaald op';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Aangeboden bij duikcentra';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Valuta van de kosten';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Losse duik';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Duikpakket';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Uitrustingshuur';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitroxvulling';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Bootkosten';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Parkentree';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Cursus';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Overig';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'per duik';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'per dag';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'per vulling';
+
+  @override
+  String get diveCenters_prices_unit_each => 'per stuk';
+
+  @override
+  String get trips_costs_status_planned => 'Gepland';
+
+  @override
+  String get trips_costs_status_paid => 'Betaald';
 }

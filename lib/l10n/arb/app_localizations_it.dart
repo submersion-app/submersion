@@ -69672,4 +69672,80 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Qualsiasi tipo';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prezzi aggiornati al';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Tipo di prezzo';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Addebitato per';
+
+  @override
+  String get settings_conflict_field_amount => 'Importo';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Dal prezzo';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantità';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Prezzo unitario';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Previsto o pagato';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Pagato il';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Disponibile per i centri immersioni';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Valuta del costo';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Immersione singola';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Pacchetto immersioni';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Noleggio attrezzatura';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Ricarica nitrox';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Costo barca';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Tassa del parco';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Corso';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Altro';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'a immersione';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'al giorno';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'a ricarica';
+
+  @override
+  String get diveCenters_prices_unit_each => 'cadauno';
+
+  @override
+  String get trips_costs_status_planned => 'Previsto';
+
+  @override
+  String get trips_costs_status_paid => 'Pagato';
 }

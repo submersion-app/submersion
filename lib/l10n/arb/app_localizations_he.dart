@@ -68250,4 +68250,79 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'כל סוג';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'מחירים נכון ל';
+
+  @override
+  String get settings_conflict_field_priceKind => 'סוג מחיר';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'מחויב לפי';
+
+  @override
+  String get settings_conflict_field_amount => 'סכום';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'ממחיר';
+
+  @override
+  String get settings_conflict_field_quantity => 'כמות';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'מחיר ליחידה';
+
+  @override
+  String get settings_conflict_field_costStatus => 'מתוכנן או שולם';
+
+  @override
+  String get settings_conflict_field_paidOn => 'שולם בתאריך';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => 'מוצע במרכזי צלילה';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'מטבע העלות';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'צלילה בודדת';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'חבילת צלילות';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'השכרת ציוד';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'מילוי נייטרוקס';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'דמי סירה';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'דמי שמורה';
+
+  @override
+  String get diveCenters_prices_kind_course => 'קורס';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'אחר';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'לצלילה';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'ליום';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'למילוי';
+
+  @override
+  String get diveCenters_prices_unit_each => 'ליחידה';
+
+  @override
+  String get trips_costs_status_planned => 'מתוכנן';
+
+  @override
+  String get trips_costs_status_paid => 'שולם';
 }

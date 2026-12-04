@@ -66832,4 +66832,79 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'すべての種類';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => '価格の基準日';
+
+  @override
+  String get settings_conflict_field_priceKind => '料金の種類';
+
+  @override
+  String get settings_conflict_field_priceUnit => '課金単位';
+
+  @override
+  String get settings_conflict_field_amount => '金額';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => '元の料金';
+
+  @override
+  String get settings_conflict_field_quantity => '数量';
+
+  @override
+  String get settings_conflict_field_unitAmount => '単価';
+
+  @override
+  String get settings_conflict_field_costStatus => '予定か支払済みか';
+
+  @override
+  String get settings_conflict_field_paidOn => '支払日';
+
+  @override
+  String get settings_conflict_field_appliesToCenters => 'ダイビングセンターで使用';
+
+  @override
+  String get settings_conflict_field_costCurrency => '費用の通貨';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => '1ダイブ';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'ダイブパッケージ';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => '器材レンタル';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'ナイトロックス充填';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'ボート代';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => '公園利用料';
+
+  @override
+  String get diveCenters_prices_kind_course => 'コース';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'その他';
+
+  @override
+  String get diveCenters_prices_unit_perDive => '1ダイブあたり';
+
+  @override
+  String get diveCenters_prices_unit_perDay => '1日あたり';
+
+  @override
+  String get diveCenters_prices_unit_perFill => '1回充填あたり';
+
+  @override
+  String get diveCenters_prices_unit_each => '1件あたり';
+
+  @override
+  String get trips_costs_status_planned => '予定';
+
+  @override
+  String get trips_costs_status_paid => '支払済み';
 }

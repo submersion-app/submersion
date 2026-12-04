@@ -68623,4 +68623,80 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Any type';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prices as of';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Price type';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Charged per';
+
+  @override
+  String get settings_conflict_field_amount => 'Amount';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'From price';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantity';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Unit price';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Planned or paid';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Paid on';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Offered on dive centers';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Cost currency';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Single dive';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Dive package';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Gear rental';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitrox fill';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Boat fee';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Park fee';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Course';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Other';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'per dive';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'per day';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'per fill';
+
+  @override
+  String get diveCenters_prices_unit_each => 'each';
+
+  @override
+  String get trips_costs_status_planned => 'Planned';
+
+  @override
+  String get trips_costs_status_paid => 'Paid';
 }

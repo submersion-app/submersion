@@ -69640,4 +69640,80 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Qualquer tipo';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Preços em';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Tipo de preço';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Cobrado por';
+
+  @override
+  String get settings_conflict_field_amount => 'Valor';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Do preço';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantidade';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Preço unitário';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Previsto ou pago';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Pago em';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Disponível em centros de mergulho';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Moeda do custo';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Mergulho avulso';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Pacote de mergulhos';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Aluguel de equipamento';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Recarga de nitrox';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Taxa de barco';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Taxa do parque';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Curso';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Outro';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'por mergulho';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'por dia';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'por recarga';
+
+  @override
+  String get diveCenters_prices_unit_each => 'cada';
+
+  @override
+  String get trips_costs_status_planned => 'Previsto';
+
+  @override
+  String get trips_costs_status_paid => 'Pago';
 }

@@ -69802,4 +69802,80 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Tous les types';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Prix à jour au';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Type de prix';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Facturé par';
+
+  @override
+  String get settings_conflict_field_amount => 'Montant';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'D\'après le prix';
+
+  @override
+  String get settings_conflict_field_quantity => 'Quantité';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Prix unitaire';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Prévu ou payé';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Payé le';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Proposé pour les centres de plongée';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Devise du coût';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Plongée à l\'unité';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Forfait plongées';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Location de matériel';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Gonflage nitrox';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Frais de bateau';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Taxe du parc';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Formation';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Autre';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'par plongée';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'par jour';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'par gonflage';
+
+  @override
+  String get diveCenters_prices_unit_each => 'l\'unité';
+
+  @override
+  String get trips_costs_status_planned => 'Prévu';
+
+  @override
+  String get trips_costs_status_paid => 'Payé';
 }

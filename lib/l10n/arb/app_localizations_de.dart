@@ -69530,4 +69530,80 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Alle Typen';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Preise Stand';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Preisart';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Berechnet pro';
+
+  @override
+  String get settings_conflict_field_amount => 'Betrag';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Aus Preis';
+
+  @override
+  String get settings_conflict_field_quantity => 'Menge';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Stückpreis';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Geplant oder bezahlt';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Bezahlt am';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Für Tauchbasen angeboten';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Kostenwährung';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Einzeltauchgang';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Tauchpaket';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Ausrüstungsverleih';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitrox-Füllung';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Bootsgebühr';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Parkgebühr';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Kurs';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Sonstiges';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'pro Tauchgang';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'pro Tag';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'pro Füllung';
+
+  @override
+  String get diveCenters_prices_unit_each => 'pro Stück';
+
+  @override
+  String get trips_costs_status_planned => 'Geplant';
+
+  @override
+  String get trips_costs_status_paid => 'Bezahlt';
 }

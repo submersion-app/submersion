@@ -69263,4 +69263,80 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Bármely típus';
+
+  @override
+  String get settings_conflict_field_pricesAsOf => 'Árak dátuma';
+
+  @override
+  String get settings_conflict_field_priceKind => 'Ár típusa';
+
+  @override
+  String get settings_conflict_field_priceUnit => 'Elszámolás egysége';
+
+  @override
+  String get settings_conflict_field_amount => 'Összeg';
+
+  @override
+  String get settings_conflict_field_sourcePriceId => 'Árból';
+
+  @override
+  String get settings_conflict_field_quantity => 'Mennyiség';
+
+  @override
+  String get settings_conflict_field_unitAmount => 'Egységár';
+
+  @override
+  String get settings_conflict_field_costStatus => 'Tervezett vagy fizetett';
+
+  @override
+  String get settings_conflict_field_paidOn => 'Fizetés dátuma';
+
+  @override
+  String get settings_conflict_field_appliesToCenters =>
+      'Merülőközpontokhoz elérhető';
+
+  @override
+  String get settings_conflict_field_costCurrency => 'Költség pénzneme';
+
+  @override
+  String get diveCenters_prices_kind_singleDive => 'Egyszeri merülés';
+
+  @override
+  String get diveCenters_prices_kind_divePackage => 'Merülőcsomag';
+
+  @override
+  String get diveCenters_prices_kind_gearRental => 'Felszerelésbérlés';
+
+  @override
+  String get diveCenters_prices_kind_nitrox => 'Nitrox töltés';
+
+  @override
+  String get diveCenters_prices_kind_boatFee => 'Hajódíj';
+
+  @override
+  String get diveCenters_prices_kind_parkFee => 'Parkbelépő';
+
+  @override
+  String get diveCenters_prices_kind_course => 'Tanfolyam';
+
+  @override
+  String get diveCenters_prices_kind_custom => 'Egyéb';
+
+  @override
+  String get diveCenters_prices_unit_perDive => 'merülésenként';
+
+  @override
+  String get diveCenters_prices_unit_perDay => 'naponta';
+
+  @override
+  String get diveCenters_prices_unit_perFill => 'töltésenként';
+
+  @override
+  String get diveCenters_prices_unit_each => 'darabonként';
+
+  @override
+  String get trips_costs_status_planned => 'Tervezett';
+
+  @override
+  String get trips_costs_status_paid => 'Fizetve';
 }
