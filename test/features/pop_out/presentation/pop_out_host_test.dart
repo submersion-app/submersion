@@ -350,4 +350,108 @@ void main() {
       expect(container.read(popOutHostNotifierProvider), isTrue);
     });
   });
+
+  group('media moments', () {
+    // Cursor and dive messages, in the order sent.
+    List<PopOutMessage> moves() => windows.channel.sent
+        .where((m) => m is CursorMessage || m is ShowDiveMessage)
+        .toList();
+
+    String? shownDive() => container.read(mainWindowDiveIdProvider);
+
+    test('a media moment switches the shown dive and sends its cursor', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment('dive-2', 750);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(moves(), [
+          const ShowDiveMessage('dive-2'),
+          const CursorMessage('dive-2', 750),
+        ]);
+      });
+    });
+
+    test('paging to another dive clears the old dive before switching', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment('dive-2', 750);
+        async.elapse(const Duration(milliseconds: 20));
+        host().showMediaMoment('dive-3', 60);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(moves(), [
+          const ShowDiveMessage('dive-2'),
+          const CursorMessage('dive-2', 750),
+          const CursorMessage('dive-2', null),
+          const ShowDiveMessage('dive-3'),
+          const CursorMessage('dive-3', 60),
+        ]);
+      });
+    });
+
+    test('an item with no dive clears the cursor and keeps the dive', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment('dive-2', 750);
+        async.elapse(const Duration(milliseconds: 20));
+        host().showMediaMoment(null, null);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(
+          windows.channel.sentOf<CursorMessage>().last,
+          const CursorMessage('dive-2', null),
+        );
+        expect(shownDive(), 'dive-2');
+      });
+    });
+
+    test('ending restores the dive and clears the cursor, '
+        'discarding a pending one', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment('dive-2', 750);
+        async.elapse(const Duration(milliseconds: 20));
+        host()
+          ..showMediaMoment('dive-2', 751)
+          ..endMediaMoment();
+        async.elapse(const Duration(milliseconds: 20));
+        expect(windows.channel.sentOf<CursorMessage>(), [
+          const CursorMessage('dive-2', 750),
+          const CursorMessage('dive-2', null),
+        ]);
+        expect(
+          windows.channel.sentOf<ShowDiveMessage>().last,
+          const ShowDiveMessage('dive-1'),
+        );
+        expect(shownDive(), 'dive-1');
+      });
+    });
+
+    test('a later session remembers the dive shown then', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host()
+          ..showMediaMoment('dive-2', 750)
+          ..endMediaMoment();
+        container.read(mainWindowDiveIdProvider.notifier).state = 'dive-4';
+        host()
+          ..showMediaMoment('dive-2', 10)
+          ..endMediaMoment();
+        async.elapse(const Duration(milliseconds: 20));
+        expect(shownDive(), 'dive-4');
+      });
+    });
+
+    test('media moments do nothing while the pop-out is closed', () {
+      container.read(mainWindowDiveIdProvider.notifier).state = 'dive-1';
+      host()
+        ..showMediaMoment('dive-2', 750)
+        ..endMediaMoment();
+      expect(windows.channel.sent, isEmpty);
+      expect(shownDive(), 'dive-1');
+    });
+  });
 }

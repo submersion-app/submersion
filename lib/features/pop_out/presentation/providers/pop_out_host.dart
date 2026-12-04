@@ -56,6 +56,12 @@ class PopOutHost extends Notifier<bool> {
   /// Completes when the pop-out reports it closed.
   Completer<void>? _closedSignal;
 
+  /// While the media viewer reports its moments (issue #5339): the dive the
+  /// main window showed before, to show again after, and the dive whose
+  /// moment went out last. Kept if the pop-out closes meanwhile, so the
+  /// main window's dive is still put back.
+  ({String? restoreDive, String? dive})? _media;
+
   void _setOpen(bool open) {
     _open = open;
     state = open;
@@ -164,6 +170,53 @@ class PopOutHost extends Notifier<bool> {
     if (!state) return;
     if (!_gate.shouldSend(diveId, seconds)) return;
     _coalescer?.push(diveId, seconds);
+  }
+
+  /// The media viewer shows an item of [diveId] (null: an item with no
+  /// dive) taken at [seconds] into it (null: no moment on the dive), as a
+  /// playing video's position moves on (issue #5339).
+  ///
+  /// The main window then shows that dive, so a following pop-out switches
+  /// to it, and the moment goes out as the shared cursor. A pinned pop-out
+  /// keeps its dive and takes only its own dive's moments. Nothing happens
+  /// while the pop-out is closed.
+  void showMediaMoment(String? diveId, int? seconds) {
+    if (!state) return;
+    final shownDive = ref.read(mainWindowDiveIdProvider.notifier);
+    final session = _media;
+    final lastDive = session?.dive;
+    // The pop-out drops a cursor for a dive it no longer shows, and keeps
+    // the last one it took for good, so the old dive's moment is cleared
+    // before it switches away, not after.
+    if (lastDive != null && lastDive != diveId) _clearMediaCursor(lastDive);
+    _media = (
+      restoreDive: session == null ? shownDive.state : session.restoreDive,
+      dive: diveId ?? lastDive,
+    );
+    if (diveId == null) return;
+    if (shownDive.state != diveId) shownDive.state = diveId;
+    sendCursor(diveId, seconds);
+  }
+
+  /// The media viewer closed: its moment is cleared and the main window
+  /// shows again the dive it showed before.
+  void endMediaMoment() {
+    final session = _media;
+    if (session == null) return;
+    _media = null;
+    final dive = session.dive;
+    if (state && dive != null) _clearMediaCursor(dive);
+    final restoreDive = session.restoreDive;
+    if (restoreDive != null) {
+      ref.read(mainWindowDiveIdProvider.notifier).state = restoreDive;
+    }
+  }
+
+  /// Clears [diveId]'s cursor in the pop-out now, ahead of anything that
+  /// follows: a position still waiting to go is dropped, not sent after.
+  void _clearMediaCursor(String diveId) {
+    _coalescer?.discard();
+    if (_gate.shouldSend(diveId, null)) _send(CursorMessage(diveId, null));
   }
 
   void _onMessage(PopOutMessage message) {
