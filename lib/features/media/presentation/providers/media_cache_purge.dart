@@ -1,4 +1,5 @@
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
 import 'package:submersion/features/media/data/services/local_thumbnail_cache.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_tile_image_memo.dart';
@@ -16,7 +17,9 @@ const _log = LoggerService('purgeMediaCaches');
 /// content hash that no remaining row uses, as [hashStillReferenced] reports
 /// it: the same photo on two dives is two rows over one hash, and unlinking
 /// one must not cost the other its cached original. A thumbnail of a local
-/// file is removed regardless, since making it again is one local decode.
+/// file is removed regardless, since making it again is one local decode,
+/// and so are a Photos row's tile thumbnails ([galleryThumbnails], issue
+/// #5332), which the library can hand over again.
 ///
 /// Never throws. This runs after a deletion that has already succeeded, and
 /// anything left behind is bounded by the caches' own eviction.
@@ -24,6 +27,7 @@ Future<void> purgeMediaCaches(
   Iterable<MediaItem> items, {
   required LocalThumbnailCache thumbnails,
   required MediaTileImageMemo memo,
+  GalleryDiskThumbnails? galleryThumbnails,
   Future<MediaCacheStore> Function()? store,
   Future<bool> Function(String contentHash)? hashStillReferenced,
 }) async {
@@ -35,6 +39,7 @@ Future<void> purgeMediaCaches(
   }
   for (final item in purged) {
     await thumbnails.remove(item);
+    await galleryThumbnails?.remove(item);
   }
   if (store == null || hashStillReferenced == null) return;
   final hashes = {

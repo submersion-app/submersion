@@ -1,10 +1,15 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Size;
+
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
 import 'package:submersion/features/media/data/services/gallery_thumbnail_cache.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -21,7 +26,8 @@ import 'package:submersion/features/media/domain/value_objects/verify_result.dar
 ///   1. Check [LocalAssetCacheRepository] for a previously resolved local ID.
 ///   2. Try [platformAssetId] directly (works on the originating device).
 ///   3. Search the gallery by filename + timestamp, then timestamp + dimensions.
-class PlatformGalleryResolver implements MediaSourceResolver {
+class PlatformGalleryResolver
+    implements MediaSourceResolver, TileThumbnailResolver {
   final AssetResolutionService _resolutionService;
 
   /// Memoizes thumbnail bytes across tile recycling and caps concurrent
@@ -83,12 +89,45 @@ class PlatformGalleryResolver implements MediaSourceResolver {
     GalleryAssetReader? assetReader,
     Future<String?> Function(String deviceId)? deviceLabel,
     Future<String?> Function()? localDeviceId,
+    GalleryDiskThumbnails? diskThumbnails,
+    Future<void> Function(MediaItem item, VerifyResult verdict)?
+    onOriginChecked,
+    Future<void> Function(MediaItem item)? onThumbnailDropped,
   }) : _resolutionService = resolutionService,
        _thumbnailCache = thumbnailCache ?? GalleryThumbnailCache(),
        _hasPhotoLibrary = hasPhotoLibrary,
        _reader = assetReader ?? const PhotoManagerAssetReader(),
        _deviceLabel = deviceLabel,
-       _localDeviceId = localDeviceId;
+       _localDeviceId = localDeviceId,
+       _diskThumbnails = diskThumbnails,
+       _onOriginChecked = onOriginChecked,
+       _onThumbnailDropped = onThumbnailDropped;
+
+  /// Copies of grid tiles' thumbnails on disk (issue #5332). Null leaves a
+  /// tile asking the library every time, as before.
+  final GalleryDiskThumbnails? _diskThumbnails;
+
+  /// Told what [_checkOrigin] found behind a copy. Serving a copy skips the
+  /// library, so the tile no longer learns whether the photo is still
+  /// there; this writes it down instead.
+  final Future<void> Function(MediaItem item, VerifyResult verdict)?
+  _onOriginChecked;
+
+  /// Told when [_checkOrigin] drops a copy, so its decoded image leaves
+  /// memory with it.
+  final Future<void> Function(MediaItem item)? _onThumbnailDropped;
+
+  /// Rows whose photo has been checked, or read from the library, this
+  /// session.
+  final Set<String> _originChecked = {};
+
+  /// The checks behind copies, one at a time: each is a few photo library
+  /// requests, and a scroll serves hundreds of copies.
+  Future<void> _originCheckQueue = Future<void>.value();
+
+  /// Completes once every check queued so far has run.
+  @visibleForTesting
+  Future<void> get originChecks => _originCheckQueue;
 
   final GalleryAssetReader _reader;
   final Future<String?> Function()? _localDeviceId;
@@ -205,7 +244,7 @@ class PlatformGalleryResolver implements MediaSourceResolver {
     // Keyed by size as well as item: the grid and the viewer ask for different
     // targets and must not serve each other's bytes.
     final bytes = await _thumbnailCache.getOrFetch(
-      '${item.id}@${width}x$height',
+      _bytesKey(item, width, height),
       () => _fetchThumbnail(item, width, height),
     );
     if (bytes == null) {
@@ -232,6 +271,98 @@ class PlatformGalleryResolver implements MediaSourceResolver {
       servedFrom: ServedFrom.platformGallery,
       servedTier: ServedTier.thumbnail,
     );
+  }
+
+  static String _bytesKey(MediaItem item, int width, int height) =>
+      '${item.id}@${width}x$height';
+
+  /// [resolveThumbnail], with the answer kept on disk and served from there
+  /// next time (issue #5332).
+  ///
+  /// A copy is served without asking the library, so a tile scrolled back
+  /// into view, or shown after a restart, is a file read and paints on its
+  /// first frame. What the library would have proved is checked once per
+  /// row and session behind it ([_checkOriginOnce]). An orphaned row skips
+  /// the copy: its photo decides whether the flag clears.
+  @override
+  Future<MediaSourceData> resolveTileThumbnail(
+    MediaItem item, {
+    required Size target,
+  }) async {
+    final disk = _diskThumbnails;
+    final assetId = item.platformAssetId;
+    if (disk == null ||
+        !_hasPhotoLibrary ||
+        assetId == null ||
+        assetId.isEmpty) {
+      return resolveThumbnail(item, target: target);
+    }
+    final width = target.width.toInt();
+    final height = target.height.toInt();
+    if (!item.isOrphaned) {
+      final copy = await disk.cached(item, width, height);
+      if (copy != null) {
+        _checkOriginOnce(item, copy);
+        return FileData(
+          file: copy,
+          isPoster: item.isVideo,
+          originUntouched: true,
+          servedFrom: ServedFrom.platformGallery,
+          servedTier: ServedTier.thumbnail,
+        );
+      }
+    }
+    final fetched = await resolveThumbnail(item, target: target);
+    if (fetched is! BytesData) return fetched;
+    // The library just answered for this row: nothing to check behind it.
+    _originChecked.add(item.id);
+    final copy = await disk.put(item, width, height, fetched.bytes);
+    if (copy == null) return fetched;
+    return FileData(
+      file: copy,
+      isPoster: item.isVideo,
+      servedFrom: ServedFrom.platformGallery,
+      servedTier: ServedTier.thumbnail,
+    );
+  }
+
+  /// Queues [_checkOrigin] for [item], once per row and session.
+  void _checkOriginOnce(MediaItem item, File copy) {
+    if (!_originChecked.add(item.id)) return;
+    _originCheckQueue = _originCheckQueue.then((_) => _checkOrigin(item, copy));
+  }
+
+  /// Asks the library about [item] behind its [copy], off the tile's path.
+  ///
+  /// Writes down the verdict, as a tile's own resolution would have, and
+  /// drops the copy of a photo that is gone, out of reach, or edited since
+  /// the copy was made, so the next request reads the library again.
+  Future<void> _checkOrigin(MediaItem item, File copy) async {
+    try {
+      final verdict = await verify(item);
+      await _onOriginChecked?.call(item, verdict);
+      final stale =
+          verdict != VerifyResult.available || await _editedSince(item, copy);
+      if (!stale) return;
+      await _diskThumbnails?.remove(item);
+      _thumbnailCache.invalidateWhere((key) => key.startsWith('${item.id}@'));
+      await _onThumbnailDropped?.call(item);
+    } on Object catch (e) {
+      _log.debug('Photo check failed for item ${item.id}', error: e);
+    }
+  }
+
+  /// Whether the library changed [item]'s photo after [copy] was written.
+  Future<bool> _editedSince(MediaItem item, File copy) async {
+    final id = await _resolveId(item);
+    if (id == null) return false;
+    final modified = await _reader.modifiedAt(id);
+    if (modified == null) return false;
+    try {
+      return modified.isAfter(await copy.lastModified());
+    } on FileSystemException {
+      return false;
+    }
   }
 
   /// Runs only on a cache miss.

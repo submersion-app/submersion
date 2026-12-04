@@ -10,6 +10,8 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/data/media_cache_settings.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 
 /// Stub diagnostics service used to drive the FutureProvider tests in this
 /// file. We override `localFilesDiagnosticsServiceProvider` so the providers
@@ -198,6 +200,53 @@ void main() {
   // device is pinned: left to the host, the library is there on macOS and
   // missing on the Linux runners, so the same test passed here and failed
   // in CI (#4182).
+  // Photos thumbnails were held in a fixed 32 MB, about what the grid keeps
+  // built at its smallest size, so scrolling back a few screens fetched them
+  // from the photo library again (issue #5332).
+  group('galleryThumbnailCacheProvider byte budget', () {
+    test('is the in-memory cache size', () {
+      final container = ProviderContainer(
+        overrides: [
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) => MediaCacheSettingsNotifier.unstored(
+              settings: const MediaCacheSettings(memoryCacheMb: 256),
+              applyMemoryCap: (_) {},
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(galleryThumbnailCacheProvider).maxBytes,
+        256 * 1024 * 1024,
+      );
+    });
+
+    test('follows a change of the setting without a new cache', () async {
+      final container = ProviderContainer(
+        overrides: [
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) =>
+                MediaCacheSettingsNotifier.unstored(applyMemoryCap: (_) {}),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final cache = container.read(galleryThumbnailCacheProvider);
+
+      await container
+          .read(mediaCacheSettingsProvider.notifier)
+          .setMemoryCacheMb(512);
+
+      expect(
+        identical(container.read(galleryThumbnailCacheProvider), cache),
+        isTrue,
+      );
+      expect(cache.maxBytes, 512 * 1024 * 1024);
+    });
+  });
+
   group('platformGalleryResolverProvider photo library wiring', () {
     for (final (deviceLibrary, browses) in [
       (true, true),
