@@ -17226,6 +17226,7 @@
   "speciesReview_notSpecies": "不是 {name}",
   "speciesReview_previous": "上一张照片",
   "speciesReview_next": "下一张照片",
+  "speciesReview_position": "第 {index} 张，共 {total} 张",
   "speciesReview_summaryUnreadable": "{count, plural, =1{1 个无法打开。} other{{count} 个无法打开。}}",
   "speciesBatch_findInDives": "查找物种",
   "speciesBatch_findInLogbook": "在所有潜水中查找物种",

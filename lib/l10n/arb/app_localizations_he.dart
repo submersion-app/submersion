@@ -57713,6 +57713,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesReview_next => 'התמונה הבאה';
 
   @override
+  String speciesReview_position(int index, int total) {
+    return '$index מתוך $total';
+  }
+
+  @override
   String speciesReview_summaryUnreadable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

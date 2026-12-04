@@ -59837,6 +59837,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesReview_next => 'الصورة التالية';
 
   @override
+  String speciesReview_position(int index, int total) {
+    return '$index من $total';
+  }
+
+  @override
   String speciesReview_summaryUnreadable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -92046,6 +92046,12 @@ abstract class AppLocalizations {
   /// **'Next photo'**
   String get speciesReview_next;
 
+  /// No description provided for @speciesReview_position.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {total}'**
+  String speciesReview_position(int index, int total);
+
   /// No description provided for @speciesReview_summaryUnreadable.
   ///
   /// In en, this message translates to:

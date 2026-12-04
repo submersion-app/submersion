@@ -17226,6 +17226,7 @@
   "speciesReview_notSpecies": "Niet {name}",
   "speciesReview_previous": "Vorige foto",
   "speciesReview_next": "Volgende foto",
+  "speciesReview_position": "{index} van {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{1 kon niet worden geopend.} other{{count} konden niet worden geopend.}}",
   "speciesBatch_findInDives": "Soorten zoeken",
   "speciesBatch_findInLogbook": "Soorten zoeken in alle duiken",

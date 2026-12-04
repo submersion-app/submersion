@@ -1,0 +1,327 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/media/presentation/editing/photo_viewer_unlink.dart';
+import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
+import 'package:submersion/features/species_id/domain/entities/species_review.dart';
+import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_photo.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
+
+/// Opens the preview of one review row's photos at [initialMediaId]
+/// (issue #5340): full screen on a phone, a large dialog on a desktop.
+/// It reads and changes the page's held [edits], so nothing is lost by
+/// opening it.
+Future<void> openSpeciesReviewPreview(
+  BuildContext context, {
+  required ReviewScope scope,
+  required String groupId,
+  required String rowKey,
+  required String initialMediaId,
+  required String? where,
+  required ValueNotifier<SpeciesReviewEdits> edits,
+}) {
+  final preview = SpeciesReviewPreview(
+    scope: scope,
+    groupId: groupId,
+    rowKey: rowKey,
+    initialMediaId: initialMediaId,
+    where: where,
+    edits: edits,
+  );
+  final view = MediaQuery.sizeOf(context);
+  if (view.width < ResponsiveBreakpoints.desktop) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => preview),
+    );
+  }
+  return showDialog<void>(
+    context: context,
+    builder: (_) => Dialog(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        width: math.min(960, view.width - Spacing.s48),
+        height: math.min(720, view.height - Spacing.s48),
+        child: preview,
+      ),
+    ),
+  );
+}
+
+/// One review row's photos, one at a time and large, each answered with
+/// Yes or No on its own (issue #5340).
+class SpeciesReviewPreview extends ConsumerStatefulWidget {
+  const SpeciesReviewPreview({
+    super.key,
+    required this.scope,
+    required this.groupId,
+    required this.rowKey,
+    required this.initialMediaId,
+    required this.where,
+    required this.edits,
+  });
+
+  final ReviewScope scope;
+
+  /// The row's group, by [reviewGroupId].
+  final String groupId;
+  final String rowKey;
+  final String initialMediaId;
+
+  /// Where the photos are from, as the page heads their group.
+  final String? where;
+  final ValueNotifier<SpeciesReviewEdits> edits;
+
+  @override
+  ConsumerState<SpeciesReviewPreview> createState() =>
+      _SpeciesReviewPreviewState();
+}
+
+class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
+  late String _mediaId = widget.initialMediaId;
+
+  /// Where the shown photo was, so a reload that removes it lands next to it.
+  int _index = 0;
+  PageController? _pages;
+  var _closing = false;
+
+  @override
+  void dispose() {
+    _pages?.dispose();
+    super.dispose();
+  }
+
+  ReviewRow? _rowIn(List<ReviewGroup> groups) {
+    for (final group in groups) {
+      if (reviewGroupId(group) != widget.groupId) continue;
+      for (final row in [...group.tagged, ...group.suggested]) {
+        if (row.key == widget.rowKey) return row;
+      }
+    }
+    return null;
+  }
+
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).pop();
+    });
+  }
+
+  void _show(int index, List<ReviewItem> items) {
+    if (index < 0 || index >= items.length) return;
+    _pages?.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = ref.watch(speciesReviewProvider(widget.scope)).value;
+    final row = groups == null ? null : _rowIn(groups);
+    if (row == null) {
+      if (groups != null) _close();
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final items = reviewOrder(row);
+    var index = items.indexWhere((i) => i.media.id == _mediaId);
+    if (index < 0) {
+      // The photo on screen went: the one now in its place, else the last.
+      index = math.min(_index, items.length - 1);
+      _mediaId = items[index].media.id;
+    }
+    _index = index;
+    final pages = _pages ??= PageController(initialPage: index);
+    if (pages.hasClients && pages.page?.round() != index) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (pages.hasClients) pages.jumpToPage(index);
+      });
+    }
+    final l10n = context.l10n;
+    final item = items[index];
+    final name = reviewRowName(l10n, row);
+    final source = item.isTagged
+        ? l10n.speciesReview_previewTagged
+        : l10n.speciesReview_previewSuggested;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+            _show(index - 1, items),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+            _show(index + 1, items),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          appBar: AppBar(
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(name),
+                Text(
+                  [?widget.where, source].join(' · '),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                key: const ValueKey('species_review_preview_open_viewer'),
+                onPressed: () => _openViewer(items, item),
+                child: Text(l10n.speciesReview_openInViewer),
+              ),
+            ],
+          ),
+          body: Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: pages,
+                  itemCount: items.length,
+                  onPageChanged: (i) => setState(() {
+                    _mediaId = items[i].media.id;
+                    _index = i;
+                  }),
+                  itemBuilder: (_, i) => Padding(
+                    padding: const EdgeInsets.all(Spacing.s8),
+                    child: SpeciesReviewPhoto(item: items[i]),
+                  ),
+                ),
+              ),
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Spacing.s8,
+                    vertical: Spacing.s4,
+                  ),
+                  child: _bar(row, items, index),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The photo's answer over the way to the next and previous photos: on
+  /// two lines, so neither crowds the other on a phone or in a long
+  /// language.
+  Widget _bar(ReviewRow row, List<ReviewItem> items, int index) {
+    final l10n = context.l10n;
+    final item = items[index];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ValueListenableBuilder(
+          valueListenable: widget.edits,
+          builder: (context, edits, _) => _answer(edits, row, item),
+        ),
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey('species_review_preview_previous'),
+              tooltip: l10n.speciesReview_previous,
+              icon: const Icon(Icons.chevron_left),
+              onPressed: index > 0 ? () => _show(index - 1, items) : null,
+            ),
+            Expanded(
+              child: Text(
+                l10n.speciesReview_position(index + 1, items.length),
+                key: const ValueKey('species_review_preview_position'),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            IconButton(
+              key: const ValueKey('species_review_preview_next'),
+              tooltip: l10n.speciesReview_next,
+              icon: const Icon(Icons.chevron_right),
+              onPressed: index < items.length - 1
+                  ? () => _show(index + 1, items)
+                  : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Yes and No for the photo, or its answer and Undo once it has one.
+  Widget _answer(SpeciesReviewEdits edits, ReviewRow row, ReviewItem item) {
+    final l10n = context.l10n;
+    final decision = edits.decisionFor(row.key, item.media.id);
+    if (decision != null) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Flexible(
+            child: Text(
+              decision.keeps
+                  ? l10n.speciesReview_resultTagged
+                  : l10n.speciesReview_resultNotTagged,
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+          ),
+          TextButton(
+            key: const ValueKey('species_review_preview_undo'),
+            onPressed: () => widget.edits.value = edits.undoItem(row, item),
+            child: Text(l10n.speciesReview_undo),
+          ),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton.tonal(
+            key: const ValueKey('species_review_preview_yes'),
+            onPressed: () =>
+                widget.edits.value = edits.decideItem(row, item, keep: true),
+            child: Text(l10n.speciesReview_yes),
+          ),
+        ),
+        const SizedBox(width: Spacing.s8),
+        Expanded(
+          child: Tooltip(
+            message: l10n.speciesReview_notSpecies(reviewRowName(l10n, row)),
+            child: OutlinedButton(
+              key: const ValueKey('species_review_preview_no'),
+              onPressed: () =>
+                  widget.edits.value = edits.decideItem(row, item, keep: false),
+              child: Text(l10n.speciesReview_no),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The species' photos in the media viewer, at the one shown. The held
+  /// decisions stay: a change the viewer makes reloads the review, and the
+  /// page drops the decisions it makes stale. Go to dive is hidden, since
+  /// it could close the review past its Save or Discard check.
+  Future<void> _openViewer(List<ReviewItem> items, ReviewItem item) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => MediaViewerPage(
+            mediaList: [for (final i in items) i.media],
+            initialMediaId: item.media.id,
+            unlinkScope: ViewerUnlinkScope.dive,
+          ),
+        ),
+      );
+}

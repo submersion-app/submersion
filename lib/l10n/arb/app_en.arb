@@ -35095,6 +35095,8 @@
   "@speciesReview_notSpecies": {"placeholders": {"name": {"type": "String"}}},
   "speciesReview_previous": "Previous photo",
   "speciesReview_next": "Next photo",
+  "speciesReview_position": "{index} of {total}",
+  "@speciesReview_position": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
   "speciesReview_summaryUnreadable": "{count, plural, =1{1 could not be opened.} other{{count} could not be opened.}}",
   "@speciesReview_summaryUnreadable": {"placeholders": {"count": {"type": "int"}}},
   "speciesBatch_findInDives": "Find species",

@@ -17369,6 +17369,7 @@
   "speciesReview_notSpecies": "{name}ではない",
   "speciesReview_previous": "前の写真",
   "speciesReview_next": "次の写真",
+  "speciesReview_position": "{index} / {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{1件を開けませんでした。} other{{count}件を開けませんでした。}}",
   "speciesBatch_findInDives": "種を検出",
   "speciesBatch_findInLogbook": "すべてのダイブから種を検出",

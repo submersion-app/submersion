@@ -17378,6 +17378,7 @@
   "speciesReview_notSpecies": "Nicht {name}",
   "speciesReview_previous": "Vorheriges Foto",
   "speciesReview_next": "Nächstes Foto",
+  "speciesReview_position": "{index} von {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{1 konnte nicht geöffnet werden.} other{{count} konnten nicht geöffnet werden.}}",
   "speciesBatch_findInDives": "Arten finden",
   "speciesBatch_findInLogbook": "Arten in allen Tauchgängen finden",

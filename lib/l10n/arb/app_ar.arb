@@ -17226,6 +17226,7 @@
   "speciesReview_notSpecies": "ليس {name}",
   "speciesReview_previous": "الصورة السابقة",
   "speciesReview_next": "الصورة التالية",
+  "speciesReview_position": "{index} من {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{تعذر فتح عنصر واحد.} two{تعذر فتح عنصرين.} few{تعذر فتح {count} عناصر.} many{تعذر فتح {count} عنصرًا.} other{تعذر فتح {count} عنصر.}}",
   "speciesBatch_findInDives": "البحث عن الأنواع",
   "speciesBatch_findInLogbook": "البحث عن الأنواع في كل الغوصات",

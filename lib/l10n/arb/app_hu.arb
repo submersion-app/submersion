@@ -17226,6 +17226,7 @@
   "speciesReview_notSpecies": "Nem {name}",
   "speciesReview_previous": "Előző fotó",
   "speciesReview_next": "Következő fotó",
+  "speciesReview_position": "{index} / {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{1 nem nyitható meg.} other{{count} nem nyitható meg.}}",
   "speciesBatch_findInDives": "Fajok keresése",
   "speciesBatch_findInLogbook": "Fajok keresése az összes merülésben",

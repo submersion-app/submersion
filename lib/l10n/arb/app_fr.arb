@@ -17226,6 +17226,7 @@
   "speciesReview_notSpecies": "Pas {name}",
   "speciesReview_previous": "Photo précédente",
   "speciesReview_next": "Photo suivante",
+  "speciesReview_position": "{index} sur {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{{count} n'a pas pu être ouvert.} other{{count} n'ont pas pu être ouverts.}}",
   "speciesBatch_findInDives": "Chercher les espèces",
   "speciesBatch_findInLogbook": "Chercher les espèces dans toutes les plongées",

@@ -58805,6 +58805,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesReview_next => 'Nächstes Foto';
 
   @override
+  String speciesReview_position(int index, int total) {
+    return '$index von $total';
+  }
+
+  @override
   String speciesReview_summaryUnreadable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

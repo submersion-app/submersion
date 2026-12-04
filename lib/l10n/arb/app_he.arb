@@ -17226,6 +17226,7 @@
   "speciesReview_notSpecies": "לא {name}",
   "speciesReview_previous": "התמונה הקודמת",
   "speciesReview_next": "התמונה הבאה",
+  "speciesReview_position": "{index} מתוך {total}",
   "speciesReview_summaryUnreadable": "{count, plural, =1{פריט אחד לא נפתח.} other{{count} פריטים לא נפתחו.}}",
   "speciesBatch_findInDives": "חיפוש מינים",
   "speciesBatch_findInLogbook": "חיפוש מינים בכל הצלילות",

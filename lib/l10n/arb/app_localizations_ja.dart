@@ -56520,6 +56520,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesReview_next => '次の写真';
 
   @override
+  String speciesReview_position(int index, int total) {
+    return '$index / $total';
+  }
+
+  @override
   String speciesReview_summaryUnreadable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

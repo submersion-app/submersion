@@ -55259,6 +55259,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_next => '下一张照片';
 
   @override
+  String speciesReview_position(int index, int total) {
+    return '第 $index 张，共 $total 张';
+  }
+
+  @override
   String speciesReview_summaryUnreadable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
