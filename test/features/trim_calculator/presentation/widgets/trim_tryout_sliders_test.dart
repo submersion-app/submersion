@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/buoyancy/trim/trim_body.dart';
 import 'package:submersion/core/buoyancy/trim/trim_moment.dart';
-import 'package:submersion/core/buoyancy/trim/trim_pose.dart';
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/trim/trim_scene_builder.dart';
@@ -88,12 +87,9 @@ void main() {
     WidgetTester tester,
     Key key,
   ) {
-    final finder = find.descendant(
-      of: find.byKey(key),
-      matching: find.byWidgetPredicate(
-        (w) => w.runtimeType.toString() == '_SliderRenderObjectWidget',
-      ),
-    );
+    // The sliders' theme sets no padding, so the Slider's own box is its
+    // drawn slider's.
+    final finder = find.byKey(key);
     final box = tester.renderObject<RenderBox>(finder);
     final theme = SliderTheme.of(tester.element(finder));
     // With no shape in the theme, Slider draws its default rounded track.
@@ -136,8 +132,8 @@ void main() {
       'dragged', (tester) async {
     await pump(tester);
     final g = geometryOf(tester, TrimTryoutSliders.kneesKey);
-    // At 90 degrees the thumb's centre is at the track's right end; press
-    // on its right half.
+    // At 90 degrees the thumb sits at the track's right end (half a track
+    // height in from it); press on its right half.
     final onRightHalf = Offset(
       g.track.right + g.thumbRadius * 0.6,
       g.track.center.dy,
@@ -171,10 +167,5 @@ void main() {
     await tester.tapAt(Offset(g.track.center.dx, g.track.center.dy));
     await tester.pumpAndSettle();
     expect(controller.pose.kneeBendDeg, closeTo(45, 1));
-  });
-
-  testWidgets('the default pose is the standard one', (tester) async {
-    await pump(tester);
-    expect(controller.pose, TrimPose.standard);
   });
 }

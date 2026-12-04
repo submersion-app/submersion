@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
@@ -273,10 +275,14 @@ class _ThumbInsetTrackShape extends RoundedRectSliderTrackShape {
     final inset =
         sliderTheme.thumbShape!.getPreferredSize(isEnabled, isDiscrete).width /
         2;
+    final left = rect.left + inset;
+    final right = rect.right - inset;
+    // A slider narrower than one thumb keeps its ends in order, as the
+    // base shape does.
     return Rect.fromLTRB(
-      rect.left + inset,
+      math.min(left, right),
       rect.top,
-      rect.right - inset,
+      math.max(left, right),
       rect.bottom,
     );
   }
