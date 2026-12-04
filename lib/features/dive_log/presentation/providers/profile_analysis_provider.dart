@@ -1542,7 +1542,12 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
             ? tanks
             : [
                 for (final t in tanks)
-                  t.copyWith(clearStartPressure: true, clearEndPressure: true),
+                  (scopedTankPressures[t.id]?.isNotEmpty ?? false)
+                      ? t.copyWith(
+                          clearStartPressure: true,
+                          clearEndPressure: true,
+                        )
+                      : t,
               ],
         gasSwitches: await scopedGasSwitches(),
         tankPressures: scopedTankPressures,

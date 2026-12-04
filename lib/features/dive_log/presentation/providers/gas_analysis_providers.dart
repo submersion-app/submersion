@@ -75,15 +75,6 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
     );
   }
 
-  // A computer's breakdown splits its own series' drop: the logged start
-  // and end pressures of a cylinder two computers shared are the primary's
-  // (issue #5308), as the computer's own analysis reads them.
-  final tanks = [
-    for (final t in dive.tanks)
-      if (t.isUsedBy(computerId))
-        t.copyWith(clearStartPressure: true, clearEndPressure: true),
-  ];
-  final tankIds = {for (final t in tanks) t.id};
   final ownPressures = await ref
       .watch(tankPressureRepositoryProvider)
       .getTankPressuresForComputer(
@@ -91,6 +82,18 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
         computerId,
         sourceId: source!.sourceId,
       );
+  // A computer's breakdown splits its own series' drop on a cylinder it
+  // logged: the logged start and end pressures of a cylinder two computers
+  // shared are the primary's (issue #5308). A cylinder it has no series for
+  // keeps its logged pressures.
+  final tanks = [
+    for (final t in dive.tanks)
+      if (t.isUsedBy(computerId))
+        (ownPressures[t.id]?.isNotEmpty ?? false)
+            ? t.copyWith(clearStartPressure: true, clearEndPressure: true)
+            : t,
+  ];
+  final tankIds = {for (final t in tanks) t.id};
   return (
     source: source,
     profile: source.points,
