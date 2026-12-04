@@ -73,12 +73,13 @@ void main() {
     String rowKey = 's:sp1',
     String initial = 'b',
     double width = 400,
+    double height = 800,
     bool viaOpen = false,
     Locale locale = const Locale('en'),
     bool failing = false,
   }) async {
     tester.view.devicePixelRatio = 1.0;
-    tester.view.physicalSize = Size(width, 800);
+    tester.view.physicalSize = Size(width, height);
     addTearDown(tester.view.reset);
     groups = ValueNotifier([
       group([row]),
@@ -356,5 +357,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(edits.value.decisionFor('s:sp1', 'c'), ReviewDecision.confirm);
     expect(edits.value.decisionFor('s:sp1', 'b'), isNull);
+  });
+
+  testWidgets('in a small desktop window the dialog stays inside it', (
+    tester,
+  ) async {
+    await pump(tester, width: 820, height: 560);
+    expect(tester.takeException(), isNull);
+    final dialog = tester.getRect(find.byType(Dialog));
+    expect(dialog.left, greaterThanOrEqualTo(0));
+    expect(dialog.top, greaterThanOrEqualTo(0));
+    expect(dialog.right, lessThanOrEqualTo(820));
+    expect(dialog.bottom, lessThanOrEqualTo(560));
+    expect(key('position'), findsOne);
+  });
+
+  testWidgets('in a right-to-left language previous sits on the right and '
+      'steps back', (tester) async {
+    await pump(tester, locale: const Locale('ar'));
+    final second = position(tester);
+    expect(
+      tester.getCenter(key('previous')).dx,
+      greaterThan(tester.getCenter(key('next')).dx),
+    );
+    await tester.tap(key('previous'));
+    await tester.pumpAndSettle();
+    expect(position(tester), isNot(second));
+    // The arrow key toward the same side steps the same way.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(position(tester), second);
   });
 }
