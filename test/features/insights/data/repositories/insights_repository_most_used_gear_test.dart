@@ -47,6 +47,15 @@ void main() {
         DiveEquipmentCompanion.insert(diveId: diveId, equipmentId: equipmentId),
       );
 
+  Future<void> linkVia(String diveId, String equipmentId, String via) => db
+      .into(db.diveEquipment)
+      .insert(
+        DiveEquipmentCompanion.insert(
+          diveId: diveId,
+          equipmentId: equipmentId,
+        ).copyWith(viaEquipmentId: Value(via)),
+      );
+
   Future<void> tank(String id, String diveId, String equipmentId) => db
       .into(db.diveTanks)
       .insert(
@@ -175,5 +184,60 @@ void main() {
 
     final ranking = await repository.getMostUsedGear();
     expect(ranking.map((r) => '${r.id}:${r.count}'), ['r1:2', 'r2:1']);
+  });
+
+  test(
+    'an assembly whose parts are on the dive leaves its row out (#5295)',
+    () async {
+      for (final id in ['buoy', 'spool', 'reel', 'smbSpool', 'smbReel']) {
+        await equipment(id, 'smb');
+      }
+      await dive('d1', 1);
+      await dive('d2', 2);
+      await link('d1', 'smbSpool');
+      await linkVia('d1', 'buoy', 'smbSpool');
+      await linkVia('d1', 'spool', 'smbSpool');
+      await link('d2', 'smbReel');
+      await linkVia('d2', 'buoy', 'smbReel');
+      await linkVia('d2', 'reel', 'smbReel');
+
+      final ranking = await repository.getMostUsedGear();
+      expect(ranking.map((r) => '${r.id}:${r.count}').toSet(), {
+        'buoy:2',
+        'spool:1',
+        'reel:1',
+      });
+    },
+  );
+
+  test('nested assemblies count only the leaf parts (#5295)', () async {
+    for (final id in ['rig', 'smb', 'buoy', 'spool']) {
+      await equipment(id, 'other');
+    }
+    await dive('d1', 1);
+    await link('d1', 'rig');
+    await linkVia('d1', 'smb', 'rig');
+    await linkVia('d1', 'buoy', 'smb');
+    await linkVia('d1', 'spool', 'smb');
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => r.id).toSet(), {'buoy', 'spool'});
+  });
+
+  test('an assembly dived without its parts still counts (#5295)', () async {
+    await equipment('smb', 'other');
+    await equipment('buoy', 'other');
+    await dive('d1', 1);
+    await dive('d2', 2);
+    // d1 predates the template: only the assembly row is on it.
+    await link('d1', 'smb');
+    await link('d2', 'smb');
+    await linkVia('d2', 'buoy', 'smb');
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => '${r.id}:${r.count}').toSet(), {
+      'smb:1',
+      'buoy:1',
+    });
   });
 }

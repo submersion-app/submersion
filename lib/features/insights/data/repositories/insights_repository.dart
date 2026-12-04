@@ -2478,6 +2478,11 @@ class InsightsRepository with InsightsChartDives {
   /// Get most used gear
   ///
   /// A null [limit] returns every item. `value` holds the item's hours.
+  ///
+  /// An assembly put on a dive brings a row for itself and one per part, so
+  /// on a dive where any row hangs beneath it the assembly's own row is left
+  /// out and the parts stand for it (#5295). An assembly dived with no part
+  /// rows (logged before it had a template) still counts on that dive.
   Future<List<RankingItem>> getMostUsedGear({
     String? diverId,
     int? limit = 10,
@@ -2499,7 +2504,11 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE NOT EXISTS (
+            SELECT 1 FROM dive_equipment part
+            WHERE part.dive_id = u.dive_id
+              AND part.via_equipment_id = u.equipment_id
+          ) $diverFilter ${df.clause}
         GROUP BY e.id
         ORDER BY use_count DESC
         ${limit == null ? '' : 'LIMIT ?'}
