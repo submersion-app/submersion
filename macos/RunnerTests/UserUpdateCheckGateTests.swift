@@ -124,14 +124,19 @@ final class UserUpdateCheckGateTests: XCTestCase {
   func testDefaultScheduleRunsOnALaterMainQueueTurn() {
     canCheck = false
     let checked = expectation(description: "check")
+    var ran = false
     let gate = UserUpdateCheckGate(
       canCheck: { [unowned self] in self.canCheck },
-      check: { checked.fulfill() }
+      check: {
+        ran = true
+        checked.fulfill()
+      }
     )
     gate.request()
 
     canCheck = true
     gate.canCheckForUpdatesDidChange()
+    XCTAssertFalse(ran)
 
     wait(for: [checked], timeout: 5)
   }

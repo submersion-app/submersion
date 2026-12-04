@@ -67,7 +67,7 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 if self._userCheckGate.isPending && self._updater?.canCheckForUpdates == true {
-                    NSLog("[AutoUpdater] Sparkle session ended; running the held Check for Updates")
+                    NSLog("[AutoUpdater] Sparkle can check again; retrying the held Check for Updates")
                 }
                 self._userCheckGate.canCheckForUpdatesDidChange()
             }
