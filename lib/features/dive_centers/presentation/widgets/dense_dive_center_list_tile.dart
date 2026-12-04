@@ -110,7 +110,9 @@ class DenseDiveCenterListTile extends StatelessWidget {
                               ?.copyWith(color: secondaryTextColor),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
+                          // Start-aligned, so a truncated location keeps
+                          // the flag's gap; one that fits shrinks the row.
+                          textAlign: TextAlign.start,
                         ),
                       ),
                     ),

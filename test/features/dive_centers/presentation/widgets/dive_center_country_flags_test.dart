@@ -158,20 +158,31 @@ void main() {
     testWidgets('a city-only line still names the country to screen readers', (
       tester,
     ) async {
+      // Disposed in finally: the end-of-test handle check runs before any
+      // addTearDown callback.
       final semantics = tester.ensureSemantics();
-      await pumpDetail(tester, flags: true);
-      expect(find.bySemanticsLabel(RegExp('Cozumel, Mexico')), findsOneWidget);
-      semantics.dispose();
+      try {
+        await pumpDetail(tester, flags: true);
+        expect(
+          find.bySemanticsLabel(RegExp('Cozumel, Mexico')),
+          findsOneWidget,
+        );
+      } finally {
+        semantics.dispose();
+      }
     });
 
     testWidgets('a line already showing the country is read once', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
-      await pumpDetail(tester, flags: true, city: null);
-      expect(find.bySemanticsLabel(RegExp('Mexico, Mexico')), findsNothing);
-      expect(_flag('MX'), findsOneWidget);
-      semantics.dispose();
+      try {
+        await pumpDetail(tester, flags: true, city: null);
+        expect(find.bySemanticsLabel(RegExp('Mexico, Mexico')), findsNothing);
+        expect(_flag('MX'), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
     });
 
     testWidgets('the pin returns with the switch off', (tester) async {

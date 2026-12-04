@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
@@ -26,7 +27,7 @@ class DiveCenterHeaderLocation extends ConsumerWidget {
       section: FlagSection.diveCenters,
       country: center.country,
       flagHeight: 14,
-      gap: 8,
+      gap: Spacing.s8,
       fallbackLeading: Icon(
         Icons.location_on_outlined,
         size: 20,
