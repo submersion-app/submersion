@@ -94,9 +94,14 @@ abstract final class DivingLogDiveFields {
     }
     final gas = raw.gasDescription?.trim();
     if (gas != null && gas.isNotEmpty) {
+      // A computer that names only Buhlmann (a Halcyon Symbios writes
+      // `BUHLMANN GF: 20/85`, #5278) gives no ZHL-16 variant; it maps to the
+      // generic `buhlmann` that libdivecomputer imports also record. The
+      // umlaut may arrive precomposed or as U plus a combining diaeresis.
       final factors = RegExp(
-        r'^(ZHL-16[ABC])\s+GF:\s*(\d{1,3})\s*/\s*(\d{1,3})$',
+        r'^(ZHL-16[ABC]|B(?:U\u0308?|\u00DC|UE)HLMANN)\s+GF:\s*(\d{1,3})\s*/\s*(\d{1,3})$',
         caseSensitive: false,
+        unicode: true,
       ).firstMatch(gas);
       final low = factors == null ? null : int.parse(factors.group(2)!);
       final high = factors == null ? null : int.parse(factors.group(3)!);
@@ -107,7 +112,10 @@ abstract final class DivingLogDiveFields {
           low > 0 &&
           low <= high &&
           high <= 100) {
-        dive['decoAlgorithm'] = factors!.group(1)!.toUpperCase();
+        final algorithm = factors!.group(1)!.toUpperCase();
+        dive['decoAlgorithm'] = algorithm.startsWith('ZHL')
+            ? algorithm
+            : 'buhlmann';
         dive['gradientFactorLow'] = low;
         dive['gradientFactorHigh'] = high;
       } else {
