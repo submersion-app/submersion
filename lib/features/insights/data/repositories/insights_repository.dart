@@ -2510,7 +2510,9 @@ class InsightsRepository with InsightsChartDives {
               AND part.via_equipment_id = u.equipment_id
           ) $diverFilter ${df.clause}
         GROUP BY e.id
-        ORDER BY use_count DESC
+        -- Ties break by name, then id, so the order and the limited list
+        -- hold steady between reloads.
+        ORDER BY use_count DESC, e.name COLLATE NOCASE, e.id
         ${limit == null ? '' : 'LIMIT ?'}
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 

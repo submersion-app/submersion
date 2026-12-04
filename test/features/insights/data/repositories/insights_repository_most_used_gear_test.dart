@@ -240,4 +240,17 @@ void main() {
       'buoy:1',
     });
   });
+
+  test('items tied on dives order by name, then id', () async {
+    for (final id in ['c', 'A', 'b']) {
+      await equipment(id, 'other');
+    }
+    await dive('d1', 1);
+    for (final id in ['c', 'A', 'b']) {
+      await link('d1', id);
+    }
+
+    final ranking = await repository.getMostUsedGear();
+    expect(ranking.map((r) => r.id), ['A', 'b', 'c']);
+  });
 }
