@@ -8532,6 +8532,7 @@
   "settings_conflict_field_strictOrder": "Elementos en un orden fijo",
   "settings_conflict_field_subject": "Busca en",
   "settings_conflict_field_summaryMaxDepth": "Profundidad máxima prevista",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Duración prevista en la tabla",
   "settings_conflict_field_summaryRuntimeSeconds": "Duración prevista",
   "settings_conflict_field_summaryTtsSeconds": "Tiempo hasta la superficie previsto",
   "settings_conflict_field_supersedesRuleId": "Sustituye a la regla integrada",

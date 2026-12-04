@@ -8251,6 +8251,7 @@
   "settings_conflict_field_strictOrder": "Éléments dans un ordre fixe",
   "settings_conflict_field_subject": "Recherche dans",
   "settings_conflict_field_summaryMaxDepth": "Profondeur maximale prévue",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Durée prévue dans le tableau",
   "settings_conflict_field_summaryRuntimeSeconds": "Durée prévue",
   "settings_conflict_field_summaryTtsSeconds": "Temps de remontée prévu",
   "settings_conflict_field_supersedesRuleId": "Remplace la règle intégrée",

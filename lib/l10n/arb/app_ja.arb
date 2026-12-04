@@ -8579,6 +8579,7 @@
   "settings_conflict_field_strictOrder": "項目の順序を固定",
   "settings_conflict_field_subject": "検索対象",
   "settings_conflict_field_summaryMaxDepth": "予定最大水深",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "表の予定ランタイム",
   "settings_conflict_field_summaryRuntimeSeconds": "予定ランタイム",
   "settings_conflict_field_summaryTtsSeconds": "予定浮上所要時間",
   "settings_conflict_field_supersedesRuleId": "置き換える組み込みルール",

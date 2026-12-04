@@ -8251,6 +8251,7 @@
   "settings_conflict_field_strictOrder": "Elemek kötött sorrendben",
   "settings_conflict_field_subject": "Keresés helye",
   "settings_conflict_field_summaryMaxDepth": "Tervezett legnagyobb mélység",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Tervezett merülési idő a táblázatban",
   "settings_conflict_field_summaryRuntimeSeconds": "Tervezett merülési idő",
   "settings_conflict_field_summaryTtsSeconds": "Tervezett idő a felszínig",
   "settings_conflict_field_supersedesRuleId": "Beépített szabályt helyettesít",

@@ -27932,6 +27932,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_summaryMaxDepth => '予定最大水深';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      '表の予定ランタイム';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds => '予定ランタイム';
 
   @override

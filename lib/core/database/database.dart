@@ -351,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 409;
+  static const int currentSchemaVersion = 410;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -566,7 +566,16 @@ class AppDatabase extends _$AppDatabase {
   /// refilled from the local row), erasing the diver's time on every
   /// device. Peers below 402 are held until they update. Their own payloads
   /// still arrive here and decode cleanly: a missing time is null.
-  static const int minimumCompatibleSchemaVersion = 402;
+  ///
+  /// Raised 402 -> 410 by the plan's printed runtime (#5240): v410 adds the
+  /// synced column dive_plans.summary_printed_runtime_minutes, which must
+  /// describe the plan's current summary_runtime_seconds. A reader below
+  /// 410 that edits a plan would publish a new runtime without it. Peers
+  /// below 410 are held until they update. Their own payloads still arrive
+  /// here: overlayOntoLocal clears the printed runtime when such a payload
+  /// changes the plan's runtime, so the lists round the total instead of
+  /// showing the old plan's figure.
+  static const int minimumCompatibleSchemaVersion = 410;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -1940,6 +1949,10 @@ class AppDatabase extends _$AppDatabase {
     // trip. A new synced entity; the floor does not move. Numbered 409:
     // main holds 397 to 408 and open work claims 404.
     409,
+    // v410: dive_plans.summary_printed_runtime_minutes, the runtime a plan's
+    // own table prints, for the saved plans lists (issue #5240). Nullable,
+    // no backfill; the floor rises to 410.
+    410,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

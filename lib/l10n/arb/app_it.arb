@@ -8251,6 +8251,7 @@
   "settings_conflict_field_strictOrder": "Voci in ordine fisso",
   "settings_conflict_field_subject": "Cerca in",
   "settings_conflict_field_summaryMaxDepth": "Profondità massima prevista",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "Durata prevista in tabella",
   "settings_conflict_field_summaryRuntimeSeconds": "Durata prevista",
   "settings_conflict_field_summaryTtsSeconds": "Tempo di risalita previsto",
   "settings_conflict_field_supersedesRuleId": "Sostituisce la regola integrata",

@@ -95,5 +95,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v374 backstop: the planner's SCR injection rate and VO2 columns on
     // dive_plans and diver_settings (issue #4660).
     await _assertScrFlowColumns();
+
+    // v410 backstop: dive_plans.summary_printed_runtime_minutes (issue
+    // #5240). Every saved plans read selects the whole row.
+    await _assertPlanPrintedRuntimeColumn();
   }
 }

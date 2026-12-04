@@ -8536,6 +8536,7 @@
   "settings_conflict_field_strictOrder": "פריטים בסדר קבוע",
   "settings_conflict_field_subject": "מחפש ב",
   "settings_conflict_field_summaryMaxDepth": "עומק מרבי מתוכנן",
+  "settings_conflict_field_summaryPrintedRuntimeMinutes": "משך מתוכנן בטבלה",
   "settings_conflict_field_summaryRuntimeSeconds": "משך מתוכנן",
   "settings_conflict_field_summaryTtsSeconds": "זמן מתוכנן עד פני המים",
   "settings_conflict_field_supersedesRuleId": "מחליף כלל מובנה",

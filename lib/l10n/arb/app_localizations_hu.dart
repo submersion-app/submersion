@@ -29047,6 +29047,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Tervezett legnagyobb mélység';
 
   @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Tervezett merülési idő a táblázatban';
+
+  @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
       'Tervezett merülési idő';
 

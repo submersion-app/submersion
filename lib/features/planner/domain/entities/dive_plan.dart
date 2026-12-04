@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_provenance.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 
 /// Breathing mode of a saved dive plan.
 ///
@@ -725,6 +726,11 @@ class DivePlanSummary extends Equatable {
   final double? maxDepth;
   final int? runtimeSeconds;
   final int? ttsSeconds;
+
+  /// The runtime the plan's own table prints, in whole minutes (#5240):
+  /// null when it was last saved before v410, or by an older peer that
+  /// changed its runtime. Read [listedRuntimeMinutes] to show it.
+  final int? printedRuntimeMinutes;
   final PlanMode mode;
 
   /// The dive this plan is linked to (issue #4003), and what the saved plans
@@ -751,6 +757,7 @@ class DivePlanSummary extends Equatable {
     this.maxDepth,
     this.runtimeSeconds,
     this.ttsSeconds,
+    this.printedRuntimeMinutes,
     this.mode = PlanMode.oc,
     this.linkedDiveId,
     this.linkedDiveNumber,
@@ -762,6 +769,16 @@ class DivePlanSummary extends Equatable {
     this.diveName,
   });
 
+  /// The runtime a list shows for the plan, in whole minutes: what its own
+  /// table prints when that is stored, else its total as one line from the
+  /// surface. Null when the plan has no summary.
+  int? get listedRuntimeMinutes =>
+      switch ((printedRuntimeMinutes, runtimeSeconds)) {
+        (final printed?, _) => printed,
+        (null, final seconds?) => printedPlanRuntimeMinutes(seconds),
+        (null, null) => null,
+      };
+
   @override
   List<Object?> get props => [
     id,
@@ -770,6 +787,7 @@ class DivePlanSummary extends Equatable {
     maxDepth,
     runtimeSeconds,
     ttsSeconds,
+    printedRuntimeMinutes,
     mode,
     linkedDiveId,
     linkedDiveNumber,
