@@ -75,7 +75,14 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
     );
   }
 
-  final tanks = dive.tanks.where((t) => t.isUsedBy(computerId)).toList();
+  // A computer's breakdown splits its own series' drop: the logged start
+  // and end pressures of a cylinder two computers shared are the primary's
+  // (issue #5308), as the computer's own analysis reads them.
+  final tanks = [
+    for (final t in dive.tanks)
+      if (t.isUsedBy(computerId))
+        t.copyWith(clearStartPressure: true, clearEndPressure: true),
+  ];
   final tankIds = {for (final t in tanks) t.id};
   final ownPressures = await ref
       .watch(tankPressureRepositoryProvider)

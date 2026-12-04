@@ -1488,8 +1488,9 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // blanking every decompression/gas overlay. A switch must go to a tank
     // this computer breathed, and be its own or unattributed: a cylinder two
     // computers share carries both computers' switches (#2560).
+    List<GasSwitchWithTank>? scopedSwitchesRead;
     Future<List<GasSwitchWithTank>> scopedGasSwitches() async =>
-        (await repository.getGasSwitchesForDive(diveId))
+        scopedSwitchesRead ??= (await repository.getGasSwitchesForDive(diveId))
             .where(
               (gs) =>
                   computerId == null ||

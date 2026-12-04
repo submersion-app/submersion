@@ -143,15 +143,22 @@ void main() {
     });
   });
 
-  test('a window an older engine stored is not read (#5308)', () async {
-    // Its rules differ, so the rate reads the runtime and the recorded
-    // depth until the sweep rebuilds it.
-    await insertDive(
+  test('a window an older engine stored is read until rebuilt (#5308)', () {
+    // Its ends are trimmed even if its mid-dive gaps are not: closer to
+    // the dive page than the untrimmed runtime.
+    return insertDive(
       cachedWindowMinutes: windowMinutes,
       engineVersion: DerivedMetricsService.version - 1,
-    );
-    final points = await repository.getSacPressurePerDive();
-    expect(points.single.value, closeTo(entity().sac!, 1e-9));
+    ).then((_) async {
+      final points = await repository.getSacPressurePerDive();
+      expect(
+        points.single.value,
+        closeTo(
+          dropBar / windowMinutes / entity().environment.pressureAtDepth(18),
+          1e-9,
+        ),
+      );
+    });
   });
 
   group('minutes entered for breathing at the surface', () {

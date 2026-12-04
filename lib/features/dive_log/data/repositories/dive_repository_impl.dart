@@ -78,7 +78,6 @@ import 'package:submersion/features/dive_log/domain/entities/profile_series_revi
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart'
     as domain;
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
-import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_surface_breathing.dart';
 import 'package:submersion/features/dive_log/domain/services/gas_use_window.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
@@ -943,17 +942,10 @@ class DiveRepository {
             'surface_breathed_from_s, surface_breathed_until_s '
             'FROM dive_derived_metrics '
             'WHERE dive_id IN ($placeholders) '
-            // A row an older engine built holds a window drawn by other
-            // rules (issue #5308): the dive reads its runtime until the
-            // sweep rebuilds it, as SQL does.
-            'AND engine_version >= ? '
             'AND ((gas_use_s > 0 AND gas_use_avg_depth_m IS NOT NULL) '
             'OR surface_breathed_from_s IS NOT NULL '
             'OR surface_breathed_until_s IS NOT NULL)',
-            variables: [
-              for (final id in chunk) Variable<String>(id),
-              const Variable<int>(DerivedMetricsService.version),
-            ],
+            variables: [for (final id in chunk) Variable<String>(id)],
             readsFrom: {_db.diveDerivedMetricsRows},
           )
           .get();

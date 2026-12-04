@@ -261,7 +261,7 @@ class GasAnalysisService {
       // gas rows are; one that spans a switch counts them all in bar of the
       // reference.
       final breathed = drawdowns.breathedBetween(seg.start, seg.end);
-      final only = breathed.length == 1
+      final only = breathed.length == 1 && drawdowns.isPlaced(breathed.single)
           ? tanks.firstWhere((t) => t.id == breathed.single)
           : null;
       return _segmentOf(

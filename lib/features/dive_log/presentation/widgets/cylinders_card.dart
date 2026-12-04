@@ -23,11 +23,10 @@ import 'package:submersion/features/dive_log/presentation/info/cylinders_info.da
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
-import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
-import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/avelo_summary_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
@@ -100,26 +99,12 @@ class CylindersCard extends ConsumerWidget {
     // keyed by an old tank id (#276), so the figure's Start and End read the
     // same series as its cursor line.
     final seriesByTank = resolveTankPressureSeries(dive.tanks, tankPressures);
-    // In a sitting the figures follow the cylinders as the diver is editing
-    // them, as their pressures and figure do, so an unchanged cylinder reads
-    // what it reads locked and an edited one reads its edit (issue #5308).
-    final cylinderSacs = sitting == null
-        ? ref.watch(cylinderSacProvider(dive.id)).value ?? const <CylinderSac>[]
-        : ref
-              .watch(gasAnalysisServiceProvider)
-              .calculateCylinderSac(
-                dive: dive,
-                profile: dive.profile,
-                gasSwitches: switch (ref
-                    .watch(gasSwitchesProvider(dive.id))
-                    .value) {
-                  final switches? when switches.isNotEmpty => switches,
-                  _ => null,
-                },
-                tankPressures: tankPressures == null || tankPressures.isEmpty
-                    ? null
-                    : tankPressures,
-              );
+    final cylinderSacs = watchCylinderSacs(
+      ref,
+      dive,
+      inSitting: sitting != null,
+      tankPressures: tankPressures,
+    );
     final sacByTankId = {for (final c in cylinderSacs) c.tankId: c};
     // The pressure lines the profile chart draws, for the tank figures to
     // read at its cursor (issue #4291). Always watched, so a figure keeps
@@ -633,23 +618,11 @@ class CylindersCard extends ConsumerWidget {
             ],
           ],
         ),
-        // A transmitter that stopped part way says nothing about the rest of
-        // the dive, so the figures read the start and end pressures; the
-        // card says why they disagree with the series (issue #5308).
-        if (breathing &&
-            !waterDriven &&
-            cylinderSac != null &&
-            cylinderSac.partialSeries &&
-            cylinderSac.usageDuration != null)
-          Text(
-            l10n.diveLog_cylinders_partialSeries(
-              '${(cylinderSac.seriesCoverage! * cylinderSac.usageDuration!.inSeconds / 60).round()}',
-              '${(cylinderSac.usageDuration!.inSeconds / 60).round()}',
-            ),
-            key: Key('tank-partial-series-${tank.id}'),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+        if (breathing && !waterDriven)
+          ?partialSeriesNote(
+            context,
+            tankId: tank.id,
+            cylinderSac: cylinderSac,
           ),
         if (waterDriven)
           Text(

@@ -131,6 +131,8 @@ class SacSegment extends Equatable {
   double? get rmvRate {
     final liters = gasLiters;
     if (liters == null) return null;
+    final exposure = exposureBarMinutes;
+    if (exposure != null && exposure > 0) return liters / exposure;
     if (gasConsumed <= 0 || sacRate <= 0) return liters > 0 ? null : 0;
     return sacRate * liters / gasConsumed;
   }

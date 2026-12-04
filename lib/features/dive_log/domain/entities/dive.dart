@@ -709,22 +709,22 @@ class Dive extends Equatable {
   /// [measuredRuntime], cut to [gasUse] when that is shorter (a runtime
   /// already shortened by hand is not cut twice), at the depth of [gasUse],
   /// else the recorded [avgDepth]. Null when no rate can be given: a
-  /// rebreather, no runtime or no average depth. An average depth of 0 is
-  /// none recorded, as the SQL rates read it (`avg_depth > 0`), so a dive
-  /// gets a rate on the dive page exactly when it gets one in a chart
-  /// (issue #5308). Each rate checks its own cylinders.
+  /// rebreather, no runtime or no average depth. Without a [gasUse] to give
+  /// the depth, a recorded average depth of 0 is none recorded, as the SQL
+  /// rates read it (`avg_depth > 0`, issue #5308). Each rate checks its own
+  /// cylinders.
   ({double minutes, double avgPressureBar})? _consumptionBasis(
     int surfaceSeconds,
   ) {
     final runtime = measuredRuntime;
     final recordedDepth = avgDepth;
+    final use = gasUse;
     if (isRebreather ||
         runtime == null ||
         recordedDepth == null ||
-        recordedDepth <= 0) {
+        (use == null && recordedDepth <= 0)) {
       return null;
     }
-    final use = gasUse;
     final seconds = use == null
         ? runtime.inSeconds
         : math.min(use.seconds, runtime.inSeconds);

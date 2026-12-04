@@ -181,11 +181,21 @@ class DiveGasDrawdowns {
   CylinderDrawdown? drawdownOf(String tankId) =>
       _cylinders.where((c) => c.tank.id == tankId).firstOrNull?.drawdown;
 
-  /// The ids of the cylinders breathed from [from] to [to], as their
-  /// windows place them, in the dive's order.
+  /// Whether a switch, the dive's only cylinder or a falling series says
+  /// when the cylinder with [tankId] was breathed, so a stretch can be
+  /// charged to it alone.
+  bool isPlaced(String tankId) =>
+      _cylinders.any((c) => c.tank.id == tankId && c.placed);
+
+  /// The ids of the cylinders that gave gas or were breathed from [from] to
+  /// [to], in the dive's order. A cylinder nothing places is laid over the
+  /// whole dive, so it is in every stretch it drew gas in, and a stretch it
+  /// shares with another is counted as theirs together.
   List<String> breathedBetween(int from, int to) => [
     for (final c in _cylinders)
-      if (c.placed && c.drawdown.breathedSecondsBetween(from, to) > 0)
+      if (c.placed
+          ? c.drawdown.breathedSecondsBetween(from, to) > 0
+          : c.drawdown.dropBetween(from, to) > 0)
         c.tank.id,
   ];
 

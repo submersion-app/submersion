@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -113,5 +114,28 @@ void main() {
       ),
       isNull,
     );
+  });
+
+  test('a stage no switch places still adds up in the phase rows', () {
+    // Back gas and a stage with logged pressures but no switch: the dive's
+    // RMV counts the stage's gas, so the phases must too.
+    const tanks = [
+      DiveTank(id: 'back', volume: 12, startPressure: 200, endPressure: 100),
+      DiveTank(
+        id: 'stage',
+        volume: 7,
+        startPressure: 200,
+        endPressure: 150,
+        role: TankRole.stage,
+        order: 1,
+      ),
+    ];
+    final d = dive.copyWith(tanks: tanks);
+    final segments = const GasAnalysisService(
+      gasModel: GasModel.ideal,
+    ).calculatePhaseSegments(profile: profile, tanks: tanks)!;
+    final total = segments.fold(0.0, (sum, s) => sum + s.gasLiters!);
+    expect(total, closeTo(100 * 12 + 50 * 7, 1e-6));
+    expect(rmv(segments), closeTo(d.rmvFor(GasModel.ideal)!, 1e-9));
   });
 }
