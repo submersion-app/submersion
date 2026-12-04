@@ -126,6 +126,32 @@ void main() {
       );
     });
 
+    testWidgets('the box carries a halo, so it shows over dark water too', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ReviewItem(
+          media: testMediaItem(id: 'm1'),
+          cropIdentificationId: 'i1',
+        ),
+        box: const IdentificationBox(x: .25, y: .25, width: .5, height: .5),
+        imageSize: const Size(800, 600),
+      );
+      final scheme = Theme.of(tester.element(find.byKey(boxKey))).colorScheme;
+      final borders = [
+        for (final box in tester.widgetList<DecoratedBox>(
+          find.descendant(
+            of: find.byKey(boxKey),
+            matching: find.byType(DecoratedBox),
+            matchRoot: true,
+          ),
+        ))
+          ((box.decoration as BoxDecoration).border! as Border).top.color,
+      ];
+      expect(borders, [scheme.surface, scheme.primary]);
+    });
+
     testWidgets('a photo whose box is unknown shows its crop large', (
       tester,
     ) async {

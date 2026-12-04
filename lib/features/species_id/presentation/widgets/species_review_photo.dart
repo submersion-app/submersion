@@ -81,6 +81,7 @@ class _SpeciesReviewPhotoState extends ConsumerState<SpeciesReviewPhoto> {
     final image = widget.debugImageSize ?? _imageSize;
     if (image == null || image.isEmpty) return null;
     final shown = containedImageRect(image, view);
+    final scheme = Theme.of(context).colorScheme;
     return Positioned.fromRect(
       rect: Rect.fromLTWH(
         shown.left + box.x * shown.width,
@@ -88,15 +89,21 @@ class _SpeciesReviewPhotoState extends ConsumerState<SpeciesReviewPhoto> {
         box.width * shown.width,
         box.height * shown.height,
       ),
+      // The primary line inside a halo of the surface colour, so the box
+      // shows over dark water and pale sand alike.
       child: IgnorePointer(
         child: DecoratedBox(
           key: const ValueKey('species_review_box'),
           decoration: BoxDecoration(
-            border: Border.all(
-              color: Theme.of(context).colorScheme.primary,
-              width: 2,
+            border: Border.all(color: scheme.surface, width: 2),
+            borderRadius: BorderRadius.circular(Radii.r6),
+          ),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border.all(color: scheme.primary, width: 2),
+              borderRadius: BorderRadius.circular(Radii.r4),
             ),
-            borderRadius: BorderRadius.circular(Radii.r4),
+            child: const SizedBox.expand(),
           ),
         ),
       ),
