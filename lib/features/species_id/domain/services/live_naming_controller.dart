@@ -108,7 +108,7 @@ class LiveNamingController {
         return;
       }
       final analysis = await _analyze(frame.jpeg);
-      final names = await _name(analysis.detections);
+      final candidates = await _name(analysis.detections);
       final found = [
         for (final d in analysis.detections)
           IdentificationBox(x: d.x, y: d.y, width: d.width, height: d.height),
@@ -118,7 +118,7 @@ class LiveNamingController {
         for (var i = 0; i < found.length; i++)
           LiveBox(
             box: found[i],
-            candidate: i < names.length ? names[i] : null,
+            candidate: i < candidates.length ? candidates[i] : null,
             track: tracks[i] ?? _nextTrack++,
           ),
       ];

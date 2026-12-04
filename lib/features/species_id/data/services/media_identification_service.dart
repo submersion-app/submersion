@@ -767,8 +767,9 @@ class MediaIdentificationService {
 
   /// Names what a camera sees (issue #5122): the frame's animals and, for
   /// each, the suggested candidate or null. The candidate rather than its
-  /// English name, so the overlay can show the diver's language (#656). Nothing is stored. No
-  /// location limits the names: a camera may be pointed at an aquarium.
+  /// English name, so the overlay can show the diver's language (#656).
+  /// Nothing is stored. No location limits the names: a camera may be
+  /// pointed at an aquarium.
   ///
   /// Holds the models loaded until [releaseLiveNaming]. Null when the
   /// feature is off, no model can run here, or no pack is installed.
