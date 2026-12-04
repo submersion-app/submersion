@@ -28,6 +28,10 @@ class O2Exposure extends Equatable {
   /// OTU accumulated from earlier dives on the same calendar day
   final double otuStart;
 
+  /// ESOT (DMAC 35) accumulated during this dive alone. What earlier dives
+  /// carry into it is read from the dive's history, not stored here.
+  final double esot;
+
   /// Maximum ppO2 reached during the dive
   final double maxPpO2;
 
@@ -55,6 +59,7 @@ class O2Exposure extends Equatable {
     this.cnsUnknownDiveAge,
     this.otu = 0.0,
     this.otuStart = 0.0,
+    this.esot = 0.0,
     this.maxPpO2 = 0.0,
     this.maxPpO2Depth = 0.0,
     this.timeAboveWarning = 0,
@@ -115,6 +120,7 @@ class O2Exposure extends Equatable {
     Duration? cnsUnknownDiveAge,
     double? otu,
     double? otuStart,
+    double? esot,
     double? maxPpO2,
     double? maxPpO2Depth,
     int? timeAboveWarning,
@@ -128,6 +134,7 @@ class O2Exposure extends Equatable {
       cnsUnknownDiveAge: cnsUnknownDiveAge ?? this.cnsUnknownDiveAge,
       otu: otu ?? this.otu,
       otuStart: otuStart ?? this.otuStart,
+      esot: esot ?? this.esot,
       maxPpO2: maxPpO2 ?? this.maxPpO2,
       maxPpO2Depth: maxPpO2Depth ?? this.maxPpO2Depth,
       timeAboveWarning: timeAboveWarning ?? this.timeAboveWarning,
@@ -144,6 +151,7 @@ class O2Exposure extends Equatable {
     cnsUnknownDiveAge,
     otu,
     otuStart,
+    esot,
     maxPpO2,
     maxPpO2Depth,
     timeAboveWarning,
