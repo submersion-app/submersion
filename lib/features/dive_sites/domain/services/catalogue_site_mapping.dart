@@ -42,9 +42,14 @@ DiveSite catalogueSiteToDiveSite(CatalogueSite site, {String? diverId}) =>
 /// has installed. The catalogue drops them at build time too.
 const deadCatalogueWebsiteDomains = {'dive-links.com'};
 
-bool _onDeadDomain(String host) => deadCatalogueWebsiteDomains.any(
-  (domain) => host == domain || host.endsWith('.$domain'),
-);
+/// Whether [host] is a dead domain or under one. A trailing dot (the
+/// absolute form, `www.dive-links.com.`) names the same host.
+bool _onDeadDomain(String host) {
+  final name = host.endsWith('.') ? host.substring(0, host.length - 1) : host;
+  return deadCatalogueWebsiteDomains.any(
+    (domain) => name == domain || name.endsWith('.$domain'),
+  );
+}
 
 /// A catalogue record's website as a site stores it (issue #5073): the
 /// trimmed text when it is a web address, else null. The value comes from

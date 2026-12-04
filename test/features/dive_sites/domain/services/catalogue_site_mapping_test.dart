@@ -147,6 +147,7 @@ void main() {
       'http://www.dive-links.com/tauchplatz.php?id=482',
       'https://dive-links.com/',
       'HTTP://WWW.DIVE-LINKS.COM/tauchplatz.php?id=97',
+      'http://www.dive-links.com./tauchplatz.php?id=482',
     ]) {
       expect(catalogueWebsiteText(dead), isNull, reason: dead);
     }
