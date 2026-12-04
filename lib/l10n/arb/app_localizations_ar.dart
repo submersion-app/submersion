@@ -70994,4 +70994,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return 'عرض مراكز الغوص الموسومة بـ $tag';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'سعر الغطسة الواحدة';
 }

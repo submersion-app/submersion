@@ -40320,5 +40320,7 @@
   "query_centers_tags": "Tags",
   "@query_centers_tags": {"description": "Query language: a dive center's tags relation"},
   "diveCenters_detail_showCentersWith": "Show dive centers tagged {tag}",
-  "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}}
+  "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}},
+  "enum_sortField_singleDivePrice": "Single-dive price",
+  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's single-dive price"}
 }

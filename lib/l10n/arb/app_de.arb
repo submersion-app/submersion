@@ -20325,5 +20325,6 @@
   "tags_manage_bulkDeleteMessage_centers": "Diese Tags werden von insgesamt {count, plural, =1{1 Tauchcenter} other{{count} Tauchcentern}} entfernt. Dies kann nicht rückgängig gemacht werden.",
   "tags_manage_mergeAffected_centers": "Dies betrifft insgesamt {count, plural, =1{1 Tauchcenter} other{{count} Tauchcenter}}.",
   "query_centers_tags": "Tags",
-  "diveCenters_detail_showCentersWith": "Tauchcenter mit dem Tag {tag} anzeigen"
+  "diveCenters_detail_showCentersWith": "Tauchcenter mit dem Tag {tag} anzeigen",
+  "enum_sortField_singleDivePrice": "Preis pro Tauchgang"
 }

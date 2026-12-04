@@ -69930,4 +69930,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return 'Mostrar centros de buceo con la etiqueta $tag';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Precio por inmersión';
 }

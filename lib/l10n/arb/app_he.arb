@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "התגיות האלה יוסרו מ{count, plural, =1{מרכז צלילה אחד} other{-{count} מרכזי צלילה}} בסך הכול. לא ניתן לבטל פעולה זו.",
   "tags_manage_mergeAffected_centers": "הפעולה תשפיע על {count, plural, =1{מרכז צלילה אחד} other{{count} מרכזי צלילה}} בסך הכול.",
   "query_centers_tags": "תגיות",
-  "diveCenters_detail_showCentersWith": "הצגת מרכזי צלילה עם התגית {tag}"
+  "diveCenters_detail_showCentersWith": "הצגת מרכזי צלילה עם התגית {tag}",
+  "enum_sortField_singleDivePrice": "מחיר צלילה בודדת"
 }

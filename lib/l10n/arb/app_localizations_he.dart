@@ -68467,4 +68467,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return 'הצגת מרכזי צלילה עם התגית $tag';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'מחיר צלילה בודדת';
 }

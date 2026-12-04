@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "سيتم إزالة هذه الوسوم من {count, plural, one{مركز غوص واحد} two{مركزي غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}} إجمالاً. لا يمكن التراجع عن هذا الإجراء.",
   "tags_manage_mergeAffected_centers": "سيؤثر هذا على {count, plural, one{مركز غوص واحد} two{مركزي غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}} إجمالاً.",
   "query_centers_tags": "الوسوم",
-  "diveCenters_detail_showCentersWith": "عرض مراكز الغوص الموسومة بـ {tag}"
+  "diveCenters_detail_showCentersWith": "عرض مراكز الغوص الموسومة بـ {tag}",
+  "enum_sortField_singleDivePrice": "سعر الغطسة الواحدة"
 }

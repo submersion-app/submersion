@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "Estas etiquetas se quitarán de {count, plural, =1{1 centro de buceo} other{{count} centros de buceo}} en total. Esta acción no se puede deshacer.",
   "tags_manage_mergeAffected_centers": "Esto afectará a {count, plural, =1{1 centro de buceo} other{{count} centros de buceo}} en total.",
   "query_centers_tags": "Etiquetas",
-  "diveCenters_detail_showCentersWith": "Mostrar centros de buceo con la etiqueta {tag}"
+  "diveCenters_detail_showCentersWith": "Mostrar centros de buceo con la etiqueta {tag}",
+  "enum_sortField_singleDivePrice": "Precio por inmersión"
 }

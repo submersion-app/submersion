@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "Estas etiquetas serão removidas de {count, plural, =1{1 centro de mergulho} other{{count} centros de mergulho}} no total. Isso não pode ser desfeito.",
   "tags_manage_mergeAffected_centers": "Isso afetará {count, plural, =1{1 centro de mergulho} other{{count} centros de mergulho}} no total.",
   "query_centers_tags": "Etiquetas",
-  "diveCenters_detail_showCentersWith": "Mostrar centros de mergulho com a etiqueta {tag}"
+  "diveCenters_detail_showCentersWith": "Mostrar centros de mergulho com a etiqueta {tag}",
+  "enum_sortField_singleDivePrice": "Preço por mergulho"
 }

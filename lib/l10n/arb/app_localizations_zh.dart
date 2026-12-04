@@ -65516,4 +65516,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return '显示带有标签 $tag 的潜水中心';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => '单次潜水价格';
 }

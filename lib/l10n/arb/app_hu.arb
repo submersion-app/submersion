@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "Ezek a címkék eltávolításra kerülnek összesen {count, plural, =1{1 búvárközpontról} other{{count} búvárközpontról}}. Ez nem vonható vissza.",
   "tags_manage_mergeAffected_centers": "Ez összesen {count, plural, =1{1 búvárközpontot} other{{count} búvárközpontot}} érint.",
   "query_centers_tags": "Címkék",
-  "diveCenters_detail_showCentersWith": "{tag} címkéjű búvárközpontok megjelenítése"
+  "diveCenters_detail_showCentersWith": "{tag} címkéjű búvárközpontok megjelenítése",
+  "enum_sortField_singleDivePrice": "Egyszeri merülés ára"
 }

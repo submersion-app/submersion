@@ -69860,4 +69860,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return 'Mostrar centros de mergulho com a etiqueta $tag';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Preço por mergulho';
 }

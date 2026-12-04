@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "这些标签将从共{count, plural, =1{1 个潜水中心} other{{count} 个潜水中心}}中移除。此操作无法撤消。",
   "tags_manage_mergeAffected_centers": "这将影响共{count, plural, =1{1 个潜水中心} other{{count} 个潜水中心}}。",
   "query_centers_tags": "标签",
-  "diveCenters_detail_showCentersWith": "显示带有标签 {tag} 的潜水中心"
+  "diveCenters_detail_showCentersWith": "显示带有标签 {tag} 的潜水中心",
+  "enum_sortField_singleDivePrice": "单次潜水价格"
 }

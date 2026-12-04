@@ -69482,4 +69482,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return '$tag címkéjű búvárközpontok megjelenítése';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Egyszeri merülés ára';
 }

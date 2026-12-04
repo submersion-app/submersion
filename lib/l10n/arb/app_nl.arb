@@ -20200,5 +20200,6 @@
   "tags_manage_bulkDeleteMessage_centers": "Deze tags worden in totaal van {count, plural, =1{1 duikcentrum} other{{count} duikcentra}} verwijderd. Dit kan niet ongedaan worden gemaakt.",
   "tags_manage_mergeAffected_centers": "Dit heeft in totaal invloed op {count, plural, =1{1 duikcentrum} other{{count} duikcentra}}.",
   "query_centers_tags": "Tags",
-  "diveCenters_detail_showCentersWith": "Duikcentra met tag {tag} tonen"
+  "diveCenters_detail_showCentersWith": "Duikcentra met tag {tag} tonen",
+  "enum_sortField_singleDivePrice": "Prijs per duik"
 }

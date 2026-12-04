@@ -67046,4 +67046,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return '$tagタグのダイブセンターを表示';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => '1ダイブの料金';
 }

@@ -1,3 +1,4 @@
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -43,3 +44,10 @@ String priceDisplayName(AppLocalizations l10n, DiveCenterPrice price) {
   }
   return priceKindName(l10n, price.kind);
 }
+
+/// A centre's single-dive price as the list shows it, in its own currency
+/// or [defaultCurrency]; null when the centre has none.
+String? singleDivePriceLabel(DiveCenterPrice? price, String defaultCurrency) =>
+    price == null
+    ? null
+    : formatMoney(price.amount, price.currency ?? defaultCurrency);

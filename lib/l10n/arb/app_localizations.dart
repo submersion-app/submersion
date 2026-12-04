@@ -108977,6 +108977,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show dive centers tagged {tag}'**
   String diveCenters_detail_showCentersWith(String tag);
+
+  /// Dive center list sort field: by the center's single-dive price
+  ///
+  /// In en, this message translates to:
+  /// **'Single-dive price'**
+  String get enum_sortField_singleDivePrice;
 }
 
 class _AppLocalizationsDelegate

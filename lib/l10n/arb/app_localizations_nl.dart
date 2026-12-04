@@ -69475,4 +69475,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return 'Duikcentra met tag $tag tonen';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Prijs per duik';
 }

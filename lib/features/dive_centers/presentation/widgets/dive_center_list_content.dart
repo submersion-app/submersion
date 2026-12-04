@@ -30,6 +30,9 @@ import 'package:submersion/shared/widgets/master_detail/remembered_selection.dar
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/shared/widgets/sort_bottom_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
@@ -757,6 +760,10 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
               ListViewMode.compact => CompactDiveCenterListTile(
                 center: center,
                 diveCount: diveCount,
+                singleDivePrice: singleDivePriceLabel(
+                  ref.watch(singleDivePricesProvider).value?[center.id],
+                  ref.watch(defaultCurrencyProvider),
+                ),
                 isSelected: isSelected,
                 onTap: () => _handleRowTap(center),
                 isSelectionMode: _isSelectionMode,
@@ -888,6 +895,10 @@ class DiveCenterListTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final diveCountAsync = ref.watch(diveCenterDiveCountProvider(center.id));
+    final singleDivePrice = singleDivePriceLabel(
+      ref.watch(singleDivePricesProvider).value?[center.id],
+      ref.watch(defaultCurrencyProvider),
+    );
 
     final card = Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -995,6 +1006,17 @@ class DiveCenterListTile extends ConsumerWidget {
                     ),
                     error: (e, s) => const SizedBox(),
                   ),
+                  // Its single-dive price, for comparing centres (#5286).
+                  if (singleDivePrice case final price?) ...[
+                    const SizedBox(height: Spacing.s4),
+                    Text(
+                      context.l10n.diveCenters_prices_perDive(price),
+                      key: ValueKey('center-price-${center.id}'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               RecordListChevron(color: theme.colorScheme.outline),

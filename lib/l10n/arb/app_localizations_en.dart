@@ -68842,4 +68842,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String diveCenters_detail_showCentersWith(String tag) {
     return 'Show dive centers tagged $tag';
   }
+
+  @override
+  String get enum_sortField_singleDivePrice => 'Single-dive price';
 }
