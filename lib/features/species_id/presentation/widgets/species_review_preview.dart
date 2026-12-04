@@ -16,6 +16,12 @@ import 'package:submersion/features/species_id/presentation/widgets/species_revi
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 
+/// The largest a desktop preview dialog grows; a smaller window clamps it.
+const Size kReviewPreviewDialogSize = Size(960, 720);
+
+/// How long stepping to the next or previous photo takes.
+const Duration kReviewPreviewStep = Duration(milliseconds: 200);
+
 /// Opens the preview of one review row's photos at [initialMediaId]
 /// (issue #5340): full screen on a phone, a large dialog on a desktop.
 /// It reads and changes the page's held [edits], so nothing is lost by
@@ -47,11 +53,8 @@ Future<void> openSpeciesReviewPreview(
     context: context,
     builder: (_) => Dialog(
       clipBehavior: Clip.antiAlias,
-      child: SizedBox(
-        width: math.min(960, view.width - Spacing.s48),
-        height: math.min(720, view.height - Spacing.s48),
-        child: preview,
-      ),
+      // The dialog's own insets keep it inside a smaller window.
+      child: SizedBox.fromSize(size: kReviewPreviewDialogSize, child: preview),
     ),
   );
 }
@@ -91,6 +94,10 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
   /// Where the shown photo was, so a reload that removes it lands next to it.
   int _index = 0;
   PageController? _pages;
+
+  /// The photos the pages were built for: a reload that changes them
+  /// rebuilds the pages at the right photo, never showing a neighbour first.
+  String? _pageIds;
   var _closing = false;
 
   @override
@@ -109,11 +116,19 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
     return null;
   }
 
+  /// Closes this preview, and only it: the media viewer may be open on top.
   void _close() {
     if (_closing) return;
     _closing = true;
+    final route = ModalRoute.of(context);
+    final navigator = Navigator.of(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Navigator.of(context).pop();
+      if (route == null || !route.isActive) return;
+      if (route.isCurrent) {
+        navigator.pop();
+      } else {
+        navigator.removeRoute(route);
+      }
     });
   }
 
@@ -121,18 +136,24 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
     if (index < 0 || index >= items.length) return;
     _pages?.animateToPage(
       index,
-      duration: const Duration(milliseconds: 200),
+      duration: kReviewPreviewStep,
       curve: Curves.easeOut,
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final groups = ref.watch(speciesReviewProvider(widget.scope)).value;
+    final review = ref.watch(speciesReviewProvider(widget.scope));
+    final groups = review.value;
     final row = groups == null ? null : _rowIn(groups);
     if (row == null) {
-      if (groups != null) _close();
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      // Gone from the review, or a review that cannot be read: nothing to
+      // show, so the diver is back on the page rather than left waiting.
+      if (groups != null || review.hasError) _close();
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     final items = reviewOrder(row);
     var index = items.indexWhere((i) => i.media.id == _mediaId);
@@ -142,24 +163,31 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
       _mediaId = items[index].media.id;
     }
     _index = index;
-    final pages = _pages ??= PageController(initialPage: index);
-    if (pages.hasClients && pages.page?.round() != index) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (pages.hasClients) pages.jumpToPage(index);
-      });
+    final ids = [for (final i in items) i.media.id].join('|');
+    if (ids != _pageIds) {
+      final old = _pages;
+      _pages = PageController(initialPage: index);
+      _pageIds = ids;
+      if (old != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+      }
     }
+    final pages = _pages!;
     final l10n = context.l10n;
     final item = items[index];
     final name = reviewRowName(l10n, row);
     final source = item.isTagged
         ? l10n.speciesReview_previewTagged
         : l10n.speciesReview_previewSuggested;
+    // The arrows follow the screen: in a right-to-left language the next
+    // photo lies to the left.
+    final forward = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-            _show(index - 1, items),
+            _show(index - forward, items),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-            _show(index + 1, items),
+            _show(index + forward, items),
       },
       child: Focus(
         autofocus: true,
@@ -188,6 +216,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
             children: [
               Expanded(
                 child: PageView.builder(
+                  key: ValueKey(ids),
                   controller: pages,
                   itemCount: items.length,
                   onPageChanged: (i) => setState(() {

@@ -32,11 +32,18 @@ class SpeciesReviewPhoto extends ConsumerStatefulWidget {
 class _SpeciesReviewPhotoState extends ConsumerState<SpeciesReviewPhoto> {
   Size? _imageSize;
 
+  /// The photo could not be drawn here (not on this device, say): its
+  /// crop stands in for it.
+  var _failed = false;
+
   @override
   void didUpdateWidget(SpeciesReviewPhoto old) {
     super.didUpdateWidget(old);
     // Another photo: its size is learned afresh.
-    if (old.item.media.id != widget.item.media.id) _imageSize = null;
+    if (old.item.media.id != widget.item.media.id) {
+      _imageSize = null;
+      _failed = false;
+    }
   }
 
   @override
@@ -48,14 +55,19 @@ class _SpeciesReviewPhotoState extends ConsumerState<SpeciesReviewPhoto> {
       return crop != null ? _crop(crop) : _whole(thumbnail: true);
     }
     if (crop == null) return _whole();
+    if (_failed) return _crop(crop);
     final box = ref.watch(reviewBoxProvider((item.media.id, crop)));
-    if (box.isLoading && !box.hasValue) return _whole();
     final found = box.value;
-    if (found == null) return _crop(crop);
+    if (found == null && !box.isLoading) return _crop(crop);
+    // One shape while the box loads and once it is known, so the photo is
+    // not drawn afresh when the box arrives.
     return LayoutBuilder(
       builder: (context, constraints) => Stack(
         fit: StackFit.expand,
-        children: [_whole(), ?_boxOver(found, constraints.biggest)],
+        children: [
+          _whole(),
+          if (found != null) ?_boxOver(found, constraints.biggest),
+        ],
       ),
     );
   }
@@ -73,6 +85,9 @@ class _SpeciesReviewPhotoState extends ConsumerState<SpeciesReviewPhoto> {
     thumbnail: thumbnail,
     onImageSize: (size) {
       if (mounted && size != _imageSize) setState(() => _imageSize = size);
+    },
+    onImageFailed: () {
+      if (mounted && !_failed) setState(() => _failed = true);
     },
   );
 

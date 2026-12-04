@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -68,10 +71,17 @@ void main() {
       ReviewItem item, {
       IdentificationBox? box,
       Size? imageSize,
+      MediaSourceData? resolverData,
+      Future<IdentificationBox?>? pendingBox,
     }) async {
       await tester.pumpWidget(
         await mediaTestApp(
-          overrides: [reviewBoxProvider.overrideWith((ref, key) async => box)],
+          resolverData: resolverData,
+          overrides: [
+            reviewBoxProvider.overrideWith(
+              (ref, key) => pendingBox ?? Future.value(box),
+            ),
+          ],
           home: Center(
             child: SizedBox(
               width: 400,
@@ -165,6 +175,42 @@ void main() {
       );
       expect(find.byType(IdentificationCrop), findsOneWidget);
       expect(find.byKey(boxKey), findsNothing);
+    });
+
+    testWidgets('a photo not on this device shows its crop, box or not', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        ReviewItem(
+          media: testMediaItem(id: 'm1'),
+          cropIdentificationId: 'i1',
+        ),
+        box: const IdentificationBox(x: .25, y: .25, width: .5, height: .5),
+        resolverData: const UnavailableData(kind: UnavailableKind.notFound),
+      );
+      expect(find.byType(IdentificationCrop), findsOneWidget);
+      expect(find.byKey(boxKey), findsNothing);
+    });
+
+    testWidgets('the photo stays put when its box arrives', (tester) async {
+      final box = Completer<IdentificationBox?>();
+      await pump(
+        tester,
+        ReviewItem(
+          media: testMediaItem(id: 'm1'),
+          cropIdentificationId: 'i1',
+        ),
+        pendingBox: box.future,
+        imageSize: const Size(800, 600),
+      );
+      final before = tester.state(find.byType(MediaItemView));
+      box.complete(
+        const IdentificationBox(x: .25, y: .25, width: .5, height: .5),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(boxKey), findsOneWidget);
+      expect(tester.state(find.byType(MediaItemView)), same(before));
     });
   });
 }

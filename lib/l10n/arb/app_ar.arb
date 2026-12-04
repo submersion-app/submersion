@@ -17204,7 +17204,7 @@
   "speciesReview_yesToAll": "نعم للكل",
   "speciesReview_yesToAllDives": "نعم لكل الغطسات",
   "speciesReview_more": "+{count}",
-  "speciesReview_moreLabel": "{count, plural, =1{صورة واحدة أخرى} other{{count} صور أخرى}}",
+  "speciesReview_moreLabel": "{count, plural, =1{صورة واحدة أخرى} two{صورتان أخريان} few{{count} صور أخرى} many{{count} صورة أخرى} other{{count} صورة أخرى}}",
   "speciesReview_photoOf": "{name}، الصورة {index} من {total}",
   "speciesReview_previewTagged": "وسمه التطبيق",
   "speciesReview_previewSuggested": "يقترحه التطبيق",

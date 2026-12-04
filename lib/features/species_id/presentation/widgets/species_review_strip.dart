@@ -13,6 +13,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// How large a crop in a review row's strip is (issue #5340).
 const double kReviewCrop = 56;
 
+/// How large the answer badge on a decided crop is.
+const double kReviewBadge = 20;
+
 /// The room between two crops of a strip.
 const double kReviewCropGap = Spacing.s6;
 
@@ -76,10 +79,11 @@ class SpeciesReviewStrip extends StatelessWidget {
                 'species_review_crop_${row.key}_${items[i].media.id}',
               ),
               item: items[i],
-              label: context.l10n.speciesReview_photoOf(
-                name,
-                i + 1,
+              label: _label(
+                context,
+                i,
                 items.length,
+                edits.decisionFor(row.key, items[i].media.id),
               ),
               decision: edits.decisionFor(row.key, items[i].media.id),
               onTap: () => onOpen(i),
@@ -97,6 +101,23 @@ class SpeciesReviewStrip extends StatelessWidget {
       );
     },
   );
+
+  /// What a crop reads out: the species and its place, then its answer
+  /// once it has one, since the badge alone is only seen.
+  String _label(
+    BuildContext context,
+    int index,
+    int total,
+    ReviewDecision? decision,
+  ) {
+    final l10n = context.l10n;
+    final place = l10n.speciesReview_photoOf(name, index + 1, total);
+    if (decision == null) return place;
+    final answer = decision.keeps
+        ? l10n.speciesReview_resultTagged
+        : l10n.speciesReview_resultNotTagged;
+    return '$place, $answer';
+  }
 }
 
 class _Crop extends StatelessWidget {
@@ -122,37 +143,44 @@ class _Crop extends StatelessWidget {
       label: label,
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: kReviewCrop,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(Radii.r6),
-                child: crop != null
-                    ? IdentificationCrop(
-                        mediaId: item.media.id,
-                        identificationId: crop,
-                      )
-                    : MediaItemView(
-                        item: item.media,
-                        thumbnail: true,
-                        fit: BoxFit.cover,
-                      ),
-              ),
-              if (decided != null)
-                PositionedDirectional(
-                  end: Spacing.s2,
-                  bottom: Spacing.s2,
-                  child: _Badge(
-                    key: ValueKey('species_review_badge_${item.media.id}'),
-                    keeps: decided.keeps,
-                  ),
+      child: SizedBox.square(
+        dimension: kReviewCrop,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(Radii.r6),
+              child: crop != null
+                  ? IdentificationCrop(
+                      mediaId: item.media.id,
+                      identificationId: crop,
+                    )
+                  : MediaItemView(
+                      item: item.media,
+                      thumbnail: true,
+                      fit: BoxFit.cover,
+                    ),
+            ),
+            if (decided != null)
+              PositionedDirectional(
+                end: Spacing.s2,
+                bottom: Spacing.s2,
+                child: _Badge(
+                  key: ValueKey('species_review_badge_${item.media.id}'),
+                  keeps: decided.keeps,
                 ),
-            ],
-          ),
+              ),
+            // An InkWell over the picture, not a bare tap under it: on a
+            // desktop the crops are the way into the preview, so each takes
+            // focus, shows it, and opens on Enter.
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(Radii.r6),
+                onTap: onTap,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -175,7 +203,7 @@ class _Badge extends StatelessWidget {
       ),
       child: Icon(
         keeps ? Icons.check_circle : Icons.cancel,
-        size: 20,
+        size: kReviewBadge,
         color: keeps ? status.ok.accent : status.alert.accent,
       ),
     );
@@ -204,10 +232,18 @@ class _More extends StatelessWidget {
           onTap: onTap,
           child: SizedBox.square(
             dimension: kReviewCrop,
-            child: Center(
-              child: Text(
-                context.l10n.speciesReview_more(count),
-                style: theme.textTheme.titleMedium,
+            // Scaled down rather than broken over lines: a species on
+            // hundreds of photos, or large text, still reads "+496".
+            child: Padding(
+              padding: const EdgeInsets.all(Spacing.s4),
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    context.l10n.speciesReview_more(count),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
               ),
             ),
           ),

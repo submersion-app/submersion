@@ -9,6 +9,7 @@ import 'package:submersion/features/species_id/domain/entities/species_review.da
 import 'package:submersion/features/species_id/domain/services/identification_rules.dart';
 import 'package:submersion/features/species_id/domain/value_objects/species_review_edits.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_review_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/species_review_photo.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_preview.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
@@ -73,6 +74,8 @@ void main() {
     String initial = 'b',
     double width = 400,
     bool viaOpen = false,
+    Locale locale = const Locale('en'),
+    bool failing = false,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = Size(width, 800);
@@ -85,8 +88,10 @@ void main() {
     addTearDown(edits.dispose);
     await tester.pumpWidget(
       await mediaTestApp(
+        locale: locale,
         overrides: [
           speciesReviewProvider(scope).overrideWith((ref) async {
+            if (failing) throw StateError('database closed');
             void reload() => ref.invalidateSelf();
             groups.addListener(reload);
             ref.onDispose(() => groups.removeListener(reload));
@@ -243,5 +248,100 @@ void main() {
     await pump(tester, width: 1280);
     expect(find.byType(Dialog), findsOne);
     expect(key('position'), findsOne);
+  });
+
+  testWidgets('the arrows still step after an answer given by keyboard', (
+    tester,
+  ) async {
+    await pump(tester);
+    for (var i = 0; i < 12; i++) {
+      final focused = FocusManager.instance.primaryFocus?.context?.widget;
+      if (focused is Focus &&
+          find
+              .ancestor(of: find.byWidget(focused), matching: key('yes'))
+              .evaluate()
+              .isNotEmpty) {
+        break;
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
+    await tester.pumpAndSettle();
+    expect(edits.value.decisionFor('s:sp1', 'b'), ReviewDecision.confirm);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(position(tester), '3 of 3');
+  });
+
+  testWidgets('in a right-to-left language the arrows follow the screen', (
+    tester,
+  ) async {
+    await pump(tester, initial: 'a', locale: const Locale('ar'));
+    final first = position(tester);
+    // The next photo lies to the left.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pumpAndSettle();
+    expect(position(tester), isNot(first));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(position(tester), first);
+  });
+
+  testWidgets('a reload removing an earlier photo never shows the wrong one', (
+    tester,
+  ) async {
+    await pump(tester);
+    groups.value = [
+      group([
+        row.copyWith(items: [row.items[1], row.items[2]]),
+      ]),
+    ];
+    await tester.pump();
+    await tester.pump();
+    // The page under the middle of the screen is the one shown.
+    final middle = tester.view.physicalSize.width / 2;
+    final shown = tester
+        .widgetList<SpeciesReviewPhoto>(find.byType(SpeciesReviewPhoto))
+        .where((w) {
+          final rect = tester.getRect(find.byWidget(w));
+          return rect.left <= middle && rect.right >= middle;
+        })
+        .single;
+    expect(shown.item.media.id, 'b');
+  });
+
+  testWidgets(
+    'a row removed under the viewer closes the preview once the viewer does',
+    (tester) async {
+      await pump(tester);
+      await tester.tap(key('open_viewer'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      groups.value = [group(const [])];
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      // The viewer on top stays; the preview under it waits.
+      expect(find.byType(MediaViewerPage), findsOne);
+      Navigator.of(tester.element(find.byType(MediaViewerPage))).pop();
+      await tester.pumpAndSettle();
+      // Back from the viewer, the preview finds its row gone and closes.
+      expect(
+        find.byKey(
+          const ValueKey('species_review_preview_position'),
+          skipOffstage: false,
+        ),
+        findsNothing,
+      );
+      expect(find.text('open'), findsOne);
+    },
+  );
+
+  testWidgets('a review that cannot be read closes the preview', (
+    tester,
+  ) async {
+    await pump(tester, failing: true);
+    expect(key('position'), findsNothing);
+    expect(find.text('open'), findsOne);
   });
 }

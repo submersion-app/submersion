@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -8,6 +10,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
+import 'package:submersion/l10n/arb/app_localizations_ar.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../media/presentation/support/media_widget_harness.dart';
@@ -69,6 +72,13 @@ void main() {
     expect([for (final i in reviewOrder(r)) i.media.id], ['b', 'a', 'c']);
   });
 
+  test('the +N label takes every Arabic plural form', () {
+    final ar = AppLocalizationsAr();
+    expect(ar.speciesReview_moreLabel(2), 'صورتان أخريان');
+    expect(ar.speciesReview_moreLabel(5), '5 صور أخرى');
+    expect(ar.speciesReview_moreLabel(20), '20 صورة أخرى');
+  });
+
   group('reviewRowResult', () {
     final r = row(3);
     SpeciesReviewEdits decide(List<bool> keeps) {
@@ -111,6 +121,7 @@ void main() {
       ReviewRow r, {
       double width = 360,
       SpeciesReviewEdits edits = SpeciesReviewEdits.none,
+      double textScale = 1,
     }) async {
       rowCalls = [];
       opened = [];
@@ -123,15 +134,19 @@ void main() {
             recordedNearbyListProvider.overrideWith((ref, _) async => null),
           ],
           home: Scaffold(
-            body: ListView(
-              children: [
-                SpeciesReviewRowTile(
-                  row: r,
-                  edits: edits,
-                  onRow: rowCalls.add,
-                  onOpen: opened.add,
-                ),
-              ],
+            body: MediaQuery.withClampedTextScaling(
+              minScaleFactor: textScale,
+              maxScaleFactor: textScale,
+              child: ListView(
+                children: [
+                  SpeciesReviewRowTile(
+                    row: r,
+                    edits: edits,
+                    onRow: rowCalls.add,
+                    onOpen: opened.add,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -234,6 +249,68 @@ void main() {
       await pump(tester, r);
       await tester.tap(crop('v1'));
       expect(opened, [0]);
+    });
+
+    testWidgets('a crop opens from the keyboard', (tester) async {
+      await pump(tester, row(3), width: 1000);
+      for (var i = 0; i < 12; i++) {
+        final focused = FocusManager.instance.primaryFocus?.context;
+        if (focused != null &&
+            find
+                .ancestor(
+                  of: find.byElementPredicate((e) => e == focused),
+                  matching: crop('m0'),
+                )
+                .evaluate()
+                .isNotEmpty) {
+          break;
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(opened, [0]);
+    });
+
+    testWidgets('a decided crop says its answer to a screen reader', (
+      tester,
+    ) async {
+      final r = row(3);
+      await pump(
+        tester,
+        r,
+        edits: SpeciesReviewEdits.none
+            .decideItem(r, r.items[0], keep: true)
+            .decideItem(r, r.items[1], keep: false),
+      );
+      expect(
+        find.bySemanticsLabel('Rock Beauty, photo 1 of 3, Tagged'),
+        findsOne,
+      );
+      expect(
+        find.bySemanticsLabel('Rock Beauty, photo 2 of 3, Not tagged'),
+        findsOne,
+      );
+    });
+
+    testWidgets('a three-digit +N fits its tile at twice the text size', (
+      tester,
+    ) async {
+      await pump(tester, row(500), textScale: 2);
+      expect(find.text('+496'), findsOne);
+      final tile = tester.getRect(more);
+      final text = tester.getRect(find.text('+496'));
+      expect(text.width, lessThanOrEqualTo(tile.width));
+      expect(text.height, lessThanOrEqualTo(tile.height));
+      // One line, scaled down to fit, not broken over several.
+      final paragraph = tester.renderObject<RenderParagraph>(find.text('+496'));
+      expect(
+        paragraph.size.width,
+        greaterThanOrEqualTo(
+          paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
+        ),
+      );
     });
   });
 }
