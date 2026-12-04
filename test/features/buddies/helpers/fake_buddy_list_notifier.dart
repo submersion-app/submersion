@@ -5,14 +5,23 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 
 /// Records every call made on the buddy list instead of reaching the real
 /// repository, which widget tests have no database for, so a test can show
-/// that a tap wrote nothing. Every call is a no-op, mirroring the
-/// `noSuchMethod`-based mocks elsewhere in this feature.
+/// what a tap wrote, or that it wrote nothing. Every call is a no-op,
+/// mirroring the `noSuchMethod`-based mocks elsewhere in this feature.
 class FakeBuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>>
     implements BuddyListNotifier {
   FakeBuddyListNotifier() : super(const AsyncValue.data(<Buddy>[]));
 
   /// The names of the methods called, in order.
   final List<Symbol> calls = [];
+
+  /// The favourites set, as (buddy id, favourite) pairs, in order.
+  final List<(String, bool)> favoriteWrites = [];
+
+  @override
+  Future<void> setFavorite(String buddyId, bool isFavorite) async {
+    calls.add(#setFavorite);
+    favoriteWrites.add((buddyId, isFavorite));
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) {

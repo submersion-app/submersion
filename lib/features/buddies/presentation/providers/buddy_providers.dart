@@ -457,6 +457,14 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
     _ref.invalidate(buddyByIdProvider(buddy.id));
   }
 
+  /// Saves [buddyId]'s favourite at once, without a sitting (issue #5298).
+  Future<void> setFavorite(String buddyId, bool isFavorite) async {
+    await _repository.setFavorite(buddyId, isFavorite);
+    _ref.invalidate(buddyByIdProvider(buddyId));
+    _ref.invalidate(allBuddiesWithDiveCountProvider);
+    await refresh();
+  }
+
   Future<void> deleteBuddy(String id) async {
     await _repository.deleteBuddy(id);
     _ref.invalidate(buddyByIdProvider(id));

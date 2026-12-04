@@ -121,9 +121,10 @@ class DenseBuddyListTile extends StatelessWidget {
                         )
                       : null,
                 ),
-                // The favorite (issue #1336), shown whatever the bulk
-                // selection; it is set on the buddy's page.
+                // The favorite (issue #1336), shown and tappable whatever
+                // the bulk selection; it saves at once.
                 BuddyFavoriteButton(
+                  buddyId: buddy.id,
                   isFavorite: buddy.isFavorite,
                   iconSize: 16,
                   unselectedColor: secondaryTextColor,

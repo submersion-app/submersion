@@ -109,6 +109,26 @@ class FakeWeather extends WeatherService {
 }
 
 /// Counts refreshes of the site list instead of reading sites.
+/// Records the favourites set from the page instead of writing them.
+class FavoriteSpyList extends PaginatedDiveListNotifier {
+  FavoriteSpyList(super.repository, super.ref);
+
+  /// The favourites set, as (dive id, favourite) pairs, in order.
+  final favoriteWrites = <(String, bool)>[];
+
+  @override
+  Future<void> setFavorite(String diveId, bool isFavorite) async =>
+      favoriteWrites.add((diveId, isFavorite));
+}
+
+/// Overrides the dive list with a [FavoriteSpyList], handed to [onMade].
+Override favoriteSpyOverride(void Function(FavoriteSpyList) onMade) =>
+    paginatedDiveListProvider.overrideWith((ref) {
+      final list = FavoriteSpyList(ref.watch(diveRepositoryProvider), ref);
+      onMade(list);
+      return list;
+    });
+
 class SpySites extends SiteListNotifier {
   SpySites(super.repository, super.ref);
 

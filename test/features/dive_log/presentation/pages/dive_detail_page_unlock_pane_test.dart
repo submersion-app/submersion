@@ -17,19 +17,27 @@ void main() {
 
   Finder header() => find.byType(DiveDetailEmbeddedHeader);
 
-  testWidgets('the pane shows the lock and History, and favourite as state '
-      'only', (tester) async {
-    await pumpPage(
+  testWidgets('the pane shows the lock and History, and a heart that saves '
+      'the favourite at once (issue #5298)', (tester) async {
+    late FavoriteSpyList list;
+    final page = await pumpPage(
       tester,
       embedded: true,
       size: pane,
       stored: dive.copyWith(isFavorite: true),
+      extra: [favoriteSpyOverride((made) => list = made)],
     );
 
     expect(find.byTooltip('Unlock to edit'), findsOneWidget);
     expect(find.byTooltip('History'), findsOneWidget);
-    expect(find.byTooltip('Remove from favorites'), findsNothing);
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove from favorites'));
+    await settle(tester);
+
+    expect(list.favoriteWrites, [(dive.id, false)]);
+    expect(page.save.calls, isEmpty);
+    expect(find.byTooltip('Unlock to edit'), findsOneWidget);
   });
 
   testWidgets('unlocking the pane: Cancel and Save in its header, the same '

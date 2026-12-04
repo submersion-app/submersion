@@ -72,19 +72,19 @@ void main() {
     expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
   });
 
-  testWidgets('locked, no tap writes', (tester) async {
+  testWidgets('locked, no pencils show and the star is a button', (
+    tester,
+  ) async {
     final harness = await pumpBuddyPage(tester);
 
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(find.byType(RecordPencilIcon), findsNothing);
-    // The bar's star only shows the favourite.
+    // The favourite is set from the bar without unlocking (issue #5298):
+    // it saves at once, apart from any sitting.
     expect(
       find.byTooltip(l.diveLog_detail_tooltip_addToFavorites),
-      findsNothing,
+      findsOneWidget,
     );
-    await tester.tap(find.byIcon(Icons.star_border).first);
-    await tester.pumpAndSettle();
-
     expect(harness.save.calls, isEmpty);
     expect(find.byType(RecordEditBar), findsNothing);
   });

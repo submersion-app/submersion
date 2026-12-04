@@ -1321,11 +1321,11 @@ void main() {
       matching: find.byIcon(Icons.favorite_border),
     );
 
-    // Favourite is a field of the header card (issue #4527): never a toggle
-    // in the bar or the menu. History sits beside the lock where the bar
-    // has room, else first in the menu.
+    // The favourite saves from a heart in the locked bar at every width,
+    // never from the menu (issue #5298). History sits beside the lock where
+    // the bar has room, else first in the menu.
     for (final (width, historyInBar) in [(560.0, false), (900.0, true)]) {
-      testWidgets('at ${width.toInt()} wide, no favourite toggle anywhere; '
+      testWidgets('at ${width.toInt()} wide, the favourite in the bar only; '
           'History ${historyInBar ? 'in the bar' : 'in the menu'}', (
         tester,
       ) async {
@@ -1339,7 +1339,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(favoriteInBar(), findsNothing);
+        expect(favoriteInBar(), findsOneWidget);
         expect(
           find.descendant(
             of: find.byType(AppBar),

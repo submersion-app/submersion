@@ -1,23 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/test_app.dart';
+import '../../helpers/fake_buddy_list_notifier.dart';
 
 void main() {
-  testWidgets('a tap writes nothing', (tester) async {
+  final l = AppLocalizationsEn();
+
+  Future<FakeBuddyListNotifier> pumpStar(
+    WidgetTester tester, {
+    required bool isFavorite,
+    double iconSize = 24,
+  }) async {
+    final notifier = FakeBuddyListNotifier();
     await tester.pumpWidget(
       testApp(
-        child: const Center(child: BuddyFavoriteButton(isFavorite: true)),
+        overrides: [buddyListNotifierProvider.overrideWith((ref) => notifier)],
+        child: Center(
+          child: BuddyFavoriteButton(
+            buddyId: 'buddy-1',
+            isFavorite: isFavorite,
+            iconSize: iconSize,
+          ),
+        ),
       ),
     );
+    await tester.pumpAndSettle();
+    return notifier;
+  }
 
-    // No button: the star only shows the favourite, so a tap reaches no
-    // notifier (none is overridden here, and reading it would fail).
-    expect(find.byType(IconButton), findsNothing);
-    expect(find.byIcon(Icons.star), findsOneWidget);
+  testWidgets('a tap on an outlined star makes the buddy a favourite at once '
+      '(issue #5298)', (tester) async {
+    final notifier = await pumpStar(tester, isFavorite: false);
+
+    expect(find.byTooltip(l.diveLog_detail_tooltip_addToFavorites), findsOne);
+    await tester.tap(find.byIcon(Icons.star_border));
+    await tester.pump();
+
+    expect(notifier.favoriteWrites, [('buddy-1', true)]);
+  });
+
+  testWidgets('a tap on a filled star takes the favourite away', (
+    tester,
+  ) async {
+    final notifier = await pumpStar(tester, isFavorite: true);
+
+    expect(
+      find.byTooltip(l.diveLog_detail_tooltip_removeFromFavorites),
+      findsOne,
+    );
     await tester.tap(find.byIcon(Icons.star));
     await tester.pump();
-    expect(tester.takeException(), isNull);
+
+    expect(notifier.favoriteWrites, [('buddy-1', false)]);
+  });
+
+  testWidgets('a small star keeps a 32 by 32 tap target', (tester) async {
+    await pumpStar(tester, isFavorite: false, iconSize: 16);
+
+    final size = tester.getSize(find.byType(IconButton));
+    expect(size.width, greaterThanOrEqualTo(32));
+    expect(size.height, greaterThanOrEqualTo(32));
   });
 }
