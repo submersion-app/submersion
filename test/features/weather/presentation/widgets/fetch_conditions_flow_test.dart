@@ -133,6 +133,7 @@ void main() {
   Widget hostFor(
     BulkConditionsService service, {
     Set<String>? diveIds,
+    bool confirm = true,
     void Function(BulkActionOutcome)? onOutcome,
   }) => MaterialApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -146,6 +147,7 @@ void main() {
               context: context,
               service: service,
               diveIds: diveIds,
+              confirm: confirm,
             );
             onOutcome?.call(outcome);
           },
@@ -157,6 +159,7 @@ void main() {
 
   ({Widget widget, List<Uri> requests}) harness({
     Set<String>? diveIds,
+    bool confirm = true,
     void Function(BulkActionOutcome)? onOutcome,
   }) {
     final requests = <Uri>[];
@@ -170,7 +173,12 @@ void main() {
       requestDelay: Duration.zero,
     );
     return (
-      widget: hostFor(service, diveIds: diveIds, onOutcome: onOutcome),
+      widget: hostFor(
+        service,
+        diveIds: diveIds,
+        confirm: confirm,
+        onOutcome: onOutcome,
+      ),
       requests: requests,
     );
   }
@@ -570,6 +578,37 @@ void main() {
           (db.select(db.dives)..where((t) => t.id.equals(id))).getSingle();
       expect((await row('d1')).humidity, 70.0);
       expect((await row('other')).humidity, isNull);
+    });
+
+    // The import summary's row is itself the request (#5336), so it starts
+    // the run without asking a second time.
+    testWidgets('without confirm, fills straight away and never asks', (
+      tester,
+    ) async {
+      await insertSite('s1', 12.5, -68.25);
+      await insertDive('d1', 's1', DateTime.utc(2024, 6, 15, 9));
+      BulkActionOutcome? outcome;
+
+      final (:widget, :requests) = harness(
+        diveIds: {'d1'},
+        confirm: false,
+        onOutcome: (o) => outcome = o,
+      );
+      await tester.pumpWidget(widget);
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fetch conditions?'), findsNothing);
+      expect(find.text('Conditions fetched'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(outcome, BulkActionOutcome.completed);
+      expect(requests, hasLength(1));
+      final row = await (db.select(
+        db.dives,
+      )..where((t) => t.id.equals('d1'))).getSingle();
+      expect(row.humidity, 70.0);
     });
 
     testWidgets('says none of the selection is missing conditions', (
