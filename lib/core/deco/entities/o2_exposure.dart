@@ -251,3 +251,19 @@ class OtuCalculator {
     return 2 * result;
   }
 }
+
+/// ESOT (Equivalent Surface Oxygen Time) calculator, after DMAC 35 Rev. 1.
+///
+/// ESOT = t * pO2^2.285, with t in minutes and pO2 in bar. Unlike OTU there
+/// is no threshold: every minute breathing oxygen counts.
+class EsotCalculator {
+  /// The power DMAC 35 raises pO2 to.
+  static const double exponent = 2.285;
+
+  /// ESOT for [durationSeconds] at a constant [ppO2]. Zero for no pO2 or no
+  /// time.
+  static double esotForSegment(double ppO2, int durationSeconds) {
+    if (ppO2 <= 0 || durationSeconds <= 0) return 0.0;
+    return durationSeconds / 60.0 * math.pow(ppO2, exponent);
+  }
+}
