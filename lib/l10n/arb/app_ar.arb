@@ -3497,6 +3497,8 @@
   "siteMatchReview_sourceBundled": "مستورد",
   "siteMatchReview_noNearbySite": "لا يوجد موقع قريب",
   "importSummary_matchSitesButton": "مطابقة {count} غوصات بالمواقع",
+  "importSummary_conditionsMissing": "{count, plural, =1{تنقص الظروف في غطسة واحدة} two{تنقص الظروف في غطستين} few{تنقص الظروف في {count} غطسات} many{تنقص الظروف في {count} غطسة} other{تنقص الظروف في {count} غطسة}}",
+  "importSummary_fetchConditions": "جلب الظروف",
   "diveLog_listPage_groupingPausedBySort": "تجميع الرحلات متوقف أثناء الترتيب حسب {sortName}",
   "diveLog_listPage_groupingPausedAction": "الترتيب حسب التاريخ",
   "diveLog_listPage_menuGroupTrips": "تجميع الرحلات",

@@ -3216,6 +3216,8 @@
   "siteMatchReview_sourceBundled": "import",
   "siteMatchReview_noNearbySite": "Aucun site à proximité",
   "importSummary_matchSitesButton": "Associer {count} plongées aux sites",
+  "importSummary_conditionsMissing": "{count, plural, =1{Les conditions manquent pour {count} plongée} other{Les conditions manquent pour {count} plongées}}",
+  "importSummary_fetchConditions": "Récupérer les conditions",
   "diveLog_listPage_groupingPausedBySort": "Le groupement par voyage est désactivé lors du tri par {sortName}",
   "diveLog_listPage_groupingPausedAction": "Trier par date",
   "diveLog_listPage_menuGroupTrips": "Grouper les voyages",

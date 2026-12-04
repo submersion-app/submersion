@@ -3216,6 +3216,8 @@
   "siteMatchReview_sourceBundled": "importált",
   "siteMatchReview_noNearbySite": "Nincs közeli hely",
   "importSummary_matchSitesButton": "{count} merülés hozzárendelése helyekhez",
+  "importSummary_conditionsMissing": "{count, plural, =1{1 merülésből hiányoznak a körülmények} other{{count} merülésből hiányoznak a körülmények}}",
+  "importSummary_fetchConditions": "Körülmények lekérése",
   "diveLog_listPage_groupingPausedBySort": "Az utak szerinti csoportosítás ki van kapcsolva {sortName} szerinti rendezéskor",
   "diveLog_listPage_groupingPausedAction": "Rendezés dátum szerint",
   "diveLog_listPage_menuGroupTrips": "Utak csoportosítása",

@@ -9835,14 +9835,13 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives are missing conditions',
-      one: '1 dive is missing conditions',
+      other: '有 $count 次潜水缺少环境条件',
     );
     return '$_temp0';
   }
 
   @override
-  String get importSummary_fetchConditions => 'Fetch conditions';
+  String get importSummary_fetchConditions => '获取环境条件';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {

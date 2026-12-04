@@ -3607,6 +3607,8 @@
   "siteMatchReview_sourceBundled": "导入",
   "siteMatchReview_noNearbySite": "附近没有潜水点",
   "importSummary_matchSitesButton": "将 {count} 次潜水匹配到潜水点",
+  "importSummary_conditionsMissing": "{count, plural, other{有 {count} 次潜水缺少环境条件}}",
+  "importSummary_fetchConditions": "获取环境条件",
   "diveLog_listPage_groupingPausedBySort": "按 {sortName} 排序时，旅行分组已关闭",
   "diveLog_listPage_groupingPausedAction": "按日期排序",
   "diveLog_listPage_menuGroupTrips": "按旅行分组",

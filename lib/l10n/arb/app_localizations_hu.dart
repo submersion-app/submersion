@@ -10346,14 +10346,14 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives are missing conditions',
-      one: '1 dive is missing conditions',
+      other: '$count merülésből hiányoznak a körülmények',
+      one: '1 merülésből hiányoznak a körülmények',
     );
     return '$_temp0';
   }
 
   @override
-  String get importSummary_fetchConditions => 'Fetch conditions';
+  String get importSummary_fetchConditions => 'Körülmények lekérése';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {

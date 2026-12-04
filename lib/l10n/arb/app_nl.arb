@@ -3497,6 +3497,8 @@
   "siteMatchReview_sourceBundled": "import",
   "siteMatchReview_noNearbySite": "Geen stek in de buurt",
   "importSummary_matchSitesButton": "{count} duiken aan stekken koppelen",
+  "importSummary_conditionsMissing": "{count, plural, =1{Bij 1 duik ontbreken de omstandigheden} other{Bij {count} duiken ontbreken de omstandigheden}}",
+  "importSummary_fetchConditions": "Omstandigheden ophalen",
   "diveLog_listPage_groupingPausedBySort": "Groeperen op reis staat uit bij sorteren op {sortName}",
   "diveLog_listPage_groupingPausedAction": "Sorteren op datum",
   "diveLog_listPage_menuGroupTrips": "Reizen groeperen",

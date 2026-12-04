@@ -10373,14 +10373,14 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives are missing conditions',
-      one: '1 dive is missing conditions',
+      other: 'A $count immersioni mancano le condizioni',
+      one: 'A 1 immersione mancano le condizioni',
     );
     return '$_temp0';
   }
 
   @override
-  String get importSummary_fetchConditions => 'Fetch conditions';
+  String get importSummary_fetchConditions => 'Recupera le condizioni';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {

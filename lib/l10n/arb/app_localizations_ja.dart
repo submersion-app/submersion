@@ -9981,14 +9981,14 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count dives are missing conditions',
-      one: '1 dive is missing conditions',
+      other: '$count本のダイブにコンディションがありません',
+      one: '1本のダイブにコンディションがありません',
     );
     return '$_temp0';
   }
 
   @override
-  String get importSummary_fetchConditions => 'Fetch conditions';
+  String get importSummary_fetchConditions => 'コンディションを取得';
 
   @override
   String diveLog_listPage_groupingPausedBySort(String sortName) {

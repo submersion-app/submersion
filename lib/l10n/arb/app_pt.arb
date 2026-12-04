@@ -3497,6 +3497,8 @@
   "siteMatchReview_sourceBundled": "importado",
   "siteMatchReview_noNearbySite": "Nenhum ponto próximo",
   "importSummary_matchSitesButton": "Associar {count} mergulhos a pontos",
+  "importSummary_conditionsMissing": "{count, plural, =1{{count} mergulho está sem condições} other{{count} mergulhos estão sem condições}}",
+  "importSummary_fetchConditions": "Obter condições",
   "diveLog_listPage_groupingPausedBySort": "O agrupamento por viagem está desativado ao ordenar por {sortName}",
   "diveLog_listPage_groupingPausedAction": "Ordenar por data",
   "diveLog_listPage_menuGroupTrips": "Agrupar viagens",
