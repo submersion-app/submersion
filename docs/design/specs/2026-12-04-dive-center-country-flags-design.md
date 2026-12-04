@@ -74,7 +74,7 @@ hid them) or following the Sites switch (one switch for two lists, which
 - Column `diver_settings.show_dive_center_country_flags`, wire key
   `showDiveCenterCountryFlags`, `INTEGER NOT NULL DEFAULT 1 CHECK (... IN
   (0, 1))`.
-- Rung v412: assert the column; when the rung created it, copy
+- Rung v413 (numbered 413 because open PR #5326 claims 412): assert the column; when the rung created it, copy
   `show_country_flags` (the Sites switch) into it. No `updated_at` or HLC
   stamp. `beforeOpen` re-asserts the column and never copies.
 - Full settings wiring as #5001: table, `DiverSettingsRepository` (insert,
