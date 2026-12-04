@@ -2481,9 +2481,10 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// An assembly put on a dive brings a row for itself and one per part, so
   /// on a dive where any row hangs beneath it the assembly's own row is left
-  /// out and the parts stand for it (#5295). An assembly dived with no part
-  /// rows (logged before it had a template) still counts on that dive.
-  /// A row whose via chain leads back to itself, a corrupt loop a sync merge
+  /// out and the parts stand for it (#5295). A part whose assembly has no
+  /// gear-list row on the dive is an orphan and hides nothing, matching the
+  /// dive's gear tree. An assembly dived with no part rows (logged before it
+  /// had a template) still counts on that dive. A row whose via chain leads back to itself, a corrupt loop a sync merge
   /// can leave, is never left out, so a loop hides none of its members.
   Future<List<RankingItem>> getMostUsedGear({
     String? diverId,
@@ -2520,6 +2521,13 @@ class InsightsRepository with InsightsChartDives {
             SELECT 1 FROM dive_equipment part
             WHERE part.dive_id = u.dive_id
               AND part.via_equipment_id = u.equipment_id
+              -- Only under the assembly's own gear-list row: a part whose
+              -- assembly row is gone is an orphan, top-level gear.
+              AND EXISTS (
+                SELECT 1 FROM dive_equipment own
+                WHERE own.dive_id = u.dive_id
+                  AND own.equipment_id = u.equipment_id
+              )
           )
           OR EXISTS (
             SELECT 1 FROM up

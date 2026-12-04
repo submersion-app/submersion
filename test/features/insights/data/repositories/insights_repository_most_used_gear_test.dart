@@ -269,4 +269,27 @@ void main() {
     final ranking = await repository.getMostUsedGear();
     expect(ranking.map((r) => r.id).toSet(), {'a', 'b', 'self', 'part'});
   });
+
+  test(
+    'an orphaned part does not hide an assembly on the dive another way',
+    () async {
+      await equipment('reg', 'regulator');
+      await equipment('hose', 'other');
+      await dive('d1', 1);
+      // The regulator rides only the tank; its gear-list row is gone, so the
+      // hose is an orphan the dive's gear tree shows as top-level gear.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(
+              id: 'k1',
+              diveId: 'd1',
+            ).copyWith(regulatorEquipmentId: const Value('reg')),
+          );
+      await linkVia('d1', 'hose', 'reg');
+
+      final ranking = await repository.getMostUsedGear();
+      expect(ranking.map((r) => r.id).toSet(), {'reg', 'hose'});
+    },
+  );
 }
