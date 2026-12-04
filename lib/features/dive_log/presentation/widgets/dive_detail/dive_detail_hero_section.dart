@@ -51,6 +51,12 @@ class DiveDetailHeroSection extends ConsumerWidget {
     bool changed<V>(EditField<Dive, V> field) =>
         session != null &&
         !field.same(session.valueOf(field), field.read(session.stored));
+    // From the series the chart draws: the viewed source's samples on a dive
+    // several computers logged, never the merged union of them all, which
+    // would mix two sensors' readings (#543).
+    final profileTemperatures = ProfileTemperatureStats.fromProfile(
+      watchChartProfile(ref, dive),
+    );
     final timesChanged =
         changed(diveRuntimeField) ||
         changed(diveEntryField) ||
@@ -59,13 +65,13 @@ class DiveDetailHeroSection extends ConsumerWidget {
       dive: dive,
       units: units,
       maxDepth: changed(diveMaxDepthField) ? null : activeSource?.maxDepth,
-      waterTemp: changed(diveWaterTempField) ? null : activeSource?.waterTemp,
-      // From the series the chart draws: the viewed source's samples on a
-      // dive several computers logged, never the merged union of them all,
-      // which would mix two sensors' readings (#543).
-      profileTemperatures: ProfileTemperatureStats.fromProfile(
-        watchChartProfile(ref, dive),
-      ),
+      // A viewed source that stored no minimum takes its own profile's
+      // coldest, so all three temperatures come from one computer; the
+      // dive's own would be another computer's.
+      waterTemp: changed(diveWaterTempField) || activeSource == null
+          ? null
+          : activeSource.waterTemp ?? profileTemperatures?.minimum,
+      profileTemperatures: profileTemperatures,
       runtimeText: timesChanged
           ? DiveHeroHeader.formatRuntime(dive)
           : _formatRuntimeForSource(activeSource),

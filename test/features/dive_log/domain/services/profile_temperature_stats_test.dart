@@ -79,6 +79,29 @@ void main() {
       expect(stats.average, 17.5);
     });
 
+    test('sentinel and implausible readings are left out', () {
+      // A computer with no thermistor reports a sentinel such as -128; a
+      // decoder can yield NaN. Neither is water (the -2 to 40 C band the
+      // dive repository applies too).
+      final stats = ProfileTemperatureStats.fromProfile([
+        _p(0, -128),
+        _p(60, 18),
+        _p(120, double.nan),
+        _p(180, 22),
+        _p(240, 85),
+      ])!;
+      expect(stats.minimum, 18);
+      expect(stats.maximum, 22);
+      expect(stats.average, 20);
+    });
+
+    test('null when every reading is implausible', () {
+      expect(
+        ProfileTemperatureStats.fromProfile([_p(0, -128), _p(60, 41)]),
+        isNull,
+      );
+    });
+
     test('readings at one instant fall back to their plain mean', () {
       final stats = ProfileTemperatureStats.fromProfile([
         _p(5, 18),

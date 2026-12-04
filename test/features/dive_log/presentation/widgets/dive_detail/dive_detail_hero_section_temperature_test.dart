@@ -30,7 +30,12 @@ void main() {
     profile: [_p(0, 28), _p(60, 28), _p(120, 28)],
   );
 
-  Future<void> pump(WidgetTester tester, {SourceProfile? activeSource}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    SourceProfile? activeSource,
+    List<DiveDataSource> sources = const [],
+    String? viewedSourceId,
+  }) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -41,9 +46,13 @@ void main() {
             (ref) async => const <DiveTypeEntity>[],
           ),
           showDiveCountryFlagsProvider.overrideWithValue(false),
-          diveDataSourcesProvider(
+          diveDataSourcesProvider(dive.id).overrideWith((ref) async => sources),
+          activeDiveSourceProvider(
             dive.id,
-          ).overrideWith((ref) async => const <DiveDataSource>[]),
+          ).overrideWith((ref) => viewedSourceId),
+          sourceProfilesProvider(
+            dive.id,
+          ).overrideWith((ref) async => const <String, SourceProfile>{}),
           diveOpenFindingsCountProvider(
             dive.id,
           ).overrideWith((ref) => Stream.value(0)),
@@ -79,6 +88,36 @@ void main() {
       expect(find.text('Min Water Temp'), findsOneWidget);
       expect(find.text('avg 16°C'), findsOneWidget);
       expect(find.text('max 20°C'), findsOneWidget);
+    });
+
+    testWidgets('a viewed source with no minimum takes its own profile\'s '
+        'coldest, not the dive\'s', (tester) async {
+      final now = DateTime.utc(2026, 6, 1, 9);
+      DiveDataSource source(String id, {required bool primary}) =>
+          DiveDataSource(
+            id: id,
+            diveId: dive.id,
+            computerId: 'c-$id',
+            isPrimary: primary,
+            importedAt: now,
+            createdAt: now,
+          );
+      await pump(
+        tester,
+        sources: [source('s1', primary: true), source('s2', primary: false)],
+        viewedSourceId: 's2',
+        activeSource: SourceProfile(
+          sourceId: 's2',
+          computerId: 'c-s2',
+          isEdited: false,
+          points: [_p(0, 12), _p(60, 16), _p(120, 20)],
+        ),
+      );
+
+      // The dive's own 10 C belongs to the other computer.
+      expect(find.text('12°C'), findsOneWidget);
+      expect(find.text('10°C'), findsNothing);
+      expect(find.text('avg 16°C'), findsOneWidget);
     });
 
     testWidgets('reads the dive\'s own profile on a single-source dive', (

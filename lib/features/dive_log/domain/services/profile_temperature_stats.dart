@@ -23,8 +23,17 @@ class ProfileTemperatureStats {
   /// The warmest reading.
   final double maximum;
 
+  /// Whether a sample temperature, in Celsius, is believable as water.
+  ///
+  /// The band every temperature path applies (the v36 water_temp backfill,
+  /// the UDDF import checks, the repository's profile minimum): a computer
+  /// with no thermistor, or a transmitter standing in for one, reports a
+  /// sentinel such as -128, and `isFinite` covers a decoder's NaN/infinity.
+  static bool isPlausible(double celsius) =>
+      celsius.isFinite && celsius >= -2 && celsius <= 40;
+
   /// Stats over [points], in any order, or null when no point carries a
-  /// temperature. A source's series is not always in timestamp order, so
+  /// plausible temperature (see [isPlausible]; the rest are left out). A source's series is not always in timestamp order, so
   /// the readings are put in time order before the stretches are weighed.
   ///
   /// Many computers write a temperature only every few samples, so points
@@ -37,8 +46,8 @@ class ProfileTemperatureStats {
   static ProfileTemperatureStats? fromProfile(List<DiveProfilePoint> points) {
     final readings = [
       for (final p in points)
-        if (p.temperature != null)
-          (seconds: p.timestamp, celsius: p.temperature!),
+        if (p.temperature case final t? when isPlausible(t))
+          (seconds: p.timestamp, celsius: t),
     ]..sort((a, b) => a.seconds.compareTo(b.seconds));
     if (readings.isEmpty) return null;
 
