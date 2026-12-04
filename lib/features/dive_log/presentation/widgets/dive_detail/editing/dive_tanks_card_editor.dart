@@ -28,6 +28,8 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/tank_presets/domain/services/default_tank_preset_resolver.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 import 'package:submersion/features/trips/domain/services/trip_cylinder_tank_link.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -144,10 +146,16 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
     final units = ref.read(unitFormatterProvider);
     const adapter = DiveTankConfigAdapter();
     final tanks = _session.valueOf(diveTanksField);
+    // Each cylinder that names a transmitter claims the tank it reported
+    // (issue #5323).
+    final transmitterSerials = Transmitter.serialsByItem(
+      ref.read(transmittersProvider).value ?? const <Transmitter>[],
+    );
     var result = adapter.apply(
       tanks: tanks,
       items: config.items,
       newId: (_) => newSittingTankId(),
+      transmitterSerials: transmitterSerials,
     );
     if (result.overwrites.isNotEmpty) {
       final confirmed = await confirmCylinderOverwrites(
@@ -166,6 +174,7 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
         items: config.items,
         newId: (_) => newSittingTankId(),
         overwrite: true,
+        transmitterSerials: transmitterSerials,
       );
     }
     if (_session.isDisposed || _session.isFrozen) return;

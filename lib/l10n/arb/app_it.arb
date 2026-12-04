@@ -20318,5 +20318,10 @@
   "insights_spending_empty": "Nessun costo registrato. Aggiungili nella scheda Costi di un viaggio o nei Dettagli di un'immersione.",
   "insights_spending_error": "Impossibile caricare le spese",
   "diveCenters_prices_diveCountTooMany": "Un pacchetto copre al massimo {max} immersioni",
-  "trips_costs_estimate_divesTooMany": "Inserisci al massimo {max} immersioni"
+  "trips_costs_estimate_divesTooMany": "Inserisci al massimo {max} immersioni",
+  "cylinderConfigs_transmitter": "Trasmettitore",
+  "cylinderConfigs_transmitterNone": "Nessuno",
+  "cylinderConfigs_transmitterHelp": "I download che riportano esattamente i trasmettitori di questa configurazione danno alla bombola di questo trasmettitore il suo ruolo, l'etichetta e la dimensione.",
+  "transmitters_onConfiguration": "Impostato dalle configurazioni bombole",
+  "transmitters_field_onConfiguration": "Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all'immersione, non dalle impostazioni qui sotto."
 }

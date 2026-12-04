@@ -20318,5 +20318,10 @@
   "insights_spending_empty": "Nenhum custo registrado ainda. Adicione-os na aba Custos de uma viagem ou nos Detalhes de um mergulho.",
   "insights_spending_error": "Não foi possível carregar os gastos",
   "diveCenters_prices_diveCountTooMany": "Um pacote cobre no máximo {max} mergulhos",
-  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos"
+  "trips_costs_estimate_divesTooMany": "Insira {max} mergulhos ou menos",
+  "cylinderConfigs_transmitter": "Transmissor",
+  "cylinderConfigs_transmitterNone": "Nenhum",
+  "cylinderConfigs_transmitterHelp": "As transferências que indicam exatamente os transmissores desta configuração dão ao cilindro deste transmissor a sua função, etiqueta e tamanho.",
+  "transmitters_onConfiguration": "Configurado pelas configurações de cilindros",
+  "transmitters_field_onConfiguration": "Este transmissor está em cilindros das suas configurações. As transferências configuram-no a partir da configuração que corresponde ao mergulho, e não a partir dos dados abaixo."
 }

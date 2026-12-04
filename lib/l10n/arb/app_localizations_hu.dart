@@ -69912,4 +69912,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Legfeljebb $max merülést adj meg';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'Jeladó';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nincs';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Azok a letöltések, amelyek pontosan ennek a konfigurációnak a jeladóit jelentik, ennek a jeladónak a palackjára átveszik a szerepet, a címkét és a méretet.';
+
+  @override
+  String get transmitters_onConfiguration => 'Palackkonfigurációkkal beállítva';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint.';
 }

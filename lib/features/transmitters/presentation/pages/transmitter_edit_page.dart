@@ -94,6 +94,11 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
   String _itemName = '';
   String? _itemSerial;
   Transmitter? _existing;
+
+  /// Whether a configuration's cylinder names this transmitter (issue
+  /// #5323), so downloads set it up from the configuration, not from the
+  /// setup below.
+  bool _onConfiguration = false;
   bool _loaded = false;
   String? _keyError;
   String? _duplicateError;
@@ -131,9 +136,11 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
     final EquipmentItem? item;
     final List<Transmitter> keys;
     final Transmitter? editing;
+    final bool onConfiguration;
     try {
       item = await ref.read(equipmentItemProvider(widget.equipmentId).future);
       keys = await repo.getForEquipment(widget.equipmentId);
+      onConfiguration = await repo.isOnConfiguration(widget.equipmentId);
       editing = widget.transmitterId == null
           ? null
           : await repo.getById(widget.transmitterId!);
@@ -167,6 +174,7 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
       } else if (keys.isEmpty) {
         _serialController.text = _itemSerial ?? '';
       }
+      _onConfiguration = onConfiguration;
       if (setup != null) {
         _role = setup.role;
         _roleTouched = setup.isConfigured;
@@ -450,9 +458,11 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
     // The first setup after a download is the moment the diver most wants
     // the dives already imported fixed too, so the item page offers the
     // retroactive apply once (spec section 5). Edits never apply on their
-    // own.
+    // own. A transmitter a configuration names has nothing to apply: its
+    // configurations set its tanks up.
     _offerApply =
-        stored == null || !stored.isConfigured || write.tookOver != null;
+        !_onConfiguration &&
+        (stored == null || !stored.isConfigured || write.tookOver != null);
   }
 
   @override
@@ -584,6 +594,11 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
                     ],
                   ),
                   const SizedBox(height: 16),
+                  if (_onConfiguration)
+                    TransmitterFieldNote(
+                      l10n.transmitters_field_onConfiguration,
+                      padding: const EdgeInsets.only(bottom: 12),
+                    ),
                   DropdownButtonFormField<TankRole>(
                     key: ValueKey('transmitter_role-$_roleFieldGeneration'),
                     initialValue: _role,

@@ -69930,4 +69930,21 @@ class AppLocalizationsNl extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Voer $max duiken of minder in';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'Zender';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Geen';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Downloads die precies de zenders van deze configuratie melden, geven de fles van deze zender zijn rol, label en grootte.';
+
+  @override
+  String get transmitters_onConfiguration => 'Ingesteld via flesconfiguraties';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Deze zender zit op flessen in je configuraties. Downloads stellen hem in volgens de configuratie die bij de duik past, niet volgens de instellingen hieronder.';
 }

@@ -1,5 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
+import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 
 /// The applier's read-only view of an existing dive_tanks row.
 class ExistingTank {
@@ -20,10 +21,16 @@ class ExistingTank {
   /// Where [tankRole] came from when no person chose it (issue #2595).
   final TankRoleSource? roleSource;
 
+  /// The serial of the transmitter that reported this tank, which a
+  /// configuration cylinder naming that transmitter claims first (issue
+  /// #5323).
+  final String? transmitterSerial;
+
   const ExistingTank({
     required this.id,
     required this.tankRole,
     this.roleSource,
+    this.transmitterSerial,
     this.volumeL,
     this.workingPressureBar,
     this.tankMaterial,
@@ -255,7 +262,15 @@ class CylinderConfigApplier {
   static bool? _compare(double? a, double? b, double tolerance) =>
       a == null || b == null ? null : (a - b).abs() <= tolerance;
 
-  /// Matches every item to an existing tank, or to none (an insert).
+  /// Matches every item to an existing tank, or to none (an insert), and
+  /// says which tanks were claimed by their transmitter.
+  ///
+  /// A cylinder that names a transmitter claims the tank carrying that
+  /// transmitter's serial before anything else (issue #5323): which tank a
+  /// transmitter reported is the strongest evidence of which cylinder it is,
+  /// so sidemount Left and Right land on the right tanks whatever their
+  /// order or the roles they arrived with. [transmitterSerials] gives each
+  /// Transmitter gear item's canonical serials.
   ///
   /// Roles are not unique (a CCR diver routinely carries two bailout
   /// cylinders), so items claim tanks greedily in order: that is what makes
@@ -276,9 +291,11 @@ class CylinderConfigApplier {
   ///    claimed: the configuration has one cylinder of that role fewer than
   ///    the dive, and one of another role more. Earlier tanks were claimed
   ///    first, so it is the later of two same-role tanks that is offered.
-  Map<CylinderConfigItem, ExistingTank> _match(
+  ({Map<CylinderConfigItem, ExistingTank> matches, Set<String> bySerial})
+  _match(
     List<CylinderConfigItem> ordered,
     List<ExistingTank> existing,
+    Map<String, Set<String>> transmitterSerials,
   ) {
     final matches = <CylinderConfigItem, ExistingTank>{};
     final claimed = <String>{};
@@ -299,6 +316,19 @@ class CylinderConfigApplier {
       }
     }
 
+    claimEach((item, free) {
+      final id = item.transmitterEquipmentId;
+      final serials = id == null ? null : transmitterSerials[id];
+      if (serials == null || serials.isEmpty) return null;
+      return free
+          .where(
+            (t) => serials.contains(
+              normalizeTransmitterSerial(t.transmitterSerial),
+            ),
+          )
+          .firstOrNull;
+    });
+    final bySerial = {for (final tank in matches.values) tank.id};
     claimEach((item, free) {
       final candidates = [
         for (final tank in free)
@@ -338,16 +368,19 @@ class CylinderConfigApplier {
           )
           .firstOrNull,
     );
-    return matches;
+    return (matches: matches, bySerial: bySerial);
   }
 
+  /// [transmitterSerials] maps a Transmitter gear item to its canonical
+  /// serials, for the cylinders that name a transmitter (issue #5323).
   CylinderConfigPlan plan({
     required List<ExistingTank> existing,
     required List<CylinderConfigItem> items,
+    Map<String, Set<String>> transmitterSerials = const {},
   }) {
     final ordered = [...items]
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
-    final matches = _match(ordered, existing);
+    final (:matches, :bySerial) = _match(ordered, existing, transmitterSerials);
 
     final ops = <CylinderConfigOp>[];
     final overwrites = <OverwriteTank>[];
@@ -381,12 +414,13 @@ class CylinderConfigApplier {
             ? item.defaultStartPressureBar
             : null,
         tankName: match.tankName == null ? item.label : null,
-        // A size that fits confirms a name-derived role; a match on role
-        // alone is the same guess counted twice.
+        // A size that fits confirms a name-derived role, and so does the
+        // transmitter the cylinder names; a match on role alone is the same
+        // guess counted twice.
         clearRoleSource:
             !roleChanges &&
             match.roleNameDerived &&
-            _fit(match, item) == _Fit.agrees,
+            (bySerial.contains(match.id) || _fit(match, item) == _Fit.agrees),
       );
       if (!fill.isEmpty) ops.add(fill);
 

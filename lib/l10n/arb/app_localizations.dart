@@ -109609,6 +109609,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter {max} dives or fewer'**
   String trips_costs_estimate_divesTooMany(int max);
+
+  /// Cylinder configuration editor: label of the field naming the Transmitter gear item on a saved cylinder
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter'**
+  String get cylinderConfigs_transmitter;
+
+  /// Cylinder configuration editor: the transmitter field's choice for a cylinder without a transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get cylinderConfigs_transmitterNone;
+
+  /// Cylinder configuration editor: helper under the transmitter field, saying what a download does with it
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads that report exactly this configuration\'s transmitters give this cylinder\'s tank its role, label and size.'**
+  String get cylinderConfigs_transmitterHelp;
+
+  /// Transmitters list and the transmitter section: shown in place of the cylinder setup when a cylinder configuration names this transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'Set up by cylinder configurations'**
+  String get transmitters_onConfiguration;
+
+  /// Transmitter key editor: note above the setup fields when a cylinder configuration names this transmitter
+  ///
+  /// In en, this message translates to:
+  /// **'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.'**
+  String get transmitters_field_onConfiguration;
 }
 
 class _AppLocalizationsDelegate

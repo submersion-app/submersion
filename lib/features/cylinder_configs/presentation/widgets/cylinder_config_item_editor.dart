@@ -9,6 +9,7 @@ import 'package:submersion/core/services/export/csv/codec/tank_capacity.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
+import 'package:submersion/features/cylinder_configs/presentation/widgets/cylinder_config_transmitter_field.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_mnd_field.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_preset_dropdown.dart';
@@ -50,7 +51,7 @@ String cylinderShareText(double percent) => formatDecimalForInput(percent);
 
 /// One editable cylinder inside a configuration, laid out like the dive
 /// log's tank card (issue #3576): the label and gas name, then preset and
-/// role, size, then the mix.
+/// role, size, the transmitter on it (issue #5323), then the mix.
 ///
 /// Only what a saved cylinder needs: no material, regulator or pressures,
 /// and in place of N2 (which follows from O2 and He) the cylinder's MOD,
@@ -69,6 +70,7 @@ class CylinderConfigItemEditor extends StatefulWidget {
     required this.onChanged,
     required this.onRemove,
     this.reserveDragHandle = false,
+    this.takenTransmitters = const {},
   });
 
   /// The label field, for tests that check the header's alignment.
@@ -94,6 +96,10 @@ class CylinderConfigItemEditor extends StatefulWidget {
   final UnitFormatter units;
   final ValueChanged<CylinderConfigItem> onChanged;
   final VoidCallback onRemove;
+
+  /// The Transmitter gear items the configuration's other cylinders name,
+  /// which this one cannot (issue #5323).
+  final Set<String> takenTransmitters;
 
   @override
   State<CylinderConfigItemEditor> createState() =>
@@ -439,6 +445,18 @@ class _CylinderConfigItemEditorState extends State<CylinderConfigItemEditor> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 16),
+
+            // Transmitter.
+            CylinderConfigTransmitterField(
+              transmitterEquipmentId: item.transmitterEquipmentId,
+              taken: widget.takenTransmitters,
+              onChanged: (id) => _emit(
+                id == null
+                    ? item.copyWith(clearTransmitterEquipmentId: true)
+                    : item.copyWith(transmitterEquipmentId: id),
+              ),
             ),
             const SizedBox(height: 16),
 

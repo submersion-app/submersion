@@ -65930,4 +65930,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return '请输入不超过 $max 次潜水';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => '无线发射器';
+
+  @override
+  String get cylinderConfigs_transmitterNone => '无';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      '下载记录的发射器与此配置完全相同时，此发射器所在的气瓶会采用这个气瓶的用途、标签和尺寸。';
+
+  @override
+  String get transmitters_onConfiguration => '由气瓶配置设置';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      '此发射器位于你的配置中的气瓶上。下载时会按与潜水相符的配置来设置它，而不是按下方的设置。';
 }

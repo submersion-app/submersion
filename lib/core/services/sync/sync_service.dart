@@ -4134,6 +4134,8 @@ class SyncService {
     ],
     'cylinderConfigItems': [
       (field: 'configId', parent: 'cylinderConfigs', nullable: false),
+      // v412: the Transmitter gear item on the cylinder (issue #5323).
+      (field: 'transmitterEquipmentId', parent: 'equipment', nullable: true),
     ],
     'divePlanEquipment': [
       (field: 'planId', parent: 'divePlans', nullable: false),

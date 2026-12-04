@@ -20318,5 +20318,10 @@
   "insights_spending_empty": "尚未记录费用。请在行程的“费用”标签或潜水的“详情”中添加。",
   "insights_spending_error": "无法加载潜水支出",
   "diveCenters_prices_diveCountTooMany": "一个套餐最多包含 {max} 次潜水",
-  "trips_costs_estimate_divesTooMany": "请输入不超过 {max} 次潜水"
+  "trips_costs_estimate_divesTooMany": "请输入不超过 {max} 次潜水",
+  "cylinderConfigs_transmitter": "无线发射器",
+  "cylinderConfigs_transmitterNone": "无",
+  "cylinderConfigs_transmitterHelp": "下载记录的发射器与此配置完全相同时，此发射器所在的气瓶会采用这个气瓶的用途、标签和尺寸。",
+  "transmitters_onConfiguration": "由气瓶配置设置",
+  "transmitters_field_onConfiguration": "此发射器位于你的配置中的气瓶上。下载时会按与潜水相符的配置来设置它，而不是按下方的设置。"
 }

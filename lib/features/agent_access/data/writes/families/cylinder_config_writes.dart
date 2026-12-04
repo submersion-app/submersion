@@ -61,6 +61,11 @@ class CylinderConfigWrites extends WritableEntry {
           max: 150,
           nullable: true,
         ),
+        // The Transmitter gear item on the cylinder (issue #5323).
+        'transmitter_equipment_id': const FieldCodec.reference(
+          'equipment',
+          nullable: true,
+        ),
       },
       defaults: const {'o2_fraction': 0.21, 'he_fraction': 0.0},
       rule: _gasRule,
@@ -92,6 +97,7 @@ class CylinderConfigWrites extends WritableEntry {
             'he_fraction': i.hePercent / 100,
             'default_start_pressure_bar': i.defaultStartPressureBar,
             'deco_switch_depth_m': i.decoSwitchDepth,
+            'transmitter_equipment_id': i.transmitterEquipmentId,
           },
       ],
     };
@@ -183,6 +189,7 @@ class CylinderConfigWrites extends WritableEntry {
           defaultStartPressureBar: (item['default_start_pressure_bar'] as num?)
               ?.toDouble(),
           decoSwitchDepth: (item['deco_switch_depth_m'] as num?)?.toDouble(),
+          transmitterEquipmentId: item['transmitter_equipment_id'] as String?,
           createdAt: now,
           updatedAt: now,
         ),
