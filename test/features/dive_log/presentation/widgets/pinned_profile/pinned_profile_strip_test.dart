@@ -80,6 +80,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: theme,
+          // The semantics tests read the English labels.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
@@ -538,6 +540,8 @@ void main() {
         ],
         child: MaterialApp(
           theme: theme,
+          // The semantics tests read the English labels.
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
