@@ -15,6 +15,27 @@ void main() {
     expect(find.text('Your last dive was 120 days ago'), findsOneWidget);
   });
 
+  testWidgets('right to left, the badge keeps its inset from the start edge '
+      '(#5328)', (tester) async {
+    await pumpObservationApp(
+      tester,
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: ObservationCard(observation: gapObservation()),
+      ),
+    );
+    final card = tester.getRect(find.byType(Card));
+    final badge = tester.getRect(
+      find.descendant(
+        of: find.byType(ListTile),
+        matching: find.byWidgetPredicate(
+          (w) => w is Container && w.decoration is BoxDecoration,
+        ),
+      ),
+    );
+    expect(card.right - badge.right, 12);
+  });
+
   testWidgets('a dive target opens the dive', (tester) async {
     await pumpObservationApp(
       tester,

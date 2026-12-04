@@ -53,7 +53,7 @@ class ObservationsStrip extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
                     Spacing.s16,
                     Spacing.s4,
                     Spacing.s4,

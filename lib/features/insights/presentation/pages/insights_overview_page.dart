@@ -300,8 +300,8 @@ const double _minStatTileWidth = 170;
 const double _fourColumnMinWidth = _minStatTileWidth * 4 + Spacing.s8 * 3;
 
 /// Room kept free at the end of the top-right stat tile for the grid's info
-/// icon, which [InfoCorner] draws 30 to 48 px in from that edge.
-const double _infoCornerClearance = 48;
+/// icon: as far as [InfoCorner]'s icon reaches in from that edge, plus a gap.
+const double _infoCornerClearance = kInfoCornerIconReach + Spacing.s8;
 
 /// Side of the square badge behind a stat tile's icon.
 const double _statBadgeSize = 32;
