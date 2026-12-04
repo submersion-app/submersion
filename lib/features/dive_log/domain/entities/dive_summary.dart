@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 
 /// Lightweight dive entity optimized for list display.
@@ -54,6 +55,11 @@ class DiveSummary extends Equatable {
   /// The site's stored ISO country code (issue #4426).
   final String? siteCountryCode;
   final String? siteRegion;
+
+  /// The site's town and island, the locality [siteLocation] leads with
+  /// (issue #5277).
+  final String? siteCity;
+  final String? siteIsland;
   final double? siteLatitude;
   final double? siteLongitude;
 
@@ -95,6 +101,8 @@ class DiveSummary extends Equatable {
     this.siteCountry,
     this.siteCountryCode,
     this.siteRegion,
+    this.siteCity,
+    this.siteIsland,
     this.siteLatitude,
     this.siteLongitude,
     this.tripId,
@@ -136,6 +144,8 @@ class DiveSummary extends Equatable {
       siteCountry: dive.site?.country,
       siteCountryCode: dive.site?.countryCode,
       siteRegion: dive.site?.region,
+      siteCity: dive.site?.city,
+      siteIsland: dive.site?.island,
       siteLatitude: dive.site?.location?.latitude,
       siteLongitude: dive.site?.location?.longitude,
       tripId: dive.tripId ?? dive.trip?.id,
@@ -157,16 +167,16 @@ class DiveSummary extends Equatable {
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;
   }
 
-  /// Formatted location string matching DiveSite.locationString
+  /// The site's location as [DiveSite.locationString] formats it
+  /// (`locality · region, country`), or null when the site names none.
   String? get siteLocation {
-    final parts = <String>[];
-    if (siteRegion != null && siteRegion!.isNotEmpty) {
-      parts.add(siteRegion!);
-    }
-    if (siteCountry != null && siteCountry!.isNotEmpty) {
-      parts.add(siteCountry!);
-    }
-    return parts.isEmpty ? null : parts.join(', ');
+    final formatted = DiveSite.formatLocation(
+      city: siteCity,
+      island: siteIsland,
+      region: siteRegion,
+      country: siteCountry,
+    );
+    return formatted.isEmpty ? null : formatted;
   }
 
   /// Representative (first) dive type slug. Always present (>= 1 invariant).
@@ -197,6 +207,8 @@ class DiveSummary extends Equatable {
     String? siteCountry,
     String? siteCountryCode,
     String? siteRegion,
+    String? siteCity,
+    String? siteIsland,
     double? siteLatitude,
     double? siteLongitude,
     String? tripId,
@@ -230,6 +242,8 @@ class DiveSummary extends Equatable {
       siteCountry: siteCountry ?? this.siteCountry,
       siteCountryCode: siteCountryCode ?? this.siteCountryCode,
       siteRegion: siteRegion ?? this.siteRegion,
+      siteCity: siteCity ?? this.siteCity,
+      siteIsland: siteIsland ?? this.siteIsland,
       siteLatitude: siteLatitude ?? this.siteLatitude,
       siteLongitude: siteLongitude ?? this.siteLongitude,
       tripId: tripId ?? this.tripId,
@@ -266,6 +280,8 @@ class DiveSummary extends Equatable {
     siteCountry,
     siteCountryCode,
     siteRegion,
+    siteCity,
+    siteIsland,
     siteLatitude,
     siteLongitude,
     tripId,
