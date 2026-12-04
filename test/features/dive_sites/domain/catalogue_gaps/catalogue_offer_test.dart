@@ -363,5 +363,21 @@ void main() {
       );
       expect(_offer(_atRecord, record: phoneOnly), isEmpty);
     });
+
+    // Issue #5300: dive-links.com is gone; its pages are never offered.
+    test('a website on a dead domain is not offered', () {
+      for (final dead in [
+        'http://www.dive-links.com/tauchplatz.php?id=482',
+        'http://www.dive-links.com./tauchplatz.php?id=482',
+      ]) {
+        final record = CatalogueSite(
+          id: 'r5',
+          name: 'Salt Pier',
+          website: dead,
+          source: 'osm',
+        );
+        expect(_offer(_atRecord, record: record), isEmpty, reason: dead);
+      }
+    });
   });
 }
