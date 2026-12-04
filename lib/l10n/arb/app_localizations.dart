@@ -57504,7 +57504,7 @@ abstract class AppLocalizations {
   /// No description provided for @tags_manage_scopeRequired.
   ///
   /// In en, this message translates to:
-  /// **'Choose at least one: dives, sites, equipment, media, or documents'**
+  /// **'Choose at least one: dives, sites, equipment, media, documents, or dive centers'**
   String get tags_manage_scopeRequired;
 
   /// No description provided for @tags_manage_existingTagNote.
@@ -108923,6 +108923,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter how many dives, 1 or more'**
   String get diveCenters_prices_diveCountInvalid;
+
+  /// Tag scope name: dive centers
+  ///
+  /// In en, this message translates to:
+  /// **'Dive centers'**
+  String get tags_manage_scope_centers;
+
+  /// Tag editor checkbox: offer the tag on dive centers
+  ///
+  /// In en, this message translates to:
+  /// **'Use for dive centers'**
+  String get tags_manage_useForCenters;
+
+  /// No description provided for @tags_manage_centerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{0 dive centers} =1{1 dive center} other{{count} dive centers}}'**
+  String tags_manage_centerCount(int count);
+
+  /// No description provided for @tags_manage_narrowDialog_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{This tag is on 1 dive center. Turning off \"Use for dive centers\" removes it from that dive center.} other{This tag is on {count} dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.}}'**
+  String tags_manage_narrowDialog_centers(int count);
+
+  /// No description provided for @tags_manage_deleteMessage_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{tagName}\" will be removed from {count, plural, =1{1 dive center} other{{count} dive centers}}. This cannot be undone.'**
+  String tags_manage_deleteMessage_centers(String tagName, int count);
+
+  /// No description provided for @tags_manage_bulkDeleteMessage_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'These tags will be removed from {count, plural, =1{1 dive center} other{{count} dive centers}} total. This cannot be undone.'**
+  String tags_manage_bulkDeleteMessage_centers(int count);
+
+  /// No description provided for @tags_manage_mergeAffected_centers.
+  ///
+  /// In en, this message translates to:
+  /// **'This will affect {count, plural, =1{1 dive center} other{{count} dive centers}} total.'**
+  String tags_manage_mergeAffected_centers(int count);
+
+  /// Query language: a dive center's tags relation
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get query_centers_tags;
+
+  /// Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag
+  ///
+  /// In en, this message translates to:
+  /// **'Show dive centers tagged {tag}'**
+  String diveCenters_detail_showCentersWith(String tag);
 }
 
 class _AppLocalizationsDelegate

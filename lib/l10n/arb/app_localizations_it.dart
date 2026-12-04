@@ -36502,7 +36502,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Scegli almeno uno: immersioni, siti, attrezzatura, media o documenti';
+      'Scegli almeno uno: immersioni, siti, attrezzatura, media, documenti o centri immersioni';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69819,4 +69819,76 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'Inserisci quante immersioni, almeno 1';
+
+  @override
+  String get tags_manage_scope_centers => 'Centri immersioni';
+
+  @override
+  String get tags_manage_useForCenters => 'Usa per i centri immersioni';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '1 centro immersioni',
+      zero: '0 centri immersioni',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Questo tag è su $count centri immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quei centri.',
+      one:
+          'Questo tag è su 1 centro immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quel centro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '1 centro immersioni',
+    );
+    return '\"$tagName\" verrà rimosso da $_temp0. Questa azione non può essere annullata.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '1 centro immersioni',
+    );
+    return 'Questi tag verranno rimossi da $_temp0 in totale. Questa azione non può essere annullata.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centri immersioni',
+      one: '1 centro immersioni',
+    );
+    return 'Questo interesserà $_temp0 in totale.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tag';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Mostra i centri immersioni con il tag $tag';
+  }
 }

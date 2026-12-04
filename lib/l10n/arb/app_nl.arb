@@ -10242,7 +10242,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Deze tag staat op 1 uitrustingsstuk. Als je \"Gebruiken voor uitrusting\" uitzet, wordt hij van dat uitrustingsstuk verwijderd.} other{Deze tag staat op {count} uitrustingsstukken. Als je \"Gebruiken voor uitrusting\" uitzet, wordt hij van die uitrustingsstukken verwijderd.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Deze tag staat op 1 duikstek. Als je \"Gebruiken voor duikstekken\" uitzet, wordt hij van die duikstek verwijderd.} other{Deze tag staat op {count} duikstekken. Als je \"Gebruiken voor duikstekken\" uitzet, wordt hij van die duikstekken verwijderd.}}",
   "tags_manage_narrowDialog_title": "Tag van bestaande items verwijderen?",
-  "tags_manage_scopeRequired": "Kies er minstens één: duiken, duikstekken, uitrusting, media of documenten",
+  "tags_manage_scopeRequired": "Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten of duikcentra",
   "tags_manage_existingTagNote": "Deze tag bestaat al. Opslaan voegt de aangevinkte toepassingen eraan toe.",
   "tags_manage_scope_dives": "Duiken",
   "tags_manage_scope_equipment": "Uitrusting",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "Berekend",
   "diveCenters_prices_notesLabel": "Notities",
   "diveCenters_prices_amountInvalid": "Voer een prijs van nul of meer in",
-  "diveCenters_prices_diveCountInvalid": "Voer het aantal duiken in, 1 of meer"
+  "diveCenters_prices_diveCountInvalid": "Voer het aantal duiken in, 1 of meer",
+  "tags_manage_scope_centers": "Duikcentra",
+  "tags_manage_useForCenters": "Gebruiken voor duikcentra",
+  "tags_manage_centerCount": "{count, plural, =0{0 duikcentra} =1{1 duikcentrum} other{{count} duikcentra}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{Deze tag staat op 1 duikcentrum. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van dat duikcentrum verwijderd.} other{Deze tag staat op {count} duikcentra. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van die duikcentra verwijderd.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" wordt verwijderd van {count, plural, =1{1 duikcentrum} other{{count} duikcentra}}. Dit kan niet ongedaan worden gemaakt.",
+  "tags_manage_bulkDeleteMessage_centers": "Deze tags worden in totaal van {count, plural, =1{1 duikcentrum} other{{count} duikcentra}} verwijderd. Dit kan niet ongedaan worden gemaakt.",
+  "tags_manage_mergeAffected_centers": "Dit heeft in totaal invloed op {count, plural, =1{1 duikcentrum} other{{count} duikcentra}}.",
+  "query_centers_tags": "Tags",
+  "diveCenters_detail_showCentersWith": "Duikcentra met tag {tag} tonen"
 }

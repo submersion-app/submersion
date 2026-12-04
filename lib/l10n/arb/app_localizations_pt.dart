@@ -36470,7 +36470,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia ou documentos';
+      'Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia, documentos ou centros de mergulho';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69788,4 +69788,76 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'Insira quantos mergulhos, 1 ou mais';
+
+  @override
+  String get tags_manage_scope_centers => 'Centros de mergulho';
+
+  @override
+  String get tags_manage_useForCenters => 'Usar em centros de mergulho';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centros de mergulho',
+      one: '1 centro de mergulho',
+      zero: '0 centros de mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Esta etiqueta está em $count centros de mergulho. Desativar \"Usar em centros de mergulho\" a remove desses centros.',
+      one:
+          'Esta etiqueta está em 1 centro de mergulho. Desativar \"Usar em centros de mergulho\" a remove desse centro.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centros de mergulho',
+      one: '1 centro de mergulho',
+    );
+    return '\"$tagName\" será removida de $_temp0. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centros de mergulho',
+      one: '1 centro de mergulho',
+    );
+    return 'Estas etiquetas serão removidas de $_temp0 no total. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count centros de mergulho',
+      one: '1 centro de mergulho',
+    );
+    return 'Isso afetará $_temp0 no total.';
+  }
+
+  @override
+  String get query_centers_tags => 'Etiquetas';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Mostrar centros de mergulho com a etiqueta $tag';
+  }
 }

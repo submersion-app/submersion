@@ -34315,7 +34315,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get tags_manage_narrowDialog_title => '从现有项目中移除此标签？';
 
   @override
-  String get tags_manage_scopeRequired => '请至少选择一项：潜水、潜水点、装备、媒体或文档';
+  String get tags_manage_scopeRequired => '请至少选择一项：潜水、潜水点、装备、媒体、文档或潜水中心';
 
   @override
   String get tags_manage_existingTagNote => '此标签已存在。保存后将为其添加所勾选的用途。';
@@ -65446,4 +65446,74 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_prices_diveCountInvalid => '请输入潜水次数，至少为 1';
+
+  @override
+  String get tags_manage_scope_centers => '潜水中心';
+
+  @override
+  String get tags_manage_useForCenters => '用于潜水中心';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '1 个潜水中心',
+      zero: '0 个潜水中心',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此标签用于 $count 个潜水中心。关闭“用于潜水中心”会将其从这些潜水中心移除。',
+      one: '此标签用于 1 个潜水中心。关闭“用于潜水中心”会将其从该潜水中心移除。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '1 个潜水中心',
+    );
+    return '\"$tagName\"将从$_temp0中移除。此操作无法撤消。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '1 个潜水中心',
+    );
+    return '这些标签将从共$_temp0中移除。此操作无法撤消。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个潜水中心',
+      one: '1 个潜水中心',
+    );
+    return '这将影响共$_temp0。';
+  }
+
+  @override
+  String get query_centers_tags => '标签';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '显示带有标签 $tag 的潜水中心';
+  }
 }

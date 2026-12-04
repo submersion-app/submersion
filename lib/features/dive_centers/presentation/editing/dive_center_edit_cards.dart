@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_map_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_fill_hours_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -74,6 +75,14 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
     isEmpty: (_) => false,
     editorBuilder: (context, session) =>
         RentalGearSection(centerId: session.stored.id, editing: session),
+  ),
+  DiveCenterCardId.tags: EditCard<DiveCenter>(
+    id: DiveCenterCardId.tags.name,
+    title: (context) =>
+        DiveCenterCardId.tags.localizedDisplayName(context.l10n),
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) =>
+        DiveCenterTagsSection(centerId: session.stored.id, editing: session),
   ),
   DiveCenterCardId.prices: EditCard<DiveCenter>(
     id: DiveCenterCardId.prices.name,

@@ -21328,7 +21328,7 @@
     }
   },
   "tags_manage_narrowDialog_title": "Remove tag from existing items?",
-  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, or documents",
+  "tags_manage_scopeRequired": "Choose at least one: dives, sites, equipment, media, documents, or dive centers",
   "tags_manage_existingTagNote": "This tag already exists. Saving adds the ticked uses to it.",
   "tags_manage_scope_dives": "Dives",
   "tags_manage_scope_equipment": "Equipment",
@@ -40302,5 +40302,23 @@
   "diveCenters_prices_amountInvalid": "Enter a price of zero or more",
   "@diveCenters_prices_amountInvalid": {"description": "Dive center price sheet: error when the price is missing or negative"},
   "diveCenters_prices_diveCountInvalid": "Enter how many dives, 1 or more",
-  "@diveCenters_prices_diveCountInvalid": {"description": "Dive center price sheet: error when a package has no valid dive count"}
+  "@diveCenters_prices_diveCountInvalid": {"description": "Dive center price sheet: error when a package has no valid dive count"},
+  "tags_manage_scope_centers": "Dive centers",
+  "@tags_manage_scope_centers": {"description": "Tag scope name: dive centers"},
+  "tags_manage_useForCenters": "Use for dive centers",
+  "@tags_manage_useForCenters": {"description": "Tag editor checkbox: offer the tag on dive centers"},
+  "tags_manage_centerCount": "{count, plural, =0{0 dive centers} =1{1 dive center} other{{count} dive centers}}",
+  "@tags_manage_centerCount": {"placeholders": {"count": {"type": "int"}}},
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{This tag is on 1 dive center. Turning off \"Use for dive centers\" removes it from that dive center.} other{This tag is on {count} dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.}}",
+  "@tags_manage_narrowDialog_centers": {"placeholders": {"count": {"type": "int"}}},
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" will be removed from {count, plural, =1{1 dive center} other{{count} dive centers}}. This cannot be undone.",
+  "@tags_manage_deleteMessage_centers": {"placeholders": {"tagName": {"type": "String"}, "count": {"type": "int"}}},
+  "tags_manage_bulkDeleteMessage_centers": "These tags will be removed from {count, plural, =1{1 dive center} other{{count} dive centers}} total. This cannot be undone.",
+  "@tags_manage_bulkDeleteMessage_centers": {"placeholders": {"count": {"type": "int"}}},
+  "tags_manage_mergeAffected_centers": "This will affect {count, plural, =1{1 dive center} other{{count} dive centers}} total.",
+  "@tags_manage_mergeAffected_centers": {"placeholders": {"count": {"type": "int"}}},
+  "query_centers_tags": "Tags",
+  "@query_centers_tags": {"description": "Query language: a dive center's tags relation"},
+  "diveCenters_detail_showCentersWith": "Show dive centers tagged {tag}",
+  "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}}
 }

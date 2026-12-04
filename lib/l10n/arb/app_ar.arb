@@ -10242,7 +10242,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, one{هذا الوسم على قطعة معدات واحدة. إيقاف \"استخدام للمعدات\" يزيله من تلك القطعة.} two{هذا الوسم على قطعتي معدات. إيقاف \"استخدام للمعدات\" يزيله من هاتين القطعتين.} few{هذا الوسم على {count} قطع معدات. إيقاف \"استخدام للمعدات\" يزيله من تلك القطع.} many{هذا الوسم على {count} قطعة معدات. إيقاف \"استخدام للمعدات\" يزيله من تلك القطع.} other{هذا الوسم على {count} قطعة معدات. إيقاف \"استخدام للمعدات\" يزيله من تلك القطع.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{هذا الوسم على موقع واحد. إيقاف \"استخدام للمواقع\" يزيله من ذلك الموقع.} two{هذا الوسم على موقعين. إيقاف \"استخدام للمواقع\" يزيله من هذين الموقعين.} few{هذا الوسم على {count} مواقع. إيقاف \"استخدام للمواقع\" يزيله من تلك المواقع.} many{هذا الوسم على {count} موقعًا. إيقاف \"استخدام للمواقع\" يزيله من تلك المواقع.} other{هذا الوسم على {count} موقع. إيقاف \"استخدام للمواقع\" يزيله من تلك المواقع.}}",
   "tags_manage_narrowDialog_title": "إزالة الوسم من العناصر الحالية؟",
-  "tags_manage_scopeRequired": "اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات",
+  "tags_manage_scopeRequired": "اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص",
   "tags_manage_existingTagNote": "هذا الوسم موجود بالفعل. يضيف الحفظ الاستخدامات المحددة إليه.",
   "tags_manage_scope_dives": "الغوصات",
   "tags_manage_scope_equipment": "المعدات",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "يُحتسب",
   "diveCenters_prices_notesLabel": "ملاحظات",
   "diveCenters_prices_amountInvalid": "أدخل سعرًا يساوي صفرًا أو أكثر",
-  "diveCenters_prices_diveCountInvalid": "أدخل عدد الغطسات، 1 أو أكثر"
+  "diveCenters_prices_diveCountInvalid": "أدخل عدد الغطسات، 1 أو أكثر",
+  "tags_manage_scope_centers": "مراكز الغوص",
+  "tags_manage_useForCenters": "استخدام لمراكز الغوص",
+  "tags_manage_centerCount": "{count, plural, zero{0 مراكز غوص} one{مركز غوص واحد} two{مركزا غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, one{هذا الوسم على مركز غوص واحد. إيقاف \"استخدام لمراكز الغوص\" يزيله من ذلك المركز.} two{هذا الوسم على مركزي غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من هذين المركزين.} few{هذا الوسم على {count} مراكز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.} many{هذا الوسم على {count} مركز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.} other{هذا الوسم على {count} مركز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.}}",
+  "tags_manage_deleteMessage_centers": "سيتم إزالة \"{tagName}\" من {count, plural, one{مركز غوص واحد} two{مركزي غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}}. لا يمكن التراجع عن هذا الإجراء.",
+  "tags_manage_bulkDeleteMessage_centers": "سيتم إزالة هذه الوسوم من {count, plural, one{مركز غوص واحد} two{مركزي غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}} إجمالاً. لا يمكن التراجع عن هذا الإجراء.",
+  "tags_manage_mergeAffected_centers": "سيؤثر هذا على {count, plural, one{مركز غوص واحد} two{مركزي غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}} إجمالاً.",
+  "query_centers_tags": "الوسوم",
+  "diveCenters_detail_showCentersWith": "عرض مراكز الغوص الموسومة بـ {tag}"
 }

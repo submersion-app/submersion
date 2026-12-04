@@ -9961,7 +9961,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Cette étiquette est sur {count} équipement. Désactiver « Utiliser pour l'équipement » la retire de cet équipement.} other{Cette étiquette est sur {count} équipements. Désactiver « Utiliser pour l'équipement » la retire de ces équipements.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Cette étiquette est sur {count} site. Désactiver « Utiliser pour les sites » la retire de ce site.} other{Cette étiquette est sur {count} sites. Désactiver « Utiliser pour les sites » la retire de ces sites.}}",
   "tags_manage_narrowDialog_title": "Retirer l'étiquette des éléments existants ?",
-  "tags_manage_scopeRequired": "Choisissez au moins une option : plongées, sites, équipement, médias ou documents",
+  "tags_manage_scopeRequired": "Choisissez au moins une option : plongées, sites, équipement, médias, documents ou centres de plongée",
   "tags_manage_existingTagNote": "Cette étiquette existe déjà. L'enregistrement lui ajoute les usages cochés.",
   "tags_manage_scope_dives": "Plongées",
   "tags_manage_scope_equipment": "Équipement",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "Facturé",
   "diveCenters_prices_notesLabel": "Notes",
   "diveCenters_prices_amountInvalid": "Saisissez un prix nul ou positif",
-  "diveCenters_prices_diveCountInvalid": "Saisissez le nombre de plongées, 1 ou plus"
+  "diveCenters_prices_diveCountInvalid": "Saisissez le nombre de plongées, 1 ou plus",
+  "tags_manage_scope_centers": "Centres de plongée",
+  "tags_manage_useForCenters": "Utiliser pour les centres de plongée",
+  "tags_manage_centerCount": "{count, plural, =0{0 centre de plongée} =1{{count} centre de plongée} other{{count} centres de plongée}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{Cette étiquette est sur {count} centre de plongée. Désactiver « Utiliser pour les centres de plongée » la retire de ce centre.} other{Cette étiquette est sur {count} centres de plongée. Désactiver « Utiliser pour les centres de plongée » la retire de ces centres.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" sera retirée de {count, plural, =1{{count} centre de plongée} other{{count} centres de plongée}}. Cette action est irréversible.",
+  "tags_manage_bulkDeleteMessage_centers": "Ces étiquettes seront retirées de {count, plural, =1{{count} centre de plongée} other{{count} centres de plongée}} au total. Cette action est irréversible.",
+  "tags_manage_mergeAffected_centers": "Cela affectera {count, plural, =1{{count} centre de plongée} other{{count} centres de plongée}} au total.",
+  "query_centers_tags": "Étiquettes",
+  "diveCenters_detail_showCentersWith": "Afficher les centres de plongée avec l'étiquette {tag}"
 }

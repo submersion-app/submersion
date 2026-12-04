@@ -10242,7 +10242,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Esta etiqueta está em {count} equipamento. Desativar \"Usar em equipamentos\" remove-a desse equipamento.} other{Esta etiqueta está em {count} equipamentos. Desativar \"Usar em equipamentos\" remove-a desses equipamentos.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Esta etiqueta está em {count} ponto. Desativar \"Usar em pontos\" remove-a desse ponto.} other{Esta etiqueta está em {count} pontos. Desativar \"Usar em pontos\" remove-a desses pontos.}}",
   "tags_manage_narrowDialog_title": "Remover a etiqueta dos itens existentes?",
-  "tags_manage_scopeRequired": "Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia ou documentos",
+  "tags_manage_scopeRequired": "Escolha pelo menos um: mergulhos, pontos, equipamentos, mídia, documentos ou centros de mergulho",
   "tags_manage_existingTagNote": "Esta tag já existe. Ao salvar, os usos marcados são adicionados a ela.",
   "tags_manage_scope_dives": "Mergulhos",
   "tags_manage_scope_equipment": "Equipamentos",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "Cobrado",
   "diveCenters_prices_notesLabel": "Notas",
   "diveCenters_prices_amountInvalid": "Insira um preço igual ou superior a zero",
-  "diveCenters_prices_diveCountInvalid": "Insira quantos mergulhos, 1 ou mais"
+  "diveCenters_prices_diveCountInvalid": "Insira quantos mergulhos, 1 ou mais",
+  "tags_manage_scope_centers": "Centros de mergulho",
+  "tags_manage_useForCenters": "Usar em centros de mergulho",
+  "tags_manage_centerCount": "{count, plural, =0{0 centros de mergulho} =1{1 centro de mergulho} other{{count} centros de mergulho}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{Esta etiqueta está em 1 centro de mergulho. Desativar \"Usar em centros de mergulho\" a remove desse centro.} other{Esta etiqueta está em {count} centros de mergulho. Desativar \"Usar em centros de mergulho\" a remove desses centros.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" será removida de {count, plural, =1{1 centro de mergulho} other{{count} centros de mergulho}}. Isso não pode ser desfeito.",
+  "tags_manage_bulkDeleteMessage_centers": "Estas etiquetas serão removidas de {count, plural, =1{1 centro de mergulho} other{{count} centros de mergulho}} no total. Isso não pode ser desfeito.",
+  "tags_manage_mergeAffected_centers": "Isso afetará {count, plural, =1{1 centro de mergulho} other{{count} centros de mergulho}} no total.",
+  "query_centers_tags": "Etiquetas",
+  "diveCenters_detail_showCentersWith": "Mostrar centros de mergulho com a etiqueta {tag}"
 }

@@ -9957,7 +9957,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Questo tag è su 1 attrezzatura. Disattivando \"Usa per l'attrezzatura\" verrà rimosso da quell'attrezzatura.} other{Questo tag è su {count} attrezzature. Disattivando \"Usa per l'attrezzatura\" verrà rimosso da quelle attrezzature.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Questo tag è su 1 sito. Disattivando \"Usa per i siti\" verrà rimosso da quel sito.} other{Questo tag è su {count} siti. Disattivando \"Usa per i siti\" verrà rimosso da quei siti.}}",
   "tags_manage_narrowDialog_title": "Rimuovere il tag dagli elementi esistenti?",
-  "tags_manage_scopeRequired": "Scegli almeno uno: immersioni, siti, attrezzatura, media o documenti",
+  "tags_manage_scopeRequired": "Scegli almeno uno: immersioni, siti, attrezzatura, media, documenti o centri immersioni",
   "tags_manage_existingTagNote": "Questo tag esiste già. Salvando gli si aggiungono gli usi selezionati.",
   "tags_manage_scope_dives": "Immersioni",
   "tags_manage_scope_equipment": "Attrezzatura",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "Addebitato",
   "diveCenters_prices_notesLabel": "Note",
   "diveCenters_prices_amountInvalid": "Inserisci un prezzo pari o superiore a zero",
-  "diveCenters_prices_diveCountInvalid": "Inserisci quante immersioni, almeno 1"
+  "diveCenters_prices_diveCountInvalid": "Inserisci quante immersioni, almeno 1",
+  "tags_manage_scope_centers": "Centri immersioni",
+  "tags_manage_useForCenters": "Usa per i centri immersioni",
+  "tags_manage_centerCount": "{count, plural, =0{0 centri immersioni} =1{1 centro immersioni} other{{count} centri immersioni}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{Questo tag è su 1 centro immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quel centro.} other{Questo tag è su {count} centri immersioni. Disattivare «Usa per i centri immersioni» lo rimuove da quei centri.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" verrà rimosso da {count, plural, =1{1 centro immersioni} other{{count} centri immersioni}}. Questa azione non può essere annullata.",
+  "tags_manage_bulkDeleteMessage_centers": "Questi tag verranno rimossi da {count, plural, =1{1 centro immersioni} other{{count} centri immersioni}} in totale. Questa azione non può essere annullata.",
+  "tags_manage_mergeAffected_centers": "Questo interesserà {count, plural, =1{1 centro immersioni} other{{count} centri immersioni}} in totale.",
+  "query_centers_tags": "Tag",
+  "diveCenters_detail_showCentersWith": "Mostra i centri immersioni con il tag {tag}"
 }

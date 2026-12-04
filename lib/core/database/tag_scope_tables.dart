@@ -115,4 +115,5 @@ const List<TagScopeTable> tagScopeTables = [
   equipmentTagScopeTable,
   mediaTagScopeTable,
   documentTagScopeTable,
+  diveCenterTagScopeTable,
 ];

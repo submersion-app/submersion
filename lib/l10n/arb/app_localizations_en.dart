@@ -35896,7 +35896,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Choose at least one: dives, sites, equipment, media, or documents';
+      'Choose at least one: dives, sites, equipment, media, documents, or dive centers';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -68770,4 +68770,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'Enter how many dives, 1 or more';
+
+  @override
+  String get tags_manage_scope_centers => 'Dive centers';
+
+  @override
+  String get tags_manage_useForCenters => 'Use for dive centers';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '1 dive center',
+      zero: '0 dive centers',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'This tag is on $count dive centers. Turning off \"Use for dive centers\" removes it from those dive centers.',
+      one:
+          'This tag is on 1 dive center. Turning off \"Use for dive centers\" removes it from that dive center.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '1 dive center',
+    );
+    return '\"$tagName\" will be removed from $_temp0. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '1 dive center',
+    );
+    return 'These tags will be removed from $_temp0 total. This cannot be undone.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dive centers',
+      one: '1 dive center',
+    );
+    return 'This will affect $_temp0 total.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tags';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Show dive centers tagged $tag';
+  }
 }

@@ -35596,7 +35596,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה או מסמכים';
+      'בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה, מסמכים או מרכזי צלילה';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -68395,4 +68395,76 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'יש להזין מספר צלילות, 1 ומעלה';
+
+  @override
+  String get tags_manage_scope_centers => 'מרכזי צלילה';
+
+  @override
+  String get tags_manage_useForCenters => 'שימוש למרכזי צלילה';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מרכזי צלילה',
+      one: 'מרכז צלילה אחד',
+      zero: '0 מרכזי צלילה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'התגית הזו נמצאת ב-$count מרכזי צלילה. כיבוי \"שימוש למרכזי צלילה\" מסיר אותה מהמרכזים האלה.',
+      one:
+          'התגית הזו נמצאת במרכז צלילה אחד. כיבוי \"שימוש למרכזי צלילה\" מסיר אותה מהמרכז הזה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '-$count מרכזי צלילה',
+      one: 'מרכז צלילה אחד',
+    );
+    return '\"$tagName\" תוסר מ$_temp0. לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '-$count מרכזי צלילה',
+      one: 'מרכז צלילה אחד',
+    );
+    return 'התגיות האלה יוסרו מ$_temp0 בסך הכול. לא ניתן לבטל פעולה זו.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מרכזי צלילה',
+      one: 'מרכז צלילה אחד',
+    );
+    return 'הפעולה תשפיע על $_temp0 בסך הכול.';
+  }
+
+  @override
+  String get query_centers_tags => 'תגיות';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'הצגת מרכזי צלילה עם התגית $tag';
+  }
 }

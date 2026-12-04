@@ -36255,7 +36255,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Kies er minstens één: duiken, duikstekken, uitrusting, media of documenten';
+      'Kies er minstens één: duiken, duikstekken, uitrusting, media, documenten of duikcentra';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69403,4 +69403,76 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'Voer het aantal duiken in, 1 of meer';
+
+  @override
+  String get tags_manage_scope_centers => 'Duikcentra';
+
+  @override
+  String get tags_manage_useForCenters => 'Gebruiken voor duikcentra';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '1 duikcentrum',
+      zero: '0 duikcentra',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Deze tag staat op $count duikcentra. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van die duikcentra verwijderd.',
+      one:
+          'Deze tag staat op 1 duikcentrum. Als je „Gebruiken voor duikcentra” uitzet, wordt hij van dat duikcentrum verwijderd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '1 duikcentrum',
+    );
+    return '\"$tagName\" wordt verwijderd van $_temp0. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '1 duikcentrum',
+    );
+    return 'Deze tags worden in totaal van $_temp0 verwijderd. Dit kan niet ongedaan worden gemaakt.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duikcentra',
+      one: '1 duikcentrum',
+    );
+    return 'Dit heeft in totaal invloed op $_temp0.';
+  }
+
+  @override
+  String get query_centers_tags => 'Tags';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'Duikcentra met tag $tag tonen';
+  }
 }

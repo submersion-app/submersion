@@ -10242,7 +10242,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{התגית הזו מופיעה בפריט ציוד אחד. כיבוי \"שימוש לציוד\" יסיר אותה מפריט זה.} other{התגית הזו מופיעה ב-{count} פריטי ציוד. כיבוי \"שימוש לציוד\" יסיר אותה מפריטים אלה.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{התגית הזו מופיעה באתר אחד. כיבוי \"שימוש לאתרים\" יסיר אותה מאתר זה.} other{התגית הזו מופיעה ב-{count} אתרים. כיבוי \"שימוש לאתרים\" יסיר אותה מאתרים אלה.}}",
   "tags_manage_narrowDialog_title": "להסיר את התגית מפריטים קיימים?",
-  "tags_manage_scopeRequired": "בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה או מסמכים",
+  "tags_manage_scopeRequired": "בחר לפחות אחד: צלילות, אתרים, ציוד, מדיה, מסמכים או מרכזי צלילה",
   "tags_manage_existingTagNote": "תגית זו כבר קיימת. השמירה מוסיפה לה את השימושים המסומנים.",
   "tags_manage_scope_dives": "צלילות",
   "tags_manage_scope_equipment": "ציוד",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "מחויב",
   "diveCenters_prices_notesLabel": "הערות",
   "diveCenters_prices_amountInvalid": "יש להזין מחיר של אפס ומעלה",
-  "diveCenters_prices_diveCountInvalid": "יש להזין מספר צלילות, 1 ומעלה"
+  "diveCenters_prices_diveCountInvalid": "יש להזין מספר צלילות, 1 ומעלה",
+  "tags_manage_scope_centers": "מרכזי צלילה",
+  "tags_manage_useForCenters": "שימוש למרכזי צלילה",
+  "tags_manage_centerCount": "{count, plural, =0{0 מרכזי צלילה} =1{מרכז צלילה אחד} other{{count} מרכזי צלילה}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{התגית הזו נמצאת במרכז צלילה אחד. כיבוי \"שימוש למרכזי צלילה\" מסיר אותה מהמרכז הזה.} other{התגית הזו נמצאת ב-{count} מרכזי צלילה. כיבוי \"שימוש למרכזי צלילה\" מסיר אותה מהמרכזים האלה.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" תוסר מ{count, plural, =1{מרכז צלילה אחד} other{-{count} מרכזי צלילה}}. לא ניתן לבטל פעולה זו.",
+  "tags_manage_bulkDeleteMessage_centers": "התגיות האלה יוסרו מ{count, plural, =1{מרכז צלילה אחד} other{-{count} מרכזי צלילה}} בסך הכול. לא ניתן לבטל פעולה זו.",
+  "tags_manage_mergeAffected_centers": "הפעולה תשפיע על {count, plural, =1{מרכז צלילה אחד} other{{count} מרכזי צלילה}} בסך הכול.",
+  "query_centers_tags": "תגיות",
+  "diveCenters_detail_showCentersWith": "הצגת מרכזי צלילה עם התגית {tag}"
 }

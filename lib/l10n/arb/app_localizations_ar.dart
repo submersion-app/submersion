@@ -36893,7 +36893,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات';
+      'اختر واحدًا على الأقل: الغوصات أو المواقع أو المعدات أو الوسائط أو المستندات أو مراكز الغوص';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -70904,4 +70904,94 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'أدخل عدد الغطسات، 1 أو أكثر';
+
+  @override
+  String get tags_manage_scope_centers => 'مراكز الغوص';
+
+  @override
+  String get tags_manage_useForCenters => 'استخدام لمراكز الغوص';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزا غوص',
+      one: 'مركز غوص واحد',
+      zero: '0 مراكز غوص',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'هذا الوسم على $count مركز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.',
+      many:
+          'هذا الوسم على $count مركز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.',
+      few:
+          'هذا الوسم على $count مراكز غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من تلك المراكز.',
+      two:
+          'هذا الوسم على مركزي غوص. إيقاف \"استخدام لمراكز الغوص\" يزيله من هذين المركزين.',
+      one:
+          'هذا الوسم على مركز غوص واحد. إيقاف \"استخدام لمراكز الغوص\" يزيله من ذلك المركز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزي غوص',
+      one: 'مركز غوص واحد',
+    );
+    return 'سيتم إزالة \"$tagName\" من $_temp0. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزي غوص',
+      one: 'مركز غوص واحد',
+    );
+    return 'سيتم إزالة هذه الوسوم من $_temp0 إجمالاً. لا يمكن التراجع عن هذا الإجراء.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مركز غوص',
+      many: '$count مركز غوص',
+      few: '$count مراكز غوص',
+      two: 'مركزي غوص',
+      one: 'مركز غوص واحد',
+    );
+    return 'سيؤثر هذا على $_temp0 إجمالاً.';
+  }
+
+  @override
+  String get query_centers_tags => 'الوسوم';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return 'عرض مراكز الغوص الموسومة بـ $tag';
+  }
 }

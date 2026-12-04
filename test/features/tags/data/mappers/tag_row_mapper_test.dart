@@ -15,6 +15,7 @@ void main() {
     bool equipment = false,
     bool media = false,
     bool documents = false,
+    bool centers = false,
   }) => Tag(
     id: 't',
     name: 'T',
@@ -25,6 +26,7 @@ void main() {
     appliesToEquipment: equipment,
     appliesToMedia: media,
     appliesToDocuments: documents,
+    appliesToCenters: centers,
   );
 
   bool? flag(Map<String, Expression> columns, String column) =>
@@ -61,10 +63,17 @@ void main() {
           equipment: true,
           media: true,
           documents: true,
+          centers: true,
         ),
       ),
       TagScope.values.toSet(),
     );
+  });
+
+  test('reads the dive centre flag (v412)', () {
+    expect(tagScopesOf(row(dives: false, sites: false, centers: true)), {
+      TagScope.centers,
+    });
   });
 
   test('writes a value for every registry column', () {
@@ -75,6 +84,7 @@ void main() {
     expect(flag(columns, 'applies_to_equipment'), isFalse);
     expect(flag(columns, 'applies_to_media'), isFalse);
     expect(flag(columns, 'applies_to_documents'), isFalse);
+    expect(flag(columns, 'applies_to_centers'), isFalse);
   });
 
   test('columns and set round-trip for every combination of scopes', () {
@@ -92,6 +102,7 @@ void main() {
           equipment: flag(columns, 'applies_to_equipment')!,
           media: flag(columns, 'applies_to_media')!,
           documents: flag(columns, 'applies_to_documents')!,
+          centers: flag(columns, 'applies_to_centers')!,
         ),
       );
       expect(back, set, reason: 'scope mask $mask');

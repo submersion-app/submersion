@@ -36294,7 +36294,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'Válasszon legalább egyet: merülések, merülőhelyek, felszerelés, média vagy dokumentumok';
+      'Válasszon legalább egyet: merülések, merülőhelyek, felszerelés, média, dokumentumok vagy búvárközpontok';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -69410,4 +69410,76 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get diveCenters_prices_diveCountInvalid =>
       'Add meg a merülések számát, legalább 1';
+
+  @override
+  String get tags_manage_scope_centers => 'Búvárközpontok';
+
+  @override
+  String get tags_manage_useForCenters => 'Búvárközpontokhoz';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpont',
+      one: '1 búvárközpont',
+      zero: '0 búvárközpont',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Ez a címke $count búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja ezekről a búvárközpontokról.',
+      one:
+          'Ez a címke 1 búvárközponton szerepel. A „Búvárközpontokhoz” kikapcsolása eltávolítja erről a búvárközpontról.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontról',
+      one: '1 búvárközpontról',
+    );
+    return 'A(z) \"$tagName\" eltávolításra kerül $_temp0. Ez nem vonható vissza.';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontról',
+      one: '1 búvárközpontról',
+    );
+    return 'Ezek a címkék eltávolításra kerülnek összesen $_temp0. Ez nem vonható vissza.';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count búvárközpontot',
+      one: '1 búvárközpontot',
+    );
+    return 'Ez összesen $_temp0 érint.';
+  }
+
+  @override
+  String get query_centers_tags => 'Címkék';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '$tag címkéjű búvárközpontok megjelenítése';
+  }
 }

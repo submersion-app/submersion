@@ -34863,7 +34863,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tags_manage_scopeRequired =>
-      'ダイブ、サイト、器材、メディア、ドキュメントのいずれか1つ以上を選んでください';
+      'ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンターのいずれか1つ以上を選んでください';
 
   @override
   String get tags_manage_existingTagNote =>
@@ -66975,4 +66975,75 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_prices_diveCountInvalid => 'ダイブ数を1以上で入力してください';
+
+  @override
+  String get tags_manage_scope_centers => 'ダイブセンター';
+
+  @override
+  String get tags_manage_useForCenters => 'ダイブセンターに使用';
+
+  @override
+  String tags_manage_centerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+      zero: '0件のダイブセンター',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_narrowDialog_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'このタグは$count件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、それらのダイブセンターからタグが削除されます。',
+      one: 'このタグは1件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、そのダイブセンターからタグが削除されます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String tags_manage_deleteMessage_centers(String tagName, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return '「$tagName」は$_temp0から削除されます。この操作は元に戻せません。';
+  }
+
+  @override
+  String tags_manage_bulkDeleteMessage_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return 'これらのタグは合計$_temp0から削除されます。この操作は元に戻せません。';
+  }
+
+  @override
+  String tags_manage_mergeAffected_centers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のダイブセンター',
+      one: '1件のダイブセンター',
+    );
+    return '合計$_temp0に影響します。';
+  }
+
+  @override
+  String get query_centers_tags => 'タグ';
+
+  @override
+  String diveCenters_detail_showCentersWith(String tag) {
+    return '$tagタグのダイブセンターを表示';
+  }
 }

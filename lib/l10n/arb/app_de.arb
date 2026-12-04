@@ -10374,7 +10374,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Dieser Tag ist an 1 Ausrüstungsteil. Wenn „Für Ausrüstung verwenden“ ausgeschaltet wird, wird er von diesem Ausrüstungsteil entfernt.} other{Dieser Tag ist an {count} Ausrüstungsteilen. Wenn „Für Ausrüstung verwenden“ ausgeschaltet wird, wird er von diesen Ausrüstungsteilen entfernt.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Dieser Tag ist an 1 Tauchplatz. Wenn „Für Tauchplätze verwenden“ ausgeschaltet wird, wird er von diesem Tauchplatz entfernt.} other{Dieser Tag ist an {count} Tauchplätzen. Wenn „Für Tauchplätze verwenden“ ausgeschaltet wird, wird er von diesen Tauchplätzen entfernt.}}",
   "tags_manage_narrowDialog_title": "Tag von vorhandenen Einträgen entfernen?",
-  "tags_manage_scopeRequired": "Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien oder Dokumente",
+  "tags_manage_scopeRequired": "Mindestens eines wählen: Tauchgänge, Tauchplätze, Ausrüstung, Medien, Dokumente oder Tauchcenter",
   "tags_manage_existingTagNote": "Dieses Tag gibt es schon. Beim Speichern kommen die angehakten Verwendungen dazu.",
   "tags_manage_scope_dives": "Tauchgänge",
   "tags_manage_scope_equipment": "Ausrüstung",
@@ -20316,5 +20316,14 @@
   "diveCenters_prices_unitLabel": "Berechnet",
   "diveCenters_prices_notesLabel": "Notizen",
   "diveCenters_prices_amountInvalid": "Einen Preis von null oder mehr eingeben",
-  "diveCenters_prices_diveCountInvalid": "Anzahl der Tauchgänge eingeben, mindestens 1"
+  "diveCenters_prices_diveCountInvalid": "Anzahl der Tauchgänge eingeben, mindestens 1",
+  "tags_manage_scope_centers": "Tauchcenter",
+  "tags_manage_useForCenters": "Für Tauchcenter verwenden",
+  "tags_manage_centerCount": "{count, plural, =0{0 Tauchcenter} =1{1 Tauchcenter} other{{count} Tauchcenter}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{Dieser Tag ist an 1 Tauchcenter. Wenn „Für Tauchcenter verwenden“ ausgeschaltet wird, wird er von diesem Tauchcenter entfernt.} other{Dieser Tag ist an {count} Tauchcentern. Wenn „Für Tauchcenter verwenden“ ausgeschaltet wird, wird er von diesen Tauchcentern entfernt.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" wird von {count, plural, =1{1 Tauchcenter} other{{count} Tauchcentern}} entfernt. Dies kann nicht rückgängig gemacht werden.",
+  "tags_manage_bulkDeleteMessage_centers": "Diese Tags werden von insgesamt {count, plural, =1{1 Tauchcenter} other{{count} Tauchcentern}} entfernt. Dies kann nicht rückgängig gemacht werden.",
+  "tags_manage_mergeAffected_centers": "Dies betrifft insgesamt {count, plural, =1{1 Tauchcenter} other{{count} Tauchcenter}}.",
+  "query_centers_tags": "Tags",
+  "diveCenters_detail_showCentersWith": "Tauchcenter mit dem Tag {tag} anzeigen"
 }

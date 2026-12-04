@@ -100,5 +100,17 @@ final diveCenterQueryEntity = QueryEntity(
       isMany: true,
       labelKey: 'query_centers_dives',
     ),
+    // A centre's tags (issue #5286), as a document's are.
+    QueryRelation(
+      key: 'tags',
+      target: QuerySubject.tags,
+      shape: RelationShape.junction,
+      joinSql:
+          '{to}.id IN (SELECT j.tag_id FROM dive_center_tags j '
+          'WHERE j.dive_center_id = {from}.id)',
+      isMany: true,
+      labelKey: 'query_centers_tags',
+      tables: ['dive_center_tags'],
+    ),
   ],
 );

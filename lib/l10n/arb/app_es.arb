@@ -10242,7 +10242,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{Esta etiqueta está en 1 equipo. Desactivar «Usar en equipos» la quita de ese equipo.} other{Esta etiqueta está en {count} equipos. Desactivar «Usar en equipos» la quita de esos equipos.}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{Esta etiqueta está en 1 punto. Desactivar «Usar en puntos» la quita de ese punto.} other{Esta etiqueta está en {count} puntos. Desactivar «Usar en puntos» la quita de esos puntos.}}",
   "tags_manage_narrowDialog_title": "¿Quitar la etiqueta de los elementos existentes?",
-  "tags_manage_scopeRequired": "Elige al menos uno: inmersiones, puntos, equipo, multimedia o documentos",
+  "tags_manage_scopeRequired": "Elige al menos uno: inmersiones, puntos, equipo, multimedia, documentos o centros de buceo",
   "tags_manage_existingTagNote": "Esta etiqueta ya existe. Al guardar se le añaden los usos marcados.",
   "tags_manage_scope_dives": "Inmersiones",
   "tags_manage_scope_equipment": "Equipo",
@@ -20191,5 +20191,14 @@
   "diveCenters_prices_unitLabel": "Se cobra",
   "diveCenters_prices_notesLabel": "Notas",
   "diveCenters_prices_amountInvalid": "Introduce un precio de cero o más",
-  "diveCenters_prices_diveCountInvalid": "Introduce cuántas inmersiones, 1 o más"
+  "diveCenters_prices_diveCountInvalid": "Introduce cuántas inmersiones, 1 o más",
+  "tags_manage_scope_centers": "Centros de buceo",
+  "tags_manage_useForCenters": "Usar para centros de buceo",
+  "tags_manage_centerCount": "{count, plural, =0{0 centros de buceo} =1{1 centro de buceo} other{{count} centros de buceo}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{Esta etiqueta está en 1 centro de buceo. Desactivar «Usar para centros de buceo» la quita de ese centro.} other{Esta etiqueta está en {count} centros de buceo. Desactivar «Usar para centros de buceo» la quita de esos centros.}}",
+  "tags_manage_deleteMessage_centers": "\"{tagName}\" se quitará de {count, plural, =1{1 centro de buceo} other{{count} centros de buceo}}. Esta acción no se puede deshacer.",
+  "tags_manage_bulkDeleteMessage_centers": "Estas etiquetas se quitarán de {count, plural, =1{1 centro de buceo} other{{count} centros de buceo}} en total. Esta acción no se puede deshacer.",
+  "tags_manage_mergeAffected_centers": "Esto afectará a {count, plural, =1{1 centro de buceo} other{{count} centros de buceo}} en total.",
+  "query_centers_tags": "Etiquetas",
+  "diveCenters_detail_showCentersWith": "Mostrar centros de buceo con la etiqueta {tag}"
 }

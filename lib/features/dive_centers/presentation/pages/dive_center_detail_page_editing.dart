@@ -47,6 +47,7 @@ mixin _DiveCenterDetailPageEditing
     // changes.
     diveCenterRentalList.load(session);
     diveCenterPriceList.load(session);
+    diveCenterTagsList.load(session);
     holdDocumentLinks(
       session,
       container.read,

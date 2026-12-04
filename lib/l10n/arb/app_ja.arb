@@ -10479,7 +10479,7 @@
   "tags_manage_narrowDialog_equipment": "{count, plural, =1{このタグは1件の器材に付いています。「器材に使用」をオフにすると、その器材からタグが削除されます。} other{このタグは{count}件の器材に付いています。「器材に使用」をオフにすると、それらの器材からタグが削除されます。}}",
   "tags_manage_narrowDialog_sites": "{count, plural, =1{このタグは1件のサイトに付いています。「サイトに使用」をオフにすると、そのサイトからタグが削除されます。} other{このタグは{count}件のサイトに付いています。「サイトに使用」をオフにすると、それらのサイトからタグが削除されます。}}",
   "tags_manage_narrowDialog_title": "既存の項目からタグを削除しますか？",
-  "tags_manage_scopeRequired": "ダイブ、サイト、器材、メディア、ドキュメントのいずれか1つ以上を選んでください",
+  "tags_manage_scopeRequired": "ダイブ、サイト、器材、メディア、ドキュメント、ダイブセンターのいずれか1つ以上を選んでください",
   "tags_manage_existingTagNote": "このタグはすでに存在します。保存すると、チェックした用途がこのタグに追加されます。",
   "tags_manage_scope_dives": "ダイブ",
   "tags_manage_scope_equipment": "器材",
@@ -20190,5 +20190,14 @@
   "diveCenters_prices_unitLabel": "課金",
   "diveCenters_prices_notesLabel": "メモ",
   "diveCenters_prices_amountInvalid": "0以上の料金を入力してください",
-  "diveCenters_prices_diveCountInvalid": "ダイブ数を1以上で入力してください"
+  "diveCenters_prices_diveCountInvalid": "ダイブ数を1以上で入力してください",
+  "tags_manage_scope_centers": "ダイブセンター",
+  "tags_manage_useForCenters": "ダイブセンターに使用",
+  "tags_manage_centerCount": "{count, plural, =0{0件のダイブセンター} =1{1件のダイブセンター} other{{count}件のダイブセンター}}",
+  "tags_manage_narrowDialog_centers": "{count, plural, =1{このタグは1件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、そのダイブセンターからタグが削除されます。} other{このタグは{count}件のダイブセンターに付いています。「ダイブセンターに使用」をオフにすると、それらのダイブセンターからタグが削除されます。}}",
+  "tags_manage_deleteMessage_centers": "「{tagName}」は{count, plural, =1{1件のダイブセンター} other{{count}件のダイブセンター}}から削除されます。この操作は元に戻せません。",
+  "tags_manage_bulkDeleteMessage_centers": "これらのタグは合計{count, plural, =1{1件のダイブセンター} other{{count}件のダイブセンター}}から削除されます。この操作は元に戻せません。",
+  "tags_manage_mergeAffected_centers": "合計{count, plural, =1{1件のダイブセンター} other{{count}件のダイブセンター}}に影響します。",
+  "query_centers_tags": "タグ",
+  "diveCenters_detail_showCentersWith": "{tag}タグのダイブセンターを表示"
 }
