@@ -67223,6 +67223,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az OTU az egymást követő merülőnapokon összeadódik, és az adott napszámra vonatkozó REPEX-határértékhez mérjük: egy napra 850, kettőre 1400, hétre 2660, tizenöt vagy több napra 4500. A napi sáv azt mutatja, mennyi marad ebből az adott napra, legfeljebb 850; egy merülés nélküli naptári nap új számlálást indít.';
 
   @override
+  String get info_term_esot_label => 'ESOT (egyenértékű felszíni oxigénidő)';
+
+  @override
+  String get info_term_esot_body =>
+      'Az ESOT minden percet a ppO2 2,285-ödik hatványával súlyoz, és merülésről merülésre továbbviszi, a merülések között csökkenve, amíg egy 12 órás pihenő le nem nullázza. A DMAC 35 egy sorozat első napján 660-ra, a második és az ötödik nap között 500-ra, utána 450-re korlátozza, a sorozat legmagasabb napja pedig 7, 5 vagy 1 merülőnapot enged két szabadnap előtt.';
+
+  @override
   String get info_term_maxPpO2_label => 'Max. ppO2';
 
   @override

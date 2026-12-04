@@ -1,4 +1,5 @@
 import 'package:submersion/core/deco/entities/esot_run.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
@@ -24,24 +25,12 @@ PlanIssue? esotIssue(
 }) {
   final start = plan.startEsot.dose;
   final dose = start + esot;
-  final before = plan.startEsotRun ?? EsotRun.empty;
-  final startDateTime = plan.startDateTime;
-  final day =
-      (startDateTime == null
-          ? null
-          : DateTime.utc(
-              startDateTime.year,
-              startDateTime.month,
-              startDateTime.day,
-            )) ??
-      before.asOfDay;
-  final run = day == null
-      ? EsotRun.empty.withDive(
-          day: _undatedDay,
-          counted: !airOnly,
-          endDose: dose,
-        )
-      : before.withDive(day: day, counted: !airOnly, endDose: dose);
+  final run = esotRunWithDive(
+    before: plan.startEsotRun,
+    start: plan.startDateTime,
+    airOnly: airOnly,
+    endDose: dose,
+  );
 
   final cap = run.dayCap;
   if (dose > cap) {
@@ -80,4 +69,31 @@ PlanIssue? esotIssue(
     );
   }
   return null;
+}
+
+/// Whether a plan in [mode] carrying [tanks] breathes only open-circuit air,
+/// which leaves its day a rest day in a DMAC 35 run.
+bool esotAirOnly(domain.PlanMode mode, Iterable<DiveTank> tanks) =>
+    mode == domain.PlanMode.oc && tanks.every((tank) => tank.gasMix.o2 <= 21);
+
+/// The run of diving days [before] (null for none) once a dive starting at
+/// [start] that surfaces with [endDose] is in it. A dive with no start is
+/// read on the run's own day, or as day one of a new run.
+EsotRun esotRunWithDive({
+  required EsotRun? before,
+  required DateTime? start,
+  required bool airOnly,
+  required double endDose,
+}) {
+  final run = before ?? EsotRun.empty;
+  final day = start == null
+      ? run.asOfDay
+      : DateTime.utc(start.year, start.month, start.day);
+  return day == null
+      ? EsotRun.empty.withDive(
+          day: _undatedDay,
+          counted: !airOnly,
+          endDose: endDose,
+        )
+      : run.withDive(day: day, counted: !airOnly, endDose: endDose);
 }

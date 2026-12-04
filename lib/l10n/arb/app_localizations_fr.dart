@@ -67758,6 +67758,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les OTU s\'additionnent sur des jours de plongée consécutifs et sont comparées à la limite REPEX pour ce nombre de jours : 850 pour un jour, 1400 pour deux, 2660 pour sept, 4500 pour quinze ou plus. La barre du jour montre ce qu\'il en reste pour la journée, 850 au plus ; un jour civil sans plongée relance le décompte.';
 
   @override
+  String get info_term_esot_label =>
+      'ESOT (temps d\'oxygène équivalent en surface)';
+
+  @override
+  String get info_term_esot_body =>
+      'L\'ESOT pondère chaque minute par la ppO2 élevée à la puissance 2,285 et se reporte d\'une plongée à l\'autre, en récupérant entre les plongées jusqu\'à ce qu\'un repos de 12 h l\'efface. La DMAC 35 la limite à 660 le premier jour d\'une série, 500 les jours 2 à 5 et 450 ensuite, et le jour le plus élevé de la série autorise 7, 5 ou 1 jours de plongée avant deux jours de repos.';
+
+  @override
   String get info_term_maxPpO2_label => 'ppO2 maximale';
 
   @override

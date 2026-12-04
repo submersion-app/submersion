@@ -19542,6 +19542,8 @@
   "info_term_cnsStartAdded_body": "Inizio è il CNS% ereditato dalle immersioni precedenti, già ridotto dal tempo trascorso. Questa immersione è quanto l'immersione stessa ha aggiunto.",
   "info_term_otuWindows_label": "OTU su giorni di immersione consecutivi",
   "info_term_otuWindows_body": "Gli OTU si sommano su giorni di immersione consecutivi e sono confrontati con il limite REPEX per quel numero di giorni: 850 per un giorno, 1400 per due, 2660 per sette, 4500 per quindici o più. La barra del giorno mostra quanto ne resta per il giorno, al massimo 850; un giorno di calendario senza immersioni avvia un nuovo conteggio.",
+  "info_term_esot_label": "ESOT (tempo equivalente di ossigeno in superficie)",
+  "info_term_esot_body": "L'ESOT pesa ogni minuto con la ppO2 elevata a 2,285 e si somma da un'immersione all'altra, recuperando tra le immersioni finché un riposo di 12 h la azzera. DMAC 35 la limita a 660 il primo giorno di una serie, 500 dal giorno 2 al 5 e 450 dopo, e il giorno più alto della serie consente 7, 5 o 1 giorni di immersione prima di due giorni di pausa.",
   "info_term_maxPpO2_label": "ppO2 massima",
   "info_term_maxPpO2_body": "La pressione parziale di ossigeno più alta respirata durante l'immersione.",
   "info_term_timeAboveLimit_label": "Tempo sopra il limite di ppO2",

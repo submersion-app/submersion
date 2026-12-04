@@ -2401,11 +2401,7 @@ class PlanEngine {
       plan,
       onsets.esotSteps,
       esot: onsets.esotSteps.fold(0.0, (sum, step) => sum + step.amount),
-      airOnly:
-          legs.every(
-            (leg) => _modeFor(plan, leg.segment) == domain.PlanMode.oc,
-          ) &&
-          plan.tanks.every((tank) => tank.gasMix.o2 <= 21),
+      airOnly: esotAirOnly(plan.mode, plan.tanks),
     );
     if (esotWarning != null) issues.add(esotWarning);
 

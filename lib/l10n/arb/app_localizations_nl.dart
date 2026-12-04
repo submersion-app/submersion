@@ -67217,6 +67217,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'OTU tellen op over opeenvolgende duikdagen en worden vergeleken met de REPEX-limiet voor dat aantal dagen: 850 voor één dag, 1400 voor twee, 2660 voor zeven, 4500 voor vijftien of meer. De dagbalk toont wat daarvan voor de dag overblijft, hoogstens 850; een kalenderdag zonder duik begint een nieuwe telling.';
 
   @override
+  String get info_term_esot_label =>
+      'ESOT (equivalente oppervlakte-zuurstoftijd)';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOT weegt elke minuut met de ppO2 tot de macht 2,285 en loopt door van duik tot duik, met herstel tussen duiken tot een rust van 12 u hem wist. DMAC 35 begrenst hem op 660 op de eerste dag van een reeks, 500 op dag 2 tot 5 en daarna 450, en de hoogste dag van de reeks staat 7, 5 of 1 duikdagen toe voor twee rustdagen.';
+
+  @override
   String get info_term_maxPpO2_label => 'Max. ppO2';
 
   @override

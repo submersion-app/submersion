@@ -19542,6 +19542,8 @@
   "info_term_cnsStartAdded_body": "Início é o CNS% herdado de mergulhos anteriores, já reduzido pelo tempo decorrido. Este mergulho é o que o próprio mergulho acrescentou.",
   "info_term_otuWindows_label": "OTU em dias de mergulho consecutivos",
   "info_term_otuWindows_body": "As OTU somam-se ao longo de dias de mergulho consecutivos e são comparadas com o limite REPEX para esse número de dias: 850 para um dia, 1400 para dois, 2660 para sete, 4500 para quinze ou mais. A barra do dia mostra o que resta disso para o dia, no máximo 850; um dia de calendário sem mergulho inicia uma nova contagem.",
+  "info_term_esot_label": "ESOT (tempo equivalente de oxigênio na superfície)",
+  "info_term_esot_body": "A ESOT pondera cada minuto pela ppO2 elevada a 2,285 e passa de um mergulho para o outro, recuperando entre mergulhos até que um descanso de 12 h a zere. O DMAC 35 a limita a 660 no primeiro dia de uma sequência, 500 nos dias 2 a 5 e 450 depois, e o dia mais alto da sequência permite 7, 5 ou 1 dias de mergulho antes de dois dias de folga.",
   "info_term_maxPpO2_label": "ppO2 máxima",
   "info_term_maxPpO2_body": "A pressão parcial de oxigénio mais alta respirada durante o mergulho.",
   "info_term_timeAboveLimit_label": "Tempo acima do limite de ppO2",

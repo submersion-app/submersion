@@ -63467,6 +63467,13 @@ class AppLocalizationsZh extends AppLocalizations {
       'OTU在连续潜水日中累计，并与该天数对应的REPEX限值比较：1天850，2天1400，7天2660，15天及以上4500。当日条显示当天剩余的额度，最多850；没有潜水的一个日历日会重新开始计数。';
 
   @override
+  String get info_term_esot_label => 'ESOT（等效水面氧气时间）';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOT 按 ppO2 的 2.285 次方为每分钟加权，并在潜水之间延续，潜水间隔中逐渐恢复，直到 12 小时休息将其清零。DMAC 35 将连续潜水第一天限制为 660，第 2 至 5 天为 500，之后为 450，连续期间最高的一天决定两天休息前可潜水 7、5 或 1 天。';
+
+  @override
   String get info_term_maxPpO2_label => '最大 ppO2';
 
   @override

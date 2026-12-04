@@ -67628,6 +67628,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Gli OTU si sommano su giorni di immersione consecutivi e sono confrontati con il limite REPEX per quel numero di giorni: 850 per un giorno, 1400 per due, 2660 per sette, 4500 per quindici o più. La barra del giorno mostra quanto ne resta per il giorno, al massimo 850; un giorno di calendario senza immersioni avvia un nuovo conteggio.';
 
   @override
+  String get info_term_esot_label =>
+      'ESOT (tempo equivalente di ossigeno in superficie)';
+
+  @override
+  String get info_term_esot_body =>
+      'L\'ESOT pesa ogni minuto con la ppO2 elevata a 2,285 e si somma da un\'immersione all\'altra, recuperando tra le immersioni finché un riposo di 12 h la azzera. DMAC 35 la limita a 660 il primo giorno di una serie, 500 dal giorno 2 al 5 e 450 dopo, e il giorno più alto della serie consente 7, 5 o 1 giorni di immersione prima di due giorni di pausa.';
+
+  @override
   String get info_term_maxPpO2_label => 'ppO2 massima';
 
   @override

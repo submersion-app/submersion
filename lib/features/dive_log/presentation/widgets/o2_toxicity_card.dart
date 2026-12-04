@@ -168,6 +168,7 @@ class O2ToxicityCard extends StatelessWidget {
                   showsTimeAbove:
                       exposure.timeAboveWarning > 0 ||
                       exposure.timeAboveCritical > 0,
+                  showsEsot: esotStatus != null,
                 ),
               ),
             ],
@@ -659,6 +660,7 @@ class CompactO2ToxicityPanel extends StatelessWidget {
             showsDetails: true,
             showsTimeAbove:
                 exposure.timeAboveWarning > 0 || exposure.timeAboveCritical > 0,
+            showsEsot: esotStatus != null,
           ),
         ),
       ],
