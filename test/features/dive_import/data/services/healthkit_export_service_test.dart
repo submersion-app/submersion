@@ -96,9 +96,62 @@ void main() {
   });
 
   test('reports no Apple Health when the channel is missing', () async {
+    final service = HealthKitExportService(isPlatformSupported: true);
+
+    expect(await service.isAvailable(), isFalse);
+    expect(await service.requestAuthorization(), isFalse);
     expect(
-      await HealthKitExportService(isPlatformSupported: true).isAvailable(),
-      isFalse,
+      () => service.saveWorkout(payload),
+      throwsA(
+        isA<HealthExportException>().having(
+          (e) => e.code,
+          'code',
+          'unavailable',
+        ),
+      ),
+    );
+  });
+
+  test('asks the channel whether Health is there and allowed', () async {
+    handle((_) async => true);
+    final service = HealthKitExportService(isPlatformSupported: true);
+
+    expect(await service.isAvailable(), isTrue);
+    expect(await service.requestAuthorization(), isTrue);
+    expect(calls.map((c) => c.method), ['isAvailable', 'requestAuthorization']);
+  });
+
+  test('reads no answer from the channel as no', () async {
+    handle((_) async => null);
+    final service = HealthKitExportService(isPlatformSupported: true);
+
+    expect(await service.isAvailable(), isFalse);
+    expect(await service.requestAuthorization(), isFalse);
+    expect(await service.deleteWorkout('d1'), isFalse);
+  });
+
+  test('reads a platform error from the channel as no', () async {
+    handle((_) async => throw PlatformException(code: 'boom'));
+    final service = HealthKitExportService(isPlatformSupported: true);
+
+    expect(await service.isAvailable(), isFalse);
+    expect(await service.requestAuthorization(), isFalse);
+  });
+
+  test('fails a save that returns no workout', () async {
+    handle((_) async => null);
+
+    expect(
+      () => HealthKitExportService(
+        isPlatformSupported: true,
+      ).saveWorkout(payload),
+      throwsA(
+        isA<HealthExportException>().having(
+          (e) => e.code,
+          'code',
+          'saveFailed',
+        ),
+      ),
     );
   });
 }
