@@ -235,7 +235,10 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
                     title: Text(
                       '${priceDisplayName(l10n, item.price)} x${item.count}',
                     ),
-                    trailing: Text(money(item.total, shownCurrency)),
+                    trailing: Text(
+                      money(item.total, shownCurrency),
+                      style: theme.textTheme.bodyMedium,
+                    ),
                   ),
                 Text(
                   l10n.trips_costs_estimate_total(
@@ -302,40 +305,45 @@ class _TripCostEstimateSheetState extends ConsumerState<TripCostEstimateSheet> {
     );
     final ticked = _ticked.contains(price.id);
     final amount = formatMoney(price.amount, price.currency ?? fallback);
-    return Row(
-      children: [
-        Checkbox(
-          key: ValueKey('estimate-extra-${price.id}'),
-          value: ticked,
-          onChanged: (v) => setState(() {
-            if (v ?? false) {
-              _ticked.add(price.id);
-            } else {
-              _ticked.remove(price.id);
-            }
-          }),
-        ),
-        Expanded(
-          child: Text(
-            '${priceDisplayName(l10n, price)} · $amount '
-                    '${price.unit == PriceUnit.each ? '' : priceUnitSuffix(l10n, price.unit)}'
-                .trim(),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
+      child: Row(
+        children: [
+          Checkbox(
+            key: ValueKey('estimate-extra-${price.id}'),
+            value: ticked,
+            onChanged: (v) => setState(() {
+              if (v ?? false) {
+                _ticked.add(price.id);
+              } else {
+                _ticked.remove(price.id);
+              }
+            }),
           ),
-        ),
-        SizedBox(
-          width: _quantityWidth,
-          child: TextField(
-            key: ValueKey('estimate-extra-qty-${price.id}'),
-            controller: controller,
-            enabled: ticked,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              isDense: true,
-              labelText: l10n.trips_costs_quantityLabel,
+          Expanded(
+            child: Text(
+              '${priceDisplayName(l10n, price)} · $amount '
+                      '${price.unit == PriceUnit.each ? '' : priceUnitSuffix(l10n, price.unit)}'
+                  .trim(),
             ),
           ),
-        ),
-      ],
+          SizedBox(
+            width: _quantityWidth,
+            child: TextField(
+              key: ValueKey('estimate-extra-qty-${price.id}'),
+              controller: controller,
+              enabled: ticked,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              decoration: InputDecoration(
+                isDense: true,
+                labelText: l10n.trips_costs_quantityLabel,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

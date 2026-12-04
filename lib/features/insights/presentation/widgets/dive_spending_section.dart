@@ -128,7 +128,10 @@ class DiveSpendingSection extends ConsumerWidget {
                     ? l10n.insights_spending_noCenter
                     : centers[id] ?? l10n.insights_spending_noCenter,
               ),
-              trailing: Text(formatMoney(amount, s.currency)),
+              trailing: Text(
+                formatMoney(amount, s.currency),
+                style: theme.textTheme.bodyMedium,
+              ),
             ),
         ],
       ],

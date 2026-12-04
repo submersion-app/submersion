@@ -151,7 +151,7 @@ class TripCostsTab extends ConsumerWidget {
                 ListTile(
                   leading: const Icon(Icons.propane_tank_outlined),
                   title: Text(l10n.trips_costs_fillsRow(fills)),
-                  trailing: Text(formatMoney(amount, currency)),
+                  trailing: _Amount(formatMoney(amount, currency)),
                 ),
               TripCostDiveEntry(
                 :final diveId,
@@ -166,7 +166,7 @@ class TripCostsTab extends ConsumerWidget {
                         ? l10n.trips_costs_diveRowUnnumbered
                         : l10n.trips_costs_diveRow(diveNumber),
                   ),
-                  trailing: Text(formatMoney(amount, currency)),
+                  trailing: _Amount(formatMoney(amount, currency)),
                   onTap: () => context.push('/dives/$diveId'),
                 ),
             },
@@ -377,4 +377,19 @@ class _TotalRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// An amount at the end of a row, in the weight the line totals use.
+class _Amount extends StatelessWidget {
+  const _Amount(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+  );
 }
