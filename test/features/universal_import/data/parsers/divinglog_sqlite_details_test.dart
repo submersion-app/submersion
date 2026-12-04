@@ -169,6 +169,10 @@ void main() {
     ),
     ('Buhlmann in mixed case', "'Buhlmann GF:20 / 85'"),
     ('Bühlmann with the umlaut', "'Bühlmann GF: 20/85'"),
+    (
+      'Bühlmann with a combining diaeresis',
+      "'Bu' || char(776) || 'hlmann GF: 20/85'",
+    ),
     ('Buehlmann spelled with ue', "'BUEHLMANN GF: 20/85'"),
   ]) {
     test(
