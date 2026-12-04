@@ -6039,9 +6039,21 @@ class DiveRepository {
     try {
       _log.info('Setting favorite=$isFavorite for dive: $diveId');
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.dives)..where((t) => t.id.equals(diveId))).write(
-        DivesCompanion(isFavorite: Value(isFavorite), updatedAt: Value(now)),
-      );
+      final updated =
+          await (_db.update(
+            _db.dives,
+          )..where((t) => t.id.equals(diveId))).write(
+            DivesCompanion(
+              isFavorite: Value(isFavorite),
+              updatedAt: Value(now),
+            ),
+          );
+      // A stale or deleted diveId updates nothing; marking it pending would
+      // leave a sync record pointing at a row that does not exist.
+      if (updated == 0) {
+        _log.info('No dive matched id, skipping favorite update: $diveId');
+        return;
+      }
       await _syncRepository.markRecordPending(
         entityType: 'dives',
         recordId: diveId,

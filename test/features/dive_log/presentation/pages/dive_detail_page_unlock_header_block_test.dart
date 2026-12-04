@@ -206,50 +206,58 @@ void main() {
   });
 
   group('favourite', () {
-    testWidgets('editing offered: the bar shows it as a state, with no '
-        'button', (tester) async {
+    Finder heartButton(IconData icon) =>
+        find.ancestor(of: find.byIcon(icon), matching: find.byType(IconButton));
+
+    // A favourite saves at once, without unlocking (issue #5298).
+    for (final (label, size) in [
+      ('', const Size(900, 1000)),
+      (' on a phone', const Size(560, 1000)),
+    ]) {
+      testWidgets('locked$label: the bar\'s heart saves the favourite at '
+          'once', (tester) async {
+        late FavoriteSpyList list;
+        final page = await pumpPage(
+          tester,
+          stored: headed.copyWith(isFavorite: true),
+          size: size,
+          extra: [favoriteSpyOverride((made) => list = made)],
+        );
+
+        expect(heartButton(Icons.favorite), findsOneWidget);
+        expect(find.byTooltip('Remove from favorites'), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.favorite));
+        await settle(tester);
+
+        expect(list.favoriteWrites, [(headed.id, false)]);
+        expect(page.save.calls, isEmpty);
+      });
+    }
+
+    testWidgets('a phone keeps the heart in the bar, not the menu', (
+      tester,
+    ) async {
       await pumpPage(
         tester,
         stored: headed.copyWith(isFavorite: true),
-        size: const Size(900, 1000),
+        size: const Size(560, 1000),
       );
 
-      expect(find.byIcon(Icons.favorite), findsOneWidget);
-      expect(
-        find.ancestor(
-          of: find.byIcon(Icons.favorite),
-          matching: find.byType(IconButton),
-        ),
-        findsNothing,
-      );
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await settle(tester);
+
+      expect(find.text('Remove from Favorites'), findsNothing);
     });
 
-    testWidgets(
-      'editing offered on a phone: a state in the bar, no item in the menu',
-      (tester) async {
-        await pumpPage(
-          tester,
-          stored: headed.copyWith(isFavorite: true),
-          size: const Size(560, 1000),
-        );
+    testWidgets('unlocked, the bar offers no heart: the sitting sets it', (
+      tester,
+    ) async {
+      await pumpPage(tester, stored: headed, size: const Size(900, 1000));
+      await unlock(tester);
 
-        // PR review: with no menu item, the bar is the one place a phone
-        // shows that the dive is a favourite.
-        expect(find.byIcon(Icons.favorite), findsOneWidget);
-        expect(
-          find.ancestor(
-            of: find.byIcon(Icons.favorite),
-            matching: find.byType(IconButton),
-          ),
-          findsNothing,
-        );
-
-        await tester.tap(find.byIcon(Icons.more_vert));
-        await settle(tester);
-
-        expect(find.text('Remove from Favorites'), findsNothing);
-      },
-    );
+      expect(find.byTooltip('Add to favorites'), findsNothing);
+    });
   });
 
   testWidgets('a header changed in a sitting is saved as the header card', (

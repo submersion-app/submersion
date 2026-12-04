@@ -367,6 +367,37 @@ void main() {
             'without any manual refresh() call',
       );
     });
+
+    test('setFavorite saves the favourite and refreshes the buddy '
+        '(issue #5298)', () async {
+      final diver = await seedCurrentDiver();
+      final buddy = await buddyRepo.createBuddy(
+        _makeBuddy(name: 'Fave Buddy', diverId: diver.id),
+      );
+
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      expect(
+        (await container.read(buddyByIdProvider(buddy.id).future))!.isFavorite,
+        isFalse,
+      );
+
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorite(buddy.id, true);
+
+      expect((await buddyRepo.getBuddyById(buddy.id))!.isFavorite, isTrue);
+      expect(
+        (await container.read(buddyByIdProvider(buddy.id).future))!.isFavorite,
+        isTrue,
+      );
+
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorite(buddy.id, false);
+
+      expect((await buddyRepo.getBuddyById(buddy.id))!.isFavorite, isFalse);
+    });
   });
 
   group('applyBuddyWithDiveCountSorting (issue #638)', () {

@@ -373,8 +373,8 @@ class _BuddyDetailContent extends ConsumerWidget {
       title: Text(buddy.name),
       actions: [
         host.lockButton(buddy),
-        // The favourite is set on the header: the bar's star only shows it.
-        BuddyFavoriteButton(isFavorite: buddy.isFavorite),
+        // The favourite saves at once, locked (issue #5298).
+        BuddyFavoriteButton(buddyId: buddy.id, isFavorite: buddy.isFavorite),
         _menu(context, ref),
       ],
     );
