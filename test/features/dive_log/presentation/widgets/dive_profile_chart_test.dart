@@ -167,7 +167,6 @@ Widget _buildChart({
   List<int>? ndlCurve,
   List<double>? sacCurve,
   double? tankVolume,
-  double sacNormalizationFactor = 1.0,
   List<double>? ppO2Curve,
   List<List<double?>>? o2SensorCurves,
   List<List<int?>>? o2CellMvCurves,
@@ -221,7 +220,6 @@ Widget _buildChart({
             ndlCurve: ndlCurve,
             sacCurve: sacCurve,
             tankVolume: tankVolume,
-            sacNormalizationFactor: sacNormalizationFactor,
             ppO2Curve: ppO2Curve,
             o2SensorCurves: o2SensorCurves,
             o2CellMvCurves: o2CellMvCurves,
@@ -271,7 +269,6 @@ Widget _buildChartAllMetrics({
   List<int>? ndlCurve,
   List<double>? sacCurve,
   double? tankVolume,
-  double sacNormalizationFactor = 1.0,
   List<double>? ppO2Curve,
   List<List<double?>>? o2SensorCurves,
   List<List<int?>>? o2CellMvCurves,
@@ -319,7 +316,6 @@ Widget _buildChartAllMetrics({
             ndlCurve: ndlCurve,
             sacCurve: sacCurve,
             tankVolume: tankVolume,
-            sacNormalizationFactor: sacNormalizationFactor,
             ppO2Curve: ppO2Curve,
             o2SensorCurves: o2SensorCurves,
             o2CellMvCurves: o2CellMvCurves,
@@ -2218,12 +2214,7 @@ void main() {
       final sac = List.generate(10, (i) => i > 0 ? 0.5 + i * 0.05 : 0.0);
 
       await tester.pumpWidget(
-        _buildChart(
-          profile: profile,
-          sacCurve: sac,
-          tankVolume: 12.0,
-          sacNormalizationFactor: 1.1,
-        ),
+        _buildChart(profile: profile, sacCurve: sac, tankVolume: 12.0),
       );
       await tester.pumpAndSettle();
       expect(find.byType(DiveProfileChart), findsOneWidget);
@@ -3200,7 +3191,6 @@ void main() {
             ),
             sacCurve: List.generate(20, (i) => i > 0 ? 0.5 + i * 0.03 : 0.0),
             tankVolume: 12.0,
-            sacNormalizationFactor: 1.1,
             ndlCurve: List.generate(20, (i) => i < 10 ? 900 : -1),
             ppO2Curve: List.generate(20, (i) => 0.21 + i * 0.04),
             ppN2Curve: List.generate(20, (i) => 0.79 + i * 0.01),
@@ -3790,7 +3780,6 @@ void main() {
             ),
             sacCurve: List.generate(20, (i) => i > 0 ? 0.5 + i * 0.03 : 0.0),
             tankVolume: 12.0,
-            sacNormalizationFactor: 1.1,
             ndlCurve: List.generate(
               20,
               (i) => i < 5 ? 3700 : (i < 10 ? 600 - i * 30 : -1),

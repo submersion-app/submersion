@@ -68,7 +68,6 @@ class StripLayerInputs {
     this.findings = const [],
     this.plan,
     this.otherSources = const [],
-    this.sacScale = 1,
     this.species,
   });
 
@@ -90,10 +89,6 @@ class StripLayerInputs {
   final ChartSourceOverlay? plan;
   final List<ChartSourceOverlay> otherSources;
 
-  /// What the SAC curve is scaled by so it agrees with the dive's own SAC,
-  /// as the full chart scales it (`calculateSacNormalizationFactor`).
-  final double sacScale;
-
   /// The species selected in the Marine life card, or null (issue #5092).
   final SpeciesProfileHighlight? species;
 
@@ -111,7 +106,6 @@ class StripLayerInputs {
       identical(computerEvents, other.computerEvents) &&
       identical(findings, other.findings) &&
       identical(plan, other.plan) &&
-      sacScale == other.sacScale &&
       identical(species, other.species) &&
       _sameList(otherSources, other.otherSources);
 
@@ -199,7 +193,7 @@ PinnedStripLayerData buildStripLayerData(
     // sample to sample. A sample with no rate is a gap, not a zero.
     indexed(StripLayer.sac, ProfileMetric.sac, [
       for (final v in analysis?.smoothedSacCurve ?? const <double>[])
-        v > 0 ? v * inputs.sacScale : null,
+        v > 0 ? v : null,
     ]),
     indexed(
       StripLayer.tts,

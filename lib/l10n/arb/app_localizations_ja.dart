@@ -5494,6 +5494,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get common_action_back => '戻る';
 
   @override
+  String get common_hint_backToSummary => '概要に戻る';
+
+  @override
   String get common_action_cancel => 'キャンセル';
 
   @override
@@ -10795,6 +10798,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String diveLog_cylinders_gasUsed(String amount) {
     return '使用ガス量$amount';
+  }
+
+  @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'トランスミッターの記録は$total分中$covered分のみのため、使用ガス量と消費率は開始圧と終了圧から算出しています';
   }
 
   @override
@@ -52230,6 +52238,27 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get species_common_reed_desc =>
       '羽毛のような穂を付ける背の高いイネ科植物で、湖岸に密な群落を作り、水中の茎が稚魚やトンボの幼虫の隠れ家になります。';
+
+  @override
+  String get species_red_scorpionfish_name => 'レッドスコーピオンフィッシュ';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      '赤いまだら模様の大型のカサゴの仲間で、頭部に皮弁があり、毒のあるとげを持ち、地中海や東大西洋の岩場の海底でじっと動かずにいます。';
+
+  @override
+  String get species_mediterranean_parrotfish_name => 'メディテレーニアンパロットフィッシュ';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      '地中海と東大西洋に生息するブダイの仲間で、雌のほうが色鮮やかで、赤い体の頭の後ろに黄色い鞍状の斑紋がある一方、雄は地味な灰色です。';
+
+  @override
+  String get species_two_banded_seabream_name => 'アフリカチヌ';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      '銀色のタイの仲間で、うなじと尾の付け根の手前に幅広い黒い帯が2本あり、地中海や東大西洋の岩礁の上を群れで泳ぎます。';
 
   @override
   String get common_action_done => '完了';

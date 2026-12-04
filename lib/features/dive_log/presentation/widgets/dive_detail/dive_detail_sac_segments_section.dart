@@ -3,6 +3,7 @@ import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/multi_cylinder_consumption.dart';
 import 'package:submersion/features/dive_log/presentation/info/sac_segments_info.dart';
@@ -11,7 +12,6 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_detail_
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_rate_display.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_segment_groups.dart';
 import 'package:submersion/features/dive_log/presentation/utils/sac_segments_availability.dart';
@@ -69,6 +69,14 @@ class DiveSacSegmentsSection extends ConsumerWidget {
     final phaseSegments =
         ref.watch(phaseSegmentsProvider(sourceKey)).value ??
         const <SacSegment>[];
+    // The columns split the cylinders' logged drops over the underwater
+    // minutes, as the phase and gas rows do (issue #5308).
+    final reconciledTimeSegments = ref
+        .watch(timeSegmentsProvider(sourceKey))
+        .value;
+    final gasModel = ref.watch(gasModelProvider);
+    final cylinderSacs =
+        ref.watch(cylinderSacProvider(dive.id)).value ?? const <CylinderSac>[];
     final gasSegments =
         ref.watch(gasSwitchSegmentsProvider(sourceKey)).value ??
         const <SacSegment>[];
@@ -130,15 +138,31 @@ class DiveSacSegmentsSection extends ConsumerWidget {
         ? chartProfile[selectedPointIndex].timestamp
         : null;
 
-    // The volume that converts a segment to L/min. An attributed segment
-    // uses its own cylinder (sidemount tanks differ in size, so one shared
-    // volume misconverts half the segments, #110); an unattributed one uses
-    // the reference cylinder the pressure lane is expressed in. Never another
-    // bottle that merely happens to have a size: a stage's volume says
-    // nothing about the back gas the segment describes. Null means the
-    // segment stays in pressure units.
+    // What a bar of a segment's gas holds, in litres under the gas model,
+    // so the litres add up to the Cylinders card (issue #5308). An
+    // attributed segment uses its own cylinder (sidemount tanks differ in
+    // size, so one shared volume misconverts half the segments, #110); an
+    // unattributed one is in bar of the reference cylinder, and the dive's
+    // RMV over its SAC is exactly what that bar holds across its cylinders.
+    // Never another bottle that merely happens to have a size: a stage's
+    // volume says nothing about the back gas the segment describes. Null
+    // means the segment stays in pressure units.
     double? volumeForSegment(String? segmentTankId) {
-      if (segmentTankId == null) return dive.sacReferenceVolume;
+      if (segmentTankId == null) {
+        final rmv = dive.rmvFor(gasModel);
+        final sac = dive.sac;
+        if (rmv != null && sac != null && sac > 0) return rmv / sac;
+        return dive.sacReferenceVolume;
+      }
+      final row = cylinderSacs
+          .where((c) => c.tankId == segmentTankId)
+          .firstOrNull;
+      final liters = row?.gasUsedLiters;
+      final start = row?.startPressure;
+      final end = row?.endPressure;
+      if (liters != null && start != null && end != null && start > end) {
+        return liters / (start - end);
+      }
       final tank = dive.tanks.where((t) => t.id == segmentTankId).firstOrNull;
       // Its own size, else its matched partner's (issue #3109).
       return tank == null ? null : consumptionVolume(tank, dive.tanks);
@@ -147,11 +171,12 @@ class DiveSacSegmentsSection extends ConsumerWidget {
     final rates = SacRateDisplay(
       units: units,
       lane: lane,
-      normalizationFactor: calculateSacNormalizationFactor(dive, analysis),
       volumeFor: volumeForSegment,
     );
 
-    final timeSegments = analysis.sacSegments!;
+    // Until the columns load, the analysis's own, which its curve reads from
+    // the same split drops.
+    final timeSegments = reconciledTimeSegments ?? analysis.sacSegments!;
 
     // Some segment fell back to the pressure lane: say why.
     final lacksVolume =
@@ -166,7 +191,9 @@ class DiveSacSegmentsSection extends ConsumerWidget {
       title: context.l10n.diveLog_detail_section_sacRateBySegment,
       icon: Icons.air,
       collapsedSubtitle: context.l10n.diveLog_detail_sacSegments_average(
-        rates.formatAverage(timeSegments),
+        rates.formatAverage(
+          timeSegments.isNotEmpty ? timeSegments : phaseSegments,
+        ),
       ),
       isExpanded: isExpanded,
       info: (context) => sacSegmentsInfo(

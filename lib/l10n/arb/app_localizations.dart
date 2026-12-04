@@ -8882,6 +8882,12 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get common_action_back;
 
+  /// Hint and tooltip on a list's section title on a wide window: tapping it returns the details pane to the section summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the summary'**
+  String get common_hint_backToSummary;
+
   /// Generic cancel action
   ///
   /// In en, this message translates to:
@@ -17699,6 +17705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gas used {amount}'**
   String diveLog_cylinders_gasUsed(String amount);
+
+  /// Cylinders card note under a cylinder whose transmitter pressure series covers only part of the time it was breathed (issue #5308): the series stopped early, so the card's figures come from the logged start and end pressures. covered and total are whole minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures'**
+  String diveLog_cylinders_partialSeries(String covered, String total);
 
   /// Cylinders card detail item on a CCR dive: the rate gas left this cylinder while the diver was on the loop, with no depth correction, e.g. "Loop use 1.8 L/min"
   ///
@@ -85834,6 +85846,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae.'**
   String get species_common_reed_desc;
+
+  /// No description provided for @species_red_scorpionfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Red Scorpionfish'**
+  String get species_red_scorpionfish_name;
+
+  /// No description provided for @species_red_scorpionfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms.'**
+  String get species_red_scorpionfish_desc;
+
+  /// No description provided for @species_mediterranean_parrotfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean Parrotfish'**
+  String get species_mediterranean_parrotfish_name;
+
+  /// No description provided for @species_mediterranean_parrotfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.'**
+  String get species_mediterranean_parrotfish_desc;
+
+  /// No description provided for @species_two_banded_seabream_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-banded Seabream'**
+  String get species_two_banded_seabream_name;
+
+  /// No description provided for @species_two_banded_seabream_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.'**
+  String get species_two_banded_seabream_desc;
 
   /// Dismiss a finished operation
   ///

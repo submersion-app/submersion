@@ -38,6 +38,36 @@ class RetiredSpeciesMerger {
     return changed;
   }
 
+  /// Folds each custom species in [twins] (custom id to built-in id) into
+  /// the built-in row naming the same animal (issue #5274), whether or not
+  /// the diver edited it. Unlike a retired row, the custom row synced to the
+  /// diver's other devices, so its deletion is published. Returns whether
+  /// anything changed.
+  Future<bool> foldCustomTwins(Map<String, String> twins) async {
+    var changed = false;
+    for (final entry in twins.entries) {
+      final custom = await _db
+          .customSelect(
+            'SELECT 1 FROM species WHERE id = ? AND is_built_in = 0',
+            variables: [Variable.withString(entry.key)],
+          )
+          .getSingleOrNull();
+      if (custom == null || !await _exists(entry.value)) continue;
+      await _fold(entry.key, entry.value, publishDeletion: true);
+      changed = true;
+    }
+    return changed;
+  }
+
+  Future<bool> _exists(String id) async =>
+      await _db
+          .customSelect(
+            'SELECT 1 FROM species WHERE id = ?',
+            variables: [Variable.withString(id)],
+          )
+          .getSingleOrNull() !=
+      null;
+
   Future<bool> _mergeOne(
     String from,
     String to, {
@@ -51,14 +81,19 @@ class RetiredSpeciesMerger {
         .getSingleOrNull();
     if (retiredRow == null) return false;
     if (keepEdited && retiredRow.data['hlc'] != null) return false;
-    final replacement = await _db
-        .customSelect(
-          'SELECT 1 FROM species WHERE id = ?',
-          variables: [Variable.withString(to)],
-        )
-        .getSingleOrNull();
-    if (replacement == null) return false;
+    if (!await _exists(to)) return false;
+    await _fold(from, to, publishDeletion: false);
+    return true;
+  }
 
+  /// Moves everything naming [from] to [to] and deletes [from], in one
+  /// transaction. With [publishDeletion] the deletion reaches the diver's
+  /// other devices.
+  Future<void> _fold(
+    String from,
+    String to, {
+    required bool publishDeletion,
+  }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db.transaction(() async {
       await _moveSightings(from, to, now);
@@ -84,17 +119,20 @@ class RetiredSpeciesMerger {
       // Covers and practice records (#5027) are keyed by species too, so they
       // move under the kept species' id; the delete below would cascade them.
       await moveSpeciesRevampRows(_db, _sync, from: from, to: to, now: now);
-      // Nothing points at the row now, so no cascade takes diver data. No
-      // deletion is published: every device retires it at its own upgrade,
-      // and one still on the old catalog must keep it for its own sightings.
+      // Nothing points at the row now, so no cascade takes diver data. A
+      // retired row's deletion is not published: every device retires it at
+      // its own upgrade, and one still on the old catalog must keep it for
+      // its own sightings.
       await _db.customStatement('DELETE FROM species WHERE id = ?', [from]);
       await _db.customStatement(
         "DELETE FROM sync_records WHERE entity_type = 'species' "
         'AND record_id = ?',
         [from],
       );
+      if (publishDeletion) {
+        await _sync.logDeletion(entityType: 'species', recordId: from);
+      }
     });
-    return true;
   }
 
   Future<List<String>> _ids(String sql, List<String> args) async {

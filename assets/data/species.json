@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "retired": {
     "sp_great_hammerhead": "sp_scalloped_hammerhead_shark",
     "sp_wobbegong": "sp_spotted_wobbegong",
@@ -5454,6 +5454,30 @@
       "category": "plant",
       "taxonomyClass": "Liliopsida",
       "description": "Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae."
+    },
+    {
+      "id": "sp_red_scorpionfish",
+      "commonName": "Red Scorpionfish",
+      "scientificName": "Scorpaena scrofa",
+      "category": "fish",
+      "taxonomyClass": "Actinopterygii",
+      "description": "Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms."
+    },
+    {
+      "id": "sp_mediterranean_parrotfish",
+      "commonName": "Mediterranean Parrotfish",
+      "scientificName": "Sparisoma cretense",
+      "category": "fish",
+      "taxonomyClass": "Actinopterygii",
+      "description": "Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey."
+    },
+    {
+      "id": "sp_two_banded_seabream",
+      "commonName": "Two-banded Seabream",
+      "scientificName": "Diplodus vulgaris",
+      "category": "fish",
+      "taxonomyClass": "Actinopterygii",
+      "description": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs."
     }
   ]
 }

@@ -5683,6 +5683,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get common_action_back => 'Terug';
 
   @override
+  String get common_hint_backToSummary => 'Terug naar het overzicht';
+
+  @override
   String get common_action_cancel => 'Annuleren';
 
   @override
@@ -11141,6 +11144,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String diveLog_cylinders_gasUsed(String amount) {
     return 'Gas gebruikt $amount';
+  }
+
+  @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Zenderwaarden dekken $covered van $total min, dus gas gebruikt en verbruik gaan uit van de begin- en einddruk';
   }
 
   @override
@@ -54079,6 +54087,28 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get species_common_reed_desc =>
       'Hoog gras met pluimvormige toppen dat dichte rietkragen langs meeroevers vormt; de ondergedoken stengels beschutten jonge vis en libellenlarven.';
+
+  @override
+  String get species_red_scorpionfish_name => 'Rode schorpioenvis';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Grote, rood gevlekte schorpioenvis met huidflapjes op de kop en giftige stekels, die roerloos op rotsbodems in de Middellandse Zee en de oostelijke Atlantische Oceaan ligt.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Middellandse-Zeepapegaaivis';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Papegaaivis uit de Middellandse Zee en de oostelijke Atlantische Oceaan waarbij het vrouwtje de kleurige is, rood met een gele zadelvlek achter de kop, terwijl het mannetje effen grijs blijft.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Zwartkopzeebrasem';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Zilverige zeebrasem met twee brede zwarte banden, een in de nek en een voor de staart, die in scholen boven rotsriffen in de Middellandse Zee en de oostelijke Atlantische Oceaan zwemt.';
 
   @override
   String get common_action_done => 'Gereed';

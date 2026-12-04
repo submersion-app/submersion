@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/feature_accent_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/shared/widgets/master_detail/master_detail_summary_scope.dart';
 import 'package:submersion/shared/widgets/nav/nav_destinations.dart';
 import 'package:submersion/shared/widgets/title_with_subtitle.dart';
 import 'package:submersion/shared/models/subtitle_text.dart';
@@ -61,9 +62,11 @@ class FeatureAccentIcon extends ConsumerWidget {
 /// An app-bar title that prefixes the feature's filled nav icon, accent
 /// tinted, when the section-headers toggle is on; plain [Text] otherwise.
 ///
-/// Takes a pre-localized [title] so this shared widget never resolves l10n
-/// itself -- consumers keep their own strings and their tests need no extra
-/// localization delegates.
+/// Takes a pre-localized [title] so this shared widget never requires l10n:
+/// consumers keep their own strings and their tests need no extra
+/// localization delegates. Over a wide master-detail list a plain title is
+/// also the way back to the summary ([MasterDetailSummaryLink], issue #5330),
+/// whose hint is looked up only where localizations are present.
 class FeatureAppBarTitle extends ConsumerWidget {
   const FeatureAppBarTitle({
     super.key,
@@ -141,6 +144,13 @@ class FeatureAppBarTitle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final title = _accented(context, ref);
+    // A section switch handles a tap on its own name showing; a plain title
+    // over a wide list goes back to the summary as a whole (#5330).
+    return child == null ? MasterDetailSummaryLink(child: title) : title;
+  }
+
+  Widget _accented(BuildContext context, WidgetRef ref) {
     final color = resolveFeatureAccent(
       context,
       ref,

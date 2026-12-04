@@ -24,6 +24,7 @@ final gasAnalysisServiceProvider = Provider<GasAnalysisService>((ref) {
 
 /// What a segment breakdown reads, for the data source in view.
 typedef _SegmentInputs = ({
+  int? runtimeSeconds,
   SourceProfile? source,
   List<DiveProfilePoint> profile,
   List<DiveTank> tanks,
@@ -65,6 +66,8 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
   final computerId = source?.computerId;
   if (computerId == null) {
     return (
+      // The dive's own runtime caps the merged timeline, as its SAC does.
+      runtimeSeconds: source == null ? dive.measuredRuntime?.inSeconds : null,
       source: source,
       profile: source?.points ?? dive.profile,
       tanks: dive.tanks,
@@ -75,8 +78,6 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
     );
   }
 
-  final tanks = dive.tanks.where((t) => t.isUsedBy(computerId)).toList();
-  final tankIds = {for (final t in tanks) t.id};
   final ownPressures = await ref
       .watch(tankPressureRepositoryProvider)
       .getTankPressuresForComputer(
@@ -84,7 +85,20 @@ Future<_SegmentInputs?> _segmentInputs(Ref ref, DiveSourceKey key) async {
         computerId,
         sourceId: source!.sourceId,
       );
+  // A computer's breakdown splits its own series' drop on a cylinder it
+  // logged: the logged start and end pressures of a cylinder two computers
+  // shared are the primary's (issue #5308). A cylinder it has no series for
+  // keeps its logged pressures.
+  final tanks = [
+    for (final t in dive.tanks)
+      if (t.isUsedBy(computerId))
+        (ownPressures[t.id]?.isNotEmpty ?? false)
+            ? t.copyWith(clearStartPressure: true, clearEndPressure: true)
+            : t,
+  ];
+  final tankIds = {for (final t in tanks) t.id};
   return (
+    runtimeSeconds: null,
     source: source,
     profile: source.points,
     tanks: tanks,
@@ -118,9 +132,33 @@ final gasSwitchSegmentsProvider = FutureProvider.autoDispose
 
       final service = ref.watch(gasAnalysisServiceProvider);
       return service.calculateGasSwitchSegments(
+        runtimeSeconds: inputs.runtimeSeconds,
         profile: inputs.profile,
         tanks: inputs.tanks,
         gasSwitches: inputs.gasSwitches,
+        tankPressures: inputs.tankPressures.isEmpty
+            ? null
+            : inputs.tankPressures,
+        environment: inputs.environment,
+        onLoop: inputs.onLoop,
+      );
+    });
+
+/// The Gas consumption by segment card's 5-minute columns: each takes its
+/// share of the cylinders' logged drops over its underwater minutes, so the
+/// columns add up to the Cylinders card (issue #5308). Null when no cylinder
+/// has pressures to split.
+final timeSegmentsProvider = FutureProvider.autoDispose
+    .family<List<SacSegment>?, DiveSourceKey>((ref, key) async {
+      retainDiveData(ref);
+      final inputs = await _segmentInputs(ref, key);
+      if (inputs == null || inputs.profile.isEmpty) return null;
+      final service = ref.watch(gasAnalysisServiceProvider);
+      return service.calculateTimeSegments(
+        runtimeSeconds: inputs.runtimeSeconds,
+        profile: inputs.profile,
+        tanks: inputs.tanks,
+        gasSwitches: inputs.gasSwitches.isEmpty ? null : inputs.gasSwitches,
         tankPressures: inputs.tankPressures.isEmpty
             ? null
             : inputs.tankPressures,
@@ -146,6 +184,7 @@ final phaseSegmentsProvider = FutureProvider.autoDispose
       final service = ref.watch(gasAnalysisServiceProvider);
       final source = inputs.source;
       return service.calculatePhaseSegments(
+        runtimeSeconds: inputs.runtimeSeconds,
         profile: inputs.profile,
         tanks: inputs.tanks,
         tankPressures: inputs.tankPressures.isEmpty

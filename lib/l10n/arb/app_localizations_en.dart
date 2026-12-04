@@ -5633,6 +5633,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get common_action_back => 'Back';
 
   @override
+  String get common_hint_backToSummary => 'Back to the summary';
+
+  @override
   String get common_action_cancel => 'Cancel';
 
   @override
@@ -11039,6 +11042,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String diveLog_cylinders_gasUsed(String amount) {
     return 'Gas used $amount';
+  }
+
+  @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Transmitter readings cover $covered of $total min, so gas used and rates read the start and end pressures';
   }
 
   @override
@@ -53621,6 +53629,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get species_common_reed_desc =>
       'Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae.';
+
+  @override
+  String get species_red_scorpionfish_name => 'Red Scorpionfish';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Mediterranean Parrotfish';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Two-banded Seabream';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.';
 
   @override
   String get common_action_done => 'Done';

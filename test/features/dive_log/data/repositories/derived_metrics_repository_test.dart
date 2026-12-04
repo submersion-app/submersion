@@ -153,7 +153,7 @@ void main() {
       expect(stored.unsupportedReason, UnsupportedReason.gaugeMode);
     });
 
-    test('is cleared when the rebuilt dive has no surface tail', () async {
+    test('follows the rebuilt dive when its surface tail is gone', () async {
       await insertDive('d1');
       await withMerged(tail).ensureCurrent('d1');
       final noTail = [
@@ -161,9 +161,11 @@ void main() {
           if (p.timestamp <= 30 * 60) p,
       ];
       await withMerged(noTail).ensureCurrent('d1', force: true);
+      // The whole recording is the window now (#5308): the rate reads the
+      // samples, not the computer's summary.
       final stored = await repo().getMetrics('d1');
-      expect(stored!.gasUseSeconds, isNull);
-      expect(stored.gasUseAvgDepthMeters, isNull);
+      expect(stored!.gasUseSeconds, 30 * 60);
+      expect(stored.gasUseAvgDepthMeters, isNotNull);
     });
 
     test('a repository bound to its own database must name its reader', () {
