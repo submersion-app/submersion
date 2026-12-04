@@ -65,7 +65,11 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
         // the property on.
         _canCheckObservation = _updater?.observe(\.canCheckForUpdates) { [weak self] _, _ in
             DispatchQueue.main.async {
-                self?._userCheckGate.canCheckForUpdatesDidChange()
+                guard let self = self else { return }
+                if self._userCheckGate.isPending && self._updater?.canCheckForUpdates == true {
+                    NSLog("[AutoUpdater] Sparkle session ended; running the held Check for Updates")
+                }
+                self._userCheckGate.canCheckForUpdatesDidChange()
             }
         }
         _updater?.clearFeedURLFromUserDefaults()
@@ -85,6 +89,9 @@ public class AutoUpdater: NSObject, SPUUpdaterDelegate {
     /// dropped by Sparkle (issue #5346).
     public func checkForUpdates() {
         _userCheckGate.request()
+        if _userCheckGate.isPending {
+            NSLog("[AutoUpdater] Sparkle session in progress; holding Check for Updates until it ends")
+        }
     }
     
     public func checkForUpdatesInBackground() {
