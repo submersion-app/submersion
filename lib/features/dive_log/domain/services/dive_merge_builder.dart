@@ -487,6 +487,8 @@ class DiveMergeBuilder {
       diveOperator: _firstNonNull(sorted, (d) => d.diveOperator),
       boatName: _firstNonNull(sorted, (d) => d.boatName),
       boatCaptain: _firstNonNull(sorted, (d) => d.boatCaptain),
+      cost: _firstNonNull(sorted, (d) => d.cost),
+      costCurrency: _firstNonNull(sorted, (d) => d.costCurrency),
       surfaceConditions: _firstNonNull(sorted, (d) => d.surfaceConditions),
       weatherSource: _firstNonNull(sorted, (d) => d.weatherSource),
       weatherFetchedAt: _firstNonNull(sorted, (d) => d.weatherFetchedAt),

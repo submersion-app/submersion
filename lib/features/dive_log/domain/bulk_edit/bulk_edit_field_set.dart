@@ -14,6 +14,11 @@ enum BulkField {
   diveOperator,
   boatName,
   boatCaptain,
+
+  /// A dive's own cost and its currency (issue #5286), set apart so a rule
+  /// can set either.
+  cost,
+  costCurrency,
   trip,
   rating,
   isFavorite,
@@ -75,6 +80,8 @@ class BulkScalarInputs {
     this.diveOperator,
     this.boatName,
     this.boatCaptain,
+    this.cost,
+    this.costCurrency,
     this.tripId,
     this.rating,
     this.isFavorite,
@@ -119,6 +126,8 @@ class BulkScalarInputs {
   final String? diveOperator;
   final String? boatName;
   final String? boatCaptain;
+  final double? cost;
+  final String? costCurrency;
   final String? tripId;
   final int? rating;
   final bool? isFavorite;
@@ -183,6 +192,10 @@ DivesCompanion buildScalarCompanion(
       BulkField.diveOperator => c.copyWith(diveOperator: Value(i.diveOperator)),
       BulkField.boatName => c.copyWith(boatName: Value(i.boatName)),
       BulkField.boatCaptain => c.copyWith(boatCaptain: Value(i.boatCaptain)),
+      BulkField.cost => c.copyWith(cost: Value(i.cost)),
+      BulkField.costCurrency => c.copyWith(
+        costCurrency: Value(i.costCurrency?.trim().toUpperCase()),
+      ),
       BulkField.trip => c.copyWith(tripId: Value(i.tripId)),
       BulkField.rating => c.copyWith(rating: Value(i.rating)),
       BulkField.excludedFromStats => c.copyWith(

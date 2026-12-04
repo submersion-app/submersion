@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "Cela affectera {count, plural, =1{{count} centre de plongée} other{{count} centres de plongée}} au total.",
   "query_centers_tags": "Étiquettes",
   "diveCenters_detail_showCentersWith": "Afficher les centres de plongée avec l'étiquette {tag}",
-  "enum_sortField_singleDivePrice": "Prix de la plongée"
+  "enum_sortField_singleDivePrice": "Prix de la plongée",
+  "diveLog_edit_row_cost": "Coût",
+  "diveLog_edit_row_costCurrency": "Devise",
+  "diveLog_edit_costFromPriceList": "D'après les tarifs du centre",
+  "diveLog_detail_label_cost": "Coût"
 }

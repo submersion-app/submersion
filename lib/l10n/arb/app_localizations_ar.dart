@@ -70997,4 +70997,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => 'سعر الغطسة الواحدة';
+
+  @override
+  String get diveLog_edit_row_cost => 'التكلفة';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'العملة';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'من قائمة أسعار المركز';
+
+  @override
+  String get diveLog_detail_label_cost => 'التكلفة';
 }

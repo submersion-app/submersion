@@ -70026,4 +70026,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => 'Prix de la plongée';
+
+  @override
+  String get diveLog_edit_row_cost => 'Coût';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Devise';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'D\'après les tarifs du centre';
+
+  @override
+  String get diveLog_detail_label_cost => 'Coût';
 }

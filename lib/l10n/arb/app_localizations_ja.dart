@@ -67049,4 +67049,16 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => '1ダイブの料金';
+
+  @override
+  String get diveLog_edit_row_cost => '費用';
+
+  @override
+  String get diveLog_edit_row_costCurrency => '通貨';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'センターの料金表から';
+
+  @override
+  String get diveLog_detail_label_cost => '費用';
 }

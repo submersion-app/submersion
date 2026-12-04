@@ -108983,6 +108983,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Single-dive price'**
   String get enum_sortField_singleDivePrice;
+
+  /// Dive Details card: what the diver paid for this dive on its own
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get diveLog_edit_row_cost;
+
+  /// Dive Details card: the currency of the dive's cost
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get diveLog_edit_row_costCurrency;
+
+  /// Dive Details card: tooltip of the offer to fill the cost from the dive center's single-dive price
+  ///
+  /// In en, this message translates to:
+  /// **'From the center\'s price list'**
+  String get diveLog_edit_costFromPriceList;
+
+  /// Dive detail: label of the dive's own cost
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get diveLog_detail_label_cost;
 }
 
 class _AppLocalizationsDelegate

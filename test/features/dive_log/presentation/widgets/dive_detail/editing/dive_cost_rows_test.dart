@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_cost_rows.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+import '../../../../../../helpers/mock_providers.dart';
+
+final _center = DiveCenter(
+  id: 'c1',
+  name: 'Blue Ocean',
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+);
+
+DiveCenterPrice _single(double amount) => DiveCenterPrice(
+  id: 'p$amount',
+  diveCenterId: 'c1',
+  kind: PriceKind.singleDive,
+  unit: PriceUnit.perDive,
+  amount: amount,
+  currency: 'EUR',
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+);
+
+void main() {
+  final l = AppLocalizationsEn();
+
+  Future<EditSession<Dive>> pump(
+    WidgetTester tester, {
+    Dive? dive,
+    List<TripCost> tripLines = const [],
+  }) async {
+    final shown =
+        dive ??
+        createTestDiveWithBottomTime().copyWith(
+          diveCenter: _center,
+          tripId: 't1',
+        );
+    final session = EditSession<Dive>(shown);
+    addTearDown(session.dispose);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...overrides,
+          diveCenterPricesProvider(
+            'c1',
+          ).overrideWith((ref) async => [_single(50), _single(45)]),
+          tripCostsProvider('t1').overrideWith((ref) async => tripLines),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListenableBuilder(
+              listenable: session,
+              builder: (_, _) => DiveCostRows(session: session),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return session;
+  }
+
+  testWidgets('offers the centre single-dive price and stores it on tap', (
+    tester,
+  ) async {
+    final session = await pump(tester);
+    expect(session.valueOf(diveCostField), isNull);
+    final offer = find.byTooltip(l.diveLog_edit_costFromPriceList);
+    expect(offer, findsOneWidget);
+    await tester.tap(offer);
+    await tester.pumpAndSettle();
+    expect(session.valueOf(diveCostField), 45);
+    expect(session.valueOf(diveCostCurrencyField), 'EUR');
+  });
+
+  testWidgets('no offer when the trip paid a package from the centre', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      tripLines: [
+        TripCost(
+          id: 'k',
+          tripId: 't1',
+          diverId: 'd1',
+          diveCenterId: 'c1',
+          kind: PriceKind.divePackage,
+          unitAmount: 400,
+          status: TripCostStatus.paid,
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+        ),
+      ],
+    );
+    expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+  });
+
+  testWidgets('no offer once the dive has a cost', (tester) async {
+    await pump(
+      tester,
+      dive: createTestDiveWithBottomTime().copyWith(
+        diveCenter: _center,
+        cost: 30,
+        costCurrency: 'EUR',
+      ),
+    );
+    expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+  });
+}

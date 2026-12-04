@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "Questo interesserà {count, plural, =1{1 centro immersioni} other{{count} centri immersioni}} in totale.",
   "query_centers_tags": "Tag",
   "diveCenters_detail_showCentersWith": "Mostra i centri immersioni con il tag {tag}",
-  "enum_sortField_singleDivePrice": "Prezzo a immersione"
+  "enum_sortField_singleDivePrice": "Prezzo a immersione",
+  "diveLog_edit_row_cost": "Costo",
+  "diveLog_edit_row_costCurrency": "Valuta",
+  "diveLog_edit_costFromPriceList": "Dal listino del centro",
+  "diveLog_detail_label_cost": "Costo"
 }

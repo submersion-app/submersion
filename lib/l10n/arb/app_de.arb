@@ -20326,5 +20326,9 @@
   "tags_manage_mergeAffected_centers": "Dies betrifft insgesamt {count, plural, =1{1 Tauchcenter} other{{count} Tauchcenter}}.",
   "query_centers_tags": "Tags",
   "diveCenters_detail_showCentersWith": "Tauchcenter mit dem Tag {tag} anzeigen",
-  "enum_sortField_singleDivePrice": "Preis pro Tauchgang"
+  "enum_sortField_singleDivePrice": "Preis pro Tauchgang",
+  "diveLog_edit_row_cost": "Kosten",
+  "diveLog_edit_row_costCurrency": "Währung",
+  "diveLog_edit_costFromPriceList": "Aus der Preisliste der Basis",
+  "diveLog_detail_label_cost": "Kosten"
 }

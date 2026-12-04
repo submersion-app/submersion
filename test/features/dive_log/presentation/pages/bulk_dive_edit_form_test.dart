@@ -84,10 +84,11 @@ void main() {
       // 8 Logistics (operator, boat, captain, #3229; site, #3657)
       // + 10 Conditions (surface conditions, #3229) + 6 Weather
       // + 6 Rebreather + 1 Buddies (my role, #1220) + 1 Notes
-      // + 2 statistics-exclusion gates (#526, #1272) = 34.
+      // + 2 statistics-exclusion gates (#526, #1272)
+      // + cost and its currency (#5286) = 36.
       // (dive type moved from a scalar gate to the collection lane, #414,
       // and so did course, #2515)
-      expect(find.byType(BulkFieldGate), findsNWidgets(34));
+      expect(find.byType(BulkFieldGate), findsNWidgets(36));
       // Courses moved to the membership editors (#2515).
       expect(find.text('Training Courses'), findsOneWidget);
       expect(find.text('Favorite'), findsOneWidget);
@@ -343,6 +344,63 @@ void main() {
         container.read(visibilityInputModeProvider),
         VisibilityInputMode.range,
       );
+    });
+
+    testWidgets('a bulk cost writes to every dive (#5286)', (tester) async {
+      final d1 = await repository.createDive(
+        createTestDiveWithBottomTime().copyWith(id: 'cost-1'),
+      );
+      final d2 = await repository.createDive(
+        createTestDiveWithBottomTime().copyWith(id: 'cost-2'),
+      );
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: buildOverrides(overrides).cast(),
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: BulkDiveEditPage(diveIds: [d1.id, d2.id], embedded: true),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Future<Finder> gateOf(String label) async {
+        final gate = find.ancestor(
+          of: find.text(label).first,
+          matching: find.byType(BulkFieldGate),
+        );
+        await tester.ensureVisible(gate);
+        await tester.tap(
+          find.descendant(of: gate, matching: find.byType(Checkbox)),
+        );
+        await tester.pumpAndSettle();
+        return gate;
+      }
+
+      final cost = await gateOf('Cost');
+      await tester.enterText(
+        find.descendant(of: cost, matching: find.byType(TextField)),
+        '45',
+      );
+      await gateOf('Currency');
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apply'));
+      await tester.pumpAndSettle();
+
+      for (final id in [d1.id, d2.id]) {
+        final dive = (await repository.getDiveById(id))!;
+        expect(dive.cost, 45, reason: id);
+        expect(dive.costCurrency, 'USD', reason: id);
+      }
     });
 
     Future<Course> insertCourse() async {
@@ -635,6 +693,8 @@ void main() {
         of: find.text('Favorite'),
         matching: find.byType(BulkFieldGate),
       );
+      await tester.ensureVisible(favoriteGate);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(of: favoriteGate, matching: find.byType(Checkbox)),
       );
@@ -979,6 +1039,8 @@ void main() {
         of: find.text('Favorite'),
         matching: find.byType(BulkFieldGate),
       );
+      await tester.ensureVisible(favoriteGate);
+      await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(of: favoriteGate, matching: find.byType(Checkbox)),
       );

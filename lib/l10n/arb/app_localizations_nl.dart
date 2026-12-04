@@ -69478,4 +69478,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => 'Prijs per duik';
+
+  @override
+  String get diveLog_edit_row_cost => 'Kosten';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Valuta';
+
+  @override
+  String get diveLog_edit_costFromPriceList =>
+      'Uit de prijslijst van het centrum';
+
+  @override
+  String get diveLog_detail_label_cost => 'Kosten';
 }

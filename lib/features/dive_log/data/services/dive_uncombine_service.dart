@@ -369,6 +369,8 @@ class DiveUncombineService {
                 weightType: const Value(null),
                 weightingFeedback: const Value(null),
                 weightingFeedbackKg: const Value(null),
+                cost: const Value(null),
+                costCurrency: const Value(null),
                 // A deliberate exclusion is a judgement about the record the
                 // user was looking at, not about halves they had not seen.
                 // Restoring one silently excluded from statistics would hide

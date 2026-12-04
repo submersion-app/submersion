@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "سيؤثر هذا على {count, plural, one{مركز غوص واحد} two{مركزي غوص} few{{count} مراكز غوص} many{{count} مركز غوص} other{{count} مركز غوص}} إجمالاً.",
   "query_centers_tags": "الوسوم",
   "diveCenters_detail_showCentersWith": "عرض مراكز الغوص الموسومة بـ {tag}",
-  "enum_sortField_singleDivePrice": "سعر الغطسة الواحدة"
+  "enum_sortField_singleDivePrice": "سعر الغطسة الواحدة",
+  "diveLog_edit_row_cost": "التكلفة",
+  "diveLog_edit_row_costCurrency": "العملة",
+  "diveLog_edit_costFromPriceList": "من قائمة أسعار المركز",
+  "diveLog_detail_label_cost": "التكلفة"
 }

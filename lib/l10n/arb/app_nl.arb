@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "Dit heeft in totaal invloed op {count, plural, =1{1 duikcentrum} other{{count} duikcentra}}.",
   "query_centers_tags": "Tags",
   "diveCenters_detail_showCentersWith": "Duikcentra met tag {tag} tonen",
-  "enum_sortField_singleDivePrice": "Prijs per duik"
+  "enum_sortField_singleDivePrice": "Prijs per duik",
+  "diveLog_edit_row_cost": "Kosten",
+  "diveLog_edit_row_costCurrency": "Valuta",
+  "diveLog_edit_costFromPriceList": "Uit de prijslijst van het centrum",
+  "diveLog_detail_label_cost": "Kosten"
 }

@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "הפעולה תשפיע על {count, plural, =1{מרכז צלילה אחד} other{{count} מרכזי צלילה}} בסך הכול.",
   "query_centers_tags": "תגיות",
   "diveCenters_detail_showCentersWith": "הצגת מרכזי צלילה עם התגית {tag}",
-  "enum_sortField_singleDivePrice": "מחיר צלילה בודדת"
+  "enum_sortField_singleDivePrice": "מחיר צלילה בודדת",
+  "diveLog_edit_row_cost": "עלות",
+  "diveLog_edit_row_costCurrency": "מטבע",
+  "diveLog_edit_costFromPriceList": "ממחירון המרכז",
+  "diveLog_detail_label_cost": "עלות"
 }

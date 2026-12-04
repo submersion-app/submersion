@@ -68470,4 +68470,16 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => 'מחיר צלילה בודדת';
+
+  @override
+  String get diveLog_edit_row_cost => 'עלות';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'מטבע';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'ממחירון המרכז';
+
+  @override
+  String get diveLog_detail_label_cost => 'עלות';
 }

@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "这将影响共{count, plural, =1{1 个潜水中心} other{{count} 个潜水中心}}。",
   "query_centers_tags": "标签",
   "diveCenters_detail_showCentersWith": "显示带有标签 {tag} 的潜水中心",
-  "enum_sortField_singleDivePrice": "单次潜水价格"
+  "enum_sortField_singleDivePrice": "单次潜水价格",
+  "diveLog_edit_row_cost": "费用",
+  "diveLog_edit_row_costCurrency": "币种",
+  "diveLog_edit_costFromPriceList": "来自中心的价格表",
+  "diveLog_detail_label_cost": "费用"
 }

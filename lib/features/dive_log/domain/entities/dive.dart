@@ -186,6 +186,10 @@ class Dive extends Equatable {
   // Post-dive weighting feedback (v104); magnitude in kg, direction implied.
   final WeightingFeedback? weightingFeedback;
   final double? weightingFeedbackKg;
+  // What the diver paid for this dive on its own (v412, issue #5286), in
+  // [costCurrency] (null: the diver's default currency).
+  final double? cost;
+  final String? costCurrency;
   // Favorites and tags (v1.1/v1.5)
   final bool isFavorite;
 
@@ -353,6 +357,8 @@ class Dive extends Equatable {
     this.weights = const [],
     this.weightingFeedback,
     this.weightingFeedbackKg,
+    this.cost,
+    this.costCurrency,
     this.isFavorite = false,
     this.excludedFromStats = false,
     this.excludedFromGasStats = false,
@@ -974,6 +980,8 @@ class Dive extends Equatable {
     List<DiveWeight>? weights,
     WeightingFeedback? weightingFeedback,
     double? weightingFeedbackKg,
+    double? cost,
+    String? costCurrency,
     bool? isFavorite,
     bool? excludedFromStats,
     bool? excludedFromGasStats,
@@ -1021,6 +1029,8 @@ class Dive extends Equatable {
     bool clearScrubber = false,
     bool clearWeightingFeedback = false,
     bool clearWeightingFeedbackKg = false,
+    bool clearCost = false,
+    bool clearCostCurrency = false,
     bool clearWeightAmount = false,
     bool clearWeightType = false,
     // Training courses
@@ -1139,6 +1149,10 @@ class Dive extends Equatable {
       weightingFeedbackKg: clearWeightingFeedbackKg
           ? null
           : (weightingFeedbackKg ?? this.weightingFeedbackKg),
+      cost: clearCost ? null : (cost ?? this.cost),
+      costCurrency: clearCostCurrency
+          ? null
+          : (costCurrency ?? this.costCurrency),
       isFavorite: isFavorite ?? this.isFavorite,
       excludedFromStats: excludedFromStats ?? this.excludedFromStats,
       excludedFromGasStats: excludedFromGasStats ?? this.excludedFromGasStats,
@@ -1277,6 +1291,8 @@ class Dive extends Equatable {
     weights,
     weightingFeedback,
     weightingFeedbackKg,
+    cost,
+    costCurrency,
     isFavorite,
     excludedFromStats,
     excludedFromGasStats,

@@ -298,6 +298,8 @@ const _irrelevantDiveColumns = {
   'diver_role',
   'boat_name',
   'boat_captain',
+  'cost',
+  'cost_currency',
   'dive_operator',
   'surface_conditions',
   'notes',

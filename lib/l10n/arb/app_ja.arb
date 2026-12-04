@@ -20200,5 +20200,9 @@
   "tags_manage_mergeAffected_centers": "合計{count, plural, =1{1件のダイブセンター} other{{count}件のダイブセンター}}に影響します。",
   "query_centers_tags": "タグ",
   "diveCenters_detail_showCentersWith": "{tag}タグのダイブセンターを表示",
-  "enum_sortField_singleDivePrice": "1ダイブの料金"
+  "enum_sortField_singleDivePrice": "1ダイブの料金",
+  "diveLog_edit_row_cost": "費用",
+  "diveLog_edit_row_costCurrency": "通貨",
+  "diveLog_edit_costFromPriceList": "センターの料金表から",
+  "diveLog_detail_label_cost": "費用"
 }

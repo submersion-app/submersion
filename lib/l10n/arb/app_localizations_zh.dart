@@ -65519,4 +65519,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => '单次潜水价格';
+
+  @override
+  String get diveLog_edit_row_cost => '费用';
+
+  @override
+  String get diveLog_edit_row_costCurrency => '币种';
+
+  @override
+  String get diveLog_edit_costFromPriceList => '来自中心的价格表';
+
+  @override
+  String get diveLog_detail_label_cost => '费用';
 }

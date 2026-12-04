@@ -69894,4 +69894,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => 'Prezzo a immersione';
+
+  @override
+  String get diveLog_edit_row_cost => 'Costo';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Valuta';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'Dal listino del centro';
+
+  @override
+  String get diveLog_detail_label_cost => 'Costo';
 }

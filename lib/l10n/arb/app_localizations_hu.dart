@@ -69485,4 +69485,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get enum_sortField_singleDivePrice => 'Egyszeri merülés ára';
+
+  @override
+  String get diveLog_edit_row_cost => 'Költség';
+
+  @override
+  String get diveLog_edit_row_costCurrency => 'Pénznem';
+
+  @override
+  String get diveLog_edit_costFromPriceList => 'A központ árlistájából';
+
+  @override
+  String get diveLog_detail_label_cost => 'Költség';
 }

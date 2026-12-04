@@ -40322,5 +40322,13 @@
   "diveCenters_detail_showCentersWith": "Show dive centers tagged {tag}",
   "@diveCenters_detail_showCentersWith": {"description": "Dive center tags card: tooltip of a tag chip that opens the center list filtered to that tag", "placeholders": {"tag": {"type": "String"}}},
   "enum_sortField_singleDivePrice": "Single-dive price",
-  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's single-dive price"}
+  "@enum_sortField_singleDivePrice": {"description": "Dive center list sort field: by the center's single-dive price"},
+  "diveLog_edit_row_cost": "Cost",
+  "@diveLog_edit_row_cost": {"description": "Dive Details card: what the diver paid for this dive on its own"},
+  "diveLog_edit_row_costCurrency": "Currency",
+  "@diveLog_edit_row_costCurrency": {"description": "Dive Details card: the currency of the dive's cost"},
+  "diveLog_edit_costFromPriceList": "From the center's price list",
+  "@diveLog_edit_costFromPriceList": {"description": "Dive Details card: tooltip of the offer to fill the cost from the dive center's single-dive price"},
+  "diveLog_detail_label_cost": "Cost",
+  "@diveLog_detail_label_cost": {"description": "Dive detail: label of the dive's own cost"}
 }

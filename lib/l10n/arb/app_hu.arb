@@ -20201,5 +20201,9 @@
   "tags_manage_mergeAffected_centers": "Ez összesen {count, plural, =1{1 búvárközpontot} other{{count} búvárközpontot}} érint.",
   "query_centers_tags": "Címkék",
   "diveCenters_detail_showCentersWith": "{tag} címkéjű búvárközpontok megjelenítése",
-  "enum_sortField_singleDivePrice": "Egyszeri merülés ára"
+  "enum_sortField_singleDivePrice": "Egyszeri merülés ára",
+  "diveLog_edit_row_cost": "Költség",
+  "diveLog_edit_row_costCurrency": "Pénznem",
+  "diveLog_edit_costFromPriceList": "A központ árlistájából",
+  "diveLog_detail_label_cost": "Költség"
 }
