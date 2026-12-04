@@ -326,9 +326,11 @@ class RecordEditController<T> extends ChangeNotifier {
 
   /// Opens [cardId], bringing it in as [addCard] does when the page was
   /// leaving it out, and asks for it to be shown: a card that cannot be
-  /// saved as it stands.
+  /// saved as it stands. Its editor may take the focus: the diver's Save
+  /// asked for it, and it is brought into view.
   void _openToShow(EditSession<T> session, String cardId) {
     if (!_openCardIds.contains(cardId)) {
+      _focusCardId = cardId;
       _holdLayoutFor(session);
       _addedCardIds.add(cardId);
       _openCardIds.add(cardId);
