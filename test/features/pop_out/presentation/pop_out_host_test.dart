@@ -486,6 +486,37 @@ void main() {
       });
     });
 
+    test('a first item with no dive clears the followed dive\'s cursor', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment(viewer, null, null);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(windows.channel.sentOf<CursorMessage>(), [
+          const CursorMessage('dive-1', null),
+        ]);
+        expect(shownDive(), 'dive-1');
+      });
+    });
+
+    test('a clear goes out even after the pop-out moved the cursor', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment(viewer, 'dive-2', null);
+        async.elapse(const Duration(milliseconds: 20));
+        // The diver scrubs the pop-out; no main-window chart echoes it.
+        windows.channel.deliver(const CursorMessage('dive-2', 800));
+        host().showMediaMoment(viewer, 'dive-3', 60);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(windows.channel.sentOf<CursorMessage>(), [
+          const CursorMessage('dive-2', null),
+          const CursorMessage('dive-2', null),
+          const CursorMessage('dive-3', 60),
+        ]);
+      });
+    });
+
     test('media moments do nothing while the pop-out is closed', () {
       container.read(mainWindowDiveIdProvider.notifier).state = 'dive-1';
       host()

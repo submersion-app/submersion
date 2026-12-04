@@ -73,9 +73,11 @@ reaches the pop-out, so it stands still.
    `mainWindowDiveIdProvider` to the shown item's dive (sent as the existing
    `showDive` message) and sends the moment through `PopOutHost`'s cursor
    path (echo gate and coalescer included). On close it clears the cursor and
-   restores the dive it replaced. The pop-out window's code does not change:
-   its follow state already ignores `showDive` while pinned, and it already
-   drops a cursor for a dive it is not showing.
+   restores the dive it replaced. The pop-out's follow state already ignores
+   `showDive` while pinned. One change on its side (from review): it keeps
+   the latest cursor for a dive it is not showing instead of dropping it, so
+   unpinning, or following back to that dive, shows the main window's
+   position, and a clear sent just after a switch is not lost.
 2. **Move the main window's shared cursor** (`profileTrackingIndexProvider`),
    as thumbnail hover does (#4524), and let `PopOutCursorBridge` forward it.
    Rejected: that bridge exists only beside a dive detail chart for that

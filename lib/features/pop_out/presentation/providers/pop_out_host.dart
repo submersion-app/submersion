@@ -189,10 +189,11 @@ class PopOutHost extends Notifier<bool> {
     final shownDive = ref.read(mainWindowDiveIdProvider.notifier);
     final session = _media;
     final lastDive = session?.dive;
-    // The pop-out drops a cursor for a dive it no longer shows, and keeps
-    // the last one it took for good, so the old dive's moment is cleared
-    // before it switches away, not after.
-    if (lastDive != null && lastDive != diveId) _clearMediaCursor(lastDive);
+    // The old dive's moment is cleared before the pop-out switches away. A
+    // first item with no dive clears the followed dive's cursor: no moment
+    // of this item is on it.
+    final toClear = lastDive ?? (diveId == null ? shownDive.state : null);
+    if (toClear != null && toClear != diveId) _clearMediaCursor(toClear);
     _media = (
       owner: owner,
       restoreDive: session == null ? shownDive.state : session.restoreDive,
@@ -225,9 +226,13 @@ class PopOutHost extends Notifier<bool> {
 
   /// Clears [diveId]'s cursor in the pop-out now, ahead of anything that
   /// follows: a position still waiting to go is dropped, not sent after.
+  /// Sent even when the last position sent was already a clear: the
+  /// pop-out may have moved its cursor since, and ending a moment is no
+  /// echo. The gate still records it.
   void _clearMediaCursor(String diveId) {
     _coalescer?.discard();
-    if (_gate.shouldSend(diveId, null)) _send(CursorMessage(diveId, null));
+    _gate.shouldSend(diveId, null);
+    _send(CursorMessage(diveId, null));
   }
 
   void _onMessage(PopOutMessage message) {
