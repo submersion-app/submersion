@@ -28982,6 +28982,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Országzászlók (utazások)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Országzászlók (búvárközpontok)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Országkód';
 
   @override
@@ -41671,6 +41675,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Minden utazás országainak zászlói';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Kis zászló minden búvárközpont helye mellett';
 
   @override
   String get settings_appearance_mapStyle => 'Térképstílus';

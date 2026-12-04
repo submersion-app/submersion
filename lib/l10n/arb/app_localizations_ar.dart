@@ -29480,6 +29480,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'أعلام الدول (الرحلات)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'أعلام الدول (مراكز الغوص)';
+
+  @override
   String get settings_conflict_field_countryCode => 'رمز الدولة';
 
   @override
@@ -42466,6 +42470,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'عرض أعلام دول كل رحلة';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'عرض علم صغير بجانب موقع كل مركز غوص';
 
   @override
   String get settings_appearance_mapStyle => 'نمط الخريطة';

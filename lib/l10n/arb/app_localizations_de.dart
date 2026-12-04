@@ -29076,6 +29076,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Länderflaggen (Reisen)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Länderflaggen (Tauchcenter)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Ländercode';
 
   @override
@@ -41818,6 +41822,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Zeigt die Flaggen der Länder jeder Reise';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Zeigt eine kleine Flagge neben dem Ort jedes Tauchcenters';
 
   @override
   String get settings_appearance_mapStyle => 'Kartenstil';

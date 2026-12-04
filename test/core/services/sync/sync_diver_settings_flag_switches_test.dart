@@ -5,7 +5,7 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 
 import '../../../helpers/test_database.dart';
 
-/// Issue #5001. A diver_settings row from a peer older than v396 carries no
+/// Issues #5001 and #5333. A diver_settings row from a peer older than v396 carries no
 /// Dives, Buddies or Trips flag switch, only the single `showCountryFlags`
 /// that covered every flag. For a row new to this device the column default
 /// would turn flags on that the diver had turned off; each switch takes the
@@ -19,6 +19,7 @@ void main() {
     'show_dive_country_flags',
     'show_buddy_country_flags',
     'show_trip_country_flags',
+    'show_dive_center_country_flags',
   ];
 
   setUp(() async {
@@ -57,7 +58,26 @@ void main() {
       ..remove('showDiveCountryFlags')
       ..remove('showBuddyCountryFlags')
       ..remove('showTripCountryFlags')
+      ..remove('showDiveCenterCountryFlags')
       ..['showCountryFlags'] = flags;
+  }
+
+  /// A wire payload for settings row [id] as a v396 to v412 peer sends it:
+  /// the sites, dives, buddies and trips switches, but no dive centers one
+  /// (issue #5333).
+  Future<Map<String, dynamic>> preDiveCenterPayload(
+    String id, {
+    required bool siteFlags,
+  }) async {
+    await insertRow(id);
+    final exported = await serializer.fetchRecord('diverSettings', id);
+    await (db.delete(db.diverSettings)..where((t) => t.id.equals(id))).go();
+    return Map<String, dynamic>.from(exported!)
+      ..remove('showDiveCenterCountryFlags')
+      ..['showCountryFlags'] = siteFlags
+      ..['showDiveCountryFlags'] = true
+      ..['showBuddyCountryFlags'] = false
+      ..['showTripCountryFlags'] = true;
   }
 
   Future<Map<String, Object?>> stored(String id) async =>
@@ -112,9 +132,25 @@ void main() {
         'show_dive_country_flags': 0,
         'show_buddy_country_flags': 1,
         'show_trip_country_flags': 1,
+        'show_dive_center_country_flags': 1,
       });
     },
   );
+
+  test('a new row from a v396 to v412 peer takes its dive centers switch from '
+      'the sites switch (issue #5333)', () async {
+    await serializer.upsertRecord(
+      'diverSettings',
+      await preDiveCenterPayload('ds1', siteFlags: false),
+    );
+    expect(await stored('ds1'), {
+      'show_country_flags': 0,
+      'show_dive_country_flags': 1,
+      'show_buddy_country_flags': 0,
+      'show_trip_country_flags': 1,
+      'show_dive_center_country_flags': 0,
+    });
+  });
 
   test('a full payload is applied as sent', () async {
     await insertRow('ds1');
@@ -126,13 +162,15 @@ void main() {
       ..['showCountryFlags'] = false
       ..['showDiveCountryFlags'] = true
       ..['showBuddyCountryFlags'] = false
-      ..['showTripCountryFlags'] = true;
+      ..['showTripCountryFlags'] = true
+      ..['showDiveCenterCountryFlags'] = true;
     await serializer.upsertRecord('diverSettings', payload);
     expect(await stored('ds1'), {
       'show_country_flags': 0,
       'show_dive_country_flags': 1,
       'show_buddy_country_flags': 0,
       'show_trip_country_flags': 1,
+      'show_dive_center_country_flags': 1,
     });
   });
 }

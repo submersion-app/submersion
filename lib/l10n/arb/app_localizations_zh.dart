@@ -27448,6 +27448,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_showTripCountryFlags => '国家/地区旗帜（旅行）';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      '国家/地区旗帜（潜水中心）';
+
+  @override
   String get settings_conflict_field_countryCode => '国家/地区代码';
 
   @override
@@ -39391,6 +39395,10 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       '显示每次旅行所到国家/地区的旗帜';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      '在每个潜水中心的位置旁显示小旗帜';
 
   @override
   String get settings_appearance_mapStyle => '地图样式';

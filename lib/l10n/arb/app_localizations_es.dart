@@ -29141,6 +29141,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Banderas de países (viajes)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Banderas de países (centros de buceo)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Código de país';
 
   @override
@@ -41934,6 +41938,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Muestra las banderas de los países de cada viaje';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Muestra una pequeña bandera junto a la ubicación de cada centro de buceo';
 
   @override
   String get settings_appearance_mapStyle => 'Estilo del Mapa';

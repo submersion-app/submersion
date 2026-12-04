@@ -28420,6 +28420,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'דגלי מדינות (טיולים)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'דגלי מדינות (מרכזי צלילה)';
+
+  @override
   String get settings_conflict_field_countryCode => 'קוד מדינה';
 
   @override
@@ -40900,6 +40904,10 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'הצגת הדגלים של מדינות כל טיול';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'הצגת דגל קטן ליד מיקום כל מרכז צלילה';
 
   @override
   String get settings_appearance_mapStyle => 'סגנון מפה';

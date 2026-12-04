@@ -29190,6 +29190,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Drapeaux des pays (voyages)';
 
   @override
+  String get settings_conflict_field_showDiveCenterCountryFlags =>
+      'Drapeaux des pays (centres de plongée)';
+
+  @override
   String get settings_conflict_field_countryCode => 'Code pays';
 
   @override
@@ -42005,6 +42009,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_appearance_countryFlags_subtitle_trips =>
       'Affiche les drapeaux des pays de chaque voyage';
+
+  @override
+  String get settings_appearance_countryFlags_subtitle_diveCenters =>
+      'Affiche un petit drapeau à côté de l\'emplacement de chaque centre de plongée';
 
   @override
   String get settings_appearance_mapStyle => 'Style de carte';
