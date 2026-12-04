@@ -12,9 +12,11 @@ import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../../helpers/fake_pop_out_windows.dart';
 import '../../../../helpers/test_database.dart';
+import 'video_viewer_test_harness.dart';
 
 /// The viewer tells the profile pop-out which dive and moment it shows
 /// (issue #5339).
@@ -107,4 +109,44 @@ void main() {
       expect(host.calls.last, 'end');
     },
   );
+
+  testWidgets("a synced video's moment follows its playback position", (
+    tester,
+  ) async {
+    final clip = video('v1').copyWith(
+      diveId: 'd1',
+      enrichment: MediaEnrichment(
+        id: 'e2',
+        mediaId: 'v1',
+        diveId: 'd1',
+        elapsedSeconds: 220,
+        depthMeters: 20.0,
+        matchConfidence: MatchConfidence.exact,
+        createdAt: DateTime.utc(2026, 7, 1),
+      ),
+    );
+    await pumpVideoViewer(
+      tester,
+      prefs,
+      mediaList: [clip],
+      overrides: [
+        diveProvider('d1').overrideWith((ref) async => dive),
+        popOutAvailableProvider.overrideWithValue(true),
+        popOutHostNotifierProvider.overrideWith(() => host),
+      ],
+    );
+    expect(host.calls, contains('show:d1:220'));
+
+    final controller = tester
+        .widget<VideoPlayer>(find.byType(VideoPlayer))
+        .controller;
+    await tester.runAsync(() => controller.seekTo(const Duration(seconds: 5)));
+    await tester.pump();
+    expect(host.calls.last, 'show:d1:225');
+
+    // Past the end of the dive's profile (240 s): held at its last second.
+    await tester.runAsync(() => controller.seekTo(const Duration(seconds: 29)));
+    await tester.pump();
+    expect(host.calls.last, 'show:d1:240');
+  });
 }
