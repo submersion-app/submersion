@@ -19,6 +19,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The certification's card editors (issue #4527, phase 3), over any
 /// sitting on a certification: the certification page's, and the dialog a
@@ -383,8 +384,9 @@ class CertificationNotesCardEditor extends StatefulWidget {
 
   final EditSession<Certification> session;
 
-  /// Takes the focus as it opens: the open card's one field. Not in a
-  /// dialog that lists every card, where it would scroll past the rest.
+  /// Takes the focus as it opens: the open card's one field, when it is
+  /// the card the diver opened (issue #5285). Not in a dialog that lists
+  /// every card, where it would scroll past the rest.
   final bool autofocus;
 
   @override
@@ -409,7 +411,7 @@ class _CertificationNotesCardEditorState
   @override
   Widget build(BuildContext context) => MarkdownNotesField(
     controller: _binding.controller,
-    autofocus: widget.autofocus,
+    autofocus: widget.autofocus && RecordCardFrameScope.autofocusOf(context),
     decoration: InputDecoration(
       labelText: context.l10n.certifications_edit_label_notes,
       hintText: context.l10n.certifications_edit_hint_notes,

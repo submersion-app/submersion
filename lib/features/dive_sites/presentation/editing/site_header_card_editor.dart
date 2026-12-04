@@ -33,6 +33,7 @@ import 'package:submersion/shared/widgets/forms/suggestion_form_row.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_form.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// Whether the sitting's name can be saved: not blank, unless it is the
 /// stored name unchanged, which is not the diver's to fix before saving
@@ -168,7 +169,8 @@ class _SiteHeaderCardEditorState extends ConsumerState<SiteHeaderCardEditor>
             label: l10n.diveSites_edit_field_siteName_label,
             controller: _name.controller,
             // A new site starts at its name, which it needs (plan 6).
-            autofocus: session.isNew,
+            autofocus:
+                session.isNew && RecordCardFrameScope.autofocusOf(context),
             suggestions: names,
             textCapitalization: TextCapitalization.words,
             validator: (_) => siteNameIsValid(session)
