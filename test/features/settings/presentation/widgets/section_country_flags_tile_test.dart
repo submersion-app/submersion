@@ -9,14 +9,16 @@ import 'package:submersion/shared/widgets/country_flag.dart';
 
 import '../../../../helpers/mock_providers.dart';
 
-/// Each section's appearance page has its own Country flags switch (issue
-/// #5001), and flipping one leaves the other three alone.
+/// Each section's appearance page has its own Country flags switch (issues
+/// #5001 and #5333), and flipping one leaves the others alone.
 void main() {
   const subtitles = {
     FlagSection.sites: "Show a small flag beside each site's location",
     FlagSection.dives: "Show a small flag beside each dive's site location",
     FlagSection.buddies: "Show a small flag on each buddy's photo",
     FlagSection.trips: "Show the flags of each trip's countries",
+    FlagSection.diveCenters:
+        "Show a small flag beside each dive center's location",
   };
 
   Map<FlagSection, bool> switches(AppSettings s) => {
@@ -24,7 +26,17 @@ void main() {
     FlagSection.dives: s.showDiveCountryFlags,
     FlagSection.buddies: s.showBuddyCountryFlags,
     FlagSection.trips: s.showTripCountryFlags,
+    FlagSection.diveCenters: s.showDiveCenterCountryFlags,
   };
+
+  test('each appearance page with country text maps to its section', () {
+    expect(flagSectionFor('sites'), FlagSection.sites);
+    expect(flagSectionFor('dives'), FlagSection.dives);
+    expect(flagSectionFor('buddies'), FlagSection.buddies);
+    expect(flagSectionFor('trips'), FlagSection.trips);
+    expect(flagSectionFor('diveCenters'), FlagSection.diveCenters);
+    expect(flagSectionFor('equipment'), isNull);
+  });
 
   for (final section in FlagSection.values) {
     testWidgets('the ${section.name} tile is on and saves only its own off', (

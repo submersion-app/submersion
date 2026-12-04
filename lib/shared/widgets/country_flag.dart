@@ -88,13 +88,14 @@ class CountryFlag extends StatelessWidget {
 }
 
 /// The part of the app a flag belongs to. Each has its own switch on its
-/// appearance page (issue #5001): a flag follows the switch of the record
-/// it stands for, wherever it is drawn.
+/// appearance page (issues #5001 and #5333): a flag follows the switch of
+/// the record it stands for, wherever it is drawn.
 enum FlagSection {
   sites,
   dives,
   buddies,
-  trips;
+  trips,
+  diveCenters;
 
   /// Whether the diver shows this section's flags.
   Provider<bool> get switchProvider => switch (this) {
@@ -102,6 +103,7 @@ enum FlagSection {
     FlagSection.dives => showDiveCountryFlagsProvider,
     FlagSection.buddies => showBuddyCountryFlagsProvider,
     FlagSection.trips => showTripCountryFlagsProvider,
+    FlagSection.diveCenters => showDiveCenterCountryFlagsProvider,
   };
 }
 
