@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -84,6 +85,49 @@ void main() {
       });
     });
   }
+
+  testWidgets('dense row: a truncated location starts right after the flag', (
+    tester,
+  ) async {
+    final center = _center(city: 'Cozumel, Quintana Roo, San Miguel');
+    await pumpRow(tester, rows['dense']!(center), flags: true);
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.text(center.fullLocationString!),
+    );
+    expect(paragraph.didExceedMaxLines, isTrue);
+    expect(
+      paragraph.getOffsetForCaret(const TextPosition(offset: 0), Rect.zero).dx,
+      closeTo(0, 0.5),
+    );
+  });
+
+  testWidgets('dense row: a truncated location without a flag keeps the '
+      'column edge', (tester) async {
+    final center = _center(city: 'Cozumel, Quintana Roo, San Miguel');
+    await pumpRow(tester, rows['dense']!(center), flags: false);
+    final text = find.text(center.fullLocationString!);
+    final paragraph = tester.renderObject<RenderParagraph>(text);
+    expect(paragraph.didExceedMaxLines, isTrue);
+    final glyphsEnd = paragraph
+        .getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: center.fullLocationString!.length,
+          ),
+        )
+        .map((box) => box.right)
+        .reduce((a, b) => a > b ? a : b);
+    final column = find.ancestor(
+      of: text,
+      matching: find.byWidgetPredicate((w) => w is SizedBox && w.width == 100),
+    );
+    // The last drawn glyph ends at the column's edge, in line with the
+    // other rows' locations.
+    expect(
+      tester.getTopLeft(text).dx + glyphsEnd,
+      closeTo(tester.getTopRight(column).dx, 0.5),
+    );
+  });
 
   group('detailed row pin', () {
     testWidgets('the flag takes the pin\'s place', (tester) async {
