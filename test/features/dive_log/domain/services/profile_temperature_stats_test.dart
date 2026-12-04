@@ -67,6 +67,18 @@ void main() {
       expect(stats.average, 20);
     });
 
+    test('readings out of timestamp order are weighed in time order', () {
+      // A source series can arrive unsorted. In time order this is 10, then
+      // 20 for the second minute: (60 * 15 + 60 * 20) / 120 = 17.5. Read in
+      // list order it would bridge 0 s to 120 s alone and give 15.
+      final stats = ProfileTemperatureStats.fromProfile([
+        _p(60, 20),
+        _p(0, 10),
+        _p(120, 20),
+      ])!;
+      expect(stats.average, 17.5);
+    });
+
     test('readings at one instant fall back to their plain mean', () {
       final stats = ProfileTemperatureStats.fromProfile([
         _p(5, 18),

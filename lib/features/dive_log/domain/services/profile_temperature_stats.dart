@@ -23,8 +23,9 @@ class ProfileTemperatureStats {
   /// The warmest reading.
   final double maximum;
 
-  /// Stats over [points], in timestamp order, or null when no point carries
-  /// a temperature.
+  /// Stats over [points], in any order, or null when no point carries a
+  /// temperature. A source's series is not always in timestamp order, so
+  /// the readings are put in time order before the stretches are weighed.
   ///
   /// Many computers write a temperature only every few samples, so points
   /// without one are skipped and the readings either side bridge the gap. A
@@ -38,7 +39,7 @@ class ProfileTemperatureStats {
       for (final p in points)
         if (p.temperature != null)
           (seconds: p.timestamp, celsius: p.temperature!),
-    ];
+    ]..sort((a, b) => a.seconds.compareTo(b.seconds));
     if (readings.isEmpty) return null;
 
     var minimum = readings.first.celsius;
@@ -53,7 +54,7 @@ class ProfileTemperatureStats {
       maximum = math.max(maximum, cur.celsius);
       sum += cur.celsius;
       final dt = cur.seconds - prev.seconds;
-      if (dt <= 0) continue;
+      if (dt == 0) continue;
       weighted += dt * (prev.celsius + cur.celsius) / 2;
       span += dt;
     }
