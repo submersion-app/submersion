@@ -893,6 +893,7 @@ class DivePlanState extends Equatable {
     double? initialOtuEarlierDays,
     EsotDose? initialEsot,
     EsotRun? initialEsotRun,
+    bool clearInitialEsotRun = false,
     String? sourceDiveId,
     String? linkedDiveId,
     String? siteId,
@@ -1026,7 +1027,7 @@ class DivePlanState extends Equatable {
       initialEsot: clearInitialExposure
           ? null
           : (initialEsot ?? this.initialEsot),
-      initialEsotRun: clearInitialExposure
+      initialEsotRun: clearInitialExposure || clearInitialEsotRun
           ? null
           : (initialEsotRun ?? this.initialEsotRun),
       sourceDiveId: clearSourceDiveId
