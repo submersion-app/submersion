@@ -23423,6 +23423,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value über dem Limit von $limit für diesen Tauchtag';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'Die höchste Tages-ESOT erlaubt nur $allowed Tauchtage in Folge';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'Gasdichte $value g/L über empfohlenem Limit';
   }

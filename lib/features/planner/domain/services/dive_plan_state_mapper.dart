@@ -1,3 +1,4 @@
+import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
@@ -131,6 +132,9 @@ domain.DivePlan divePlanFromState(
     startOtuRunDays: state.initialOtuRunDays ?? 1,
     startOtuRunPrior: state.initialOtuRunPrior ?? 0,
     startOtuEarlierDays: state.initialOtuEarlierDays ?? 0,
+    startEsot: state.initialEsot ?? EsotDose.zero,
+    startEsotRun: state.initialEsotRun,
+    clearStartEsotRun: state.initialEsotRun == null,
     segments: state.segments,
     tanks: state.tanks,
     equipmentIds: state.equipmentIds,

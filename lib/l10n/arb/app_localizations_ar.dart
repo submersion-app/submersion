@@ -23861,6 +23861,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value فوق حد $limit لهذا اليوم من الغوص';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'أعلى ESOT يومي يسمح بـ $allowed أيام غوص متتالية فقط';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'كثافة الغاز $value g/L تتجاوز الحد الموصى به';
   }

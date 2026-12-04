@@ -6572,6 +6572,8 @@
   "plannerCanvas_gas_minGasNoVolume": "il gas minimo richiede una dimensione della bombola",
   "plannerCanvas_gas_limitsNoStartPressure": "rientro e gas minimo richiedono una pressione iniziale",
   "plannerCanvas_issue_gasDensityCritical": "Densità del gas {value} g/L oltre il limite massimo",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} oltre il limite di {limit} per questo giorno di immersione",
+  "plannerCanvas_issue_esotRunDays": "L'ESOT giornaliera più alta consente solo {allowed} giorni di immersione consecutivi",
   "plannerCanvas_issue_gasDensityHigh": "Densità del gas {value} g/L oltre il limite consigliato",
   "plannerCanvas_issue_hypoxic": "Gas ipossico a {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Lascia il fondo con {remaining}, sotto il minimo rock bottom di {minimum}: nessun gas riservato al tempo di risoluzione del problema",

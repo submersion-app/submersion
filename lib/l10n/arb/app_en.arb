@@ -15014,6 +15014,25 @@
       }
     }
   },
+  "plannerCanvas_issue_esotHigh": "ESOT {value} over the {limit} limit for this diving day",
+  "@plannerCanvas_issue_esotHigh": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "plannerCanvas_issue_esotRunDays": "Highest daily ESOT allows only {allowed} diving days in a run",
+  "@plannerCanvas_issue_esotRunDays": {
+    "placeholders": {
+      "allowed": {
+        "type": "String"
+      }
+    }
+  },
   "plannerCanvas_issue_gasDensityHigh": "Gas density {value} g/L over recommended limit",
   "@plannerCanvas_issue_gasDensityHigh": {
     "placeholders": {

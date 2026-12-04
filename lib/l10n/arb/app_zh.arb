@@ -6998,6 +6998,8 @@
   "plannerCanvas_gas_minGasNoVolume": "最低气量需要气瓶容积",
   "plannerCanvas_gas_limitsNoStartPressure": "折返和最低气量需要起始压力",
   "plannerCanvas_issue_gasDensityCritical": "气体密度 {value} g/L 超过硬性上限",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} 超过本潜水日的上限 {limit}",
+  "plannerCanvas_issue_esotRunDays": "最高单日 ESOT 只允许连续 {allowed} 个潜水日",
   "plannerCanvas_issue_gasDensityHigh": "气体密度 {value} g/L 超过建议上限",
   "plannerCanvas_issue_hypoxic": "{depth} 处为低氧气体（ppO₂ {value} bar）",
   "plannerCanvas_issue_minGas": "离开水底时剩余 {remaining}，低于最低保底气量 {minimum}：没有为问题处理时间预留气体",

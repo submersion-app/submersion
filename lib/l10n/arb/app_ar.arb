@@ -6853,6 +6853,8 @@
   "plannerCanvas_gas_minGasNoVolume": "الحد الأدنى للغاز يتطلب حجم الأسطوانة",
   "plannerCanvas_gas_limitsNoStartPressure": "العودة والحد الأدنى للغاز يتطلبان ضغط بدء",
   "plannerCanvas_issue_gasDensityCritical": "كثافة الغاز {value} g/L تتجاوز الحد الأقصى",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} فوق حد {limit} لهذا اليوم من الغوص",
+  "plannerCanvas_issue_esotRunDays": "أعلى ESOT يومي يسمح بـ {allowed} أيام غوص متتالية فقط",
   "plannerCanvas_issue_gasDensityHigh": "كثافة الغاز {value} g/L تتجاوز الحد الموصى به",
   "plannerCanvas_issue_hypoxic": "غاز ناقص الأكسجين عند {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "تغادر القاع بضغط {remaining}، تحت الحد الأدنى الآمن {minimum}: لا يبقى غاز محجوز لزمن حل المشكلة",

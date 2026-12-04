@@ -23442,6 +23442,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value por encima del límite de $limit para este día de buceo';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'La ESOT diaria más alta solo permite $allowed días de buceo seguidos';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'Densidad del gas $value g/L sobre el límite recomendado';
   }

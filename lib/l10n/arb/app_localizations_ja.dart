@@ -22592,6 +22592,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value：このダイビング日の上限$limitを超えています';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return '1日の最大ESOTでは連続$allowed日までしか潜れません';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'ガス密度$value g/Lが推奨上限を超えています';
   }

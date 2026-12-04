@@ -6685,6 +6685,8 @@
   "plannerCanvas_gas_endReading": "終了時：{reading}",
   "plannerCanvas_gas_problemSolvingReading": "トラブル対応：{reading}",
   "plannerCanvas_issue_gasDensityCritical": "ガス密度{value} g/Lが上限を超えています",
+  "plannerCanvas_issue_esotHigh": "ESOT {value}：このダイビング日の上限{limit}を超えています",
+  "plannerCanvas_issue_esotRunDays": "1日の最大ESOTでは連続{allowed}日までしか潜れません",
   "plannerCanvas_issue_gasDensityHigh": "ガス密度{value} g/Lが推奨上限を超えています",
   "plannerCanvas_issue_hypoxic": "{depth}で低酸素ガス（ppO₂ {value} bar）",
   "plannerCanvas_issue_minGas": "ボトムを離れる時点で{remaining}しかなく、ロックボトムの最小量{minimum}を下回っています。トラブル対応の時間分のガスが確保されていません",

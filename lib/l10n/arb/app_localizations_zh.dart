@@ -22266,6 +22266,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value 超过本潜水日的上限 $limit';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return '最高单日 ESOT 只允许连续 $allowed 个潜水日';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return '气体密度 $value g/L 超过建议上限';
   }

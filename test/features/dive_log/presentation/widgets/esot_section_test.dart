@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/entities/esot_dose.dart';
 import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
-import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/esot_section.dart';

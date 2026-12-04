@@ -23349,6 +23349,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value, a merülőnap $limit határértéke felett';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'A legmagasabb napi ESOT csak $allowed egymást követő merülőnapot enged';
+  }
+
+  @override
   String plannerCanvas_issue_gasDensityHigh(String value) {
     return 'Gázsűrűség $value g/L az ajánlott határ felett';
   }

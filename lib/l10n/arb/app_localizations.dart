@@ -36809,6 +36809,18 @@ abstract class AppLocalizations {
   /// **'Gas density {value} g/L over hard limit'**
   String plannerCanvas_issue_gasDensityCritical(String value);
 
+  /// No description provided for @plannerCanvas_issue_esotHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT {value} over the {limit} limit for this diving day'**
+  String plannerCanvas_issue_esotHigh(String value, String limit);
+
+  /// No description provided for @plannerCanvas_issue_esotRunDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest daily ESOT allows only {allowed} diving days in a run'**
+  String plannerCanvas_issue_esotRunDays(String allowed);
+
   /// No description provided for @plannerCanvas_issue_gasDensityHigh.
   ///
   /// In en, this message translates to:

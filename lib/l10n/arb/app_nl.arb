@@ -6853,6 +6853,8 @@
   "plannerCanvas_gas_minGasNoVolume": "min. gas vereist een flesgrootte",
   "plannerCanvas_gas_limitsNoStartPressure": "keerpunt en min. gas vereisen een startdruk",
   "plannerCanvas_issue_gasDensityCritical": "Gasdichtheid {value} g/L boven harde limiet",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} boven de limiet van {limit} voor deze duikdag",
+  "plannerCanvas_issue_esotRunDays": "De hoogste dagelijkse ESOT staat maar {allowed} duikdagen op rij toe",
   "plannerCanvas_issue_gasDensityHigh": "Gasdichtheid {value} g/L boven aanbevolen limiet",
   "plannerCanvas_issue_hypoxic": "Hypoxisch gas op {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Verlaat de bodem met {remaining}, onder het rock-bottom-minimum van {minimum}: geen gas achtergehouden voor de tijd voor probleemoplossing",

@@ -6980,6 +6980,8 @@
   "plannerCanvas_gas_minGasNoVolume": "Min-Gas braucht eine Flaschengröße",
   "plannerCanvas_gas_limitsNoStartPressure": "Umkehr und Min-Gas brauchen einen Startdruck",
   "plannerCanvas_issue_gasDensityCritical": "Gasdichte {value} g/L über hartem Limit",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} über dem Limit von {limit} für diesen Tauchtag",
+  "plannerCanvas_issue_esotRunDays": "Die höchste Tages-ESOT erlaubt nur {allowed} Tauchtage in Folge",
   "plannerCanvas_issue_gasDensityHigh": "Gasdichte {value} g/L über empfohlenem Limit",
   "plannerCanvas_issue_hypoxic": "Hypoxisches Gas bei {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Verlässt den Grund mit {remaining}, unter dem Rock-Bottom-Minimum von {minimum}: kein Gas für die Zeit zur Problemlösung zurückgehalten",

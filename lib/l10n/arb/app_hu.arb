@@ -6572,6 +6572,8 @@
   "plannerCanvas_gas_minGasNoVolume": "a min. gázhoz palackméret kell",
   "plannerCanvas_gas_limitsNoStartPressure": "a fordulóhoz és a min. gázhoz kezdőnyomás kell",
   "plannerCanvas_issue_gasDensityCritical": "Gázsűrűség {value} g/L a szigorú határ felett",
+  "plannerCanvas_issue_esotHigh": "ESOT {value}, a merülőnap {limit} határértéke felett",
+  "plannerCanvas_issue_esotRunDays": "A legmagasabb napi ESOT csak {allowed} egymást követő merülőnapot enged",
   "plannerCanvas_issue_gasDensityHigh": "Gázsűrűség {value} g/L az ajánlott határ felett",
   "plannerCanvas_issue_hypoxic": "Hipoxiás gáz {depth} mélységben (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "{remaining} nyomással hagyja el a fenéket, a rock-bottom minimum ({minimum}) alatt: nem marad gáz a problémamegoldási időre",

@@ -6853,6 +6853,8 @@
   "plannerCanvas_gas_minGasNoVolume": "o gás mínimo precisa de um tamanho de cilindro",
   "plannerCanvas_gas_limitsNoStartPressure": "o retorno e o gás mínimo precisam de uma pressão inicial",
   "plannerCanvas_issue_gasDensityCritical": "Densidade do gás {value} g/L acima do limite máximo",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} acima do limite de {limit} para este dia de mergulho",
+  "plannerCanvas_issue_esotRunDays": "A ESOT diária mais alta permite apenas {allowed} dias de mergulho seguidos",
   "plannerCanvas_issue_gasDensityHigh": "Densidade do gás {value} g/L acima do limite recomendado",
   "plannerCanvas_issue_hypoxic": "Gás hipóxico a {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Sai do fundo com {remaining}, abaixo do mínimo rock bottom de {minimum}: nenhum gás reservado para o tempo de resolução do problema",

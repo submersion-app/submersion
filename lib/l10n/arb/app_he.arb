@@ -6572,6 +6572,8 @@
   "plannerCanvas_gas_minGasNoVolume": "גז מינימלי דורש גודל בלון",
   "plannerCanvas_gas_limitsNoStartPressure": "נקודת הפנייה והגז המינימלי דורשים לחץ התחלתי",
   "plannerCanvas_issue_gasDensityCritical": "צפיפות הגז {value} g/L מעל הגבול המרבי",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} מעל המגבלה של {limit} ליום הצלילה הזה",
+  "plannerCanvas_issue_esotRunDays": "ה-ESOT היומי הגבוה ביותר מתיר רק {allowed} ימי צלילה ברצף",
   "plannerCanvas_issue_gasDensityHigh": "צפיפות הגז {value} g/L מעל הגבול המומלץ",
   "plannerCanvas_issue_hypoxic": "גז היפוקסי ב-{depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "עוזב את הקרקעית עם {remaining}, מתחת למינימום rock bottom של {minimum}: לא נשמר גז לזמן לפתרון תקלה",

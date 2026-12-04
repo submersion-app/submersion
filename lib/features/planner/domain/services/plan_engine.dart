@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
+import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/ascent/ascent_travel_spans.dart';
 import 'package:submersion/core/deco/ascent/ccr_loop_ascent_gas.dart';
 import 'package:submersion/core/deco/ascent/loop_ascent_gas.dart';
@@ -25,6 +26,7 @@ import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/issue_onset.dart';
+import 'package:submersion/features/planner/domain/services/esot_issue.dart';
 import 'package:submersion/features/planner/domain/services/otu_issue.dart';
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
@@ -895,6 +897,8 @@ class PlanEngine {
     // moment its total first reached the limit (#3738).
     final cnsSteps = <RuntimeIncrement>[];
     final otuSteps = <RuntimeIncrement>[];
+    // This dive's own ESOT (DMAC 35), stretch by stretch (#5254).
+    final esotSteps = <RuntimeIncrement>[];
     var maxPpO2 = 0.0;
     int? ndlAtBottom;
     var authoredDecoSeconds = 0;
@@ -919,6 +923,13 @@ class PlanEngine {
           startRuntime: startRuntime,
           durationSeconds: seconds,
           amount: stepOtu,
+        ),
+      );
+      esotSteps.add(
+        RuntimeIncrement(
+          startRuntime: startRuntime,
+          durationSeconds: seconds,
+          amount: EsotCalculator.esotForSegment(ppO2, seconds),
         ),
       );
     }
@@ -1136,6 +1147,7 @@ class PlanEngine {
       onsets: (
         cnsSteps: cnsSteps,
         otuSteps: otuSteps,
+        esotSteps: esotSteps,
         draws: draws,
         schedule: scheduleRows,
       ),
@@ -1170,6 +1182,10 @@ class PlanEngine {
       tankUsages: orderUsagesByFirstUse(tankUsages, scheduleRows),
       cnsEnd: cns,
       otuTotal: otu,
+      esotTotal: esotSteps.fold(
+        plan.startEsot.dose,
+        (sum, step) => sum + step.amount,
+      ),
       issues: issues,
       endTissue: state as BuhlmannState,
       tissueTimeline: timeline,
@@ -2381,6 +2397,17 @@ class PlanEngine {
       dayLimit: config.otuLimit,
     );
     if (otuWarning != null) issues.add(otuWarning);
+    final esotWarning = esotIssue(
+      plan,
+      onsets.esotSteps,
+      esot: onsets.esotSteps.fold(0.0, (sum, step) => sum + step.amount),
+      airOnly:
+          legs.every(
+            (leg) => _modeFor(plan, leg.segment) == domain.PlanMode.oc,
+          ) &&
+          plan.tanks.every((tank) => tank.gasMix.o2 <= 21),
+    );
+    if (esotWarning != null) issues.add(esotWarning);
 
     for (final usage in tankUsages) {
       final remaining = usage.remainingPressure;
@@ -3356,6 +3383,7 @@ typedef _TankUsageResult = ({
 typedef _IssueOnsets = ({
   List<RuntimeIncrement> cnsSteps,
   List<RuntimeIncrement> otuSteps,
+  List<RuntimeIncrement> esotSteps,
   Map<String, List<RuntimeIncrement>> draws,
   List<PlanScheduleRow> schedule,
 });

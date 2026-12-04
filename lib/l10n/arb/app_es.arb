@@ -6853,6 +6853,8 @@
   "plannerCanvas_gas_minGasNoVolume": "el gas mínimo necesita un tamaño de botella",
   "plannerCanvas_gas_limitsNoStartPressure": "el retorno y el gas mínimo necesitan una presión inicial",
   "plannerCanvas_issue_gasDensityCritical": "Densidad del gas {value} g/L sobre el límite máximo",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} por encima del límite de {limit} para este día de buceo",
+  "plannerCanvas_issue_esotRunDays": "La ESOT diaria más alta solo permite {allowed} días de buceo seguidos",
   "plannerCanvas_issue_gasDensityHigh": "Densidad del gas {value} g/L sobre el límite recomendado",
   "plannerCanvas_issue_hypoxic": "Gas hipóxico a {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Sale del fondo con {remaining}, por debajo del mínimo rock bottom de {minimum}: no queda gas reservado para el tiempo de resolución del problema",
