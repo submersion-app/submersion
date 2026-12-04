@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
@@ -89,6 +91,7 @@ class TrimTryoutSliders extends StatelessWidget {
           data: SliderTheme.of(context).copyWith(
             trackHeight: _trackHeight,
             padding: EdgeInsets.zero,
+            trackShape: const _ThumbInsetTrackShape(),
             thumbShape: const RoundSliderThumbShape(
               enabledThumbRadius: _thumbRadius,
             ),
@@ -241,5 +244,46 @@ class TrimTryoutSliders extends StatelessWidget {
     final m = seconds ~/ 60;
     final s = (seconds % 60).toString().padLeft(2, '0');
     return '$m:$s';
+  }
+}
+
+/// The default rounded track, its ends drawn in by the thumb's radius.
+///
+/// With [SliderThemeData.padding] set, the track runs the slider's full
+/// width, so a thumb at either end is centred on the slider's edge and half
+/// of it lies outside, where no press reaches it. Knees opens at its 90
+/// degree end, so the right half of its thumb could not be grabbed (issue
+/// #5329). Drawn in, every thumb stays inside its slider.
+class _ThumbInsetTrackShape extends RoundedRectSliderTrackShape {
+  const _ThumbInsetTrackShape();
+
+  @override
+  Rect getPreferredRect({
+    required RenderBox parentBox,
+    Offset offset = Offset.zero,
+    required SliderThemeData sliderTheme,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+  }) {
+    final rect = super.getPreferredRect(
+      parentBox: parentBox,
+      offset: offset,
+      sliderTheme: sliderTheme,
+      isEnabled: isEnabled,
+      isDiscrete: isDiscrete,
+    );
+    final inset =
+        sliderTheme.thumbShape!.getPreferredSize(isEnabled, isDiscrete).width /
+        2;
+    final left = rect.left + inset;
+    final right = rect.right - inset;
+    // A slider narrower than one thumb keeps its ends in order, as the
+    // base shape does.
+    return Rect.fromLTRB(
+      math.min(left, right),
+      rect.top,
+      math.max(left, right),
+      rect.bottom,
+    );
   }
 }
