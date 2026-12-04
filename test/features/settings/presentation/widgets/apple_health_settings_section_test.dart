@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/features/dive_import/data/repositories/health_export_record_store.dart';
+import 'package:submersion/features/dive_import/data/services/dive_export_facts.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_runner.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_sweep.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/apple_health_settings_section.dart';
@@ -41,9 +46,36 @@ void main() {
     WidgetTester tester, {
     bool completes = true,
     FakeHealthExportService? export,
+    List<String> earlierDives = const [],
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
+    final records = HealthExportRecordStore(prefs);
+    // An Apple Watch also recorded every dive the backfill finds, so Health
+    // holds it already: each counts as skipped.
+    final sweep = export == null
+        ? null
+        : HealthExportSweep(
+            service: export,
+            runner: HealthExportRunner(
+              service: export,
+              records: records,
+              loadDive: (id) async => Dive(
+                id: id,
+                dateTime: DateTime.utc(2024, 6, 2),
+                runtime: const Duration(minutes: 40),
+              ),
+              loadFacts: (_) async => const DiveExportFacts(
+                syncVersion: 1,
+                recordedByAppleWatch: true,
+              ),
+            ),
+            records: records,
+            loadCandidates: (_, _) async => [
+              for (final id in earlierDives) (id: id, syncVersion: 1),
+            ],
+            existingDiveIds: (ids) async => ids.toSet(),
+          );
     final health = _Health(completes: completes);
     final diver = Diver(
       id: 'a',
@@ -57,7 +89,7 @@ void main() {
           ...await getBaseOverrides(),
           healthImportServiceProvider.overrideWithValue(health),
           healthExportServiceProvider.overrideWithValue(export),
-          healthExportSweepProvider.overrideWithValue(null),
+          healthExportSweepProvider.overrideWithValue(sweep),
           healthSettingsProvider.overrideWith(
             (ref) =>
                 HealthSettingsNotifier(prefs, diverExists: (_) async => true),
@@ -157,5 +189,86 @@ void main() {
 
     expect(find.text('Also save earlier dives'), findsNothing);
     expect(find.textContaining('Privacy & Security'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  Future<void> turnOnSaving(WidgetTester tester) async {
+    await tester.tap(find.text('Save dives to Apple Health'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('turning saving off unbinds the diver', (tester) async {
+    await pump(tester, export: FakeHealthExportService());
+    await turnOnSaving(tester);
+
+    await tester.tap(find.text('Save dives to Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('For: Alex'), findsNothing);
+    expect(find.text('Also save earlier dives'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('saving stays off where Health cannot hold dives', (
+    tester,
+  ) async {
+    final export = FakeHealthExportService()..available = false;
+    await pump(tester, export: export);
+
+    await turnOnSaving(tester);
+
+    expect(export.authorizationRequests, 0);
+    expect(find.text('Also save earlier dives'), findsNothing);
+    expect(find.textContaining('iOS or iPadOS 17'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets(
+    'saving earlier dives moves the start back and says how it went',
+    (tester) async {
+      final export = FakeHealthExportService();
+      await pump(tester, export: export, earlierDives: ['d1', 'd2']);
+      await turnOnSaving(tester);
+      final today = DateTime.now();
+
+      await tester.tap(find.text('Also save earlier dives'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saved: 0. Skipped: 2.'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(
+        find.textContaining(RegExp('Dives from .*\\b${today.year - 1}\\b')),
+        findsOneWidget,
+      );
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets('saving earlier dives without permission says why', (
+    tester,
+  ) async {
+    final export = FakeHealthExportService();
+    await pump(tester, export: export, earlierDives: ['d1']);
+    await turnOnSaving(tester);
+    export.authorized = false;
+
+    await tester.tap(find.text('Also save earlier dives'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Privacy & Security'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('cancelling the date keeps the start date', (tester) async {
+    await pump(tester, export: FakeHealthExportService());
+    await turnOnSaving(tester);
+    final before = tester.widget<Text>(find.textContaining('Dives from')).data;
+
+    await tester.tap(find.text('Also save earlier dives'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<Text>(find.textContaining('Dives from')).data, before);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

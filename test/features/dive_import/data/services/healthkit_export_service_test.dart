@@ -88,6 +88,7 @@ void main() {
 
     expect(await service.isAvailable(), isFalse);
     expect(await service.requestAuthorization(), isFalse);
+    expect(await service.canSave(), isFalse);
     expect(
       () => service.saveWorkout(payload),
       throwsA(isA<HealthExportException>()),
@@ -100,6 +101,7 @@ void main() {
 
     expect(await service.isAvailable(), isFalse);
     expect(await service.requestAuthorization(), isFalse);
+    expect(await service.canSave(), isFalse);
     expect(
       () => service.saveWorkout(payload),
       throwsA(
@@ -127,6 +129,7 @@ void main() {
 
     expect(await service.isAvailable(), isFalse);
     expect(await service.requestAuthorization(), isFalse);
+    expect(await service.canSave(), isFalse);
     expect(await service.deleteWorkout('d1'), isFalse);
   });
 
@@ -136,6 +139,7 @@ void main() {
 
     expect(await service.isAvailable(), isFalse);
     expect(await service.requestAuthorization(), isFalse);
+    expect(await service.canSave(), isFalse);
   });
 
   test('fails a save that returns no workout', () async {

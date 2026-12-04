@@ -209,4 +209,57 @@ void main() {
     expect(result.saved, 0);
     expect(health.saveCalls, isEmpty);
   });
+
+  test('keeps the record of a workout Health would not delete', () async {
+    health.deleteFailures.add('gone');
+    await records.save(
+      HealthExportRecord(
+        diveId: 'gone',
+        workoutUuid: 'w',
+        syncVersion: 1,
+        exportedAt: DateTime.utc(2024),
+      ),
+    );
+
+    final result = await sweep.run();
+
+    expect(result.removed, 0);
+    expect(health.deleteCalls, ['gone']);
+    expect(records.recordFor('gone'), isNotNull);
+  });
+
+  test('stops when Health withdraws permission partway', () async {
+    log
+      ..add('a1', at: DateTime.utc(2024, 6, 2))
+      ..add('a2', at: DateTime.utc(2024, 6, 3))
+      ..add('a3', at: DateTime.utc(2024, 6, 4));
+    health.failures['a2'] = 'notAuthorized';
+
+    final result = await sweep.run(diverId: 'a', since: since);
+
+    expect(result.notAllowed, isTrue);
+    expect(result.saved, 1);
+    expect(health.saveCalls, ['a1', 'a2']);
+  });
+
+  test('reports nothing done when reading the log fails', () async {
+    final failing = HealthExportSweep(
+      service: health,
+      runner: HealthExportRunner(
+        service: health,
+        records: records,
+        loadDive: log.dive,
+        loadFacts: log.facts,
+      ),
+      records: records,
+      loadCandidates: (_, _) async => throw StateError('database closed'),
+      existingDiveIds: log.existing,
+    );
+
+    final result = await failing.run(diverId: 'a', since: since);
+
+    expect(result.saved, 0);
+    expect(result.notAllowed, isFalse);
+    expect(health.saveCalls, isEmpty);
+  });
 }
