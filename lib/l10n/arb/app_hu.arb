@@ -17206,6 +17206,7 @@
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{még 1 fotó} other{még {count} fotó}}",
   "speciesReview_photoOf": "{name}, {index}. fotó / {total}",
+  "speciesReview_photoAnswered": "{photo}, {answer}",
   "speciesReview_previewTagged": "Az alkalmazás jelölte meg",
   "speciesReview_previewSuggested": "Az alkalmazás javasolja",
   "speciesReview_openInViewer": "Megnyitás a nézegetőben",

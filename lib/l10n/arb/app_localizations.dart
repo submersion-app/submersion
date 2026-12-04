@@ -91926,6 +91926,12 @@ abstract class AppLocalizations {
   /// **'{name}, photo {index} of {total}'**
   String speciesReview_photoOf(String name, int index, int total);
 
+  /// A crop read out once answered: the photo, then Tagged or Not tagged.
+  ///
+  /// In en, this message translates to:
+  /// **'{photo}, {answer}'**
+  String speciesReview_photoAnswered(String photo, String answer);
+
   /// No description provided for @speciesReview_previewTagged.
   ///
   /// In en, this message translates to:

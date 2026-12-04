@@ -72,6 +72,11 @@ void main() {
     expect([for (final i in reviewOrder(r)) i.media.id], ['b', 'a', 'c']);
   });
 
+  test('an answered crop reads in each language\'s own punctuation', () {
+    expect(AppLocalizationsAr().speciesReview_photoAnswered('أ', 'ب'), 'أ، ب');
+    expect(l10n.speciesReview_photoAnswered('a', 'b'), 'a, b');
+  });
+
   test('the +N label takes every Arabic plural form', () {
     final ar = AppLocalizationsAr();
     expect(ar.speciesReview_moreLabel(2), 'صورتان أخريان');

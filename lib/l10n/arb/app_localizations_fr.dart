@@ -58985,6 +58985,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo, $answer';
+  }
+
+  @override
   String get speciesReview_previewTagged => 'Identifiée par l\'app';
 
   @override

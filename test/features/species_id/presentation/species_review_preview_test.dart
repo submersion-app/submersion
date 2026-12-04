@@ -344,4 +344,17 @@ void main() {
     expect(key('position'), findsNothing);
     expect(find.text('open'), findsOne);
   });
+
+  testWidgets('a swipe steps to the next photo, and Yes answers that one', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(position(tester), '3 of 3');
+    await tester.tap(key('yes'));
+    await tester.pumpAndSettle();
+    expect(edits.value.decisionFor('s:sp1', 'c'), ReviewDecision.confirm);
+    expect(edits.value.decisionFor('s:sp1', 'b'), isNull);
+  });
 }

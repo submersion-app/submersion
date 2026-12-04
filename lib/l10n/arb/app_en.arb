@@ -35072,6 +35072,8 @@
   "@speciesReview_moreLabel": {"placeholders": {"count": {"type": "int"}}},
   "speciesReview_photoOf": "{name}, photo {index} of {total}",
   "@speciesReview_photoOf": {"placeholders": {"name": {"type": "String"}, "index": {"type": "int"}, "total": {"type": "int"}}},
+  "speciesReview_photoAnswered": "{photo}, {answer}",
+  "@speciesReview_photoAnswered": {"description": "A crop read out once answered: the photo, then Tagged or Not tagged.", "placeholders": {"photo": {"type": "String"}, "answer": {"type": "String"}}},
   "speciesReview_previewTagged": "The app tagged this",
   "speciesReview_previewSuggested": "The app suggests this",
   "speciesReview_openInViewer": "Open in viewer",

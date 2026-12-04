@@ -17349,6 +17349,7 @@
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{他1枚} other{他{count}枚}}",
   "speciesReview_photoOf": "{name}、{total}枚中{index}枚目",
+  "speciesReview_photoAnswered": "{photo}、{answer}",
   "speciesReview_previewTagged": "アプリがタグ付け",
   "speciesReview_previewSuggested": "アプリの候補",
   "speciesReview_openInViewer": "ビューアで開く",

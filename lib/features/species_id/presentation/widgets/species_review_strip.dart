@@ -116,7 +116,7 @@ class SpeciesReviewStrip extends StatelessWidget {
     final answer = decision.keeps
         ? l10n.speciesReview_resultTagged
         : l10n.speciesReview_resultNotTagged;
-    return '$place, $answer';
+    return l10n.speciesReview_photoAnswered(place, answer);
   }
 }
 

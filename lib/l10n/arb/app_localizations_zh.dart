@@ -55193,6 +55193,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo，$answer';
+  }
+
+  @override
   String get speciesReview_previewTagged => '应用已标记';
 
   @override

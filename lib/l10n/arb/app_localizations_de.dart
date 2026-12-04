@@ -58708,7 +58708,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String speciesReview_resultSplit(int tagged, int total) {
-    return 'Markiert auf $tagged von $total';
+    return 'Auf $tagged von $total Fotos markiert';
   }
 
   @override
@@ -58736,6 +58736,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String speciesReview_photoOf(String name, int index, int total) {
     return '$name, Foto $index von $total';
+  }
+
+  @override
+  String speciesReview_photoAnswered(String photo, String answer) {
+    return '$photo, $answer';
   }
 
   @override

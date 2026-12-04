@@ -17206,6 +17206,7 @@
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{{count} photo de plus} other{{count} photos de plus}}",
   "speciesReview_photoOf": "{name}, photo {index} sur {total}",
+  "speciesReview_photoAnswered": "{photo}, {answer}",
   "speciesReview_previewTagged": "Identifiée par l'app",
   "speciesReview_previewSuggested": "Suggérée par l'app",
   "speciesReview_openInViewer": "Ouvrir dans la visionneuse",

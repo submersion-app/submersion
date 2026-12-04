@@ -17206,6 +17206,7 @@
   "speciesReview_more": "+{count}",
   "speciesReview_moreLabel": "{count, plural, =1{还有 1 张照片} other{还有 {count} 张照片}}",
   "speciesReview_photoOf": "{name}，第 {index} 张，共 {total} 张",
+  "speciesReview_photoAnswered": "{photo}，{answer}",
   "speciesReview_previewTagged": "应用已标记",
   "speciesReview_previewSuggested": "应用的建议",
   "speciesReview_openInViewer": "在查看器中打开",
