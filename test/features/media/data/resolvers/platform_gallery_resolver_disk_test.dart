@@ -66,7 +66,11 @@ void main() {
         ),
         assetReader: gallery,
         thumbnailCache: GalleryThumbnailCache(),
-        diskThumbnails: withDisk ? disk : null,
+        // Its own instance, as after a restart: what one remembers of the
+        // keys it touched does not carry over.
+        diskThumbnails: withDisk
+            ? GalleryDiskThumbnails(store: () async => store)
+            : null,
         onOriginChecked: (item, verdict) async =>
             checked.add((item.id, verdict)),
         onThumbnailDropped: (item) async => dropped.add(item.id),
@@ -205,6 +209,29 @@ void main() {
       // The next request reads the edited photo.
       await session().resolveTileThumbnail(row(), target: target);
       expect(gallery.thumbnailReads, 2);
+    });
+
+    test('after a drop, no copy of the row is served that session, '
+        'whatever its size', () async {
+      final first = session();
+      await first.resolveTileThumbnail(row(), target: target);
+      await first.resolveTileThumbnail(row(), target: const Size(1600, 1600));
+      gallery.modifiedAtById['A-1'] = DateTime.now().add(
+        const Duration(minutes: 5),
+      );
+
+      final later = session();
+      await later.resolveTileThumbnail(row(), target: target);
+      await later.originChecks;
+      final reads = gallery.thumbnailReads;
+      // A copy from an earlier session at another size, never checked here.
+      final data = await later.resolveTileThumbnail(
+        row(),
+        target: const Size(1600, 1600),
+      );
+
+      expect(gallery.thumbnailReads, reads + 1);
+      expect((data as FileData).originUntouched, isFalse);
     });
 
     test('is not needed right after the library answered', () async {

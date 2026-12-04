@@ -121,6 +121,11 @@ class PlatformGalleryResolver
   /// session.
   final Set<String> _originChecked = {};
 
+  /// Rows whose copy [_checkOrigin] dropped this session. Their copies at
+  /// other sizes, from earlier sessions, are as stale and were never
+  /// checked, so none is served again until the next session's check.
+  final Set<String> _dropped = {};
+
   /// The checks behind copies, one at a time: each is a few photo library
   /// requests, and a scroll serves hundreds of copies.
   Future<void> _originCheckQueue = Future<void>.value();
@@ -299,7 +304,7 @@ class PlatformGalleryResolver
     }
     final width = target.width.toInt();
     final height = target.height.toInt();
-    if (!item.isOrphaned) {
+    if (!item.isOrphaned && !_dropped.contains(item.id)) {
       final copy = await disk.cached(item, width, height);
       if (copy != null) {
         _checkOriginOnce(item, copy);
@@ -344,6 +349,7 @@ class PlatformGalleryResolver
       final stale =
           verdict != VerifyResult.available || await _editedSince(item, copy);
       if (!stale) return;
+      _dropped.add(item.id);
       await _diskThumbnails?.remove(item);
       _thumbnailCache.invalidateWhere((key) => key.startsWith('${item.id}@'));
       await _onThumbnailDropped?.call(item);

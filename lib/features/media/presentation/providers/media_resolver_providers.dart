@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -114,20 +116,29 @@ Future<void> _writeOrphanVerdict(
 /// outlives resolver rebuilds, and keeping it separate also lets diagnostics
 /// and gallery-change handlers reach it to [GalleryThumbnailCache.clear] it.
 ///
-/// Holds as many bytes as the diver's in-memory cache size (issue #5332),
-/// read rather than watched: a change of the setting resizes this cache
-/// instead of replacing it and everything it holds.
+/// Holds a quarter of the diver's in-memory cache size, and never less than
+/// the 32 MB it always had (issue #5332). A share, not the whole: the
+/// decoded images already fill that size, and with grid tiles drawn from
+/// their copies on disk these bytes only bridge a first fetch. Read rather
+/// than watched: a change of the setting resizes this cache instead of
+/// replacing it and everything it holds.
 // no-tick: a cache service, not a query result.
 final galleryThumbnailCacheProvider = Provider<GalleryThumbnailCache>((ref) {
   final cache = GalleryThumbnailCache(
-    maxBytes: ref.read(mediaCacheSettingsProvider).memoryCacheBytes,
+    maxBytes: galleryThumbnailBudget(
+      ref.read(mediaCacheSettingsProvider).memoryCacheBytes,
+    ),
   );
   ref.listen<int>(
     mediaCacheSettingsProvider.select((s) => s.memoryCacheBytes),
-    (_, bytes) => cache.maxBytes = bytes,
+    (_, bytes) => cache.maxBytes = galleryThumbnailBudget(bytes),
   );
   return cache;
 });
+
+/// The Photos byte cache's share of an in-memory cache of [memoryBytes].
+int galleryThumbnailBudget(int memoryBytes) =>
+    math.max(32 * 1024 * 1024, memoryBytes ~/ 4);
 
 /// Singleton [SignatureResolver].
 final signatureResolverProvider = Provider<SignatureResolver>(

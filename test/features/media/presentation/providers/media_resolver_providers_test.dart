@@ -204,7 +204,7 @@ void main() {
   // built at its smallest size, so scrolling back a few screens fetched them
   // from the photo library again (issue #5332).
   group('galleryThumbnailCacheProvider byte budget', () {
-    test('is the in-memory cache size', () {
+    test('is a quarter of the in-memory cache size', () {
       final container = ProviderContainer(
         overrides: [
           mediaCacheSettingsProvider.overrideWith(
@@ -219,7 +219,26 @@ void main() {
 
       expect(
         container.read(galleryThumbnailCacheProvider).maxBytes,
-        256 * 1024 * 1024,
+        64 * 1024 * 1024,
+      );
+    });
+
+    test('never falls below the 32 MB it always had', () {
+      final container = ProviderContainer(
+        overrides: [
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) => MediaCacheSettingsNotifier.unstored(
+              settings: const MediaCacheSettings(memoryCacheMb: 64),
+              applyMemoryCap: (_) {},
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(galleryThumbnailCacheProvider).maxBytes,
+        32 * 1024 * 1024,
       );
     });
 
@@ -243,7 +262,7 @@ void main() {
         identical(container.read(galleryThumbnailCacheProvider), cache),
         isTrue,
       );
-      expect(cache.maxBytes, 512 * 1024 * 1024);
+      expect(cache.maxBytes, 128 * 1024 * 1024);
     });
   });
 

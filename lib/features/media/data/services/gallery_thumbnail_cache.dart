@@ -47,7 +47,7 @@ class GalleryThumbnailCache {
 
   /// Total retained thumbnail bytes before least-recently-used eviction.
   ///
-  /// Production sets it to the diver's in-memory cache size (issue #5332):
+  /// Production sets it from the diver's in-memory cache size (issue #5332):
   /// a fixed 32 MB was about what the library grid keeps built at its
   /// smallest thumbnail size, so scrolling back a few screens found the
   /// bytes gone and asked the photo library for them again.
