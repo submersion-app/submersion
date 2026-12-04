@@ -6,6 +6,7 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/editing/certification_card_editors.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_editors.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -27,14 +28,21 @@ void main() {
     updatedAt: DateTime(2026),
   );
 
-  Future<void> pumpEditor(WidgetTester tester, Widget editor) async {
+  Future<void> pumpEditor(
+    WidgetTester tester,
+    Widget editor, {
+    DateTime? today,
+  }) async {
     tester.view.physicalSize = const Size(600, 1200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
-        overrides: overrides,
+        overrides: [
+          ...overrides,
+          if (today != null) courseTodayProvider.overrideWithValue(today),
+        ],
         child: Scaffold(body: SingleChildScrollView(child: editor)),
       ),
     );
@@ -100,6 +108,28 @@ void main() {
     expect(session.changedCardIds, {'details'});
     expect(find.text('Completed'), findsOneWidget);
     expect(find.text('Mark as Completed'), findsNothing);
+  });
+
+  // Both cards read the one shared day, never the clock of their own build,
+  // so they cannot disagree across midnight.
+  testWidgets('the Status and Details cards of a course still to come both '
+      'read Upcoming', (tester) async {
+    final session = EditSession(course());
+    addTearDown(session.dispose);
+    await pumpEditor(
+      tester,
+      Column(
+        children: [
+          CourseStatusCardEditor(session: session),
+          CourseDetailsCardEditor(session: session),
+        ],
+      ),
+      today: DateTime(2026, 2, 26, 20),
+    );
+
+    expect(find.text('Upcoming'), findsNWidgets(2));
+    expect(find.text('Starts in 3 days'), findsOneWidget);
+    expect(find.text('Course is in progress'), findsNothing);
   });
 
   testWidgets('Details sets only Details', (tester) async {

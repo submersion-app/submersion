@@ -6151,6 +6151,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'تبدأ في $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'لا توجد غطسات تدريبية مربوطة بعد';
 
@@ -6375,13 +6380,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_status_completed => 'مكتمل';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days يوم منذ البدء';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم منذ البدء',
+      many: '$days يومًا منذ البدء',
+      few: '$days أيام منذ البدء',
+      two: 'يومان منذ البدء',
+      one: 'يوم واحد منذ البدء',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days يوم';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6391,6 +6414,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status، $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تبدأ بعد $days يوم',
+      many: 'تبدأ بعد $days يومًا',
+      few: 'تبدأ بعد $days أيام',
+      two: 'تبدأ بعد يومين',
+      one: 'تبدأ غدًا',
+      zero: 'تبدأ اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'قادمة';
 
   @override
   String courses_template_addsCount(int count) {

@@ -3681,6 +3681,7 @@
   "courses_action_sortTitle": "Sort Courses",
   "courses_card_instructor": "Instructor: {name}",
   "courses_card_started": "Started {date}",
+  "courses_card_starts": "Starts {date}",
   "courses_detail_noTrainingDives": "No training dives linked yet",
   "courses_detail_notFound": "Course not found",
   "courses_dialog_complete": "Complete",
@@ -3772,10 +3773,12 @@
   "courses_section_requirements": "Requirements",
   "courses_section_trainingDives": "Training Dives",
   "courses_status_completed": "Completed",
-  "courses_status_daysSinceStart": "{days} days since start",
-  "courses_status_durationDays": "{days} days",
+  "courses_status_daysSinceStart": "{days, plural, =1{1 day since start} other{{days} days since start}}",
+  "courses_status_durationDays": "{days, plural, =1{1 day} other{{days} days}}",
   "courses_status_inProgress": "In Progress",
   "courses_status_semanticLabel": "{status}, {duration}",
+  "courses_status_startsIn": "{days, plural, =0{Starts today} =1{Starts tomorrow} other{Starts in {days} days}}",
+  "courses_status_upcoming": "Upcoming",
   "courses_template_addsCount": "Adds {count} requirements",
   "courses_summary_overview": "Overview",
   "courses_summary_quickActions": "Quick Actions",
@@ -3811,6 +3814,14 @@
   "@courses_card_instructor": {
     "placeholders": {
       "name": {
+        "type": "Object"
+      }
+    }
+  },
+  "@courses_card_starts": {
+    "description": "Start date of a course that has not begun yet",
+    "placeholders": {
+      "date": {
         "type": "Object"
       }
     }
@@ -3900,16 +3911,27 @@
   "@courses_status_daysSinceStart": {
     "placeholders": {
       "days": {
-        "type": "Object"
+        "type": "int"
       }
     }
   },
   "@courses_status_durationDays": {
     "placeholders": {
       "days": {
-        "type": "Object"
+        "type": "int"
       }
     }
+  },
+  "@courses_status_startsIn": {
+    "description": "Course that has not begun or begins today: calendar days until its start date",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "@courses_status_upcoming": {
+    "description": "Status of one course whose start date is after today"
   },
   "@courses_status_semanticLabel": {
     "placeholders": {

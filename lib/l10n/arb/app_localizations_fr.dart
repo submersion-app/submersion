@@ -6050,6 +6050,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Commence le $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Aucune plongée de formation associée pour le moment';
 
@@ -6280,13 +6285,25 @@ class AppLocalizationsFr extends AppLocalizations {
   String get courses_status_completed => 'Terminé';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days jours depuis le début';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours depuis le début',
+      one: '$days jour depuis le début',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days jours';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days jours',
+      one: '$days jour',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6296,6 +6313,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Commence dans $days jours',
+      one: 'Commence demain',
+      zero: 'Commence aujourd\'hui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'À venir';
 
   @override
   String courses_template_addsCount(int count) {

@@ -152,6 +152,8 @@ records link to each other. **Export Training Log** creates a PDF of the course
 and its training dives.
 
 The Courses list can show **All**, **In Progress** or **Completed** courses.
+A course whose start date is still to come reads **Upcoming** and is listed with
+the courses in progress.
 
 ---
 

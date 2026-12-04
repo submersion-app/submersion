@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -64,6 +65,32 @@ void main() {
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(find.widgetWithIcon(IconButton, Icons.edit), findsNothing);
     expect(find.widgetWithIcon(IconButton, Icons.edit_outlined), findsNothing);
+  });
+
+  testWidgets('a course still to come reads Upcoming (#5281)', (tester) async {
+    await withClock(Clock.fixed(DateTime(2026, 2, 26, 20)), () async {
+      await pumpCoursePage(tester);
+
+      expect(find.text(l.courses_status_upcoming), findsOneWidget);
+      expect(find.text('Starts in 3 days'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('Upcoming, Starts in 3 days')),
+        findsOneWidget,
+      );
+    });
+  });
+
+  testWidgets('a course completed ahead of its start shows no duration', (
+    tester,
+  ) async {
+    await pumpCoursePage(
+      tester,
+      course: rescue.copyWith(completionDate: DateTime(2026, 2, 26)),
+    );
+
+    expect(find.text(l.courses_status_completed), findsWidgets);
+    expect(find.textContaining(' days'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('null')), findsNothing);
   });
 
   testWidgets('locked, no tap writes', (tester) async {

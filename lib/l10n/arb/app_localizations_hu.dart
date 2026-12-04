@@ -6025,6 +6025,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Kezdődik: $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Még nincsenek hozzákapcsolt képzési merülések';
 
@@ -6255,13 +6260,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get courses_status_completed => 'Befejezve';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days nap a kezdés óta';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap a kezdés óta',
+      one: '1 nap a kezdés óta',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days nap';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap',
+      one: '$days nap',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6271,6 +6288,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap múlva kezdődik',
+      one: 'Holnap kezdődik',
+      zero: 'Ma kezdődik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Közelgő';
 
   @override
   String courses_template_addsCount(int count) {
