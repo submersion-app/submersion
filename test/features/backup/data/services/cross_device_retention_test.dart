@@ -344,4 +344,39 @@ void main() {
     ], keep: 1);
     expect(another.toDelete.single.ownership, BackupOwnership.otherDevice);
   });
+
+  test('withoutFileIds drops the named files and keeps the rest', () {
+    final files = [for (var d = 1; d <= 8; d++) _backup(d)];
+    final plan = _plan([...files, _marker(files[7], 'dev-B')]);
+    final dropped = plan.toDelete.first.file.id;
+
+    final rest = plan.withoutFileIds({dropped});
+
+    expect(_names(rest), _names(plan).skip(1));
+    expect(rest.keepCount, plan.keepCount);
+    expect(rest.pinnedKept, plan.pinnedKept);
+    expect(rest.deviceNewestKept, plan.deviceNewestKept);
+    expect(rest.orphanMarkers, plan.orphanMarkers);
+    expect(plan.withoutFileIds(const {}).toDelete, plan.toDelete);
+  });
+
+  test('withoutFileIds keeps a duplicate of the same name', () {
+    final files = [for (var d = 1; d <= 7; d++) _backup(d)];
+    final twin = CloudFileInfo(
+      id: 'twin-of-oldest',
+      name: files.first.name,
+      modifiedTime: files.first.modifiedTime,
+      sizeBytes: 100,
+    );
+    final plan = _plan([...files, twin]);
+    expect(plan.toDelete.map((c) => c.file.id), contains(twin.id));
+
+    final rest = plan.withoutFileIds({files.first.id});
+
+    expect(rest.toDelete.map((c) => c.file.id), contains(twin.id));
+    expect(
+      rest.toDelete.map((c) => c.file.id),
+      isNot(contains(files.first.id)),
+    );
+  });
 }

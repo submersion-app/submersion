@@ -2894,6 +2894,41 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return '最新の $keep 件を残すと、これらが削除されます(合計 $size)。';
+  }
+
+  @override
+  String get backup_retention_section_device => 'このデバイスで作成';
+
+  @override
+  String get backup_retention_section_cloud => 'クラウドフォルダのその他のバックアップ';
+
+  @override
+  String get backup_retention_where_device => 'このデバイス';
+
+  @override
+  String get backup_retention_where_deviceAndCloud => 'このデバイスとクラウドフォルダ';
+
+  @override
+  String get backup_retention_where_cloud => 'クラウドフォルダ';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '古いバックアップを $count 件削除しました',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'アプリ更新前のバックアップは数えません。最新の $count 件が保持されます。';
+  }
+
+  @override
   String get backup_section_history => '履歴';
 
   @override

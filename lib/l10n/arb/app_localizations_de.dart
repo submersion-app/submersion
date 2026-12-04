@@ -2994,6 +2994,44 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Wenn die letzten $keep Sicherungen behalten werden, werden diese entfernt ($size insgesamt).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Auf diesem Gerät erstellt';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Weitere Sicherungen im Cloud-Ordner';
+
+  @override
+  String get backup_retention_where_device => 'Auf diesem Gerät';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Auf diesem Gerät und im Cloud-Ordner';
+
+  @override
+  String get backup_retention_where_cloud => 'Im Cloud-Ordner';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count alte Sicherungen entfernt',
+      one: '$count alte Sicherung entfernt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Sicherungen vor einem App-Update werden nicht mitgezählt; die letzten $count bleiben erhalten.';
+  }
+
+  @override
   String get backup_section_history => 'Verlauf';
 
   @override

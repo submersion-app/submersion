@@ -3093,6 +3093,48 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'الاحتفاظ بآخر $keep نسخ احتياطية يزيل هذه ($size إجمالًا).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'أُنشئت على هذا الجهاز';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'نسخ احتياطية أخرى في مجلد السحابة';
+
+  @override
+  String get backup_retention_where_device => 'على هذا الجهاز';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'على هذا الجهاز وفي مجلد السحابة';
+
+  @override
+  String get backup_retention_where_cloud => 'في مجلد السحابة';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُزيلت $count نسخة قديمة',
+      many: 'أُزيلت $count نسخة قديمة',
+      few: 'أُزيلت $count نسخ قديمة',
+      two: 'أُزيلت نسختان قديمتان',
+      one: 'أُزيلت نسخة قديمة واحدة',
+      zero: 'لم تُزل أي نسخة قديمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'لا تُحتسب النسخ الاحتياطية المأخوذة قبل تحديث التطبيق؛ يُحتفظ بآخر $count منها.';
+  }
+
+  @override
   String get backup_section_history => 'السجل';
 
   @override

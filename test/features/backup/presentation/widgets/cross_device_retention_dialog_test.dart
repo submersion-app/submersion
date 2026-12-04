@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/features/backup/data/services/backup_attribution.dart';
 import 'package:submersion/features/backup/data/services/cross_device_retention.dart';
+import 'package:submersion/features/backup/domain/entities/backup_record.dart';
+import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
 import 'package:submersion/features/backup/presentation/widgets/cross_device_retention_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -61,8 +63,11 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () async =>
-                  result = await showCrossDeviceRetentionDialog(context, plan),
+              onPressed: () async => result = await showRetentionConfirmDialog(
+                context,
+                keepCount: plan.keepCount,
+                cloudPlan: plan,
+              ),
               child: const Text('open'),
             ),
           ),
@@ -141,6 +146,140 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(result, isFalse);
+  });
+
+  group("this device's backups (issue #5304)", () {
+    BackupRecord record(int day, {bool local = true, bool cloud = false}) =>
+        BackupRecord(
+          id: 'r$day',
+          filename: 'submersion_backup_2026-08-0${day}_091400.db',
+          timestamp: DateTime(2026, 8, day, 9, 14),
+          sizeBytes: 50 * 1024 * 1024,
+          location: BackupLocation.local,
+          diveCount: 1,
+          siteCount: 1,
+          localPath: local ? 'backup_$day.db' : null,
+          cloudFileId: cloud ? 'c$day' : null,
+        );
+
+    Future<void> openLocal(
+      WidgetTester tester,
+      List<BackupRecord> local, {
+      CrossDeviceRetentionPlan? cloudPlan,
+    }) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () async =>
+                    result = await showRetentionConfirmDialog(
+                      context,
+                      keepCount: 5,
+                      cloudPlan: cloudPlan,
+                      local: local,
+                    ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('says where each one is, without headers when alone', (
+      tester,
+    ) async {
+      await openLocal(tester, [
+        record(3),
+        record(2, cloud: true),
+        record(1, local: false, cloud: true),
+      ]);
+      expect(find.text('Remove 3 backups?'), findsOneWidget);
+      expect(
+        find.text('Keeping the last 5 backups removes these (150 MB in all).'),
+        findsOneWidget,
+      );
+      expect(find.text('On this device'), findsOneWidget);
+      expect(
+        find.text('On this device and in the cloud folder'),
+        findsOneWidget,
+      );
+      expect(find.text('In the cloud folder'), findsOneWidget);
+      expect(find.text('Made on this device'), findsNothing);
+    });
+
+    testWidgets('a long list builds only the rows on screen', (tester) async {
+      final many = [
+        for (var i = 0; i < 2000; i++)
+          BackupRecord(
+            id: 'm$i',
+            filename: 'submersion_backup_$i.db',
+            timestamp: DateTime(2020).add(Duration(hours: i)),
+            sizeBytes: 1024,
+            location: BackupLocation.local,
+            diveCount: 1,
+            siteCount: 1,
+            localPath: 'b$i.db',
+          ),
+      ];
+      await openLocal(tester, many);
+
+      expect(find.text('Remove 2000 backups?'), findsOneWidget);
+      expect(find.byType(ListTile), findsWidgets);
+      expect(
+        tester.widgetList(find.byType(ListTile)).length,
+        lessThan(100),
+        reason: 'rows past the viewport are not built',
+      );
+      expect(find.text('Remove 2000 backups'), findsOneWidget);
+    });
+
+    testWidgets('a copy in another account counts as a cloud copy '
+        '(PR #5305 review)', (tester) async {
+      const extra = [ExtraCloudCopy(accountId: 'acct-b', fileId: 'x')];
+      await openLocal(tester, [
+        record(3).copyWith(extraCloudCopies: extra),
+        record(2, local: false).copyWith(extraCloudCopies: extra),
+      ]);
+      expect(
+        find.text('On this device and in the cloud folder'),
+        findsOneWidget,
+      );
+      expect(find.text('In the cloud folder'), findsOneWidget);
+      expect(find.text('On this device'), findsNothing);
+    });
+
+    testWidgets('an old record naming neither copy gets no place', (
+      tester,
+    ) async {
+      await openLocal(tester, [record(3, local: false)]);
+      expect(find.text('Remove 1 backup?'), findsOneWidget);
+      expect(find.text('In the cloud folder'), findsNothing);
+      expect(find.text('On this device'), findsNothing);
+    });
+
+    testWidgets('with a cloud plan too, both are headed and counted', (
+      tester,
+    ) async {
+      await openLocal(tester, [record(3)], cloudPlan: _plan(pinnedKept: 0));
+      expect(find.text('Remove 4 backups?'), findsOneWidget);
+      expect(find.text('Made on this device'), findsOneWidget);
+      expect(find.text('Other backups in the cloud folder'), findsOneWidget);
+      expect(
+        find.text('Keeping the last 5 backups removes these (374 MB in all).'),
+        findsOneWidget,
+      );
+      expect(find.text('Remove 4 backups'), findsOneWidget);
+    });
   });
 
   testWidgets('the remove button returns true', (tester) async {

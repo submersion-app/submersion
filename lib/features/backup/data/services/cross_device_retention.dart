@@ -87,6 +87,23 @@ class CrossDeviceRetentionPlan {
       toDelete.fold(0, (sum, c) => sum + (c.file.sizeBytes ?? 0));
 
   bool get isEmpty => toDelete.isEmpty;
+
+  /// This plan without the files whose id is in [fileIds]: those another
+  /// step removes already (issue #5304), so they are neither listed nor
+  /// counted twice. Matched by id, not by name, so a duplicate of the same
+  /// name (Google Drive allows them) stays in the plan. Everything else is
+  /// kept as planned.
+  CrossDeviceRetentionPlan withoutFileIds(Set<String> fileIds) =>
+      CrossDeviceRetentionPlan(
+        keepCount: keepCount,
+        toDelete: [
+          for (final c in toDelete)
+            if (!fileIds.contains(c.file.id)) c,
+        ],
+        orphanMarkers: orphanMarkers,
+        pinnedKept: pinnedKept,
+        deviceNewestKept: deviceNewestKept,
+      );
 }
 
 /// Plans a prune of [listing] down to the newest [keepCount] unpinned

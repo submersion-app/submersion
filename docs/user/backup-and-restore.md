@@ -104,7 +104,7 @@ to choose that account for the copy first.
 
 | Setting | What it does | Default |
 |---------|--------------|---------|
-| **Keep the last {n} backups** | 5, 10, 15, 20 or 30; older unpinned backups are removed. Shows how much space your backups use. | 10 |
+| **Keep the last {n} backups** | 5, 10, 15, 20 or 30; older unpinned backups are removed. Lowering the number lists the backups that would go and removes them right away once you confirm; **Cancel** keeps the old number. Backups saved before an app upgrade are not counted (see below). Shows how much space your backups use. | 10 |
 | **Backup folder on this device** | **Default location**, or a folder you choose with **Change**; **Use default** goes back. Choosing a folder never turns the copy off, and both can be on. | Default location |
 | **Save a backup file** | A sheet with an optional note, **Save to a folder** (a folder, a cloud drive or a connected disk) and **Share** (the system share sheet; not on Windows and Linux). | |
 | **Password protection** | Encrypts backup files (see below). | Off |
