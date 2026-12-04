@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
@@ -207,6 +208,31 @@ void main() {
     },
   );
 
+  test('a started scan put back keeps being started when its place '
+      'arrives late', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    final viewer = service.request(video('v1'));
+    await waitUntil(() async => engine.detectCalls.length == 1);
+    final changing = Completer<void>();
+    final change = service.changePack(() => changing.future);
+    final gate = engine.videoGate!;
+    engine.videoGate = null;
+    gate.complete();
+    await waitUntil(() async => service.progressOf('v1') == null);
+    // The dive finished loading: the queued request takes its place.
+    unawaited(
+      service.request(video('v1'), location: const GeoPoint(20.5, -86.9)),
+    );
+    expect(service.cancelPending('v1'), isTrue);
+    await viewer;
+    changing.complete();
+    await change;
+    await waitUntil(() async => !service.isBusy('v1'));
+    expect(storedReads, ['v1']);
+    expect(await complete('v1'), isTrue);
+  });
+
   test('a photo the diver opens comes before a carried-on scan', () async {
     oneFish();
     carry(['v1']);
@@ -381,6 +407,22 @@ void main() {
       await viewer;
       expect(await complete('v1'), isTrue);
       expect(service.isBusy('v1'), isFalse);
+    });
+
+    test('leaving again after taking over a running carry-on carries it '
+        'on again', () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      carry(['v1']);
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      final viewer = service.request(video('v1'));
+      expect(service.cancelPending('v1'), isTrue);
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      await viewer;
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
     });
 
     test('a Find species item is served while carry-ons are held', () async {

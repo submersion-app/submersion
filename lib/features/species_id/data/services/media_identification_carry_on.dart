@@ -67,7 +67,7 @@ extension CarryOnLane on MediaIdentificationService {
     _carryOnWaiting = {
       job.item.id: _Job.carriedOn(
         job.item,
-        job.location,
+        job.wasCarriedOn ? job.carriedOnLocation : job.location,
         job.generation,
         resolve,
       ),
@@ -77,12 +77,12 @@ extension CarryOnLane on MediaIdentificationService {
   }
 
   /// Something else asks for [mediaId] while it waits in the carry-on lane
-  /// (the viewer, or a run): its request takes the place. Returns whether
-  /// one was waiting.
-  bool _takeOverCarryOn(String mediaId) {
+  /// (the viewer, or a run): its request takes the place. Returns the job
+  /// that was waiting, or null.
+  _Job? _takeOverCarryOn(String mediaId) {
     final job = _carryOnWaiting.remove(mediaId);
     job?.done.complete();
-    return job != null;
+    return job;
   }
 
   /// The app is in the foreground again: carried-on scans go on.

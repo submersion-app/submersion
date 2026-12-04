@@ -18,10 +18,8 @@ import 'species_id_fakes.dart';
 void main() {
   late ValueNotifier<VideoPlayerValue> playback;
   late BackgroundHolds holds;
-  late bool flagBefore;
 
   setUp(() {
-    flagBefore = marineLifeIdEnabled;
     marineLifeIdEnabled = true;
     holds = BackgroundHolds();
     playback = ValueNotifier(
@@ -32,7 +30,7 @@ void main() {
     );
   });
   tearDown(() {
-    marineLifeIdEnabled = flagBefore;
+    resetMarineLifeIdEnabled();
     playback.dispose();
     holds.dispose();
   });

@@ -47,9 +47,13 @@ extension RunLane on MediaIdentificationService {
     if (!fresh) {
       if (running != null && running.carryOn && running.item.id == item.id) {
         running.cancelled = true;
-        job.wasCarriedOn = true;
-      } else {
-        job.wasCarriedOn = _takeOverCarryOn(item.id);
+        job
+          ..wasCarriedOn = true
+          ..carriedOnLocation = running.location;
+      } else if (_takeOverCarryOn(item.id) case final taken?) {
+        job
+          ..wasCarriedOn = true
+          ..carriedOnLocation = taken.location;
       }
     }
     final replaced = _runWaiting.remove(item.id);
@@ -191,6 +195,10 @@ class _Job {
   /// background (issue #5334): cancelling it hands the scan back.
   var wasCarriedOn = false;
 
+  /// Where the scan it took over was taken, which it carries on with when
+  /// handed back, whatever place the run gave.
+  GeoPoint? carriedOnLocation;
+
   /// A carried-on scan stopped for the background once already while the
   /// app was in the foreground: a second such stop waits for the app to
   /// come back.
@@ -229,15 +237,19 @@ class _Job {
     int generation, {
     bool byHand = false,
     bool fresh = false,
-  }) => _Job(
-    item,
-    location,
-    generation,
-    done,
-    fromRun,
-    resolveImage,
-    resolveVideo,
-    this.byHand || byHand,
-    this.fresh || fresh,
-  )..wasFresh = wasFresh;
+  }) =>
+      _Job(
+          item,
+          location,
+          generation,
+          done,
+          fromRun,
+          resolveImage,
+          resolveVideo,
+          this.byHand || byHand,
+          this.fresh || fresh,
+        )
+        ..wasFresh = wasFresh
+        // Started already: left now, it carries on in the background.
+        ..started = started;
 }

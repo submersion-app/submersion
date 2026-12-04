@@ -305,6 +305,9 @@ Future<void> sweepIdentificationOrphansAtLaunch(
 /// media the sweep is purging into the logbook and publishes it again;
 /// then the naming bars, then the backfill. Never throws.
 Future<void> runIdentificationLaunchSteps(ProviderContainer container) async {
+  // Fixed before anything can start a scan (issue #5334): a scan begun
+  // from here on is one this version carries on.
+  await initCarryOnCutoffAtLaunch(container);
   await sweepIdentificationOrphansAtLaunch(
     container.read(identificationCleanupProvider),
   );

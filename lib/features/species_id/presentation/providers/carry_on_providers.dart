@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -10,7 +12,14 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/services/media_location.dart';
+import 'package:submersion/features/media/presentation/providers/network_video_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
+import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/data/services/background_holds.dart';
@@ -32,27 +41,84 @@ final backgroundHoldsProvider = Provider<BackgroundHolds>((ref) {
   return holds;
 });
 
-/// The video [item] through [open], only when [onDevice] says a copy of it
-/// is on this device: a scan carried on in the background never starts a
-/// download (issue #5334).
+/// The video [item] read from the copy [pathOf] finds on this device, one
+/// call at a time through [access]; null when [pathOf] finds none. A scan
+/// carried on in the background never starts a download (issue #5334).
 Future<VideoFileReader?> storedVideoReaderOf(
   MediaItem item, {
-  required Future<bool> Function(MediaItem item) onDevice,
-  required Future<VideoFileReader?> Function(MediaItem item) open,
-}) async => await onDevice(item) ? open(item) : null;
+  required Future<String?> Function(MediaItem item) pathOf,
+  required Future<T?> Function<T>(
+    String path,
+    Future<T> Function(String path) read,
+  )
+  access,
+}) async {
+  final path = await pathOf(item);
+  if (path == null) return null;
+  return <T>(Future<T> Function(String path) read) => access<T>(path, read);
+}
 
-/// [storedVideoReaderOf] for the app: a local file, a Photos original held
-/// here, or a copy already cached, opened as a Find species run opens it.
-Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) =>
-    storedVideoReaderOf(
-      item,
-      onDevice: (item) => isOnDevice(
-        item,
-        libraryOriginalHere: ref.read(libraryOriginalHereProvider),
-        cachedHere: ref.read(mediaCachedHereProvider),
-      ),
-      open: (item) => runVideoFileOf(ref, item),
-    );
+/// Where a copy of the video [item] is on this device, found only where
+/// finding it downloads nothing: a Photos original held here, a local file,
+/// a network video played before, or a media store copy already cached.
+/// Null otherwise, and on any failure.
+Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
+  try {
+    if (item.platformAssetId != null &&
+        await ref.read(libraryOriginalHereProvider)(item)) {
+      final resolved = await ref
+          .read(assetResolutionServiceProvider)
+          .resolveAssetId(item);
+      final id = resolved.localAssetId;
+      if (resolved.status == ResolutionStatus.resolved && id != null) {
+        final path = await ref.read(photoPickerServiceProvider).getFilePath(id);
+        if (path != null) return path;
+      }
+    }
+    final local = item.localPath;
+    if (local != null && await File(local).exists()) return local;
+    if (isNetworkVideo(item)) {
+      final url = Uri.tryParse(item.url!);
+      if (url != null) {
+        final file = await ref
+            .read(networkVideoCacheProvider)
+            .cachedFileOf(url);
+        if (await file.exists() && await file.length() > 0) return file.path;
+      }
+    }
+    final hash = item.contentHash;
+    if (hash != null && hash.isNotEmpty) {
+      final cache = (await ref.read(mediaStoreRuntimeProvider.future))?.cache;
+      final file =
+          await cache?.get(hash, MediaCacheKind.original) ??
+          (readsStoreRendition(item)
+              ? await cache?.get(hash, MediaCacheKind.rendition)
+              : null);
+      if (file != null) return file.path;
+    }
+  } on Object catch (e) {
+    _log.debug('Could not find a copy of ${item.id} here', error: e);
+  }
+  return null;
+}
+
+/// [storedVideoReaderOf] for the app, through [onDeviceVideoPathOf].
+Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) {
+  final access = ref.read(videoFileAccessProvider);
+  return storedVideoReaderOf(
+    item,
+    pathOf: (item) => onDeviceVideoPathOf(ref, item),
+    access: <T>(String path, Future<T> Function(String path) read) =>
+        access<T>(path: path, bookmarkRef: item.bookmarkRef, read: read),
+  );
+}
+
+/// The moment this device first carried scans on ([carryOnCutoff]), worked
+/// out once per app session, so sweeps that overlap (the launch's and a
+/// logbook opened meanwhile) never write or use different ones.
+final carryOnCutoffProvider = FutureProvider<DateTime>(
+  (ref) => carryOnCutoff(ref.read(sharedPreferencesProvider), DateTime.now),
+);
 
 /// Whether the app is in the foreground now: resumed, or not told yet (at
 /// start, before the first lifecycle change).
@@ -106,8 +172,7 @@ final unfinishedScanResumerProvider = Provider<Future<int> Function()>(
           visionVideoRuns(defaultTargetPlatform) &&
           await ref.read(installedSpeciesPackProvider.future) != null,
       deviceId: syncDeviceIdOrNull,
-      cutoff: () =>
-          carryOnCutoff(ref.read(sharedPreferencesProvider), DateTime.now),
+      cutoff: () => ref.read(carryOnCutoffProvider.future),
       unfinished: ref
           .read(mediaIdentificationRepositoryProvider)
           .unfinishedVideoMediaIds,
@@ -119,6 +184,17 @@ final unfinishedScanResumerProvider = Provider<Future<int> Function()>(
     );
   },
 );
+
+/// Writes the carry-on cutoff on the first launch of this version, whether
+/// or not scans can be carried on yet (issue #5334). Never throws.
+Future<void> initCarryOnCutoffAtLaunch(ProviderContainer container) async {
+  if (!marineLifeIdEnabled) return;
+  try {
+    await container.read(carryOnCutoffProvider.future);
+  } on Object catch (e) {
+    _log.debug('Could not keep the carry-on cutoff', error: e);
+  }
+}
 
 /// Carries on, at app start and in each logbook opened after, the scans
 /// left unfinished (issue #5334). Never throws.
