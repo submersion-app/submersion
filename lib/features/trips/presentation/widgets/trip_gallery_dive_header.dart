@@ -30,7 +30,7 @@ class TripGalleryDiveHeader extends ConsumerWidget {
   final bool expanded;
   final VoidCallback onToggle;
 
-  static const EdgeInsets _padding = EdgeInsets.fromLTRB(
+  static const EdgeInsetsDirectional _padding = EdgeInsetsDirectional.fromSTEB(
     Spacing.s12,
     Spacing.s16,
     Spacing.s8,

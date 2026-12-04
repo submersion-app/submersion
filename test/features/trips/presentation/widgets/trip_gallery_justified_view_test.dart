@@ -217,6 +217,24 @@ void main() {
     );
   });
 
+  testWidgets('the header pads from its start edge in RTL', (tester) async {
+    // The padding flips with the row, as the ExpansionTile's did.
+    await pump(tester, {
+      dive('d1', 3, DateTime(2026, 5, 3), site: 'Blue Corner'): [
+        photo('a', 'd1', 400, 300),
+      ],
+    });
+    final padding = tester.widget<Padding>(
+      find
+          .descendant(
+            of: find.byType(TripGalleryDiveHeader),
+            matching: find.byType(Padding),
+          )
+          .first,
+    );
+    expect(padding.padding, isA<EdgeInsetsDirectional>());
+  });
+
   testWidgets('dives on the same start time keep one order', (tester) async {
     final when = DateTime(2026, 5, 3, 9);
     await pump(tester, {
