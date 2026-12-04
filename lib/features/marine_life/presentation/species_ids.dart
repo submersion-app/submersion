@@ -684,4 +684,7 @@ const List<String> kBuiltInSpeciesIds = [
   'sp_curly_leaf_pondweed',
   'sp_water_hyacinth',
   'sp_common_reed',
+  'sp_red_scorpionfish',
+  'sp_mediterranean_parrotfish',
+  'sp_two_banded_seabream',
 ];

@@ -54013,6 +54013,28 @@ class AppLocalizationsHu extends AppLocalizations {
       'Magas, tollas bugájú fűféle, sűrű nádasokat alkot a tópartokon; víz alatti szárai ivadékoknak és szitakötőlárváknak adnak menedéket.';
 
   @override
+  String get species_red_scorpionfish_name => 'Nagy sziklahal';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Nagy, vörösen foltos skorpióhal bőrlebenyekkel a fején és mérges tüskékkel, amely mozdulatlanul fekszik a Földközi-tenger és a Kelet-Atlanti-óceán sziklás aljzatán.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Földközi-tengeri papagájhal';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'A Földközi-tenger és a Kelet-Atlanti-óceán papagájhala, amelynél a nőstény a színes, vörös, a feje mögött sárga nyeregfolttal, míg a hím egyszerű szürke.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Kétsávos gyűrűskeszeg';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Ezüstös tengeri keszeg két széles fekete sávval, egyikkel a tarkóján, másikkal a farka előtt, amely rajokban úszik a Földközi-tenger és a Kelet-Atlanti-óceán sziklás zátonyai fölött.';
+
+  @override
   String get common_action_done => 'Kész';
 
   @override

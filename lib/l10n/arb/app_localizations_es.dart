@@ -54356,6 +54356,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'Gramínea alta de penachos plumosos que forma densos carrizales en las orillas de los lagos; sus tallos sumergidos refugian alevines y larvas de libélula.';
 
   @override
+  String get species_red_scorpionfish_name => 'Cabracho';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Gran escorpénido rojo y moteado con apéndices carnosos en la cabeza y espinas venenosas, que reposa inmóvil en fondos rocosos del Mediterráneo y el Atlántico oriental.';
+
+  @override
+  String get species_mediterranean_parrotfish_name => 'Vieja canaria';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Pez loro del Mediterráneo y el Atlántico oriental en el que la hembra es la colorida, roja con una mancha amarilla tras la cabeza, mientras que el macho es de un gris apagado.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Mojarra';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Sargo plateado con dos anchas bandas negras, una en la nuca y otra delante de la cola, que forma bancos sobre arrecifes rocosos del Mediterráneo y el Atlántico oriental.';
+
+  @override
   String get common_action_done => 'Listo';
 
   @override

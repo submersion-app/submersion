@@ -54331,6 +54331,28 @@ class AppLocalizationsIt extends AppLocalizations {
       'Alta graminacea dai pennacchi piumosi che forma fitti canneti lungo le rive dei laghi; i suoi fusti sommersi riparano avannotti e larve di libellula.';
 
   @override
+  String get species_red_scorpionfish_name => 'Scorfano rosso mediterraneo';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Grande scorfano rosso marmorizzato con appendici carnose sul capo e spine velenose, immobile sui fondali rocciosi del Mediterraneo e dell\'Atlantico orientale.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Pesce pappagallo mediterraneo';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Pesce pappagallo del Mediterraneo e dell\'Atlantico orientale in cui è la femmina a essere colorata, rossa con una sella gialla dietro il capo, mentre il maschio resta grigio.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Sarago fasciato';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Sarago argenteo con due ampie fasce nere, una sulla nuca e una davanti alla coda, che si muove in branchi sopra le scogliere rocciose del Mediterraneo e dell\'Atlantico orientale.';
+
+  @override
   String get common_action_done => 'Fatto';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/app_enums.dart';
 import 'package:submersion/features/marine_life/data/services/species_seed_service.dart';
 
 final _assetPath = p.join('assets', 'data', 'species.json');
@@ -35,6 +36,27 @@ void main() {
     for (final entry in catalog.retired.entries) {
       expect(ids, isNot(contains(entry.key)), reason: entry.key);
       expect(ids, contains(entry.value), reason: entry.value);
+    }
+  });
+
+  test('carries the Mediterranean species divers suggested', () async {
+    // Issues #5274, #4330 and #4334, added in catalog version 4.
+    final catalog = SpeciesSeedService.parseCatalog(
+      await File(_assetPath).readAsString(),
+    );
+    expect(catalog.version, greaterThanOrEqualTo(4));
+    final byId = {for (final s in catalog.species) s.id: s};
+    const expected = {
+      'sp_red_scorpionfish': 'Scorpaena scrofa',
+      'sp_mediterranean_parrotfish': 'Sparisoma cretense',
+      'sp_two_banded_seabream': 'Diplodus vulgaris',
+    };
+    for (final entry in expected.entries) {
+      final species = byId[entry.key];
+      expect(species, isNotNull, reason: entry.key);
+      expect(species!.scientificName, entry.value);
+      expect(species.category, SpeciesCategory.fish);
+      expect(species.taxonomyClass, 'Actinopterygii');
     }
   });
 

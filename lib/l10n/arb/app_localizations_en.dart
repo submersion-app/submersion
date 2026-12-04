@@ -53524,6 +53524,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae.';
 
   @override
+  String get species_red_scorpionfish_name => 'Red Scorpionfish';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Mediterranean Parrotfish';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Two-banded Seabream';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.';
+
+  @override
   String get common_action_done => 'Done';
 
   @override
