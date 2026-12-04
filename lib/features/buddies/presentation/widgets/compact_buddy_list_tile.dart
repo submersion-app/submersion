@@ -139,9 +139,10 @@ class CompactBuddyListTile extends ConsumerWidget {
                                 BuddyField.diveCount,
                               ),
                             ),
-                            // The favorite (issue #1336), shown whatever the
-                            // bulk selection; set on the buddy's page.
+                            // The favorite (issue #1336), shown and tappable
+                            // whatever the bulk selection; saves at once.
                             BuddyFavoriteButton(
+                              buddyId: buddy.id,
                               isFavorite: buddy.isFavorite,
                               iconSize: 18,
                               unselectedColor: secondaryTextColor,

@@ -83,6 +83,10 @@ class SettingsKeys {
   static const String healthMetricsDiver = 'health_metrics_diver';
   static const String healthImportWatermark = 'health_import_watermark_ms';
   static const String healthReviewAnnounced = 'health_review_announced';
+  // Save dives to Apple Health (issue #2931), device-local: the diver the
+  // switch is bound to, and the first day it saves, as wall-clock-UTC millis.
+  static const String healthExportDiver = 'health_export_diver';
+  static const String healthExportSince = 'health_export_since_ms';
   // Which dives this device saved to Apple Health (issue #2931): a JSON map
   // of dive id to workout and sync version.
   static const String healthExportRecords = 'health_export_records';
@@ -750,6 +754,10 @@ class AppSettings implements UnitFormatterSettings {
   /// computer such as the Halcyon Symbios logs (issue #5098).
   final bool defaultShowTrim;
 
+  /// Default visibility of the deco zone line on the dive profile and the
+  /// planner's graph (issue #5275).
+  final bool defaultShowDecoZone;
+
   /// The dive types this diver starred, listed first in the dive type
   /// pickers (issue #4413). Ids that match no type are ignored.
   final Set<String> favouriteDiveTypeIds;
@@ -1094,6 +1102,7 @@ class AppSettings implements UnitFormatterSettings {
     this.defaultShowAveloGasRemaining = false,
     this.defaultShowComputerRmv = false,
     this.defaultShowTrim = false,
+    this.defaultShowDecoZone = false,
     this.favouriteDiveTypeIds = const {},
     this.defaultShowEstimatedTankPressure = true,
     this.defaultShowAscentRateLine = false,
@@ -1349,6 +1358,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? defaultShowAveloGasRemaining,
     bool? defaultShowComputerRmv,
     bool? defaultShowTrim,
+    bool? defaultShowDecoZone,
     Set<String>? favouriteDiveTypeIds,
     bool? defaultShowEstimatedTankPressure,
     bool? defaultShowAscentRateLine,
@@ -1617,6 +1627,7 @@ class AppSettings implements UnitFormatterSettings {
       defaultShowComputerRmv:
           defaultShowComputerRmv ?? this.defaultShowComputerRmv,
       defaultShowTrim: defaultShowTrim ?? this.defaultShowTrim,
+      defaultShowDecoZone: defaultShowDecoZone ?? this.defaultShowDecoZone,
       favouriteDiveTypeIds: favouriteDiveTypeIds ?? this.favouriteDiveTypeIds,
       defaultShowEstimatedTankPressure:
           defaultShowEstimatedTankPressure ??
@@ -3591,6 +3602,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setDefaultShowTrim(bool value) =>
       _update((s) => s.copyWith(defaultShowTrim: value));
+
+  Future<void> setDefaultShowDecoZone(bool value) =>
+      _update((s) => s.copyWith(defaultShowDecoZone: value));
 
   Future<void> setDefaultShowEstimatedTankPressure(bool value) =>
       _update((s) => s.copyWith(defaultShowEstimatedTankPressure: value));

@@ -2989,6 +2989,44 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Az utolsó $keep biztonsági mentés megtartása ezeket eltávolítja (összesen $size).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Ezen az eszközön készült';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'További mentések a felhőmappában';
+
+  @override
+  String get backup_retention_where_device => 'Ezen az eszközön';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'Ezen az eszközön és a felhőmappában';
+
+  @override
+  String get backup_retention_where_cloud => 'A felhőmappában';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count régi biztonsági mentés eltávolítva',
+      one: '$count régi biztonsági mentés eltávolítva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Az alkalmazásfrissítés előtt készült mentések nem számítanak bele; az utolsó $count megmarad.';
+  }
+
+  @override
   String get backup_section_history => 'Előzmények';
 
   @override
@@ -5987,6 +6025,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Kezdődik: $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Még nincsenek hozzákapcsolt képzési merülések';
 
@@ -6217,13 +6260,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get courses_status_completed => 'Befejezve';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days nap a kezdés óta';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap a kezdés óta',
+      one: '1 nap a kezdés óta',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days nap';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap',
+      one: '$days nap',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6233,6 +6288,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days nap múlva kezdődik',
+      one: 'Holnap kezdődik',
+      zero: 'Ma kezdődik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Közelgő';
 
   @override
   String courses_template_addsCount(int count) {
@@ -8050,7 +8120,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Futásidő';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Víz hőm.';
+  String get diveLog_detail_stat_minWaterTemp => 'Min víz hőm.';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'átl. $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'max $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9285,6 +9365,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (komputer)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Dekózóna';
 
   @override
   String get diveLog_legend_label_trim => 'Trimm';
@@ -11483,7 +11566,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Időtartam';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Víz hőm.';
+  String get diveLog_sources_row_minWaterTemp => 'Min víz hőm.';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23342,6 +23425,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerCanvas_results_failed => 'Nem sikerült kiszámítani';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Dekózóna kezdete: $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'Nincs szükség dekompresszióra';
 
   @override
@@ -23538,6 +23626,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'A profil mutatja a felhajtóerőt';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'A profil mutatja a dekózónát';
 
   @override
   String get settings_conflict_field_defaultShowTrim =>
@@ -25139,6 +25231,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (komputer)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Dekózóna';
 
   @override
   String get settings_appearance_metric_trim => 'Trimm';
@@ -29045,6 +29140,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Tervezett legnagyobb mélység';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Tervezett merülési idő a táblázatban';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
@@ -41259,6 +41358,37 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_appleHealth_metrics_subtitle =>
       'Hozzáadja a szívfrekvenciát minden merülés alatt és után, az éjszakai HRV-t és az előtte lévő alvást.';
+
+  @override
+  String get settings_appleHealth_export_title =>
+      'Merülések mentése az Apple Healthbe';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Az új és szerkesztett merülések búvárkodás edzésként jelennek meg az Apple Healthben és a Fitneszben. Elégetett energia nem kerül mentésre, így alig számítanak bele a Mozgás körbe.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Merülések ettől: $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Korábbi merülések mentése is';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Válaszd ki az első dátumot, amelytől merüléseket mentsünk';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Merülések mentése az Apple Healthbe: $done / $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Mentve: $saved. Kihagyva: $skipped.';
+  }
 
   @override
   String settings_appleHealth_boundDiver(String name) {
@@ -66558,6 +66688,13 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'A jelenlegi mélységben hátralévő percek, mielőtt a modell dekompressziós megállókat ír elő. Csökken, amíg a búvár mélyen marad, és felemelkedéskor újra nő.';
+
+  @override
+  String get info_term_decoZone_label => 'Dekózóna';
+
+  @override
+  String get info_term_decoZone_body =>
+      'Az a mélység, ahol a leginkább telített szövet éppen a környezeti nyomáson van. Ennél sekélyebben már dekompresszálsz.';
 
   @override
   String get info_term_ceiling_label => 'Plafon';

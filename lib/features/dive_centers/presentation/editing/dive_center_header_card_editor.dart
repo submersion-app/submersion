@@ -11,6 +11,7 @@ import 'package:submersion/shared/widgets/profile_photo/profile_photo_picker.dar
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
 
 /// The agencies a centre can be affiliated with, as the form offers them.
 const List<String> diveCenterAffiliationChoices = [
@@ -191,7 +192,7 @@ class _DiveCenterHeaderCardEditorState
             TextField(
               key: const ValueKey('dive-center-edit-name'),
               controller: _name.controller,
-              autofocus: true,
+              autofocus: RecordCardFrameScope.autofocusOf(context),
               decoration: InputDecoration(
                 labelText: l10n.diveCenters_field_nameRequired,
                 hintText: l10n.diveCenters_hint_name,

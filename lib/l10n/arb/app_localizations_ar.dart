@@ -3093,6 +3093,48 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'الاحتفاظ بآخر $keep نسخ احتياطية يزيل هذه ($size إجمالًا).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'أُنشئت على هذا الجهاز';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'نسخ احتياطية أخرى في مجلد السحابة';
+
+  @override
+  String get backup_retention_where_device => 'على هذا الجهاز';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'على هذا الجهاز وفي مجلد السحابة';
+
+  @override
+  String get backup_retention_where_cloud => 'في مجلد السحابة';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُزيلت $count نسخة قديمة',
+      many: 'أُزيلت $count نسخة قديمة',
+      few: 'أُزيلت $count نسخ قديمة',
+      two: 'أُزيلت نسختان قديمتان',
+      one: 'أُزيلت نسخة قديمة واحدة',
+      zero: 'لم تُزل أي نسخة قديمة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'لا تُحتسب النسخ الاحتياطية المأخوذة قبل تحديث التطبيق؛ يُحتفظ بآخر $count منها.';
+  }
+
+  @override
   String get backup_section_history => 'السجل';
 
   @override
@@ -6109,6 +6151,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'تبدأ في $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'لا توجد غطسات تدريبية مربوطة بعد';
 
@@ -6333,13 +6380,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_status_completed => 'مكتمل';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days يوم منذ البدء';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم منذ البدء',
+      many: '$days يومًا منذ البدء',
+      few: '$days أيام منذ البدء',
+      two: 'يومان منذ البدء',
+      one: 'يوم واحد منذ البدء',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days يوم';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days يوم',
+      many: '$days يومًا',
+      few: '$days أيام',
+      two: 'يومان',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6349,6 +6414,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status، $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'تبدأ بعد $days يوم',
+      many: 'تبدأ بعد $days يومًا',
+      few: 'تبدأ بعد $days أيام',
+      two: 'تبدأ بعد يومين',
+      one: 'تبدأ غدًا',
+      zero: 'تبدأ اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'قادمة';
 
   @override
   String courses_template_addsCount(int count) {
@@ -8209,7 +8292,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'وقت التشغيل';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'درجة حرارة الماء';
+  String get diveLog_detail_stat_minWaterTemp => 'أدنى حرارة للماء';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'المتوسط $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'الأعلى $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9439,6 +9532,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (الكمبيوتر)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'نطاق تخفيف الضغط';
 
   @override
   String get diveLog_legend_label_trim => 'الوضعية';
@@ -11676,7 +11772,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_sources_row_duration => 'المدة';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'حرارة الماء';
+  String get diveLog_sources_row_minWaterTemp => 'أدنى حرارة للماء';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23842,6 +23938,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerCanvas_results_failed => 'تعذّر الحساب';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'يبدأ نطاق تخفيف الضغط من $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'لا يلزم تخفيف الضغط';
 
   @override
@@ -24036,6 +24137,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'الملف يعرض الطفو';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'الملف يعرض نطاق تخفيف الضغط';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'الملف يعرض الوضعية';
@@ -25650,6 +25755,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (الكمبيوتر)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'نطاق تخفيف الضغط';
 
   @override
   String get settings_appearance_metric_trim => 'الوضعية';
@@ -29526,6 +29634,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => 'أقصى عمق مخطط';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'المدة المخططة في الجدول';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'المدة المخططة';
@@ -42043,6 +42155,35 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_appleHealth_metrics_subtitle =>
       'يضيف معدل ضربات القلب أثناء كل غوصة وبعدها، وتقلب معدل ضربات القلب الليلي، والنوم الذي يسبقها.';
+
+  @override
+  String get settings_appleHealth_export_title => 'حفظ الغطسات في Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'تصبح الغطسات الجديدة والمعدلة تمارين غوص في Apple Health واللياقة. لا تُحفظ الطاقة المحروقة، لذا تضيف القليل إلى حلقة الحركة.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'الغطسات منذ $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'حفظ الغطسات الأقدم أيضًا';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'اختر أول تاريخ تُحفظ منه الغطسات';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'جارٍ الحفظ في Apple Health: $done من $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'المحفوظة: $saved. المتخطاة: $skipped.';
+  }
 
   @override
   String settings_appleHealth_boundDiver(String name) {
@@ -68016,6 +68157,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'الدقائق المتبقية على العمق الحالي قبل أن يطلب النموذج توقفات لإزالة الضغط. تتناقص ما دام الغواص في العمق وتزداد مجددًا أثناء الصعود.';
+
+  @override
+  String get info_term_decoZone_label => 'نطاق تخفيف الضغط';
+
+  @override
+  String get info_term_decoZone_body =>
+      'العمق الذي يتساوى عنده النسيج الأكثر تحميلاً مع الضغط المحيط تماماً. في عمق أقل منه يبدأ تخفيف الضغط.';
 
   @override
   String get info_term_ceiling_label => 'السقف';

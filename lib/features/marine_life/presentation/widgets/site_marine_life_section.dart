@@ -127,20 +127,29 @@ class SiteMarineLifeSection extends ConsumerWidget {
               // Another site opens collapsed.
               key: ValueKey(('spotted', siteId)),
               onSpeciesTap: (id) => _openSpecies(context, id),
-              species: spotted
-                  .map(
-                    (s) => SiteSpeciesChipData(
-                      speciesId: s.speciesId,
-                      name: localizedSpeciesName(
+              // Ties on the count fall to the stored English name; break
+              // them by the names shown (issue #656).
+              species:
+                  inSpeciesNameOrder(
+                        spotted,
                         context.l10n,
-                        s.speciesId,
-                        s.speciesName,
-                      ),
-                      category: s.category,
-                      count: s.sightingCount,
-                    ),
-                  )
-                  .toList(),
+                        idOf: (s) => s.speciesId,
+                        nameOf: (s) => s.speciesName,
+                        groupOf: (s) => s.sightingCount,
+                      )
+                      .map(
+                        (s) => SiteSpeciesChipData(
+                          speciesId: s.speciesId,
+                          name: localizedSpeciesName(
+                            context.l10n,
+                            s.speciesId,
+                            s.speciesName,
+                          ),
+                          category: s.category,
+                          count: s.sightingCount,
+                        ),
+                      )
+                      .toList(),
             );
           },
           loading: () => const SizedBox(
@@ -189,7 +198,8 @@ class SiteMarineLifeSection extends ConsumerWidget {
             return SiteSpeciesChipGroups(
               key: ValueKey(('expected', siteId)),
               onSpeciesTap: (id) => _openSpecies(context, id),
-              species: expected
+              // By the names shown (issue #656).
+              species: expectedSpeciesInDisplayOrder(expected, context.l10n)
                   .map(
                     (s) => SiteSpeciesChipData(
                       speciesId: s.speciesId,

@@ -9,6 +9,9 @@ class FakeHealthExportService implements HealthExportService {
   /// Dive ids whose save throws this code.
   final Map<String, String> failures = {};
 
+  /// Dive ids whose delete throws.
+  final Set<String> deleteFailures = {};
+
   final Map<String, WorkoutPayload> workouts = {};
   final List<String> saveCalls = [];
   final List<String> deleteCalls = [];
@@ -24,6 +27,9 @@ class FakeHealthExportService implements HealthExportService {
   }
 
   @override
+  Future<bool> canSave() async => available && authorized;
+
+  @override
   Future<String> saveWorkout(WorkoutPayload payload) async {
     saveCalls.add(payload.diveId);
     final failure = failures[payload.diveId];
@@ -35,6 +41,9 @@ class FakeHealthExportService implements HealthExportService {
   @override
   Future<bool> deleteWorkout(String diveId) async {
     deleteCalls.add(diveId);
+    if (deleteFailures.contains(diveId)) {
+      throw const HealthExportException('deleteFailed');
+    }
     return workouts.remove(diveId) != null;
   }
 }

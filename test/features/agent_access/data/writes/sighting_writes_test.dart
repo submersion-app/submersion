@@ -125,6 +125,17 @@ void main() {
     expect(plan.items.single.names, {'d1': 'Dive d1', 'sp2': 'Moray eel'});
   });
 
+  // Issue #656: the confirm dialog shows a sighting by its species' name in
+  // the diver's language, which needs the species id beside the title.
+  test('an update carries the species it is of', () async {
+    final plan = await h.preview([
+      updateOp('sightings', 's1', {'count': 5}),
+    ]);
+
+    expect(plan.items.single.title, 'Clownfish');
+    expect(plan.items.single.context, {'species_id': 'sp1'});
+  });
+
   test('a species that does not exist is blocked', () async {
     final plan = await h.preview([
       createOp('sightings', {'dive_id': 'd1', 'species_id': 'nope'}),

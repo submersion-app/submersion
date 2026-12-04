@@ -3,24 +3,24 @@ part of 'course_detail_page.dart';
 /// The course page's read sections, each a card that the editing host
 /// frames (issue #4527, phase 3).
 extension _CourseDetailSections on _CourseDetailContent {
-  Widget _buildStatusCard(BuildContext context) {
+  Widget _buildStatusCard(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final statusAccent = courseStatusAccent(
       colorScheme,
       completed: course.isCompleted,
     );
-    final statusLabel = course.isCompleted
-        ? context.l10n.courses_status_completed
-        : context.l10n.courses_status_inProgress;
-    final durationLabel = course.durationDays != null
-        ? context.l10n.courses_status_durationDays(course.durationDays!)
-        : context.l10n.courses_status_daysSinceStart(course.daysSinceStart);
+    final text = CourseStatusText(
+      context.l10n,
+      course,
+      today: ref.watch(courseTodayProvider),
+    );
+    final statusLabel = text.status;
+    final timingLabel = text.timing;
 
     return Semantics(
-      label: context.l10n.courses_status_semanticLabel(
-        statusLabel,
-        durationLabel,
-      ),
+      label: timingLabel == null
+          ? statusLabel
+          : context.l10n.courses_status_semanticLabel(statusLabel, timingLabel),
       child: Card(
         color: courseStatusSurface(colorScheme, completed: course.isCompleted),
         // The card colour above is already blended onto the theme surface;
@@ -47,12 +47,13 @@ extension _CourseDetailSections on _CourseDetailContent {
                         color: statusAccent,
                       ),
                     ),
-                    Text(
-                      durationLabel,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                    if (timingLabel != null)
+                      Text(
+                        timingLabel,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),

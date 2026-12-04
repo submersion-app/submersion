@@ -75,6 +75,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // diver_settings (issue #5098).
     await _assertTrimLineColumns();
 
+    // v410 backstop: the deco zone line's visibility and colour columns on
+    // diver_settings (issue #5275).
+    await _assertDecoZoneColumns();
+
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();
@@ -95,5 +99,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v374 backstop: the planner's SCR injection rate and VO2 columns on
     // dive_plans and diver_settings (issue #4660).
     await _assertScrFlowColumns();
+
+    // v411 backstop: dive_plans.summary_printed_runtime_minutes (issue
+    // #5240). Every saved plans read selects the whole row.
+    await _assertPlanPrintedRuntimeColumn();
   }
 }

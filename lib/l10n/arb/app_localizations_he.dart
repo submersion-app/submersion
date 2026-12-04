@@ -2949,6 +2949,43 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'שמירת $keep הגיבויים האחרונים מסירה את אלה ($size בסך הכול).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'נוצרו במכשיר הזה';
+
+  @override
+  String get backup_retention_section_cloud => 'גיבויים נוספים בתיקיית הענן';
+
+  @override
+  String get backup_retention_where_device => 'במכשיר הזה';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'במכשיר הזה ובתיקיית הענן';
+
+  @override
+  String get backup_retention_where_cloud => 'בתיקיית הענן';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הוסרו $count גיבויים ישנים',
+      one: 'הוסר גיבוי ישן אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'גיבויים שנוצרו לפני עדכון האפליקציה אינם נספרים; $count האחרונים נשמרים.';
+  }
+
+  @override
   String get backup_section_history => 'היסטוריה';
 
   @override
@@ -5871,6 +5908,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'מתחיל ב-$date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives => 'עדיין אין צלילות אימון מקושרות';
 
   @override
@@ -6094,13 +6136,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get courses_status_completed => 'הושלם';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days ימים מאז ההתחלה';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ימים מאז ההתחלה',
+      two: 'יומיים מאז ההתחלה',
+      one: 'יום אחד מאז ההתחלה',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days ימים';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days ימים',
+      two: 'יומיים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6110,6 +6166,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'מתחיל בעוד $days ימים',
+      two: 'מתחיל בעוד יומיים',
+      one: 'מתחיל מחר',
+      zero: 'מתחיל היום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'קרוב';
 
   @override
   String courses_template_addsCount(int count) {
@@ -7901,7 +7973,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'זמן ריצה';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'טמפ\' מים';
+  String get diveLog_detail_stat_minWaterTemp => 'טמפ\' מים מזערית';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'ממוצע $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'מרבית $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9102,6 +9184,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (מחשב)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'אזור דקו';
 
   @override
   String get diveLog_legend_label_trim => 'טרים';
@@ -11259,7 +11344,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_sources_row_duration => 'משך';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'טמפ\' מים';
+  String get diveLog_sources_row_minWaterTemp => 'טמפ\' מים מזערית';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -22933,6 +23018,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get plannerCanvas_results_failed => 'לא ניתן לחשב';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'אזור דקו מ-$depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'לא נדרשת דקומפרסיה';
 
   @override
@@ -23126,6 +23216,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => 'הפרופיל מציג ציפה';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'הפרופיל מציג אזור דקו';
 
   @override
   String get settings_conflict_field_defaultShowTrim => 'הפרופיל מציג טרים';
@@ -24695,6 +24789,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (מחשב)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'אזור דקו';
 
   @override
   String get settings_appearance_metric_trim => 'טרים';
@@ -28472,6 +28569,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => 'עומק מרבי מתוכנן';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'משך מתוכנן בטבלה';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => 'משך מתוכנן';
@@ -40490,6 +40591,35 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_appleHealth_metrics_subtitle =>
       'מוסיף את קצב הלב במהלך כל צלילה ואחריה, את ה-HRV הלילי ואת השינה שלפניה.';
+
+  @override
+  String get settings_appleHealth_export_title => 'שמירת צלילות ב-Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'צלילות חדשות וערוכות הופכות לאימוני צלילה ב-Apple Health וב-Fitness. אנרגיה שנשרפה אינה נשמרת, ולכן הן תורמות מעט לטבעת התנועה.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'צלילות מ-$date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => 'שמירה גם של צלילות קודמות';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'יש לבחור את התאריך הראשון שממנו יישמרו צלילות';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'שמירה ב-Apple Health: $done מתוך $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'נשמרו: $saved. דולגו: $skipped.';
+  }
 
   @override
   String settings_appleHealth_boundDiver(String name) {
@@ -65570,6 +65700,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'הדקות שנותרו בעומק הנוכחי לפני שהמודל דורש עצירות דקומפרסיה. הערך יורד כל עוד הצולל נשאר עמוק ועולה שוב בזמן העלייה.';
+
+  @override
+  String get info_term_decoZone_label => 'אזור דקו';
+
+  @override
+  String get info_term_decoZone_body =>
+      'העומק שבו הרקמה העמוסה ביותר נמצאת בדיוק בלחץ הסביבה. ברדוד ממנו אתם בדקומפרסיה.';
 
   @override
   String get info_term_ceiling_label => 'תקרה';

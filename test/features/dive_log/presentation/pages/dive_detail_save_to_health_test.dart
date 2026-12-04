@@ -36,6 +36,7 @@ class _FixedRunner extends HealthExportRunner {
   Future<HealthExportOutcome> exportDive(
     String diveId, {
     bool force = false,
+    bool prompt = true,
   }) async {
     calls.add((diveId: diveId, force: force));
     return outcome;

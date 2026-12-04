@@ -9,6 +9,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/schedule_policy.dart';
 import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
@@ -18,6 +19,7 @@ import 'package:submersion/features/planner/domain/services/air_break_runs.dart'
 import 'package:submersion/features/planner/domain/services/bailout_cns.dart';
 import 'package:submersion/features/planner/domain/services/bailout_chart_support.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
+import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_gas_switches.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
@@ -113,6 +115,14 @@ class BailoutOutcome {
   /// disagrees with the bailout profile crossing it.
   final List<(int runtimeSeconds, double ceilingMeters)> ceilingTrace;
 
+  /// The deco zone at the moments of [ceilingTrace] (issue #5275). Empty when
+  /// the bailout never owes deco.
+  final List<DecoZoneSample> decoZoneTrace;
+
+  /// When the final ascent starts: at the worst case, or before it when that
+  /// falls on the way up. Null when that is not known.
+  final int? ascentStartSeconds;
+
   /// The worst-case point's OC ascent stops, unfolded -- one entry per
   /// actual stop, each with its own arrival time and gas, unlike
   /// [worstCaseRows] where a stop after the first folds its own travel
@@ -150,11 +160,19 @@ class BailoutOutcome {
     required this.bailoutTanks,
     required this.bailoutTankUsages,
     required this.ceilingTrace,
+    this.decoZoneTrace = const [],
+    this.ascentStartSeconds,
     required this.ocStops,
     this.ocTravel = const [],
     this.gasGap,
     required this.worstCaseCnsEnd,
   });
+
+  /// Where the bailout ascent enters the deco zone, or null without deco.
+  DecoZoneEntry? get decoZoneEntry =>
+      decoZoneEntryOf(decoZoneTrace, ascentStartSeconds: ascentStartSeconds);
+
+  double? get decoZoneEntryMeters => decoZoneEntry?.depthMeters;
 
   /// Whether the carried bailout gas gets the diver out: every failure depth
   /// has an eligible gas, and there is enough of it.
@@ -481,6 +499,14 @@ class BailoutSolver {
       capacityOf: capacityOf,
       alreadyUsed: spentAtWorst,
     );
+    final traces = worstCaseCeilingTrace(
+      model: model,
+      points: points,
+      states: states,
+      worstIndex: worstIndex,
+      bailoutPlan: bailoutPlan,
+      policy: policy,
+    );
     return BailoutOutcome(
       gasGap: bailoutPlan.coversDepth(deepestPoint)
           ? null
@@ -505,13 +531,11 @@ class BailoutSolver {
         policy: policy,
         bailoutTanks: bailoutTanks,
       ),
-      ceilingTrace: worstCaseCeilingTrace(
-        model: model,
-        points: points,
-        states: states,
-        worstIndex: worstIndex,
-        bailoutPlan: bailoutPlan,
-        policy: policy,
+      ceilingTrace: traces.ceiling,
+      decoZoneTrace: traces.decoZone,
+      ascentStartSeconds: math.min(
+        worst.runtimeSeconds,
+        planAscentStartSeconds(legs) ?? worst.runtimeSeconds,
       ),
       worstCaseCnsEnd:
           cnsAtPoints[worstIndex] +

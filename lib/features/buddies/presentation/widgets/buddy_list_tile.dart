@@ -262,10 +262,11 @@ class BuddyListTile extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      // The favorite (issue #1336) shows whatever the bulk
-                      // selection, unlike the chevron after the content; it
-                      // is set on the buddy's page.
+                      // The favorite (issue #1336) shows and saves at once
+                      // whatever the bulk selection, unlike the chevron after
+                      // the content.
                       BuddyFavoriteButton(
+                        buddyId: buddy.id,
                         isFavorite: buddy.isFavorite,
                         iconSize: 20,
                         unselectedColor: secondaryTextColor,

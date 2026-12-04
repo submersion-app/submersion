@@ -66,6 +66,13 @@ String? _compositeId(Object? left, Object? right) {
 /// the code is read afresh from the peer's text; one that leaves the
 /// country alone keeps ours.
 ///
+/// Likewise a plan's `summaryPrintedRuntimeMinutes` (v411) is the runtime
+/// its own table prints for its `summaryRuntimeSeconds`. A pre-v411 peer
+/// that CHANGES the runtime sends no printed figure, and keeping ours would
+/// show the old plan's runtime in the saved plans lists, so the plan lands
+/// with none and the lists round its total until it is next saved; one
+/// that leaves the runtime alone keeps ours.
+///
 /// The import applies a further rule after this overlay: for the few
 /// columns where null means "never held a value" (the diver's pSCR ratio and
 /// viewport choice, v262, and Time only zoom choice, v389), an explicit null
@@ -98,6 +105,12 @@ Map<String, dynamic> overlayOntoLocal(
       remote.containsKey('country') &&
       remote['country'] != local['country']) {
     merged['countryCode'] = countryCodeFor(remote['country'] as String?);
+  }
+  if (entityType == 'divePlans' &&
+      !remote.containsKey('summaryPrintedRuntimeMinutes') &&
+      remote.containsKey('summaryRuntimeSeconds') &&
+      remote['summaryRuntimeSeconds'] != local['summaryRuntimeSeconds']) {
+    merged['summaryPrintedRuntimeMinutes'] = null;
   }
   return merged;
 }

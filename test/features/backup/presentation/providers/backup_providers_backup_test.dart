@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +47,9 @@ class _FakeBackupService extends BackupService {
   bool failBackup = false;
   bool? lastPin;
 
+  /// When set, a backup waits for it before it returns.
+  Completer<void>? gate;
+
   final BackupPreferences _prefs;
 
   _FakeBackupService(this._prefs)
@@ -63,6 +68,7 @@ class _FakeBackupService extends BackupService {
   }) async {
     lastNote = note;
     lastPin = pin;
+    await gate?.future;
     if (failBackup) throw StateError('disk full');
     return BackupRecord(
       id: 'r1',
@@ -113,6 +119,66 @@ void main() {
     addTearDown(container.dispose);
     return container;
   }
+
+  // PR #5305 review: a lower Keep number prunes this device's history, so it
+  // must see the desktop schedule's backup as running, like a manual one.
+  group("the desktop schedule's backup", () {
+    test('is in progress while it runs, then restores the state', () async {
+      SharedPreferences.setMockInitialValues({'backup_enabled': true});
+      prefs = await SharedPreferences.getInstance();
+      service = _FakeBackupService(BackupPreferences(prefs))
+        ..gate = Completer<void>();
+      final container = makeContainer();
+      final notifier = container.read(backupOperationProvider.notifier);
+
+      final run = notifier.checkDesktopBackup();
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        container.read(backupOperationProvider).status,
+        BackupOperationStatus.inProgress,
+      );
+
+      service.gate!.complete();
+      await run;
+      expect(
+        container.read(backupOperationProvider).status,
+        BackupOperationStatus.idle,
+      );
+    });
+
+    test('a failed one gives the state back too', () async {
+      SharedPreferences.setMockInitialValues({'backup_enabled': true});
+      prefs = await SharedPreferences.getInstance();
+      service = _FakeBackupService(BackupPreferences(prefs))..failBackup = true;
+      final container = makeContainer();
+
+      await container
+          .read(backupOperationProvider.notifier)
+          .checkDesktopBackup();
+
+      expect(
+        container.read(backupOperationProvider).status,
+        BackupOperationStatus.idle,
+      );
+    });
+
+    test('does not start while another operation runs', () async {
+      SharedPreferences.setMockInitialValues({'backup_enabled': true});
+      prefs = await SharedPreferences.getInstance();
+      service = _FakeBackupService(BackupPreferences(prefs))
+        ..gate = Completer<void>();
+      final container = makeContainer();
+      final notifier = container.read(backupOperationProvider.notifier);
+      final manual = notifier.performBackup(note: 'manual');
+      await Future<void>.delayed(Duration.zero);
+
+      await notifier.checkDesktopBackup();
+      expect(service.lastNote, 'manual', reason: 'no second backup started');
+
+      service.gate!.complete();
+      await manual;
+    });
+  });
 
   test('Backup Now hands the note to the service', () async {
     final container = makeContainer();

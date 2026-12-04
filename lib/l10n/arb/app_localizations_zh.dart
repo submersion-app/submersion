@@ -2837,6 +2837,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return '保留最近 $keep 个备份将删除以下备份(共 $size)。';
+  }
+
+  @override
+  String get backup_retention_section_device => '在此设备上创建';
+
+  @override
+  String get backup_retention_section_cloud => '云文件夹中的其他备份';
+
+  @override
+  String get backup_retention_where_device => '此设备上';
+
+  @override
+  String get backup_retention_where_deviceAndCloud => '此设备上和云文件夹中';
+
+  @override
+  String get backup_retention_where_cloud => '云文件夹中';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已删除 $count 个旧备份',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return '应用更新前创建的备份不计入;保留最近 $count 个。';
+  }
+
+  @override
   String get backup_section_history => '历史记录';
 
   @override
@@ -5676,6 +5711,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return '将于 $date 开始';
+  }
+
+  @override
   String get courses_detail_noTrainingDives => '尚未关联训练潜水';
 
   @override
@@ -5897,13 +5937,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_status_completed => '已完成';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '开始后 $days 天';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '开始后 $days 天',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days 天';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -5913,6 +5963,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status，$duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days 天后开始',
+      one: '明天开始',
+      zero: '今天开始',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => '即将开始';
 
   @override
   String courses_template_addsCount(int count) {
@@ -7661,7 +7726,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_stat_runtime => '运行时间';
 
   @override
-  String get diveLog_detail_stat_waterTemp => '水温';
+  String get diveLog_detail_stat_minWaterTemp => '最低水温';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return '平均 $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return '最高 $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -8831,6 +8906,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV（电脑）';
+
+  @override
+  String get diveLog_legend_label_decoZone => '减压区';
 
   @override
   String get diveLog_legend_label_trim => '纵倾';
@@ -10940,7 +11018,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_sources_row_duration => '时长';
 
   @override
-  String get diveLog_sources_row_waterTemp => '水温';
+  String get diveLog_sources_row_minWaterTemp => '最低水温';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -22261,6 +22339,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerCanvas_results_failed => '无法计算';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return '减压区始于 $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => '无需减压';
 
   @override
@@ -22447,6 +22530,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_defaultShowBuoyancy => '剖面显示浮力';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone => '剖面显示减压区';
 
   @override
   String get settings_conflict_field_defaultShowTrim => '剖面显示纵倾';
@@ -23938,6 +24024,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV（电脑）';
+
+  @override
+  String get settings_appearance_metric_decoZone => '减压区';
 
   @override
   String get settings_appearance_metric_trim => '纵倾';
@@ -27500,6 +27589,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_summaryMaxDepth => '计划最大深度';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes => '计划表中的时长';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds => '计划时长';
@@ -39001,6 +39093,34 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settings_appleHealth_metrics_subtitle =>
       '添加每次潜水期间和之后的心率、夜间 HRV 以及潜水前的睡眠。';
+
+  @override
+  String get settings_appleHealth_export_title => '将潜水保存到 Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      '新建和编辑的潜水会成为 Apple Health 与健身中的潜水体能训练。不会保存消耗的能量，因此对活动圆环几乎没有贡献。';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return '自 $date 起的潜水';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title => '同时保存更早的潜水';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle => '选择开始保存潜水的日期';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return '正在保存到 Apple Health：$done/$total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return '已保存：$saved。已跳过：$skipped。';
+  }
 
   @override
   String settings_appleHealth_boundDiver(String name) {
@@ -62853,6 +62973,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       '在当前深度、模型要求减压停留之前剩余的分钟数。潜水员停留在深处时它递减，上升时又会增加。';
+
+  @override
+  String get info_term_decoZone_label => '减压区';
+
+  @override
+  String get info_term_decoZone_body => '负荷最高的组织恰好等于环境压力的深度。浅于此深度时，您正在减压。';
 
   @override
   String get info_term_ceiling_label => '上限深度';

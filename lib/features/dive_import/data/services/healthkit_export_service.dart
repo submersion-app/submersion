@@ -45,6 +45,18 @@ class HealthKitExportService implements HealthExportService {
   }
 
   @override
+  Future<bool> canSave() async {
+    if (!_isPlatformSupported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('canSave') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
   Future<String> saveWorkout(WorkoutPayload payload) async {
     final uuid = await _call<String>('saveDive', payload.toChannelArguments());
     if (uuid == null) {

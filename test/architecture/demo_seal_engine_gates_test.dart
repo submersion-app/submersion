@@ -159,7 +159,7 @@ const _gates = <(String, String, String, _Kind)>[
   ),
   (
     'lib/features/backup/presentation/providers/backup_providers.dart',
-    'Future<void> _checkDesktopBackup(',
+    'Future<void> checkDesktopBackup(',
     'backup',
     _Kind.quiet,
   ),

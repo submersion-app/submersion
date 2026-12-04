@@ -10,6 +10,10 @@ abstract class HealthExportService {
   /// the first time. True when workouts may be saved.
   Future<bool> requestAuthorization();
 
+  /// Whether workouts may be saved now, without asking. For background
+  /// saves, which must never put a permission sheet in front of the diver.
+  Future<bool> canSave();
+
   /// Saves [payload] and returns the saved workout's identifier. A workout
   /// this app saved earlier for the same dive is replaced. Throws
   /// [HealthExportException] when the store refuses it.

@@ -17,6 +17,7 @@ void main() {
     String? linkedDiveId,
     int? linkedDiveNumber,
     int? runtimeSeconds,
+    int? printedRuntimeMinutes,
   }) => domain.DivePlanSummary(
     id: id,
     name: 'Plan $id',
@@ -24,6 +25,7 @@ void main() {
     linkedDiveId: linkedDiveId,
     linkedDiveNumber: linkedDiveNumber,
     runtimeSeconds: runtimeSeconds,
+    printedRuntimeMinutes: printedRuntimeMinutes,
   );
 
   Future<void> pump(
@@ -179,5 +181,22 @@ void main() {
 
     expect(find.textContaining('1′'), findsOneWidget);
     expect(find.textContaining('0′'), findsNothing);
+  });
+
+  testWidgets("a plan's stored table runtime is what it reads (#5240)", (
+    tester,
+  ) async {
+    // 11′06″ in all, but its table's last line prints 12.
+    await pump(tester, [
+      summary(
+        'a',
+        DateTime(2026, 1),
+        runtimeSeconds: 666,
+        printedRuntimeMinutes: 12,
+      ),
+    ]);
+
+    expect(find.textContaining('12′'), findsOneWidget);
+    expect(find.textContaining('11′'), findsNothing);
   });
 }

@@ -240,6 +240,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_defaultShowTrim,
     FieldKind.boolean,
   ),
+  'defaultShowDecoZone': ConflictField(
+    (l) => l.settings_conflict_field_defaultShowDecoZone,
+    FieldKind.boolean,
+  ),
   'defaultShowO2CellMv': ConflictField(
     (l) => l.settings_conflict_field_defaultShowO2CellMv,
     FieldKind.boolean,

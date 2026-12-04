@@ -55,6 +55,12 @@
 // new projection is needed. The direction the floor cannot reach, an older
 // peer's concrete value arriving here, decodes as a plain override; the
 // migration_v305/v306/v308 tests pin the floor itself.
+//
+// The floor moved 402 -> 411 with the plan's printed runtime (#5240): v411
+// adds dive_plans.summary_printed_runtime_minutes, which must describe the
+// plan's current runtime. The direction the floor cannot reach, an older
+// peer's plan edit arriving here without the key, is covered through the
+// real merge path by sync_plan_printed_runtime_old_peer_test.dart.
 import 'dart:convert';
 import 'dart:typed_data';
 

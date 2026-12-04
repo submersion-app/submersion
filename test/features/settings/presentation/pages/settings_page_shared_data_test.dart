@@ -947,6 +947,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
       state = state.copyWith(defaultShowComputerRmv: value);
 
   @override
+  Future<void> setDefaultShowDecoZone(bool value) async =>
+      state = state.copyWith(defaultShowDecoZone: value);
+
+  @override
   Future<void> setDefaultShowTrim(bool value) async =>
       state = state.copyWith(defaultShowTrim: value);
 

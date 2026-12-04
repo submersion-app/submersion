@@ -12,7 +12,10 @@ import 'package:submersion/features/pop_out/domain/window_focus_arbiter.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
 import 'package:submersion/features/data_quality/presentation/providers/launch_gas_mix_repair_provider.dart';
+import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
+import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
@@ -172,6 +175,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   final _staleDrafts = StaleOpenDraftPrompter();
   final _healthImports = HealthAutoImportThrottle();
 
+  /// Saves dives to Apple Health after they change, on launch and on resume
+  /// (issue #2931). Null off iOS.
+  HealthExportScheduler? _healthExports;
+
   /// Find species over many dives, told whatever screen is up (#5127).
   late final _speciesBatchNotices = SpeciesBatchAppNotices(
     ref: ref,
@@ -288,7 +295,17 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       startSubscriptionPolling(ref);
       unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
       unawaited(_runHealthImport());
+      _startHealthExports();
     });
+  }
+
+  void _startHealthExports() {
+    if (ref.read(healthExportSweepProvider) == null) return;
+    final container = ref.container;
+    _healthExports = HealthExportScheduler(
+      run: () async => runHealthAutoExport(container),
+    )..follow(ref.read(diveRepositoryProvider).watchDivesChanges());
+    unawaited(_healthExports!.poke());
   }
 
   /// Apple Watch dives imported without the wizard (issue #637).
@@ -304,6 +321,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _focusArbiter.dispose();
     unawaited(_diveMarks.cancel());
     _firmwareTimer?.cancel();
+    _healthExports?.dispose();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
     _shares.release();
@@ -360,6 +378,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _refreshFirmwareCatalogue();
     unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
     unawaited(_runHealthImport());
+    unawaited(_healthExports?.poke());
     // NFC may have been turned on in the system settings meanwhile, as
     // the passport screens tell the diver to do.
     ref.invalidate(nfcSupportProvider);

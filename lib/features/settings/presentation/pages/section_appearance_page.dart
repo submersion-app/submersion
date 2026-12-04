@@ -890,6 +890,7 @@ class SectionAppearancePage extends ConsumerWidget {
     settings.defaultShowEvents,
     settings.defaultShowPhotoMarkers,
     settings.showCeilingOnProfile,
+    settings.defaultShowDecoZone,
     settings.showDecoStopsOnProfile,
     settings.showAscentRateColors,
     settings.defaultShowAscentRateLine,

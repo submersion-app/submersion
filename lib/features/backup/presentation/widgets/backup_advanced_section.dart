@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/byte_format.dart';
+import 'package:submersion/features/backup/data/services/pre_migration_backup_service.dart';
+import 'package:submersion/features/backup/domain/entities/backup_type.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/backup/presentation/providers/cross_device_retention_providers.dart';
 import 'package:submersion/features/backup/presentation/widgets/backup_actions.dart';
@@ -40,8 +42,9 @@ class BackupAdvancedSection extends ConsumerWidget {
           ),
         ),
         ListTile(
-          // A new number waits until a cross-device change in flight ends.
-          enabled: !ref.watch(crossDeviceRetentionBusyProvider),
+          // A new number waits until a cross-device change in flight ends,
+          // and until a running backup has finished its own prune (#5304).
+          enabled: !busy && !ref.watch(crossDeviceRetentionBusyProvider),
           leading: const Icon(Icons.layers_outlined),
           title: Text(
             settings.keepsAll
@@ -150,13 +153,25 @@ class _RetentionSubtitle extends ConsumerWidget {
               formatBytes(history.fold<int>(0, (sum, r) => sum + r.sizeBytes)),
             );
     }
-    if (footprint == null) return explanation;
+    // Pre-migration copies sit in the same history but never count against
+    // the number (issue #5304); said only to a diver who has some.
+    final preMigration =
+        history?.any((r) => r.type == BackupType.preMigration) ?? false;
+    if (footprint == null && !preMigration) return explanation;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         explanation,
-        Text(footprint, key: const ValueKey('backup_retention_footprint')),
+        if (footprint != null)
+          Text(footprint, key: const ValueKey('backup_retention_footprint')),
+        if (preMigration)
+          Text(
+            l10n.backup_schedule_retention_preMigrationNote(
+              PreMigrationBackupService.retainCount,
+            ),
+            key: const ValueKey('backup_retention_preMigrationNote'),
+          ),
       ],
     );
   }

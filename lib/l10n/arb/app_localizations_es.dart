@@ -3000,6 +3000,44 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String backup_retention_confirm_bodyAll(int keep, String size) {
+    return 'Conservar las últimas $keep copias elimina estas ($size en total).';
+  }
+
+  @override
+  String get backup_retention_section_device => 'Creadas en este dispositivo';
+
+  @override
+  String get backup_retention_section_cloud =>
+      'Otras copias de la carpeta en la nube';
+
+  @override
+  String get backup_retention_where_device => 'En este dispositivo';
+
+  @override
+  String get backup_retention_where_deviceAndCloud =>
+      'En este dispositivo y en la carpeta en la nube';
+
+  @override
+  String get backup_retention_where_cloud => 'En la carpeta en la nube';
+
+  @override
+  String backup_retention_removedOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se eliminaron $count copias antiguas',
+      one: 'Se eliminó $count copia antigua',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backup_schedule_retention_preMigrationNote(int count) {
+    return 'Las copias hechas antes de una actualización de la app no se cuentan; se conservan las últimas $count.';
+  }
+
+  @override
   String get backup_section_history => 'Historial';
 
   @override
@@ -6006,6 +6044,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String courses_card_starts(Object date) {
+    return 'Empieza $date';
+  }
+
+  @override
   String get courses_detail_noTrainingDives =>
       'Aún no hay inmersiones de entrenamiento vinculadas';
 
@@ -6235,13 +6278,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get courses_status_completed => 'Completado';
 
   @override
-  String courses_status_daysSinceStart(Object days) {
-    return '$days días desde el inicio';
+  String courses_status_daysSinceStart(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días desde el inicio',
+      one: '1 día desde el inicio',
+    );
+    return '$_temp0';
   }
 
   @override
-  String courses_status_durationDays(Object days) {
-    return '$days días';
+  String courses_status_durationDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days días',
+      one: '$days día',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -6251,6 +6306,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String courses_status_semanticLabel(Object status, Object duration) {
     return '$status, $duration';
   }
+
+  @override
+  String courses_status_startsIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Empieza en $days días',
+      one: 'Empieza mañana',
+      zero: 'Empieza hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get courses_status_upcoming => 'Próximo';
 
   @override
   String courses_template_addsCount(int count) {
@@ -8071,7 +8141,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_detail_stat_runtime => 'Tiempo total';
 
   @override
-  String get diveLog_detail_stat_waterTemp => 'Temp. del agua';
+  String get diveLog_detail_stat_minWaterTemp => 'Temp. mín. del agua';
+
+  @override
+  String diveLog_detail_stat_avgTempValue(String value) {
+    return 'media $value';
+  }
+
+  @override
+  String diveLog_detail_stat_maxTempValue(String value) {
+    return 'máx. $value';
+  }
 
   @override
   String diveLog_detail_tagCount(int count) {
@@ -9310,6 +9390,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_legend_label_computerRmv => 'RMV (ordenador)';
+
+  @override
+  String get diveLog_legend_label_decoZone => 'Zona de deco';
 
   @override
   String get diveLog_legend_label_trim => 'Trimado';
@@ -11512,7 +11595,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveLog_sources_row_duration => 'Duración';
 
   @override
-  String get diveLog_sources_row_waterTemp => 'Temp. agua';
+  String get diveLog_sources_row_minWaterTemp => 'Temp. mín. agua';
 
   @override
   String get diveLog_sources_row_cns => 'CNS';
@@ -23434,6 +23517,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerCanvas_results_failed => 'No se pudo calcular';
 
   @override
+  String plannerCanvas_results_decoZoneFrom(String depth) {
+    return 'Zona de deco desde $depth';
+  }
+
+  @override
   String get plannerCanvas_results_noDeco => 'No se requiere descompresión';
 
   @override
@@ -23630,6 +23718,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_conflict_field_defaultShowBuoyancy =>
       'El perfil muestra la flotabilidad';
+
+  @override
+  String get settings_conflict_field_defaultShowDecoZone =>
+      'El perfil muestra la zona de deco';
 
   @override
   String get settings_conflict_field_defaultShowTrim =>
@@ -25237,6 +25329,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_appearance_metric_computerRmv => 'RMV (ordenador)';
+
+  @override
+  String get settings_appearance_metric_decoZone => 'Zona de deco';
 
   @override
   String get settings_appearance_metric_trim => 'Trimado';
@@ -29213,6 +29308,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_conflict_field_summaryMaxDepth =>
       'Profundidad máxima prevista';
+
+  @override
+  String get settings_conflict_field_summaryPrintedRuntimeMinutes =>
+      'Duración prevista en la tabla';
 
   @override
   String get settings_conflict_field_summaryRuntimeSeconds =>
@@ -41520,6 +41619,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_appleHealth_metrics_subtitle =>
       'Agrega la frecuencia cardíaca durante y después de cada inmersión, la VFC nocturna y el sueño previo.';
+
+  @override
+  String get settings_appleHealth_export_title =>
+      'Guardar inmersiones en Apple Health';
+
+  @override
+  String get settings_appleHealth_export_subtitle =>
+      'Las inmersiones nuevas y editadas se convierten en entrenamientos de buceo en Apple Health y Fitness. No se guarda energía quemada, así que apenas suman al anillo de Moverse.';
+
+  @override
+  String settings_appleHealth_export_since(String date) {
+    return 'Inmersiones desde el $date';
+  }
+
+  @override
+  String get settings_appleHealth_backfill_title =>
+      'Guardar también inmersiones anteriores';
+
+  @override
+  String get settings_appleHealth_backfill_subtitle =>
+      'Elige la primera fecha desde la que guardar inmersiones';
+
+  @override
+  String settings_appleHealth_backfill_progress(int done, int total) {
+    return 'Guardando inmersiones en Apple Health: $done de $total';
+  }
+
+  @override
+  String settings_appleHealth_backfill_done(int saved, int skipped) {
+    return 'Guardadas: $saved. Omitidas: $skipped.';
+  }
 
   @override
   String settings_appleHealth_boundDiver(String name) {
@@ -67004,6 +67134,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_term_ndl_body =>
       'Minutos que quedan a la profundidad actual antes de que el modelo exija paradas de descompresión. Disminuye mientras el buceador sigue a fondo y vuelve a crecer al ascender.';
+
+  @override
+  String get info_term_decoZone_label => 'Zona de deco';
+
+  @override
+  String get info_term_decoZone_body =>
+      'La profundidad a la que el tejido más cargado está justo a la presión ambiente. Por encima de ella, te estás descomprimiendo.';
 
   @override
   String get info_term_ceiling_label => 'Techo';

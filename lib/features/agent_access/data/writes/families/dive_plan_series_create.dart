@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 
 /// The dives of a series created from scratch, each as `compute_plan` takes
 /// one, so a dive's `resolved_inputs` save unchanged, and each with an
@@ -143,6 +144,9 @@ Future<StoredSeries> seriesFromDives({
           summaryMaxDepth: computed.results[i].outcome.maxDepth,
           summaryRuntimeSeconds: computed.results[i].outcome.runtimeSeconds,
           summaryTtsSeconds: computed.results[i].outcome.ttsAtBottom,
+          summaryPrintedRuntimeMinutes: planScheduleMinutes(
+            computed.results[i].outcome,
+          ).runtime,
         ),
     ],
   );

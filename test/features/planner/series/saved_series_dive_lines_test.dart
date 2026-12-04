@@ -22,6 +22,7 @@ void main() {
     bool linkedDiveExists = true,
     int? linkedDiveNumber,
     int? runtimeSeconds,
+    int? printedRuntimeMinutes,
   }) => DivePlanSummary(
     id: id,
     name: 'Reef day',
@@ -32,6 +33,7 @@ void main() {
     linkedDiveExists: linkedDiveExists,
     linkedDiveNumber: linkedDiveNumber,
     runtimeSeconds: runtimeSeconds,
+    printedRuntimeMinutes: printedRuntimeMinutes,
   );
 
   Future<void> pump(WidgetTester tester, List<DivePlanSummary> dives) async {
@@ -243,5 +245,41 @@ void main() {
 
     expect(find.text('1′'), findsOneWidget);
     expect(find.text('0′'), findsNothing);
+  });
+
+  testWidgets("a stored table runtime is what row and line show (#5240)", (
+    tester,
+  ) async {
+    // 11′06″ in all, but its table prints 1, 11 and 12: the last line is
+    // the plan's runtime, a minute past the rounded total.
+    DivePlanSummary shortLegs(String id) =>
+        dive(id, runtimeSeconds: 666, printedRuntimeMinutes: 12);
+    late String subtitle;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('en'),
+        home: Builder(
+          builder: (context) {
+            final first = shortLegs('a');
+            subtitle = savedPlanRowSubtitle(
+              context,
+              SavedPlanRow(plan: first, dives: [first, shortLegs('b')]),
+              const UnitFormatter(AppSettings()),
+            );
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(subtitle, contains('24′'));
+    expect(subtitle, isNot(contains('22′')));
+
+    await pump(tester, [shortLegs('a')]);
+
+    expect(find.text('12′'), findsOneWidget);
+    expect(find.text('11′'), findsNothing);
   });
 }

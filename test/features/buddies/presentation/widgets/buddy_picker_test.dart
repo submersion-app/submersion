@@ -13,6 +13,8 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../helpers/fake_buddy_list_notifier.dart';
+
 final _now = DateTime(2024, 1, 1);
 
 final _testRoles = [
@@ -125,6 +127,31 @@ void main() {
 
       // Bob has Advanced Open Water certification
       expect(find.text('Advanced Open Water'), findsOneWidget);
+    });
+
+    testWidgets('the star saves a favourite without picking the buddy '
+        '(issue #5298)', (tester) async {
+      final notifier = FakeBuddyListNotifier();
+      final picks = <List<BuddyWithRole>>[];
+      await tester.pumpWidget(
+        _buildPicker(
+          onChanged: picks.add,
+          overrides: [
+            allBuddiesWithDiveCountProvider.overrideWith(
+              (ref) async => _testBuddiesWithCount,
+            ),
+            buddyListNotifierProvider.overrideWith((ref) => notifier),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _openSheet(tester);
+
+      await tester.tap(find.byIcon(Icons.star_border).first);
+      await tester.pumpAndSettle();
+
+      expect(notifier.favoriteWrites, [('1', true)]);
+      expect(picks, isEmpty);
     });
 
     testWidgets('debounces search input by 300ms', (tester) async {

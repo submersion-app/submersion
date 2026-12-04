@@ -118,7 +118,15 @@ class SightingsEditor extends StatelessWidget {
           ),
         ] else ...[
           const Divider(),
-          for (final (index, sighting) in sightings.indexed)
+          // Read by the names shown (issue #656); each row keeps its index
+          // in [sightings], which the edits address.
+          for (final (index, sighting) in inSpeciesNameOrder(
+            sightings.indexed,
+            l10n,
+            idOf: (e) => e.$2.speciesId,
+            nameOf: (e) => e.$2.speciesName,
+            groupOf: (e) => (e.$2.diveId, e.$2.speciesCategory),
+          ))
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(

@@ -121,6 +121,16 @@ void main() {
     expect(health.saveCalls, isEmpty);
   });
 
+  test('only checks the permission when told not to ask', () async {
+    health.authorized = false;
+
+    expect(
+      await runner.exportDive('d1', prompt: false),
+      HealthExportOutcome.denied,
+    );
+    expect(health.authorizationRequests, 0);
+  });
+
   test('reports a refused save without recording it', () async {
     health.failures['d1'] = 'saveFailed';
 

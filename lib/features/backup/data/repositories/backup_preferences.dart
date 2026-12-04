@@ -49,6 +49,10 @@ class BackupPreferences {
 
   BackupPreferences(this._prefs);
 
+  /// The store the history is kept in. Every [BackupPreferences] over the
+  /// same store shares it, so it identifies the history for a lock.
+  Object get store => _prefs;
+
   // ===========================================================================
   // Settings
   // ===========================================================================

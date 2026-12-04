@@ -7,6 +7,7 @@ import UIKit
 /// Methods (channel: app.submersion/health_export):
 ///   - isAvailable() -> Bool            HealthKit, on iOS 17 or later
 ///   - requestAuthorization() -> Bool   true when workouts may be saved
+///   - canSave() -> Bool                the same, without asking
 ///   - saveDive(Dictionary) -> String   the saved workout's UUID
 ///       diveId       String, the workout's sync identifier
 ///       start, end   epoch milliseconds
@@ -56,6 +57,8 @@ class HealthExportHandler: NSObject {
             result(Self.canSaveDives)
         case "requestAuthorization":
             requestAuthorization(result: result)
+        case "canSave":
+            result(Self.canSaveDives && canShare(Self.workoutType))
         case "saveDive":
             guard let args = call.arguments as? [String: Any] else {
                 result(Self.error("invalidArguments", "saveDive takes a map"))

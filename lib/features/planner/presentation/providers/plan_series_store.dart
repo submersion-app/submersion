@@ -13,6 +13,7 @@ import 'package:submersion/features/planner/domain/entities/plan_series.dart';
 import 'package:submersion/features/planner/domain/entities/series_follow.dart';
 import 'package:submersion/features/planner/domain/entities/stored_series.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 import 'package:submersion/features/planner/domain/services/stored_series_mapper.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_follow_providers.dart';
@@ -79,13 +80,7 @@ Future<void> _saveAsPlainPlan(
         seriesId,
         keepPlanId: container.read(divePlanNotifierProvider).id,
       );
-  await editor.save(
-    summary: PlanSummaryData(
-      maxDepth: outcome.maxDepth,
-      runtimeSeconds: outcome.runtimeSeconds,
-      ttsSeconds: outcome.ttsAtBottom,
-    ),
-  );
+  await editor.save(summary: PlanSummaryData.fromOutcome(outcome));
   if (notifier.mounted) notifier.leaveSavedSeries();
 }
 
@@ -140,6 +135,9 @@ Future<StoredSeries> currentStoredSeries(ProviderContainer container) async {
         summaryMaxDepth: result.outcome.maxDepth,
         summaryRuntimeSeconds: result.outcome.runtimeSeconds,
         summaryTtsSeconds: result.outcome.ttsAtBottom,
+        summaryPrintedRuntimeMinutes: planScheduleMinutes(
+          result.outcome,
+        ).runtime,
       ),
     );
   }

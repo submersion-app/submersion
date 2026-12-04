@@ -76,6 +76,7 @@ Widget buildToggleWithSource<T>(
   required T currentSource,
   required ValueChanged<T> onSourceChanged,
   required List<(T, String)> segments,
+  bool Function(T value)? isSegmentEnabled,
 }) {
   return _checkboxSemantics(
     isEnabled: isEnabled,
@@ -106,6 +107,7 @@ Widget buildToggleWithSource<T>(
                     for (final (value, text) in segments)
                       ButtonSegment(
                         value: value,
+                        enabled: isSegmentEnabled?.call(value) ?? true,
                         label: Text(text, style: const TextStyle(fontSize: 11)),
                       ),
                   ],

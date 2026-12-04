@@ -51,6 +51,11 @@ class SightingWrites extends WritableEntry {
   @override
   Set<String> get createOnly => const {'species_id'};
 
+  /// The species a sighting is of, so the confirm dialog can show its
+  /// title in the diver's language (issue #656).
+  @override
+  Set<String> get displayContext => const {'species_id'};
+
   @override
   String? titleOf(Map<String, Object?> document) =>
       document['species_name'] as String?;

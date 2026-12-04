@@ -54,6 +54,11 @@ extension _CertificationDetailSections on _CertificationDetailContent {
         }
 
         final colorScheme = Theme.of(context).colorScheme;
+        final courseStatus = course.isCompleted
+            ? context.l10n.certifications_detail_courseCompleted
+            : course.isUpcomingOn(ref.watch(courseTodayProvider))
+            ? context.l10n.courses_status_upcoming
+            : context.l10n.certifications_detail_courseInProgress;
 
         return Column(
           children: [
@@ -98,7 +103,7 @@ extension _CertificationDetailSections on _CertificationDetailContent {
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         subtitle: Text(
-                          '${context.certificationCatalog.agency(course.agency).localizedName(context.l10n)} - ${course.isCompleted ? context.l10n.certifications_detail_courseCompleted : context.l10n.certifications_detail_courseInProgress}',
+                          '${context.certificationCatalog.agency(course.agency).localizedName(context.l10n)} - $courseStatus',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: colorScheme.onSurfaceVariant),
                         ),

@@ -49,10 +49,12 @@ void _useLargeScreen(WidgetTester tester) {
 Widget _buildDialog({
   Set<String> initialSelection = const {},
   List<dynamic>? overrides,
+  Locale? locale,
 }) {
   return ProviderScope(
     overrides: overrides?.cast() ?? [],
     child: MaterialApp(
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -66,6 +68,40 @@ Widget _buildDialog({
 
 void main() {
   group('SpeciesPickerDialog', () {
+    // Issue #656: the catalog arrives ordered by the stored English names;
+    // each category lists by the names it shows.
+    testWidgets('lists species in the order of their shown names', (
+      tester,
+    ) async {
+      _useLargeScreen(tester);
+      Species shark(String id, String name) => Species(
+        id: id,
+        commonName: name,
+        category: SpeciesCategory.shark,
+        isBuiltIn: true,
+      );
+      await tester.pumpWidget(
+        _buildDialog(
+          locale: const Locale('de'),
+          overrides: [
+            allSpeciesProvider.overrideWith(
+              (ref) async => [
+                shark('sp_great_white_shark', 'Great White Shark'),
+                shark('sp_nurse_shark', 'Nurse Shark'),
+                shark('sp_whale_shark', 'Whale Shark'),
+              ],
+            ),
+            speciesSearchProvider.overrideWith((ref, q) async => []),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Ammenhai'), lessThan(top('Walhai')));
+      expect(top('Walhai'), lessThan(top('Weißer Hai')));
+    });
+
     testWidgets('shows species list grouped by category', (tester) async {
       _useLargeScreen(tester);
       await tester.pumpWidget(

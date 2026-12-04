@@ -379,9 +379,12 @@ class _DiveProfilePanelContentState
               diveDuration: dive.effectiveRuntime,
               maxDepth: dive.maxDepth,
               ceilingCurve: analysis?.ceilingCurve,
+              decoZoneCurve: analysis?.decoZoneCurve,
+              decoZoneEntry: analysis?.decoZoneEntry,
               decoStopCurve: analysis?.decoStopCurve,
               labelCeilingAsCalculated:
                   analysis?.computerStopsWithCalculatedCeiling ?? false,
+              hasComputerStopInfo: analysis?.hasComputerStopInfo,
               ascentRates: analysis?.ascentRates,
               events: chartEvents,
               ndlCurve: analysis?.ndlCurve,

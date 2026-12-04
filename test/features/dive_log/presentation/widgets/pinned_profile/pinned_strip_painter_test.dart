@@ -1,3 +1,6 @@
+import 'dart:collection';
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -29,6 +32,7 @@ void main() {
     List<int>? ndlCurve,
     List<double>? ceilingCurve,
     List<double>? decoStopCurve,
+    List<double>? decoZoneCurve,
     double curveHeight = kPinnedStripHeight,
     double extraMaxDepthMeters = 0,
   }) => PinnedStripPainter(
@@ -40,6 +44,7 @@ void main() {
     ndlCurve: ndlCurve,
     ceilingCurve: ceilingCurve,
     decoStopCurve: decoStopCurve,
+    decoZoneCurve: decoZoneCurve,
     surfaceColor: Colors.white,
     curveHeight: curveHeight,
     extraMaxDepthMeters: extraMaxDepthMeters,
@@ -369,6 +374,57 @@ void main() {
         painter(morph: 1, ndlCurve: [600, 600, 600, 600, 600]),
       );
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('deco zone (#5275)', () {
+    testWidgets('draws a line and no fill', (tester) async {
+      await pumpPainter(tester, painter(morph: 1, decoZoneCurve: [3, 15, 6]));
+      expect(
+        find.byType(CustomPaint),
+        paints
+          ..path()
+          ..path(
+            color: ProfileMetricColors.decoZone,
+            style: PaintingStyle.stroke,
+          )
+          ..path(color: Colors.blue),
+      );
+    });
+
+    testWidgets('draws nothing while it is above the surface', (tester) async {
+      await pumpPainter(tester, painter(morph: 1, decoZoneCurve: [-1, -2, -1]));
+      expect(
+        find.byType(CustomPaint),
+        isNot(paints..path(color: ProfileMetricColors.decoZone)),
+      );
+    });
+
+    // The strip repaints on every scroll frame, so a frame must not walk a
+    // long dive's samples again.
+    test('a second frame does not read the curve again', () {
+      final zone = _CountedReads([
+        for (var i = 0; i < 14000; i++) 20.0 + i % 5,
+      ]);
+      final strip = PinnedStripPainter(
+        profile: [
+          for (var i = 0; i < 14000; i++)
+            DiveProfilePoint(timestamp: i, depth: 40),
+        ],
+        curveColor: Colors.blue,
+        fillColors: const [Colors.blue, Colors.blue],
+        morph: 1,
+        decoZoneCurve: zone,
+      );
+      void frame() => strip.paint(
+        Canvas(ui.PictureRecorder()),
+        const Size(400, kPinnedStripHeight),
+      );
+      frame();
+      expect(zone.reads, greaterThan(0));
+      zone.reads = 0;
+      frame();
+      expect(zone.reads, 0);
     });
   });
 
@@ -703,4 +759,27 @@ void main() {
       expect(pinnedStripCurve(profile).maxDepthMeters, 24);
     });
   });
+}
+
+/// A list that counts how often its elements are read.
+class _CountedReads extends ListBase<double> {
+  _CountedReads(this._values);
+
+  final List<double> _values;
+  int reads = 0;
+
+  @override
+  int get length => _values.length;
+
+  @override
+  set length(int value) => _values.length = value;
+
+  @override
+  double operator [](int index) {
+    reads++;
+    return _values[index];
+  }
+
+  @override
+  void operator []=(int index, double value) => _values[index] = value;
 }

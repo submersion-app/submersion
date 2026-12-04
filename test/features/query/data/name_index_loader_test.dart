@@ -115,7 +115,10 @@ void main() {
     );
   });
 
-  test('a built-in species gets its localized name as an alternate', () async {
+  // Issue #656: as built-in dive types (#4338), a built-in species is named
+  // in the diver's language in pickers, chips and printed queries, and its
+  // stored English name is an alternate that typed English still resolves.
+  test('a built-in species is named in the diver\'s language', () async {
     // The test database seeds no catalog, so insert one built-in species
     // whose id the name lookup knows.
     await db.customStatement(
@@ -124,16 +127,28 @@ void main() {
     );
     final de = l10nForLocaleTag('de');
     final index = await NameIndexLoader(db).load(diverId: 'me', l10n: de);
+    const species = QuerySubject.species;
     final german = de.species_whale_shark_name;
     expect(german, isNot('Whale Shark'));
-    final alternate = index
-        .forSubject(QuerySubject.species)
-        .singleWhere((e) => e.label == german);
-    expect(alternate.primary, isFalse);
-    expect(alternate.rank, 0);
+    final entries = index
+        .forSubject(species)
+        .where((e) => e.ids.contains('sp_whale_shark'))
+        .toList();
+    final primary = entries.singleWhere((e) => e.primary);
+    expect(primary.label, german);
+    expect(primary.rank, 0);
+    final english = entries.singleWhere((e) => e.label == 'Whale Shark');
+    expect(english.primary, isFalse);
+    expect(english.rank, 1);
+    expect(index.labelOf(species, 'sp_whale_shark'), german);
+    expect(index.refs(species), [const RefValue('sp_whale_shark', 'Walhai')]);
     expect(
-      index.resolve(QuerySubject.species, german),
-      const RefValue('sp_whale_shark', 'Whale Shark'),
+      index.resolve(species, german),
+      const RefValue('sp_whale_shark', 'Walhai'),
+    );
+    expect(
+      index.resolve(species, 'whale shark'),
+      const RefValue('sp_whale_shark', 'Walhai'),
     );
   });
 
