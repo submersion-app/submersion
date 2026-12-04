@@ -6,6 +6,7 @@ import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.da
 import 'package:submersion/features/backup/data/services/backup_attribution.dart';
 import 'package:submersion/features/backup/data/services/cross_device_retention.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
+import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
 import 'package:submersion/features/backup/presentation/widgets/cross_device_retention_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -240,6 +241,21 @@ void main() {
         reason: 'rows past the viewport are not built',
       );
       expect(find.text('Remove 2000 backups'), findsOneWidget);
+    });
+
+    testWidgets('a copy in another account counts as a cloud copy '
+        '(PR #5305 review)', (tester) async {
+      const extra = [ExtraCloudCopy(accountId: 'acct-b', fileId: 'x')];
+      await openLocal(tester, [
+        record(3).copyWith(extraCloudCopies: extra),
+        record(2, local: false).copyWith(extraCloudCopies: extra),
+      ]);
+      expect(
+        find.text('On this device and in the cloud folder'),
+        findsOneWidget,
+      );
+      expect(find.text('In the cloud folder'), findsOneWidget);
+      expect(find.text('On this device'), findsNothing);
     });
 
     testWidgets('an old record naming neither copy gets no place', (

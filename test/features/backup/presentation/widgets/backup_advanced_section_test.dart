@@ -44,6 +44,17 @@ class _Device extends SyncRepository {
   Future<String?> getSyncAccountId() async => 'acct';
 }
 
+/// [_Device] whose account lookup waits on [hold] while one is set.
+class _HeldDevice extends _Device {
+  Completer<void>? hold;
+
+  @override
+  Future<String?> getSyncAccountId() async {
+    await hold?.future;
+    return super.getSyncAccountId();
+  }
+}
+
 /// Holds every listing until [release] is called.
 class _GatedCloud extends FakeCloudStorageProvider {
   final gate = Completer<void>();
@@ -108,6 +119,7 @@ void main() {
     BackupCopyTarget? target,
     Map<String, Object> initial = const {},
     bool backupRunning = false,
+    SyncRepository? device,
   }) async {
     tester.view.physicalSize = const Size(900, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -129,7 +141,7 @@ void main() {
               dbAdapter: UnusedBackupDatabaseAdapter(),
               preferences: BackupPreferences(prefs),
               cloudProvider: cloud,
-              syncRepository: _Device(),
+              syncRepository: device ?? _Device(),
             ),
           ),
           backupCopyTargetProvider.overrideWith(
@@ -661,6 +673,55 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(BackupPreferences(prefs).getSettings().retentionCount, 10);
+    });
+
+    testWidgets('a cross-device change that starts while the folder setting '
+        'is read still blocks the save (PR #5305 review)', (tester) async {
+      final device = _HeldDevice();
+      await pump(
+        tester,
+        initial: {'backup_retention_count': 10},
+        device: device,
+      );
+      await tester.tap(find.text('Keep the last 10 backups'));
+      await tester.pumpAndSettle();
+      device.hold = Completer<void>();
+      await tester.tap(find.text('5').last);
+      await tester.pump();
+      final busy = ProviderScope.containerOf(
+        tester.element(find.byType(BackupAdvancedSection)),
+      ).read(crossDeviceRetentionBusyProvider.notifier);
+      busy.set(true);
+      addTearDown(() => busy.set(false));
+      device.hold!.complete();
+      device.hold = null;
+      await tester.pumpAndSettle();
+
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 10);
+    });
+
+    testWidgets('a backup that lands while the dialog is open is asked '
+        'about too (PR #5305 review)', (tester) async {
+      final records = [for (var d = 2; d <= 8; d++) own(d)];
+      await pump(
+        tester,
+        initial: {'backup_retention_count': 10, ...history(records)},
+      );
+      await lowerTo5(tester);
+      expect(find.text('Remove 2 backups?'), findsOneWidget);
+
+      // A scheduled backup ends now; its prune used the old number.
+      await BackupPreferences(prefs).addRecord(own(1));
+      await tester.tap(find.text('Remove 2 backups'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Remove 3 backups?'), findsOneWidget);
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 10);
+      await tester.tap(find.text('Remove 3 backups'));
+      await tester.pumpAndSettle();
+
+      expect(BackupPreferences(prefs).getSettings().retentionCount, 5);
+      expect(ownIds(), ['own1', 'own2', 'own3', 'own4', 'own5']);
     });
 
     testWidgets('Cancel keeps the old number and every backup', (tester) async {

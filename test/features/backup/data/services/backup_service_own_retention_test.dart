@@ -200,6 +200,7 @@ void main() {
       for (var d = 1; d <= 4; d++) {
         await seed(d, inCloud: true);
       }
+      gated.hold();
       final first = service();
       // Removes r3 and r4, then waits on the cloud listing.
       final lowering = first.applyOwnRetention(first.previewOwnRetention(2), 2);
@@ -220,21 +221,64 @@ void main() {
       expect(ids(), ['r1']);
       expect(r2.existsSync(), isFalse);
     });
+
+    test("a cross-device apply and a backup's prune run one at a time "
+        '(PR #5305 review)', () async {
+      final gated = _GatedCloud();
+      cloud = gated;
+      for (var d = 1; d <= 3; d++) {
+        await seed(d);
+      }
+      // Another device's backups in the shared folder, one past the number.
+      for (final day in [1, 2]) {
+        cloud.seedFile(
+          'submersion_backup_2020-01-0${day}_000000__d${deviceTag('dev-B')}.db',
+          Uint8List.fromList([1]),
+          modified: DateTime(2020, 1, day),
+        );
+      }
+      final s = service();
+      final plan = await s.previewCrossDeviceRetention(1);
+      expect(plan!.toDelete, hasLength(1));
+
+      gated.hold();
+      // Waits on the cloud listing before it touches the history.
+      final apply = s.applyCrossDeviceRetention(plan);
+      await pumpEventQueue();
+      // A backup ending now prunes to 1 through another service instance.
+      final backup = service().pruneOldBackups(1);
+      await pumpEventQueue();
+
+      final r2 = File(p.join(dir.path, 'submersion_backup_d2.db'));
+      expect(
+        r2.existsSync(),
+        isTrue,
+        reason: "the backup's prune has not started while the apply runs",
+      );
+
+      gated.release();
+      expect(await apply, 1);
+      await backup;
+      expect(ids(), ['r1']);
+      expect(r2.existsSync(), isFalse);
+    });
   });
 }
 
-/// A cloud whose listing waits until [release].
+/// A cloud whose listing waits, once [hold] is called, until [release].
 class _GatedCloud extends FakeCloudStorageProvider {
-  final _gate = Completer<void>();
+  Completer<void>? _gate;
 
-  void release() => _gate.complete();
+  void hold() => _gate = Completer<void>();
+
+  void release() => _gate!.complete();
 
   @override
   Future<List<CloudFileInfo>> listFiles({
     String? folderId,
     String? namePattern,
   }) async {
-    await _gate.future;
+    await _gate?.future;
     return super.listFiles(folderId: folderId, namePattern: namePattern);
   }
 }

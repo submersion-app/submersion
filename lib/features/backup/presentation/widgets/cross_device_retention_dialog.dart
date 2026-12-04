@@ -193,11 +193,12 @@ class _RetentionConfirmDialog extends ConsumerWidget {
   }
 
   /// Where this device's backup [r] is kept, all of which goes with it, or
-  /// null for an old record that names neither copy.
+  /// null for an old record that names neither copy. A copy in another
+  /// account goes too, so it counts as a cloud copy (PR #5305 review).
   String? _where(BuildContext context, BackupRecord r) {
     final l10n = context.l10n;
     final onDevice = r.localPath != null;
-    final inCloud = r.cloudFileId != null;
+    final inCloud = r.cloudFileId != null || r.extraCloudCopies.isNotEmpty;
     if (onDevice && inCloud) return l10n.backup_retention_where_deviceAndCloud;
     if (onDevice) return l10n.backup_retention_where_device;
     if (inCloud) return l10n.backup_retention_where_cloud;

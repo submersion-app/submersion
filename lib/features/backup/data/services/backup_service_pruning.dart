@@ -33,8 +33,9 @@ extension BackupServicePruning on BackupService {
   );
 
   /// Runs [prune] once every prune of this device's history started before
-  /// it in this isolate has ended, so a backup's prune and a lower Keep
-  /// number never work on the history at once (PR #5305 review). Each one
+  /// it in this isolate has ended, so a backup's prune, a lower Keep number
+  /// and a cross-device apply never work on the history at once (PR #5305
+  /// review). Each one
   /// reads the history only once it runs. The background worker on Android
   /// runs in its own isolate and is not covered.
   Future<T> _oneAtATime<T>(Future<T> Function() prune) {

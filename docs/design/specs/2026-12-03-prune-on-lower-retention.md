@@ -114,14 +114,17 @@ literal.
    own prune (the next backup applies it). The desktop schedule's backup
    sets the same in-progress state while it runs and restores the state it
    found afterwards. Those checks only keep the flows apart before they
-   start, so `pruneOldBackups` and `applyOwnRetention` also run one at a
-   time per history store in the isolate (`_oneAtATime`, PR #5305 review): a
-   backup that starts after the check waits for the lowering's prune, and
-   each reads the history only once it runs. The WorkManager isolate cannot
+   start, so `pruneOldBackups`, `applyOwnRetention` and
+   `applyCrossDeviceRetention` also run one at a time per history store in
+   the isolate (`_oneAtATime`, PR #5305 review): a backup that starts after
+   the check waits for the lowering's prune, and each reads the history only
+   once it runs. The cross-device step inside `pruneOldBackups` calls the
+   unlocked body, since it already holds the lock. The WorkManager isolate cannot
    see that lock; there every history write replaces or removes one record
    by id, so two prunes converge rather than restore a removed record. No
    Keep change is saved while a cross-device change is in flight, not even
-   a higher number.
+   a higher number; both guards are read again after the folder setting is
+   looked up, since either can start during that wait.
 9. **Accepted gaps from review.** A record whose cloud copy is in another
    account, or whose cloud copy is held because the second listing failed,
    keeps that copy although the dialog row says "and in the cloud folder";
@@ -134,8 +137,11 @@ literal.
 
 - *A scheduled backup runs in the WorkManager isolate while the dialog is
   open.* It prunes with the number on disk. The new number is saved only on
-  confirm, so it prunes with the old one; the confirm then prunes the
-  intersection. Safe either way (decision 2).
+  confirm, so it prunes with the old one, and its new backup can push one
+  more past the new number. The confirm previews again before saving: any
+  backup not yet shown brings the dialog back with the fresh list, so the
+  history ends at the new number (PR #5305 review). Otherwise the confirm
+  prunes the intersection (decision 2).
 - *The folder listing fails with the switch on.* Unchanged: nothing is saved,
   the existing snackbar says so. The local prune does not run either, so the
   number and history stay consistent.

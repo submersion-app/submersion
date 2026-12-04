@@ -55,6 +55,12 @@ Future<void> changeRetentionCount(
   if (_backupRunning(ref)) return;
   final service = ref.read(backupServiceProvider);
   final acrossDevices = await service.crossDeviceRetentionActive();
+  // Either may have started during that wait; the save below must not go
+  // under it (PR #5305 review). A page closed meanwhile saves as before.
+  if (context.mounted &&
+      (ref.read(crossDeviceRetentionBusyProvider) || _backupRunning(ref))) {
+    return;
+  }
   if (!acrossDevices && service.previewOwnRetention(count).isEmpty) {
     return notifier.setRetentionCount(count);
   }
@@ -124,13 +130,15 @@ Future<void> _confirmThenPruneOnce(
       return;
     }
   }
+  final listed = plan;
   // Read after the listing, so a backup that finished meanwhile is seen.
-  final local = ownHistory
+  List<BackupRecord> ownPreview() => ownHistory
       ? service.previewOwnRetention(keepCount)
       : const <BackupRecord>[];
+  var local = ownPreview();
   // This device's prune removes these cloud copies with their records.
-  plan = plan?.withoutFileIds({for (final r in local) ?r.cloudFileId});
-  if (local.isNotEmpty || !(plan?.isEmpty ?? true)) {
+  plan = listed?.withoutFileIds({for (final r in local) ?r.cloudFileId});
+  while (local.isNotEmpty || !(plan?.isEmpty ?? true)) {
     final confirmed = await showRetentionConfirmDialog(
       context,
       keepCount: keepCount,
@@ -138,6 +146,16 @@ Future<void> _confirmThenPruneOnce(
       local: local,
     );
     if (!confirmed) return;
+    // A backup that ended while the dialog was open pruned with the old
+    // number, so one more of this device's backups may now be past the new
+    // one. Anything not shown yet is asked about before the number is saved
+    // (PR #5305 review).
+    final fresh = ownPreview();
+    final shown = {for (final r in local) r.id};
+    if (fresh.every((r) => shown.contains(r.id))) break;
+    if (!context.mounted) return;
+    local = fresh;
+    plan = listed?.withoutFileIds({for (final r in local) ?r.cloudFileId});
   }
   await save();
   // A backup started while the dialog was open prunes the history itself;
