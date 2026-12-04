@@ -278,8 +278,12 @@ class PlatformGalleryResolver
     );
   }
 
+  /// The byte cache's key for [item] at [width] x [height]: every key of
+  /// [item]'s starts with [_bytesKeyPrefix].
   static String _bytesKey(MediaItem item, int width, int height) =>
-      '${item.id}@${width}x$height';
+      '${_bytesKeyPrefix(item)}${width}x$height';
+
+  static String _bytesKeyPrefix(MediaItem item) => '${item.id}@';
 
   /// [resolveThumbnail], with the answer kept on disk and served from there
   /// next time (issue #5332).
@@ -351,7 +355,8 @@ class PlatformGalleryResolver
       if (!stale) return;
       _dropped.add(item.id);
       await _diskThumbnails?.remove(item);
-      _thumbnailCache.invalidateWhere((key) => key.startsWith('${item.id}@'));
+      final prefix = _bytesKeyPrefix(item);
+      _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
       await _onThumbnailDropped?.call(item);
     } on Object catch (e) {
       _log.debug('Photo check failed for item ${item.id}', error: e);
