@@ -23,10 +23,10 @@ import 'package:submersion/features/dive_log/presentation/info/cylinders_info.da
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
-import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/avelo_summary_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
@@ -99,8 +99,12 @@ class CylindersCard extends ConsumerWidget {
     // keyed by an old tank id (#276), so the figure's Start and End read the
     // same series as its cursor line.
     final seriesByTank = resolveTankPressureSeries(dive.tanks, tankPressures);
-    final cylinderSacs =
-        ref.watch(cylinderSacProvider(dive.id)).value ?? const <CylinderSac>[];
+    final cylinderSacs = watchCylinderSacs(
+      ref,
+      dive,
+      inSitting: sitting != null,
+      tankPressures: tankPressures,
+    );
     final sacByTankId = {for (final c in cylinderSacs) c.tankId: c};
     // The pressure lines the profile chart draws, for the tank figures to
     // read at its cursor (issue #4291). Always watched, so a figure keeps
@@ -614,6 +618,12 @@ class CylindersCard extends ConsumerWidget {
             ],
           ],
         ),
+        if (breathing && !waterDriven)
+          ?partialSeriesNote(
+            context,
+            tankId: tank.id,
+            cylinderSac: cylinderSac,
+          ),
         if (waterDriven)
           Text(
             l10n.diveLog_cylinders_hydrotankNote,

@@ -5704,6 +5704,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_action_back => 'Vissza';
 
   @override
+  String get common_hint_backToSummary => 'Vissza az összegzéshez';
+
+  @override
   String get common_action_cancel => 'Mégse';
 
   @override
@@ -11186,6 +11189,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String diveLog_cylinders_gasUsed(String amount) {
     return 'Felhasznált gáz $amount';
+  }
+
+  @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'A jeladó adatai $total percből csak $covered percet fednek le, ezért a felhasznált gáz és a fogyasztás a kezdő- és végnyomásból számol';
   }
 
   @override
@@ -54168,6 +54176,28 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get species_common_reed_desc =>
       'Magas, tollas bugájú fűféle, sűrű nádasokat alkot a tópartokon; víz alatti szárai ivadékoknak és szitakötőlárváknak adnak menedéket.';
+
+  @override
+  String get species_red_scorpionfish_name => 'Nagy sziklahal';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Nagy, vörösen foltos skorpióhal bőrlebenyekkel a fején és mérges tüskékkel, amely mozdulatlanul fekszik a Földközi-tenger és a Kelet-Atlanti-óceán sziklás aljzatán.';
+
+  @override
+  String get species_mediterranean_parrotfish_name =>
+      'Földközi-tengeri papagájhal';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'A Földközi-tenger és a Kelet-Atlanti-óceán papagájhala, amelynél a nőstény a színes, vörös, a feje mögött sárga nyeregfolttal, míg a hím egyszerű szürke.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Kétsávos gyűrűskeszeg';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Ezüstös tengeri keszeg két széles fekete sávval, egyikkel a tarkóján, másikkal a farka előtt, amely rajokban úszik a Földközi-tenger és a Kelet-Atlanti-óceán sziklás zátonyai fölött.';
 
   @override
   String get common_action_done => 'Kész';

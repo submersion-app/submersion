@@ -245,14 +245,15 @@ void main() {
     expect((line.min, line.max), (15, 24));
   });
 
-  test('sac skips the samples with no rate and takes the dive scale', () {
+  test('sac skips the samples with no rate and draws it unscaled', () {
+    // The curve already splits the cylinders' logged drops (#5308), so the
+    // strip draws it as it is.
     final data = buildStripLayerData(
       StripLayerInputs(
         profile: _profile,
         analysis: ProfileAnalysis.empty().copyWith(
           smoothedSacCurve: [0, 0, 10, 12, 14, 16, 18, 20, 0, 0],
         ),
-        sacScale: 1.5,
       ),
       _style,
     );
@@ -261,7 +262,7 @@ void main() {
       [for (final p in line.runs.single) p.seconds],
       [120, 180, 240, 300, 360, 420],
     );
-    expect((line.min, line.max), (15, 30));
+    expect((line.min, line.max), (10, 20));
   });
 
   test('tank pressure lines share one range and mark estimates', () {

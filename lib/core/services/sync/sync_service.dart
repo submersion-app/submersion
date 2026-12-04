@@ -82,6 +82,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
+import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
 import 'package:uuid/uuid.dart';
 
 part 'sync_service_replace_join.dart';
@@ -1600,7 +1601,9 @@ class SyncService {
   /// One below v398 copies a site's altitude and water type onto a dive it
   /// links (issue #5040); that clear reads the touched dives. The v398 fill
   /// of empty entry and exit methods is not repeated here: it would put
-  /// back a method the diver cleared on another device.
+  /// back a method the diver cleared on another device. A peer on a catalog
+  /// below the one bundled here sends a custom species the upgrade folded
+  /// into a built-in row, and sightings of it (issue #5274); those fold too.
   Future<void> _repairLegacyPeerRows({Iterable<String>? touchedDiveIds}) async {
     try {
       final db = DatabaseService.instance.database;
@@ -1630,6 +1633,12 @@ class SyncService {
       }
       if (await repairCylinderVolumeCubicFeet(db) > 0) {
         db.notifyUpdates({TableUpdate.onTable(db.equipmentAttributes)});
+      }
+      if (await foldCustomSpeciesTwins(db, _syncRepository)) {
+        db.notifyUpdates({
+          TableUpdate.onTable(db.species),
+          TableUpdate.onTable(db.sightings),
+        });
       }
     } catch (e, st) {
       // The applied rows are already in place; losing this repair costs only

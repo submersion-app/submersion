@@ -7,24 +7,26 @@ import 'package:submersion/features/dive_log/data/services/profile_analysis_serv
 /// card shows for the lane in view.
 ///
 /// Every rate here is a segment's `sacRate`, in bar/min at surface. An entry
-/// reads in volume units only in the RMV lane and only when
-/// [volumeFor] knows its cylinder's size; otherwise it stays in pressure
+/// reads in volume units only in the RMV lane and only when [volumeFor]
+/// knows what a bar of its cylinder holds; otherwise it stays in pressure
 /// units, because a volume borrowed from another cylinder would be wrong.
+///
+/// Nothing rescales a segment: segments split the cylinders' logged drops,
+/// so they already add up to the dive's gas used and average to its rate
+/// (issue #5308).
 class SacRateDisplay {
   final UnitFormatter units;
   final GasConsumptionLane lane;
 
-  /// Aligns profile-derived rates with the dive's own, see
-  /// `calculateSacNormalizationFactor`.
-  final double normalizationFactor;
-
-  /// The cylinder volume (liters) that converts an entry with this tank id.
+  /// Litres at 1 bar that one bar of the entry with this tank id holds,
+  /// under the gas model: the cylinder's volume for ideal gas, a little less
+  /// for real gas at diving pressures. A null id is the reference cylinder
+  /// the pressure lane is expressed in.
   final double? Function(String? tankId) volumeFor;
 
   const SacRateDisplay({
     required this.units,
     required this.lane,
-    required this.normalizationFactor,
     required this.volumeFor,
   });
 
@@ -34,10 +36,9 @@ class SacRateDisplay {
 
   /// The rate with its unit, such as `14.3 L/min`.
   String format(double sacRate, {String? tankId}) {
-    final barPerMin = sacRate * normalizationFactor;
     return readsInVolume(tankId)
-        ? units.formatRmv(barPerMin * volumeFor(tankId)!)
-        : units.formatSac(barPerMin);
+        ? units.formatRmv(sacRate * volumeFor(tankId)!)
+        : units.formatSac(sacRate);
   }
 
   /// The unit a column heading names for entries on [tankIds]: the volume
@@ -67,10 +68,7 @@ class SacRateDisplay {
     String? tankId,
     required Iterable<String?> among,
   }) {
-    final barPerMin = sacRate * normalizationFactor;
-    return among.every(readsInVolume)
-        ? barPerMin * volumeFor(tankId)!
-        : barPerMin;
+    return among.every(readsInVolume) ? sacRate * volumeFor(tankId)! : sacRate;
   }
 
   /// Formats a [comparable] value for entries on [among].
@@ -93,21 +91,28 @@ class SacRateDisplay {
   String comparableUnit(Iterable<String?> among) =>
       among.every(readsInVolume) ? units.rmvSymbol : units.sacSymbol;
 
-  /// The duration-weighted mean of [segments], as a [comparable] value among
-  /// [among], which defaults to their own cylinders. Each stretch converts
-  /// with its own cylinder, since a phase can span a gas switch.
+  /// The mean of [segments], as a [comparable] value among [among], which
+  /// defaults to their own cylinders. Each stretch converts with its own
+  /// cylinder, since a phase can span a gas switch.
+  ///
+  /// Weighted by breathing minutes times ambient pressure where every
+  /// segment records them: the gas of the whole over the time and depth of
+  /// the whole, which is the dive's own rate when the segments cover it
+  /// (issue #5308). Otherwise by duration.
   double averageRate(List<SacSegment> segments, {Iterable<String?>? among}) {
     final tankIds = among ?? segments.map((s) => s.tankId);
-    final totalSeconds = segments.fold(0, (sum, s) => sum + s.durationSeconds);
-    if (totalSeconds <= 0) return 0;
+    final byExposure = segments.every((s) => s.exposureBarMinutes != null);
+    double weight(SacSegment s) =>
+        byExposure ? s.exposureBarMinutes! : s.durationSeconds.toDouble();
+    final total = segments.fold(0.0, (sum, s) => sum + weight(s));
+    if (total <= 0) return 0;
     final weighted = segments.fold(
       0.0,
       (sum, s) =>
           sum +
-          comparable(s.sacRate, tankId: s.tankId, among: tankIds) *
-              s.durationSeconds,
+          comparable(s.sacRate, tankId: s.tankId, among: tankIds) * weight(s),
     );
-    return weighted / totalSeconds;
+    return weighted / total;
   }
 
   /// [averageRate] of [segments] with its unit.
@@ -119,9 +124,6 @@ class SacRateDisplay {
   /// The gas [segments] drew, on a scale shared with every entry on [among],
   /// which defaults to their own cylinders: liters if all of them read in
   /// volume, else bar. Each stretch converts with its own cylinder.
-  ///
-  /// It is what the pressure readings say was used, so the normalization
-  /// factor, which aligns rates with the dive's own SAC, leaves it alone.
   double gasUsed(List<SacSegment> segments, {Iterable<String?>? among}) {
     final inVolume = (among ?? segments.map((s) => s.tankId)).every(
       readsInVolume,

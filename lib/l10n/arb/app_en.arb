@@ -3518,6 +3518,8 @@
   "settings_manage_preDiveChecklists": "Pre-Dive Checklists",
   "settings_manage_preDiveChecklists_subtitle": "Buddy checks, CCR build lists, gear packing",
   "common_action_back": "Back",
+  "common_hint_backToSummary": "Back to the summary",
+  "@common_hint_backToSummary": {"description": "Hint and tooltip on a list's section title on a wide window: tapping it returns the details pane to the section summary."},
   "common_action_cancel": "Cancel",
   "common_action_clearRating": "Clear rating",
   "common_action_close": "Close",
@@ -6406,6 +6408,7 @@
   "diveLog_cylinders_figureNowEstimated": "Now {pressure} (est.)",
   "diveLog_cylinders_gasSemantics": "Gas {mix}",
   "diveLog_cylinders_gasUsed": "Gas used {amount}",
+  "diveLog_cylinders_partialSeries": "Transmitter readings cover {covered} of {total} min, so gas used and rates read the start and end pressures",
   "diveLog_cylinders_loopUse": "Loop use {rate}",
   "diveLog_cylinders_mod": "MOD {depth}",
   "diveLog_cylinders_mnd": "MND {depth}",
@@ -7201,6 +7204,17 @@
     "description": "Cylinders card detail item: the volume of gas the dive consumed from this cylinder, e.g. \"Gas used 1665 L\"",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "@diveLog_cylinders_partialSeries": {
+    "description": "Cylinders card note under a cylinder whose transmitter pressure series covers only part of the time it was breathed (issue #5308): the series stopped early, so the card's figures come from the logged start and end pressures. covered and total are whole minutes.",
+    "placeholders": {
+      "covered": {
+        "type": "String"
+      },
+      "total": {
         "type": "String"
       }
     }
@@ -31705,6 +31719,12 @@
   "species_water_hyacinth_desc": "Floating plant with glossy leaves on air-filled stalks and spikes of lavender flowers, choking warm waterways worldwide.",
   "species_common_reed_name": "Common Reed",
   "species_common_reed_desc": "Tall feathery-headed grass forming dense beds along lake shores, its submerged stems sheltering fry and dragonfly larvae.",
+  "species_red_scorpionfish_name": "Red Scorpionfish",
+  "species_red_scorpionfish_desc": "Large mottled red scorpionfish with fleshy head flaps and venomous spines, lying motionless on Mediterranean and eastern Atlantic rocky bottoms.",
+  "species_mediterranean_parrotfish_name": "Mediterranean Parrotfish",
+  "species_mediterranean_parrotfish_desc": "Mediterranean and eastern Atlantic parrotfish in which the female is the colorful one, red with a yellow saddle behind the head, while the male is plain grey.",
+  "species_two_banded_seabream_name": "Two-banded Seabream",
+  "species_two_banded_seabream_desc": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.",
   "common_action_done": "Done",
   "common_action_more": "More",
   "common_label_displayName": "Display name",

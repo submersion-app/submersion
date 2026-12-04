@@ -929,8 +929,7 @@ class DiveRepository {
   /// The stored gas-use window of each of [diveIds] that has one (issue
   /// #2930): what `Dive.sac` and `Dive.rmvFor` divide by on a dive read
   /// without its samples, so a list row reports the rate the detail page
-  /// works out from the profile. Only dives with surface time at the ends of
-  /// their recording have a window.
+  /// works out from the profile.
   // stats-scope-exempt: hydrates the dives of a list, and aggregates nothing
   Future<Map<String, ({GasUse? use, SurfaceBreathing? breathing})>> _gasUsesFor(
     List<String> diveIds,

@@ -7,7 +7,9 @@ import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
+import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 import 'package:submersion/core/deco/entities/gradient_factor_source.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
@@ -1026,6 +1028,7 @@ class _ProfileAnalysisInput {
   final double heFraction;
   final double startCns;
   final List<double>? pressures;
+  final List<double>? consumptionPressures;
   final DiveMode diveMode;
   final double? setpointHigh;
   final double? setpointLow;
@@ -1059,6 +1062,7 @@ class _ProfileAnalysisInput {
     required this.heFraction,
     required this.startCns,
     this.pressures,
+    this.consumptionPressures,
     this.diveMode = DiveMode.oc,
     this.setpointHigh,
     this.setpointLow,
@@ -1108,6 +1112,7 @@ ProfileAnalysis _runProfileAnalysis(_ProfileAnalysisInput input) {
     heFraction: input.heFraction,
     startCns: input.startCns,
     pressures: input.pressures,
+    consumptionPressures: input.consumptionPressures,
     diveMode: input.diveMode,
     setpointHigh: input.setpointHigh,
     setpointLow: input.setpointLow,
@@ -1421,6 +1426,7 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
 
     // Try to get per-tank pressure data first (works for single and multi-tank)
     List<double>? pressures;
+    Map<String, List<TankPressurePoint>>? scopedTankPressures;
     if (tanks.isNotEmpty) {
       // Load per-tank pressure data from the tank_pressure_series table
       final tankPressureRepo = ref.watch(tankPressureRepositoryProvider);
@@ -1442,6 +1448,7 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
             };
 
       if (tankPressures.isNotEmpty) {
+        scopedTankPressures = tankPressures;
         _log.debug(
           'Loading multi-tank pressure data: ${tankPressures.length} tanks',
         );
@@ -1509,8 +1516,9 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     // blanking every decompression/gas overlay. A switch must go to a tank
     // this computer breathed, and be its own or unattributed: a cylinder two
     // computers share carries both computers' switches (#2560).
+    List<GasSwitchWithTank>? scopedSwitchesRead;
     Future<List<GasSwitchWithTank>> scopedGasSwitches() async =>
-        (await repository.getGasSwitchesForDive(diveId))
+        scopedSwitchesRead ??= (await repository.getGasSwitchesForDive(diveId))
             .where(
               (gs) =>
                   computerId == null ||
@@ -1546,6 +1554,48 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
     };
     final ascentMaxPpO2 = inputs.ppO2MaxDeco;
     final environment = dive.environment;
+    // The consumption curve splits the cylinders' logged drops, shaped by
+    // the transmitters, so it adds up to the dive's own gas and rate with
+    // no factor to align it (issue #5308). Drawn where the measured track
+    // would be, open circuit only. A dive with only logged start and end
+    // pressures gets none on purpose: with no readings to shape it, the
+    // split follows time and ambient pressure alone, so the curve would be
+    // flat at the dive's mean by construction and look like a measured
+    // trend. Its segment and phase rows still carry the same totals and
+    // mean. A computer's own analysis splits its own
+    // series' drop: the logged start and end pressures of a cylinder two
+    // computers shared are the primary's.
+    List<double>? consumptionPressures;
+    if (pressures != null &&
+        scopedTankPressures != null &&
+        dive.diveMode == DiveMode.oc) {
+      final drawdowns = DiveGasDrawdowns.of(
+        profile: profile,
+        tanks: computerId == null
+            ? tanks
+            : [
+                for (final t in tanks)
+                  (scopedTankPressures[t.id]?.isNotEmpty ?? false)
+                      ? t.copyWith(
+                          clearStartPressure: true,
+                          clearEndPressure: true,
+                        )
+                      : t,
+              ],
+        gasSwitches: await scopedGasSwitches(),
+        tankPressures: scopedTankPressures,
+        environment: environment,
+        gasModel: GasModel.ideal,
+        runtimeSeconds: computerId == null
+            ? dive.measuredRuntime?.inSeconds
+            : null,
+      );
+      if (!drawdowns.isEmpty) {
+        consumptionPressures = [
+          for (final t in timestamps) drawdowns.referenceBarAt(t),
+        ];
+      }
+    }
     // OC ascends on its carried gases; a CCR dive that bailed out ascends
     // from its bailout samples on what it carried, the O2 supply included
     // and the diluent left out.
@@ -1592,6 +1642,7 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
         heFraction: heFraction,
         startCns: startCns,
         pressures: pressures,
+        consumptionPressures: consumptionPressures,
         diveMode: dive.diveMode,
         setpointHigh: dive.setpointHigh,
         setpointLow: dive.setpointLow,
