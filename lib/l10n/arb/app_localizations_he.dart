@@ -57438,10 +57438,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesReview_title => 'מינים לבדיקה';
 
   @override
-  String get speciesReview_tagged => 'תויגו על ידי האפליקציה, טרם אושרו';
+  String get speciesReview_tagged => 'האפליקציה תייגה את אלה';
 
   @override
-  String get speciesReview_suggested => 'מוצעים';
+  String get speciesReview_suggested => 'האפליקציה חושבת שאלה עשויים להיות';
 
   @override
   String get speciesReview_confirm => 'אישור';
@@ -57647,6 +57647,70 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get speciesReview_saveFailed => 'השמירה נכשלה. נסו שוב.';
+
+  @override
+  String get speciesReview_yes => 'כן';
+
+  @override
+  String get speciesReview_no => 'לא';
+
+  @override
+  String get speciesReview_resultTagged => 'מתויג';
+
+  @override
+  String get speciesReview_resultNotTagged => 'לא מתויג';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'מתויג ב-$tagged מתוך $total';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'כן לכולם';
+
+  @override
+  String get speciesReview_yesToAllDives => 'כן לכל הצלילות';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עוד $count תמונות',
+      one: 'עוד תמונה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, תמונה $index מתוך $total';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'האפליקציה תייגה';
+
+  @override
+  String get speciesReview_previewSuggested => 'האפליקציה מציעה';
+
+  @override
+  String get speciesReview_openInViewer => 'פתיחה במציג';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'לא $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'התמונה הקודמת';
+
+  @override
+  String get speciesReview_next => 'התמונה הבאה';
 
   @override
   String speciesReview_summaryUnreadable(int count) {

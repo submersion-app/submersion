@@ -54986,10 +54986,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesReview_title => '待审核物种';
 
   @override
-  String get speciesReview_tagged => '由应用标记，尚未确认';
+  String get speciesReview_tagged => '应用已标记这些';
 
   @override
-  String get speciesReview_suggested => '建议';
+  String get speciesReview_suggested => '应用认为可能是这些';
 
   @override
   String get speciesReview_confirm => '确认';
@@ -55193,6 +55193,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speciesReview_saveFailed => '无法保存。请重试。';
+
+  @override
+  String get speciesReview_yes => '是';
+
+  @override
+  String get speciesReview_no => '否';
+
+  @override
+  String get speciesReview_resultTagged => '已标记';
+
+  @override
+  String get speciesReview_resultNotTagged => '未标记';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return '已在 $total 张中的 $tagged 张上标记';
+  }
+
+  @override
+  String get speciesReview_yesToAll => '全部是';
+
+  @override
+  String get speciesReview_yesToAllDives => '所有潜水全部是';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '还有 $count 张照片',
+      one: '还有 1 张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name，第 $index 张，共 $total 张';
+  }
+
+  @override
+  String get speciesReview_previewTagged => '应用已标记';
+
+  @override
+  String get speciesReview_previewSuggested => '应用的建议';
+
+  @override
+  String get speciesReview_openInViewer => '在查看器中打开';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return '不是 $name';
+  }
+
+  @override
+  String get speciesReview_previous => '上一张照片';
+
+  @override
+  String get speciesReview_next => '下一张照片';
 
   @override
   String speciesReview_summaryUnreadable(int count) {

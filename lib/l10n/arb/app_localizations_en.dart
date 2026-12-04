@@ -57765,10 +57765,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speciesReview_title => 'Species to review';
 
   @override
-  String get speciesReview_tagged => 'Tagged by the app, not yet confirmed';
+  String get speciesReview_tagged => 'The app tagged these';
 
   @override
-  String get speciesReview_suggested => 'Suggested';
+  String get speciesReview_suggested => 'The app thinks these might be';
 
   @override
   String get speciesReview_confirm => 'Confirm';
@@ -57976,6 +57976,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speciesReview_saveFailed => 'Couldn\'t save. Try again.';
+
+  @override
+  String get speciesReview_yes => 'Yes';
+
+  @override
+  String get speciesReview_no => 'No';
+
+  @override
+  String get speciesReview_resultTagged => 'Tagged';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Not tagged';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Tagged on $tagged of $total';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'Yes to all';
+
+  @override
+  String get speciesReview_yesToAllDives => 'Yes to all dives';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more photos',
+      one: '1 more photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, photo $index of $total';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'The app tagged this';
+
+  @override
+  String get speciesReview_previewSuggested => 'The app suggests this';
+
+  @override
+  String get speciesReview_openInViewer => 'Open in viewer';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Not $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Previous photo';
+
+  @override
+  String get speciesReview_next => 'Next photo';
 
   @override
   String speciesReview_summaryUnreadable(int count) {

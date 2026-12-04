@@ -58325,11 +58325,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesReview_title => 'Ellenőrizendő fajok';
 
   @override
-  String get speciesReview_tagged =>
-      'Az alkalmazás címkézte, még nincs megerősítve';
+  String get speciesReview_tagged => 'Ezeket az alkalmazás jelölte meg';
 
   @override
-  String get speciesReview_suggested => 'Javasolt';
+  String get speciesReview_suggested => 'Az alkalmazás szerint ezek lehetnek';
 
   @override
   String get speciesReview_confirm => 'Megerősítés';
@@ -58536,6 +58535,70 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get speciesReview_saveFailed => 'A mentés nem sikerült. Próbáld újra.';
+
+  @override
+  String get speciesReview_yes => 'Igen';
+
+  @override
+  String get speciesReview_no => 'Nem';
+
+  @override
+  String get speciesReview_resultTagged => 'Megjelölve';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Nincs megjelölve';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Megjelölve $tagged / $total fotón';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'Igen mindre';
+
+  @override
+  String get speciesReview_yesToAllDives => 'Igen minden merülésre';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'még $count fotó',
+      one: 'még 1 fotó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, $index. fotó / $total';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'Az alkalmazás jelölte meg';
+
+  @override
+  String get speciesReview_previewSuggested => 'Az alkalmazás javasolja';
+
+  @override
+  String get speciesReview_openInViewer => 'Megnyitás a nézegetőben';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Nem $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Előző fotó';
+
+  @override
+  String get speciesReview_next => 'Következő fotó';
 
   @override
   String speciesReview_summaryUnreadable(int count) {

@@ -91702,13 +91702,13 @@ abstract class AppLocalizations {
   /// No description provided for @speciesReview_tagged.
   ///
   /// In en, this message translates to:
-  /// **'Tagged by the app, not yet confirmed'**
+  /// **'The app tagged these'**
   String get speciesReview_tagged;
 
   /// No description provided for @speciesReview_suggested.
   ///
   /// In en, this message translates to:
-  /// **'Suggested'**
+  /// **'The app thinks these might be'**
   String get speciesReview_suggested;
 
   /// No description provided for @speciesReview_confirm.
@@ -91949,6 +91949,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save. Try again.'**
   String get speciesReview_saveFailed;
+
+  /// No description provided for @speciesReview_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get speciesReview_yes;
+
+  /// No description provided for @speciesReview_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get speciesReview_no;
+
+  /// No description provided for @speciesReview_resultTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged'**
+  String get speciesReview_resultTagged;
+
+  /// No description provided for @speciesReview_resultNotTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tagged'**
+  String get speciesReview_resultNotTagged;
+
+  /// A species whose photos got different answers: tagged on some.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagged on {tagged} of {total}'**
+  String speciesReview_resultSplit(int tagged, int total);
+
+  /// No description provided for @speciesReview_yesToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to all'**
+  String get speciesReview_yesToAll;
+
+  /// No description provided for @speciesReview_yesToAllDives.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to all dives'**
+  String get speciesReview_yesToAllDives;
+
+  /// The tile at the end of a crop strip; its label reads the full count.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count}'**
+  String speciesReview_more(int count);
+
+  /// No description provided for @speciesReview_moreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more photo} other{{count} more photos}}'**
+  String speciesReview_moreLabel(int count);
+
+  /// No description provided for @speciesReview_photoOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, photo {index} of {total}'**
+  String speciesReview_photoOf(String name, int index, int total);
+
+  /// No description provided for @speciesReview_previewTagged.
+  ///
+  /// In en, this message translates to:
+  /// **'The app tagged this'**
+  String get speciesReview_previewTagged;
+
+  /// No description provided for @speciesReview_previewSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'The app suggests this'**
+  String get speciesReview_previewSuggested;
+
+  /// No description provided for @speciesReview_openInViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in viewer'**
+  String get speciesReview_openInViewer;
+
+  /// No description provided for @speciesReview_notSpecies.
+  ///
+  /// In en, this message translates to:
+  /// **'Not {name}'**
+  String speciesReview_notSpecies(String name);
+
+  /// No description provided for @speciesReview_previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous photo'**
+  String get speciesReview_previous;
+
+  /// No description provided for @speciesReview_next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo'**
+  String get speciesReview_next;
 
   /// No description provided for @speciesReview_summaryUnreadable.
   ///

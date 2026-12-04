@@ -58770,11 +58770,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get speciesReview_title => 'Espèces à vérifier';
 
   @override
-  String get speciesReview_tagged =>
-      'Étiquetées par l\'app, pas encore confirmées';
+  String get speciesReview_tagged => 'L\'app a identifié ces espèces';
 
   @override
-  String get speciesReview_suggested => 'Suggérées';
+  String get speciesReview_suggested =>
+      'L\'app pense qu\'il pourrait s\'agir de celles-ci';
 
   @override
   String get speciesReview_confirm => 'Confirmer';
@@ -58985,6 +58985,70 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get speciesReview_saveFailed =>
       'Enregistrement impossible. Réessayez.';
+
+  @override
+  String get speciesReview_yes => 'Oui';
+
+  @override
+  String get speciesReview_no => 'Non';
+
+  @override
+  String get speciesReview_resultTagged => 'Identifiée';
+
+  @override
+  String get speciesReview_resultNotTagged => 'Non identifiée';
+
+  @override
+  String speciesReview_resultSplit(int tagged, int total) {
+    return 'Identifiée sur $tagged sur $total';
+  }
+
+  @override
+  String get speciesReview_yesToAll => 'Oui à tout';
+
+  @override
+  String get speciesReview_yesToAllDives => 'Oui pour toutes les plongées';
+
+  @override
+  String speciesReview_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String speciesReview_moreLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos de plus',
+      one: '1 photo de plus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesReview_photoOf(String name, int index, int total) {
+    return '$name, photo $index sur $total';
+  }
+
+  @override
+  String get speciesReview_previewTagged => 'Identifiée par l\'app';
+
+  @override
+  String get speciesReview_previewSuggested => 'Suggérée par l\'app';
+
+  @override
+  String get speciesReview_openInViewer => 'Ouvrir dans la visionneuse';
+
+  @override
+  String speciesReview_notSpecies(String name) {
+    return 'Pas $name';
+  }
+
+  @override
+  String get speciesReview_previous => 'Photo précédente';
+
+  @override
+  String get speciesReview_next => 'Photo suivante';
 
   @override
   String speciesReview_summaryUnreadable(int count) {
