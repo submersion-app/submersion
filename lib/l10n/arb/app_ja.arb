@@ -1722,6 +1722,7 @@
   "settings_manage_preDiveChecklists": "ダイブ前チェックリスト",
   "settings_manage_preDiveChecklists_subtitle": "バディチェック、CCR組み立てリスト、器材のパッキング",
   "common_action_back": "戻る",
+  "common_hint_backToSummary": "概要に戻る",
   "common_action_cancel": "キャンセル",
   "common_action_clearRating": "評価をクリア",
   "common_action_close": "閉じる",
