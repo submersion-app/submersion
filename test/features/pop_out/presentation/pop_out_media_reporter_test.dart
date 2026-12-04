@@ -109,7 +109,7 @@ void main() {
     expect(host.calls, ['show:d1:600', 'end']);
   });
 
-  testWidgets('a covered viewer ends, then reports again when uncovered', (
+  testWidgets('a covered viewer pauses, then reports again when uncovered', (
     tester,
   ) async {
     await pump(tester, reporter(video: true));
@@ -117,14 +117,25 @@ void main() {
       MaterialPageRoute<void>(builder: (_) => const SizedBox()),
     );
     await tester.pumpAndSettle();
-    expect(host.calls, ['show:d1:600', 'end']);
-
     playback.value = const Duration(seconds: 4);
-    expect(host.calls, hasLength(2));
+    expect(host.calls, ['show:d1:600']);
 
     navigator.currentState!.pop();
     await tester.pumpAndSettle();
-    expect(host.calls, ['show:d1:600', 'end', 'show:d1:604']);
+    expect(host.calls, ['show:d1:600', 'show:d1:604']);
+  });
+
+  testWidgets('removed from under another page, it ends without restoring', (
+    tester,
+  ) async {
+    await pump(tester, reporter());
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+    );
+    await tester.pumpAndSettle();
+    await pump(tester, const SizedBox());
+    await tester.pumpAndSettle();
+    expect(host.calls.last, 'end:norestore');
   });
 
   testWidgets('nothing is reported where pop-outs are unavailable', (

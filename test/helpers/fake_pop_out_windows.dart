@@ -70,7 +70,8 @@ class FakePopOutWindows implements PopOutWindows {
 }
 
 /// A [PopOutHost] that is open and records the media viewer's moments as
-/// `show:<dive>:<seconds>` and `end`, talking to no window.
+/// `show:<dive>:<seconds>` and `end` (`end:norestore` when the dive is not
+/// put back), talking to no window.
 class RecordingPopOutHost extends PopOutHost {
   final calls = <String>[];
 
@@ -78,9 +79,10 @@ class RecordingPopOutHost extends PopOutHost {
   bool build() => true;
 
   @override
-  void showMediaMoment(String? diveId, int? seconds) =>
+  void showMediaMoment(Object owner, String? diveId, int? seconds) =>
       calls.add('show:$diveId:$seconds');
 
   @override
-  void endMediaMoment() => calls.add('end');
+  void endMediaMoment(Object owner, {required bool restore}) =>
+      calls.add(restore ? 'end' : 'end:norestore');
 }

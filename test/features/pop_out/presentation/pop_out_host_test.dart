@@ -359,11 +359,14 @@ void main() {
 
     String? shownDive() => container.read(mainWindowDiveIdProvider);
 
+    // The reporter that owns the moments sent.
+    final viewer = Object();
+
     test('a media moment switches the shown dive and sends its cursor', () {
       fakeAsync((async) {
         open();
         async.flushMicrotasks();
-        host().showMediaMoment('dive-2', 750);
+        host().showMediaMoment(viewer, 'dive-2', 750);
         async.elapse(const Duration(milliseconds: 20));
         expect(moves(), [
           const ShowDiveMessage('dive-2'),
@@ -376,9 +379,9 @@ void main() {
       fakeAsync((async) {
         open();
         async.flushMicrotasks();
-        host().showMediaMoment('dive-2', 750);
+        host().showMediaMoment(viewer, 'dive-2', 750);
         async.elapse(const Duration(milliseconds: 20));
-        host().showMediaMoment('dive-3', 60);
+        host().showMediaMoment(viewer, 'dive-3', 60);
         async.elapse(const Duration(milliseconds: 20));
         expect(moves(), [
           const ShowDiveMessage('dive-2'),
@@ -394,9 +397,9 @@ void main() {
       fakeAsync((async) {
         open();
         async.flushMicrotasks();
-        host().showMediaMoment('dive-2', 750);
+        host().showMediaMoment(viewer, 'dive-2', 750);
         async.elapse(const Duration(milliseconds: 20));
-        host().showMediaMoment(null, null);
+        host().showMediaMoment(viewer, null, null);
         async.elapse(const Duration(milliseconds: 20));
         expect(
           windows.channel.sentOf<CursorMessage>().last,
@@ -411,11 +414,11 @@ void main() {
       fakeAsync((async) {
         open();
         async.flushMicrotasks();
-        host().showMediaMoment('dive-2', 750);
+        host().showMediaMoment(viewer, 'dive-2', 750);
         async.elapse(const Duration(milliseconds: 20));
         host()
-          ..showMediaMoment('dive-2', 751)
-          ..endMediaMoment();
+          ..showMediaMoment(viewer, 'dive-2', 751)
+          ..endMediaMoment(viewer, restore: true);
         async.elapse(const Duration(milliseconds: 20));
         expect(windows.channel.sentOf<CursorMessage>(), [
           const CursorMessage('dive-2', 750),
@@ -434,22 +437,60 @@ void main() {
         open();
         async.flushMicrotasks();
         host()
-          ..showMediaMoment('dive-2', 750)
-          ..endMediaMoment();
+          ..showMediaMoment(viewer, 'dive-2', 750)
+          ..endMediaMoment(viewer, restore: true);
         container.read(mainWindowDiveIdProvider.notifier).state = 'dive-4';
         host()
-          ..showMediaMoment('dive-2', 10)
-          ..endMediaMoment();
+          ..showMediaMoment(viewer, 'dive-2', 10)
+          ..endMediaMoment(viewer, restore: true);
         async.elapse(const Duration(milliseconds: 20));
         expect(shownDive(), 'dive-4');
+      });
+    });
+
+    test('another viewer takes the session over and keeps the dive to put '
+        'back; the first one ends nothing', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        final over = Object();
+        host()
+          ..showMediaMoment(viewer, 'dive-2', 750)
+          ..showMediaMoment(over, 'dive-3', 60)
+          ..endMediaMoment(viewer, restore: true);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(shownDive(), 'dive-3');
+        expect(
+          windows.channel.sentOf<CursorMessage>().last,
+          const CursorMessage('dive-3', 60),
+        );
+        host().endMediaMoment(over, restore: true);
+        expect(shownDive(), 'dive-1');
+      });
+    });
+
+    test('an end without restore leaves the shown dive alone', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment(viewer, 'dive-2', 750);
+        async.elapse(const Duration(milliseconds: 20));
+        // A dive's page opened over the viewer shows its own dive.
+        container.read(mainWindowDiveIdProvider.notifier).state = 'dive-5';
+        host().endMediaMoment(viewer, restore: false);
+        expect(shownDive(), 'dive-5');
+        expect(
+          windows.channel.sentOf<CursorMessage>().last,
+          const CursorMessage('dive-2', null),
+        );
       });
     });
 
     test('media moments do nothing while the pop-out is closed', () {
       container.read(mainWindowDiveIdProvider.notifier).state = 'dive-1';
       host()
-        ..showMediaMoment('dive-2', 750)
-        ..endMediaMoment();
+        ..showMediaMoment(viewer, 'dive-2', 750)
+        ..endMediaMoment(viewer, restore: true);
       expect(windows.channel.sent, isEmpty);
       expect(shownDive(), 'dive-1');
     });

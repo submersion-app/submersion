@@ -8,10 +8,11 @@ import 'package:submersion/features/pop_out/presentation/providers/pop_out_provi
 /// shown item's dive and its moment on that dive, which follows a video's
 /// playback a second at a time, as the viewer's corner mini profile does.
 ///
-/// Reports only while its route is the top one. Covered (another viewer
-/// pushed over it) or closing, it ends its moment, so the pop-out goes back
-/// to the main window's dive; uncovered, it reports again. Adds nothing to
-/// [child].
+/// Reports only while its route is the top one: covered (a sheet, a menu, a
+/// dive's page or another viewer over it) it pauses, and uncovered it
+/// reports again. Its moment ends when it is disposed, and the main window's
+/// earlier dive comes back only if its viewer was on top then (closed), not
+/// when it went from under another page. Adds nothing to [child].
 class PopOutMediaReporter extends ConsumerStatefulWidget {
   const PopOutMediaReporter({
     super.key,
@@ -58,7 +59,7 @@ class _PopOutMediaReporterState extends ConsumerState<PopOutMediaReporter> {
   /// Whether this route was the top one when last looked at.
   bool _wasCurrent = false;
 
-  /// What went out last, while a moment is shown; null once it ended.
+  /// What went out last; null before the first report.
   ({String? diveId, int? second})? _reported;
 
   @override
@@ -73,9 +74,17 @@ class _PopOutMediaReporterState extends ConsumerState<PopOutMediaReporter> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // A popped route is disposed without being told it is no longer
+    // current, so a change seen here is a cover or an uncover. Uncovered,
+    // it reports even an unchanged moment: a viewer over it may have
+    // shown another meanwhile.
     final current = ModalRoute.isCurrentOf(context) ?? true;
-    if (current && !_wasCurrent) _afterFrame(_report);
-    if (!current && _wasCurrent) _afterFrame(_end);
+    if (current && !_wasCurrent) {
+      _afterFrame(() {
+        _reported = null;
+        _report();
+      });
+    }
     _wasCurrent = current;
   }
 
@@ -96,7 +105,17 @@ class _PopOutMediaReporterState extends ConsumerState<PopOutMediaReporter> {
     // while the tree is being torn down.
     final host = _host;
     if (host != null && _reported != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _endOn(host));
+      final restore = _wasCurrent;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        try {
+          host.endMediaMoment(this, restore: restore);
+        } on Exception {
+          // The app or a test tore the provider scope down first
+          // (UnmountedRefException): there is no pop-out left to tell.
+        } on StateError {
+          // Likewise, from a container disposed under the notifier.
+        }
+      });
     }
     super.dispose();
   }
@@ -126,22 +145,6 @@ class _PopOutMediaReporterState extends ConsumerState<PopOutMediaReporter> {
     final value = (diveId: widget.diveId, second: _second);
     if (value == _reported) return;
     _reported = value;
-    host.showMediaMoment(value.diveId, value.second);
-  }
-
-  void _end() {
-    final host = _host;
-    if (host == null || _reported == null) return;
-    _reported = null;
-    _endOn(host);
-  }
-
-  static void _endOn(PopOutHost host) {
-    try {
-      host.endMediaMoment();
-    } on StateError {
-      // The app or a test tore the provider scope down first: there is no
-      // pop-out left to tell.
-    }
+    host.showMediaMoment(this, value.diveId, value.second);
   }
 }

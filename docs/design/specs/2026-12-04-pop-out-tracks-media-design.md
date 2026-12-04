@@ -56,6 +56,12 @@ reaches the pop-out, so it stands still.
 - Closing the viewer clears the cursor and puts back the dive the main window
   showed before the viewer opened (a dive detail page beneath also reports
   its dive again when uncovered, as it already does).
+- While something covers the viewer (an info sheet, a menu, a dive's page
+  opened with Go to dive, another viewer), it pauses: the pop-out keeps what
+  it shows, or follows the page on top. Uncovered, the viewer reports again.
+  A viewer opened over another takes over the session and keeps the dive to
+  put back. A viewer removed from under another page (not closed by the
+  diver) puts nothing back, so that page's own dive stays shown.
 - "Synced" is the viewer's existing test: the item's enrichment lies within
   the dive window (`enrichment.isWithinDiveWindow`), and the moment is
   `enrichment.elapsedSeconds`.
