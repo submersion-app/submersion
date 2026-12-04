@@ -96,13 +96,37 @@ void main() {
       expect(run.countedDays, [_day(4)]);
     });
 
-    test('an air-only dive adds no day and no dose', () {
+    test('an air-only dive on a rest day adds no day and no dose', () {
       final run = _days([300])
           .withDive(day: _day(2), counted: false, endDose: 900)
           .withDive(day: _day(3), counted: true, endDose: 100);
       expect(run.days, 2);
       expect(run.highestDose, 300);
     });
+
+    test('an air dive on a counted day still raises its daily dose', () {
+      // A 440 nitrox morning, then an air dive that surfaces at 470: the day
+      // reached 470, which allows 5 days, not 7.
+      final run = _days([
+        440,
+      ]).withDive(day: _day(1), counted: false, endDose: 470);
+      expect(run.days, 1);
+      expect(run.highestDose, 470);
+      expect(run.allowedDays, 5);
+    });
+
+    test(
+      'a dive on a day before the last counted one only raises the dose',
+      () {
+        // Overlapping imports can arrive out of day order.
+        final run = _days([
+          300,
+          300,
+        ]).withDive(day: _day(1), counted: true, endDose: 480);
+        expect(run.countedDays, [_day(1), _day(2)]);
+        expect(run.highestDose, 480);
+      },
+    );
 
     test('air-only days are rest days, so two of them still end the run', () {
       final run = _days([300])

@@ -62,7 +62,7 @@ class EsotRun extends Equatable {
 
   /// The run after a dive on [day] that ended with [endDose] carried.
   /// [counted] is false for an open-circuit air dive, which leaves the day a
-  /// rest day.
+  /// rest day unless another dive already counts it.
   EsotRun withDive({
     required DateTime day,
     required bool counted,
@@ -71,15 +71,19 @@ class EsotRun extends Equatable {
   }) {
     final date = _dateOf(day);
     final open = asOf(date);
-    if (!counted) return open;
-    if (open.countedDays.isNotEmpty && open.countedDays.last == date) {
+    final last = open.countedDays.isEmpty ? null : open.countedDays.last;
+    // A day already in the run (or, from dives logged out of order, one
+    // before its last) takes the dive's dose, air or not: the daily dose is
+    // the highest any dive marking a counted day reaches.
+    if (last != null && !date.isAfter(last)) {
       return EsotRun(
         countedDays: open.countedDays,
         highestDose: endDose > open.highestDose ? endDose : open.highestDose,
         includesRebreather: open.includesRebreather || rebreather,
-        asOfDay: date,
+        asOfDay: last,
       );
     }
+    if (!counted) return open;
     return EsotRun(
       countedDays: List.unmodifiable([...open.countedDays, date]),
       highestDose: endDose > open.highestDose ? endDose : open.highestDose,
