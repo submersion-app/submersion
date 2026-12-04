@@ -205,4 +205,35 @@ void main() {
     );
     expect(liters(segments), closeTo(rows.single.gasUsedLiters!, 1e-6));
   });
+
+  group('SacSegment.rmvRate without a recorded exposure', () {
+    SacSegment segment({
+      required double sacRate,
+      required double gasConsumed,
+      required double? gasLiters,
+    }) => SacSegment(
+      startTimestamp: 0,
+      endTimestamp: 600,
+      avgDepth: 10,
+      minDepth: 10,
+      maxDepth: 10,
+      sacRate: sacRate,
+      gasConsumed: gasConsumed,
+      gasLiters: gasLiters,
+    );
+
+    test('scales the bar rate by the segment\'s litres per bar', () {
+      final s = segment(sacRate: 0.5, gasConsumed: 10, gasLiters: 120);
+      expect(s.rmvRate, closeTo(6, 1e-9));
+    });
+
+    test('is zero where no gas was used and unknown without litres', () {
+      expect(segment(sacRate: 0, gasConsumed: 0, gasLiters: 0).rmvRate, 0);
+      expect(segment(sacRate: 0, gasConsumed: 0, gasLiters: 5).rmvRate, isNull);
+      expect(
+        segment(sacRate: 0.5, gasConsumed: 10, gasLiters: null).rmvRate,
+        isNull,
+      );
+    });
+  });
 }

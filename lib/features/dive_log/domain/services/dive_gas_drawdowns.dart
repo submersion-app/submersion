@@ -209,10 +209,6 @@ class DiveGasDrawdowns {
   /// Whether any cylinder has a drawdown to read.
   bool get isEmpty => _cylinders.isEmpty;
 
-  /// The drawdown of the cylinder with [tankId], if it has one.
-  CylinderDrawdown? drawdownOf(String tankId) =>
-      _cylinders.where((c) => c.tank.id == tankId).firstOrNull?.drawdown;
-
   /// Whether a switch, the dive's only cylinder or a falling series says
   /// when the cylinder with [tankId] was breathed, so a stretch can be
   /// charged to it alone.
