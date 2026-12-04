@@ -207,7 +207,9 @@ class _PinnedProfileStripState extends ConsumerState<PinnedProfileStrip> {
               units,
               context.l10n,
               palette: palette,
-              hidesStops: hidesStops,
+              // Nor a stop the computer did not record: on DC without one
+              // the strip draws none, though the model may be in deco.
+              hidesStops: hidesStops || analysis?.decoStopFallback != null,
             ),
             ...stripLayerTooltipRows(
               layers: layers,

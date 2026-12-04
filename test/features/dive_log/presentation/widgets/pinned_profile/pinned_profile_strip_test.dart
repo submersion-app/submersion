@@ -281,6 +281,49 @@ void main() {
     });
   }
 
+  // On DC the computer recorded no stop, so the strip draws none; the model's
+  // stop is not read out either (#5288, PR #5297 review).
+  for (final (fallback, named) in [(true, false), (false, true)]) {
+    testWidgets('calculated stop with a DC fallback $fallback: '
+        'named $named (#5288)', (tester) async {
+      final handle = tester.ensureSemantics();
+      final inDeco = analysis.copyWith(
+        ndlCurve: [for (final _ in _profile) -1],
+        decoStatuses: [
+          for (final _ in _profile)
+            const DecoStatus(
+              compartments: [],
+              ndlSeconds: -1,
+              ceilingMeters: 4,
+              ttsSeconds: 300,
+              gfLow: 0.3,
+              gfHigh: 0.7,
+              decoStops: [DecoStop(depthMeters: 6, durationSeconds: 180)],
+              currentDepthMeters: 10,
+              ambientPressureBar: 2,
+            ),
+        ],
+        decoStopFallback: fallback ? [for (final _ in _profile) 6.0] : null,
+      );
+      final c = await pump(tester, activeAnalysis: inDeco);
+      await setCursor(c, tester, 75);
+      final node = tester.getSemantics(
+        find
+            .descendant(
+              of: find.byType(PinnedProfileStrip),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      expect(
+        node.value,
+        named ? contains('Deco stop') : isNot(contains('Deco stop')),
+      );
+      expect(node.value, contains('Ceiling'));
+      handle.dispose();
+    });
+  }
+
   testWidgets('a horizontal drag writes the cursor index', (tester) async {
     final c = await pump(tester);
     final gesture = await tester.startGesture(at(tester, 0.1));
