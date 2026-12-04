@@ -19,7 +19,13 @@ void main() {
     ).readAsStringSync().replaceAll('\r\n', '\n').replaceAll('\r', '\n');
     final start = state.indexOf('class TripFilterState');
     expect(start, isNonNegative);
-    final body = state.substring(start, state.indexOf('\n}\n', start));
+    final end = state.indexOf('\n}\n', start);
+    expect(
+      end,
+      greaterThan(start),
+      reason: 'Could not find end of class TripFilterState',
+    );
+    final body = state.substring(start, end);
     final fields = RegExp(
       r'^  final [\w<>?, .]+ (\w+);',
       multiLine: true,
