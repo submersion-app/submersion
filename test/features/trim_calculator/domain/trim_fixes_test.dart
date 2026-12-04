@@ -247,4 +247,95 @@ void main() {
     expect(kinds, isNot(contains(TrimFixKind.moveLead)));
     expect(kinds, isNot(contains(TrimFixKind.moveAcross)));
   });
+
+  group('the edit behind a fix (issue #5249)', () {
+    final overweight = scene([
+      tank,
+      lead('belt', 8, TrimSpot.waist),
+      fins,
+    ], net: -3);
+    final feetHeavy = scene([tank, lead('belt', 8, TrimSpot.waist), fins]);
+    final headHeavy = scene([
+      const TrimElement(
+        id: 'steel',
+        label: 'Steel 15',
+        kind: TrimElementKind.tank,
+        sinkKg: 1.5,
+        spot: TrimSpot.backTank,
+        valveSinkKg: 0.7,
+      ),
+      lead('plate', 3, TrimSpot.backplate),
+      lead('trim', 4, TrimSpot.trimPockets),
+    ]);
+    final rolling = scene([
+      tank,
+      lead('left', 3, TrimSpot.hipPockets, lateral: TrimLateral.left),
+      lead('trim', 2, TrimSpot.trimPockets),
+    ]);
+    final rigs = [overweight, feetHeavy, headHeavy, rolling];
+
+    TrimFix fixOf(TrimScene s, TrimFixKind kind) =>
+        fixes(s).firstWhere((f) => f.kind == kind);
+
+    test('the rigs between them offer every kind that can be applied', () {
+      final kinds = {
+        for (final s in rigs)
+          for (final f in fixes(s)) f.kind,
+      };
+      expect(
+        kinds,
+        containsAll([
+          TrimFixKind.lessLead,
+          TrimFixKind.tankHeight,
+          TrimFixKind.moveLead,
+          TrimFixKind.moveAcross,
+        ]),
+      );
+    });
+
+    test('each fix that can be applied carries the edit that produced it', () {
+      for (final s in rigs) {
+        for (final fix in fixes(s)) {
+          final isFins =
+              fix.kind == TrimFixKind.lighterFins ||
+              fix.kind == TrimFixKind.heavierFins;
+          expect(fix.edit == null, isFins, reason: '${fix.kind}');
+          if (fix.edit case final edit?) {
+            final after = applyTrimFixEdit(s, edit).trimIn(pose);
+            expect(
+              after.pitchKgM,
+              closeTo(fix.result.pitchKgM, 1e-9),
+              reason: '${fix.kind}',
+            );
+            expect(
+              after.rollKgM,
+              closeTo(fix.result.rollKgM, 1e-9),
+              reason: '${fix.kind}',
+            );
+          }
+        }
+      }
+    });
+
+    test('less lead raises the model net by what left; a move does not', () {
+      final less = fixOf(overweight, TrimFixKind.lessLead);
+      expect(
+        applyTrimFixEdit(overweight, less.edit!).modelNetKg,
+        closeTo(overweight.modelNetKg + less.kg!, 1e-9),
+      );
+      final move = fixOf(feetHeavy, TrimFixKind.moveLead);
+      expect(
+        applyTrimFixEdit(feetHeavy, move.edit!).modelNetKg,
+        closeTo(feetHeavy.modelNetKg, 1e-9),
+      );
+    });
+
+    test('a slide edit moves only back cylinders', () {
+      final slide = fixOf(feetHeavy, TrimFixKind.tankHeight);
+      final after = applyTrimFixEdit(feetHeavy, slide.edit!);
+      for (final e in after.elements) {
+        expect(e.shiftM, e.id == 'tank' ? slide.metres : 0, reason: e.id);
+      }
+    });
+  });
 }

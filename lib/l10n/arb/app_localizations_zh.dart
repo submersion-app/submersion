@@ -1669,6 +1669,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get o2Toxicity_daily => '每日';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return '连续天数：$days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1708,9 +1713,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return '上次潜水：+$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => '每周';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -10369,7 +10371,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_sitePicker_noSites => '暂无潜水点';
 
   @override
-  String get diveLog_sitePicker_sortedByArea => '靠近你其他潜水的潜水点';
+  String get diveLog_sitePicker_sortedByArea => '本次旅行的潜点及其附近';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => '按距离排序';
@@ -23026,9 +23028,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_calculator_diveMissing => '该潜水已不在您的日志中。请选择另一次潜水。';
 
   @override
-  String get trim_tryout_hint => '拖动标签以移动它。轻点标签以切换左右。此处的更改不会保存。';
-
-  @override
   String get trim_tryout_arms => '手臂';
 
   @override
@@ -23075,6 +23074,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_tryout_reset => '重置';
 
   @override
+  String get trim_bar_changed => '已更改';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return '重量（$unit）';
   }
@@ -23096,6 +23098,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_fixes_title => '如何调平';
+
+  @override
+  String get trim_fix_apply => '应用';
+
+  @override
+  String get trim_level_noFix => '没有简单的调平方法';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '调平：$count 项调整',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -23209,16 +23227,51 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_behind_title => '从后方看';
 
   @override
-  String get trim_behind_hint => '把配重拖到另一侧即可换边。';
+  String get trim_stage_tryout => '试用：不会保存任何内容。';
 
   @override
-  String get trim_gear_title => '此配置中的装备';
+  String get trim_stage_dragHint => '在任一潜水员上拖动配重即可移动。';
+
+  @override
+  String get trim_stage_atStop => '安全停留';
+
+  @override
+  String get trim_stage_side => '侧面';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件轻型物品未显示',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => '试加物品';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '另有 $count 件轻型物品',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => '装备';
 
   @override
   String get trim_gear_removeTest => '移除此物品';
 
   @override
-  String get trim_lead_title => '你的配重';
+  String get trim_weights_none => '尚无配重。';
+
+  @override
+  String get trim_weights_title => '配重';
 
   @override
   String trim_lead_total(String weight) {
@@ -23240,7 +23293,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_lead_side => '侧';
 
   @override
-  String get trim_lead_splitEvenly => '平均分配';
+  String get trim_side_split => '均分';
 
   @override
   String get trim_lead_add => '添加配重';
@@ -23255,7 +23308,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trim_start_dive => '从一次潜水';
 
   @override
-  String get trim_rig_title => '你的配置';
+  String get trim_rig_heading => '配置';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -23264,12 +23317,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => '添加一个气瓶即可查看你的纵横平衡。';
-
-  @override
-  String get trim_section_diver => '你的潜水员';
-
-  @override
-  String get trim_section_trim => '纵横平衡';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -35464,6 +35511,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_picker_sheetTitle => '选择旅行';
 
   @override
+  String get trips_detail_dives_planDive => '计划潜水';
+
+  @override
+  String get trips_picker_section_diveDate => '在此潜水日期';
+
+  @override
+  String get trips_picker_section_otherTrips => '其他旅行';
+
+  @override
+  String get trips_picker_searchHint => '搜索旅行';
+
+  @override
+  String get trips_picker_noSearchMatches => '没有匹配的旅行';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return '建议：$name';
   }
@@ -37966,6 +38028,14 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return '底部 $depth 停留 $minutes 分钟';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return '底部 $depth 停留 $minutes 分钟（含下降）';
   }
 
   @override
@@ -52847,7 +52917,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return '计划预览：下降至 $depth，底部时间 $minutes 分钟，上升并做安全停留';
+    return '计划预览：下降至 $depth，底部时间 $minutes 分钟（含下降），上升并做安全停留';
   }
 
   @override
@@ -52860,7 +52930,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return '底部时间：$minutes 分钟';
+    return '底部时间：$minutes 分钟（含下降）';
   }
 
   @override
@@ -62871,7 +62941,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      '一种更缓慢、作用于全身的氧剂量，会在多天潜水中累积。一个 OTU 等于在 1 bar 下呼吸纯氧一分钟。';
+      '一种更缓慢、作用于全身的氧剂量，会在多天潜水中累积。一个 OTU 等于在 1 bar 下呼吸纯氧一分钟；ppO2 高于 0.5 bar 时，每分钟增加 ((ppO2 − 0.5) / 0.5)^0.83 OTU。';
 
   @override
   String get info_term_ppO2_label => 'ppO2（氧分压）';
@@ -63297,11 +63367,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '起始值是之前潜水留下、并已随时间下降的 CNS%。本次潜水是这次潜水本身新增的部分。';
 
   @override
-  String get info_term_otuWindows_label => '每日与每周 OTU';
+  String get info_term_otuWindows_label => '连续潜水日的OTU';
 
   @override
   String get info_term_otuWindows_body =>
-      '每日 OTU 统计午夜以来的所有潜水，每周 OTU 是最近七天的滚动总和。两者都与应用对应时段的限值并列显示。';
+      'OTU在连续潜水日中累计，并与该天数对应的REPEX限值比较：1天850，2天1400，7天2660，15天及以上4500。当日条显示当天剩余的额度，最多850；没有潜水的一个日历日会重新开始计数。';
 
   @override
   String get info_term_maxPpO2_label => '最大 ppO2';
@@ -63679,7 +63749,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。每日 OTU 在午夜重置，每周 OTU 覆盖最近七天。';
+      'CNS% 依据 NOAA 的 ppO2 暴露限值，潜水后以 90 分钟半衰期下降。OTU 在连续潜水日中按 REPEX 限值累计，在一天不潜水后重新开始。部分潜水电脑会更早发出警告，即每天 300 OTU；此处的限值遵循已发表的 REPEX 表（Hamilton，1997）。';
 
   @override
   String get info_diveLog_gasSwitches_summary => '每次换气与该气体处于 ppO2 限值内的最深点相比如何。';
@@ -64063,7 +64133,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      '设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。';
+      '设置深度、时间、气体和水况。每次修改后，气体限值、停留和组织图都会更新。时间从离开水面时开始计算，因此按计划器下降速率进行的下降也包含在内。';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -65154,4 +65224,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_hero_search => '搜索潜水、潜水点、潜伴、装备';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => '生命支持';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => '浮力与配平';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => '保暖防护';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => '视野与推进';
+
+  @override
+  String get equipment_typeGroup_instruments => '仪器';
+
+  @override
+  String get equipment_typeGroup_accessories => '配件';
+
+  @override
+  String get equipment_typeGroup_transport => '运输';
+
+  @override
+  String get equipment_typeGroup_consumables => '耗材及其他';
+
+  @override
+  String get equipment_typePicker_searchHint => '按名称或术语搜索';
+
+  @override
+  String get equipment_typePicker_noMatches => '没有匹配的类型';
+
+  @override
+  String get equipment_typePicker_anyType => '任意类型';
 }

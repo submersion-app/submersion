@@ -6,6 +6,10 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_picker_sheet.dart';
+
+export 'package:submersion/features/trips/presentation/widgets/trip_picker_sheet.dart'
+    show TripPickerSheet;
 
 const _createNewTripSentinel = '__create_new_trip__';
 
@@ -134,6 +138,7 @@ class _TripPickerState extends ConsumerState<TripPicker> {
         builder: (_, scrollController) => TripPickerSheet(
           scrollController: scrollController,
           selectedTrip: widget.selectedTrip,
+          diveDate: widget.diveDate,
           onTripSelected: (trip) {
             Navigator.of(sheetContext).pop();
             widget.onTripSelected(trip);
@@ -154,184 +159,5 @@ class _TripPickerState extends ConsumerState<TripPicker> {
         }
       }
     }
-  }
-}
-
-/// A bottom sheet widget for selecting a trip from a list
-class TripPickerSheet extends ConsumerWidget {
-  final ScrollController scrollController;
-  final Trip? selectedTrip;
-  final ValueChanged<Trip> onTripSelected;
-  final VoidCallback onCreateNewTrip;
-
-  /// Trips the item being assigned is already packed for (issue #2654). Each
-  /// is marked "Already packed" and cannot be picked, since packing it again
-  /// would change nothing.
-  final Set<String> packedTripIds;
-
-  const TripPickerSheet({
-    super.key,
-    required this.scrollController,
-    required this.selectedTrip,
-    required this.onTripSelected,
-    required this.onCreateNewTrip,
-    this.packedTripIds = const {},
-  });
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tripsAsync = ref.watch(allTripsProvider);
-
-    return Column(
-      children: [
-        // Handle bar
-        Container(
-          margin: const EdgeInsets.only(top: 12),
-          width: 40,
-          height: 4,
-          decoration: BoxDecoration(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ),
-
-        // Title and add button
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                context.l10n.trips_picker_sheetTitle,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              TextButton.icon(
-                onPressed: onCreateNewTrip,
-                icon: const Icon(Icons.add),
-                label: Text(context.l10n.trips_picker_newTrip),
-              ),
-            ],
-          ),
-        ),
-        const Divider(height: 1),
-
-        // Trip list
-        Expanded(
-          child: tripsAsync.when(
-            data: (trips) {
-              if (trips.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.flight_takeoff,
-                        size: 48,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        context.l10n.trips_picker_empty_title,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: onCreateNewTrip,
-                        icon: const Icon(Icons.add),
-                        label: Text(
-                          context.l10n.trips_picker_empty_createButton,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              return ListView.builder(
-                controller: scrollController,
-                itemCount: trips.length,
-                itemBuilder: (context, index) {
-                  final trip = trips[index];
-                  final isSelected = selectedTrip?.id == trip.id;
-                  final isPacked = packedTripIds.contains(trip.id);
-                  final units = ref.watch(unitFormatterProvider);
-                  final start = units.formatDate(trip.startDate);
-                  final end = units.formatDate(trip.endDate);
-
-                  final tripLabel = isPacked
-                      ? context.l10n.trips_picker_tileSemanticsPacked(
-                          trip.name,
-                          start,
-                          end,
-                        )
-                      : isSelected
-                      ? context.l10n.trips_picker_tileSemanticsSelected(
-                          trip.name,
-                          start,
-                          end,
-                        )
-                      : context.l10n.trips_picker_tileSemantics(
-                          trip.name,
-                          start,
-                          end,
-                        );
-
-                  return Semantics(
-                    label: tripLabel,
-                    child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.primaryContainer,
-                        child: Icon(
-                          trip.isLiveaboard
-                              ? Icons.sailing
-                              : Icons.flight_takeoff,
-                          color: isSelected
-                              ? Theme.of(context).colorScheme.onPrimary
-                              : Theme.of(
-                                  context,
-                                ).colorScheme.onPrimaryContainer,
-                        ),
-                      ),
-                      title: Text(trip.name),
-                      subtitle: isPacked
-                          ? Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('$start - $end'),
-                                Text(context.l10n.trips_picker_alreadyPacked),
-                              ],
-                            )
-                          : Text('$start - $end'),
-                      isThreeLine: isPacked,
-                      // A disabled tile greys itself from the theme and
-                      // ignores taps.
-                      enabled: !isPacked,
-                      trailing: isPacked
-                          ? const Icon(Icons.luggage_outlined)
-                          : isSelected
-                          ? Icon(
-                              Icons.check_circle,
-                              color: Theme.of(context).colorScheme.primary,
-                            )
-                          : null,
-                      onTap: () => onTripSelected(trip),
-                    ),
-                  );
-                },
-              );
-            },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            // The repository logs the failure; the diver gets a plain line.
-            error: (_, _) =>
-                Center(child: Text(context.l10n.trips_picker_error)),
-          ),
-        ),
-      ],
-    );
   }
 }

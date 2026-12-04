@@ -167,6 +167,53 @@ void main() {
     );
   });
 
+  // The bottom time includes the descent (#5183), so it must outlast it or
+  // the plan has no bottom at all.
+  testWidgets('the bottom time cannot be shorter than the descent', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SimplePlanDialog)),
+    );
+    // 40 m at 5 m/min is an 8 min descent, so 9 min is the shortest:
+    // a full minute at depth.
+    container.read(divePlanNotifierProvider.notifier).updateRates(descent: 5);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(_field('Depth:'), '40');
+    await tester.enterText(_field('Time:'), '6');
+    await tester.pumpAndSettle();
+    expect(_hasError(tester, 'Time:'), isTrue);
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    final segments = container.read(divePlanNotifierProvider).segments;
+    expect(segments.single.durationSeconds, 9 * 60);
+  });
+
+  testWidgets('the shortest bottom time is the descent rule alone, as in '
+      'the deco calculator', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(SimplePlanDialog)),
+    );
+
+    // 18 m at 18 m/min takes 1 min, so 2 min is the shortest.
+    await tester.enterText(_field('Time:'), '2');
+    await tester.pumpAndSettle();
+    expect(_hasError(tester, 'Time:'), isFalse);
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+
+    final segments = container.read(divePlanNotifierProvider).segments;
+    expect(segments.single.durationSeconds, 2 * 60);
+  });
+
   testWidgets('imperial depth band never admits a depth outside 5-40 m', (
     tester,
   ) async {

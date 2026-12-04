@@ -13,6 +13,7 @@ void main() {
     WidgetTester tester, {
     EquipmentType currentType = EquipmentType.bcd,
     String? example,
+    String? name,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(800, 1200);
@@ -31,6 +32,7 @@ void main() {
                   context,
                   currentType: currentType,
                   example: example,
+                  name: name,
                 ),
               ),
               child: const Text('go'),
@@ -174,7 +176,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('equipment-suggest-parent')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('None').last);
+    // The grouped picker (#5248) opens on the current type, so None, which
+    // leads the list, is scrolled to first.
+    final none = find.byKey(const ValueKey('equipment-type-picker-none'));
+    await tester.ensureVisible(none);
+    await tester.pumpAndSettle();
+    await tester.tap(none);
     await tester.pumpAndSettle();
     await fill(tester);
 
@@ -183,6 +190,16 @@ void main() {
 
     expect(results.single!.kind, EquipmentSuggestionKind.category);
     expect(results.single!.parent, isNull);
+  });
+
+  testWidgets('a name from the type search starts the suggestion (#5248)', (
+    tester,
+  ) async {
+    await open(tester, name: '  Spool bag ');
+    final field = tester.widget<TextField>(
+      find.byKey(const ValueKey('equipment-suggest-name')),
+    );
+    expect(field.controller!.text, 'Spool bag');
   });
 
   testWidgets('Cancel returns null', (tester) async {

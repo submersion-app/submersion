@@ -15,13 +15,16 @@ import 'package:submersion/shared/utils/link_open.dart';
 /// the app.
 ///
 /// [brand] and [model] are the item as currently edited, offered as an
-/// example that stays out of the issue unless the diver ticks it.
+/// example that stays out of the issue unless the diver ticks it. [name]
+/// starts the suggestion's name: the type picker passes what the diver
+/// searched for and did not find (#5248).
 Future<void> suggestEquipmentCategory(
   BuildContext context,
   WidgetRef ref, {
   required EquipmentType currentType,
   String? brand,
   String? model,
+  String? name,
 }) async {
   final example = [brand, model]
       .map((part) => part?.trim() ?? '')
@@ -31,6 +34,7 @@ Future<void> suggestEquipmentCategory(
     context,
     currentType: currentType,
     example: example,
+    name: name,
   );
   if (suggestion == null || !context.mounted) return;
   // The language on screen: the stored setting is usually 'system'.

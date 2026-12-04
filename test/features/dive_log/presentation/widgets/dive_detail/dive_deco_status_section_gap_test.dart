@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/dive_detail_layout.dart';
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/o2_exposure.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
 import 'package:submersion/core/deco/gas_switch/gas_switch_efficiency.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -82,7 +83,9 @@ Future<void> _pump(WidgetTester tester, DiveDetailLayout layout) async {
           sourceId: null,
         )).overrideWith((ref) async => _analysis),
         activeSourceProfileProvider(_dive.id).overrideWith((ref) => null),
-        weeklyOtuProvider(_dive.id).overrideWith((ref) async => 0),
+        otuRunProvider(
+          _dive.id,
+        ).overrideWith((ref) async => const OtuRun.singleDay(0)),
       ],
       child: MaterialApp(
         locale: const Locale('en'),

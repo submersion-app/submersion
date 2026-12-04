@@ -1,5 +1,3 @@
-import 'package:uuid/uuid.dart';
-
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
@@ -70,8 +68,6 @@ class PlanCalculatorService {
   /// Equation of state used to convert cylinder pressure to gas volume,
   /// sourced from `gasModelProvider` (issue #828).
   final GasModel gasModel;
-
-  final _uuid = const Uuid();
 
   PlanCalculatorService({
     this.gfLow = 30,
@@ -645,99 +641,6 @@ class PlanCalculatorService {
     }
 
     return points;
-  }
-
-  /// Create a simple rectangular dive plan.
-  ///
-  /// [maxDepth] - Target depth in meters.
-  /// [bottomTime] - Bottom time in minutes.
-  /// [tank] - Tank to use for the dive.
-  /// Returns list of segments for descent, bottom, and ascent.
-  List<PlanSegment> createSimplePlan({
-    required double maxDepth,
-    required int bottomTimeMinutes,
-    required DiveTank tank,
-  }) {
-    final segments = <PlanSegment>[];
-
-    // Descent
-    segments.add(
-      PlanSegment.travel(
-        id: _uuid.v4(),
-        fromDepth: 0,
-        targetDepth: maxDepth,
-        ratePerMinute: defaultDescentRate,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 0,
-      ),
-    );
-
-    // Bottom
-    segments.add(
-      PlanSegment.hold(
-        id: _uuid.v4(),
-        depth: maxDepth,
-        durationMinutes: bottomTimeMinutes,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 1,
-      ),
-    );
-
-    // Safety stop (if needed). The hold at 5 m resolves to a stop rather
-    // than a bottom because nothing after it goes deeper.
-    if (maxDepth > 10) {
-      segments.add(
-        PlanSegment.travel(
-          id: _uuid.v4(),
-          fromDepth: maxDepth,
-          targetDepth: 5.0,
-          ratePerMinute: defaultAscentRate,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 2,
-        ),
-      );
-
-      segments.add(
-        PlanSegment.hold(
-          id: _uuid.v4(),
-          depth: 5.0,
-          durationMinutes: 3,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 3,
-        ),
-      );
-
-      segments.add(
-        PlanSegment.travel(
-          id: _uuid.v4(),
-          fromDepth: 5.0,
-          targetDepth: 0.0,
-          ratePerMinute: defaultAscentRate,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 4,
-        ),
-      );
-    } else {
-      // Direct ascent for shallow dives
-      segments.add(
-        PlanSegment.travel(
-          id: _uuid.v4(),
-          fromDepth: maxDepth,
-          targetDepth: 0.0,
-          ratePerMinute: defaultAscentRate,
-          tankId: tank.id,
-          gasMix: tank.gasMix,
-          order: 2,
-        ),
-      );
-    }
-
-    return segments;
   }
 }
 

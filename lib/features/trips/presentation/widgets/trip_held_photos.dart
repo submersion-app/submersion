@@ -54,7 +54,8 @@ class TripHeldPhotos extends StatelessWidget {
                               child: MediaItemView(
                                 item: photo,
                                 thumbnail: true,
-                                targetSize: const Size(160, 160),
+                                // The tile's size in points.
+                                targetSize: const Size(80, 80),
                                 fit: BoxFit.cover,
                               ),
                             ),

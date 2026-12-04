@@ -1740,6 +1740,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get o2Toxicity_daily => 'Diario';
 
   @override
+  String o2Toxicity_otuRun(String days) {
+    return 'Días seguidos: $days';
+  }
+
+  @override
   String o2Toxicity_otuSemantics(
     Object label,
     Object value,
@@ -1779,9 +1784,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String o2Toxicity_lastDiveDelta(String percent) {
     return 'Última inmersión: +$percent%';
   }
-
-  @override
-  String get o2Toxicity_weekly => 'Semanal';
 
   @override
   String trips_story_dayLabel(int number) {
@@ -10929,7 +10931,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveLog_sitePicker_sortedByArea =>
-      'Cerca de los sitios de tus otras inmersiones';
+      'Sitios de este viaje y los cercanos';
 
   @override
   String get diveLog_sitePicker_sortedByDistance => 'Ordenados por distancia';
@@ -24256,10 +24258,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esa inmersión ya no está en tu registro. Elige otra inmersión.';
 
   @override
-  String get trim_tryout_hint =>
-      'Arrastra una etiqueta para moverla. Tócala para cambiar el lado. Aquí no se guarda nada.';
-
-  @override
   String get trim_tryout_arms => 'Brazos';
 
   @override
@@ -24306,6 +24304,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_tryout_reset => 'Restablecer';
 
   @override
+  String get trim_bar_changed => 'Modificado';
+
+  @override
   String trim_tryout_testWeight(String unit) {
     return 'Peso ($unit)';
   }
@@ -24327,6 +24328,23 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_fixes_title => 'Qué te nivelaría';
+
+  @override
+  String get trim_fix_apply => 'Aplicar';
+
+  @override
+  String get trim_level_noFix => 'Nada sencillo te nivelaría';
+
+  @override
+  String trim_level_button(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nivelarme: $count ajustes',
+      one: 'Nivelarme: 1 ajuste',
+    );
+    return '$_temp0';
+  }
 
   @override
   String trim_fix_lessLead(String weight) {
@@ -24443,17 +24461,54 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_behind_title => 'Desde atrás';
 
   @override
-  String get trim_behind_hint =>
-      'Arrastra un peso al otro lado para cambiarlo de lado.';
+  String get trim_stage_tryout => 'Prueba: no se guarda nada.';
 
   @override
-  String get trim_gear_title => 'Equipo de este montaje';
+  String get trim_stage_dragHint =>
+      'Arrastra un lastre en cualquiera de los buceadores para moverlo.';
+
+  @override
+  String get trim_stage_atStop => 'parada de seguridad';
+
+  @override
+  String get trim_stage_side => 'De lado';
+
+  @override
+  String trim_behind_lightHidden(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos ligeros no mostrados',
+      one: '1 elemento ligero no mostrado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_try => 'Probar un elemento';
+
+  @override
+  String trim_gear_light(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos ligeros más',
+      one: '1 elemento ligero más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trim_gear_heading => 'Equipo';
 
   @override
   String get trim_gear_removeTest => 'Quitar este elemento';
 
   @override
-  String get trim_lead_title => 'Tu lastre';
+  String get trim_weights_none => 'Aún no hay lastre.';
+
+  @override
+  String get trim_weights_title => 'Lastre';
 
   @override
   String trim_lead_total(String weight) {
@@ -24475,7 +24530,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_lead_side => 'Lado';
 
   @override
-  String get trim_lead_splitEvenly => 'Repartido por igual';
+  String get trim_side_split => 'Dividido';
 
   @override
   String get trim_lead_add => 'Añadir un peso';
@@ -24490,7 +24545,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trim_start_dive => 'Desde una inmersión';
 
   @override
-  String get trim_rig_title => 'Tu montaje';
+  String get trim_rig_heading => 'Montaje';
 
   @override
   String trim_rig_checkedAt(String pressure) {
@@ -24499,12 +24554,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trim_rig_needCylinder => 'Añade una botella para ver tu trimado.';
-
-  @override
-  String get trim_section_diver => 'Tu buceador';
-
-  @override
-  String get trim_section_trim => 'Trimado';
 
   @override
   String trim_weights_sinks(String weight) {
@@ -37740,6 +37789,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_picker_sheetTitle => 'Seleccionar viaje';
 
   @override
+  String get trips_detail_dives_planDive => 'Planificar inmersión';
+
+  @override
+  String get trips_picker_section_diveDate => 'En la fecha de esta inmersión';
+
+  @override
+  String get trips_picker_section_otherTrips => 'Otros viajes';
+
+  @override
+  String get trips_picker_searchHint => 'Buscar viajes';
+
+  @override
+  String get trips_picker_noSearchMatches =>
+      'Ningún viaje coincide con la búsqueda';
+
+  @override
   String trips_picker_suggestedPrefix(Object name) {
     return 'Sugerido: $name';
   }
@@ -40424,6 +40489,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String divePlanner_segmentList_bottom(Object depth, Object minutes) {
     return 'Fondo $depth por $minutes min';
+  }
+
+  @override
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  ) {
+    return 'Fondo $depth por $minutes min, descenso incluido';
   }
 
   @override
@@ -56375,7 +56448,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes) {
-    return 'Vista previa del plan: descenso a $depth, tiempo de fondo $minutes minutos, ascenso con parada de seguridad';
+    return 'Vista previa del plan: descenso a $depth, tiempo de fondo $minutes minutos con el descenso incluido, ascenso con parada de seguridad';
   }
 
   @override
@@ -56388,7 +56461,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String divePlanner_quickPlan_previewBottomTime(int minutes) {
-    return 'Tiempo de fondo: $minutes min';
+    return 'Tiempo de fondo: $minutes min, descenso incluido';
   }
 
   @override
@@ -67027,7 +67100,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_term_otu_body =>
-      'Una dosis de oxígeno más lenta, para todo el cuerpo, que se acumula durante varios días de buceo. Una OTU es un minuto de oxígeno puro a 1 bar.';
+      'Una dosis de oxígeno más lenta, para todo el cuerpo, que se acumula durante varios días de buceo. Una OTU es un minuto de oxígeno puro a 1 bar; cada minuto por encima de una ppO2 de 0,5 bar suma ((ppO2 − 0,5) / 0,5)^0,83 OTU.';
 
   @override
   String get info_term_ppO2_label => 'ppO2 (presión parcial de oxígeno)';
@@ -67492,11 +67565,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Inicio es el CNS% arrastrado de inmersiones anteriores, ya reducido por el tiempo transcurrido. Esta inmersión es lo que la propia inmersión añadió encima.';
 
   @override
-  String get info_term_otuWindows_label => 'OTU diario y semanal';
+  String get info_term_otuWindows_label => 'OTU en días de buceo consecutivos';
 
   @override
   String get info_term_otuWindows_body =>
-      'El OTU diario cuenta cada inmersión desde medianoche y el semanal es un total móvil de los últimos siete días. Cada uno se muestra frente al límite de la aplicación para ese periodo.';
+      'Las OTU se suman a lo largo de días de buceo consecutivos y se comparan con el límite REPEX para ese número de días: 850 para un día, 1400 para dos, 2660 para siete, 4500 para quince o más. La barra del día muestra lo que queda de eso para el día, como máximo 850; un día natural sin inmersiones inicia un nuevo recuento.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 máxima';
@@ -67911,7 +67984,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_diveLog_o2Toxicity_background =>
-      'El CNS% sigue los límites de exposición a ppO2 de NOAA y baja con una semivida de 90 minutos tras la inmersión. El OTU diario se reinicia a medianoche y el semanal cubre los últimos siete días.';
+      'El CNS% sigue los límites de exposición a ppO2 de NOAA y baja con una semivida de 90 minutos tras la inmersión. El OTU se suma a lo largo de días de buceo consecutivos frente a los límites REPEX y vuelve a empezar tras un día sin bucear. Algunos ordenadores de buceo avisan antes, a 300 OTU al día; los límites de aquí siguen las tablas REPEX publicadas (Hamilton, 1997).';
 
   @override
   String get info_diveLog_gasSwitches_summary =>
@@ -68364,7 +68437,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_decoCalculator_howToUse =>
-      'Fija la profundidad, el tiempo, el gas y las condiciones del agua. Los límites del gas, las paradas y el gráfico de tejidos se actualizan con cada cambio.';
+      'Fija la profundidad, el tiempo, el gas y las condiciones del agua. Los límites del gas, las paradas y el gráfico de tejidos se actualizan con cada cambio. El tiempo cuenta desde que se deja la superficie, así que el descenso a la velocidad de descenso del planificador forma parte de él.';
 
   @override
   String get info_surfaceIntervalTool_summary =>
@@ -69556,4 +69629,37 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get dashboard_hero_search =>
       'Buscar inmersiones, puntos de buceo, compañeros, equipo';
+
+  @override
+  String get equipment_typeGroup_lifeSupport => 'Soporte vital';
+
+  @override
+  String get equipment_typeGroup_buoyancyTrim => 'Flotabilidad y trimado';
+
+  @override
+  String get equipment_typeGroup_exposureProtection => 'Protección térmica';
+
+  @override
+  String get equipment_typeGroup_visionPropulsion => 'Visión y propulsión';
+
+  @override
+  String get equipment_typeGroup_instruments => 'Instrumentos';
+
+  @override
+  String get equipment_typeGroup_accessories => 'Accesorios';
+
+  @override
+  String get equipment_typeGroup_transport => 'Transporte';
+
+  @override
+  String get equipment_typeGroup_consumables => 'Consumibles y otros';
+
+  @override
+  String get equipment_typePicker_searchHint => 'Buscar por nombre o término';
+
+  @override
+  String get equipment_typePicker_noMatches => 'Ningún tipo coincide';
+
+  @override
+  String get equipment_typePicker_anyType => 'Cualquier tipo';
 }

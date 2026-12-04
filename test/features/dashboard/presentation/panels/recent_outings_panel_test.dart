@@ -201,6 +201,44 @@ void main() {
     expect(find.text('Dives'), findsOneWidget);
   });
 
+  // Issue #5258: on a grey page with white cards (Console light) the
+  // postcard was drawn in the page grey. It takes the panel's own colour,
+  // with a hairline edge so it still reads as a card on the panel.
+  testWidgets('a postcard is the panel colour with a hairline edge', (
+    tester,
+  ) async {
+    const page = Color(0xFFF0F2F5);
+    final theme = ThemeData(
+      colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue, surface: page),
+      cardTheme: const CardThemeData(color: Colors.white),
+    );
+    await pumpPanel(
+      tester,
+      const RecentOutingsPanel(),
+      width: 390,
+      height: 300,
+      theme: theme,
+      overrides: [
+        homeRecentOutingsProvider.overrideWith((ref) async => _many(1)),
+      ],
+    );
+    final material = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(OutingCard),
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    expect(material.color, Colors.white);
+    final shape = material.shape! as RoundedRectangleBorder;
+    final scheme = Theme.of(
+      tester.element(find.byType(OutingCard)),
+    ).colorScheme;
+    expect(shape.side.color, scheme.outlineVariant);
+    expect(shape.side.width, greaterThan(0));
+  });
+
   testWidgets('a coverless card draws the skyline', (tester) async {
     await _pump(tester, outings: () async => _many(1));
     expect(find.byType(OutingSkyline), findsOneWidget);

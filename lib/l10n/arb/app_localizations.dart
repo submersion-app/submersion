@@ -2722,6 +2722,12 @@ abstract class AppLocalizations {
   /// **'Daily'**
   String get o2Toxicity_daily;
 
+  /// Label of the OTU bar for a run of consecutive diving days; days is e.g. 3 or 15+
+  ///
+  /// In en, this message translates to:
+  /// **'Days in a row: {days}'**
+  String o2Toxicity_otuRun(String days);
+
   /// No description provided for @o2Toxicity_otuSemantics.
   ///
   /// In en, this message translates to:
@@ -2774,12 +2780,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last dive: +{percent}%'**
   String o2Toxicity_lastDiveDelta(String percent);
-
-  /// No description provided for @o2Toxicity_weekly.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly'**
-  String get o2Toxicity_weekly;
 
   /// No description provided for @trips_story_dayLabel.
   ///
@@ -17289,7 +17289,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveLog_sitePicker_sortedByArea.
   ///
   /// In en, this message translates to:
-  /// **'Near the sites of your other dives'**
+  /// **'This trip\'s sites and those near them'**
   String get diveLog_sitePicker_sortedByArea;
 
   /// No description provided for @diveLog_sitePicker_sortedByDistance.
@@ -38137,12 +38137,6 @@ abstract class AppLocalizations {
   /// **'That dive is no longer in your log. Choose another dive.'**
   String get trim_calculator_diveMissing;
 
-  /// No description provided for @trim_tryout_hint.
-  ///
-  /// In en, this message translates to:
-  /// **'Drag a chip to move it. Tap a chip to change its side. Nothing here is saved.'**
-  String get trim_tryout_hint;
-
   /// No description provided for @trim_tryout_arms.
   ///
   /// In en, this message translates to:
@@ -38227,6 +38221,12 @@ abstract class AppLocalizations {
   /// **'Reset'**
   String get trim_tryout_reset;
 
+  /// No description provided for @trim_bar_changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get trim_bar_changed;
+
   /// No description provided for @trim_tryout_testWeight.
   ///
   /// In en, this message translates to:
@@ -38256,6 +38256,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What would level you'**
   String get trim_fixes_title;
+
+  /// No description provided for @trim_fix_apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get trim_fix_apply;
+
+  /// No description provided for @trim_level_noFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing simple would level you'**
+  String get trim_level_noFix;
+
+  /// No description provided for @trim_level_button.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Level me: 1 fix} other{Level me: {count} fixes}}'**
+  String trim_level_button(int count);
 
   /// No description provided for @trim_fix_lessLead.
   ///
@@ -38443,17 +38461,53 @@ abstract class AppLocalizations {
   /// **'From behind'**
   String get trim_behind_title;
 
-  /// No description provided for @trim_behind_hint.
+  /// No description provided for @trim_stage_tryout.
   ///
   /// In en, this message translates to:
-  /// **'Drag a weight across to change its side.'**
-  String get trim_behind_hint;
+  /// **'Try-out: nothing is saved.'**
+  String get trim_stage_tryout;
 
-  /// No description provided for @trim_gear_title.
+  /// No description provided for @trim_stage_dragHint.
   ///
   /// In en, this message translates to:
-  /// **'Gear on this rig'**
-  String get trim_gear_title;
+  /// **'Drag a weight on either diver to move it.'**
+  String get trim_stage_dragHint;
+
+  /// No description provided for @trim_stage_atStop.
+  ///
+  /// In en, this message translates to:
+  /// **'safety stop'**
+  String get trim_stage_atStop;
+
+  /// No description provided for @trim_stage_side.
+  ///
+  /// In en, this message translates to:
+  /// **'From the side'**
+  String get trim_stage_side;
+
+  /// No description provided for @trim_behind_lightHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 light item not shown} other{{count} light items not shown}}'**
+  String trim_behind_lightHidden(int count);
+
+  /// No description provided for @trim_gear_try.
+  ///
+  /// In en, this message translates to:
+  /// **'Try an item'**
+  String get trim_gear_try;
+
+  /// No description provided for @trim_gear_light.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more light item} other{{count} more light items}}'**
+  String trim_gear_light(int count);
+
+  /// No description provided for @trim_gear_heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Gear'**
+  String get trim_gear_heading;
 
   /// No description provided for @trim_gear_removeTest.
   ///
@@ -38461,11 +38515,17 @@ abstract class AppLocalizations {
   /// **'Remove this item'**
   String get trim_gear_removeTest;
 
-  /// No description provided for @trim_lead_title.
+  /// No description provided for @trim_weights_none.
   ///
   /// In en, this message translates to:
-  /// **'Your lead'**
-  String get trim_lead_title;
+  /// **'No weights yet.'**
+  String get trim_weights_none;
+
+  /// No description provided for @trim_weights_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Weights'**
+  String get trim_weights_title;
 
   /// No description provided for @trim_lead_total.
   ///
@@ -38497,11 +38557,11 @@ abstract class AppLocalizations {
   /// **'Side'**
   String get trim_lead_side;
 
-  /// No description provided for @trim_lead_splitEvenly.
+  /// No description provided for @trim_side_split.
   ///
   /// In en, this message translates to:
-  /// **'Split evenly'**
-  String get trim_lead_splitEvenly;
+  /// **'Split'**
+  String get trim_side_split;
 
   /// No description provided for @trim_lead_add.
   ///
@@ -38527,11 +38587,11 @@ abstract class AppLocalizations {
   /// **'From a dive'**
   String get trim_start_dive;
 
-  /// No description provided for @trim_rig_title.
+  /// No description provided for @trim_rig_heading.
   ///
   /// In en, this message translates to:
-  /// **'Your rig'**
-  String get trim_rig_title;
+  /// **'Rig'**
+  String get trim_rig_heading;
 
   /// No description provided for @trim_rig_checkedAt.
   ///
@@ -38544,18 +38604,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a cylinder to see your trim.'**
   String get trim_rig_needCylinder;
-
-  /// No description provided for @trim_section_diver.
-  ///
-  /// In en, this message translates to:
-  /// **'Your diver'**
-  String get trim_section_diver;
-
-  /// No description provided for @trim_section_trim.
-  ///
-  /// In en, this message translates to:
-  /// **'Trim'**
-  String get trim_section_trim;
 
   /// No description provided for @trim_weights_sinks.
   ///
@@ -59353,6 +59401,36 @@ abstract class AppLocalizations {
   /// **'Select Trip'**
   String get trips_picker_sheetTitle;
 
+  /// No description provided for @trips_detail_dives_planDive.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan dive'**
+  String get trips_detail_dives_planDive;
+
+  /// No description provided for @trips_picker_section_diveDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On this dive\'s date'**
+  String get trips_picker_section_diveDate;
+
+  /// No description provided for @trips_picker_section_otherTrips.
+  ///
+  /// In en, this message translates to:
+  /// **'Other trips'**
+  String get trips_picker_section_otherTrips;
+
+  /// No description provided for @trips_picker_searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search trips'**
+  String get trips_picker_searchHint;
+
+  /// No description provided for @trips_picker_noSearchMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No trips match your search'**
+  String get trips_picker_noSearchMatches;
+
   /// No description provided for @trips_picker_suggestedPrefix.
   ///
   /// In en, this message translates to:
@@ -63151,6 +63229,15 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bottom {depth} for {minutes} min'**
   String divePlanner_segmentList_bottom(Object depth, Object minutes);
+
+  /// No description provided for @divePlanner_segmentList_bottomWithDescent.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom {depth} for {minutes} min, descent included'**
+  String divePlanner_segmentList_bottomWithDescent(
+    Object depth,
+    Object minutes,
+  );
 
   /// No description provided for @divePlanner_segmentList_deco.
   ///
@@ -88381,7 +88468,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewSemantics.
   ///
   /// In en, this message translates to:
-  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes, ascent with safety stop'**
+  /// **'Plan preview: Descent to {depth}, bottom time {minutes} minutes including the descent, ascent with safety stop'**
   String divePlanner_quickPlan_previewSemantics(Object depth, int minutes);
 
   /// No description provided for @divePlanner_quickPlan_previewTitle.
@@ -88399,7 +88486,7 @@ abstract class AppLocalizations {
   /// No description provided for @divePlanner_quickPlan_previewBottomTime.
   ///
   /// In en, this message translates to:
-  /// **'Bottom time: {minutes} min'**
+  /// **'Bottom time: {minutes} min, descent included'**
   String divePlanner_quickPlan_previewBottomTime(int minutes);
 
   /// No description provided for @divePlanner_quickPlan_previewAscent.
@@ -104528,7 +104615,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_otu_body.
   ///
   /// In en, this message translates to:
-  /// **'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar.'**
+  /// **'A slower, whole-body oxygen dose that adds up over several days of diving. One OTU is one minute of pure oxygen at 1 bar; each minute above a ppO2 of 0.5 bar adds ((ppO2 − 0.5) / 0.5)^0.83 OTU.'**
   String get info_term_otu_body;
 
   /// No description provided for @info_term_ppO2_label.
@@ -105314,13 +105401,13 @@ abstract class AppLocalizations {
   /// No description provided for @info_term_otuWindows_label.
   ///
   /// In en, this message translates to:
-  /// **'Daily and weekly OTU'**
+  /// **'OTU over consecutive diving days'**
   String get info_term_otuWindows_label;
 
   /// No description provided for @info_term_otuWindows_body.
   ///
   /// In en, this message translates to:
-  /// **'Daily OTU counts every dive since midnight, and weekly OTU is a rolling total of the last seven days. Each is shown against the app\'s limit for that period.'**
+  /// **'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.'**
   String get info_term_otuWindows_body;
 
   /// No description provided for @info_term_maxPpO2_label.
@@ -106016,7 +106103,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_diveLog_o2Toxicity_background.
   ///
   /// In en, this message translates to:
-  /// **'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. Daily OTU resets at midnight and weekly OTU covers the last seven days.'**
+  /// **'CNS% follows the NOAA ppO2 exposure limits and falls with a 90-minute half-life after the dive. OTU adds up over consecutive diving days against the REPEX limits and starts again after a day without diving. Some dive computers warn sooner, at 300 OTU a day; the limits here follow the published REPEX tables (Hamilton, 1997).'**
   String get info_diveLog_o2Toxicity_background;
 
   /// No description provided for @info_diveLog_gasSwitches_summary.
@@ -106694,7 +106781,7 @@ abstract class AppLocalizations {
   /// No description provided for @info_decoCalculator_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes.'**
+  /// **'Set the depth, the time, the gas and the water conditions. The gas limits, the stops and the tissue chart update as each value changes. The time counts from leaving the surface, so the descent at the planner\'s descent rate is part of it.'**
   String get info_decoCalculator_howToUse;
 
   /// No description provided for @info_surfaceIntervalTool_summary.
@@ -108470,6 +108557,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search dives, sites, buddies, gear'**
   String get dashboard_hero_search;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Life support'**
+  String get equipment_typeGroup_lifeSupport;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Buoyancy & trim'**
+  String get equipment_typeGroup_buoyancyTrim;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure protection'**
+  String get equipment_typeGroup_exposureProtection;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Vision & propulsion'**
+  String get equipment_typeGroup_visionPropulsion;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Instruments'**
+  String get equipment_typeGroup_instruments;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories'**
+  String get equipment_typeGroup_accessories;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get equipment_typeGroup_transport;
+
+  /// Heading of a group of equipment types in the equipment type picker
+  ///
+  /// In en, this message translates to:
+  /// **'Consumables & other'**
+  String get equipment_typeGroup_consumables;
+
+  /// Hint in the search field of the equipment type picker; it searches the localized name, the English name and common synonyms
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or term'**
+  String get equipment_typePicker_searchHint;
+
+  /// Shown in the equipment type picker when the search matches no type
+  ///
+  /// In en, this message translates to:
+  /// **'No type matches'**
+  String get equipment_typePicker_noMatches;
+
+  /// Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type
+  ///
+  /// In en, this message translates to:
+  /// **'Any type'**
+  String get equipment_typePicker_anyType;
 }
 
 class _AppLocalizationsDelegate

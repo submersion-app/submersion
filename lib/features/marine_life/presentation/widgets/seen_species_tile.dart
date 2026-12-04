@@ -66,7 +66,8 @@ class SeenSpeciesTile extends ConsumerWidget {
                 child: MediaItemView(
                   item: cover,
                   thumbnail: true,
-                  targetSize: const Size(80, 80),
+                  // The tile's size in points; the view asks in pixels.
+                  targetSize: const Size(40, 40),
                 ),
               ),
             ),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui';
+
+import 'package:flutter/painting.dart';
 
 import 'package:submersion/core/buoyancy/trim/trim_spot.dart';
 import 'package:submersion/features/trim_calculator/presentation/widgets/trim_behind_geometry.dart';
@@ -31,7 +32,7 @@ class TrimBehindLabel {
 List<TrimBehindLabel> layoutTrimBehindLabels(
   TrimBehindGeometry g,
   Map<TrimBehindMark, Size> sizes, {
-  double gap = 3,
+  double gap = trimBehindLabelGap,
 }) {
   final column = g.labelColumn;
   final labels = <TrimBehindLabel>[];
@@ -110,4 +111,100 @@ List<double> _spread(
     tops[i] = math.max(start, math.min(tops[i], limit));
   }
   return tops;
+}
+
+/// The space between two labels stacked on one side.
+const double trimBehindLabelGap = 3;
+
+/// A label's name lines at most: a long name wraps over two and is cut
+/// short there, so the weight under it always shows.
+const int trimBehindLabelNameLines = 2;
+
+/// A label as the behind view sets it (issue #5249): the piece's name over
+/// at most [trimBehindLabelNameLines], cut short with an ellipsis, and its
+/// weight whole under it, each set toward the drawing. Laid out apart, a
+/// long name or a large system text size can never push the weight out.
+class TrimBehindLabelText {
+  TrimBehindLabelText._(this._parts, this.textAlign, this.textDirection);
+
+  /// The name, then the weight, top to bottom.
+  final List<TextPainter> _parts;
+
+  /// Toward the drawing: right on the left side, left on the right.
+  final TextAlign textAlign;
+
+  /// The direction it is read in.
+  final TextDirection textDirection;
+
+  double get width => _parts.fold(0.0, (w, p) => math.max(w, p.width));
+  double get height => _parts.fold(0.0, (h, p) => h + p.height);
+  Size get size => Size(width, height);
+
+  /// The lines it is set over, the name's and the weight's together.
+  int get lineCount =>
+      _parts.fold(0, (n, p) => n + p.computeLineMetrics().length);
+
+  /// Paints it with its top left at [offset], each part set toward the
+  /// drawing.
+  void paint(Canvas canvas, Offset offset) {
+    final w = width;
+    var y = offset.dy;
+    for (final p in _parts) {
+      final dx = textAlign == TextAlign.right ? w - p.width : 0.0;
+      p.paint(canvas, Offset(offset.dx + dx, y));
+      y += p.height;
+    }
+  }
+
+  void dispose() {
+    for (final p in _parts) {
+      p.dispose();
+    }
+  }
+}
+
+/// [text], a name over its weight on the last line, laid out as a label on
+/// [side] draws it, within a [column] wide, in [textDirection], at the
+/// system text size [textScaler] gives; see [TrimBehindLabelText]. The
+/// caller disposes of it.
+TrimBehindLabelText trimBehindLabelPainter({
+  required String text,
+  required TextStyle style,
+  required TrimLateral side,
+  required double column,
+  TextScaler textScaler = TextScaler.noScaling,
+  TextDirection textDirection = TextDirection.ltr,
+}) {
+  // Set toward the drawing whichever way the text reads: the sides are the
+  // diver's, not the reader's.
+  final align = side == TrimLateral.left ? TextAlign.right : TextAlign.left;
+  TextPainter part(String s, {int? maxLines}) => TextPainter(
+    text: TextSpan(text: s, style: style),
+    textDirection: textDirection,
+    textScaler: textScaler,
+    textAlign: align,
+    maxLines: maxLines,
+    ellipsis: maxLines == null ? null : '…',
+  )..layout(maxWidth: column);
+  final cut = text.lastIndexOf('\n');
+  final name = cut < 0 ? text : text.substring(0, cut);
+  return TrimBehindLabelText._(
+    [
+      if (name.isNotEmpty) part(name, maxLines: trimBehindLabelNameLines),
+      if (cut >= 0) part(text.substring(cut + 1)),
+    ],
+    align,
+    textDirection,
+  );
+}
+
+/// The height labels of [heights] need stacked on one side, [gap] between
+/// each (issue #5249). A view given less would have to push its labels onto
+/// each other.
+double trimBehindStackHeight(
+  Iterable<double> heights, {
+  double gap = trimBehindLabelGap,
+}) {
+  if (heights.isEmpty) return 0;
+  return heights.fold(0.0, (sum, h) => sum + h) + gap * (heights.length - 1);
 }

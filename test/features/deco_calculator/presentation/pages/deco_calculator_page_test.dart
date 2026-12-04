@@ -172,6 +172,33 @@ void main() {
       );
     });
   });
+  group('Add to Planner hands over the dive the calculator showed (#5183)', () {
+    testWidgets("the plan descends at the calculator's rate", (tester) async {
+      final container = await pumpCalculator(tester);
+      container.read(divePlanNotifierProvider.notifier).updateRates(descent: 9);
+
+      await tapAddToPlanner(tester);
+
+      expect(container.read(divePlanNotifierProvider).descentRate, isNull);
+    });
+
+    testWidgets('a time shorter than the descent goes over as the shortest '
+        'bottom time', (tester) async {
+      final container = await pumpCalculator(tester);
+      // 60 m at the default 18 m/min takes 3:20: 4 min down, plus a minute.
+      container.read(calcDepthProvider.notifier).state = 60;
+      container.read(calcTimeProvider.notifier).state = 2;
+      await tester.pump();
+      // The time shown and the slider's lower bound.
+      expect(find.text('5 min'), findsNWidgets(2));
+
+      await tapAddToPlanner(tester);
+
+      final segment = container.read(divePlanNotifierProvider).segments.single;
+      expect(segment.durationSeconds, 5 * 60);
+    });
+  });
+
   testWidgets(
     'the deco calculator explains itself through a header info icon',
     (tester) async {

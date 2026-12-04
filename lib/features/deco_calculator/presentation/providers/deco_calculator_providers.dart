@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/constants/enums.dart';
@@ -6,13 +8,29 @@ import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Input state: depth in meters
 final calcDepthProvider = StateProvider<double>((ref) => 18.0);
 
-/// Input state: bottom time in minutes
+/// Input state: bottom time in minutes, from leaving the surface
 final calcTimeProvider = StateProvider<int>((ref) => 30);
+
+/// The shortest bottom time at the chosen depth: the descent at the planner's
+/// descent rate plus a minute at depth, as the quick plan requires (#5183).
+final calcMinTimeProvider = Provider<int>((ref) {
+  return PlanSegment.minimumBottomMinutes(
+    depth: ref.watch(calcDepthProvider),
+    descentRate: ref.watch(plannerDescentRateProvider),
+  );
+});
+
+/// The bottom time the calculator evaluates and hands to the planner: the
+/// chosen time, raised to [calcMinTimeProvider].
+final calcEffectiveTimeProvider = Provider<int>((ref) {
+  return math.max(ref.watch(calcTimeProvider), ref.watch(calcMinTimeProvider));
+});
 
 /// Input state: altitude above sea level in meters (null = sea level)
 final calcAltitudeProvider = StateProvider<double?>((ref) => null);
@@ -94,12 +112,13 @@ final calcENDProvider = Provider<double>((ref) {
 
 /// Computed decompression status based on current inputs.
 ///
-/// This creates a fresh BuhlmannAlgorithm instance, simulates the dive
-/// segment at the configured depth/time/gas, and returns the resulting
-/// deco status with NDL, ceiling, TTS, and tissue loading.
+/// This creates a fresh BuhlmannAlgorithm instance, simulates the descent
+/// and the rest of the configured time at depth on the configured gas, and
+/// returns the resulting deco status with NDL, ceiling, TTS, and tissue
+/// loading.
 final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
   final depth = ref.watch(calcDepthProvider);
-  final timeMinutes = ref.watch(calcTimeProvider);
+  final timeMinutes = ref.watch(calcEffectiveTimeProvider);
   final fN2 = ref.watch(calcN2FractionProvider);
   final fHe = ref.watch(calcHeFractionProvider);
   final gfLow = ref.watch(gfLowDecimalProvider);
@@ -113,10 +132,27 @@ final calcDecoStatusProvider = Provider<DecoStatus>((ref) {
     environment: ref.watch(calcEnvironmentProvider),
   );
 
-  // Simulate the dive segment at depth for the given time
+  // The time counts from leaving the surface, so the descent at the diver's
+  // rate comes out of it (#5183), as in the planner's quick plan.
+  final totalSeconds = timeMinutes * 60;
+  final descentRate = ref.watch(plannerDescentRateProvider);
+  final travelSeconds = descentRate > 0
+      ? (depth / descentRate * 60).round()
+      : 0;
+  final descentSeconds = math.min(travelSeconds, totalSeconds);
+  const sliceSeconds = 10;
+  for (var t = 0; t < descentSeconds; t += sliceSeconds) {
+    final slice = math.min(sliceSeconds, descentSeconds - t);
+    algorithm.calculateSegment(
+      depthMeters: depth * (t + slice / 2) / descentSeconds,
+      durationSeconds: slice,
+      fN2: fN2,
+      fHe: fHe,
+    );
+  }
   algorithm.calculateSegment(
     depthMeters: depth,
-    durationSeconds: timeMinutes * 60,
+    durationSeconds: totalSeconds - descentSeconds,
     fN2: fN2,
     fHe: fHe,
   );

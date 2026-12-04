@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:submersion/core/deco/entities/dive_environment.dart';
+import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
-import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
+import 'package:submersion/features/dive_log/domain/services/diving_day_run.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/otu_window_totals.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -18,10 +19,10 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 /// Self-invalidates on dive-table writes (import, sync, edit), same pattern
 /// as [noFlyStatusProvider]. The live CNS% is re-derived from this snapshot
 /// on every UI tick by [CnsOtuLiveService] rather than cached, so pure
-/// elapsed time never makes CNS% stale. The daily and weekly OTU totals are
-/// sums, not formulas: they cannot be re-derived from a stale snapshot the
-/// way CNS% can, so this provider also refetches when the local day changes,
-/// the only moment either window can move without a dive being written.
+/// elapsed time never makes CNS% stale. The OTU run is a sum, not a formula:
+/// it cannot be re-derived from a stale snapshot the way CNS% can, so this
+/// provider also refetches when the local day changes, the only moment the
+/// run can end without a dive being written.
 final cnsOtuSnapshotProvider = FutureProvider<CnsOtuSnapshot?>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchDivesChanges());
@@ -44,10 +45,23 @@ final cnsOtuSnapshotProvider = FutureProvider<CnsOtuSnapshot?>((ref) async {
   );
   if (lastDive == null) return null;
 
+  // The run is current while its last diving day is today or yesterday, and
+  // is counted as it stands today: a day after a diving day goes on into it.
+  final lastDay = lastDayOfDive(
+    lastDive.effectiveEntryTime,
+    lastDive.effectiveExitTime,
+  );
+  final today = nextMidnight.subtract(const Duration(days: 1));
+  final runIsCurrent = !lastDay
+      .add(const Duration(days: 2))
+      .isBefore(nextMidnight);
+
   // Independent lookups, run concurrently rather than one after the other.
-  final (analysis, totals, dive) = await (
+  final (analysis, otuRun, dive) = await (
     ref.watch(profileAnalysisProvider(lastDive.id).future),
-    _currentOtuTotals(ref, repository, diverId, now, nextMidnight),
+    runIsCurrent
+        ? _currentOtuRun(ref, repository, diverId, now, today, nextMidnight)
+        : Future<OtuRun?>.value(),
     ref.watch(diveProvider(lastDive.id).future),
   ).wait;
 
@@ -57,8 +71,8 @@ final cnsOtuSnapshotProvider = FutureProvider<CnsOtuSnapshot?>((ref) async {
     // Null when the last dive has no profile: the readout then warns that
     // its exposure is unknown rather than reporting "no load".
     exposure: analysis?.o2Exposure,
-    dailyOtu: totals.daily,
-    weeklyOtu: totals.weekly,
+    otuRun: otuRun,
+    otuRunLastDay: otuRun == null ? null : lastDay,
     computedAt: now,
     // Independent of exposure: null for a gauge-mode or gas-segment-less
     // rebreather dive even when exposure is known (see CnsOtuSnapshot's doc).
@@ -70,59 +84,39 @@ final cnsOtuSnapshotProvider = FutureProvider<CnsOtuSnapshot?>((ref) async {
   );
 });
 
-/// Today's OTU and the rolling 7-day OTU, both ending at the end of today.
+/// OTU over the run of consecutive diving days ending on [lastDay].
 ///
-/// [weeklyOtuProvider] anchors its window to a specific dive's date, which is
-/// right for that dive's own detail view but not here: once "now" has moved
-/// past the last dive's day, that window no longer reflects which dives are
-/// still inside the 7 days. Both totals go through [sumOtuInWindow], so a
-/// dive that crossed midnight counts only its part on each day.
-Future<({double daily, double weekly})> _currentOtuTotals(
+/// Read up to the end of today, so it can hold a dive that starts later than
+/// now (logged ahead of time); its OTU has not been accrued yet, the
+/// now-anchored form of otuRunProvider's later-dive guard (#407).
+Future<OtuRun> _currentOtuRun(
   Ref ref,
   DiveRepository repository,
   String diverId,
   DateTime now,
-  DateTime endOfDay,
+  DateTime lastDay,
+  DateTime endOfToday,
 ) async {
-  final startOfDay = endOfDay.subtract(const Duration(days: 1));
-  final sevenDaysAgo = endOfDay.subtract(const Duration(days: 7));
-
   // Plans nobody has dived are excluded; a dive mirrored from a logged dive
   // is not one of them.
-  final weekDives = await repository.getExecutedDiveTimesInRange(
-    sevenDaysAgo.subtract(otuWindowLookback),
-    endOfDay,
+  final runDives = await repository.getExecutedDiveTimesInRange(
+    otuRunQueryStart(lastDay),
+    endOfToday,
     diverId: diverId,
   );
+  final accrued = runDives.where(
+    (dive) => !dive.effectiveEntryTime.isAfter(now),
+  );
 
-  // The window runs to the end of today, so it can hold a dive that starts
-  // later than now (logged ahead of time); its OTU has not been accrued yet.
-  // The now-anchored form of weeklyOtuProvider's later-dive guard (#407).
-  final accrued = weekDives
-      .where((dive) => !dive.effectiveEntryTime.isAfter(now))
-      .toList();
-
-  // Await (not watch) to avoid cascading Riverpod invalidations, matching
-  // the lookback pattern in profile_analysis_provider.dart. Both sums read
-  // the same keep-alive analyses, so the second reuses the first's results.
-  Future<ProfileAnalysis?> analysisOf(String id) =>
-      ref.container.awaitFuture(profileAnalysisProvider(id).future);
-
-  final (daily, weekly) = await (
-    sumOtuInWindow(
-      dives: accrued,
-      from: startOfDay,
-      to: endOfDay,
-      analysisOf: analysisOf,
-    ),
-    sumOtuInWindow(
-      dives: accrued,
-      from: sevenDaysAgo,
-      to: endOfDay,
-      analysisOf: analysisOf,
-    ),
-  ).wait;
-  return (daily: daily, weekly: weekly);
+  return sumOtuRun(
+    dives: accrued,
+    lastDay: lastDay,
+    to: endOfToday,
+    // Await (not watch) to avoid cascading Riverpod invalidations, matching
+    // the lookback pattern in profile_analysis_provider.dart.
+    analysisOf: (id) =>
+        ref.container.awaitFuture(profileAnalysisProvider(id).future),
+  );
 }
 
 /// Start of the calendar day after [now], in the same wall-clock-as-UTC

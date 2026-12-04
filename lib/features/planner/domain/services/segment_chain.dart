@@ -157,15 +157,23 @@ class SegmentChain {
             legs,
             (leg) =>
                 leg.phase == SegmentPhase.level ||
-                (_isSplitDescent(leg) &&
-                    leg.durationSeconds >
-                        PlanSegment.travelSeconds(
-                          metres: leg.endDepth - leg.startDepth,
-                          ratePerMinute: descentRate,
-                        )),
+                holdsAfterDescent(leg, descentRate: descentRate),
           );
     return holding ?? _deepest(legs, _isSplitDescent);
   }
+
+  /// Whether [leg] is a descent split at [descentRate] that still has time
+  /// left to hold at its target, as the quick plan's bottom does (#5183).
+  static bool holdsAfterDescent(
+    ResolvedLeg leg, {
+    required double descentRate,
+  }) =>
+      _isSplitDescent(leg) &&
+      leg.durationSeconds >
+          PlanSegment.travelSeconds(
+            metres: leg.endDepth - leg.startDepth,
+            ratePerMinute: descentRate,
+          );
 
   static bool _isSplitDescent(ResolvedLeg leg) =>
       leg.phase == SegmentPhase.descent && leg.segment.splitAtConfiguredRate;

@@ -20,11 +20,21 @@ import 'package:submersion/features/media/presentation/widgets/limited_access_ac
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_store_providers.dart';
 
+part 'media_item_view_placeholders.dart';
+
 /// Decode target used when a caller asks for a [MediaItemView.thumbnail]
 /// without naming a size. Matches the largest tile in the app (the media
 /// grid), so it is safe for any of them and still two orders of magnitude
 /// cheaper than the original.
 const Size kDefaultThumbnailTarget = Size(200, 200);
+
+/// The size of the display [context] is on, in logical points, for a
+/// [MediaItemView.targetSize] that follows the whole display rather than the
+/// window, so resizing the window never asks for it again.
+Size displaySizeInPointsOf(BuildContext context) {
+  final display = View.of(context).display;
+  return display.size / display.devicePixelRatio;
+}
 
 /// How far past the viewport a full-screen image is decoded, so pinch-zoom
 /// still has pixels to show.
@@ -62,8 +72,12 @@ class MediaItemView extends ConsumerStatefulWidget {
   final MediaItem item;
   final BoxFit fit;
 
-  /// Decode target for [thumbnail] requests. Defaults to
+  /// The size a [thumbnail] is drawn at, in logical points. Defaults to
   /// [kDefaultThumbnailTarget]; ignored when [thumbnail] is false.
+  ///
+  /// The view turns it into device pixels itself, for both the size it asks
+  /// the source for and the decode bound, so callers pass layout sizes and
+  /// never multiply by the pixel ratio (issue #5258).
   final Size? targetSize;
 
   /// Whether this view only ever draws a tile. Thumbnail requests never touch
@@ -169,10 +183,21 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// The item [MediaItemView.onImageFailed] has been called for.
   String? _failureReportedFor;
 
+  /// The screen's pixel ratio the current resolution asked for, read in
+  /// [didChangeDependencies] because [initState] cannot read MediaQuery.
+  double? _pixelRatio;
+
   @override
-  void initState() {
-    super.initState();
-    _future = _resolve();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+    if (ratio == _pixelRatio) return;
+    final first = _pixelRatio == null;
+    _pixelRatio = ratio;
+    // The first resolution, and a thumbnail's again on a screen with another
+    // ratio (a window dragged across monitors): its source was asked in
+    // device pixels. A full-size original does not depend on the ratio.
+    if (first || widget.thumbnail) _future = _resolve();
   }
 
   @override
@@ -465,7 +490,11 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
         ).resolve(
           widget.item,
           thumbnail: widget.thumbnail,
-          thumbnailTarget: widget.targetSize ?? kDefaultThumbnailTarget,
+          // In device pixels: the source returns as many as it is asked
+          // for, and the decode below never scales one up.
+          thumbnailTarget:
+              (widget.targetSize ?? kDefaultThumbnailTarget) *
+              (_pixelRatio ?? 1),
         );
     return (
       data: tile.data,
@@ -703,72 +732,6 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           UnavailableData() => UnavailableMediaPlaceholder(data: data),
         };
       },
-    );
-  }
-}
-
-class _ShimmerThumbnail extends StatelessWidget {
-  const _ShimmerThumbnail();
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-    );
-  }
-}
-
-/// Neutral tile shown for document attachments, whose raw bytes the Image
-/// widgets cannot render. The grid stacks its extension badge over this.
-class _DocumentThumbnailPlaceholder extends StatelessWidget {
-  final MediaItem item;
-  const _DocumentThumbnailPlaceholder({required this.item});
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              item.isPdf
-                  ? Icons.picture_as_pdf_outlined
-                  : Icons.description_outlined,
-              color: scheme.onSurfaceVariant,
-            ),
-            if (item.originalFilename != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  item.originalFilename!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Neutral tile shown in place of a decodable image for local videos (whose
-/// raw bytes Image.file/Image.memory cannot render). The grid stacks its own
-/// videocam badge over this.
-class _VideoThumbnailPlaceholder extends StatelessWidget {
-  const _VideoThumbnailPlaceholder();
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ColoredBox(
-      color: scheme.surfaceContainerHighest,
-      child: Center(
-        child: Icon(Icons.movie_outlined, color: scheme.onSurfaceVariant),
-      ),
     );
   }
 }
