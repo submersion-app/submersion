@@ -80,6 +80,16 @@ class BulkConditionsService {
         diveIds: diveIds,
       );
 
+  /// [countCandidates] among [diveIds], once at listen and again after every
+  /// write that could change it, such as a fetch filling a gap or a site
+  /// match giving a dive a location. Drives the import summary's row (#5336).
+  Stream<int> watchCandidateCount({Set<String>? diveIds}) async* {
+    yield await countCandidates(diveIds: diveIds);
+    await for (final _ in _diveRepository.watchConditionsInputs()) {
+      yield await countCandidates(diveIds: diveIds);
+    }
+  }
+
   /// How many dives, among [diveIds] when given, are missing conditions but
   /// have no site coordinates and no GPS fix, so a run will skip them. Does
   /// not contact the network.

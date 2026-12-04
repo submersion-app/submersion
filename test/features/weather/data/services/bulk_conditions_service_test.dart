@@ -205,6 +205,38 @@ void main() {
     });
   });
 
+  group('BulkConditionsService.watchCandidateCount', () {
+    // The import summary's row (#5336) follows this count, so a dive that
+    // gains a location while the summary is open must be picked up.
+    test('re-counts when a dive gains a location', () async {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion.insert(
+              id: 'siteless',
+              diveDateTime: now,
+              createdAt: now,
+              updatedAt: now,
+            ),
+          );
+      final (:service, :requests) = buildService();
+
+      final counts = service.watchCandidateCount(diveIds: {'siteless'});
+      final expectation = expectLater(counts, emitsInOrder([0, 1]));
+      await pumpEventQueue();
+      await (db.update(db.dives)..where((t) => t.id.equals('siteless'))).write(
+        const DivesCompanion(
+          entryLatitude: Value(12.5),
+          entryLongitude: Value(-68.25),
+        ),
+      );
+
+      await expectation;
+      expect(requests, isEmpty, reason: 'counting must not hit the network');
+    });
+  });
+
   group('BulkConditionsService.run', () {
     test('touches only the chosen dives when given a selection', () async {
       await insertSite('s1', 12.5, -68.25);
