@@ -223,6 +223,20 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      // As tall as the strip it gives way to, so the card does not jump.
+      expect(
+        tester
+            .getSize(
+              find
+                  .ancestor(
+                    of: find.byType(CircularProgressIndicator),
+                    matching: find.byType(SizedBox),
+                  )
+                  .first,
+            )
+            .height,
+        kTripPhotoStripRowHeight,
+      );
     });
 
     group('the strip in one justified row (issue #5331)', () {

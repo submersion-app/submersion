@@ -48,6 +48,12 @@ class TripGalleryDiveHeader extends ConsumerWidget {
   static TextStyle? _subtitleStyle(ThemeData theme) => theme.textTheme.bodySmall
       ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
+  /// Holds every line at [style]'s own height, so a glyph from a taller
+  /// fallback font (Thai, CJK) cannot make the header outgrow [extentOf].
+  static StrutStyle? _strut(TextStyle? style) => style == null
+      ? null
+      : StrutStyle.fromTextStyle(style, forceStrutHeight: true);
+
   /// The height every header takes at the current theme and text size.
   static double extentOf(BuildContext context) {
     final theme = Theme.of(context);
@@ -56,6 +62,7 @@ class TripGalleryDiveHeader extends ConsumerWidget {
     double lineHeight(TextStyle? style) {
       final painter = TextPainter(
         text: TextSpan(text: 'Hg', style: style),
+        strutStyle: _strut(style),
         textDirection: direction,
         textScaler: scaler,
         maxLines: 1,
@@ -105,6 +112,7 @@ class TripGalleryDiveHeader extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: _titleStyle(theme),
+                      strutStyle: _strut(_titleStyle(theme)),
                     ),
                     const SizedBox(height: _lineGap),
                     Text(
@@ -112,6 +120,7 @@ class TripGalleryDiveHeader extends ConsumerWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: _subtitleStyle(theme),
+                      strutStyle: _strut(_subtitleStyle(theme)),
                     ),
                   ],
                 ),

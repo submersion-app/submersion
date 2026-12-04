@@ -20,7 +20,7 @@ import 'package:submersion/features/trips/presentation/providers/trip_media_prov
 const double kTripPhotoStripRowHeight = 100;
 
 /// The space between the strip's tiles.
-const double kTripPhotoStripGap = 4;
+const double kTripPhotoStripGap = Spacing.s4;
 
 /// Section widget displaying photos for a trip with preview row.
 class TripPhotoSection extends ConsumerWidget {
@@ -126,7 +126,7 @@ class TripPhotoSection extends ConsumerWidget {
                 );
               },
               loading: () => const SizedBox(
-                height: 80,
+                height: kTripPhotoStripRowHeight,
                 child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
               ),
               error: (error, stack) => Text(

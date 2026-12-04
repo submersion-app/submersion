@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
+
 /// Dims the last tile a capped justified preview shows and counts the items
 /// past it ("+N"). Shared by the species photos section and the trip Photos
 /// card (issue #5331).
@@ -33,7 +35,7 @@ class MediaMoreOverlay extends StatelessWidget {
         child: ColoredBox(
           color: Colors.black.withValues(alpha: 0.5),
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(Spacing.s4),
             // A tall photo can leave the last tile narrower than a
             // three-digit count: scale it down rather than wrap it.
             child: Center(

@@ -9,6 +9,7 @@ import 'package:submersion/features/media/presentation/pages/trip_photo_viewer_p
 import 'package:submersion/features/media/presentation/providers/media_learned_aspect_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_grid.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/trip_gallery_dive_header.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
 
 import '../../../media/presentation/support/media_widget_harness.dart';
@@ -186,6 +187,47 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('header lines hold the measured height whatever the glyphs', (
+    tester,
+  ) async {
+    // A fallback font (Thai, CJK) can be taller than the theme font the
+    // extent was measured in: a forced strut keeps each line at that height.
+    await pump(tester, {
+      dive('d1', 3, DateTime(2026, 5, 3), site: 'Blue Corner'): [
+        photo('a', 'd1', 400, 300),
+      ],
+    });
+
+    final lines = tester.widgetList<Text>(
+      find.descendant(
+        of: find.byType(TripGalleryDiveHeader),
+        matching: find.byType(Text),
+      ),
+    );
+    expect(lines, hasLength(2));
+    for (final line in lines) {
+      expect(line.strutStyle?.forceStrutHeight, isTrue);
+    }
+    final header = find.byType(TripGalleryDiveHeader);
+    expect(
+      tester.getSize(header).height,
+      TripGalleryDiveHeader.extentOf(tester.element(header)),
+    );
+  });
+
+  testWidgets('dives on the same start time keep one order', (tester) async {
+    final when = DateTime(2026, 5, 3, 9);
+    await pump(tester, {
+      dive('d-b', 2, when, site: 'Second'): [photo('b', 'd-b', 400, 300)],
+      dive('d-a', 1, when, site: 'First'): [photo('a', 'd-a', 400, 300)],
+    });
+
+    expect(
+      tester.getTopLeft(find.text('Dive #1 - First')).dy,
+      lessThan(tester.getTopLeft(find.text('Dive #2 - Second')).dy),
+    );
   });
 
   testWidgets('a dive with no site or number still has a header', (

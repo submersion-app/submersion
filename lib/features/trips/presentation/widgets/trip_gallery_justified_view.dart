@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -67,7 +68,12 @@ class _TripGalleryJustifiedViewState
     if (learned == null) return const SizedBox.shrink();
     final settings = ref.watch(unitFormatterProvider).settings;
     final dives = widget.mediaByDive.keys.toList()
-      ..sort((a, b) => a.dateTime.compareTo(b.dateTime));
+      // The id breaks a tie, so two dives logged at one time keep their
+      // order from build to build.
+      ..sort((a, b) {
+        final byTime = a.dateTime.compareTo(b.dateTime);
+        return byTime != 0 ? byTime : a.id.compareTo(b.id);
+      });
     final media = [for (final dive in dives) widget.mediaByDive[dive]!];
     final headerExtent = TripGalleryDiveHeader.extentOf(context);
 
@@ -86,7 +92,7 @@ class _TripGalleryJustifiedViewState
           rowHeight: rowHeight,
           hasMore: false,
           onLoadMore: () {},
-          padding: const EdgeInsets.only(bottom: kTripGalleryBottomPadding),
+          padding: const EdgeInsets.only(bottom: Spacing.s16),
           cellBuilder: (context, cell) {
             final dive = dives[cell.section];
             if (cell.isHeader) {
@@ -114,9 +120,6 @@ class _TripGalleryJustifiedViewState
     );
   }
 }
-
-/// Room below the last row, so it never sits against the window's edge.
-const double kTripGalleryBottomPadding = 16;
 
 class _GalleryTile extends StatelessWidget {
   const _GalleryTile({
