@@ -106,7 +106,10 @@ extension CarryOnLane on MediaIdentificationService {
     if (_disposed) return false;
     switch (job.outcome) {
       case RunItemOutcome.notForeground:
-        _carryOnAway = true;
+        // Seen only once the app was back: carry straight on, once; a
+        // second stop in a row waits for the next return.
+        _carryOnAway = !_isForeground() || job.foregroundRetried;
+        job.foregroundRetried = true;
         job.outcome = RunItemOutcome.done;
         _carryOnWaiting = {job.item.id: job, ..._carryOnWaiting};
         return true;

@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 /// open, and listeners hear when that changes.
 class BackgroundHolds extends ChangeNotifier {
   var _open = 0;
+  var _disposed = false;
 
   /// Whether any hold is open.
   bool get held => _open > 0;
@@ -21,7 +22,14 @@ class BackgroundHolds extends ChangeNotifier {
       if (released) return;
       released = true;
       _open--;
-      if (_open == 0) notifyListeners();
+      if (_open == 0 && !_disposed) notifyListeners();
     };
+  }
+
+  /// A hold let go after this does nothing.
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

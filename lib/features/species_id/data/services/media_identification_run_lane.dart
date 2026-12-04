@@ -39,26 +39,19 @@ extension RunLane on MediaIdentificationService {
         running.item.id == item.id) {
       return running.done.future.then((_) => running.outcome);
     }
-    // A scan carried on in the background is joined too (issue #5334);
-    // one that could not reach a copy here leaves the run to read it.
-    if (!fresh &&
-        running != null &&
-        running.carryOn &&
-        running.item.id == item.id) {
-      return running.done.future.then(
-        (_) => running.outcome == RunItemOutcome.unreadable
-            ? requestFromRun(
-                item,
-                location: location,
-                resolveImage: resolveImage,
-                resolveVideo: resolveVideo,
-              )
-            : Future.value(running.outcome),
-      );
+    // A scan carried on in the background is taken over (issue #5334),
+    // with the run's own way to reach the video and none of the holds a
+    // background scan waits for: one running stops after its chunk and the
+    // run's job carries on from the stored stretches; one waiting gives up
+    // its place. Cancelling the run hands the scan back.
+    if (!fresh) {
+      if (running != null && running.carryOn && running.item.id == item.id) {
+        running.cancelled = true;
+        job.wasCarriedOn = true;
+      } else {
+        job.wasCarriedOn = _takeOverCarryOn(item.id);
+      }
     }
-    // One waiting in the background lane is taken over, with the run's own
-    // way to reach the video; cancelling the run hands it back.
-    job.wasCarriedOn = !fresh && _takeOverCarryOn(item.id);
     final replaced = _runWaiting.remove(item.id);
     if (replaced != null) {
       replaced.outcome = RunItemOutcome.skipped;
@@ -197,6 +190,11 @@ class _Job {
   /// A run's request that took the place of a scan carried on in the
   /// background (issue #5334): cancelling it hands the scan back.
   var wasCarriedOn = false;
+
+  /// A carried-on scan stopped for the background once already while the
+  /// app was in the foreground: a second such stop waits for the app to
+  /// come back.
+  var foregroundRetried = false;
 
   /// Taken from the queue at least once: a video left after this carries
   /// on in the background rather than being dropped (issue #5334).

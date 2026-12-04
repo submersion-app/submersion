@@ -382,6 +382,7 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         // A scan the diver left carries on from a copy here (issue #5334).
         resolveStoredVideo: (item) => storedVideoFileOf(ref, item),
         holds: ref.watch(backgroundHoldsProvider),
+        isForeground: appInForeground,
         taggedSpecies: identifications.taggedSpecies,
         videoRuns: () => visionVideoRuns(defaultTargetPlatform),
         enabled: () =>

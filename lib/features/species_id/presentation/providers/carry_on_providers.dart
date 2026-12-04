@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -51,15 +54,30 @@ Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) =>
       open: (item) => runVideoFileOf(ref, item),
     );
 
+/// Whether the app is in the foreground now: resumed, or not told yet (at
+/// start, before the first lifecycle change).
+bool appInForeground() {
+  final state = WidgetsBinding.instance.lifecycleState;
+  return state == null || state == AppLifecycleState.resumed;
+}
+
 /// Where [item] was taken, as the viewer works it out: its own position,
 /// else its dive's site or entry point, else the site it is attached to.
-/// Never throws: what cannot be read counts as unknown.
-Future<GeoPoint?> carryOnLocationOf(Ref ref, MediaItem item) async {
+/// Each dive is read once per [dives], which one sweep shares. Never
+/// throws: what cannot be read counts as unknown.
+Future<GeoPoint?> carryOnLocationOf(
+  Ref ref,
+  MediaItem item, {
+  Map<String, Future<Dive?>>? dives,
+}) async {
   try {
     final diveId = item.diveId;
     final dive = diveId == null
         ? null
-        : await ref.read(diveRepositoryProvider).getDiveById(diveId);
+        : await (dives ?? {}).putIfAbsent(
+            diveId,
+            () => ref.read(diveRepositoryProvider).getDiveById(diveId),
+          );
     final ownSiteId = diveId == null ? item.siteId : null;
     final ownSite = ownSiteId == null
         ? null
@@ -79,22 +97,27 @@ Future<GeoPoint?> carryOnLocationOf(Ref ref, MediaItem item) async {
 /// Carries on the video scans this device left unfinished (issue #5334):
 /// how many it queued.
 final unfinishedScanResumerProvider = Provider<Future<int> Function()>(
-  (ref) =>
-      () => resumeUnfinishedScans(
-        available: () async =>
-            marineLifeIdEnabled &&
-            visionVideoRuns(defaultTargetPlatform) &&
-            await ref.read(installedSpeciesPackProvider.future) != null,
-        deviceId: syncDeviceIdOrNull,
-        cutoff: () =>
-            carryOnCutoff(ref.read(sharedPreferencesProvider), DateTime.now),
-        unfinished: ref
-            .read(mediaIdentificationRepositoryProvider)
-            .unfinishedVideoMediaIds,
-        mediaByIds: ref.read(mediaRepositoryProvider).getMediaByIds,
-        locationOf: (item) => carryOnLocationOf(ref, item),
-        carryOn: ref.read(mediaIdentificationServiceProvider).carryOn,
-      ),
+  (ref) => () {
+    final dives = <String, Future<Dive?>>{};
+    return resumeUnfinishedScans(
+      databaseGeneration: () => DatabaseService.instance.generation,
+      available: () async =>
+          marineLifeIdEnabled &&
+          visionVideoRuns(defaultTargetPlatform) &&
+          await ref.read(installedSpeciesPackProvider.future) != null,
+      deviceId: syncDeviceIdOrNull,
+      cutoff: () =>
+          carryOnCutoff(ref.read(sharedPreferencesProvider), DateTime.now),
+      unfinished: ref
+          .read(mediaIdentificationRepositoryProvider)
+          .unfinishedVideoMediaIds,
+      mediaByIds: ref.read(mediaRepositoryProvider).getMediaByIds,
+      locationOf: (item) => carryOnLocationOf(ref, item, dives: dives),
+      // Read only once there is something to carry on.
+      carryOn: (items) =>
+          ref.read(mediaIdentificationServiceProvider).carryOn(items),
+    );
+  },
 );
 
 /// Carries on, at app start and in each logbook opened after, the scans

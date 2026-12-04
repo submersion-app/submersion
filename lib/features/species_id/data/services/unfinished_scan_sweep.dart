@@ -33,6 +33,7 @@ Future<DateTime> carryOnCutoff(
 /// [unfinished] gives, oldest first.
 Future<int> resumeUnfinishedScans({
   required Future<bool> Function() available,
+  required int Function() databaseGeneration,
   required Future<String?> Function() deviceId,
   required Future<DateTime> Function() cutoff,
   required Future<List<String>> Function({
@@ -45,6 +46,9 @@ Future<int> resumeUnfinishedScans({
   required void Function(Iterable<CarryOnItem> items) carryOn,
 }) async {
   if (!await available()) return 0;
+  // Everything below is read from the logbook open now: one opened
+  // meanwhile is not this one, and its own sweep follows.
+  final generation = databaseGeneration();
   final ids = await unfinished(
     deviceId: await deviceId(),
     since: await cutoff(),
@@ -56,6 +60,7 @@ Future<int> resumeUnfinishedScans({
       if (byId[id] case final item?)
         (item: item, location: await locationOf(item)),
   ];
-  if (items.isNotEmpty) carryOn(items);
+  if (items.isEmpty || databaseGeneration() != generation) return 0;
+  carryOn(items);
   return items.length;
 }

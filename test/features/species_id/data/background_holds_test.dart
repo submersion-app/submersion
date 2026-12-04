@@ -36,4 +36,11 @@ void main() {
     b();
     expect(told, 2);
   });
+
+  test('a release after dispose does nothing', () {
+    final holds = BackgroundHolds();
+    final release = holds.hold();
+    holds.dispose();
+    expect(release, returnsNormally);
+  });
 }

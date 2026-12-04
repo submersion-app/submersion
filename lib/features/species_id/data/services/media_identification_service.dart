@@ -76,6 +76,7 @@ class MediaIdentificationService {
     Future<VideoFileReader?> Function(MediaItem item)? resolveVideo,
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
     BackgroundHolds? holds,
+    bool Function()? isForeground,
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -101,6 +102,7 @@ class MediaIdentificationService {
        _resolveVideo = resolveVideo ?? ((_) async => null),
        _resolveStoredVideo = resolveStoredVideo,
        _holds = holds,
+       _isForeground = isForeground ?? (() => false),
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -139,6 +141,11 @@ class MediaIdentificationService {
   /// What the diver is using now that background scans wait for (issue
   /// #5334); this service's live naming takes one while it lasts.
   final BackgroundHolds? _holds;
+
+  /// Whether the app is in the foreground now. A background stop that
+  /// surfaces once the app is back carries straight on rather than waiting
+  /// for an [CarryOnLane.appResumed] that has already been and gone.
+  final bool Function() _isForeground;
   void Function()? _liveRelease;
 
   /// The app went to the background under a carried-on scan: the lane

@@ -40,6 +40,7 @@ void main() {
   var generation = 0;
   var onOpen = true;
   var onDevice = true;
+  var foreground = false;
 
   Future<VideoFileReader?> storedVideo(MediaItem item) async {
     storedReads.add(item.id);
@@ -62,6 +63,7 @@ void main() {
                 read('/videos/${item.id}.mp4'),
         resolveStoredVideo: carryOn ? storedVideo : null,
         holds: holds,
+        isForeground: () => foreground,
         taggedSpecies: (_) async => const [],
         enabled: () => onOpen,
         runEnabled: () => true,
@@ -86,6 +88,7 @@ void main() {
     generation = 0;
     onOpen = true;
     onDevice = true;
+    foreground = false;
     service = make();
   });
   tearDown(() async {
@@ -396,6 +399,18 @@ void main() {
       },
     );
 
+    test('a background stop seen once the app is back carries straight '
+        'on', () async {
+      oneFish();
+      foreground = true;
+      engine.videoFailure = const VisionEngineException(
+        VisionEngineException.notForeground,
+      );
+      carry(['v1']);
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
+    });
+
     test('too hot stops carry-ons for the session, not Find species', () async {
       oneFish();
       engine.videoFailure = const VisionEngineException(
@@ -479,7 +494,7 @@ void main() {
       expect(await complete('v2'), isTrue);
     });
 
-    test('a run asking for a running carry-on joins it', () async {
+    test('a run asking for a running carry-on takes it over', () async {
       oneFish();
       engine.videoGate = Completer<void>();
       carry(['v1']);
@@ -489,7 +504,23 @@ void main() {
       engine.videoGate = null;
       gate.complete();
       expect(await run, RunItemOutcome.done);
-      expect(runReads, isEmpty);
+      expect(runReads, ['v1']);
+      expect(await complete('v1'), isTrue);
+    });
+
+    test('a run that took over a running carry-on is not held', () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      carry(['v1']);
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      final run = fromRun('v1');
+      final release = holds.hold();
+      addTearDown(release);
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      expect(await run, RunItemOutcome.done);
+      expect(holds.held, isTrue);
       expect(await complete('v1'), isTrue);
     });
 

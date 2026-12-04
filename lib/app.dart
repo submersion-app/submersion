@@ -380,7 +380,8 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       case LifecycleMeaning.resumed:
         _focusArbiter.mainReturned();
         // Scans carried on in the background stopped there (issue #5334).
-        if (marineLifeIdEnabled) {
+        if (marineLifeIdEnabled &&
+            ref.exists(mediaIdentificationServiceProvider)) {
           ref.read(mediaIdentificationServiceProvider).appResumed();
         }
       case LifecycleMeaning.none:

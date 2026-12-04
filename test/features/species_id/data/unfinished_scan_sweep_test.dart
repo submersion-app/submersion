@@ -43,11 +43,15 @@ void main() {
 
     MediaItem video(String id) => photo(id, type: MediaType.video);
 
+    var generation = 0;
+
     Future<int> sweep({
       bool available = true,
       List<String> unfinished = const ['v2', 'v1', 'gone'],
+      bool switchLogbook = false,
     }) => resumeUnfinishedScans(
       available: () async => available,
+      databaseGeneration: () => generation,
       deviceId: () async => 'dev-a',
       cutoff: () async => cutoff,
       unfinished: ({required deviceId, required since}) async {
@@ -58,7 +62,10 @@ void main() {
         for (final id in ids)
           if (id != 'gone') video(id),
       ],
-      locationOf: (item) async => item.id == 'v1' ? here : null,
+      locationOf: (item) async {
+        if (switchLogbook) generation++;
+        return item.id == 'v1' ? here : null;
+      },
       carryOn: queued.addAll,
     );
 
@@ -77,6 +84,11 @@ void main() {
     test('does nothing when scans are not carried on here', () async {
       expect(await sweep(available: false), 0);
       expect(asked, isNull);
+      expect(queued, isEmpty);
+    });
+
+    test('queues nothing when another logbook opened meanwhile', () async {
+      expect(await sweep(switchLogbook: true), 0);
       expect(queued, isEmpty);
     });
 
