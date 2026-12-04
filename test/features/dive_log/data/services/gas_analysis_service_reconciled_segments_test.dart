@@ -5,6 +5,7 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 
 /// Issue #5308: every breakdown splits the cylinders' logged drops, so the
@@ -203,6 +204,52 @@ void main() {
         .single;
     expect(row.usageDuration, const Duration(minutes: 40));
     expect(bar / exposure, closeTo(row.sacRate!, 1e-9));
+  });
+
+  test('a runtime shortened by hand caps every breakdown\'s bounds', () {
+    // The gas already stops at the runtime; a segment's span must too, or
+    // its duration and time range would hold the discarded tail (PR review).
+    final runtime = const Duration(minutes: 40).inSeconds;
+    const service = GasAnalysisService();
+    final columns = service.calculateTimeSegments(
+      profile: profile,
+      tanks: dive.tanks,
+      tankPressures: pressures,
+      runtimeSeconds: runtime,
+    )!;
+    final cap = columns.last.endTimestamp;
+    expect(cap, lessThan(profile.last.timestamp));
+    final phases = service.calculatePhaseSegments(
+      profile: profile,
+      tanks: dive.tanks,
+      tankPressures: pressures,
+      runtimeSeconds: runtime,
+    )!;
+    final switches = service.calculateGasSwitchSegments(
+      profile: profile,
+      tanks: dive.tanks,
+      gasSwitches: [
+        GasSwitchWithTank(
+          gasSwitch: GasSwitch(
+            id: 'gs',
+            diveId: 'd',
+            timestamp: 0,
+            tankId: 't',
+            createdAt: DateTime(2026),
+          ),
+          tankName: 't',
+          gasMix: 'air',
+          o2Fraction: 0.21,
+        ),
+      ],
+      tankPressures: pressures,
+      runtimeSeconds: runtime,
+    )!;
+    for (final s in [...phases, ...switches]) {
+      expect(s.endTimestamp, lessThanOrEqualTo(cap));
+    }
+    expect(phases.last.endTimestamp, cap);
+    expect(switches.last.endTimestamp, cap);
   });
 
   test('a steady breather reads steady columns under real gas', () {

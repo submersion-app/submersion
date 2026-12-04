@@ -73,6 +73,11 @@ class DiveGasDrawdowns {
   /// gaps), in time order.
   final List<GasUseInterval> intervals;
 
+  /// The recording second the dive's measured runtime ends at, counted in
+  /// underwater time from the window's start; null when no runtime caps the
+  /// dive. A breakdown's stretches end here, as the gas they carry does.
+  final int? capSeconds;
+
   final List<_Cylinder> _cylinders;
 
   DiveGasDrawdowns._({
@@ -80,6 +85,7 @@ class DiveGasDrawdowns {
     required this.environment,
     required this.gasModel,
     required this.intervals,
+    required this.capSeconds,
     required List<_Cylinder> cylinders,
   }) : _cylinders = cylinders;
 
@@ -202,6 +208,7 @@ class DiveGasDrawdowns {
       environment: environment,
       gasModel: gasModel,
       intervals: intervals,
+      capSeconds: cap,
       cylinders: cylinders,
     );
   }

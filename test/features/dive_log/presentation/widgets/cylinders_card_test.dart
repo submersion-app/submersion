@@ -1405,7 +1405,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _buildCard(dive: dive, cylinderSacs: rows(), tankPressures: partial),
+        _buildCard(
+          dive: dive,
+          cylinderSacs: rows(),
+          tankPressures: partial,
+          locale: const Locale('en'),
+        ),
       );
       await tester.pumpAndSettle();
       final locked = gasUsedText(tester);
@@ -1418,6 +1423,7 @@ void main() {
           cylinderSacs: [_makeSac(tankVolume: 0.0111)],
           tankPressures: partial,
           unlocked: true,
+          locale: const Locale('en'),
         ),
       );
       await tester.pumpAndSettle();

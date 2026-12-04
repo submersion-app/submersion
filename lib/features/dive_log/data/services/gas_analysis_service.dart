@@ -100,8 +100,12 @@ class GasAnalysisService {
       required String? tankName,
       required GasMix gasMix,
     }) {
-      // A switch can be recorded after the last sample.
-      final endTime = math.min(until, diveEndTimestamp);
+      // A switch can be recorded after the last sample, and a runtime
+      // shortened by hand ends the dive's gas before the profile does.
+      final endTime = math.min(
+        math.min(until, diveEndTimestamp),
+        drawdowns.capSeconds ?? diveEndTimestamp,
+      );
       if (endTime - startTime < minSegmentDuration) return;
       final segment = _segmentOf(
         drawdowns.stretch(startTime, endTime, tankId: tank.id),
@@ -260,7 +264,14 @@ class GasAnalysisService {
       runtimeSeconds: runtimeSeconds,
     );
     if (drawdowns.isEmpty) return null;
-    SacSegment? phaseSegment(({int start, int end, DivePhase phase}) seg) {
+    // A runtime shortened by hand ends the dive's gas before the profile
+    // does, so a phase ends there too and one after it has none.
+    final cap = drawdowns.capSeconds;
+    SacSegment? phaseSegment(({int start, int end, DivePhase phase}) raw) {
+      final seg = cap == null || raw.end <= cap
+          ? raw
+          : (start: raw.start, end: cap, phase: raw.phase);
+      if (seg.end <= seg.start) return null;
       // A phase on one cylinder is that cylinder's, in its own bar, as the
       // gas rows are; one that spans a switch counts them all in bar of the
       // reference.
