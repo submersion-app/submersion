@@ -1,3 +1,4 @@
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/checklists/domain/entities/trip_checklist.dart';
@@ -50,6 +51,22 @@ Map<String, Object?> tripSiteWishDocument(TripSiteWish w) => {
   'site_id': w.siteId,
   'checked_off': w.isCheckedOff,
   'checked_off_at': instant(w.checkedOffAt),
+};
+
+Map<String, Object?> tripCostDocument(TripCost c) => {
+  'id': c.id,
+  'trip_id': c.tripId,
+  'center_id': c.diveCenterId,
+  'source_price_id': c.sourcePriceId,
+  'kind': c.kind.name,
+  'description': c.description,
+  'quantity': c.quantity,
+  'unit_amount': c.unitAmount,
+  'total': c.total,
+  'currency': c.currency,
+  'status': c.status.name,
+  'paid_on': calendarDate(c.paidOn),
+  'notes': c.notes,
 };
 
 Map<String, Object?> liveaboardDetailsDocument(LiveaboardDetails l) => {

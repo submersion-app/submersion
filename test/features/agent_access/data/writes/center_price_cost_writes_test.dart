@@ -1,0 +1,128 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart' hide Dive;
+import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
+
+import '../../../../helpers/test_database.dart';
+import '../records/record_harness.dart';
+import 'child_write_harness.dart';
+
+/// A centre's prices and tags, a trip's cost lines and a dive's own cost
+/// (issue #5286), written by an agent as the app writes them.
+void main() {
+  late AppDatabase db;
+  late ChildWriteHarness h;
+
+  Future<String> made(String entity, Map<String, Object?> fields) async =>
+      (await h.run([createOp(entity, fields)])).created.single.id;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    addTearDown(SyncCoordinator.reset);
+    h = ChildWriteHarness(db);
+    await h.seed();
+  });
+  tearDown(() => tearDownTestDatabase());
+
+  test('a single dive price on a centre is created and read back', () async {
+    final centerId = await made('centers', {'name': 'Blue Ocean'});
+    final priceId = await made('center_prices', {
+      'center_id': centerId,
+      'kind': 'singleDive',
+      'amount': 45,
+      'currency': 'eur',
+    });
+    final doc = (await h.one('center_prices', priceId))!;
+    expect(doc['amount'], 45.0);
+    expect(doc['currency'], 'EUR');
+    expect(doc['unit'], 'perDive');
+    final center = (await h.records.one(
+      'centers',
+      centerId,
+      diverId: kDiverA,
+      include: ['prices'],
+    ))!;
+    expect((center['prices'] as List).single['id'], priceId);
+  });
+
+  test('a package without a dive count is refused', () async {
+    final centerId = await made('centers', {'name': 'Blue Ocean'});
+    final plan = await h.preview([
+      createOp('center_prices', {
+        'center_id': centerId,
+        'kind': 'divePackage',
+        'amount': 400,
+      }),
+    ]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
+  test(
+    'a paid trip cost line belongs to the caller and dates itself',
+    () async {
+      final tripId = await made('trips', {
+        'name': 'Red Sea',
+        'start_date': '2024-03-10',
+        'end_date': '2024-03-12',
+      });
+      final lineId = await made('trip_costs', {
+        'trip_id': tripId,
+        'description': '10-dive package',
+        'kind': 'divePackage',
+        'unit_amount': 400,
+        'currency': 'EUR',
+      });
+      final doc = (await h.one('trip_costs', lineId))!;
+      expect(doc['status'], 'paid');
+      expect(doc['paid_on'], '2024-03-10');
+      expect(doc['total'], 400.0);
+      final row = await (db.select(
+        db.tripCosts,
+      )..where((t) => t.id.equals(lineId))).getSingle();
+      expect(row.diverId, kDiverA);
+      expect(await h.one('trip_costs', lineId, diverId: kDiverB), isNull);
+    },
+  );
+
+  test('a dive gets its own cost', () async {
+    await h.run([
+      updateOp('dives', 'd1', {'cost': 45, 'cost_currency': 'EUR'}),
+    ]);
+    final doc = (await h.one('dives', 'd1'))!;
+    expect(doc['cost'], 45.0);
+    expect(doc['cost_currency'], 'EUR');
+  });
+
+  test('a centre takes centre tags and refuses others', () async {
+    final centerId = await made('centers', {'name': 'Blue Ocean'});
+    final avoid = await made('tags', {
+      'name': 'Avoid',
+      'scopes': ['centers'],
+    });
+    final diveOnly = await made('tags', {
+      'name': 'Night',
+      'scopes': ['dives'],
+    });
+    Map<String, Object?> tag(String id) => {
+      'op': 'update',
+      'entity': 'centers',
+      'id': centerId,
+      'relations': {
+        'tags': {
+          'add': [id],
+        },
+      },
+    };
+    await h.run([tag(avoid)]);
+    final doc = (await h.records.one(
+      'centers',
+      centerId,
+      diverId: kDiverA,
+      include: ['tags'],
+    ))!;
+    expect((doc['tags'] as List).single['id'], avoid);
+
+    final plan = await h.preview([tag(diveOnly)]);
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+}
