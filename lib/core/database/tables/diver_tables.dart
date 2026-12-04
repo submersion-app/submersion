@@ -380,6 +380,11 @@ class DiverSettings extends Table {
   /// [showCountryFlags] on upgrade.
   BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
+
+  /// A small flag beside each dive center's location (v413, issue #5333),
+  /// seeded from [showCountryFlags] on upgrade.
+  BoolColumn get showDiveCenterCountryFlags =>
+      boolean().withDefault(const Constant(true))();
   // Dive profile markers
   BoolColumn get showMaxDepthMarker =>
       boolean().withDefault(const Constant(true))();

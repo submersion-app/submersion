@@ -87,6 +87,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // (issue #5001). Columns only; the copy belongs to the rung.
     await _assertCountryFlagSwitchColumns();
 
+    // v413 backstop: the Dive Centers country flag switch (issue #5333).
+    // Column only; the copy belongs to the rung.
+    await _assertDiveCenterCountryFlagsColumn();
+
     // v408 backstop: diver_settings.equipment_detail_sections (issue #4975).
     await _assertEquipmentDetailSectionsColumn();
 

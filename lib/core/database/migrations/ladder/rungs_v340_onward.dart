@@ -500,5 +500,11 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor rises to 411 (see minimumCompatibleSchemaVersion).
     if (from < 411) await _assertPlanPrintedRuntimeColumn();
     if (from < 411) await reportProgress();
+
+    // v413 (issue #5333): diver_settings.show_dive_center_country_flags,
+    // seeded from show_country_flags (the sites switch). Re-asserted in
+    // beforeOpen without the copy. The floor does not move.
+    if (from < 413) await _seedDiveCenterCountryFlags();
+    if (from < 413) await reportProgress();
   }
 }

@@ -92,18 +92,22 @@ void main() {
     await notifier.setShowDiveCountryFlags(false);
     await notifier.setShowBuddyCountryFlags(false);
     await notifier.setShowTripCountryFlags(false);
+    await notifier.setShowDiveCenterCountryFlags(false);
 
     final state = container.read(settingsProvider);
     expect(state.showDiveCountryFlags, isFalse);
     expect(state.showBuddyCountryFlags, isFalse);
     expect(state.showTripCountryFlags, isFalse);
+    expect(state.showDiveCenterCountryFlags, isFalse);
     expect(state.showCountryFlags, isTrue);
     expect(container.read(showDiveCountryFlagsProvider), isFalse);
     expect(container.read(showBuddyCountryFlagsProvider), isFalse);
     expect(container.read(showTripCountryFlagsProvider), isFalse);
+    expect(container.read(showDiveCenterCountryFlagsProvider), isFalse);
     final stored = await DiverSettingsRepository().getSettingsForDiver(diverId);
     expect(stored!.showDiveCountryFlags, isFalse);
     expect(stored.showBuddyCountryFlags, isFalse);
     expect(stored.showTripCountryFlags, isFalse);
+    expect(stored.showDiveCenterCountryFlags, isFalse);
   });
 }

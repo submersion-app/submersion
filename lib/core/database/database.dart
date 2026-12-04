@@ -351,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 411;
+  static const int currentSchemaVersion = 413;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1955,6 +1955,10 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
+    // v413: diver_settings.show_dive_center_country_flags, seeded from
+    // show_country_flags (issue #5333). The floor does not move. Numbered
+    // 413 because open work (#5326) claims 412.
+    413,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -404,6 +404,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'show_deco_stops_on_profile': 'Deco stop band on the profile chart',
     'show_depth_colored_dive_cards': 'Appearance settings',
     'show_details_pane_dives': 'Per-section details pane visibility in table view',
+    'show_dive_center_country_flags': 'A small flag beside each dive center\'s location, seeded from showCountryFlags on upgrade',
     'show_dive_country_flags': 'A small flag beside each dive\'s site location, seeded from showCountryFlags on upgrade',
     'show_dive_figure': 'the diver figure in the dive detail equipment card, on by default and turned on once for every stored diver',
     'show_max_depth_marker': 'Dive profile markers',

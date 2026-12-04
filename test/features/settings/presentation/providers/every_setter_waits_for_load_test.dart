@@ -222,6 +222,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setShowDiveCountryFlags(!d.showDiveCountryFlags),
     n.setShowBuddyCountryFlags(!d.showBuddyCountryFlags),
     n.setShowTripCountryFlags(!d.showTripCountryFlags),
+    n.setShowDiveCenterCountryFlags(!d.showDiveCenterCountryFlags),
     n.setShowMaxDepthMarker(!d.showMaxDepthMarker),
     n.setPinProfileOnScroll(!d.pinProfileOnScroll),
     n.setShowPressureThresholdMarkers(!d.showPressureThresholdMarkers),
