@@ -113,8 +113,15 @@ literal.
    while the dialog is open makes the confirm save the number without the
    own prune (the next backup applies it). The desktop schedule's backup
    sets the same in-progress state while it runs and restores the state it
-   found afterwards. Rejected: a shared lock in `BackupService`, which the
-   WorkManager isolate could not see either.
+   found afterwards. Those checks only keep the flows apart before they
+   start, so `pruneOldBackups` and `applyOwnRetention` also run one at a
+   time per history store in the isolate (`_oneAtATime`, PR #5305 review): a
+   backup that starts after the check waits for the lowering's prune, and
+   each reads the history only once it runs. The WorkManager isolate cannot
+   see that lock; there every history write replaces or removes one record
+   by id, so two prunes converge rather than restore a removed record. No
+   Keep change is saved while a cross-device change is in flight, not even
+   a higher number.
 9. **Accepted gaps from review.** A record whose cloud copy is in another
    account, or whose cloud copy is held because the second listing failed,
    keeps that copy although the dialog row says "and in the cloud folder";

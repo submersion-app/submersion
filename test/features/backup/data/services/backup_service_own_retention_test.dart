@@ -2,6 +2,7 @@
 // until the next backup ran. The settings page previews this device's prune
 // and applies exactly what the diver confirmed.
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -10,6 +11,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_attribution.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
@@ -190,5 +192,49 @@ void main() {
       expect(await service().applyOwnRetention(const [], 0), 0);
       expect(ids(), ['r1']);
     });
+
+    test("waits for a backup's prune in flight, and a backup's prune waits "
+        'for it (PR #5305 review)', () async {
+      final gated = _GatedCloud();
+      cloud = gated;
+      for (var d = 1; d <= 4; d++) {
+        await seed(d, inCloud: true);
+      }
+      final first = service();
+      // Removes r3 and r4, then waits on the cloud listing.
+      final lowering = first.applyOwnRetention(first.previewOwnRetention(2), 2);
+      await pumpEventQueue();
+      // A backup ending now prunes to 1 through another service instance.
+      final backup = service().pruneOldBackups(1);
+      await pumpEventQueue();
+
+      final r2 = File(p.join(dir.path, 'submersion_backup_d2.db'));
+      expect(
+        r2.existsSync(),
+        isTrue,
+        reason: "the backup's prune has not started while the other runs",
+      );
+
+      gated.release();
+      await Future.wait([lowering, backup]);
+      expect(ids(), ['r1']);
+      expect(r2.existsSync(), isFalse);
+    });
   });
+}
+
+/// A cloud whose listing waits until [release].
+class _GatedCloud extends FakeCloudStorageProvider {
+  final _gate = Completer<void>();
+
+  void release() => _gate.complete();
+
+  @override
+  Future<List<CloudFileInfo>> listFiles({
+    String? folderId,
+    String? namePattern,
+  }) async {
+    await _gate.future;
+    return super.listFiles(folderId: folderId, namePattern: namePattern);
+  }
 }

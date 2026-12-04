@@ -24,11 +24,27 @@ extension BackupServicePruning on BackupService {
   /// device has pinned keeps that copy. With "count backups from all
   /// devices" on for this folder, the whole folder is then pruned to
   /// [keepCount] as well (issue #3503). Neither step can fail the prune.
-  Future<void> pruneOldBackups(int keepCount) => _pruneRecords(
-    previewOwnRetention(keepCount),
-    keepCount: keepCount,
-    allowAcrossDevices: true,
+  Future<void> pruneOldBackups(int keepCount) => _oneAtATime(
+    () => _pruneRecords(
+      previewOwnRetention(keepCount),
+      keepCount: keepCount,
+      allowAcrossDevices: true,
+    ),
   );
+
+  /// Runs [prune] once every prune of this device's history started before
+  /// it in this isolate has ended, so a backup's prune and a lower Keep
+  /// number never work on the history at once (PR #5305 review). Each one
+  /// reads the history only once it runs. The background worker on Android
+  /// runs in its own isolate and is not covered.
+  Future<T> _oneAtATime<T>(Future<T> Function() prune) {
+    final store = _preferences.store;
+    final before = BackupService._pruneTails[store] ?? Future<void>.value();
+    final run = before.then((_) => prune());
+    // A failed prune must not block the ones after it.
+    BackupService._pruneTails[store] = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
 
   /// The backups [pruneOldBackups] would remove from this device's history
   /// with [keepCount] right now, newest first: the manual, unpinned ones past
@@ -51,7 +67,10 @@ extension BackupServicePruning on BackupService {
   /// as [pruneOldBackups] for this device's history, never the cross-device
   /// one. Returns how many of them left the history; one that keeps a cloud
   /// copy (pinned elsewhere, or held for an unreadable folder) stays.
-  Future<int> applyOwnRetention(
+  Future<int> applyOwnRetention(List<BackupRecord> planned, int keepCount) =>
+      _oneAtATime(() => _applyOwnRetention(planned, keepCount));
+
+  Future<int> _applyOwnRetention(
     List<BackupRecord> planned,
     int keepCount,
   ) async {
