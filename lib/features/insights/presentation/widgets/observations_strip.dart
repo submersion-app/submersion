@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/observations_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/observation_card.dart';
@@ -40,51 +41,80 @@ class ObservationsStrip extends ConsumerWidget {
       data: (observations) {
         if (observations.isEmpty) return const SizedBox.shrink();
         final theme = Theme.of(context);
+        // One card holds the header and every observation, hairlines between
+        // the rows, so the strip reads as a single section like Records
+        // below it rather than a stack of separate boxes (#5328).
         return Padding(
           padding: padding,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.insights_observations_title,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => openObservationsPage(context),
-                    child: Text(l10n.insights_observations_seeAll),
-                  ),
-                  HeaderInfoButton(
-                    title: l10n.insights_observations_title,
-                    height: 40,
-                    content: (context) => termsInfo(
-                      context.l10n,
-                      infoUnits(context),
-                      title: context.l10n.insights_observations_title,
-                      summary: context.l10n.info_insights_observations_summary,
-                    ),
-                  ),
-                ],
-              ),
-              if (filtered)
+          child: Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(
-                    l10n.insights_observations_filterNote,
-                    key: const Key('observations-filter-note'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.s16,
+                    Spacing.s4,
+                    Spacing.s4,
+                    0,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.insights_observations_title,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => openObservationsPage(context),
+                        child: Text(l10n.insights_observations_seeAll),
+                      ),
+                      HeaderInfoButton(
+                        title: l10n.insights_observations_title,
+                        height: 40,
+                        content: (context) => termsInfo(
+                          context.l10n,
+                          infoUnits(context),
+                          title: context.l10n.insights_observations_title,
+                          summary:
+                              context.l10n.info_insights_observations_summary,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              for (final (i, o) in observations.indexed) ...[
-                if (i > 0) const SizedBox(height: 8),
-                ObservationCard(observation: o),
+                if (filtered)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      Spacing.s16,
+                      0,
+                      Spacing.s16,
+                      Spacing.s4,
+                    ),
+                    child: Text(
+                      l10n.insights_observations_filterNote,
+                      key: const Key('observations-filter-note'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                for (final (i, o) in observations.indexed) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 1,
+                      indent: Spacing.s12,
+                      endIndent: Spacing.s12,
+                    ),
+                  ObservationTile(observation: o),
+                ],
+                const SizedBox(height: Spacing.s4),
               ],
-            ],
+            ),
           ),
         );
       },

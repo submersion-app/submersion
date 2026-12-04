@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/domain/observations/observation.dart';
@@ -55,44 +57,104 @@ IconData _icon(Observation o) => switch (o.kind) {
   ObservationKind.pattern => Icons.repeat,
 };
 
+/// The badge behind an observation's icon: a safety observation takes the
+/// warn swatch, the other kinds a container role each, so the kinds read
+/// apart at a glance while the icon still names the kind.
+({Color fill, Color icon}) _badgeColors(BuildContext context, Observation o) {
+  final scheme = Theme.of(context).colorScheme;
+  return switch (o.kind) {
+    ObservationKind.safety => (
+      fill: StatusColors.of(context).warn.container,
+      icon: StatusColors.of(context).warn.onContainer,
+    ),
+    ObservationKind.milestone => (
+      fill: scheme.tertiaryContainer,
+      icon: scheme.onTertiaryContainer,
+    ),
+    ObservationKind.trend => (
+      fill: scheme.primaryContainer,
+      icon: scheme.onPrimaryContainer,
+    ),
+    ObservationKind.pattern => (
+      fill: scheme.secondaryContainer,
+      icon: scheme.onSecondaryContainer,
+    ),
+  };
+}
+
+/// Side of the square badge behind an observation's icon.
+const double _badgeSize = 32;
+
+/// The icon inside the badge.
+const double _badgeIconSize = 18;
+
 enum _Action { dismiss, mute }
 
-/// One observation: its sentence, a tap to where the numbers live, and a
-/// menu to dismiss it or mute its kind, each with Undo.
-class ObservationCard extends ConsumerWidget {
+/// One observation on its own, in a card of its own: the Observations page.
+class ObservationCard extends StatelessWidget {
   final Observation observation;
   const ObservationCard({super.key, required this.observation});
+
+  @override
+  Widget build(BuildContext context) => Card(
+    margin: EdgeInsets.zero,
+    child: ObservationTile(observation: observation),
+  );
+}
+
+/// One observation as a row: its sentence beside a badge for its kind, a tap
+/// to where the numbers live, and a menu to dismiss it or mute its kind, each
+/// with Undo. The Overview groups several of these in one card (#5328).
+class ObservationTile extends ConsumerWidget {
+  final Observation observation;
+  const ObservationTile({super.key, required this.observation});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
-    final scheme = Theme.of(context).colorScheme;
+    final badge = _badgeColors(context, observation);
     final canDismiss = ref.watch(currentDiverProvider).valueOrNull != null;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: ListTile(
-        leading: Icon(_icon(observation), color: scheme.primary),
-        title: Text(observationSentence(observation, l10n, units)),
-        onTap: () => openObservationTarget(context, observation.target),
-        trailing: PopupMenuButton<_Action>(
-          tooltip: l10n.insights_observations_actions,
-          onSelected: (action) => switch (action) {
-            _Action.dismiss => _dismiss(context, ref),
-            _Action.mute => _mute(context, ref),
-          },
-          itemBuilder: (context) => [
-            if (canDismiss)
-              PopupMenuItem(
-                value: _Action.dismiss,
-                child: Text(l10n.insights_observations_dismiss),
-              ),
-            PopupMenuItem(
-              value: _Action.mute,
-              child: Text(l10n.insights_observations_mute),
-            ),
-          ],
+    return ListTile(
+      contentPadding: const EdgeInsets.only(left: Spacing.s12),
+      minLeadingWidth: _badgeSize,
+      horizontalTitleGap: Spacing.s12,
+      visualDensity: VisualDensity.compact,
+      leading: Container(
+        width: _badgeSize,
+        height: _badgeSize,
+        decoration: BoxDecoration(
+          color: badge.fill,
+          borderRadius: BorderRadius.circular(Radii.r8),
         ),
+        child: Icon(
+          _icon(observation),
+          color: badge.icon,
+          size: _badgeIconSize,
+        ),
+      ),
+      title: Text(
+        observationSentence(observation, l10n, units),
+        style: Theme.of(context).textTheme.bodyMedium,
+      ),
+      onTap: () => openObservationTarget(context, observation.target),
+      trailing: PopupMenuButton<_Action>(
+        tooltip: l10n.insights_observations_actions,
+        onSelected: (action) => switch (action) {
+          _Action.dismiss => _dismiss(context, ref),
+          _Action.mute => _mute(context, ref),
+        },
+        itemBuilder: (context) => [
+          if (canDismiss)
+            PopupMenuItem(
+              value: _Action.dismiss,
+              child: Text(l10n.insights_observations_dismiss),
+            ),
+          PopupMenuItem(
+            value: _Action.mute,
+            child: Text(l10n.insights_observations_mute),
+          ),
+        ],
       ),
     );
   }

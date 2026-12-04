@@ -42,15 +42,36 @@ void main() {
         overrides: [observationStripProvider.overrideWith((ref) => state)],
       );
       expect(tester.getSize(find.byKey(_key)), Size.zero);
-      expect(find.byType(ObservationCard), findsNothing);
+      expect(find.byType(ObservationTile), findsNothing);
     }
   });
 
   testWidgets('three observations under a header with See all', (tester) async {
     await pumpObservationApp(tester, child: _strip(), overrides: _strip3());
     expect(find.text('Observations'), findsOneWidget);
-    expect(find.byType(ObservationCard), findsNWidgets(3));
+    expect(find.byType(ObservationTile), findsNWidgets(3));
     expect(find.byKey(const Key('observations-filter-note')), findsNothing);
+  });
+
+  testWidgets('the header and every observation share one card (#5328)', (
+    tester,
+  ) async {
+    await pumpObservationApp(tester, child: _strip(), overrides: _strip3());
+    expect(find.byType(Card), findsOneWidget);
+    final card = find.byType(Card);
+    expect(
+      find.descendant(of: card, matching: find.text('Observations')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: card, matching: find.byType(ObservationTile)),
+      findsNWidgets(3),
+    );
+    // Hairlines between the rows, none above the first.
+    expect(
+      find.descendant(of: card, matching: find.byType(Divider)),
+      findsNWidgets(2),
+    );
   });
 
   testWidgets('See all pushes the page on a phone', (tester) async {
