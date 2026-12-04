@@ -8,6 +8,7 @@ import 'package:submersion/features/insights/presentation/providers/insights_fil
 import 'package:submersion/features/insights/presentation/providers/observations_providers.dart';
 import 'package:submersion/features/insights/presentation/widgets/observation_card.dart';
 import 'package:submersion/features/insights/presentation/widgets/observations_strip.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
 import 'observation_test_harness.dart';
 
@@ -72,6 +73,14 @@ void main() {
       find.descendant(of: card, matching: find.byType(Divider)),
       findsNWidgets(2),
     );
+  });
+
+  testWidgets('the header info explains the observations', (tester) async {
+    await pumpObservationApp(tester, child: _strip(), overrides: _strip3());
+    await tester.tap(find.byType(InfoButton));
+    await tester.pumpAndSettle();
+    // The sheet repeats the section title over its explanation.
+    expect(find.text('Observations'), findsNWidgets(2));
   });
 
   testWidgets('See all pushes the page on a phone', (tester) async {
