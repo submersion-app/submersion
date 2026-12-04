@@ -12,9 +12,9 @@ const Duration esotLookback = Duration(days: 30);
 
 /// One dive as the ESOT history reads it. Times are wall-clock-as-UTC.
 ///
-/// A dive with no profile has [esot] 0 and gas [EsotGas.enriched]: it stays
-/// in the chain (its runtime counts toward the exposure hours) and counts as
-/// a diving day, since its gas is not read.
+/// A dive with no profile has [esot] 0 and the gas its log records: it stays
+/// in the chain (its runtime counts toward the exposure hours), and counts as
+/// a diving day unless it was open-circuit air.
 class EsotDive {
   final String id;
   final DateTime entry;
@@ -72,7 +72,6 @@ EsotStatus? esotStatusFor({
   _fold(
     dives: dives,
     windowStart: windowStart,
-    until: null,
     onDive: (dive, status) {
       if (dive.id != diveId) return false;
       found = status;
@@ -82,32 +81,11 @@ EsotStatus? esotStatusFor({
   return found;
 }
 
-/// The ESOT status at [at], between dives: the last dose decayed to [at] and
-/// the run read for [at]'s day. Dives entering after [at] are ignored.
-EsotStatus esotStatusAt({
-  required List<EsotDive> dives,
-  required DateTime at,
-  required DateTime windowStart,
-}) {
-  final last = _fold(
-    dives: dives,
-    windowStart: windowStart,
-    until: at,
-    onDive: (_, _) => false,
-  );
-  final lastExit = last.lastExit;
-  final dose = lastExit == null
-      ? EsotDose.zero
-      : last.dose.afterInterval(at.difference(lastExit));
-  return EsotStatus(esot: 0, start: dose, end: dose, run: last.run.asOf(at));
-}
-
 /// One oldest-first pass over [dives]. [onDive] sees each dive's status and
-/// returns true to stop. Dives entering after [until] are skipped.
-({EsotDose dose, EsotRun run, DateTime? lastExit}) _fold({
+/// returns true to stop.
+void _fold({
   required List<EsotDive> dives,
   required DateTime windowStart,
-  required DateTime? until,
   required bool Function(EsotDive dive, EsotStatus status) onDive,
 }) {
   final sorted = [...dives]..sort((a, b) => a.entry.compareTo(b.entry));
@@ -116,8 +94,6 @@ EsotStatus esotStatusAt({
   DateTime? lastExit;
 
   for (final dive in sorted) {
-    if (until != null && dive.entry.isAfter(until)) break;
-
     final previousExit = lastExit;
     final EsotDose start;
     if (previousExit == null) {
@@ -165,8 +141,6 @@ EsotStatus esotStatusAt({
       end: end,
       run: run,
     );
-    if (onDive(dive, status)) break;
+    if (onDive(dive, status)) return;
   }
-
-  return (dose: dose, run: run, lastExit: lastExit);
 }

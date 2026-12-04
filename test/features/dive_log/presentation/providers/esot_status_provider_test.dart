@@ -53,6 +53,7 @@ void main() {
     DateTime start, {
     String diverId = 'alice',
     bool isPlanned = false,
+    List<DiveTank> tanks = const [],
   }) => repository.createDive(
     Dive(
       id: id,
@@ -60,8 +61,12 @@ void main() {
       runtime: const Duration(minutes: 50),
       diverId: diverId,
       isPlanned: isPlanned,
+      tanks: tanks,
     ),
   );
+
+  const nitroxTank = DiveTank(id: 'ean32', gasMix: GasMix(o2: 32));
+  const airTank = DiveTank(id: 'air', gasMix: GasMix(o2: 21));
 
   ProviderContainer container(Map<String, ProfileAnalysis?> analyses) {
     final container = ProviderContainer(
@@ -89,17 +94,92 @@ void main() {
     expect(status.run.days, 1);
   });
 
-  test('a dive with no profile adds nothing but counts its day', () async {
-    await dive('bare', DateTime.utc(2026, 5, 1, 9));
-    await dive('logged', DateTime.utc(2026, 5, 2, 9));
-    final c = container({'bare': null, 'logged': ean32(100)});
+  test(
+    'a nitrox dive with no profile adds nothing but counts its day',
+    () async {
+      await dive('bare', DateTime.utc(2026, 5, 1, 9), tanks: [nitroxTank]);
+      await dive('logged', DateTime.utc(2026, 5, 2, 9));
+      final c = container({'bare': null, 'logged': ean32(100)});
+
+      final status = await c.read(esotStatusProvider('logged').future);
+
+      expect(status!.start.dose, 0);
+      expect(status.run.days, 2);
+      expect(status.end.isMinimum, isFalse);
+    },
+  );
+
+  test('an air dive with no profile leaves its day a rest day', () async {
+    await dive('bare-air', DateTime.utc(2026, 5, 1, 9), tanks: [airTank]);
+    await dive('no-gas', DateTime.utc(2026, 5, 2, 9));
+    await dive('logged', DateTime.utc(2026, 5, 3, 9));
+    final c = container({
+      'bare-air': null,
+      'no-gas': null,
+      'logged': ean32(100),
+    });
 
     final status = await c.read(esotStatusProvider('logged').future);
 
-    expect(status!.start.dose, 0);
-    expect(status.run.days, 2);
-    expect(status.end.isMinimum, isFalse);
+    // Neither the air dive nor the dive with no gas recorded counts.
+    expect(status!.run.days, 1);
   });
+
+  test('a dive the chain and run cannot reach is never analysed', () async {
+    await dive('old', DateTime.utc(2026, 5, 1, 9));
+    await dive('recent', DateTime.utc(2026, 5, 10, 9));
+    final c = ProviderContainer(
+      overrides: [
+        profileAnalysisProvider(
+          'old',
+        ).overrideWith((ref) async => throw StateError('analysed')),
+        profileAnalysisProvider(
+          'recent',
+        ).overrideWith((ref) async => ean32(100)),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    final status = await c.read(esotStatusProvider('recent').future);
+
+    expect(status!.end.dose, 100);
+    expect(status.run.days, 1);
+  });
+
+  test(
+    'a chain from a dive straddling the window start is a minimum',
+    () async {
+      // The target's window opens at 09:00 on 1 April. A 4-hour dive from
+      // 08:30 ends inside it, and dives every 10 hours chain from it to the
+      // target, so nothing before it was read.
+      await repository.createDive(
+        Dive(
+          id: 'edge',
+          dateTime: DateTime.utc(2026, 4, 1, 8, 30),
+          runtime: const Duration(hours: 4),
+          diverId: 'alice',
+        ),
+      );
+      final target = DateTime.utc(2026, 5, 1, 9);
+      var at = DateTime.utc(2026, 4, 1, 22);
+      var n = 0;
+      while (at.isBefore(target)) {
+        await dive('c${n++}', at);
+        at = at.add(const Duration(hours: 10));
+      }
+      await dive('target', target);
+      final c = ProviderContainer(
+        overrides: [
+          profileAnalysisProvider.overrideWith((ref, id) async => ean32(10)),
+        ],
+      );
+      addTearDown(c.dispose);
+
+      final status = await c.read(esotStatusProvider('target').future);
+
+      expect(status!.start.isMinimum, isTrue);
+    },
+  );
 
   test("another diver's dives are not this diver's dose", () async {
     await dive('bob-dive', DateTime.utc(2026, 5, 2, 8), diverId: 'bob');

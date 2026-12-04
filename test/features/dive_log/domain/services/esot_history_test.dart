@@ -273,93 +273,37 @@ void main() {
     });
   });
 
-  group('esotStatusAt', () {
-    final dives = [_dive('a', _at(5, 8)), _dive('b', _at(5, 11))];
-
-    test('decays the last dose to now', () {
-      final status = esotStatusAt(
-        dives: dives,
-        at: _at(5, 14),
-        windowStart: _windowStart,
-      );
-      final last = esotStatusFor(
-        dives: dives,
-        diveId: 'b',
-        windowStart: _windowStart,
-      )!;
-      expect(status.esot, 0);
-      expect(
-        status.end.dose,
-        closeTo(
-          last.end.afterInterval(const Duration(hours: 2, minutes: 5)).dose,
-          1e-9,
-        ),
-      );
-      expect(status.run.days, 1);
-      expect(status.run.dayNumber, 1);
-    });
-
-    test('13 hours after the last dive the dose is gone', () {
-      final status = esotStatusAt(
-        dives: dives,
-        at: _at(6, 1),
-        windowStart: _windowStart,
-      );
-      expect(status.end, EsotDose.zero);
-      expect(status.run.days, 1);
-      expect(status.run.dayNumber, 2);
-    });
-
-    test('three days later the run is over', () {
-      final status = esotStatusAt(
-        dives: dives,
-        at: _at(8, 12),
-        windowStart: _windowStart,
-      );
-      expect(status.run.days, 0);
-      expect(status.run.dayCap, EsotDose.singleExposureLimit);
-    });
-
-    test('ignores dives after now', () {
-      final status = esotStatusAt(
-        dives: [...dives, _dive('future', _at(9, 8))],
-        at: _at(5, 14),
-        windowStart: _windowStart,
-      );
-      expect(status.run.days, 1);
-      expect(status.end.dose, lessThan(200));
-    });
-
-    test('no dives reads as nothing carried', () {
-      final status = esotStatusAt(
-        dives: const [],
-        at: _at(5, 14),
-        windowStart: _windowStart,
-      );
-      expect(status.end, EsotDose.zero);
-      expect(status.run.days, 0);
-    });
-  });
-
-  test('a busy month folds in linear time', () {
-    final dives = [
-      for (var day = 1; day <= 30; day++)
+  test('the fold grows linearly with the number of dives', () {
+    // Four dives a day over a long trip, read for its last dive. A fold that
+    // re-read earlier dives per dive would take ~100x as long for 10x the
+    // dives; a linear one ~10x.
+    List<EsotDive> trip(int days) => [
+      for (var day = 0; day < days; day++)
         for (final hour in const [7, 10, 13, 16])
           _dive(
             '$day-$hour',
-            DateTime.utc(2026, 4, 1).add(Duration(days: day - 1, hours: hour)),
+            DateTime.utc(2026, 1, 1).add(Duration(days: day, hours: hour)),
           ),
     ];
-    final watch = Stopwatch()..start();
-    for (var i = 0; i < 20; i++) {
-      esotStatusFor(
-        dives: dives,
-        diveId: '30-16',
-        windowStart: DateTime.utc(2026, 4, 1),
-      );
+    int microsFor(List<EsotDive> dives) {
+      var best = 1 << 62;
+      for (var i = 0; i < 5; i++) {
+        final watch = Stopwatch()..start();
+        esotStatusFor(
+          dives: dives,
+          diveId: dives.last.id,
+          windowStart: DateTime.utc(2025, 12, 1),
+        );
+        watch.stop();
+        if (watch.elapsedMicroseconds < best) best = watch.elapsedMicroseconds;
+      }
+      return best;
     }
-    watch.stop();
-    expect(watch.elapsedMilliseconds, lessThan(50 * 20));
+
+    final small = trip(30);
+    final large = trip(300);
+    microsFor(small); // warm up
+    expect(microsFor(large), lessThan(microsFor(small) * 40 + 20000));
     expect(esotLookback, const Duration(days: 30));
   });
 }
