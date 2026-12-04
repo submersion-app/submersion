@@ -122,3 +122,24 @@ In `build`, the `colorAdjustLayout` child becomes `_reportToPopOut(currentItem, 
 - [ ] **Step 3: Implement** the part file and the three page edits.
 - [ ] **Step 4: Run** the new test plus `test/features/media/presentation/pages/media_viewer_page_test.dart` and `test/features/pop_out/presentation/pop_out_media_reporter_test.dart`. Expected: all PASS.
 - [ ] **Step 5:** `dart format .`, `flutter analyze` (no issues), then commit `feat(media): track the shown photo or video in the profile pop-out (#5339)` (stage the four files by path).
+
+## Changes during the build
+
+The shipped code differs from the tasks above in three ways, each settled
+during the build or its whole-branch review:
+
+- **Sessions belong to a reporter.** The host's methods are
+  `showMediaMoment(Object owner, String? diveId, int? seconds)` and
+  `endMediaMoment(Object owner, {required bool restore})`. A report from a
+  new owner (a viewer opened over another, or a reporter rebuilt in its
+  place) takes the session over and keeps the dive to put back; an end from
+  an owner that no longer holds the session does nothing. Without this, a
+  closing viewer's end, which runs after the next page's report, cancelled
+  that page's session (Go to dive, a viewer over a viewer, the colour panel).
+- **A covered viewer pauses rather than ends.** Sheets, menus, a dive's page
+  or another viewer over it stop its reports; uncovered, it reports again.
+  At dispose it ends its session, and asks for the earlier dive back
+  (`restore`) only if its route was the top one then, that is, it closed
+  rather than being removed from under another page.
+- **The session survives a pop-out close.** `_closed()` leaves it, so the
+  main window's earlier dive is still put back when the viewer closes.
