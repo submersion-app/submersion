@@ -85,6 +85,7 @@ import 'package:submersion/features/media/presentation/widgets/video_playback_op
 import 'package:submersion/features/media/presentation/providers/video_playback_providers.dart';
 import 'package:submersion/features/media/data/streaming/video_playback_plan.dart';
 import 'package:submersion/features/media_store/presentation/widgets/media_reupload_menu.dart';
+import 'package:submersion/features/pop_out/presentation/widgets/pop_out_media_reporter.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -104,6 +105,7 @@ part 'media_viewer_gallery.dart';
 part 'media_viewer_keyboard.dart';
 part 'media_viewer_paging.dart';
 part 'media_viewer_perdix.dart';
+part 'media_viewer_pop_out.dart';
 part 'media_viewer_scratch.dart';
 part 'media_viewer_sightings.dart';
 part 'media_viewer_unlink.dart';
@@ -801,7 +803,14 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
                         !currentItem.isVideo ||
                         _videoControllers[currentItem.id] != null,
                     onPickWhite: () => _startPickingWhite(currentItem),
-                    child: hoverViewer,
+                    child: _reportToPopOut(
+                      currentItem,
+                      momentSeconds: positioned
+                          ? enrichment.elapsedSeconds
+                          : null,
+                      profileLength: profileLength,
+                      child: hoverViewer,
+                    ),
                   ),
                 );
               },
