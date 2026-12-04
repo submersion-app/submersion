@@ -36,6 +36,7 @@ Future<void> main(List<String> args) async {
   final overrides = overridesFile.existsSync()
       ? (jsonDecode(await overridesFile.readAsString()) as Map<String, dynamic>)
       : const <String, dynamic>{};
+  validateSpeciesNameOverrides(overrides, seed);
 
   final client = InaturalistNamesClient();
   final localized = <Map<String, dynamic>>[];
@@ -78,10 +79,12 @@ Future<void> main(List<String> args) async {
   }
 
   const encoder = JsonEncoder.withIndent('  ');
+  // The localized file first: if it cannot be written the catalog is left
+  // as it was, and a rerun does not stop on rows already added.
+  await File(paths.localized).writeAsString('${encoder.convert(localized)}\n');
   await catalogFile.writeAsString(
     '${encoder.convert(nextCatalog(catalog, added))}\n',
   );
-  await File(paths.localized).writeAsString('${encoder.convert(localized)}\n');
   stdout.writeln('Added ${added.length} rows. Now run:');
   stdout.writeln(
     '  dart run tool/generate_species_arb_keys.dart ${paths.localized}',

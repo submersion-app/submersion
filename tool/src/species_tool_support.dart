@@ -298,9 +298,51 @@ SpeciesBatchPaths speciesBatchPaths(String seedPath) {
   );
 }
 
-/// Refuses a seed that would collide with [catalogRows] or with itself, or
-/// that lacks a description in any of [appLocales]. A collision is an error,
-/// never a skip, so a batch cannot be applied twice.
+/// The `category` values the app reads, in `SpeciesCategory` order. The app
+/// files any other value under `other`, so the generator refuses it instead.
+/// `test/tool/species_tool_support_test.dart` keeps this in step with the
+/// enum.
+const List<String> speciesCategoryNames = [
+  'fish',
+  'shark',
+  'ray',
+  'mammal',
+  'turtle',
+  'invertebrate',
+  'coral',
+  'plant',
+  'other',
+];
+
+/// Refuses an override filed under an id the seed does not add, or under a
+/// locale the app does not have, which would otherwise be ignored silently.
+void validateSpeciesNameOverrides(
+  Map<String, dynamic> overrides,
+  List<Map<String, dynamic>> seed,
+) {
+  final seedIds = seed.map((r) => r['id']).toSet();
+  for (final entry in overrides.entries) {
+    if (!seedIds.contains(entry.key)) {
+      throw StateError('Override for ${entry.key}, which the seed lacks');
+    }
+    for (final locale in (entry.value as Map<String, dynamic>).keys) {
+      if (!appLocales.contains(locale)) {
+        throw StateError(
+          'Override for ${entry.key} has unknown locale $locale',
+        );
+      }
+    }
+  }
+}
+
+/// Scientific names compared as the catalog asset test compares them.
+String _normalisedName(String name) => name.trim().toLowerCase();
+
+/// Refuses a seed that would collide with [catalogRows] or with itself
+/// (scientific names compared ignoring case and surrounding spaces), that
+/// names a category outside [speciesCategoryNames], or that lacks a
+/// description in any of [appLocales]. A collision is an error, never a
+/// skip, so a batch cannot be applied twice.
 void validateSpeciesSeed(
   List<Map<String, dynamic>> seed,
   List<Map<String, dynamic>> catalogRows,
@@ -309,6 +351,7 @@ void validateSpeciesSeed(
   final existingSci = catalogRows
       .map((r) => r['scientificName'])
       .whereType<String>()
+      .map(_normalisedName)
       .toSet();
   final seenIds = <String>{};
   for (final entry in seed) {
@@ -318,8 +361,13 @@ void validateSpeciesSeed(
     if (existingIds.contains(id)) {
       throw StateError('$id already in the catalog');
     }
-    if (existingSci.contains(entry['scientificName'])) {
-      throw StateError('${entry['scientificName']} already in the catalog');
+    final scientific = entry['scientificName'] as String;
+    // add() is false when the name is in the catalog or earlier in the seed.
+    if (!existingSci.add(_normalisedName(scientific))) {
+      throw StateError('$scientific already in the catalog or the seed');
+    }
+    if (!speciesCategoryNames.contains(entry['category'])) {
+      throw StateError('$id has unknown category ${entry['category']}');
     }
     final descriptions = entry['description'] as Map<String, dynamic>;
     for (final locale in appLocales) {
@@ -338,7 +386,8 @@ Map<String, dynamic> nextCatalog(
   Map<String, dynamic> catalog,
   List<Map<String, dynamic>> added,
 ) {
-  final version = catalog['version'] is int ? catalog['version'] as int : 0;
+  // Without a version the app reads the catalog as version 1.
+  final version = catalog['version'] is int ? catalog['version'] as int : 1;
   return {
     'version': version + 1,
     if (catalog.containsKey('retired')) 'retired': catalog['retired'],

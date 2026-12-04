@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/app_enums.dart';
 
 import '../../tool/src/species_tool_support.dart';
 
@@ -184,6 +185,7 @@ void main() {
       'id': id,
       'scientificName': scientificName,
       'commonName': 'New Fish',
+      'category': 'fish',
       'description': {for (final l in locales) l: 'Desc $l'},
     };
 
@@ -268,7 +270,66 @@ void main() {
       final next = nextCatalog({'species': <Map<String, dynamic>>[]}, const []);
 
       expect(next.keys, ['version', 'species']);
-      expect(next['version'], 1);
+      // The app reads a catalog without a version as version 1.
+      expect(next['version'], 2);
+    });
+
+    test('validateSpeciesSeed refuses a category the app does not know', () {
+      final row = seedRow()..['category'] = 'fsh';
+      expect(() => validateSpeciesSeed([row], catalogRows), throwsStateError);
+    });
+
+    test('speciesCategoryNames matches the app enum', () {
+      expect(speciesCategoryNames, SpeciesCategory.values.map((c) => c.name));
+    });
+
+    test(
+      'validateSpeciesSeed compares scientific names ignoring case and spaces',
+      () {
+        expect(
+          () => validateSpeciesSeed([
+            seedRow(scientificName: ' vetus PISCIS '),
+          ], catalogRows),
+          throwsStateError,
+        );
+        expect(
+          () => validateSpeciesSeed([
+            seedRow(),
+            seedRow(id: 'sp_other_fish', scientificName: 'novus piscis'),
+          ], catalogRows),
+          throwsStateError,
+        );
+      },
+    );
+
+    test('validateSpeciesNameOverrides accepts seed ids and app locales', () {
+      validateSpeciesNameOverrides(
+        {
+          'sp_new_fish': {'ja': 'X'},
+        },
+        [seedRow()],
+      );
+    });
+
+    test('validateSpeciesNameOverrides refuses an unknown id or locale', () {
+      expect(
+        () => validateSpeciesNameOverrides(
+          {
+            'sp_new_fsh': {'ja': 'X'},
+          },
+          [seedRow()],
+        ),
+        throwsStateError,
+      );
+      expect(
+        () => validateSpeciesNameOverrides(
+          {
+            'sp_new_fish': {'jp': 'X'},
+          },
+          [seedRow()],
+        ),
+        throwsStateError,
+      );
     });
   });
 }
