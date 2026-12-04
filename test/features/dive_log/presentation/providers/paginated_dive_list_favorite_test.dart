@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/sort_options.dart';
@@ -23,9 +25,23 @@ class _FavoriteFailsRepository implements DiveRepository {
 
   final DiveRepository _inner;
 
+  /// Every favourite write fails while set.
+  bool failAll = true;
+
+  /// When set, the next favourite write waits for it before failing.
+  Completer<void>? gate;
+
   @override
-  Future<void> setFavorite(String diveId, bool isFavorite) async =>
+  Future<void> setFavorite(String diveId, bool isFavorite) async {
+    final held = gate;
+    if (held != null) {
+      gate = null;
+      await held.future;
       throw StateError('disk full');
+    }
+    if (failAll) throw StateError('disk full');
+    return _inner.setFavorite(diveId, isFavorite);
+  }
 
   @override
   Future<List<DiveSummary>> getDiveSummaries({
@@ -82,9 +98,9 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  // The heart flips the list row at once; a write that fails must put it
-  // back, or the list shows a favourite the log does not hold (issue #5298).
-  test('a favourite that fails to save puts the list row back', () async {
+  late _FavoriteFailsRepository failing;
+
+  Future<(ProviderContainer, Dive)> openList() async {
     final diver = await DiverRepository().createDiver(
       Diver(
         id: '',
@@ -104,7 +120,7 @@ void main() {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
         diveRepositoryProvider.overrideWithValue(
-          _FavoriteFailsRepository(repo),
+          failing = _FavoriteFailsRepository(repo),
         ),
       ],
     );
@@ -114,6 +130,20 @@ void main() {
     while (container.read(paginatedDiveListProvider).isLoading) {
       await Future<void>.delayed(Duration.zero);
     }
+    return (container, dive);
+  }
+
+  bool listedFavorite(ProviderContainer container, String id) => container
+      .read(paginatedDiveListProvider)
+      .value!
+      .dives
+      .singleWhere((d) => d.id == id)
+      .isFavorite;
+
+  // The heart flips the list row at once; a write that fails must put it
+  // back, or the list shows a favourite the log does not hold (issue #5298).
+  test('a favourite that fails to save puts the list row back', () async {
+    final (container, dive) = await openList();
 
     await expectLater(
       container
@@ -122,11 +152,23 @@ void main() {
       throwsStateError,
     );
 
-    final row = container
-        .read(paginatedDiveListProvider)
-        .value!
-        .dives
-        .singleWhere((d) => d.id == dive.id);
-    expect(row.isFavorite, isFalse);
+    expect(listedFavorite(container, dive.id), isFalse);
+  });
+
+  test('a failed write does not undo a later tap\'s flip', () async {
+    final (container, dive) = await openList();
+    final notifier = container.read(paginatedDiveListProvider.notifier);
+    final gate = Completer<void>();
+    failing
+      ..failAll = false
+      ..gate = gate;
+
+    // Tap 1 is still writing when tap 2 lands and saves the same favourite.
+    final first = notifier.setFavorite(dive.id, true);
+    await notifier.setFavorite(dive.id, true);
+    gate.complete();
+    await expectLater(first, throwsStateError);
+
+    expect(listedFavorite(container, dive.id), isTrue);
   });
 }

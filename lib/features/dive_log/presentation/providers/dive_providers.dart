@@ -1556,10 +1556,24 @@ class PaginatedDiveListNotifier
     return complete;
   }
 
-  /// Puts [diveId]'s favourite back as [before] held it, after a write that
-  /// failed: the list must not show a favourite the log does not hold. Only
-  /// that row's flag changes, so a reload that landed meanwhile stays.
-  void _restoreFavorite(String diveId, PaginatedDiveListState? before) {
+  /// The favourite writes started per dive, so a failed write can tell
+  /// whether a later tap on the same dive has flipped the row since.
+  final _favoriteWrites = <String, int>{};
+
+  int _startFavoriteWrite(String diveId) =>
+      _favoriteWrites[diveId] = (_favoriteWrites[diveId] ?? 0) + 1;
+
+  /// Puts [diveId]'s favourite back as [before] held it, after the write
+  /// numbered [write] failed: the list must not show a favourite the log
+  /// does not hold. A later write on the same dive owns the row, so nothing
+  /// changes then. Only that row's flag changes, so a reload that landed
+  /// meanwhile stays.
+  void _restoreFavorite(
+    String diveId,
+    PaginatedDiveListState? before,
+    int write,
+  ) {
+    if (_favoriteWrites[diveId] != write) return;
     final now = state.valueOrNull;
     final row = before?.dives.where((d) => d.id == diveId).firstOrNull;
     if (now == null || row == null) return;
@@ -1583,10 +1597,11 @@ class PaginatedDiveListNotifier
       state = AsyncValue.data(current.copyWith(dives: updated));
     }
 
+    final write = _startFavoriteWrite(diveId);
     try {
       await _repository.toggleFavorite(diveId);
     } catch (_) {
-      _restoreFavorite(diveId, current);
+      _restoreFavorite(diveId, current, write);
       rethrow;
     }
     if (_loadedUnderFilter) await _silentReloadLoadedPages();
@@ -1604,10 +1619,11 @@ class PaginatedDiveListNotifier
       state = AsyncValue.data(current.copyWith(dives: updated));
     }
 
+    final write = _startFavoriteWrite(diveId);
     try {
       await _repository.setFavorite(diveId, isFavorite);
     } catch (_) {
-      _restoreFavorite(diveId, current);
+      _restoreFavorite(diveId, current, write);
       rethrow;
     }
     if (_loadedUnderFilter) await _silentReloadLoadedPages();
