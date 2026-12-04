@@ -605,7 +605,9 @@ class SpeciesRepository {
   /// comes back at the next catalog version.
   ///
   /// The upgrade also folds each id the catalog retired into its
-  /// replacement (issue #4966), unless the diver edited the retired row.
+  /// replacement (issue #4966), unless the diver edited the retired row,
+  /// and each custom species naming a catalog animal into its built-in row
+  /// (issue #5274).
   Future<void> seedBuiltInSpecies({
     BuiltInSpeciesSeedVersionStore? versionStore,
   }) async {
@@ -671,7 +673,11 @@ class SpeciesRepository {
         _db,
         _syncRepository,
       ).merge(catalog.retired, keepEdited: true);
-      if (merged) SyncEventBus.notifyLocalChange();
+      final foldedTwins = await RetiredSpeciesMerger(
+        _db,
+        _syncRepository,
+      ).foldCustomTwins(await _customTwins(catalog));
+      if (merged || foldedTwins) SyncEventBus.notifyLocalChange();
       return true;
     } catch (e, stackTrace) {
       _log.error(
@@ -683,6 +689,30 @@ class SpeciesRepository {
       SyncEventBus.notifyLocalChange();
       return false;
     }
+  }
+
+  /// Each custom species whose scientific name (trimmed, any case) is a
+  /// catalog row's, mapped to that row's id: a diver who logged an animal
+  /// before the catalog carried it would otherwise see it twice.
+  Future<Map<String, String>> _customTwins(
+    BundledSpeciesCatalog catalog,
+  ) async {
+    final byName = <String, String>{
+      for (final species in catalog.species)
+        if (species.scientificName case final name?)
+          name.trim().toLowerCase(): species.id,
+    };
+    final rows = await _db.customSelect('''
+      SELECT id, scientific_name FROM species
+      WHERE is_built_in = 0 AND scientific_name IS NOT NULL
+    ''').get();
+    return {
+      for (final row in rows)
+        row.data['id'] as String:
+            ?byName[(row.data['scientific_name'] as String)
+                .trim()
+                .toLowerCase()],
+    };
   }
 
   /// Reset built-in species to their default values.

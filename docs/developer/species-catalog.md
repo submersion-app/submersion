@@ -4,7 +4,11 @@ The bundled species catalog is `assets/data/species.json` (684 species at
 version 4). Its `version` gates a one-time upgrade pass on each device that
 rewrites the catalog rows a diver never edited, so a release can add or correct
 species without touching a diver's own changes. Its `retired` map names the
-built-in ids a release dropped and the row that replaces each one. The
+built-in ids a release dropped and the row that replaces each one. The same
+pass folds a diver's custom species into the catalog row with the same
+scientific name (any case), so an animal logged before the catalog carried it
+is not listed twice; its sightings, photo tags and site entries move across.
+The
 user-facing side is described in the user guide's
 [Marine Life and Photos](../user/marine-life-and-photos.md) page.
 
