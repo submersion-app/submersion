@@ -17200,7 +17200,7 @@
   "speciesReview_no": "Non",
   "speciesReview_resultTagged": "Identifiée",
   "speciesReview_resultNotTagged": "Non identifiée",
-  "speciesReview_resultSplit": "Identifiée sur {tagged} sur {total}",
+  "speciesReview_resultSplit": "Identifiée sur {tagged} photos sur {total}",
   "speciesReview_yesToAll": "Oui à tout",
   "speciesReview_yesToAllDives": "Oui pour toutes les plongées",
   "speciesReview_more": "+{count}",

@@ -58954,7 +58954,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String speciesReview_resultSplit(int tagged, int total) {
-    return 'Identifiée sur $tagged sur $total';
+    return 'Identifiée sur $tagged photos sur $total';
   }
 
   @override

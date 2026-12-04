@@ -186,12 +186,16 @@ New or changed strings, in every ARB file:
 | `speciesReview_resultSplit` | Tagged on {tagged} of {total} |
 | `speciesReview_yesToAll` | Yes to all |
 | `speciesReview_yesToAllDives` | Yes to all dives |
-| `speciesReview_more` | +{count} (read out as "{count} more photos") |
+| `speciesReview_more` | +{count} |
 | `speciesReview_photoOf` | {name}, photo {index} of {total} |
 | `speciesReview_previewTagged` | The app tagged this |
 | `speciesReview_previewSuggested` | The app suggests this |
 | `speciesReview_openInViewer` | Open in viewer |
-| `speciesReview_noTooltip` | Not {name} |
+| `speciesReview_notSpecies` | Not {name} (the tooltip on No) |
+| `speciesReview_moreLabel` | 1 more photo / {count} more photos (the +N tile read out) |
+| `speciesReview_position` | {index} of {total} |
+| `speciesReview_previous` | Previous photo |
+| `speciesReview_next` | Next photo |
 
 Keys the page no longer uses (Confirm, Remove, Add, Dismiss, Confirmed,
 Removed, Added, Dismissed, Decided, item Tagged by the app / Suggested,
