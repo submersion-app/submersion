@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/dive_gas_drawdowns.dart';
 
 /// Issue #5308: every breakdown splits the cylinders' logged drops, so the
 /// parts add up to the Cylinders card and their mean is the dive's rate.
@@ -104,6 +106,39 @@ void main() {
     );
     expect(bar, closeTo(123, 1e-9));
     expect(bar / exposure, closeTo(dive.sac!, 1e-9));
+  });
+
+  test('time columns are five minutes of underwater time each', () {
+    // The surface interval sits inside the second five recorded minutes.
+    // Counting recorded time would leave that column short and shift every
+    // column after it (PR review).
+    final segments = const GasAnalysisService().calculateTimeSegments(
+      profile: profile,
+      tanks: dive.tanks,
+      tankPressures: pressures,
+    )!;
+    final intervals = DiveGasDrawdowns.of(
+      profile: profile,
+      tanks: dive.tanks,
+      gasSwitches: null,
+      tankPressures: pressures,
+      environment: DiveEnvironment.standard,
+      gasModel: GasModel.ideal,
+    ).intervals;
+    expect(intervals.length, greaterThan(1));
+    for (final s in segments.take(segments.length - 1)) {
+      expect(s.breathingSeconds, 300);
+    }
+    // No column starts or ends inside the surface interval.
+    for (final s in segments) {
+      for (final edge in [s.startTimestamp, s.endTimestamp]) {
+        expect(
+          intervals.any((i) => edge >= i.start && edge <= i.end),
+          isTrue,
+          reason: 'edge $edge falls outside the underwater time',
+        );
+      }
+    }
   });
 
   test('no pressures give no time columns', () {

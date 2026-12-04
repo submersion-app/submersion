@@ -314,23 +314,44 @@ class GasAnalysisService {
       runtimeSeconds: runtimeSeconds,
     );
     if (drawdowns.isEmpty || drawdowns.intervals.isEmpty) return null;
-    final first = drawdowns.intervals.first.start;
-    final last = drawdowns.intervals.last.end;
+    final intervals = drawdowns.intervals;
+    final underwater = intervals.fold(0, (sum, i) => sum + i.end - i.start);
+    if (underwater <= 0) return null;
+    // The columns step through underwater time, then each edge is placed in
+    // the recording, so a surface interval neither shortens a column nor
+    // shifts the ones after it (PR review). An edge that falls where a
+    // surface interval begins ends one column there and starts the next
+    // where the diver went back down.
+    int recordingSecond(int elapsed, {required bool opening}) {
+      var before = 0;
+      for (final i in intervals) {
+        final length = i.end - i.start;
+        final inside = opening
+            ? elapsed < before + length
+            : elapsed <= before + length;
+        if (inside) return i.start + (elapsed - before);
+        before += length;
+      }
+      return intervals.last.end;
+    }
+
     // A stretch with too little underwater time for a steady rate (the end
-    // of the dive, or one mostly at the surface) joins the next one, the
-    // last joins the one before, so no gas falls between the columns.
+    // of the dive) joins the next one, the last joins the one before, so no
+    // gas falls between the columns.
     final bounds = <({int start, int end})>[];
-    var from = first;
+    var from = 0;
     for (
-      var edge = first + intervalSeconds;
-      from < last;
+      var edge = intervalSeconds;
+      from < underwater;
       edge += intervalSeconds
     ) {
-      final end = math.min(edge, last);
-      final breathed = drawdowns.stretch(from, end)?.breathingSeconds ?? 0;
-      if (breathed >= minSegmentDuration || end == last) {
-        bounds.add((start: from, end: end));
-        from = end;
+      final to = math.min(edge, underwater);
+      final start = recordingSecond(from, opening: true);
+      final end = recordingSecond(to, opening: false);
+      final breathed = drawdowns.stretch(start, end)?.breathingSeconds ?? 0;
+      if (breathed >= minSegmentDuration || to == underwater) {
+        bounds.add((start: start, end: end));
+        from = to;
       }
     }
     if (bounds.length > 1 &&
