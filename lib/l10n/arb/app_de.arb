@@ -1638,6 +1638,7 @@
   "settings_manage_preDiveChecklists": "Checklisten vor dem Tauchgang",
   "settings_manage_preDiveChecklists_subtitle": "Buddy-Checks, CCR-Aufbaulisten, Ausrüstungspacken",
   "common_action_back": "Zurück",
+  "common_hint_backToSummary": "Zurück zur Übersicht",
   "common_action_cancel": "Abbrechen",
   "common_action_clearRating": "Bewertung löschen",
   "common_action_close": "Schließen",
