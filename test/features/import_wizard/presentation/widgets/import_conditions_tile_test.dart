@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -163,6 +164,66 @@ void main() {
     await emit(tester, counts, 3);
 
     expect(find.byType(ListTile), findsNothing);
+  });
+
+  group('ImportConditionsTile.forImport', () {
+    Widget host(Widget tile, List<Override> overrides) => ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: tile),
+      ),
+    );
+
+    testWidgets('counts the dives of every profile and the filled plans', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          ImportConditionsTile.forImport(
+            importedDiveIds: const ['a'],
+            diverOutcomes: const [
+              DiverImportOutcome(
+                diverId: 'other',
+                name: 'Other',
+                isNew: false,
+                isActive: false,
+                diveIds: ['b'],
+              ),
+            ],
+            filledDiveIds: const ['p'],
+          ),
+          [
+            importedDivesMissingConditionsCountProvider(
+              importedDivesFindingsKey(['a', 'b', 'p']),
+            ).overrideWith((ref) => Stream.value(3)),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('3 dives are missing conditions'), findsOneWidget);
+    });
+
+    testWidgets('an import that saved no dives renders nothing', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          ImportConditionsTile.forImport(
+            importedDiveIds: const [],
+            diverOutcomes: const [],
+            filledDiveIds: const [],
+          ),
+          const [],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ListTile), findsNothing);
+    });
   });
 
   group('conditionsDiveIds', () {

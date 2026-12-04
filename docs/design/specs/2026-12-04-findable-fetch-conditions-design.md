@@ -59,13 +59,18 @@ common case (freshly imported dives) without the diver having to look.
 - `ImportSummaryStep` shows a row after the data-quality row:
   "9 dives are missing conditions", with a "Fetch conditions" action on its own
   line underneath (the `TileSubtitleAction` pattern the data-quality row uses).
-- **Count:** the imported dives that the existing candidate query would fill:
-  logged (not planned), located (site coordinates or the dive's own GPS fix),
-  and with at least one empty weather field. This is
-  `BulkConditionsService.countCandidates(diveIds: importedDiveIds)`.
-- **Visibility:** shown only when the count is above zero. The count is
-  re-read when dives change, so matching sites from the summary's Match Sites
-  button and coming back can raise it, and a completed fetch hides it.
+- **Count:** the dives the import saved, in every profile (a download can
+  file dives under another diver, reported through the per-profile outcomes),
+  plus the planned dives it filled, that the existing candidate query would
+  fill: logged (not planned), located (site coordinates or the dive's own GPS
+  fix), and with at least one empty weather field. This is
+  `BulkConditionsService.watchCandidateCount` over those ids, re-counted once
+  writes settle.
+- **Visibility:** shown only when the count is above zero and was read
+  without error. The count is re-read when dives or sites change, so matching
+  sites from the summary's Match Sites button and coming back can raise it.
+  Once a run from the row has completed the row is hidden for good: dives the
+  archive had nothing for stay counted, and the same run would only repeat.
 - **Tap:** runs the existing flow restricted to the imported dives, without the
   confirm dialog, since tapping the row is the confirmation. Progress and the
   result summary are shown as today.

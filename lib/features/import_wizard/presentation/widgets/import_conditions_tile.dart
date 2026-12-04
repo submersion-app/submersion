@@ -22,7 +22,21 @@ import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
 class ImportConditionsTile extends ConsumerStatefulWidget {
   const ImportConditionsTile({super.key, required this.importedDiveIds});
 
-  /// Built with [conditionsDiveIds].
+  /// The tile for a finished import, over [conditionsDiveIds] of its pieces.
+  /// Renders nothing for an import that saved no dives.
+  ImportConditionsTile.forImport({
+    super.key,
+    required List<String> importedDiveIds,
+    required List<DiverImportOutcome> diverOutcomes,
+    required Iterable<String> filledDiveIds,
+  }) : importedDiveIds = conditionsDiveIds(
+         importedDiveIds: importedDiveIds,
+         diverOutcomes: diverOutcomes,
+         filledDiveIds: filledDiveIds,
+       );
+
+  /// The dives to count and fill; [forImport] builds them with
+  /// [conditionsDiveIds].
   final List<String> importedDiveIds;
 
   @override
@@ -49,7 +63,7 @@ class _ImportConditionsTileState extends ConsumerState<ImportConditionsTile> {
 
   @override
   Widget build(BuildContext context) {
-    if (_ran) return const SizedBox.shrink();
+    if (_ran || widget.importedDiveIds.isEmpty) return const SizedBox.shrink();
     final state = ref.watch(
       importedDivesMissingConditionsCountProvider(
         importedDivesFindingsKey(widget.importedDiveIds),

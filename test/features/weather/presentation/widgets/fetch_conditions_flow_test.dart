@@ -659,6 +659,19 @@ void main() {
       expect(outcome, BulkActionOutcome.completed);
     });
 
+    // The import summary's row has no selection to speak of (#5336).
+    testWidgets('without confirm, nothing to fill is not worded as a '
+        'selection', (tester) async {
+      await insertSite('s1', 12.5, -68.25);
+      final (:widget, :requests) = harness(diveIds: {'gone'}, confirm: false);
+      await tester.pumpWidget(widget);
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No dives are missing conditions.'), findsOneWidget);
+      expect(requests, isEmpty);
+    });
+
     testWidgets('says none of the selection is missing conditions', (
       tester,
     ) async {

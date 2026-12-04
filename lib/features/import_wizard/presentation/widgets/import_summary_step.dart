@@ -324,19 +324,11 @@ class _SuccessView extends StatelessWidget {
                   );
                 },
               ),
-            // Imported dives a conditions fetch could fill (#5336), in
-            // every profile, plus the plans this download filled.
-            Builder(
-              builder: (context) {
-                final ids = conditionsDiveIds(
-                  importedDiveIds: importedDiveIds,
-                  diverOutcomes: diverOutcomes,
-                  filledDiveIds: [for (final f in fillOutcomes) f.diveId],
-                );
-                return ids.isEmpty
-                    ? const SizedBox.shrink()
-                    : ImportConditionsTile(importedDiveIds: ids);
-              },
+            // Saved dives a conditions fetch could fill (#5336).
+            ImportConditionsTile.forImport(
+              importedDiveIds: importedDiveIds,
+              diverOutcomes: diverOutcomes,
+              filledDiveIds: [for (final f in fillOutcomes) f.diveId],
             ),
             // A download's cylinders not yet in the diver's gear (#4494).
             // A file's tanks come with the diver's own log, so only a

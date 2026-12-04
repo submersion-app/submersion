@@ -67,7 +67,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
   if (!context.mounted) return BulkActionOutcome.cancelled;
   if (candidates == 0) {
     final String message;
-    if (diveIds == null) {
+    // Without the confirm the caller is no selection bar (the import
+    // summary's row), so the selection wording would not fit.
+    if (diveIds == null || !confirm) {
       message = l10n.diveLog_fetchConditions_noneNeeded;
     } else if (unlocated > 0) {
       message = l10n.diveLog_fetchConditions_noneLocatedSelected;

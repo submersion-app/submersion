@@ -259,7 +259,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await touch('d1', 20.0 + i);
       }
-      await Future<void>.delayed(const Duration(milliseconds: 600));
+      await Future<void>.delayed(_settle * 1.5);
 
       expect(service.calls, 2, reason: 'one at listen, one for the burst');
       expect(counts, [1, 1]);
@@ -282,9 +282,9 @@ void main() {
         addTearDown(sub.cancel);
         await pumpEventQueue();
         await touch('d1', 20);
-        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await Future<void>.delayed(_settle * 1.5);
         await touch('d1', 21);
-        await Future<void>.delayed(const Duration(milliseconds: 600));
+        await Future<void>.delayed(_settle * 1.5);
 
         expect(events, [1, 'error', 1]);
       },
@@ -609,11 +609,16 @@ void main() {
   });
 }
 
+const _settle = Duration(seconds: 1);
+
 /// Counts [countCandidates] calls, and throws on call [failOnCall] when set.
 class _CountingService extends BulkConditionsService {
   _CountingService(DiveRepository repository, {this.failOnCall})
     : super(
         diveRepository: repository,
+        // Far longer than a test's writes take, even on a loaded runner, so a
+        // burst always settles as one.
+        countSettleDelay: _settle,
         weatherService: WeatherService(
           client: MockClient((_) async => http.Response('{}', 500)),
         ),

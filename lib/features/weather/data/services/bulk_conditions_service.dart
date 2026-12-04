@@ -60,6 +60,7 @@ class BulkConditionsService {
     required DiveRepository diveRepository,
     required WeatherService weatherService,
     this.requestDelay = const Duration(milliseconds: 150),
+    this.countSettleDelay = const Duration(milliseconds: 300),
   }) : _diveRepository = diveRepository,
        _weatherService = weatherService;
 
@@ -83,7 +84,7 @@ class BulkConditionsService {
 
   /// How long [watchCandidateCount] waits for writes to settle before it
   /// counts again: a run writes one dive at a time, and a sync lands many.
-  static const countSettleDelay = Duration(milliseconds: 300);
+  final Duration countSettleDelay;
 
   /// [countCandidates] among [diveIds], once at listen and again once writes
   /// that could change it settle, such as a fetch filling gaps or a site
