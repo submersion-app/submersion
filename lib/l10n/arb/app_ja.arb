@@ -2120,6 +2120,7 @@
   "diveCenters_hint_affiliationsDescription": "このセンターが提携している指導団体を選択",
   "diveCenters_hint_city": "例：プーケット",
   "diveCenters_hint_country": "例：タイ",
+  "diveCenters_detail_locationWithCountry": "{location}、{country}",
   "diveCenters_hint_email": "info@divecenter.com",
   "diveCenters_hint_gpsDescription": "位置の指定方法を選ぶか、座標を手動で入力してください",
   "diveCenters_hint_importSearch": "ダイブセンターを検索（例：「PADI」「タイ」）",

@@ -2122,6 +2122,7 @@
   "diveCenters_hint_affiliationsDescription": "Seleziona le agenzie di addestramento con cui questo centro è affiliato",
   "diveCenters_hint_city": "es., Phuket",
   "diveCenters_hint_country": "es., Thailandia",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
   "diveCenters_hint_email": "info@centroimmersioni.com",
   "diveCenters_hint_gpsDescription": "Scegli un metodo di posizione o inserisci le coordinate manualmente",
   "diveCenters_hint_importSearch": "Cerca centri immersioni (es., \"PADI\", \"Thailandia\")",

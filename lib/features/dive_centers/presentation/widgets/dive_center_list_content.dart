@@ -49,6 +49,7 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
+import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Content widget for the dive center list, used in master-detail layout.
@@ -927,24 +928,24 @@ class DiveCenterListTile extends ConsumerWidget {
                     ),
                     if (center.fullLocationString != null) ...[
                       const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            size: 16,
+                      // The flag takes the pin's place; the pin returns when
+                      // there is no flag (issue #5333).
+                      LocationWithFlag(
+                        section: FlagSection.diveCenters,
+                        country: center.country,
+                        fallbackLeading: Icon(
+                          Icons.location_on_outlined,
+                          size: 16,
+                          color: theme.colorScheme.outline,
+                        ),
+                        text: Text(
+                          center.fullLocationString!,
+                          style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.outline,
                           ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              center.fullLocationString!,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.outline,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                     if (center.affiliations.isNotEmpty) ...[

@@ -2148,6 +2148,7 @@
   "diveCenters_hint_affiliationsDescription": "Wähle Ausbildungsorganisationen aus, mit denen dieses Center verbunden ist",
   "diveCenters_hint_city": "z.B. Phuket",
   "diveCenters_hint_country": "z.B. Thailand",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
   "diveCenters_hint_email": "info@tauchcenter.de",
   "diveCenters_hint_gpsDescription": "Wähle eine Standortmethode oder gib die Koordinaten manuell ein",
   "diveCenters_hint_importSearch": "Tauchcenter suchen (z.B. \"PADI\", \"Thailand\")",

@@ -2202,6 +2202,7 @@
   "diveCenters_hint_affiliationsDescription": "选择此中心所属的培训机构",
   "diveCenters_hint_city": "例如，普吉岛",
   "diveCenters_hint_country": "例如，泰国",
+  "diveCenters_detail_locationWithCountry": "{location}、{country}",
   "diveCenters_hint_email": "info@divecenter.com",
   "diveCenters_hint_gpsDescription": "选择定位方式或手动输入坐标",
   "diveCenters_hint_importSearch": "搜索潜水中心（例如「PADI」、「泰国」）",

@@ -4245,6 +4245,8 @@
   "diveCenters_hint_affiliationsDescription": "Select training agencies this center is affiliated with",
   "diveCenters_hint_city": "e.g., Phuket",
   "diveCenters_hint_country": "e.g., Thailand",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
+  "@diveCenters_detail_locationWithCountry": {"description": "Screen-reader label for the dive center page location line when its country shows only as a flag (issue #5333).", "placeholders": {"location": {"type": "String"}, "country": {"type": "String"}}},
   "diveCenters_hint_email": "info@divecenter.com",
   "diveCenters_hint_gpsDescription": "Choose a location method or enter coordinates manually",
   "diveCenters_hint_importSearch": "Search dive centers (e.g., \"PADI\", \"Thailand\")",

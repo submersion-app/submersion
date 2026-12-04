@@ -7075,6 +7075,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_hint_country => 'مثال: تايلاند';
 
   @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location، $country';
+  }
+
+  @override
   String get diveCenters_hint_email => 'info@divecenter.com';
 
   @override

@@ -2122,6 +2122,7 @@
   "diveCenters_hint_affiliationsDescription": "Válaszd ki a képzési szervezeteket, amelyekkel ez a központ kapcsolatban áll",
   "diveCenters_hint_city": "pl. Balaton",
   "diveCenters_hint_country": "pl. Magyarország",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
   "diveCenters_hint_email": "info@buvariskola.hu",
   "diveCenters_hint_gpsDescription": "Válassz helymeghatározási módszert vagy add meg manuálisan a koordinátákat",
   "diveCenters_hint_importSearch": "Búvárközpontok keresése (pl. \"PADI\", \"Thaiföld\")",

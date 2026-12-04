@@ -2122,6 +2122,7 @@
   "diveCenters_hint_affiliationsDescription": "اختر وكالات التدريب التي يرتبط بها هذا المركز",
   "diveCenters_hint_city": "مثال: بوكيت",
   "diveCenters_hint_country": "مثال: تايلاند",
+  "diveCenters_detail_locationWithCountry": "{location}، {country}",
   "diveCenters_hint_email": "info@divecenter.com",
   "diveCenters_hint_gpsDescription": "اختر طريقة تحديد الموقع أو أدخل الإحداثيات يدوياً",
   "diveCenters_hint_importSearch": "البحث عن مراكز الغوص (مثال: \"PADI\"، \"تايلاند\")",

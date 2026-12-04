@@ -2122,6 +2122,7 @@
   "diveCenters_hint_affiliationsDescription": "Sélectionnez les organismes de formation auxquels ce centre est affilié",
   "diveCenters_hint_city": "ex. Marseille",
   "diveCenters_hint_country": "ex. France",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
   "diveCenters_hint_email": "info@centredeplongee.com",
   "diveCenters_hint_gpsDescription": "Choisissez une méthode de localisation ou entrez les coordonnées manuellement",
   "diveCenters_hint_importSearch": "Rechercher des centres de plongée (ex. « PADI », « Thaïlande »)",

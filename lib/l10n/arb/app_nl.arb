@@ -2122,6 +2122,7 @@
   "diveCenters_hint_affiliationsDescription": "Selecteer trainingsorganisaties waar dit centrum bij is aangesloten",
   "diveCenters_hint_city": "bijv. Phuket",
   "diveCenters_hint_country": "bijv. Thailand",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
   "diveCenters_hint_email": "info@duikcentrum.nl",
   "diveCenters_hint_gpsDescription": "Kies een locatiemethode of voer coördinaten handmatig in",
   "diveCenters_hint_importSearch": "Zoek duikcentra (bijv. \"PADI\", \"Thailand\")",

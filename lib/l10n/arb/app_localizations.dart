@@ -10801,6 +10801,15 @@ abstract class AppLocalizations {
   /// **'e.g., Thailand'**
   String get diveCenters_hint_country;
 
+  /// Screen-reader label for the dive center page location line when its country shows only as a flag (issue #5333).
+  ///
+  /// In en, this message translates to:
+  /// **'{location}, {country}'**
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  );
+
   /// No description provided for @diveCenters_hint_email.
   ///
   /// In en, this message translates to:

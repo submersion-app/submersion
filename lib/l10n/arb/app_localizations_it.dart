@@ -6945,6 +6945,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_hint_country => 'es., Thailandia';
 
   @override
+  String diveCenters_detail_locationWithCountry(
+    String location,
+    String country,
+  ) {
+    return '$location, $country';
+  }
+
+  @override
   String get diveCenters_hint_email => 'info@centroimmersioni.com';
 
   @override

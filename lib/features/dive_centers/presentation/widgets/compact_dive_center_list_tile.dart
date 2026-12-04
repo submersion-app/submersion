@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center.dar
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_closed_tag.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
+import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 /// Two-line compact card tile for the dive center list.
@@ -103,11 +104,16 @@ class CompactDiveCenterListTile extends StatelessWidget {
                         // Line 2: location
                         if (center.fullLocationString != null) ...[
                           const SizedBox(height: 2),
-                          Text(
-                            center.fullLocationString!,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: secondaryTextColor),
-                            overflow: TextOverflow.ellipsis,
+                          LocationWithFlag(
+                            section: FlagSection.diveCenters,
+                            country: center.country,
+                            text: Text(
+                              center.fullLocationString!,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: secondaryTextColor),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ],
                       ],

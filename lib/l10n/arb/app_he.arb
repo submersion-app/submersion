@@ -2122,6 +2122,7 @@
   "diveCenters_hint_affiliationsDescription": "בחר גופי הכשרה שהמרכז מזוהה איתם",
   "diveCenters_hint_city": "לדוגמה: פוקט",
   "diveCenters_hint_country": "לדוגמה: תאילנד",
+  "diveCenters_detail_locationWithCountry": "{location}, {country}",
   "diveCenters_hint_email": "info@divecenter.com",
   "diveCenters_hint_gpsDescription": "בחר שיטת מיקום או הזן קואורדינטות ידנית",
   "diveCenters_hint_importSearch": "חפש מרכזי צלילה (לדוגמה: \"PADI\", \"תאילנד\")",
