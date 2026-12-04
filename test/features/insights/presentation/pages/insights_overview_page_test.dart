@@ -156,6 +156,65 @@ void main() {
       });
     }
 
+    testWidgets('a narrow desktop pane gets two columns, not four (#5328)', (
+      tester,
+    ) async {
+      // A 1600 px window, but the Overview in a 548 px pane beside the list:
+      // the columns follow the pane.
+      tester.view.physicalSize = const Size(1600, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final fixture = DiveStatistics(
+        totalDives: 42,
+        totalTimeSeconds: 108000,
+        maxDepth: 38.5,
+        avgMaxDepth: 18.2,
+        totalSites: 7,
+        firstDiveDate: DateTime.now().subtract(const Duration(days: 730)),
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            diveStatisticsProvider.overrideWith((ref) async => fixture),
+            filteredDiveStatisticsProvider.overrideWith((ref) async => fixture),
+            filteredDiveRecordsProvider.overrideWith(
+              (ref) async => DiveRecords(),
+            ),
+            diveTypeDistributionProvider.overrideWith((ref) async => []),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            settingsProvider.overrideWith((ref) => _MockSettingsNotifier()),
+            currentDiverIdProvider.overrideWith(
+              (ref) => _MockCurrentDiverIdNotifier(),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            locale: Locale('en'),
+            home: Scaffold(
+              body: Align(
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: 548,
+                  child: InsightsOverviewPage(embedded: true),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder tileOf(String text) =>
+          find.ancestor(of: find.text(text), matching: find.byType(Card)).first;
+      final dives = tester.getRect(tileOf('42'));
+      // Max depth is the third tile: in two columns it starts a second row.
+      final depth = tester.getRect(tileOf('Max Depth'));
+      expect(depth.top, greaterThan(dives.top));
+      expect(dives.width, greaterThan(200));
+    });
+
     testWidgets('the stat grid info explains Avg Depth', (tester) async {
       final fixture = DiveStatistics(
         totalDives: 42,

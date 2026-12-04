@@ -160,10 +160,8 @@ class _AggregateGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.of(context).size.width >= 600;
-    final crossAxis = wide ? 4 : 2;
-    final cards = <_StatCard>[
-      _StatCard(
+    final tiles = <_Stat>[
+      _Stat(
         icon: Icons.waves,
         label: context.l10n.insights_summary_totalDives,
         value: '${career.combinedDives}',
@@ -175,7 +173,7 @@ class _AggregateGrid extends StatelessWidget {
             : null,
         color: Colors.blue,
       ),
-      _StatCard(
+      _Stat(
         icon: Icons.timer,
         label: context.l10n.insights_summary_totalTime,
         value: career.combinedTimeFormatted,
@@ -187,27 +185,27 @@ class _AggregateGrid extends StatelessWidget {
             : null,
         color: Colors.teal,
       ),
-      _StatCard(
+      _Stat(
         icon: Icons.arrow_downward,
         label: context.l10n.insights_summary_maxDepth,
         value: fmt.formatDepth(stats.maxDepth),
         color: Colors.indigo,
       ),
-      _StatCard(
+      _Stat(
         icon: Icons.straighten,
         label: context.l10n.insights_summary_avgDepth,
         value: fmt.formatDepth(stats.avgMaxDepth),
         color: Colors.purple,
       ),
       if (stats.divesPerMonth != null)
-        _StatCard(
+        _Stat(
           icon: Icons.calendar_month,
           label: context.l10n.insights_summary_divesPerMonth,
           value: stats.divesPerMonth!.toStringAsFixed(1),
           color: Colors.green,
         ),
       if (stats.divesPerYear != null)
-        _StatCard(
+        _Stat(
           icon: Icons.date_range,
           label: context.l10n.insights_summary_divesPerYear,
           value: stats.divesPerYear!.toStringAsFixed(1),
@@ -215,20 +213,20 @@ class _AggregateGrid extends StatelessWidget {
         ),
       // This year's actual count beside the lifetime average, which was read
       // as this year's total when it stood alone (issue #2600).
-      _StatCard(
+      _Stat(
         icon: Icons.event_available,
         label: context.l10n.insights_summary_divesThisYear,
         value: '${stats.divesThisYear}',
         color: Colors.lightGreen.shade800,
       ),
-      _StatCard(
+      _Stat(
         icon: Icons.location_on,
         label: context.l10n.insights_summary_sitesVisited,
         value: '${stats.totalSites}',
         color: Colors.orange,
       ),
       if (stats.avgTemperature != null)
-        _StatCard(
+        _Stat(
           icon: Icons.thermostat,
           label: context.l10n.diveLog_summary_stat_avgWaterTemp,
           value: fmt.formatTemperature(stats.avgTemperature!),
@@ -236,52 +234,70 @@ class _AggregateGrid extends StatelessWidget {
         ),
     ];
 
-    // Short rows of tiles rather than a square grid: a square's height
-    // follows its width, so on a wide pane each tile grew into a large box
-    // around one number (#5328). Each row is as tall as its tallest tile, so
-    // a two-line label or a prior-dives breakdown still fits, and the tiles
-    // in a row end level.
-    final rows = [
-      for (var i = 0; i < cards.length; i += crossAxis)
-        cards.sublist(i, math.min(i + crossAxis, cards.length)),
-    ];
-
     // The stat cards have no header, so one icon in the grid's corner
     // explains them all.
     return InfoCorner(
       title: context.l10n.insights_category_overview_title,
       info: (context) => overviewStatsInfo(context.l10n, infoUnits(context)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (r, row) in rows.indexed) ...[
-            if (r > 0) const SizedBox(height: Spacing.s8),
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var c = 0; c < crossAxis; c++) ...[
-                    if (c > 0) const SizedBox(width: Spacing.s8),
-                    Expanded(
-                      child: c < row.length
-                          ? _StatCard.from(
-                              row[c],
-                              // The corner's info icon sits over the top-right
-                              // tile, so its text stops short of it.
-                              clearInfoCorner: r == 0 && c == crossAxis - 1,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ],
+      // Columns follow the width this grid has, not the screen's: on desktop
+      // the Overview sits in a detail pane far narrower than the window.
+      child: LayoutBuilder(
+        builder: (context, constraints) => _rows(
+          tiles,
+          columns: constraints.maxWidth >= _fourColumnMinWidth ? 4 : 2,
+        ),
       ),
     );
   }
+
+  /// Short rows of tiles rather than a square grid: a square's height
+  /// follows its width, so on a wide pane each tile grew into a large box
+  /// around one number (#5328). Each row is as tall as its tallest tile, so
+  /// a two-line label or a prior-dives breakdown still fits, and the tiles in
+  /// a row end level.
+  Widget _rows(List<_Stat> tiles, {required int columns}) {
+    final rows = [
+      for (var i = 0; i < tiles.length; i += columns)
+        tiles.sublist(i, math.min(i + columns, tiles.length)),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (r, row) in rows.indexed) ...[
+          if (r > 0) const SizedBox(height: Spacing.s8),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var c = 0; c < columns; c++) ...[
+                  if (c > 0) const SizedBox(width: Spacing.s8),
+                  Expanded(
+                    child: c < row.length
+                        ? _StatCard(
+                            stat: row[c],
+                            // The corner's info icon sits over the top-right
+                            // tile, so its text stops short of it.
+                            clearInfoCorner: r == 0 && c == columns - 1,
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
+
+/// The narrowest a stat tile gets in four columns: below it, a badge, its
+/// gaps and the top-right tile's info-icon clearance leave too little room
+/// for a value and its label, so the grid falls back to two columns.
+const double _minStatTileWidth = 170;
+
+/// The grid width from which four tiles of [_minStatTileWidth] fit a row.
+const double _fourColumnMinWidth = _minStatTileWidth * 4 + Spacing.s8 * 3;
 
 /// Room kept free at the end of the top-right stat tile for the grid's info
 /// icon, which [InfoCorner] draws 30 to 48 px in from that edge.
@@ -293,28 +309,26 @@ const double _statBadgeSize = 32;
 /// The icon inside a stat tile's badge.
 const double _statIconSize = 18;
 
-class _StatCard extends StatelessWidget {
+/// One summary figure: what the grid shows in a tile.
+class _Stat {
   final IconData icon;
   final String label;
   final String value;
   final String? subtitle;
   final Color color;
-  final bool clearInfoCorner;
-  const _StatCard({
+  const _Stat({
     required this.icon,
     required this.label,
     required this.value,
     this.subtitle,
     required this.color,
-  }) : clearInfoCorner = false;
+  });
+}
 
-  /// [card] again, placed where the grid's info icon sits over it or not.
-  _StatCard.from(_StatCard card, {required this.clearInfoCorner})
-    : icon = card.icon,
-      label = card.label,
-      value = card.value,
-      subtitle = card.subtitle,
-      color = card.color;
+class _StatCard extends StatelessWidget {
+  final _Stat stat;
+  final bool clearInfoCorner;
+  const _StatCard({required this.stat, required this.clearInfoCorner});
 
   @override
   Widget build(BuildContext context) {
@@ -338,10 +352,10 @@ class _StatCard extends StatelessWidget {
               width: _statBadgeSize,
               height: _statBadgeSize,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
+                color: stat.color.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(Radii.r8),
               ),
-              child: Icon(icon, color: color, size: _statIconSize),
+              child: Icon(stat.icon, color: stat.color, size: _statIconSize),
             ),
             const SizedBox(width: Spacing.s12),
             Expanded(
@@ -357,7 +371,7 @@ class _StatCard extends StatelessWidget {
                     // wrapping value would report several lines and stretch
                     // the whole row, though it is laid out scaled down.
                     child: Text(
-                      value,
+                      stat.value,
                       maxLines: 1,
                       softWrap: false,
                       style: theme.textTheme.titleMedium?.copyWith(
@@ -365,12 +379,12 @@ class _StatCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (subtitle != null)
+                  if (stat.subtitle case final subtitle?)
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        subtitle!,
+                        subtitle,
                         maxLines: 1,
                         softWrap: false,
                         style: muted,
@@ -380,7 +394,7 @@ class _StatCard extends StatelessWidget {
                   // Wassertemperatur") takes a second line rather than being
                   // cut to a stub; the row grows to fit it.
                   Text(
-                    label,
+                    stat.label,
                     style: muted,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,

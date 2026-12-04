@@ -116,7 +116,7 @@ class ObservationTile extends ConsumerWidget {
     final badge = _badgeColors(context, observation);
     final canDismiss = ref.watch(currentDiverProvider).valueOrNull != null;
     return ListTile(
-      contentPadding: const EdgeInsets.only(left: Spacing.s12),
+      contentPadding: const EdgeInsetsDirectional.only(start: Spacing.s12),
       minLeadingWidth: _badgeSize,
       horizontalTitleGap: Spacing.s12,
       visualDensity: VisualDensity.compact,
