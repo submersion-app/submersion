@@ -171,4 +171,19 @@ void main() {
 
     expect(listedFavorite(container, dive.id), isTrue);
   });
+
+  test('two failed taps leave the row as stored', () async {
+    final (container, dive) = await openList();
+    final notifier = container.read(paginatedDiveListProvider.notifier);
+    final gate = Completer<void>();
+    failing.gate = gate;
+
+    // Tap 1 is still writing when tap 2 lands; both fail.
+    final first = notifier.setFavorite(dive.id, true);
+    await expectLater(notifier.setFavorite(dive.id, false), throwsStateError);
+    gate.complete();
+    await expectLater(first, throwsStateError);
+
+    expect(listedFavorite(container, dive.id), isFalse);
+  });
 }

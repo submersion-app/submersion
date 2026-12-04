@@ -1560,76 +1560,81 @@ class PaginatedDiveListNotifier
   /// whether a later tap on the same dive has flipped the row since.
   final _favoriteWrites = <String, int>{};
 
-  int _startFavoriteWrite(String diveId) =>
-      _favoriteWrites[diveId] = (_favoriteWrites[diveId] ?? 0) + 1;
+  /// The favourite writes still running per dive.
+  final _favoritesInFlight = <String, int>{};
 
-  /// Puts [diveId]'s favourite back as [before] held it, after the write
-  /// numbered [write] failed: the list must not show a favourite the log
-  /// does not hold. A later write on the same dive owns the row, so nothing
-  /// changes then. Only that row's flag changes, so a reload that landed
-  /// meanwhile stays.
-  void _restoreFavorite(
+  /// The favourite last known to be stored, per dive with writes running:
+  /// what a failed write puts the row back to. Each write's own snapshot can
+  /// hold an earlier tap's flip that has not landed, or never will.
+  final _storedFavorites = <String, bool>{};
+
+  /// Sets [diveId]'s favourite in the list at once to what [next] makes of
+  /// the row's value, runs [write], and keeps the row true to the store: a
+  /// write that fails puts the row back to the stored favourite unless a
+  /// later tap on the same dive owns it. Only that row's flag changes, so a
+  /// reload that landed meanwhile stays.
+  Future<void> _writeFavorite(
     String diveId,
-    PaginatedDiveListState? before,
-    int write,
-  ) {
-    if (_favoriteWrites[diveId] != write) return;
+    bool Function(bool listed) next,
+    Future<void> Function() write,
+  ) async {
+    final listed = state.valueOrNull?.dives
+        .where((d) => d.id == diveId)
+        .firstOrNull;
+    if ((_favoritesInFlight[diveId] ?? 0) == 0 && listed != null) {
+      _storedFavorites[diveId] = listed.isFavorite;
+    }
+    if (listed != null) _setListedFavorite(diveId, next(listed.isFavorite));
+    _favoritesInFlight[diveId] = (_favoritesInFlight[diveId] ?? 0) + 1;
+    final number = _favoriteWrites[diveId] = (_favoriteWrites[diveId] ?? 0) + 1;
+    try {
+      await write();
+      final stored = _storedFavorites[diveId];
+      if (stored != null) _storedFavorites[diveId] = next(stored);
+    } catch (_) {
+      final stored = _storedFavorites[diveId];
+      if (_favoriteWrites[diveId] == number && stored != null) {
+        _setListedFavorite(diveId, stored);
+      }
+      rethrow;
+    } finally {
+      final left = (_favoritesInFlight[diveId] ?? 1) - 1;
+      if (left > 0) {
+        _favoritesInFlight[diveId] = left;
+      } else {
+        _favoritesInFlight.remove(diveId);
+        _storedFavorites.remove(diveId);
+      }
+    }
+    if (_loadedUnderFilter) await _silentReloadLoadedPages();
+    _ref.invalidate(diveProvider(diveId));
+    _invalidateOldProvider();
+  }
+
+  void _setListedFavorite(String diveId, bool isFavorite) {
     final now = state.valueOrNull;
-    final row = before?.dives.where((d) => d.id == diveId).firstOrNull;
-    if (now == null || row == null) return;
+    if (now == null) return;
     state = AsyncValue.data(
       now.copyWith(
         dives: [
           for (final d in now.dives)
-            d.id == diveId ? d.copyWith(isFavorite: row.isFavorite) : d,
+            d.id == diveId ? d.copyWith(isFavorite: isFavorite) : d,
         ],
       ),
     );
   }
 
-  Future<void> toggleFavorite(String diveId) async {
-    // Optimistic: flip isFavorite immediately
-    final current = state.valueOrNull;
-    if (current != null) {
-      final updated = current.dives.map((d) {
-        return d.id == diveId ? d.copyWith(isFavorite: !d.isFavorite) : d;
-      }).toList();
-      state = AsyncValue.data(current.copyWith(dives: updated));
-    }
+  Future<void> toggleFavorite(String diveId) => _writeFavorite(
+    diveId,
+    (listed) => !listed,
+    () => _repository.toggleFavorite(diveId),
+  );
 
-    final write = _startFavoriteWrite(diveId);
-    try {
-      await _repository.toggleFavorite(diveId);
-    } catch (_) {
-      _restoreFavorite(diveId, current, write);
-      rethrow;
-    }
-    if (_loadedUnderFilter) await _silentReloadLoadedPages();
-    _ref.invalidate(diveProvider(diveId));
-    _invalidateOldProvider();
-  }
-
-  Future<void> setFavorite(String diveId, bool isFavorite) async {
-    // Optimistic: set isFavorite immediately
-    final current = state.valueOrNull;
-    if (current != null) {
-      final updated = current.dives.map((d) {
-        return d.id == diveId ? d.copyWith(isFavorite: isFavorite) : d;
-      }).toList();
-      state = AsyncValue.data(current.copyWith(dives: updated));
-    }
-
-    final write = _startFavoriteWrite(diveId);
-    try {
-      await _repository.setFavorite(diveId, isFavorite);
-    } catch (_) {
-      _restoreFavorite(diveId, current, write);
-      rethrow;
-    }
-    if (_loadedUnderFilter) await _silentReloadLoadedPages();
-    _ref.invalidate(diveProvider(diveId));
-    _invalidateOldProvider();
-  }
+  Future<void> setFavorite(String diveId, bool isFavorite) => _writeFavorite(
+    diveId,
+    (_) => isFavorite,
+    () => _repository.setFavorite(diveId, isFavorite),
+  );
 
   Future<void> bulkUpdateTrip(List<String> diveIds, String? tripId) async {
     await _repository.bulkUpdateTrip(diveIds, tripId);
