@@ -99,7 +99,7 @@ abstract final class DivingLogDiveFields {
       // generic `buhlmann` that libdivecomputer imports also record. The
       // umlaut may arrive precomposed or as U plus a combining diaeresis.
       final factors = RegExp(
-        r'^(ZHL-16[ABC]|B(?:Ü?|Ü|UE)HLMANN)\s+GF:\s*(\d{1,3})\s*/\s*(\d{1,3})$',
+        r'^(ZHL-16[ABC]|B(?:U\u0308?|\u00DC|UE)HLMANN)\s+GF:\s*(\d{1,3})\s*/\s*(\d{1,3})$',
         caseSensitive: false,
         unicode: true,
       ).firstMatch(gas);
