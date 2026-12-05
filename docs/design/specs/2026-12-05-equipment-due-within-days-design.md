@@ -135,8 +135,10 @@ the new field:
   keeping its existing op handling (lt N means at most N - 1 days) and range
   check (0 to 3650).
 - The field's path in `explore_subject_fields.dart` points at
-  `serviceDueInDays`; the chip text and the NL prompt in `nl_engine.dart`
-  (field description and the worked example) say overdue gear is included.
+  `serviceDueInDays`; the field description in the NL prompt
+  (`nl_engine.dart`) says overdue gear is included. The worked example's
+  clause text ("due for service in the next 30 days") is the model's own
+  chip text and stays as it is.
 - `nextServiceDue` itself is unchanged: it stays the worst clock's date for
   typed date queries.
 

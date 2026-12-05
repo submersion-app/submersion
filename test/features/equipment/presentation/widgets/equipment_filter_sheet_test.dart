@@ -603,6 +603,30 @@ void main() {
         );
       });
 
+      testWidgets('leaving the field with invalid text shows the window', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await _container(
+          filter: const EquipmentFilterState(
+            serviceDue: ServiceDueFilter.withinDays,
+            serviceDueWithinDays: 30,
+          ),
+        );
+
+        await _openSheet(tester, container);
+        await tester.enterText(field, '0');
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Enter a whole number from 1 to 3650'),
+          findsOneWidget,
+        );
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).controller!.text, '30');
+        expect(find.text('Enter a whole number from 1 to 3650'), findsNothing);
+      });
+
       testWidgets('the field takes digits only', (tester) async {
         _useTallSurface(tester);
         final container = await _container();
