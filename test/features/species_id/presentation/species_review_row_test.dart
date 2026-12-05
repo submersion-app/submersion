@@ -59,6 +59,10 @@ void main() {
     test('a single crop on a tiny width still shows', () {
       expect(stripSlots(40, 1, tile: 56, gap: 6), (crops: 1, more: 0));
     });
+
+    test('an unbounded width shows every crop', () {
+      expect(stripSlots(double.infinity, 40), (crops: 40, more: 0));
+    });
   });
 
   test('reviewOrder puts the best-scored item first', () {
@@ -128,6 +132,7 @@ void main() {
       double width = 360,
       SpeciesReviewEdits edits = SpeciesReviewEdits.none,
       double textScale = 1,
+      Locale locale = const Locale('en'),
     }) async {
       rowCalls = [];
       opened = [];
@@ -136,6 +141,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         await mediaTestApp(
+          locale: locale,
           overrides: [
             recordedNearbyListProvider.overrideWith((ref, _) async => null),
           ],
@@ -163,6 +169,27 @@ void main() {
     Finder crop(String id) =>
         find.byKey(ValueKey('species_review_crop_s:sp1_$id'));
     final more = find.byKey(const ValueKey('species_review_more_s:sp1'));
+
+    testWidgets('a long split result wraps beside Undo on a small phone', (
+      tester,
+    ) async {
+      final r = row(15);
+      var edits = SpeciesReviewEdits.none;
+      for (var i = 0; i < r.items.length; i++) {
+        edits = edits.decideItem(r, r.items[i], keep: i < 12);
+      }
+      await pump(
+        tester,
+        r,
+        width: 320,
+        edits: edits,
+        textScale: 1.3,
+        locale: const Locale('de'),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Auf 12 von 15 Fotos markiert'), findsOne);
+      expect(find.byKey(const ValueKey('species_review_undo_s:sp1')), findsOne);
+    });
 
     testWidgets('a row of 40 photos on a phone is one line with +36', (
       tester,

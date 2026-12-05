@@ -200,7 +200,11 @@ class _Settled extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(label, style: Theme.of(context).textTheme.labelLarge),
+      // Flexible: "Tagged on 12 of 15" in a long language wraps rather than
+      // pushing Undo off a small phone.
+      Flexible(
+        child: Text(label, style: Theme.of(context).textTheme.labelLarge),
+      ),
       TextButton(
         key: undoKey,
         onPressed: onUndo,

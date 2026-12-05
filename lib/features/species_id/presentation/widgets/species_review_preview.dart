@@ -52,6 +52,10 @@ Future<void> openSpeciesReviewPreview(
   }
   return showDialog<void>(
     context: context,
+    // The page's own navigator, as on a phone: a route that replaces the
+    // page takes the preview with it, rather than leaving it open over
+    // another screen with the page's decisions gone.
+    useRootNavigator: false,
     builder: (_) => Dialog(
       clipBehavior: Clip.antiAlias,
       // The dialog's own insets keep it inside a smaller window.
@@ -99,6 +103,11 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
   /// The photos the pages were built for: a reload that changes them
   /// rebuilds the pages at the right photo, never showing a neighbour first.
   String? _pageIds;
+
+  /// The photo an arrow or chevron is moving to, until it gets there: a
+  /// second press during the move steps on from it, not from the photo the
+  /// move began on.
+  int? _goingTo;
   var _closing = false;
 
   @override
@@ -133,13 +142,18 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
     });
   }
 
-  void _show(int index, List<ReviewItem> items) {
-    if (index < 0 || index >= items.length) return;
-    _pages?.animateToPage(
-      index,
-      duration: kReviewPreviewStep,
-      curve: Curves.easeOut,
-    );
+  /// Moves [delta] photos on from the one shown, or from the one a move
+  /// under way is heading for.
+  void _step(int delta, List<ReviewItem> items) {
+    final pages = _pages;
+    final to = (_goingTo ?? _index) + delta;
+    if (pages == null || to < 0 || to >= items.length) return;
+    _goingTo = to;
+    pages
+        .animateToPage(to, duration: kReviewPreviewStep, curve: Curves.easeOut)
+        .whenComplete(() {
+          if (_goingTo == to) _goingTo = null;
+        });
   }
 
   @override
@@ -169,6 +183,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
       final old = _pages;
       _pages = PageController(initialPage: index);
       _pageIds = ids;
+      _goingTo = null;
       if (old != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
       }
@@ -186,9 +201,9 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-            _show(index - forward, items),
+            _step(-forward, items),
         const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-            _show(index + forward, items),
+            _step(forward, items),
       },
       child: Focus(
         autofocus: true,
@@ -198,9 +213,13 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(name),
+                // One line each, so a long dive name never outgrows the
+                // bar on a phone.
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text(
                   [?widget.where, source].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -266,7 +285,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
               key: const ValueKey('species_review_preview_previous'),
               tooltip: l10n.speciesReview_previous,
               icon: const Icon(Icons.chevron_left),
-              onPressed: index > 0 ? () => _show(index - 1, items) : null,
+              onPressed: index > 0 ? () => _step(-1, items) : null,
             ),
             Expanded(
               child: Text(
@@ -280,7 +299,7 @@ class _SpeciesReviewPreviewState extends ConsumerState<SpeciesReviewPreview> {
               tooltip: l10n.speciesReview_next,
               icon: const Icon(Icons.chevron_right),
               onPressed: index < items.length - 1
-                  ? () => _show(index + 1, items)
+                  ? () => _step(1, items)
                   : null,
             ),
           ],

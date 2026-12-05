@@ -79,6 +79,8 @@ void main() {
     bool viaOpen = false,
     Locale locale = const Locale('en'),
     bool failing = false,
+    String where = 'Dive 42, Punta Sur',
+    ValueNotifier<bool>? nested,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = Size(width, height);
@@ -89,6 +91,24 @@ void main() {
     edits = ValueNotifier(SpeciesReviewEdits.none);
     addTearDown(groups.dispose);
     addTearDown(edits.dispose);
+    final page = Builder(
+      builder: (context) => Scaffold(
+        body: Center(
+          child: TextButton(
+            onPressed: () => openSpeciesReviewPreview(
+              context,
+              scope: scope,
+              groupId: 'd1',
+              rowKey: rowKey,
+              initialMediaId: initial,
+              where: where,
+              edits: edits,
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
     await tester.pumpWidget(
       await mediaTestApp(
         locale: locale,
@@ -102,24 +122,19 @@ void main() {
           }),
           reviewBoxProvider.overrideWith((ref, key) async => null),
         ],
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: Center(
-              child: TextButton(
-                onPressed: () => openSpeciesReviewPreview(
-                  context,
-                  scope: scope,
-                  groupId: 'd1',
-                  rowKey: rowKey,
-                  initialMediaId: initial,
-                  where: 'Dive 42, Punta Sur',
-                  edits: edits,
-                ),
-                child: const Text('open'),
+        // A nested navigator stands for the app's shell, which holds the
+        // page while the root navigator holds the shell.
+        home: nested == null
+            ? page
+            : ValueListenableBuilder(
+                valueListenable: nested,
+                builder: (_, shown, _) => shown
+                    ? Navigator(
+                        onGenerateRoute: (_) =>
+                            MaterialPageRoute<void>(builder: (_) => page),
+                      )
+                    : const Text('elsewhere'),
               ),
-            ),
-          ),
-        ),
       ),
     );
     await tester.tap(find.text('open'));
@@ -411,5 +426,41 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('a long dive name stays on one line in a phone\'s app bar', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      width: 360,
+      where: 'Dive 14872, The Canyon and Blue Hole at Dahab North Reef',
+    );
+    expect(tester.takeException(), isNull);
+    final subtitle = find.textContaining('The Canyon');
+    expect(tester.widget<Text>(subtitle).maxLines, 1);
+    expect(tester.widget<Text>(find.text('Rock Beauty')).maxLines, 1);
+  });
+
+  testWidgets('two quick arrow presses step two photos', (tester) async {
+    await pump(tester, initial: 'a', width: 1280);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump(const Duration(milliseconds: 40));
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pumpAndSettle();
+    expect(position(tester), '3 of 3');
+  });
+
+  testWidgets('on a desktop the dialog goes with the page that opened it', (
+    tester,
+  ) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await pump(tester, width: 1280, nested: shown);
+    expect(find.byType(Dialog), findsOne);
+    shown.value = false;
+    await tester.pumpAndSettle();
+    expect(find.text('elsewhere'), findsOne);
+    expect(find.byType(Dialog), findsNothing);
   });
 }

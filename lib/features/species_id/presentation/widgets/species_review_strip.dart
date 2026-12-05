@@ -40,6 +40,8 @@ List<ReviewItem> reviewOrder(ReviewRow row) {
   double tile = kReviewCrop,
   double gap = kReviewCropGap,
 }) {
+  // An unbounded width has room for every crop (and would not floor).
+  if (!width.isFinite) return (crops: count, more: 0);
   final fit = math.max(1, ((width + gap) / (tile + gap)).floor());
   if (count <= fit) return (crops: count, more: 0);
   return (crops: fit - 1, more: count - (fit - 1));

@@ -118,7 +118,7 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
             : groups.isEmpty
             ? Center(child: Text(l10n.speciesReview_nothing))
             : ListView(
-                padding: const EdgeInsets.only(bottom: 24),
+                padding: const EdgeInsets.only(bottom: Spacing.s24),
                 children: [
                   ?_confirmEveryDive(context, groups),
                   for (final group in groups) ..._group(context, group),
@@ -132,13 +132,23 @@ class _SpeciesReviewPageState extends ConsumerState<SpeciesReviewPage> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     Widget section(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.s16,
+        Spacing.s16,
+        Spacing.s16,
+        Spacing.s4,
+      ),
       child: Text(text, style: theme.textTheme.titleSmall),
     );
     return [
       if (widget.scope is LogReviewScope)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.s16,
+            Spacing.s20,
+            Spacing.s16,
+            0,
+          ),
           child: Text(
             _heading(l10n, group),
             style: theme.textTheme.titleMedium,
