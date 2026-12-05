@@ -196,7 +196,7 @@ class IdentificationCropStore {
     // hold hundreds of identifications.
     final files = _files
         ? (await cropIdsIn(
-            Directory(p.join((await root()).path, mediaId)),
+            Directory(p.join((await root()).path, _segmentForId(mediaId))),
           )).toSet()
         : const <String>{};
     final present = <String>{};

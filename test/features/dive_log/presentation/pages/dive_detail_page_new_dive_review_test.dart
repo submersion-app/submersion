@@ -91,6 +91,44 @@ class _FakeImport implements MediaImportService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// Returns a copied-scan path that no longer exists.
+class _MissingCopyImport implements MediaImportService {
+  _MissingCopyImport(this.dir);
+
+  final Directory dir;
+  var calls = 0;
+
+  @override
+  Future<PreparedMedia> prepareLocalFileForDive({
+    required File sourceFile,
+    required String diveId,
+    DateTime? takenAt,
+    double? latitude,
+    double? longitude,
+    String subdirectory = kScannedLogsSubdirectory,
+  }) async {
+    calls++;
+    final now = DateTime.utc(2026);
+    final missing = p.join(dir.path, 'missing_copy.jpg');
+    return (
+      item: MediaItem(
+        id: 'scan',
+        diveId: diveId,
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.localFile,
+        filePath: missing,
+        takenAt: takenAt ?? now,
+        createdAt: now,
+        updatedAt: now,
+      ),
+      enrichment: null,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// What the whole-branch review of plan 8 found (issue #4527).
 void main() {
   const maxDeleteAttempts = 5;
@@ -212,6 +250,33 @@ void main() {
     );
     expect(import.copies, hasLength(1));
     expect(File(import.copies.single).existsSync(), isTrue);
+
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    await tester.tap(find.text('Discard'));
+    await pumpUntil(
+      tester,
+      () => location(page.router) == '/home',
+      reason: 'cancelled new dive pops back to home',
+    );
+
+    expect(scan.existsSync(), isTrue);
+  });
+
+  testWidgets('Cancel still leaves when a copied scan path is already gone', (
+    tester,
+  ) async {
+    final import = _MissingCopyImport(dir);
+    final page = await pumpNewDivePage(
+      tester,
+      request: NewDiveRequest(prefill: DivePrefill(photoPath: scan.path)),
+      extra: [mediaImportServiceProvider.overrideWithValue(import)],
+    );
+    await pumpUntilRealAsync(
+      tester,
+      () => import.calls > 0,
+      reason: 'prefill reached prepareLocalFileForDive',
+    );
 
     await tester.tap(find.text('Cancel'));
     await settle(tester);

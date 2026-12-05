@@ -156,6 +156,33 @@ void main() {
     expect(() => store.fileFor('..', 'i1'), throwsArgumentError);
     expect(() => store.fileFor('m1', p.join('a', 'b')), throwsArgumentError);
   });
+
+  test('non-portable ids are encoded on disk and decoded on reads', () async {
+    const mediaId = 'scratch:abc';
+    const identificationId = 'species:1';
+
+    final file = await store.fileFor(mediaId, identificationId);
+    expect(file.path, isNot(contains('scratch:abc')));
+    expect(file.path, isNot(contains('species:1.jpg')));
+
+    await store.write(mediaId, identificationId, jpeg);
+
+    expect(await store.presentAmong(mediaId, [identificationId]), {
+      identificationId,
+    });
+    expect(await store.fileIds(), {
+      mediaId: [identificationId],
+    });
+    expect(await store.mediaWithFiles(), [mediaId]);
+  });
+
+  test('a malformed encoded file name is passed through unchanged', () async {
+    final mediaDir = Directory(p.join((await store.root()).path, 'm1'));
+    await mediaDir.create(recursive: true);
+    await File(p.join(mediaDir.path, '~not@base64.jpg')).writeAsBytes(jpeg);
+
+    expect(await IdentificationCropStore.cropIdsIn(mediaDir), ['~not@base64']);
+  });
 }
 
 /// A store whose crop `gone` is removed by another cleanup between the
