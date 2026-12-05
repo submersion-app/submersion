@@ -10847,6 +10847,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$gas $role';
+  }
+
+  @override
   String get diveLog_tank_tooltip_remove => '移除气瓶';
 
   @override

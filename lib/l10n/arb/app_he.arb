@@ -3501,6 +3501,8 @@
   "diveLog_tank_computerMix_restore": "שחזור",
   "diveLog_tank_selectPreset": "בחר תבנית...",
   "diveLog_tank_title": "בלון {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{role} {gas}",
   "diveLog_tank_tooltip_remove": "הסר בלון",
   "diveLog_tank_regulatorLabel": "וסת",
   "diveLog_tank_regulatorNone": "ללא",

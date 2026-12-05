@@ -3892,6 +3892,8 @@
   "diveLog_tank_computerMix_restore": "恢复",
   "diveLog_tank_selectPreset": "选择预设...",
   "diveLog_tank_title": "气瓶 {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{gas} {role}",
   "diveLog_tank_tooltip_remove": "移除气瓶",
   "diveLog_tank_regulatorLabel": "调节器",
   "diveLog_tank_regulatorNone": "无",

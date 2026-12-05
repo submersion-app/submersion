@@ -236,7 +236,7 @@ void main() {
       expect(k1.workingPressure, 232);
       expect(k1.tankMaterial, 'steel');
       expect(k1.tankRole, 'oxygenSupply');
-      expect(k1.tankName, 'O2');
+      expect(k1.tankName, isNull);
       final k2 = await (db.select(
         db.diveTanks,
       )..where((t) => t.id.equals('k2'))).getSingle();

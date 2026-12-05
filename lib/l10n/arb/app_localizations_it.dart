@@ -11423,6 +11423,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String diveLog_tank_roleNumbered(String role, Object number) {
+    return '$role $number';
+  }
+
+  @override
+  String diveLog_tank_roleWithGas(String gas, String role) {
+    return '$role $gas';
+  }
+
+  @override
   String get diveLog_tank_tooltip_remove => 'Rimuovi bombola';
 
   @override

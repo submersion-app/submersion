@@ -3501,6 +3501,8 @@
   "diveLog_tank_computerMix_restore": "Ripristina",
   "diveLog_tank_selectPreset": "Seleziona preset...",
   "diveLog_tank_title": "Bombola {number}",
+  "diveLog_tank_roleNumbered": "{role} {number}",
+  "diveLog_tank_roleWithGas": "{role} {gas}",
   "diveLog_tank_tooltip_remove": "Rimuovi bombola",
   "diveLog_tank_regulatorLabel": "Erogatore",
   "diveLog_tank_regulatorNone": "Nessuno",

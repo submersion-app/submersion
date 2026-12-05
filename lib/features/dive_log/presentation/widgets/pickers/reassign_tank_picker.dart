@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Simple picker listing the dive's other tanks for a series reassignment.
@@ -29,6 +30,7 @@ Future<String?> showReassignTankPicker(
       .where((t) => source == null || t.computerId == source.computerId)
       .toList();
   if (candidates.isEmpty) return null;
+  final namer = CylinderNamer.read(context, ref, offered);
   return showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(
@@ -37,11 +39,7 @@ Future<String?> showReassignTankPicker(
         for (final t in candidates)
           SimpleDialogOption(
             onPressed: () => Navigator.of(context).pop(t.id),
-            child: Text(
-              t.name != null && t.name!.isNotEmpty
-                  ? t.name!
-                  : context.l10n.diveLog_tank_title(t.order + 1),
-            ),
+            child: Text(namer.title(t)),
           ),
       ],
     ),

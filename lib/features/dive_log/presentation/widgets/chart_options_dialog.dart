@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_lege
 import 'package:submersion/features/dive_log/presentation/widgets/chart_options_dialog_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/chart_options_display_rows.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/counterdiffusion_overlay.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_switch_format.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
@@ -29,12 +30,16 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// (the transparent barrier).
 class ChartOptionsDialog extends StatelessWidget {
   final ProfileLegendConfig config;
+
+  /// Names the cylinders as every other screen of the dive does.
+  final CylinderNamer cylinderNamer;
   final Offset anchorOffset;
   final Size anchorSize;
 
   const ChartOptionsDialog({
     super.key,
     required this.config,
+    required this.cylinderNamer,
     required this.anchorOffset,
     required this.anchorSize,
   });
@@ -377,7 +382,7 @@ class ChartOptionsDialog extends StatelessWidget {
       for (var i = 0; i < sortedTanks.length; i++) {
         final tank = sortedTanks[i];
         final color = GasColors.forGasMix(tank.gasMix);
-        final label = tankLegendLabel(context, tank, fallbackIndex: i + 1);
+        final label = cylinderNamer.titleWithGas(tank);
 
         tankItems.add(
           buildToggleItem(
@@ -421,7 +426,7 @@ class ChartOptionsDialog extends StatelessWidget {
                 ? GasColors.forGasMix(tank.gasMix)
                 : tankFallbackColor(i));
         final baseLabel = tank != null
-            ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
+            ? cylinderNamer.titleWithGas(tank)
             : context.l10n.diveLog_tank_title(i + 1);
         final label = config.estimatedTankIds.contains(tankId)
             ? '$baseLabel ${context.l10n.diveLog_pressure_estimatedSuffix}'

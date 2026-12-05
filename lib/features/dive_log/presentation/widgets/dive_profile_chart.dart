@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dar
 import 'package:submersion/features/dive_log/presentation/info/dive_profile_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_switch_format.dart';
 import 'package:submersion/features/dive_log/presentation/utils/mini_profile_geometry.dart';
 import 'package:submersion/features/dive_log/presentation/utils/profile_time_domain.dart';
@@ -45,7 +46,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/chart_series_c
 import 'package:submersion/features/dive_log/presentation/widgets/chart_touch_recognizer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_band.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_legend.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/legend_candidates.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_decimator.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_plot_frame.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_sample_lines.dart';
@@ -81,7 +81,6 @@ import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_o
 import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_line_hover.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/safety_findings_overlay.dart';
-import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/ui/chart_viewport.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_event_labels.dart';
@@ -672,26 +671,6 @@ class DiveProfileChart extends ConsumerStatefulWidget {
           : 0) +
       _plotBorderWidth;
 
-  /// Builds the label for a tank's pressure row in the profile tooltip,
-  /// appending the gas type when the tank is known, e.g. "Tank 1 (EAN32)".
-  ///
-  /// [fallbackLabel] is used when the tank has no custom name; callers pass a
-  /// localized default (e.g. "Tank 1") so labeling stays translatable. The
-  /// pinned profile strip names its tank rows with it too.
-  static String tankTooltipLabel(DiveTank? tank, String fallbackLabel) {
-    final base = tank?.name ?? fallbackLabel;
-    if (tank == null) return base;
-    return '$base (${tank.gasMix.name})';
-  }
-
-  /// The [tankTooltipLabel] fallback for [tank], the [index]th cylinder
-  /// (from 0), as the legend names it: see [tankFallbackTitle].
-  static String tankDefaultLabel(
-    AppLocalizations l10n,
-    DiveTank? tank,
-    int index,
-  ) => tankFallbackTitle(l10n, tank, index + 1);
-
   /// Column widths for [tooltipRowText], used by this widget's own native
   /// bubble ([TooltipPresentation.nativeBubble]) to align its monospace
   /// label/value columns.
@@ -1084,6 +1063,10 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
   /// Whether multi-tank pressure data is available
   bool get _hasMultiTankPressure =>
       widget.tankPressures != null && widget.tankPressures!.isNotEmpty;
+
+  /// Names the tooltip's cylinders, as every other screen of the dive does.
+  /// Set at the top of each build, before any tooltip row is made.
+  late CylinderNamer _cylinderNamer;
 
   /// Get tank by ID for display purposes
   DiveTank? _getTankById(String tankId) {
@@ -2904,11 +2887,13 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
             (tank != null
                 ? GasColors.forGasMix(tank.gasMix)
                 : _getTankColor(i));
+        // Named as every other screen of the dive names it, numbered by the
+        // cylinder's own place rather than its place among the pressure
+        // lines.
         final tankLabel =
-            DiveProfileChart.tankTooltipLabel(
-              tank,
-              DiveProfileChart.tankDefaultLabel(l10n, tank, i),
-            ) +
+            (tank != null
+                ? _cylinderNamer.titleWithGas(tank)
+                : l10n.diveLog_tank_title(i + 1)) +
             _tankSourceSuffix(
               tankId,
               tankComputerIds,
@@ -3256,6 +3241,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
     _metricRanges.clear();
     _metricHasData.clear();
     final units = ref.watch(unitFormatterProvider);
+    _cylinderNamer = CylinderNamer.watch(
+      context,
+      ref,
+      widget.tanks ?? const [],
+    );
     final profileMetricColors = ref.watch(
       settingsProvider.select((s) => s.profileMetricColors),
     );

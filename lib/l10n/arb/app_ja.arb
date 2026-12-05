@@ -3478,6 +3478,8 @@
   "diveLog_tank_saveAsPreset_nameHint": "例：自分のAL80",
   "diveLog_tank_saveAsPreset_saved": "プリセット「{name}」を保存しました",
   "diveLog_tank_title": "タンク{number}",
+  "diveLog_tank_roleNumbered": "{role}{number}",
+  "diveLog_tank_roleWithGas": "{gas} {role}",
   "diveLog_tank_tooltip_remove": "タンクを削除",
   "diveLog_tank_fromOwnCylinder": "自分のタンクから入力",
   "diveLog_tank_ownCylinderFailed": "そのタンクから入力できませんでした。もう一度お試しください。",

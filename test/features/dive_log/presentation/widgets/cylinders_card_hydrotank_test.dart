@@ -101,13 +101,11 @@ void main() {
     await tester.pumpWidget(_card(const [_hydrotank]));
     await tester.pumpAndSettle();
 
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('tank-role-hydro')),
-        matching: find.text('Hydrotank'),
-      ),
-      findsOneWidget,
-    );
+    // An unnamed Hydrotank goes by its role, as on the profile, so the role
+    // is its title, said once, with its size under it.
+    expect(find.text('Hydrotank'), findsOneWidget);
+    expect(find.byKey(const Key('tank-role-hydro')), findsNothing);
+    expect(find.text('10 L'), findsOneWidget);
     expect(find.textContaining('185'), findsWidgets);
     expect(find.textContaining('MND '), findsOneWidget);
     expect(

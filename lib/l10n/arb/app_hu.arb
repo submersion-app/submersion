@@ -3501,6 +3501,8 @@
   "diveLog_tank_computerMix_restore": "Visszaállítás",
   "diveLog_tank_selectPreset": "Válasszon előre beállítást...",
   "diveLog_tank_title": "{number}. palack",
+  "diveLog_tank_roleNumbered": "{number}. {role}",
+  "diveLog_tank_roleWithGas": "{gas} {role}",
   "diveLog_tank_tooltip_remove": "Palack eltávolítása",
   "diveLog_tank_regulatorLabel": "Reduktor",
   "diveLog_tank_regulatorNone": "Nincs",

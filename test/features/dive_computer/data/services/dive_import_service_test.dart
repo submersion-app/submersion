@@ -1510,7 +1510,7 @@ void main() {
           final tank = importedTanks().single;
           expect(tank.role, 'oxygenSupply');
           expect(tank.equipmentId, 'g1');
-          expect(tank.tankName, 'O2');
+          expect(tank.tankName, isNull);
           expect(
             tank.volumeLiters,
             2.0,

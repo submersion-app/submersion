@@ -17960,6 +17960,18 @@ abstract class AppLocalizations {
   /// **'Cylinder {number}'**
   String diveLog_tank_title(Object number);
 
+  /// An unnamed cylinder called by its role, when another on the dive has the same role and gas: Stage 2.
+  ///
+  /// In en, this message translates to:
+  /// **'{role} {number}'**
+  String diveLog_tank_roleNumbered(String role, Object number);
+
+  /// An unnamed cylinder called by its role, with the gas it held: EAN50 Deco.
+  ///
+  /// In en, this message translates to:
+  /// **'{gas} {role}'**
+  String diveLog_tank_roleWithGas(String gas, String role);
+
   /// No description provided for @diveLog_tank_tooltip_remove.
   ///
   /// In en, this message translates to:

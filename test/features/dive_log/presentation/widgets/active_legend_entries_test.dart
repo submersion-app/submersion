@@ -14,6 +14,8 @@ import 'package:submersion/features/dive_log/presentation/widgets/profile_legend
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/cylinder_namer_fixture.dart';
+
 const _tanks = [
   DiveTank(id: 'tank-1', name: 'D80', gasMix: GasMix(o2: 21), order: 0),
   DiveTank(id: 'tank-2', name: 'AL80', gasMix: GasMix(o2: 50), order: 1),
@@ -42,6 +44,7 @@ Future<List<ActiveLegendEntry>> _entries(
           result = activeLegendEntries(
             context,
             config: config,
+            cylinderNamer: testCylinderNamer(config.tanks ?? const []),
             state: state,
             palette: ProfileMetricPalette(
               overrides: overrides,
