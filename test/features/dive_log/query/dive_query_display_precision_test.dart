@@ -202,4 +202,30 @@ void main() {
     expect(await ids('visibility <= 27', prefs: kMetricPrefs), {'d1'});
     expect(await ids('visibility > 26', prefs: kMetricPrefs), {'d1'});
   });
+
+  // Issue #5214: under 2 a visibility is shown to a tenth, so a typed number
+  // there compares at a tenth, and a typed 2 takes in only 1.95 m up.
+  test('visibility under 2 reads at the tenth it is shown at', () async {
+    await set(
+      'UPDATE dives SET visibility_meters = NULL, '
+      'visibility_min_meters = NULL, visibility_max_meters = NULL',
+    );
+    // Shown as 0.5, 1.4, 2, 2 and 1.9 m.
+    await set("UPDATE dives SET visibility_meters = 0.5 WHERE id = 'd1'");
+    await set("UPDATE dives SET visibility_meters = 1.4 WHERE id = 'd2'");
+    await set("UPDATE dives SET visibility_meters = 1.97 WHERE id = 'd3'");
+    await set("UPDATE dives SET visibility_meters = 2.4 WHERE id = 'd4'");
+    await set("UPDATE dives SET visibility_meters = 1.9 WHERE id = 'd5'");
+    Future<Set<String>> m(String text) => ids(text, prefs: kMetricPrefs);
+
+    expect(await m('visibility < 1'), {'d1'});
+    expect(await m('visibility = 1'), isEmpty);
+    expect(await m('visibility = 0.5'), {'d1'});
+    expect(await m('visibility = 2'), {'d3', 'd4'});
+    expect(await m('visibility >= 2'), {'d3', 'd4'});
+    expect(await m('visibility < 2'), {'d1', 'd2', 'd5'});
+    expect(await m('visibility <= 1.9'), {'d1', 'd2', 'd5'});
+    // Explore, in feet: d1 is shown as 1.6 ft, under 2 ft.
+    expect(await explore('visibility', 'lt', 2), {'d1'});
+  });
 }

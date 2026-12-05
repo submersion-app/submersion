@@ -234,6 +234,7 @@ LoweredClause _number(QueryClause c, ExploreField field, UnitPrefs units) {
             field.dimension,
             units,
             decimals: field.field?.displayDecimals,
+            finerBelow: field.field?.finerBelow,
           );
     return grain == null
         ? NumberValue(ground(said), null)
@@ -242,6 +243,14 @@ LoweredClause _number(QueryClause c, ExploreField field, UnitPrefs units) {
             null,
             grain: grain,
             shown: said.toDouble(),
+            belowGrain: displayGrainBelow(
+              said,
+              saidUnit,
+              field.dimension,
+              units,
+              decimals: field.field?.displayDecimals,
+              finerBelow: field.field?.finerBelow,
+            ),
           );
   }
 
