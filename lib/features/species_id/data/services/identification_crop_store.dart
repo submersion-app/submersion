@@ -6,6 +6,8 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/core/services/export/shared/export_file_name.dart'
+    show isWindowsReservedName;
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
 
@@ -361,10 +363,17 @@ class IdentificationCropStore {
   /// The file or folder name of [id]: the id itself when it is a portable
   /// name everywhere, else `~` and its UTF-8 bytes in lowercase hex. A
   /// scratch media id (`scratch:<uuid>`) holds a colon, which Windows
-  /// refuses in a name. Hex, not base64, because the Windows and macOS file
-  /// systems ignore case, and two base64 names can differ only in case.
+  /// refuses in a name, and Windows refuses device names such as `NUL` or
+  /// `COM1` with any extension. Hex, not base64, because the Windows and
+  /// macOS file systems ignore case, and two base64 names can differ only
+  /// in case. An id is never stored as a `~` name itself: `~` is not
+  /// portable here, so such an id is encoded too and cannot meet another.
   static String _segmentForId(String id) {
-    if (_portableSegment.hasMatch(id) && !id.endsWith('.')) return id;
+    if (_portableSegment.hasMatch(id) &&
+        !id.endsWith('.') &&
+        !isWindowsReservedName(id.split('.').first)) {
+      return id;
+    }
     final hex = StringBuffer('~');
     for (final byte in utf8.encode(id)) {
       hex.write(byte.toRadixString(16).padLeft(2, '0'));

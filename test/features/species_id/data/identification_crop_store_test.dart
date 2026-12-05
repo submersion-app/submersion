@@ -184,6 +184,34 @@ void main() {
     expect(upper.path.toLowerCase(), isNot(lower.path.toLowerCase()));
   });
 
+  test('an id shaped like an encoded name never shares its file', () async {
+    // ':' is stored as `~3a`; the id `~3a` itself must land elsewhere.
+    final colon = await store.fileFor(':', 'i1');
+    final lookalike = await store.fileFor('~3a', 'i1');
+    expect(colon.path, isNot(lookalike.path));
+
+    await store.write('~3a', 'i1', jpeg);
+
+    expect(await store.presentAmong('~3a', ['i1']), {'i1'});
+    expect(await store.presentAmong(':', ['i1']), isEmpty);
+    expect(await store.mediaWithFiles(), ['~3a']);
+  });
+
+  test('a Windows device name is never a file or folder name', () async {
+    for (final id in ['NUL', 'con', 'COM1', 'lpt9', 'AUX.x']) {
+      final file = await store.fileFor(id, id);
+      final parts = p.split(file.path).reversed.take(2).toList();
+      expect(parts.first, startsWith('~'), reason: id);
+      expect(parts.last, startsWith('~'), reason: id);
+    }
+
+    await store.write('NUL', 'COM1', jpeg);
+
+    expect(await store.fileIds(), {
+      'NUL': ['COM1'],
+    });
+  });
+
   test('a malformed encoded file name is passed through unchanged', () async {
     final mediaDir = Directory(p.join((await store.root()).path, 'm1'));
     await mediaDir.create(recursive: true);
