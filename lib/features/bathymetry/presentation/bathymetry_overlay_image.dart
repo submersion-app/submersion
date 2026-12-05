@@ -150,6 +150,7 @@ Future<BathymetryOverlayData?> buildBathymetryOverlay({
           ),
           window: window,
           level: level,
+          minStep: 2 * ppc,
         ),
       );
     }
@@ -171,26 +172,49 @@ Future<BathymetryOverlayData?> buildBathymetryOverlay({
 
 /// The stretches of one contour line that lie inside [window], each as a
 /// labelled map path of at least two points.
+///
+/// Thinned to a vertex every [minStep] source pixels (the run's last point
+/// always kept): the map reprojects and re-places these paths on every frame
+/// of a pan, and placing a label needs only the line's coarse shape.
 Iterable<ContourLabelPath> _labelRuns(
   List<double> pointsEastNorth, {
   required LatLng Function(double east, double north) toLatLng,
   required LatLngBounds window,
   required ResolvedContourLevel level,
+  required double minStep,
 }) sync* {
   var run = <LatLng>[];
+  ({double e, double n})? lastKept;
+  LatLng? pending; // a skipped vertex, kept if it ends the run
   ContourLabelPath close(List<LatLng> points) => ContourLabelPath(
     points: List.unmodifiable(points),
     label: level.label,
     isMajor: level.isMajor,
   );
+  List<LatLng> finish() => [...run, ?pending];
   for (var i = 0; i < pointsEastNorth.length ~/ 2; i++) {
-    final point = toLatLng(pointsEastNorth[i * 2], pointsEastNorth[i * 2 + 1]);
-    if (window.contains(point)) {
-      run.add(point);
-    } else {
-      if (run.length >= 2) yield close(run);
+    final e = pointsEastNorth[i * 2];
+    final n = pointsEastNorth[i * 2 + 1];
+    final point = toLatLng(e, n);
+    if (!window.contains(point)) {
+      final points = finish();
+      if (points.length >= 2) yield close(points);
       run = <LatLng>[];
+      lastKept = null;
+      pending = null;
+      continue;
+    }
+    final last = lastKept;
+    if (last == null ||
+        (e - last.e) * (e - last.e) + (n - last.n) * (n - last.n) >=
+            minStep * minStep) {
+      run.add(point);
+      lastKept = (e: e, n: n);
+      pending = null;
+    } else {
+      pending = point;
     }
   }
-  if (run.length >= 2) yield close(run);
+  final points = finish();
+  if (points.length >= 2) yield close(points);
 }

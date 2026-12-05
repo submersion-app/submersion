@@ -93,4 +93,22 @@ void main() {
     await store.releaseRegion('region-a');
     expect(await BathymetryRegionPinStore(db).pinnedKeys(), isEmpty);
   });
+
+  test(
+    'a full cache cannot evict squares the download already fetched',
+    () async {
+      // A budget of one byte: every write evicts whatever is not kept.
+      final tight = RegionDepthStore(
+        repository: BathymetryRepository(
+          db: db,
+          resolver: BathymetryResolver(sources: [source]),
+          byteBudget: 1,
+        ),
+        pins: BathymetryRegionPinStore(db),
+      );
+      final pinned = await tight.downloadRegion('region-a', region);
+      final rows = await db.select(db.bathymetryCache).get();
+      expect(rows, hasLength(pinned));
+    },
+  );
 }

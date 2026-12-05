@@ -26,7 +26,7 @@ Future<BathymetryOverlayData?> _renderSquare(
   ({double lat, double lon}) cell, {
   required LatLngBounds clip,
 }) async {
-  final grid = await ref.watch(bathymetryGridProvider(cell).future);
+  final grid = await ref.watch(mapBathymetryGridProvider(cell).future);
   if (grid == null) return null;
   final appearance = ref.watch(settingsProvider.select(_mapAppearance));
   final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
@@ -47,9 +47,10 @@ Future<BathymetryOverlayData?> _renderSquare(
 }
 
 /// One lattice square of the map's view-following depth layer, cut to its
-/// tile. Kept for the session like [bathymetryGridProvider], so panning back
-/// over an area paints at once.
-final mapDepthSquareProvider =
-    FutureProvider.family<BathymetryOverlayData?, MapDepthSquare>(
+/// tile. Disposed once it leaves the screen, so the squares a diver has
+/// panned over do not pile up in memory; panning back renders again from
+/// the local grid cache.
+final mapDepthSquareProvider = FutureProvider.autoDispose
+    .family<BathymetryOverlayData?, MapDepthSquare>(
       (ref, square) => _renderSquare(ref, square.cell, clip: square.clip),
     );

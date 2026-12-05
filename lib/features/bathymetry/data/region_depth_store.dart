@@ -14,29 +14,30 @@ class RegionDepthStore {
 
   /// Fetches the depth squares under [region] (the central
   /// [kRegionDepthMaxSquares] of a larger one), [kDepthMaxInFlight] at a
-  /// time, and pins every one that arrived to [regionId]. Stops between
-  /// batches once [isCancelled] says so. Returns how many squares it pinned.
+  /// time, pinned to [regionId] as they are fetched. Stops between
+  /// batches once [isCancelled] says so. Returns how many squares arrived.
   Future<int> downloadRegion(
     String regionId,
     LatLngBounds region, {
     bool Function()? isCancelled,
   }) async {
     final squares = depthSquaresForRegion(region);
-    final keys = <String>[];
+    var pinned = 0;
     for (var i = 0; i < squares.length; i += kDepthMaxInFlight) {
       if (isCancelled?.call() ?? false) break;
-      await Future.wait([
+      final points = [
         for (final square in squares.skip(i).take(kDepthMaxInFlight))
-          () async {
-            final point = BathymetryRepository.cellPoint(square.cell);
-            if (await repository.getGrid(point) != null) {
-              keys.add(BathymetryRepository.keyFor(point));
-            }
-          }(),
-      ]);
+          BathymetryRepository.cellPoint(square.cell),
+      ];
+      // Pinned before the fetch: each fetch's write runs the cache's byte
+      // budget, which would otherwise evict this region's squares before
+      // they were pinned. A pin whose fetch finds no water or fails holds
+      // no row and costs nothing.
+      await pins.pin(regionId, points.map(BathymetryRepository.keyFor));
+      final grids = await Future.wait(points.map(repository.getGrid));
+      pinned += grids.nonNulls.length;
     }
-    await pins.pin(regionId, keys);
-    return keys.length;
+    return pinned;
   }
 
   /// Lets go of [regionId]'s depth (see [BathymetryRegionPinStore]).

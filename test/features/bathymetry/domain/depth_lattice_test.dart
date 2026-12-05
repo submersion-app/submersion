@@ -196,6 +196,24 @@ void main() {
       }
     });
 
+    test('an ocean-sized region is answered without walking it', () {
+      // Most of the Pacific: millions of lattice squares.
+      final region = box(-40.0, 150.0, 40.0, 179.0);
+      final watch = Stopwatch()..start();
+      final squares = depthSquaresForRegion(region);
+      final count = regionDepthSquareCount(region);
+      final partial = regionDepthIsPartial(region);
+      watch.stop();
+      expect(squares, hasLength(kRegionDepthMaxSquares));
+      expect(count, kRegionDepthMaxSquares);
+      expect(partial, isTrue);
+      expect(covered(region.center, [for (final s in squares) s.clip]), isTrue);
+      // The whole Pacific walked square by square took over 350 ms on a
+      // desktop, seconds on a phone; the window around the centre takes a
+      // few.
+      expect(watch.elapsedMilliseconds, lessThan(50));
+    });
+
     test('a region past 400 squares keeps the central 400', () {
       // About 300 by 300 km off Florida.
       final region = box(24.0, -82.0, 26.7, -79.0);

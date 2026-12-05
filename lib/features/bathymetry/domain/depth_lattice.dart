@@ -55,12 +55,27 @@ const int kRegionDepthMaxSquares = 400;
 
 /// The depth squares a region download saves: every lattice square under
 /// [region], nearest its centre first, at most [kRegionDepthMaxSquares].
-List<MapDepthSquare> depthSquaresForRegion(LatLngBounds region) =>
-    _nearestFirst(
-      _latticeSquares(region),
-      region.center,
-      kRegionDepthMaxSquares,
-    );
+///
+/// Only a window around the centre is walked, wide enough to hold the
+/// [kRegionDepthMaxSquares] nearest squares: an ocean-sized region holds
+/// millions of squares, and walking them all would stall the app.
+List<MapDepthSquare> depthSquaresForRegion(LatLngBounds region) {
+  final center = region.center;
+  const latHalf = _regionWindowSquares * _latQuanta * _quantum;
+  final lonHalf =
+      _regionWindowSquares * _lonQuantaAt(center.latitude) * _quantum;
+  final window = LatLngBounds.unsafe(
+    north: math.min(region.north, center.latitude + latHalf),
+    south: math.max(region.south, center.latitude - latHalf),
+    east: math.min(region.east, center.longitude + lonHalf),
+    west: math.max(region.west, center.longitude - lonHalf),
+  );
+  return _nearestFirst(_latticeSquares(window), center, kRegionDepthMaxSquares);
+}
+
+/// Squares from the centre to the edge of [depthSquaresForRegion]'s window:
+/// the 400 nearest squares fill a disc about 11 squares across its radius.
+const int _regionWindowSquares = 14;
 
 /// How many depth squares a download of [region] keeps. Stops counting at
 /// the cap.

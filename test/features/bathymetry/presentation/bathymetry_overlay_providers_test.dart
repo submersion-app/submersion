@@ -34,11 +34,14 @@ void main() {
   ProviderContainer container({BathymetryGrid? g}) {
     final c = ProviderContainer(
       overrides: [
-        bathymetryGridProvider.overrideWith((ref, cell) async => g),
+        mapBathymetryGridProvider.overrideWith((ref, cell) async => g),
         settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       ],
     );
     addTearDown(c.dispose);
+    // Squares are auto-disposed; a listener keeps each one alive across the
+    // reads a test makes, as the map layer's watch does.
+    c.listen(mapDepthSquareProvider(square), (_, _) {});
     return c;
   }
 
@@ -101,9 +104,34 @@ void main() {
         const LatLng(10.001, 20.001),
       ),
     );
+    c.listen(mapDepthSquareProvider(square()), (_, _) {});
     final first = await c.read(mapDepthSquareProvider(square()).future);
     final second = await c.read(mapDepthSquareProvider(square()).future);
     expect(first!.bounds, square().clip);
     expect(identical(first.pngBytes, second!.pngBytes), isTrue);
+  });
+
+  test('a square nobody reads any more is freed', () async {
+    final c = ProviderContainer(
+      overrides: [
+        mapBathymetryGridProvider.overrideWith((ref, cell) async => grid()),
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+      ],
+    );
+    addTearDown(c.dispose);
+    final other = MapDepthSquare(
+      cell: (lat: 11.0, lon: 21.0),
+      clip: LatLngBounds(
+        const LatLng(11.0, 21.0),
+        const LatLng(11.002, 21.002),
+      ),
+    );
+    final sub = c.listen(mapDepthSquareProvider(other), (_, _) {});
+    await c.read(mapDepthSquareProvider(other).future);
+    expect(c.exists(mapDepthSquareProvider(other)), isTrue);
+
+    sub.close();
+    await Future<void>.delayed(Duration.zero);
+    expect(c.exists(mapDepthSquareProvider(other)), isFalse);
   });
 }

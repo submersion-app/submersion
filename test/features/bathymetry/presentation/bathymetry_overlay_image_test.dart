@@ -243,6 +243,9 @@ void main() {
       // rows of 9 m and 11 m cell centres, at latitude 10.0045.
       final ten = paths.firstWhere((p) => p.label == '10 m');
       expect(ten.points.first.latitude, closeTo(10.0045, 1e-4));
+      // Thinned: the map reprojects label paths every frame, so they keep a
+      // point every two cells or so, not one per cell edge crossed.
+      expect(ten.points.length, lessThanOrEqualTo(6));
     },
   );
 }
