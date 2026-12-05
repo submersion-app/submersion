@@ -88,7 +88,6 @@ class CertificationCardRenderer {
       final logo = logoAsset == null ? null : await _loadLogo(logoAsset);
       if (logo != null) {
         _drawLogoPlate(canvas, logo, maxWidth: width / 2);
-        logo.dispose();
       } else {
         _drawText(
           canvas: canvas,
@@ -188,6 +187,8 @@ class CertificationCardRenderer {
       // End recording and convert to image
       final picture = recorder.endRecording();
       final image = await picture.toImage(width.toInt(), height.toInt());
+      // Released only once the picture is rasterised.
+      logo?.dispose();
       final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
       if (byteData == null) {

@@ -206,6 +206,11 @@ void main() {
       imageCache
         ..clear()
         ..clearLiveImages();
+      addTearDown(
+        () => imageCache
+          ..clear()
+          ..clearLiveImages(),
+      );
       await _pumpCard(tester, certification: _makeCert());
 
       expect(padiLogo(), findsOneWidget);
