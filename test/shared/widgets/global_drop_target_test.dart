@@ -686,53 +686,45 @@ void main() {
       },
     );
 
+    // Issue #5374: media is taken wherever a dive log is, not only on
+    // Media, a dive or a site.
     testWidgets(
-      'a photo dropped where media cannot go says where to drop it',
+      'a photo dropped on any other screen opens the library importer',
       variant: _macOS,
       (tester) async {
         final drops = <_MediaDrop>[];
         await tester.pumpWidget(_buildTestApp(mediaDrops: drops));
         await tester.pumpAndSettle();
 
-        await _triggerDrop(
-          tester,
-          drop([_dropItemFromBytes(_pngBytes, 'photo.png')]),
-        );
+        final photo = _dropItemFromBytes(_pngBytes, 'photo.png');
+        await _triggerDrop(tester, drop([photo]));
 
-        expect(drops, isEmpty);
-        expect(
-          find.text(
-            'To link photos and videos, drop them on Media, a dive or a '
-            'dive site',
-          ),
-          findsOneWidget,
-        );
-        expect(find.text('Unsupported file type'), findsNothing);
+        expect(drops, hasLength(1));
+        expect(drops.single.destination, const MediaDropDestination());
+        expect(drops.single.paths, [photo.path]);
+        expect(find.byType(SnackBar), findsNothing);
       },
     );
 
     testWidgets(
-      'a folder of photos dropped where media cannot go says where to drop it',
+      'a folder of photos dropped on any other screen opens the library '
+      'importer',
       variant: _macOS,
       (tester) async {
         final drops = <_MediaDrop>[];
         await tester.pumpWidget(_buildTestApp(mediaDrops: drops));
         await tester.pumpAndSettle();
 
-        _dropItemFromBytes(_pngBytes, 'P4204060.jpg');
+        final photo = _dropItemFromBytes(_pngBytes, 'P4204060.jpg');
         await _triggerDrop(
           tester,
           drop([DropItemDirectory(_tempDir.path, [])]),
         );
 
-        expect(drops, isEmpty);
-        expect(
-          find.text(
-            'To link photos and videos, drop them on Media, a dive or a '
-            'dive site',
-          ),
-          findsOneWidget,
-        );
+        expect(drops.single.destination, const MediaDropDestination());
+        expect(drops.single.paths, [photo.path]);
+        expect(drops.single.folderPaths, {photo.path});
+        expect(find.byType(SnackBar), findsNothing);
       },
     );
 
@@ -785,7 +777,7 @@ void main() {
     );
 
     testWidgets(
-      'a dive table with its details pane off does not',
+      'a dive table with its details pane off opens the library importer',
       variant: _macOS,
       (tester) async {
         final drops = await dropOnDiveList(
@@ -795,15 +787,19 @@ void main() {
           tableDetailsPane: false,
         );
 
-        expect(drops, isEmpty);
+        expect(drops.single.destination, const MediaDropDestination());
       },
     );
 
-    testWidgets('a narrow dive list does not', variant: _macOS, (tester) async {
-      final drops = await dropOnDiveList(tester, width: 900);
+    testWidgets(
+      'a narrow dive list opens the library importer',
+      variant: _macOS,
+      (tester) async {
+        final drops = await dropOnDiveList(tester, width: 900);
 
-      expect(drops, isEmpty);
-    });
+        expect(drops.single.destination, const MediaDropDestination());
+      },
+    );
 
     testWidgets(
       'a drop while a photo picker is open is turned away',

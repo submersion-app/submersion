@@ -24,9 +24,9 @@ class MediaDropDestination extends Equatable {
   List<Object?> get props => [target];
 }
 
-/// The [MediaDropDestination] for the screen on show at [context], or null
-/// when that screen does not take photos and videos.
-MediaDropDestination? mediaDropDestinationFor(
+/// The [MediaDropDestination] for the screen on show at [context]: the dive
+/// or site it shows, or the Media section's library importer anywhere else.
+MediaDropDestination mediaDropDestinationFor(
   BuildContext context,
   WidgetRef ref,
 ) {
@@ -73,52 +73,66 @@ bool isListDetailVisible({
 
 /// Pure form of [mediaDropDestinationFor], keyed on the deepest matched
 /// route's name rather than on the path, so a sibling route such as
-/// `/dives/new` or a page under a dive such as its editor never reads as a
-/// dive detail.
+/// `/dives/new` or a page under a dive such as its profile editor never reads
+/// as a dive detail.
 ///
 /// On wide layouts the dive and site lists show the selected item beside
 /// the list (`?selected=<id>`). That item is the destination only while its
 /// detail is on screen, which [isDetailVisible] answers for the route's
-/// section (`dives` or `sites`; see [isListDetailVisible]), and not while it
-/// is being edited or created.
-MediaDropDestination? mediaDropDestinationForRoute({
+/// section (`dives` or `sites`; see [isListDetailVisible]). It still is while
+/// the pane edits it (`&mode=edit`): the pane shows the item's own page,
+/// unlocked, whose open sitting holds the files until Save. The dive list's
+/// pane can show a site in the dive's place (`&site=<id>`), and then that
+/// site is the destination.
+///
+/// Every other screen, a create pane among them (its record is not saved,
+/// so it cannot own files), takes photos and videos into the library, where
+/// the importer matches each one to a dive by its capture time (issue
+/// #5374). Before that they earned a hint naming where to drop them.
+MediaDropDestination mediaDropDestinationForRoute({
   required String? routeName,
   required Map<String, String> pathParameters,
   required Uri uri,
   required bool Function(String sectionKey) isDetailVisible,
 }) {
+  const library = MediaDropDestination();
   switch (routeName) {
-    case 'media':
-      return const MediaDropDestination();
     case 'diveDetail':
       final diveId = pathParameters['diveId'];
       return diveId == null
-          ? null
+          ? library
           : MediaDropDestination(target: DiveAttachTarget(diveId));
     case 'siteDetail':
       final siteId = pathParameters['siteId'];
       return siteId == null
-          ? null
+          ? library
           : MediaDropDestination(target: SiteAttachTarget(siteId));
     case 'dives':
       final diveId = isDetailVisible('dives') ? _selectedDetailId(uri) : null;
-      return diveId == null
-          ? null
-          : MediaDropDestination(target: DiveAttachTarget(diveId));
+      if (diveId == null) return library;
+      final siteId = _nonEmpty(uri.queryParameters['site']);
+      return MediaDropDestination(
+        target: siteId == null
+            ? DiveAttachTarget(diveId)
+            : SiteAttachTarget(siteId),
+      );
     case 'sites':
       final siteId = isDetailVisible('sites') ? _selectedDetailId(uri) : null;
       return siteId == null
-          ? null
+          ? library
           : MediaDropDestination(target: SiteAttachTarget(siteId));
   }
-  return null;
+  return library;
 }
 
-/// The id of the item a list has selected in view mode, if any.
+/// The id of the item a list's pane shows, viewed or edited, if any. A
+/// create pane (`mode=new`) shows a record that does not exist yet.
 String? _selectedDetailId(Uri uri) {
   final query = uri.queryParameters;
-  final selected = query['selected'];
-  if (selected == null || selected.isEmpty) return null;
-  if (query.containsKey('mode')) return null;
-  return selected;
+  final mode = query['mode'];
+  if (mode != null && mode != 'edit') return null;
+  return _nonEmpty(query['selected']);
 }
+
+String? _nonEmpty(String? value) =>
+    value == null || value.isEmpty ? null : value;

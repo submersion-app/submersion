@@ -39895,10 +39895,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dropTarget_error_readFailed => 'ファイルを読み込めませんでした';
 
   @override
-  String get dropTarget_error_mediaNeedsDestination =>
-      '写真や動画をリンクするには、メディア、ダイブ、ダイブサイトのいずれかにドロップしてください';
-
-  @override
   String dropTarget_error_someUnreadable(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
