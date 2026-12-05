@@ -17,6 +17,9 @@ import 'package:submersion/features/query/presentation/widgets/query_sheet_secti
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_location_filter_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/service_due_within_picker.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -64,6 +67,11 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
   EquipmentStatus? _status;
   bool _allStatuses = false;
   ServiceDueFilter? _serviceDue;
+
+  /// The "Due within" window (#1713): the last valid one, kept while another
+  /// choice is lit so re-picking the chip restores it. Written only with
+  /// [ServiceDueFilter.withinDays].
+  int _withinDays = kDefaultServiceDueWithinDays;
   EquipmentType? _type;
   List<EquipmentAttrCondition> _attrConditions = const [];
   Set<String> _tagIds = const {};
@@ -81,6 +89,7 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
     _status = filter.status;
     _allStatuses = filter.allStatuses;
     _serviceDue = filter.serviceDue;
+    _withinDays = filter.serviceDueWithinDays ?? kDefaultServiceDueWithinDays;
     _type = filter.type;
     _attrConditions = filter.attrConditions;
     _tagIds = filter.tagIds;
@@ -272,9 +281,7 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
             ),
             // The severities are the states the home strip's service chips
             // seed, so the diver can reach and re-select them by hand.
-            for (final severity in ServiceDueFilter.values.where(
-              (s) => s != ServiceDueFilter.withinDays,
-            ))
+            for (final severity in ServiceDueFilter.values)
               ChoiceChip(
                 key: ValueKey(
                   'equipment_filter_status_${_severityKey(severity)}',
@@ -308,6 +315,15 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
               ),
           ],
         ),
+        // The window of the "Due within" choice (#1713), only while it is
+        // the choice.
+        if (_serviceDue == ServiceDueFilter.withinDays) ...[
+          const SizedBox(height: Spacing.s16),
+          ServiceDueWithinPicker(
+            days: _withinDays,
+            onChanged: (days) => setState(() => _withinDays = days),
+          ),
+        ],
       ],
     );
   }
@@ -439,6 +455,9 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
     status: _status,
     allStatuses: _allStatuses,
     serviceDue: _serviceDue,
+    serviceDueWithinDays: _serviceDue == ServiceDueFilter.withinDays
+        ? _withinDays
+        : null,
     type: _type,
     attrConditions: _attrConditions,
     tagIds: _tagIds,

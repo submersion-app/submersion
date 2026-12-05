@@ -486,6 +486,128 @@ void main() {
       expect(applied.status, EquipmentStatus.retired);
     });
 
+    group('Due within N days (#1713)', () {
+      final withinChip = find.byKey(
+        const ValueKey('equipment_filter_status_serviceDueWithin'),
+      );
+      Finder preset(int days) => find.byKey(
+        ValueKey('equipment_filter_serviceDueWithin_preset_$days'),
+      );
+      final field = find.byKey(
+        const ValueKey('equipment_filter_serviceDueWithin_field'),
+      );
+      final apply = find.byKey(const ValueKey('equipment_filter_apply'));
+
+      testWidgets('Due within opens at 30 days and applies the chosen preset', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await _container();
+
+        await _openSheet(tester, container);
+        expect(preset(30), findsNothing);
+        await tester.tap(withinChip);
+        await tester.pumpAndSettle();
+        expect(_isSelected(tester, withinChip), isTrue);
+        for (final d in [7, 14, 30, 90]) {
+          expect(_isSelected(tester, preset(d)), d == 30, reason: '$d');
+        }
+        expect(
+          find.text(
+            'Overdue gear, plus anything with a date due in the next 30 days.',
+          ),
+          findsOneWidget,
+        );
+        await tester.tap(preset(14));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).controller!.text, '14');
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
+
+        final applied = container.read(equipmentFilterProvider);
+        expect(applied.serviceDue, ServiceDueFilter.withinDays);
+        expect(applied.serviceDueWithinDays, 14);
+      });
+
+      testWidgets('a typed window applies, an invalid one keeps the last', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await _container(
+          filter: const EquipmentFilterState(
+            serviceDue: ServiceDueFilter.withinDays,
+            serviceDueWithinDays: 45,
+          ),
+        );
+
+        await _openSheet(tester, container);
+        expect(_isSelected(tester, withinChip), isTrue);
+        expect(tester.widget<TextField>(field).controller!.text, '45');
+        for (final d in [7, 14, 30, 90]) {
+          expect(_isSelected(tester, preset(d)), isFalse, reason: '$d');
+        }
+        for (final bad in ['0', '4000', '']) {
+          await tester.enterText(field, bad);
+          await tester.pumpAndSettle();
+          expect(
+            find.text('Enter a whole number from 1 to 3650'),
+            findsOneWidget,
+            reason: bad,
+          );
+        }
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(equipmentFilterProvider).serviceDueWithinDays,
+          45,
+        );
+
+        await _openSheet(tester, container);
+        await tester.enterText(field, '7');
+        await tester.pumpAndSettle();
+        expect(find.text('Enter a whole number from 1 to 3650'), findsNothing);
+        expect(_isSelected(tester, preset(7)), isTrue);
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
+        expect(container.read(equipmentFilterProvider).serviceDueWithinDays, 7);
+      });
+
+      testWidgets('the field takes digits only', (tester) async {
+        _useTallSurface(tester);
+        final container = await _container();
+
+        await _openSheet(tester, container);
+        await tester.tap(withinChip);
+        await tester.pumpAndSettle();
+        await tester.enterText(field, '2a1');
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).controller!.text, '21');
+      });
+
+      testWidgets('the block hides when another status is chosen', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await _container();
+
+        await _openSheet(tester, container);
+        await tester.tap(withinChip);
+        await tester.pumpAndSettle();
+        expect(field, findsOneWidget);
+        await tester.tap(_statusChip(EquipmentStatus.retired));
+        await tester.pumpAndSettle();
+        expect(field, findsNothing);
+        expect(_isSelected(tester, withinChip), isFalse);
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
+
+        final applied = container.read(equipmentFilterProvider);
+        expect(applied.serviceDue, isNull);
+        expect(applied.serviceDueWithinDays, isNull);
+        expect(applied.status, EquipmentStatus.retired);
+      });
+    });
+
     testWidgets('needsService is not offered as a status', (tester) async {
       // The computed Service Due choice is what divers mean by it.
       _useTallSurface(tester);

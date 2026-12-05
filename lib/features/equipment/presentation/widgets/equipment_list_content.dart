@@ -1189,7 +1189,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             const SizedBox(width: 8),
             if (filter.serviceDue != null)
               _buildActiveFilterChip(
-                filter.serviceDue!.localizedName(context.l10n),
+                filter.serviceDue!.localizedName(
+                  context.l10n,
+                  days: filter.serviceDueWithinDays,
+                ),
                 () => ref.read(equipmentFilterProvider.notifier).state = filter
                     .copyWith(clearStatus: true),
               ),
@@ -1582,7 +1585,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         filter.type!.localizedName(context.l10n),
       );
     } else if (filter.serviceDue != null) {
-      filterText = filter.serviceDue!.emptyStateFilterText(context.l10n);
+      filterText = filter.serviceDue!.emptyStateFilterText(
+        context.l10n,
+        days: filter.serviceDueWithinDays,
+      );
     } else if (filter.status == null) {
       filterText = context.l10n.equipment_list_emptyState_filterText_equipment;
     } else {
@@ -1614,7 +1620,10 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 : blameCategory
                 ? context.l10n.equipment_list_emptyState_noTypeMatch
                 : filter.serviceDue != null
-                ? filter.serviceDue!.emptyStateSubtitle(context.l10n)
+                ? filter.serviceDue!.emptyStateSubtitle(
+                    context.l10n,
+                    days: filter.serviceDueWithinDays,
+                  )
                 : filter.status != null
                 ? context.l10n.equipment_list_emptyState_noStatusMatch
                 : context.l10n.equipment_list_emptyState_addPrompt,
