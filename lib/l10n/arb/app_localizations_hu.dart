@@ -69032,6 +69032,84 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'In your gear: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in your gear',
+      one: '$count item in your gear',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Specs';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'The catalogue has no specs for this model yet.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'Also known as';
+
+  @override
+  String get equipment_catalogueModel_links => 'Maker\'s pages';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Sources';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'From $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Gives $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Source page';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Similar models';
+
+  @override
+  String get equipment_catalogueModel_addToGear => 'Add to my gear';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => 'Add to wanted';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection =>
+      'Suggest a correction';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'Use this model';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'This model isn\'t in the catalogue on this device.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Browse the catalogue';
+
+  @override
   String get equipment_manufacturer_title => 'A gyártótól';
 
   @override

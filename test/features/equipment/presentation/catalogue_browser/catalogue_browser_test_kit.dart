@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/presentation/catalogue_browser/cat
 import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/catalogue_gear_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -54,13 +55,14 @@ Future<CatalogueHarness> pumpCatalogueRoute(
   String location = '/equipment/catalogue',
   Size size = const Size(390, 844),
   Map<String, List<EquipmentItem>> gear = const {},
+  AppSettings settings = const AppSettings(),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
   addTearDown(tester.view.reset);
   final harness = CatalogueHarness();
   final overrides = await getBaseOverrides(
-    settingsNotifier: MockSettingsNotifier(),
+    settingsNotifier: MockSettingsNotifier(settings),
   );
   harness.router = GoRouter(
     initialLocation: location,
@@ -107,6 +109,45 @@ Future<CatalogueHarness> pumpCatalogueRoute(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return harness;
+}
+
+/// Pumps [child] alone over [catalogue], for a page shown outside the
+/// router (pick mode).
+Future<CatalogueHarness> pumpCatalogueWidget(
+  WidgetTester tester, {
+  required EquipmentCatalogue catalogue,
+  required Widget child,
+  Size size = const Size(390, 844),
+  Map<String, List<EquipmentItem>> gear = const {},
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.reset);
+  final harness = CatalogueHarness();
+  final overrides = await getBaseOverrides(
+    settingsNotifier: MockSettingsNotifier(),
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...overrides,
+        equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+        catalogueGearByRecordProvider.overrideWith((ref) async => gear),
+        equipmentWebLinkLaunchProvider.overrideWithValue((uri) async {
+          harness.launched.add(uri);
+          return true;
+        }),
+      ].cast(),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: child,
       ),
     ),
   );

@@ -1,0 +1,212 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import 'catalogue_browser_test_kit.dart';
+
+void main() {
+  final al1200 = EquipmentCatalogueRecord(
+    id: 'bigblue-al1200np',
+    manufacturer: 'Bigblue',
+    manufacturerAliases: const ['Big Blue'],
+    model: 'AL1200NP',
+    aliases: const ['AL 1200 NP'],
+    type: EquipmentType.light,
+    attributes: const {'lumens': 1200, 'depth_rating_m': 100},
+    links: const EquipmentCatalogueLinks(product: 'https://bigblue.example/p'),
+    sources: [
+      EquipmentCatalogueSource(
+        url: 'https://bigblue.example/p',
+        publisher: CataloguePublisher.manufacturer,
+        checked: DateTime.utc(2026, 11, 27),
+        fields: const {'attributes.lumens', 'links.product'},
+      ),
+    ],
+  );
+  final close = catalogueLight(
+    'kraken-hydra',
+    'Kraken Sports',
+    'Hydra 1500',
+    attributes: {'lumens': 1500},
+  );
+  final bare = catalogueLight('aqua-zeta', 'Aqua Lung', 'Zeta');
+  final catalogue = catalogueOf([al1200, close, bare]);
+  const page = '/equipment/catalogue/bigblue-al1200np';
+
+  testWidgets('shows the specs, other names, links and sources', (
+    tester,
+  ) async {
+    await pumpCatalogueRoute(tester, catalogue: catalogue, location: page);
+    expect(find.text('AL1200NP'), findsWidgets);
+    expect(find.text('Lumens'), findsWidgets);
+    expect(find.text('1200'), findsOneWidget);
+    expect(find.text('100 m'), findsOneWidget);
+    expect(find.text('AL 1200 NP, Big Blue'), findsOneWidget);
+    expect(find.text('Product page'), findsOneWidget);
+    expect(
+      find.text('From the manufacturer, checked Nov 27, 2026'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a depth follows the diver units', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: page,
+      settings: const AppSettings(depthUnit: DepthUnit.feet),
+    );
+    expect(find.text('328.1 ft'), findsOneWidget);
+  });
+
+  testWidgets('a model with no specs says so', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '/equipment/catalogue/aqua-zeta',
+    );
+    expect(
+      find.text('The catalogue has no specs for this model yet.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('lists the closest models of its type', (tester) async {
+    await pumpCatalogueRoute(tester, catalogue: catalogue, location: page);
+    await tester.scrollUntilVisible(find.text('Similar models'), 300);
+    expect(find.text('Kraken Sports Hydra 1500'), findsOneWidget);
+    // Shares no spec: never listed as similar.
+    expect(find.text('Aqua Lung Zeta'), findsNothing);
+  });
+
+  testWidgets('hides similar models when none share a spec', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '/equipment/catalogue/aqua-zeta',
+    );
+    expect(find.text('Similar models'), findsNothing);
+  });
+
+  testWidgets('one item in your gear is named, and opens', (tester) async {
+    final harness = await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: page,
+      gear: const {
+        'bigblue-al1200np': [
+          EquipmentItem(id: 'e1', name: 'Primary', type: EquipmentType.light),
+        ],
+      },
+    );
+    expect(find.text('In your gear: Primary'), findsOneWidget);
+    await tester.tap(find.text('In your gear: Primary'));
+    await tester.pumpAndSettle();
+    expect(harness.pushed, ['/equipment/e1']);
+  });
+
+  testWidgets('several items are counted, with a status that is not active', (
+    tester,
+  ) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: page,
+      gear: const {
+        'bigblue-al1200np': [
+          EquipmentItem(id: 'e1', name: 'Primary', type: EquipmentType.light),
+          EquipmentItem(
+            id: 'e2',
+            name: 'Old light',
+            type: EquipmentType.light,
+            status: EquipmentStatus.sold,
+          ),
+        ],
+      },
+    );
+    expect(find.text('2 items in your gear'), findsOneWidget);
+    expect(find.text('Old light · Sold'), findsOneWidget);
+  });
+
+  testWidgets('Add to wanted starts a wanted item of the model', (
+    tester,
+  ) async {
+    final harness = await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: page,
+    );
+    await tester.scrollUntilVisible(find.text('Add to wanted'), 300);
+    await tester.tap(find.text('Add to wanted'));
+    await tester.pumpAndSettle();
+    expect(harness.pushed, [
+      '/equipment/new?type=light&catalogue=bigblue-al1200np&status=wanted',
+    ]);
+  });
+
+  testWidgets('Add to my gear starts an item of the model', (tester) async {
+    final harness = await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: page,
+    );
+    await tester.scrollUntilVisible(find.text('Add to my gear'), 300);
+    await tester.tap(find.text('Add to my gear'));
+    await tester.pumpAndSettle();
+    expect(harness.pushed, [
+      '/equipment/new?type=light&catalogue=bigblue-al1200np',
+    ]);
+  });
+
+  testWidgets('an id this device lacks says so', (tester) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '/equipment/catalogue/gone-model',
+    );
+    expect(
+      find.text("This model isn't in the catalogue on this device."),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('in pick mode the page offers Use this model only', (
+    tester,
+  ) async {
+    EquipmentCatalogueRecord? picked;
+    await pumpCatalogueWidget(
+      tester,
+      catalogue: catalogue,
+      child: CatalogueModelPage(
+        recordId: 'bigblue-al1200np',
+        onPick: (record) => picked = record,
+      ),
+    );
+    expect(find.text('Add to my gear'), findsNothing);
+    expect(find.text('Add to wanted'), findsNothing);
+    await tester.scrollUntilVisible(find.text('Use this model'), 300);
+    await tester.tap(find.text('Use this model'));
+    expect(picked, al1200);
+  });
+
+  testWidgets('a long name fits a phone', (tester) async {
+    final long = catalogueOf([
+      catalogueLight(
+        'long',
+        'Extraordinarily Long Maker Name Industries',
+        'Ultra Wide Beam Primary Canister Light Pro Max 9000 Edition',
+      ),
+    ]);
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: long,
+      location: '/equipment/catalogue/long',
+    );
+    expect(tester.takeException(), isNull);
+  });
+}

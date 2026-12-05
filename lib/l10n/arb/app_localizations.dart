@@ -108270,6 +108270,120 @@ abstract class AppLocalizations {
   /// **'{label} {value}'**
   String equipment_catalogueBrowser_specPair(String label, String value);
 
+  /// No description provided for @equipment_catalogueModel_makerAndType.
+  ///
+  /// In en, this message translates to:
+  /// **'{maker} · {type}'**
+  String equipment_catalogueModel_makerAndType(String maker, String type);
+
+  /// No description provided for @equipment_catalogueModel_inYourGearOne.
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear: {name}'**
+  String equipment_catalogueModel_inYourGearOne(String name);
+
+  /// No description provided for @equipment_catalogueModel_inYourGearMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} item in your gear} other{{count} items in your gear}}'**
+  String equipment_catalogueModel_inYourGearMany(int count);
+
+  /// No description provided for @equipment_catalogueModel_itemWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {status}'**
+  String equipment_catalogueModel_itemWithStatus(String name, String status);
+
+  /// No description provided for @equipment_catalogueModel_specs.
+  ///
+  /// In en, this message translates to:
+  /// **'Specs'**
+  String get equipment_catalogueModel_specs;
+
+  /// No description provided for @equipment_catalogueModel_noSpecs.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalogue has no specs for this model yet.'**
+  String get equipment_catalogueModel_noSpecs;
+
+  /// No description provided for @equipment_catalogueModel_aliases.
+  ///
+  /// In en, this message translates to:
+  /// **'Also known as'**
+  String get equipment_catalogueModel_aliases;
+
+  /// No description provided for @equipment_catalogueModel_links.
+  ///
+  /// In en, this message translates to:
+  /// **'Maker\'s pages'**
+  String get equipment_catalogueModel_links;
+
+  /// No description provided for @equipment_catalogueModel_sources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get equipment_catalogueModel_sources;
+
+  /// No description provided for @equipment_catalogueModel_sourceUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'From {publisher}'**
+  String equipment_catalogueModel_sourceUndated(String publisher);
+
+  /// No description provided for @equipment_catalogueModel_sourceFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives {fields}'**
+  String equipment_catalogueModel_sourceFields(String fields);
+
+  /// No description provided for @equipment_catalogueModel_sourcePage.
+  ///
+  /// In en, this message translates to:
+  /// **'Source page'**
+  String get equipment_catalogueModel_sourcePage;
+
+  /// No description provided for @equipment_catalogueModel_similar.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar models'**
+  String get equipment_catalogueModel_similar;
+
+  /// No description provided for @equipment_catalogueModel_addToGear.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my gear'**
+  String get equipment_catalogueModel_addToGear;
+
+  /// No description provided for @equipment_catalogueModel_addToWanted.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to wanted'**
+  String get equipment_catalogueModel_addToWanted;
+
+  /// No description provided for @equipment_catalogueModel_suggestCorrection.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest a correction'**
+  String get equipment_catalogueModel_suggestCorrection;
+
+  /// No description provided for @equipment_catalogueModel_useThisModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this model'**
+  String get equipment_catalogueModel_useThisModel;
+
+  /// No description provided for @equipment_catalogueModel_notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This model isn\'t in the catalogue on this device.'**
+  String get equipment_catalogueModel_notFound;
+
+  /// No description provided for @equipment_catalogueModel_browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse the catalogue'**
+  String get equipment_catalogueModel_browse;
+
   /// No description provided for @equipment_manufacturer_title.
   ///
   /// In en, this message translates to:

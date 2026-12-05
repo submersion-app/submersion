@@ -9,7 +9,10 @@ import 'package:submersion/features/equipment/domain/catalogue/catalogue_browse.
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_filters.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_state.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_view.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_record_row.dart';
 import 'package:submersion/features/equipment/presentation/providers/catalogue_gear_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
@@ -124,7 +127,17 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
       setState(() => _selectedId = record.id);
       return;
     }
-    context.push('/equipment/catalogue/${Uri.encodeComponent(record.id)}');
+    final onPick = widget.onPick;
+    if (onPick != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              CatalogueModelPage(recordId: record.id, onPick: onPick),
+        ),
+      );
+      return;
+    }
+    context.push(catalogueRecordLocation(record.id));
   }
 
   void _suggestModel() {}
@@ -175,12 +188,7 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
           if (!widget.isPicking && _ticked.length >= 2)
             TextButton(
               key: const ValueKey('catalogue-compare'),
-              onPressed: () => context.push(
-                Uri(
-                  path: '/equipment/catalogue/compare',
-                  queryParameters: {'ids': _ticked.join(',')},
-                ).toString(),
-              ),
+              onPressed: () => context.push(catalogueCompareLocation(_ticked)),
               child: Text(
                 l10n.equipment_catalogueBrowser_compare(_ticked.length),
               ),
@@ -196,7 +204,13 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
                 Expanded(
                   child: selected == null
                       ? _Message(l10n.equipment_catalogueBrowser_choosePrompt)
-                      : _SelectedModel(record: selected),
+                      : CatalogueModelView(
+                          key: ValueKey('catalogue-pane-${selected.id}'),
+                          recordId: selected.id,
+                          onPick: widget.onPick,
+                          onOpenRecord: (other) =>
+                              setState(() => _selectedId = other.id),
+                        ),
                 ),
               ],
             ),
@@ -330,19 +344,6 @@ class _NoMatch extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The chosen model beside the list on a wide window.
-class _SelectedModel extends StatelessWidget {
-  const _SelectedModel({required this.record});
-
-  final EquipmentCatalogueRecord record;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(Spacing.s16),
-    child: Text(record.model, style: Theme.of(context).textTheme.titleLarge),
-  );
 }
 
 class _Message extends StatelessWidget {

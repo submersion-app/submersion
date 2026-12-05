@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_page.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
 
 /// The catalogue browser's address (issue #5301).
 const String kCatalogueBrowserPath = '/equipment/catalogue';
@@ -47,6 +48,14 @@ List<RouteBase> catalogueBrowserRoutes() => [
         initialWords: query['words'],
       );
     },
+    routes: [
+      GoRoute(
+        path: ':recordId',
+        name: 'equipmentCatalogueModel',
+        builder: (context, state) =>
+            CatalogueModelPage(recordId: state.pathParameters['recordId']!),
+      ),
+    ],
   ),
 ];
 
