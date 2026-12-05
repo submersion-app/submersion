@@ -571,12 +571,17 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
             // stays in the semaphore and ends the wait at once, where draining
             // after the check would discard it and sit out the whole deadline.
             drainSemaphore(writeReadySemaphore)
+            // The disconnect handler closes the buffer before it signals, so
+            // a drop before the drain is seen here and one after it ends the
+            // wait below and is seen after it.
+            if packetBuffer.isClosed { return linkLostDuringWrite() }
             if !peripheral.canSendWriteWithoutResponse {
                 if writeReadySemaphore.wait(timeout: deadline) == .timedOut {
                     NativeLogger.w("BleIoStream", category: "BLE",
                         "write blocked waiting for canSendWriteWithoutResponse")
                     return Int32(LIBDC_STATUS_TIMEOUT)
                 }
+                if packetBuffer.isClosed { return linkLostDuringWrite() }
             }
             NativeLogger.d("BleIoStream", category: "BLE",
                 "write withoutResponse \(characteristic.uuid.uuidString)"
@@ -587,6 +592,14 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
         }
         actual.pointee = writeData.count
         return Int32(LIBDC_STATUS_SUCCESS)
+    }
+
+    /// The link dropped while a write was being sent: report the I/O error now
+    /// rather than as a timeout, as a read does (issue #2902).
+    private func linkLostDuringWrite() -> Int32 {
+        NativeLogger.w("BleIoStream", category: "BLE",
+            "write abandoned: the link to the computer dropped")
+        return Int32(LIBDC_STATUS_IO)
     }
 
     private func performPurge(direction: UInt32) -> Int32 {
@@ -1262,6 +1275,15 @@ extension BleIoStream: CBCentralManagerDelegate {
             withReadPoll { $0.close() }
             packetBuffer.close()
         }
+        // A write waiting on the computer gets no completion or ready signal
+        // once the link is down either, so it would sit out its deadline (or
+        // wait forever with no timeout). Fail a with-response write with the
+        // disconnect, and wake a write-without-response wait, which then sees
+        // the closed packet buffer. Both run after the close above. A signal
+        // left with no waiter is drained by the next write before it waits.
+        lastWriteError = error ?? CBError(.peripheralDisconnected)
+        writeSemaphore.signal()
+        writeReadySemaphore.signal()
     }
 
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {

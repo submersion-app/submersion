@@ -22,10 +22,14 @@ object BleWriteChunks {
     // ATT opcode (1) plus attribute handle (2).
     private const val ATT_WRITE_HEADER = 3
 
+    // The largest attribute value ATT allows. At Android's 517-byte MTU the
+    // payload would be 514, but BluetoothGatt refuses any value over 512.
+    private const val MAX_ATTRIBUTE_VALUE = 512
+
     fun split(data: ByteArray, mtu: Int, withoutResponse: Boolean): List<ByteArray> {
         // Nothing below the ATT minimum is a real MTU; fall back to it so a
         // bad value can never produce a zero-byte payload.
-        val payload = maxOf(mtu, DEFAULT_MTU) - ATT_WRITE_HEADER
+        val payload = minOf(maxOf(mtu, DEFAULT_MTU) - ATT_WRITE_HEADER, MAX_ATTRIBUTE_VALUE)
         if (!withoutResponse || data.size <= payload) return listOf(data)
         return (data.indices step payload).map { start ->
             data.copyOfRange(start, minOf(start + payload, data.size))

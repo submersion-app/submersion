@@ -59,6 +59,13 @@ do {
     expect(chunks.map(\.count) == [20, 20, 5], "implausible: falls back to 20 bytes")
 }
 
+// 6a. No piece exceeds 512 bytes, the largest attribute value ATT allows,
+// whatever limit CoreBluetooth reports.
+do {
+    let chunks = BleWriteChunks.split(bytes(600), maxLength: 524)
+    expect(chunks.map(\.count) == [512, 88], "cap: pieces never exceed 512 bytes")
+}
+
 // 6. An empty write goes out as is.
 do {
     let chunks = BleWriteChunks.split(Data(), maxLength: 20)

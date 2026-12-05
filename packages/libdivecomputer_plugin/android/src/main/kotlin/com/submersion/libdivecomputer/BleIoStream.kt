@@ -1199,9 +1199,17 @@ class BleIoStream(
             // One deadline for all the pieces, so a split write never waits
             // longer than libdivecomputer asked for.
             val deadline = if (timeout == Long.MAX_VALUE) Long.MAX_VALUE else nowMs() + timeout
-            for (chunk in chunks) {
+            for ((index, chunk) in chunks.withIndex()) {
                 val remaining = if (deadline == Long.MAX_VALUE) Long.MAX_VALUE
                 else (deadline - nowMs()).coerceAtLeast(0L)
+                // A later piece with no time left is never put on the wire:
+                // its wait would fail at once, and the gate would then be
+                // handed back while Android still counts the write pending.
+                if (index > 0 && remaining == 0L) {
+                    NativeLogger.e(TAG, "BLE",
+                        "write: timed out after $index of ${chunks.size} packets")
+                    return -1
+                }
                 if (writeLocked(char, g, chunk, withoutResponse, remaining) < 0) return -1
             }
             return data.size
@@ -1307,8 +1315,8 @@ class BleIoStream(
         creditsOpen = false
         creditTopUpInFlight = false
         setupStep = SetupStep.NONE
-        // A reconnect on this object negotiates afresh; a value left from
-        // this link must not size the next one's writes.
+        // Back to the initial state with the rest of the link's settings, so
+        // nothing sizes a write from an MTU this stream no longer has.
         negotiatedMtu = BleWriteChunks.DEFAULT_MTU
     }
 

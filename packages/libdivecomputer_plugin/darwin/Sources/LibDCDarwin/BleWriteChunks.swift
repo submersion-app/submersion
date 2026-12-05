@@ -19,10 +19,14 @@ enum BleWriteChunks {
     /// exchange raises it.
     static let minimumPayload = 20
 
+    /// The largest attribute value ATT allows. A large MTU can report a
+    /// longer payload, but no single write may carry more than this.
+    static let maximumAttributeValue = 512
+
     static func split(_ data: Data, maxLength: Int) -> [Data] {
         // Nothing below the ATT minimum is a real limit; fall back to it so a
         // bad value can never produce zero-byte pieces.
-        let payload = max(maxLength, minimumPayload)
+        let payload = min(max(maxLength, minimumPayload), maximumAttributeValue)
         guard data.count > payload else { return [data] }
         return stride(from: data.startIndex, to: data.endIndex, by: payload).map { start in
             Data(data[start..<min(start + payload, data.endIndex)])

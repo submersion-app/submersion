@@ -62,6 +62,14 @@ class BleWriteChunksTest {
     }
 
     @Test
+    fun aPieceNeverExceedsTheLargestAttributeValue() {
+        // At Android's 517-byte MTU the ATT payload is 514, but no attribute
+        // value may exceed 512 bytes and BluetoothGatt refuses a longer one.
+        val chunks = BleWriteChunks.split(bytes(600), mtu = 517, withoutResponse = true)
+        assertEquals(listOf(512, 88), chunks.map { it.size })
+    }
+
+    @Test
     fun anEmptyWriteGoesOutAsIs() {
         val chunks = BleWriteChunks.split(ByteArray(0), mtu = 23, withoutResponse = true)
         assertEquals(1, chunks.size)
