@@ -239,8 +239,15 @@ void main() {
     testWidgets('as a banner, draws in the banner colours', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
       final scheme = Theme.of(tester.element(prompt)).colorScheme;
+      // A Text with a semantics label wraps its paragraph in Semantics, so
+      // find the RichText below it rather than the Text's own render object.
       Color? textColor(String text) => tester
-          .renderObject<RenderParagraph>(find.text(text))
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(text),
+              matching: find.byType(RichText),
+            ),
+          )
           .text
           .style
           ?.color;
@@ -285,6 +292,14 @@ void main() {
           matching: find.widgetWithText(TextButton, 'Set up'),
         );
         expect(setUp, findsOneWidget);
+        // A screen reader hears what it sets up, not a bare "Set up".
+        expect(
+          find.descendant(
+            of: setUp,
+            matching: find.bySemanticsLabel('Set up Species identification'),
+          ),
+          findsOneWidget,
+        );
         await tester.tap(setUp);
         await tester.pumpAndSettle();
         expect(find.text('identification'), findsOneWidget);

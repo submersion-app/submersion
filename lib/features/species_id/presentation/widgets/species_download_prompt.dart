@@ -57,6 +57,10 @@ class SpeciesDownloadPrompt extends ConsumerWidget {
           TileSubtitleAction(
             actionKey: const ValueKey('species_download_prompt_set_up'),
             label: l10n.speciesId_downloadPrompt_setUp,
+            // Names what it sets up, as the Settings rows' Set up does.
+            semanticsLabel: l10n.settings_data_setUpFeature(
+              l10n.settings_speciesId_title,
+            ),
             onPressed: () => _open(context),
           ),
         ],
