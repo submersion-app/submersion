@@ -1613,13 +1613,13 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                 context,
               ).colorScheme.primary.withValues(alpha: 0.5),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             Text(
               context.l10n.equipment_list_emptyState_noEquipment(filterText),
               style: Theme.of(context).textTheme.headlineSmall,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Text(
               blameTags
                   ? context.l10n.equipment_list_emptyState_noTagMatch
@@ -1644,7 +1644,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             // but only reopens the create form (issue #3192).
             if (!filter.hasActiveFilters &&
                 !MasterDetailFormScope.isFormOpenOf(context)) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: Spacing.s24),
               FilledButton.icon(
                 onPressed: () {
                   if (ResponsiveBreakpoints.isMasterDetail(context)) {

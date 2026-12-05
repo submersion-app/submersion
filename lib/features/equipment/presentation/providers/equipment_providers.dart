@@ -450,10 +450,12 @@ final equipmentTripCountProvider = FutureProvider.family<int, String>((
 /// while the badges said overdue.
 ///
 /// Each item is bucketed by its WORST clock, so it appears under exactly one
-/// severity. Takes the fixed severities only; [ServiceDueFilter.withinDays]
-/// is a window the list answers through its query (#1713), and
-/// [matchesServiceDue] throws for it. That is what lets the home strip's counted chips promise a
+/// severity. That is what lets the home strip's counted chips promise a
 /// number and land on a list with that many rows in it.
+///
+/// Takes the fixed severities only: [ServiceDueFilter.withinDays] is a
+/// window the list answers through its query (#1713), and
+/// [matchesServiceDue] throws for it.
 final serviceDueEquipmentProvider =
     FutureProvider.family<List<EquipmentItem>, ServiceDueFilter>((
       ref,
