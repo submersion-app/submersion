@@ -174,6 +174,15 @@ void main() {
     );
   });
 
+  // Without the sync row here the WebDAV folder is unknown, so no line
+  // guesses one.
+  testWidgets('a copy following a WebDAV sync not here names no folder', (
+    tester,
+  ) async {
+    await pump(tester, target: CopyFollowsSync(_webDav));
+    expect(inRow(find.textContaining('Submersion Backups')), findsNothing);
+  });
+
   testWidgets('no copy names no folder', (tester) async {
     await pump(tester, target: const NoCopy());
     expect(inRow(find.textContaining('Submersion Backups')), findsNothing);
