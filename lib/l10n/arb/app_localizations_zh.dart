@@ -1512,6 +1512,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_geofenceEditor_save => '保存地理围栏';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle => '拖动以更改半径';
+
+  @override
   String get equipment_sets_defaultBadge => '默认';
 
   @override
@@ -16849,6 +16852,70 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_list_filterServiceDueSoon => '即将到期';
+
+  @override
+  String get equipment_list_filterServiceDueWithin => '到期时间…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天内到期',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天内需保养的装备',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '没有逾期或在未来 $count 天内到期的装备。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => '到期时间';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => '天数';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '逾期的装备，以及在未来 $count 天内有到期日期的装备。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return '请输入 $min 到 $max 之间的整数';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => '已逾期';
@@ -59488,6 +59555,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_equipment_serviceDue => '需要维护';
 
   @override
+  String get query_equipment_serviceDueInDays => '距保养到期（天）';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => '即将到期';
 
   @override
@@ -65270,6 +65340,237 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       '你的数值已与此型号一致。关联后，装备页面会显示制造商链接。';
+
+  @override
+  String get equipment_catalogueBrowser_title => '装备目录';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => '选择型号';
+
+  @override
+  String get equipment_catalogueBrowser_menu => '浏览目录';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => '类型';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => '制造商';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => '任意制造商';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => '搜索型号';
+
+  @override
+  String get equipment_catalogueBrowser_sort => '排序';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => '名称';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => '从低到高';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个型号',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · $date 的目录';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return '$type 中没有匹配的型号。';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => '建议一个型号';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind => '找不到你的型号？建议添加';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable => '此设备上无法使用装备目录。';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return '比较（$count）';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit => '最多可比较四个型号。';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '比较 $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => '在你的装备中';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt => '选择一个型号以查看详情。';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return '在你的装备中：$name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你的装备中有 $count 件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => '规格';
+
+  @override
+  String get equipment_catalogueModel_noSpecs => '目录中还没有此型号的规格。';
+
+  @override
+  String get equipment_catalogueModel_aliases => '又称';
+
+  @override
+  String get equipment_catalogueModel_links => '制造商页面';
+
+  @override
+  String get equipment_catalogueModel_sources => '来源';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return '来自$publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return '提供$fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => '来源页面';
+
+  @override
+  String get equipment_catalogueModel_similar => '相似型号';
+
+  @override
+  String get equipment_catalogueModel_addToGear => '添加到我的装备';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => '添加到想要';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection => '建议更正';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => '使用此型号';
+
+  @override
+  String get equipment_catalogueModel_notFound => '此设备上的目录中没有此型号。';
+
+  @override
+  String get equipment_catalogueModel_browse => '浏览目录';
+
+  @override
+  String get equipment_catalogueCompare_title => '比较型号';
+
+  @override
+  String get equipment_catalogueCompare_notListed => '未列出';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '将 $name 移出比较';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough => '请至少选择两个型号进行比较。';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle => '建议更正';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => '建议一个型号';
+
+  @override
+  String get equipment_catalogueSuggest_field => '字段';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => '其他';
+
+  @override
+  String get equipment_catalogueSuggest_current => '当前值';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => '建议值';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => '请注明单位';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired => '请输入建议值';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => '请输入制造商';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => '请输入型号';
+
+  @override
+  String get equipment_catalogueSuggest_specs => '要包含的规格';
+
+  @override
+  String get equipment_catalogueSuggest_source => '来源链接';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      '制造商发布此信息的位置。目录只采用制造商自己的页面和文档，不采用商店或评测。';
+
+  @override
+  String get equipment_catalogueSuggest_note => '备注';
+
+  @override
+  String get equipment_catalogueSuggest_preview => '这将从你自己的帐户公开发布到 GitHub：';
+
+  @override
+  String get equipment_catalogueSuggest_open => '在 GitHub 上打开';
+
+  @override
+  String get equipment_catalogueSuggest_menu => '建议加入目录';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => '在目录中查看';
 
   @override
   String get equipment_manufacturer_title => '制造商信息';

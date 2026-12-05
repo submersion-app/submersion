@@ -22,6 +22,7 @@ import 'package:submersion/features/equipment/domain/entities/service_schedule.d
 import 'package:submersion/features/equipment/presentation/editing/gear_item_location_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_new_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_service_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_clone_providers.dart';
@@ -133,6 +134,48 @@ void main() {
     expect(session.working.serialNumber, '0042');
     expect(session.changedCardIds, containsAll(['header', 'details']));
   });
+
+  test('the address names a catalogue record and a status (issue #5301)', () {
+    final request = NewGearItemRequest.fromQuery(const {
+      'catalogue': ' lumo-quad ',
+      'status': 'wanted',
+    });
+    expect(request.catalogueId, 'lumo-quad');
+    expect(request.status, EquipmentStatus.wanted);
+    expect(
+      NewGearItemRequest.fromQuery(const {'status': 'bogus'}).status,
+      isNull,
+    );
+  });
+
+  test(
+    'a catalogue record sets the type, and the status is a change',
+    () async {
+      final session = EditSession(await seed(), isNew: true);
+      addTearDown(session.dispose);
+
+      await applyNewGearItemPrefill(
+        session,
+        request: const NewGearItemRequest(
+          catalogueId: 'lumo-quad',
+          status: EquipmentStatus.wanted,
+        ),
+        record: const EquipmentCatalogueRecord(
+          id: 'lumo-quad',
+          manufacturer: 'Lumo',
+          model: 'Quad',
+          type: EquipmentType.light,
+        ),
+        cloneService: EquipmentCloneService(),
+      );
+
+      expect(session.working.type, EquipmentType.light);
+      expect(session.working.status, EquipmentStatus.wanted);
+      // Brand and model wait for the review: nothing unreviewed is set.
+      expect(session.working.brand, isNull);
+      expect(session.working.model, isNull);
+    },
+  );
 
   test("a part's host is a change, dropped at Save for a type it cannot "
       'hold', () async {

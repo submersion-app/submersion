@@ -51,6 +51,20 @@ void main() {
     }
   });
 
+  // The Latest profile panel draws the dive page's chart with axes, which
+  // needs the tall height (issue #5401); its row grows with it.
+  test('the latest profile is tall, and so is its row', () {
+    expect(
+      homePanelSpec(HomePanelType.latestProfile).height,
+      HomePanelHeight.tall,
+    );
+    final rows = packHomeRows(_balanced, HomeWidthTier.desktop);
+    final row = rows.firstWhere(
+      (r) => r.panels.contains(HomePanelType.latestProfile),
+    );
+    expect(row.height, HomePanelHeight.tall);
+  });
+
   test('a row takes the tallest height in it', () {
     final rows = packHomeRows([
       HomePanelType.keyNumbers,

@@ -1575,6 +1575,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Geokerítés mentése';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Húzza a sugár módosításához';
+
+  @override
   String get equipment_sets_defaultBadge => 'Alapértelmezett';
 
   @override
@@ -17632,6 +17636,76 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_list_filterServiceDueSoon => 'Hamarosan';
+
+  @override
+  String get equipment_list_filterServiceDueWithin => 'Esedékes…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Esedékes $count napon belül',
+      one: 'Esedékes 1 napon belül',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count napon belül szervizre szoruló felszerelés',
+      one: '1 napon belül szervizre szoruló felszerelés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Semmi sem késésben vagy esedékes a következő $count napban.',
+      one: 'Semmi sem késésben vagy esedékes a következő napon.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Esedékes';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Nap';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Késésben lévő felszerelés, és minden, aminek dátuma a következő $count napra esik.',
+      one:
+          'Késésben lévő felszerelés, és minden, aminek dátuma a következő napra esik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Adj meg egy egész számot $min és $max között';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Lejárt';
@@ -63056,6 +63130,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_equipment_serviceDue => 'Szerviz esedékes';
 
   @override
+  String get query_equipment_serviceDueInDays =>
+      'Szerviz esedékes (napon belül)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Hamarosan';
 
   @override
@@ -69228,6 +69306,253 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       'Az értékeid már egyeznek ezzel a modellel. Összekapcsolás után a felszerelés oldala mutatja a gyártói hivatkozásokat.';
+
+  @override
+  String get equipment_catalogueBrowser_title => 'Felszereléskatalógus';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Modell kiválasztása';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Katalógus böngészése';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Típus';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Gyártó';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Bármely gyártó';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Modellek keresése';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Rendezés';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Név';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Növekvő sorrend';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modell',
+      one: '$count modell',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · katalógus: $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Nincs egyező modell itt: $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Modell javaslása';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'Nem találja a modelljét? Javasolja';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'A felszereléskatalógus nem érhető el ezen az eszközön.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Összehasonlítás ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'Legfeljebb négy modellt hasonlíthat össze.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '$name összehasonlítása';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'A felszerelésében';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Válasszon egy modellt a részletekhez.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'A felszerelésében: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tétel a felszerelésében',
+      one: '$count tétel a felszerelésében',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Műszaki adatok';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'A katalógusban még nincsenek műszaki adatok erről a modellről.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'Más néven';
+
+  @override
+  String get equipment_catalogueModel_links => 'A gyártó oldalai';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Források';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'Forrás: $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Adatok: $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Forrásoldal';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Hasonló modellek';
+
+  @override
+  String get equipment_catalogueModel_addToGear =>
+      'Hozzáadás a felszerelésemhez';
+
+  @override
+  String get equipment_catalogueModel_addToWanted =>
+      'Hozzáadás a kívánt tételekhez';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection => 'Javítás javaslása';
+
+  @override
+  String get equipment_catalogueModel_useThisModel =>
+      'Ennek a modellnek a használata';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'Ez a modell nem szerepel az eszközön lévő katalógusban.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Katalógus böngészése';
+
+  @override
+  String get equipment_catalogueCompare_title => 'Modellek összehasonlítása';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'Nincs megadva';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '$name eltávolítása az összehasonlításból';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Válasszon legalább két modellt az összehasonlításhoz.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle => 'Javítás javaslása';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'Modell javaslása';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Mező';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Valami más';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Jelenlegi érték';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Javasolt érték';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp =>
+      'Adja meg a mértékegységet is';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Adjon meg egy javasolt értéket';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'Adja meg a gyártót';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Adja meg a modellt';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'Beküldendő adatok';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Forrás hivatkozása';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Ahol a gyártó közzéteszi. A katalógus csak a gyártó saját oldalait és dokumentumait fogadja el, webáruházakat és teszteket nem.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Megjegyzés';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'Ez nyilvánosan megjelenik a GitHubon, a saját fiókjából:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Megnyitás a GitHubon';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Javaslat a katalógusba';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue =>
+      'Megtekintés a katalógusban';
 
   @override
   String get equipment_manufacturer_title => 'A gyártótól';

@@ -521,9 +521,17 @@ extension RungsFromV340 on AppDatabase {
     if (from < 415) await _assertMapOverlayColumns();
     if (from < 415) await reportProgress();
 
-    // v416 (issue #1746): media.trip_id, a photo's home on a trip. Nullable,
-    // no backfill; re-asserted in beforeOpen. The floor does not move.
-    if (from < 416) await _assertMediaTripIdColumn();
+    // v416 (issue #1713): equipment_service_status.soonest_due_date, the
+    // earliest dated clock the "due within N days" filter reads. A local
+    // cache column, nullable, no backfill: the engine rewrites the cache.
+    // Re-asserted in beforeOpen. The floor does not move.
+    if (from < 416) await _assertServiceStatusSoonestColumn();
     if (from < 416) await reportProgress();
+
+    // v417 (issue #1746): media.trip_id, a photo's home on a trip. Nullable,
+    // no backfill; re-asserted in beforeOpen. The floor does not move.
+    // Numbered 417: main took 416 (#1713).
+    if (from < 417) await _assertMediaTripIdColumn();
+    if (from < 417) await reportProgress();
   }
 }

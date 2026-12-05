@@ -129,6 +129,7 @@ class DiveProfileChartHost extends ConsumerWidget {
     this.onPlotFrame,
     this.viewport,
     this.onViewportChanged,
+    this.compact = false,
   });
 
   /// Told where the chart's plot is after each layout that moves it. Only
@@ -172,6 +173,14 @@ class DiveProfileChartHost extends ConsumerWidget {
   /// The stored safety review as that sitting has it, its dismissals
   /// applied, so a finding dismissed in the open card leaves the lane.
   final SafetyReview Function(SafetyReview stored)? safetyReviewInSitting;
+
+  /// The read-only preview on Home: no legend row, no zoom controls and no
+  /// safety findings lane, none of which can be used there. It also ignores
+  /// the dive page's cursor, range selection, selected finding and species,
+  /// which outlive that page and which Home could not clear, and runs no
+  /// safety review. A new per-dive selection forwarded to the chart needs the
+  /// same guard.
+  final bool compact;
 
   /// Whether a finding's callout offers Dismiss. A page that offers editing
   /// dismisses findings in the open Safety review card only (issue #4527).
@@ -227,7 +236,9 @@ class DiveProfileChartHost extends ConsumerWidget {
     );
     final chartTankPressures = watchChartTankSeries(ref, diveId);
 
-    final rangeState = ref.watch(rangeSelectionProvider(diveId));
+    final rangeState = compact
+        ? const RangeSelectionState()
+        : ref.watch(rangeSelectionProvider(diveId));
 
     final sourceProfiles =
         ref.watch(sourceProfilesProvider(diveId).select((a) => a.value)) ??
@@ -378,11 +389,19 @@ class DiveProfileChartHost extends ConsumerWidget {
       ?planned.overlay,
     ];
 
-    final trackingIndex = ref.watch(profileTrackingIndexProvider(diveId));
-    final selectedFinding = ref.watch(selectedSafetyFindingProvider(diveId));
-    final storedReview = ref.watch(
-      safetyReviewProvider(diveId).select((a) => a.value),
-    );
+    // The cursor, range, selected finding and species are the dive page's
+    // and outlive it (none of their providers auto-dispose). The compact
+    // preview cannot clear them, so it reads none of them, and runs no safety
+    // review whose findings it would not draw.
+    final trackingIndex = compact
+        ? null
+        : ref.watch(profileTrackingIndexProvider(diveId));
+    final selectedFinding = compact
+        ? null
+        : ref.watch(selectedSafetyFindingProvider(diveId));
+    final storedReview = compact
+        ? null
+        : ref.watch(safetyReviewProvider(diveId).select((a) => a.value));
     final inSitting = safetyReviewInSitting;
     final safetyReview = storedReview == null || inSitting == null
         ? storedReview
@@ -395,7 +414,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         ),
       ),
     );
-    final laneFindings = appSettings.safetyReviewEnabled
+    final laneFindings = !compact && appSettings.safetyReviewEnabled
         ? chartSafetyFindings(
             safetyReview,
             appSettings.safetyReviewDisabledRules,
@@ -438,6 +457,8 @@ class DiveProfileChartHost extends ConsumerWidget {
       },
       child: DiveProfileChart(
         exportKey: exportKey,
+        showLegend: !compact,
+        showZoomControls: !compact,
         profile: chartProfile,
         overlays: overlays.isEmpty ? null : overlays,
         hasPlannedProfile: planned.available,
@@ -538,11 +559,13 @@ class DiveProfileChartHost extends ConsumerWidget {
           visibleSelectedFinding,
           Theme.of(context).colorScheme,
         ),
-        speciesHighlight: watchSpeciesHighlight(
-          ref,
-          dive,
-          brightness: Theme.of(context).brightness,
-        ),
+        speciesHighlight: compact
+            ? null
+            : watchSpeciesHighlight(
+                ref,
+                dive,
+                brightness: Theme.of(context).brightness,
+              ),
         secondaryRanges: cellDivergenceHighlightRanges(
           sensorSummary,
           Theme.of(context).colorScheme,
@@ -561,7 +584,7 @@ class DiveProfileChartHost extends ConsumerWidget {
         onSafetyFindingDetails: onSafetyFindingDetails,
         // Range handles are drawn by the chart itself so they land on the
         // plot rect at any zoom (#1579).
-        rangeSelection: rangeState.isEnabled
+        rangeSelection: !compact && rangeState.isEnabled
             ? (
                 startSeconds:
                     rangeState.startTimestamp ?? rangeState.minTimestamp,

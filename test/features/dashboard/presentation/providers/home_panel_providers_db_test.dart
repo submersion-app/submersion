@@ -245,8 +245,8 @@ void main() {
   });
 
   test('the latest profile is the newest dive', () async {
-    final latest = await container.read(homeLatestProfileProvider.future);
-    expect(latest?.dive.id, 'd0');
+    final latest = await container.read(homeLatestDiveProvider.future);
+    expect(latest?.id, 'd0');
   });
 
   test('coming due lists a document long before its reminder starts', () async {

@@ -31,7 +31,7 @@ const int heldMediaSchemaVersion = 401;
 /// Holding starts below this version. A peer between the two thresholds
 /// gets kept media late (it is held with the trip rows), never wrongly: a
 /// delete is judged by the row's own threshold.
-const int heldTripMediaSchemaVersion = 416;
+const int heldTripMediaSchemaVersion = 417;
 
 /// The sync entities that belong to one media row, keyed by `mediaId`. Held
 /// with their row: a build before v1.8.5 drops a child whose row is missing,

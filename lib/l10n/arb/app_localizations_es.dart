@@ -1574,6 +1574,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Guardar geocerca';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Arrastra para cambiar el radio';
+
+  @override
   String get equipment_sets_defaultBadge => 'Predeterminado';
 
   @override
@@ -17687,6 +17691,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipment_list_filterServiceDueSoon => 'Próximo';
+
+  @override
+  String get equipment_list_filterServiceDueWithin => 'Vence en…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vence en $count días',
+      one: 'Vence en 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'equipo con mantenimiento pendiente en $count días',
+      one: 'equipo con mantenimiento pendiente en 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nada está vencido ni vence en los próximos $count días.',
+      one: 'Nada está vencido ni vence el próximo día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Vence en';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Días';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Equipo vencido y todo lo que tenga fecha en los próximos $count días.',
+      one: 'Equipo vencido y todo lo que tenga fecha en el próximo día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Introduce un número entero del $min al $max';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Vencido';
@@ -63464,6 +63538,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_equipment_serviceDue => 'Servicio pendiente';
 
   @override
+  String get query_equipment_serviceDueInDays =>
+      'Mantenimiento pendiente en (días)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Próximo';
 
   @override
@@ -69680,6 +69758,251 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       'Tus valores ya coinciden con este modelo. Al vincularlo, la página del equipo muestra los enlaces del fabricante.';
+
+  @override
+  String get equipment_catalogueBrowser_title => 'Catálogo de equipos';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Elegir un modelo';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Explorar el catálogo';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Tipo';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Fabricante';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Cualquier fabricante';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Buscar modelos';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Ordenar';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Nombre';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'De menor a mayor';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modelos',
+      one: '$count modelo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · catálogo del $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Ningún modelo coincide en $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Sugerir un modelo';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      '¿No encuentras tu modelo? Sugiérelo';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'El catálogo de equipos no está disponible en este dispositivo.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Comparar ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'Puedes comparar hasta cuatro modelos.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return 'Comparar $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'En tu equipo';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Elige un modelo para ver sus detalles.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'En tu equipo: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count elementos en tu equipo',
+      one: '$count elemento en tu equipo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Especificaciones';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'El catálogo aún no tiene especificaciones de este modelo.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'También conocido como';
+
+  @override
+  String get equipment_catalogueModel_links => 'Páginas del fabricante';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Fuentes';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'De $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Aporta $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Página de la fuente';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Modelos similares';
+
+  @override
+  String get equipment_catalogueModel_addToGear => 'Añadir a mi equipo';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => 'Añadir a deseados';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection =>
+      'Sugerir una corrección';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'Usar este modelo';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'Este modelo no está en el catálogo de este dispositivo.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Explorar el catálogo';
+
+  @override
+  String get equipment_catalogueCompare_title => 'Comparar modelos';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'No indicado';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return 'Quitar $name de la comparación';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Elige al menos dos modelos para comparar.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle =>
+      'Sugerir una corrección';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'Sugerir un modelo';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Campo';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Otra cosa';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Valor actual';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Valor sugerido';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => 'Incluye la unidad';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Introduce un valor sugerido';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired =>
+      'Introduce el fabricante';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Introduce el modelo';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'Especificaciones que incluir';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Enlace a la fuente';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Dónde lo publica el fabricante. El catálogo solo acepta páginas y documentos del propio fabricante, no tiendas ni reseñas.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Nota';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'Esto se publica en GitHub, a la vista de todos, desde tu propia cuenta:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Abrir en GitHub';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Sugerir para el catálogo';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'Ver en el catálogo';
 
   @override
   String get equipment_manufacturer_title => 'Del fabricante';

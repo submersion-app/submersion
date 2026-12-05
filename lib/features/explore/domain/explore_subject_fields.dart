@@ -79,7 +79,7 @@ final Map<ParsedSubject, List<ExploreField>> kExploreSubjectFields = {
     ),
     const ExploreField(
       'serviceDueWithin',
-      ['nextServiceDue'],
+      ['serviceDueInDays'],
       ExploreValueKind.days,
       root: QuerySubject.equipment,
     ),
