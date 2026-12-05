@@ -198,6 +198,8 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setCertificationListViewMode(ListViewMode.values.last),
     n.setCourseListViewMode(ListViewMode.values.last),
     n.setMapStyle(MapStyle.values.last),
+    n.setMapSeamarks(!d.mapSeamarks),
+    n.setMapNoaaCharts(!d.mapNoaaCharts),
     n.setSiteMatchSensitivity(SiteMatchSensitivity.values.last),
     n.setDownloadsFollowComputerOwner(!d.downloadsFollowComputerOwner),
     n.setOmitUnusedOcGases(!d.omitUnusedOcGases),
