@@ -18591,6 +18591,7 @@
   "query_equipment_nextServiceDue": "Nächste Wartung fällig",
   "query_equipment_serialNumber": "Seriennummer",
   "query_equipment_serviceDue": "Wartung fällig",
+  "query_equipment_serviceDueInDays": "Wartung fällig in (Tagen)",
   "query_equipment_serviceDue_dueSoon": "Bald fällig",
   "query_equipment_serviceDue_ok": "Auf dem neuesten Stand",
   "query_equipment_serviceDue_overdue": "Überfällig",

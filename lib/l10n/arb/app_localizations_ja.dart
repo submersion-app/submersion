@@ -60748,6 +60748,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get query_equipment_serviceDue => 'メンテナンス期限';
 
   @override
+  String get query_equipment_serviceDueInDays => 'メンテナンス期限まで（日）';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => '期限間近';
 
   @override

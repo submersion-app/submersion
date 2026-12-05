@@ -59437,6 +59437,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get query_equipment_serviceDue => '需要维护';
 
   @override
+  String get query_equipment_serviceDueInDays => '距保养到期（天）';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => '即将到期';
 
   @override

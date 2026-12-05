@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "Következő szerviz",
   "query_equipment_serialNumber": "Sorozatszám",
   "query_equipment_serviceDue": "Szerviz esedékes",
+  "query_equipment_serviceDueInDays": "Szerviz esedékes (napon belül)",
   "query_equipment_serviceDue_dueSoon": "Hamarosan",
   "query_equipment_serviceDue_ok": "Naprakész",
   "query_equipment_serviceDue_overdue": "Lejárt",

@@ -63222,6 +63222,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get query_equipment_serviceDue => 'Wartung fällig';
 
   @override
+  String get query_equipment_serviceDueInDays => 'Wartung fällig in (Tagen)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Bald fällig';
 
   @override

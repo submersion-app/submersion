@@ -99087,6 +99087,12 @@ abstract class AppLocalizations {
   /// **'Service due'**
   String get query_equipment_serviceDue;
 
+  /// Field label in the query builder: whole days until the item's soonest dated service clock
+  ///
+  /// In en, this message translates to:
+  /// **'Service due in (days)'**
+  String get query_equipment_serviceDueInDays;
+
   /// Service verdict value in the query builder
   ///
   /// In en, this message translates to:

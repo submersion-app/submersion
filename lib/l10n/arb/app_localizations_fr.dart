@@ -63476,6 +63476,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get query_equipment_serviceDue => 'Révision due';
 
   @override
+  String get query_equipment_serviceDueInDays => 'Entretien dû dans (jours)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Bientôt due';
 
   @override

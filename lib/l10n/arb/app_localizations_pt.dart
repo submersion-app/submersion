@@ -63336,6 +63336,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get query_equipment_serviceDue => 'Manutenção Pendente';
 
   @override
+  String get query_equipment_serviceDueInDays => 'Manutenção devida em (dias)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Em Breve';
 
   @override

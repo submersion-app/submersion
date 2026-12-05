@@ -37794,6 +37794,8 @@
   "@query_equipment_serialNumber": {"description": "Field label in the query builder"},
   "query_equipment_serviceDue": "Service due",
   "@query_equipment_serviceDue": {"description": "Field label in the query builder: the item's service verdict"},
+  "query_equipment_serviceDueInDays": "Service due in (days)",
+  "@query_equipment_serviceDueInDays": {"description": "Field label in the query builder: whole days until the item's soonest dated service clock"},
   "query_equipment_serviceDue_dueSoon": "Due soon",
   "@query_equipment_serviceDue_dueSoon": {"description": "Service verdict value in the query builder"},
   "query_equipment_serviceDue_ok": "Up to date",

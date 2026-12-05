@@ -64297,6 +64297,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get query_equipment_serviceDue => 'الصيانة مستحقة';
 
   @override
+  String get query_equipment_serviceDueInDays => 'الصيانة مستحقة خلال (أيام)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'قريبًا';
 
   @override

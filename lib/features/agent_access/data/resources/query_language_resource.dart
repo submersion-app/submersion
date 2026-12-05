@@ -68,7 +68,8 @@ below. An empty query matches every record.
 
 $kDocumentDateRule
 
-serviceDue and nextServiceDue are evaluated for the named diver when a query
+serviceDue, nextServiceDue and serviceDueInDays (whole days until the
+soonest dated service clock) are evaluated for the named diver when a query
 runs, so they work for every profile on the device.
 ''';
 

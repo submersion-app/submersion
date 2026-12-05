@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "下次保养到期",
   "query_equipment_serialNumber": "序列号",
   "query_equipment_serviceDue": "需要维护",
+  "query_equipment_serviceDueInDays": "距保养到期（天）",
   "query_equipment_serviceDue_dueSoon": "即将到期",
   "query_equipment_serviceDue_ok": "已是最新版本",
   "query_equipment_serviceDue_overdue": "已逾期",

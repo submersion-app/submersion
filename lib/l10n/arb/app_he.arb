@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "הטיפול הבא",
   "query_equipment_serialNumber": "מספר סידורי",
   "query_equipment_serviceDue": "טיפול נדרש",
+  "query_equipment_serviceDueInDays": "תחזוקה נדרשת בעוד (ימים)",
   "query_equipment_serviceDue_dueSoon": "בקרוב",
   "query_equipment_serviceDue_ok": "מעודכן",
   "query_equipment_serviceDue_overdue": "באיחור",

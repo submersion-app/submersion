@@ -63000,6 +63000,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get query_equipment_serviceDue => 'Szerviz esedékes';
 
   @override
+  String get query_equipment_serviceDueInDays =>
+      'Szerviz esedékes (napon belül)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Hamarosan';
 
   @override

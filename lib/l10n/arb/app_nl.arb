@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "Volgend onderhoud",
   "query_equipment_serialNumber": "Serienummer",
   "query_equipment_serviceDue": "Service nodig",
+  "query_equipment_serviceDueInDays": "Onderhoud nodig over (dagen)",
   "query_equipment_serviceDue_dueSoon": "Binnenkort",
   "query_equipment_serviceDue_ok": "Up-to-date",
   "query_equipment_serviceDue_overdue": "Achterstallig",

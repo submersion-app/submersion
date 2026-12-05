@@ -276,6 +276,99 @@ void main() {
     expect((await cacheRow('soon'))['soonest_due_date'], before['due_date']);
   });
 
+  /// A regulator whose one date clock (30 days) falls due [dueIn] from now.
+  Future<void> dueIn(String id, Duration dueIn) async {
+    final ms = now.millisecondsSinceEpoch;
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: id,
+            name: id,
+            type: 'regulator',
+            diverId: const Value('me'),
+            createdAt: ms,
+            updatedAt: ms,
+          ),
+        );
+    await db
+        .into(db.serviceSchedules)
+        .insert(
+          ServiceSchedulesCompanion.insert(
+            id: 'sch-$id',
+            equipmentId: id,
+            serviceKindId: 'computer-battery',
+            intervalDays: const Value(30),
+            anchorDate: Value(
+              now
+                  .add(dueIn)
+                  .subtract(const Duration(days: 30))
+                  .millisecondsSinceEpoch,
+            ),
+            createdAt: ms,
+            updatedAt: ms,
+          ),
+        );
+  }
+
+  test(
+    'serviceDueInDays counts whole days to the soonest dated clock',
+    () async {
+      await dueIn('hours', const Duration(hours: 2));
+      await dueIn('d14', const Duration(days: 14, hours: 6));
+      await dueIn('d15', const Duration(days: 15, hours: 12));
+      final ms = now.millisecondsSinceEpoch;
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: 'none',
+              name: 'none',
+              type: 'bcd',
+              diverId: const Value('me'),
+              createdAt: ms,
+              updatedAt: ms,
+            ),
+          );
+      container.invalidate(activeEquipmentClocksProvider);
+      await container.read(equipmentServiceStatusCacheProvider.future);
+
+      // 'late' is long past due (negative days); 'soon' about five days out.
+      expect(await sqlIds('serviceDueInDays <= 14'), {
+        'late',
+        'soon',
+        'hours',
+        'd14',
+      });
+      expect(await sqlIds('serviceDueInDays <= 0'), {'late', 'hours'});
+      expect(await sqlIds('serviceDueInDays:none'), {'none'});
+    },
+  );
+
+  test('serviceDueInDays agrees with daysUntilDue', () async {
+    await dueIn('d14', const Duration(days: 14, hours: 6));
+    container.invalidate(activeEquipmentClocksProvider);
+    await container.read(equipmentServiceStatusCacheProvider.future);
+    final clocks = await container.read(activeEquipmentClocksProvider.future);
+    for (final e in clocks) {
+      final days = e.statuses.single.daysUntilDue!;
+      final row = await db
+          .customSelect(
+            'SELECT (soonest_due_date - '
+            "CAST(strftime('%s','now') AS INTEGER) * 1000) / 86400000 AS d "
+            'FROM equipment_service_status WHERE equipment_id = ?',
+            variables: [Variable(e.item.id)],
+          )
+          .getSingle();
+      expect(row.read<int>('d'), days, reason: e.item.id);
+      expect(
+        await sqlIds('serviceDueInDays = $days'),
+        contains(e.item.id),
+        reason: e.item.id,
+      );
+    }
+  });
+
   test('a diver switch rewrites the cache', () async {
     await container.read(equipmentServiceStatusCacheProvider.future);
     // 'other' owns no gear and nothing is shared with them.

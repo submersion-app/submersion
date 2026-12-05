@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "موعد الصيانة التالية",
   "query_equipment_serialNumber": "الرقم التسلسلي",
   "query_equipment_serviceDue": "الصيانة مستحقة",
+  "query_equipment_serviceDueInDays": "الصيانة مستحقة خلال (أيام)",
   "query_equipment_serviceDue_dueSoon": "قريبًا",
   "query_equipment_serviceDue_ok": "محدّث",
   "query_equipment_serviceDue_overdue": "متأخرة",

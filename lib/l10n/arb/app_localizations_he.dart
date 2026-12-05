@@ -62036,6 +62036,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_equipment_serviceDue => 'טיפול נדרש';
 
   @override
+  String get query_equipment_serviceDueInDays => 'תחזוקה נדרשת בעוד (ימים)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'בקרוב';
 
   @override

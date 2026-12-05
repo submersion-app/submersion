@@ -63408,6 +63408,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get query_equipment_serviceDue => 'Servicio pendiente';
 
   @override
+  String get query_equipment_serviceDueInDays =>
+      'Mantenimiento pendiente en (días)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Próximo';
 
   @override

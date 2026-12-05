@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "Próximo mantenimiento",
   "query_equipment_serialNumber": "Número de serie",
   "query_equipment_serviceDue": "Servicio pendiente",
+  "query_equipment_serviceDueInDays": "Mantenimiento pendiente en (días)",
   "query_equipment_serviceDue_dueSoon": "Próximo",
   "query_equipment_serviceDue_ok": "Actualizado",
   "query_equipment_serviceDue_overdue": "Vencido",

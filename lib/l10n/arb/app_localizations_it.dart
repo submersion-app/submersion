@@ -63363,6 +63363,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get query_equipment_serviceDue => 'Manutenzione prevista';
 
   @override
+  String get query_equipment_serviceDueInDays =>
+      'Manutenzione dovuta tra (giorni)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'In scadenza';
 
   @override

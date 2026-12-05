@@ -18572,6 +18572,7 @@
   "query_equipment_nextServiceDue": "次回メンテナンス予定",
   "query_equipment_serialNumber": "シリアル番号",
   "query_equipment_serviceDue": "メンテナンス期限",
+  "query_equipment_serviceDueInDays": "メンテナンス期限まで（日）",
   "query_equipment_serviceDue_dueSoon": "期限間近",
   "query_equipment_serviceDue_ok": "最新",
   "query_equipment_serviceDue_overdue": "期限切れ",

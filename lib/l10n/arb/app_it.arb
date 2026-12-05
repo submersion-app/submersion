@@ -18452,6 +18452,7 @@
   "query_equipment_nextServiceDue": "Prossima manutenzione",
   "query_equipment_serialNumber": "Numero di serie",
   "query_equipment_serviceDue": "Manutenzione prevista",
+  "query_equipment_serviceDueInDays": "Manutenzione dovuta tra (giorni)",
   "query_equipment_serviceDue_dueSoon": "In scadenza",
   "query_equipment_serviceDue_ok": "Aggiornato",
   "query_equipment_serviceDue_overdue": "Scaduta",

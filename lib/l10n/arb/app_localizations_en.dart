@@ -62391,6 +62391,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get query_equipment_serviceDue => 'Service due';
 
   @override
+  String get query_equipment_serviceDueInDays => 'Service due in (days)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Due soon';
 
   @override

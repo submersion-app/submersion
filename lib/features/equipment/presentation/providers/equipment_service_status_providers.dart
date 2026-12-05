@@ -42,16 +42,3 @@ final equipmentServiceStatusCacheProvider = FutureProvider.autoDispose<void>((
             ),
   }, computedAt: DateTime.now().millisecondsSinceEpoch);
 });
-
-/// The earliest date trigger across [statuses], epoch ms, or null when no
-/// clock has one (issue #1713). The engine sorts by severity first, so the
-/// worst clock can be a dive or hour clock with no date while a dated one
-/// falls due sooner; "due within N days" must see that one.
-int? soonestDueDateMs(List<ServiceClockStatus> statuses) {
-  int? soonest;
-  for (final s in statuses) {
-    final ms = s.dueDate?.millisecondsSinceEpoch;
-    if (ms != null && (soonest == null || ms < soonest)) soonest = ms;
-  }
-  return soonest;
-}
