@@ -91,6 +91,11 @@ class BleIoStream(
     // GATT status of the most recent command write, so writeLocked() can fail
     // a write the peripheral rejected instead of reporting it as sent.
     private var lastWriteStatus = BluetoothGatt.GATT_SUCCESS
+    // The ATT MTU the link settled on. Written on the GATT callback thread
+    // during connect, read on the download thread to size command writes
+    // (issue #5394).
+    @Volatile
+    private var negotiatedMtu = BleWriteChunks.DEFAULT_MTU
     private var setupStep = SetupStep.NONE
 
     private val readQueue = LinkedBlockingQueue<ByteArray>()
@@ -231,6 +236,9 @@ class BleIoStream(
 
         override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
             NativeLogger.d(TAG, "BLE", "onMtuChanged: mtu=$mtu status=$status")
+            // Only a successful exchange changes the MTU; a refused one
+            // leaves the link on the ATT default (issue #5394).
+            if (status == BluetoothGatt.GATT_SUCCESS) negotiatedMtu = mtu
             // MTU negotiation complete; now discover services. A refused
             // request never produces onServicesDiscovered, so waking the
             // caller here is what stops it from sitting out the whole
@@ -306,7 +314,9 @@ class BleIoStream(
                 val bestCreditsWrite = credits?.let { chars[it.writeIndex] }
                 val bestCreditsNotify = credits?.let { chars[it.notifyIndex] }
                 val bestCreditsRequired = credits?.required ?: false
-                NativeLogger.d(TAG, "BLE", "Data service selected (score=${selection.score})")
+                NativeLogger.d(TAG, "BLE",
+                    "Data service selected: ${liveServices[selection.serviceIndex].uuid}" +
+                        " (score=${selection.score})")
                 NativeLogger.d(TAG, "BLE", "  write=${bestWrite.uuid} notify=${bestNotify.uuid}")
                 writeCharacteristic = bestWrite
                 notifyCharacteristic = bestNotify
@@ -1170,7 +1180,26 @@ class BleIoStream(
             return -1
         }
         try {
-            return writeLocked(char, g, data, timeout)
+            // Use WRITE_NO_RESPONSE when supported. Many BLE dive computers
+            // (including Shearwater) only process WRITE_NO_RESPONSE at the
+            // firmware level; WRITE (with response) is ACK'd by the BLE stack
+            // but the device firmware silently ignores the payload.
+            val withoutResponse = char.properties and
+                BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0
+            // A write command larger than the link's ATT payload cannot go
+            // out whole (issue #5394); the gate stays held across the pieces
+            // so nothing else reaches the computer between them.
+            val mtu = negotiatedMtu
+            val chunks = BleWriteChunks.split(data, mtu, withoutResponse)
+            if (chunks.size > 1) {
+                NativeLogger.d(TAG, "BLE",
+                    "write: ${data.size} bytes exceed the payload of mtu=$mtu," +
+                        " sending ${chunks.size} packets")
+            }
+            for (chunk in chunks) {
+                if (writeLocked(char, g, chunk, withoutResponse, timeout) < 0) return -1
+            }
+            return data.size
         } finally {
             gattOperation.release()
         }
@@ -1180,16 +1209,11 @@ class BleIoStream(
         char: BluetoothGattCharacteristic,
         g: BluetoothGatt,
         data: ByteArray,
+        withoutResponse: Boolean,
         timeout: Long
     ): Int {
         char.value = data
-        // Use WRITE_NO_RESPONSE when supported. Many BLE dive computers
-        // (including Shearwater) only process WRITE_NO_RESPONSE at the
-        // firmware level; WRITE (with response) is ACK'd by the BLE stack
-        // but the device firmware silently ignores the payload.
-        char.writeType = if (char.properties and
-            BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE != 0
-        ) {
+        char.writeType = if (withoutResponse) {
             BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
         } else {
             BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
@@ -1278,6 +1302,9 @@ class BleIoStream(
         creditsOpen = false
         creditTopUpInFlight = false
         setupStep = SetupStep.NONE
+        // A reconnect on this object negotiates afresh; a value left from
+        // this link must not size the next one's writes.
+        negotiatedMtu = BleWriteChunks.DEFAULT_MTU
     }
 
     override fun onPinCodeRequired(address: String): String {
