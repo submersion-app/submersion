@@ -190,9 +190,9 @@ class PlanChartSeriesPainter extends CustomPainter {
         ..dispose();
     }
 
-    // Stop tags, laddered in depth order where stops crowd. A change against the base plan
-    // rides in a second pill inside the same laid-out box, so it moves with
-    // its tag.
+    // Stop tags, laddered in depth order where stops crowd. A change against
+    // the base plan rides in a second pill inside the same laid-out box, so it
+    // moves with its tag.
     if (stopTags.isNotEmpty) {
       const changeGap = 3.0;
       final labels = [
@@ -257,8 +257,9 @@ class PlanChartSeriesPainter extends CustomPainter {
         text.paint(canvas, Offset(rect.left + 5, rect.top + 3));
       }
 
-      // A tag that crowding moved off its spot is joined to its stop, under
-      // every pill so no line crosses a tag (#5292).
+      // A tag that crowding moved off its spot is joined to its stop (#5292).
+      // Leaders go under every pill, so one that passes another tag runs
+      // beneath it rather than striking it through.
       final leader = Paint()
         ..color = palette.stopTagBorder
         ..strokeWidth = 1

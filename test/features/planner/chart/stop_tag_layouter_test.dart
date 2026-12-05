@@ -202,6 +202,26 @@ void main() {
     },
   );
 
+  test('of two stops at one depth, the later one\'s tag goes higher', () {
+    // 40 stops, past the length where List.sort is insertion sort, with a
+    // gas-switch stop and the deco stop after it sharing each depth.
+    final anchors = [
+      for (var i = 0; i < 40; i++) Offset(60 + i * 8.0, 280 - (i ~/ 2) * 12.0),
+    ];
+    final rects = StopTagLayouter.layout(
+      anchors: anchors,
+      sizes: List.filled(anchors.length, const Size(20, 8)),
+      bounds: const Rect.fromLTWH(0, 0, 1000, 1000),
+    );
+    for (var i = 0; i < anchors.length; i += 2) {
+      expect(
+        rects[i].top,
+        greaterThanOrEqualTo(rects[i + 1].bottom),
+        reason: 'stops $i and ${i + 1}',
+      );
+    }
+  });
+
   test('a plan whose tags fit lays them out as before', () {
     const anchors = [Offset(100, 200), Offset(200, 150), Offset(300, 100)];
     final rects = StopTagLayouter.layout(

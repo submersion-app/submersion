@@ -14,6 +14,11 @@ import 'dart:ui';
 /// leader ([needsLeader]). A ladder that reaches the bottom of the plot
 /// carries on along it, beside its last tag.
 ///
+/// The order holds while the ladder and that row have room. When both run
+/// out, as on a short chart crowded with stops, a tag takes the first free
+/// spot in its own column, above its home if need be, and only when there is
+/// none is it clamped where it would cover another.
+///
 /// Deterministic and O(n^2), which is fine for the tag counts a dive plan
 /// produces.
 class StopTagLayouter {
@@ -29,9 +34,13 @@ class StopTagLayouter {
     assert(anchors.length == sizes.length);
 
     // Shallowest on the chart first; a plan lists its stops deepest first,
-    // so between stops at one depth the later one goes first.
-    final order = [for (var i = anchors.length - 1; i >= 0; i--) i]
-      ..sort((a, b) => anchors[a].dy.compareTo(anchors[b].dy));
+    // so between stops at one depth the later one goes first. The tie is
+    // broken here: List.sort is not stable for longer lists.
+    final order = [for (var i = 0; i < anchors.length; i++) i]
+      ..sort((a, b) {
+        final byDepth = anchors[a].dy.compareTo(anchors[b].dy);
+        return byDepth != 0 ? byDepth : b.compareTo(a);
+      });
     final placed = List<Rect?>.filled(anchors.length, null);
     for (final i in order) {
       final others = placed.whereType<Rect>().toList();
