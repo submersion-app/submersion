@@ -95,8 +95,16 @@ people column, data-quality counts, export.
 ### Own-role picker
 
 Other Diver describes someone else, so the picker for the diver's own role
-leaves it out. A dive whose own role already is `otherDiver` (from an agent
-write or import) still shows it.
+leaves it out, and so do the dive filter's My role chips. A dive or filter
+that already holds `otherDiver` (from an agent write or import) still shows
+it.
+
+### Copying a dive to a linked diver's log
+
+When a dive is copied to the log of a linked diver profile who was an Other
+Diver on it, that diver was not on the owner's team: on the copy, the owner
+and everyone else on the dive are Other Divers (keeping any specific role),
+and Other Diver is dropped from the diver's own roles.
 
 ## Left to the builder
 

@@ -221,11 +221,12 @@ class DiveMirrorService {
       }
     }
 
-    // A target who was an Other Diver was not the owner's buddy (issue
-    // #5361): on the sibling the owner is an Other Diver too, and Other
-    // Diver, which describes someone else, never becomes the target's own
-    // role.
-    if (targetRoleIds.any(DiveRole.othersOnlyIds.contains)) {
+    // A target who was an Other Diver was not on the owner's team (issue
+    // #5361): on the sibling the owner and everyone else on the dive are
+    // Other Divers too, and Other Diver, which describes someone else,
+    // never becomes the target's own role.
+    final targetWasOther = targetRoleIds.any(DiveRole.othersOnlyIds.contains);
+    if (targetWasOther) {
       sourceRoleIds = [...sourceRoleIds, DiveRole.otherDiverId];
       targetRoleIds = [
         for (final id in targetRoleIds)
@@ -273,7 +274,10 @@ class DiveMirrorService {
       members.add(
         BuddyWithRole(
           buddy: buddy,
-          roles: await _rolesFor(bwr.roleIds, targetDiverId),
+          roles: await _rolesFor([
+            ...bwr.roleIds,
+            if (targetWasOther) DiveRole.otherDiverId,
+          ], targetDiverId),
         ),
       );
     }

@@ -242,6 +242,41 @@ void main() {
       final siblingBuddies = await buddies.getBuddiesForDive(siblingId);
       expect(siblingBuddies.single.roleIds, [DiveRole.otherDiverId]);
     });
+
+    test(
+      'the owner\'s buddies are Other Divers on the target\'s copy',
+      () async {
+        final ana = await buddies.createBuddy(buddy(eric, 'Ana'));
+        final dive = await sourceDive(
+          members: [
+            BuddyWithRole(
+              buddy: chrisBuddy,
+              roles: [DiveRole.synthetic(DiveRole.otherDiverId)],
+            ),
+            BuddyWithRole(buddy: ana, roles: [DiveRole.builtInBuddy()]),
+            BuddyWithRole(
+              buddy: await buddies.createBuddy(buddy(eric, 'Lee')),
+              roles: [DiveRole.synthetic(DiveRole.instructorId)],
+            ),
+          ],
+        );
+        final outcome = await service.mirror(
+          sourceDiveId: dive.id,
+          targetDiverIds: [chris],
+        );
+        final siblingBuddies = await buddies.getBuddiesForDive(
+          outcome.createdDiveIds.single,
+        );
+        expect(
+          {for (final b in siblingBuddies) b.buddy.name: b.roleIds},
+          {
+            'Eric': [DiveRole.otherDiverId],
+            'Ana': [DiveRole.otherDiverId],
+            'Lee': [DiveRole.otherDiverId, DiveRole.instructorId],
+          },
+        );
+      },
+    );
   });
 
   test(
