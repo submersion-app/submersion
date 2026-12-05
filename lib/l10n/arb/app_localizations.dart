@@ -88701,6 +88701,12 @@ abstract class AppLocalizations {
     Object photoLabel,
   );
 
+  /// No description provided for @trips_gallery_daySection_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not during a dive ({count} {photoLabel})'**
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel);
+
   /// No description provided for @trips_gallery_thumbnail_photo.
   ///
   /// In en, this message translates to:

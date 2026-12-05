@@ -56640,6 +56640,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Not during a dive ($count $photoLabel)';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo =>
       'Miniatura de foto. Toca para ver en pantalla completa';
 

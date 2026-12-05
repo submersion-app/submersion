@@ -9,6 +9,7 @@ import 'package:submersion/features/media/data/repositories/media_repository.dar
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_media_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -201,17 +202,28 @@ void main() {
   });
 
   group('mediaForTripProvider', () {
-    Future<Map<Dive, List<MediaItem>>> read(ProviderContainer c) {
+    Future<List<TripGalleryGroup>> read(ProviderContainer c) {
       final sub = c.listen(mediaForTripProvider('T').future, (_, _) {});
       addTearDown(sub.close);
       return sub.read();
     }
 
-    test('returns an empty map when the trip has no dives', () async {
+    test('a trip with no dives and no media has no groups', () async {
       final result = await read(container(dives: const []));
 
       expect(result, isEmpty);
-      expect(repository.fullLoads, 0);
+    });
+
+    test('a trip with no dives shows the photos on the trip itself', () async {
+      await db.customStatement(
+        'INSERT INTO media (id, trip_id, file_path, file_type, taken_at, '
+        "created_at, updated_at) VALUES ('dinner', 'T', 'p', 'photo', 0, 0, 0)",
+      );
+
+      final result = await read(container(dives: const []));
+
+      expect(result.single, isA<TripDayGalleryGroup>());
+      expect(result.single.items.single.id, 'dinner');
     });
 
     test('groups a single read by dive, leaving out empty dives', () async {
@@ -221,9 +233,10 @@ void main() {
 
       final result = await read(container());
 
-      expect(result.keys, [dive1, dive2]);
-      expect(result[dive1]!.map((m) => m.id), ['m1', 'm2']);
-      expect(result[dive2]!.map((m) => m.id), ['m3']);
+      final dives = result.cast<DiveGalleryGroup>();
+      expect(dives.map((g) => g.dive), [dive1, dive2]);
+      expect(dives[0].items.map((m) => m.id), ['m1', 'm2']);
+      expect(dives[1].items.map((m) => m.id), ['m3']);
       expect(repository.fullLoads, 1);
     });
 

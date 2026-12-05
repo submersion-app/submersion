@@ -33302,6 +33302,7 @@
   "diveLog_map_title": "Dive Activity",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",
+  "trips_gallery_daySection_subtitle": "Not during a dive ({count} {photoLabel})",
   "trips_gallery_thumbnail_photo": "Photo thumbnail. Tap to view full screen",
   "trips_gallery_thumbnail_video": "Video thumbnail. Tap to view full screen",
   "trips_photos_thumbnail_photo": "Photo thumbnail. Tap to open gallery",
@@ -33573,6 +33574,16 @@
       "date": {
         "type": "Object"
       },
+      "count": {
+        "type": "int"
+      },
+      "photoLabel": {
+        "type": "Object"
+      }
+    }
+  },
+  "@trips_gallery_daySection_subtitle": {
+    "placeholders": {
       "count": {
         "type": "int"
       },

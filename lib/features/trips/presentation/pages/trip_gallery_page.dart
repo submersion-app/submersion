@@ -12,7 +12,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 /// Full gallery page showing all photos for a trip, in justified rows under
-/// a header per dive (issue #5331).
+/// a header per dive (issue #5331), with the photos on the trip itself woven
+/// between the dives under a header per day (issue #1746).
 ///
 /// Its Scan follows the trip's lock, as a dive's fullscreen profile does
 /// (issue #4527): handed the trip page's open sitting ([sitting]) it scans
@@ -58,7 +59,7 @@ class TripGalleryPage extends ConsumerWidget {
     WidgetRef ref,
     EditSession<Trip>? session,
   ) {
-    final mediaByDiveAsync = ref.watch(mediaForTripProvider(tripId));
+    final groupsAsync = ref.watch(mediaForTripProvider(tripId));
 
     return Scaffold(
       appBar: AppBar(
@@ -72,8 +73,8 @@ class TripGalleryPage extends ConsumerWidget {
             ),
         ],
       ),
-      body: mediaByDiveAsync.when(
-        data: (mediaByDive) {
+      body: groupsAsync.when(
+        data: (groups) {
           final held = session == null
               ? null
               : Padding(
@@ -85,7 +86,7 @@ class TripGalleryPage extends ConsumerWidget {
                   ),
                   child: TripHeldPhotos(session: session),
                 );
-          if (mediaByDive.isEmpty) {
+          if (groups.isEmpty) {
             return held == null
                 ? const _EmptyGallery()
                 : Column(
@@ -97,7 +98,7 @@ class TripGalleryPage extends ConsumerWidget {
           }
           final content = TripGalleryJustifiedView(
             tripId: tripId,
-            mediaByDive: mediaByDive,
+            groups: groups,
           );
           return held == null
               ? content

@@ -13,6 +13,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/features/media/presentation/widgets/justified_media_scroll_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
+import 'package:submersion/features/trips/domain/entities/trip_gallery_group.dart';
 import 'package:submersion/features/trips/presentation/pages/trip_gallery_page.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
@@ -34,7 +35,7 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value(<Dive, List<MediaItem>>{});
+              return Future.value(<TripGalleryGroup>[]);
             }),
           ],
           child: const MaterialApp(
@@ -50,7 +51,7 @@ void main() {
 
     testWidgets('shows loading indicator initially', (tester) async {
       // Use a Completer to create a never-completing future without a timer
-      final completer = Completer<Map<Dive, List<MediaItem>>>();
+      final completer = Completer<List<TripGalleryGroup>>();
 
       await tester.pumpWidget(
         ProviderScope(
@@ -70,7 +71,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       // Complete the completer to clean up the test properly
-      completer.complete(<Dive, List<MediaItem>>{});
+      completer.complete(<TripGalleryGroup>[]);
     });
 
     testWidgets('shows error message when loading fails', (tester) async {
@@ -100,7 +101,7 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value(<Dive, List<MediaItem>>{});
+              return Future.value(<TripGalleryGroup>[]);
             }),
           ],
           child: const MaterialApp(
@@ -144,9 +145,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia]),
+              ]);
             }),
             // Mock thumbnail provider to return empty bytes immediately
             assetThumbnailProvider('asset-1').overrideWith((ref) {
@@ -203,9 +204,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia1, testMedia2],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia1, testMedia2]),
+              ]);
             }),
             // Mock thumbnail providers
             assetThumbnailProvider('asset-1').overrideWith((ref) {
@@ -250,9 +251,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia]),
+              ]);
             }),
             assetThumbnailProvider('asset-1').overrideWith((ref) {
               return Future.value(Uint8List(0));
@@ -294,9 +295,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [testMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [testMedia]),
+              ]);
             }),
             assetThumbnailProvider('asset-1').overrideWith((ref) {
               return Future.value(Uint8List(0));
@@ -350,9 +351,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [orphanedMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [orphanedMedia]),
+              ]);
             }),
             mediaResolverOverride(),
             mediaRepositoryProvider.overrideWithValue(repository),
@@ -422,9 +423,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [missingMedia],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [missingMedia]),
+              ]);
             }),
             mediaResolverOverride(
               resolverData: const UnavailableData(
@@ -481,9 +482,9 @@ void main() {
         ProviderScope(
           overrides: [
             mediaForTripProvider('test-trip').overrideWith((ref) {
-              return Future.value({
-                testDive: [video],
-              });
+              return Future.value([
+                DiveGalleryGroup(testDive, [video]),
+              ]);
             }),
             mediaResolverOverride(),
           ],
@@ -525,7 +526,7 @@ void main() {
         overrides: [
           mediaForTripProvider(
             'test-trip',
-          ).overrideWith((ref) => Future.value(<Dive, List<MediaItem>>{})),
+          ).overrideWith((ref) => Future.value(<TripGalleryGroup>[])),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,

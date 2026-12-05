@@ -53100,6 +53100,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String trips_gallery_daySection_subtitle(int count, Object photoLabel) {
+    return 'Not during a dive ($count $photoLabel)';
+  }
+
+  @override
   String get trips_gallery_thumbnail_photo => '照片缩略图。点按以全屏查看';
 
   @override
