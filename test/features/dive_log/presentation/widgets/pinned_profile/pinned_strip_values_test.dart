@@ -358,6 +358,20 @@ void main() {
       expect(values(pinnedStripTooltipRows(v, metric, l10n)).last, '99 min');
     });
 
+    test('in deco with no stop: an NDL row that says so (#5296)', () {
+      const v = PinnedStripValues(
+        runtimeSeconds: 1500,
+        depthMeters: 12,
+        ppO2Bar: 0.53,
+        deco: NoStopDecoSlot(),
+        ceilingMeters: 1.4,
+      );
+      final rows = pinnedStripTooltipRows(v, metric, l10n);
+      expect(labels(rows), ['Time', 'Depth', 'ppO2', 'NDL']);
+      expect(rows.last.value, 'Deco, no stop');
+      expect(rows.last.bulletColor, ProfileMetricColors.ndl);
+    });
+
     test('in deco: Deco stop and Ceiling rows, no NDL row', () {
       const v = PinnedStripValues(
         runtimeSeconds: 1860,
