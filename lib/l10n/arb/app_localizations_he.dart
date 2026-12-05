@@ -40064,10 +40064,31 @@ class AppLocalizationsHe extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'שכבת מפת חום כבויה';
 
   @override
-  String get maps_depthOverlay_show => 'הצגת שכבת עומק';
+  String get maps_layers_tooltip => 'שכבות מפה';
 
   @override
-  String get maps_depthOverlay_hide => 'הסתרת שכבת עומק';
+  String get maps_layers_basemap => 'מפת בסיס';
+
+  @override
+  String get maps_layers_chartOverlays => 'שכבות ימיות';
+
+  @override
+  String get maps_overlay_seamarks => 'סימוני ים';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'מצופים, מגדלורים וספינות טרופות';
+
+  @override
+  String get maps_overlay_noaa => 'מפות NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'מימי ארה״ב בלבד';
+
+  @override
+  String get maps_overlay_depth => 'קווי עומק';
+
+  @override
+  String get maps_overlay_depth_hint => 'התקרבו ליד החוף';
 
   @override
   String get maps_heatMap_overlayOn => 'שכבת מפת חום פעילה';

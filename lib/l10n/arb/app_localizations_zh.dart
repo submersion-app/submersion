@@ -38580,10 +38580,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_heatMap_overlayOff => '热力图叠加层已关闭';
 
   @override
-  String get maps_depthOverlay_show => '显示深度叠加层';
+  String get maps_layers_tooltip => '地图图层';
 
   @override
-  String get maps_depthOverlay_hide => '隐藏深度叠加层';
+  String get maps_layers_basemap => '底图';
+
+  @override
+  String get maps_layers_chartOverlays => '海图叠加层';
+
+  @override
+  String get maps_overlay_seamarks => '航标';
+
+  @override
+  String get maps_overlay_seamarks_hint => '浮标、灯标和沉船';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA 海图';
+
+  @override
+  String get maps_overlay_noaa_hint => '仅限美国水域';
+
+  @override
+  String get maps_overlay_depth => '等深线';
+
+  @override
+  String get maps_overlay_depth_hint => '在海岸附近放大';
 
   @override
   String get maps_heatMap_overlayOn => '热力图叠加层已开启';

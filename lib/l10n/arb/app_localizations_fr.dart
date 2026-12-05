@@ -41150,10 +41150,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'La carte de chaleur est désactivée';
 
   @override
-  String get maps_depthOverlay_show => 'Afficher la surcouche de profondeur';
+  String get maps_layers_tooltip => 'Calques de la carte';
 
   @override
-  String get maps_depthOverlay_hide => 'Masquer la surcouche de profondeur';
+  String get maps_layers_basemap => 'Fond de carte';
+
+  @override
+  String get maps_layers_chartOverlays => 'Surcouches marines';
+
+  @override
+  String get maps_overlay_seamarks => 'Balisage';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Bouées, feux et épaves';
+
+  @override
+  String get maps_overlay_noaa => 'Cartes NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Eaux américaines uniquement';
+
+  @override
+  String get maps_overlay_depth => 'Isobathes';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoomez près de la côte';
 
   @override
   String get maps_heatMap_overlayOn => 'La carte de chaleur est activée';

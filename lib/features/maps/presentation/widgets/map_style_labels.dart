@@ -6,7 +6,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 /// User-facing name and icon for each [MapStyle].
 ///
 /// Shared by the Settings > Appearance dropdown and the on-map
-/// [MapStyleButton] so both always describe a style in the same words.
+/// [MapLayersButton] so both always describe a style in the same words.
 extension MapStyleLabels on MapStyle {
   String label(AppLocalizations l10n) {
     return switch (this) {

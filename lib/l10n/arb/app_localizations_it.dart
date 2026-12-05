@@ -41061,10 +41061,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sovrapposizione mappa termica disattivata';
 
   @override
-  String get maps_depthOverlay_show => 'Mostra sovrapposizione di profondità';
+  String get maps_layers_tooltip => 'Livelli della mappa';
 
   @override
-  String get maps_depthOverlay_hide => 'Nascondi sovrapposizione di profondità';
+  String get maps_layers_basemap => 'Mappa di base';
+
+  @override
+  String get maps_layers_chartOverlays => 'Livelli nautici';
+
+  @override
+  String get maps_overlay_seamarks => 'Segnalamenti marittimi';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boe, fari e relitti';
+
+  @override
+  String get maps_overlay_noaa => 'Carte NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Solo acque statunitensi';
+
+  @override
+  String get maps_overlay_depth => 'Isobate';
+
+  @override
+  String get maps_overlay_depth_hint => 'Ingrandisci vicino alla costa';
 
   @override
   String get maps_heatMap_overlayOn => 'Sovrapposizione mappa termica attivata';

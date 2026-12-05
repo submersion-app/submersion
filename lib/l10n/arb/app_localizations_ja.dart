@@ -39276,10 +39276,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'ヒートマップのオーバーレイはオフです';
 
   @override
-  String get maps_depthOverlay_show => '水深オーバーレイを表示';
+  String get maps_layers_tooltip => '地図レイヤー';
 
   @override
-  String get maps_depthOverlay_hide => '水深オーバーレイを非表示';
+  String get maps_layers_basemap => 'ベースマップ';
+
+  @override
+  String get maps_layers_chartOverlays => '海図オーバーレイ';
+
+  @override
+  String get maps_overlay_seamarks => '航路標識';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'ブイ、灯台、沈船';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA海図';
+
+  @override
+  String get maps_overlay_noaa_hint => '米国水域のみ';
+
+  @override
+  String get maps_overlay_depth => '等深線';
+
+  @override
+  String get maps_overlay_depth_hint => '海岸近くで拡大してください';
 
   @override
   String get maps_heatMap_overlayOn => 'ヒートマップのオーバーレイはオンです';

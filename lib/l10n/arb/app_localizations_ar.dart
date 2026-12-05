@@ -41625,10 +41625,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'طبقة خريطة الحرارة معطلة';
 
   @override
-  String get maps_depthOverlay_show => 'إظهار طبقة العمق';
+  String get maps_layers_tooltip => 'طبقات الخريطة';
 
   @override
-  String get maps_depthOverlay_hide => 'إخفاء طبقة العمق';
+  String get maps_layers_basemap => 'الخريطة الأساسية';
+
+  @override
+  String get maps_layers_chartOverlays => 'طبقات الخرائط البحرية';
+
+  @override
+  String get maps_overlay_seamarks => 'العلامات البحرية';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'العوامات والأضواء وحطام السفن';
+
+  @override
+  String get maps_overlay_noaa => 'خرائط NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'المياه الأمريكية فقط';
+
+  @override
+  String get maps_overlay_depth => 'خطوط العمق';
+
+  @override
+  String get maps_overlay_depth_hint => 'قرّب الخريطة قرب الساحل';
 
   @override
   String get maps_heatMap_overlayOn => 'طبقة خريطة الحرارة مفعلة';

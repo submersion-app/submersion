@@ -40969,10 +40969,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-Overlay ist aus';
 
   @override
-  String get maps_depthOverlay_show => 'Tiefen-Overlay anzeigen';
+  String get maps_layers_tooltip => 'Kartenebenen';
 
   @override
-  String get maps_depthOverlay_hide => 'Tiefen-Overlay ausblenden';
+  String get maps_layers_basemap => 'Grundkarte';
+
+  @override
+  String get maps_layers_chartOverlays => 'Seekarten-Ebenen';
+
+  @override
+  String get maps_overlay_seamarks => 'Seezeichen';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Tonnen, Leuchtfeuer und Wracks';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA-Seekarten';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Nur US-Gewässer';
+
+  @override
+  String get maps_overlay_depth => 'Tiefenlinien';
+
+  @override
+  String get maps_overlay_depth_hint => 'Nahe der Küste hineinzoomen';
 
   @override
   String get maps_heatMap_overlayOn => 'Heatmap-Overlay ist an';

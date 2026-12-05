@@ -8,7 +8,6 @@ import 'package:submersion/features/maps/presentation/widgets/submersion_map_lay
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
-import 'package:submersion/features/bathymetry/presentation/depth_overlay_toggle_button.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_marker_layer.dart';
 import 'package:submersion/features/site_scape/presentation/site_scape_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -195,8 +194,6 @@ class _SiteMapPageState extends ConsumerState<SiteMapPage>
       actions: [
         const BuiltInLayersButton(),
         const HeatMapToggleButton(),
-        if (selectedSite != null)
-          DepthOverlayToggleButton(siteLocation: selectedSite.location),
         IconButton(
           icon: const Icon(Icons.list),
           tooltip: context.l10n.diveSites_map_tooltip_listView,

@@ -40824,10 +40824,31 @@ class AppLocalizationsHu extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'A hőtérkép réteg ki van kapcsolva';
 
   @override
-  String get maps_depthOverlay_show => 'Mélységréteg megjelenítése';
+  String get maps_layers_tooltip => 'Térképrétegek';
 
   @override
-  String get maps_depthOverlay_hide => 'Mélységréteg elrejtése';
+  String get maps_layers_basemap => 'Alaptérkép';
+
+  @override
+  String get maps_layers_chartOverlays => 'Hajózási rétegek';
+
+  @override
+  String get maps_overlay_seamarks => 'Hajózási jelek';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Bóják, fények és roncsok';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA-térképek';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Csak amerikai vizeken';
+
+  @override
+  String get maps_overlay_depth => 'Mélységvonalak';
+
+  @override
+  String get maps_overlay_depth_hint => 'Nagyíts rá a part közelében';
 
   @override
   String get maps_heatMap_overlayOn => 'A hőtérkép réteg be van kapcsolva';

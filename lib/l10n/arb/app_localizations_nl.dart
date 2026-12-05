@@ -40782,10 +40782,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-overlay is uit';
 
   @override
-  String get maps_depthOverlay_show => 'Diepte-overlay tonen';
+  String get maps_layers_tooltip => 'Kaartlagen';
 
   @override
-  String get maps_depthOverlay_hide => 'Diepte-overlay verbergen';
+  String get maps_layers_basemap => 'Basiskaart';
+
+  @override
+  String get maps_layers_chartOverlays => 'Kaartoverlays';
+
+  @override
+  String get maps_overlay_seamarks => 'Betonning';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boeien, lichten en wrakken';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA-kaarten';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Alleen Amerikaanse wateren';
+
+  @override
+  String get maps_overlay_depth => 'Dieptelijnen';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoom in bij de kust';
 
   @override
   String get maps_heatMap_overlayOn => 'Heatmap-overlay is aan';

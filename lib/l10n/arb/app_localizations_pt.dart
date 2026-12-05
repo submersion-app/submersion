@@ -41025,10 +41025,31 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sobreposição do mapa de calor desativada';
 
   @override
-  String get maps_depthOverlay_show => 'Mostrar camada de profundidade';
+  String get maps_layers_tooltip => 'Camadas do mapa';
 
   @override
-  String get maps_depthOverlay_hide => 'Ocultar camada de profundidade';
+  String get maps_layers_basemap => 'Mapa base';
+
+  @override
+  String get maps_layers_chartOverlays => 'Camadas náuticas';
+
+  @override
+  String get maps_overlay_seamarks => 'Sinalização marítima';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boias, faróis e naufrágios';
+
+  @override
+  String get maps_overlay_noaa => 'Cartas NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Somente águas dos EUA';
+
+  @override
+  String get maps_overlay_depth => 'Linhas batimétricas';
+
+  @override
+  String get maps_overlay_depth_hint => 'Aproxime perto da costa';
 
   @override
   String get maps_heatMap_overlayOn => 'Sobreposição do mapa de calor ativada';

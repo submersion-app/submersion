@@ -40386,10 +40386,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heat map overlay is off';
 
   @override
-  String get maps_depthOverlay_show => 'Show depth overlay';
+  String get maps_layers_tooltip => 'Map layers';
 
   @override
-  String get maps_depthOverlay_hide => 'Hide depth overlay';
+  String get maps_layers_basemap => 'Basemap';
+
+  @override
+  String get maps_layers_chartOverlays => 'Chart overlays';
+
+  @override
+  String get maps_overlay_seamarks => 'Seamarks';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Buoys, lights and wrecks';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA charts';
+
+  @override
+  String get maps_overlay_noaa_hint => 'US waters only';
+
+  @override
+  String get maps_overlay_depth => 'Depth contours';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoom in near the coast';
 
   @override
   String get maps_heatMap_overlayOn => 'Heat map overlay is on';

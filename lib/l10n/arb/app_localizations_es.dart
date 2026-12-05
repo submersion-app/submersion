@@ -41079,10 +41079,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'La capa de mapa de calor está desactivada';
 
   @override
-  String get maps_depthOverlay_show => 'Mostrar capa de profundidad';
+  String get maps_layers_tooltip => 'Capas del mapa';
 
   @override
-  String get maps_depthOverlay_hide => 'Ocultar capa de profundidad';
+  String get maps_layers_basemap => 'Mapa base';
+
+  @override
+  String get maps_layers_chartOverlays => 'Capas náuticas';
+
+  @override
+  String get maps_overlay_seamarks => 'Señales marítimas';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boyas, luces y pecios';
+
+  @override
+  String get maps_overlay_noaa => 'Cartas NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Solo aguas de EE. UU.';
+
+  @override
+  String get maps_overlay_depth => 'Curvas batimétricas';
+
+  @override
+  String get maps_overlay_depth_hint => 'Acerca el mapa cerca de la costa';
 
   @override
   String get maps_heatMap_overlayOn => 'La capa de mapa de calor está activada';

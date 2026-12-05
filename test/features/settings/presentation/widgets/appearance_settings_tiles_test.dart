@@ -65,6 +65,48 @@ void main() {
     _prefs = await SharedPreferences.getInstance();
   });
 
+  group('Chart overlay switches', () {
+    testWidgets('show the saved state of each overlay', (tester) async {
+      await _pumpGeneralTiles(
+        tester,
+        settings: const AppSettings().copyWith(mapSeamarks: true),
+      );
+
+      SwitchListTile tile(String title) => tester.widget<SwitchListTile>(
+        find.ancestor(
+          of: find.text(title),
+          matching: find.byType(SwitchListTile),
+        ),
+      );
+      expect(tile('Seamarks').value, isTrue);
+      expect(tile('NOAA charts').value, isFalse);
+      expect(tile('Depth contours').value, isFalse);
+      expect(find.text('Buoys, lights and wrecks'), findsOneWidget);
+      expect(find.text('US waters only'), findsOneWidget);
+      expect(find.text('Zoom in near the coast'), findsOneWidget);
+    });
+
+    testWidgets('save the same settings the layers menu does', (tester) async {
+      final notifier = await _pumpGeneralTiles(tester);
+
+      await tester.tap(find.text('NOAA charts'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Depth contours'));
+      await tester.pumpAndSettle();
+
+      expect(notifier.state.mapNoaaCharts, isTrue);
+      expect(notifier.state.mapSeamarks, isFalse);
+      expect(notifier.state.seascapeAppearance.mapDepthOverlay, isTrue);
+    });
+
+    testWidgets('Map Style offers Nautical', (tester) async {
+      await _pumpGeneralTiles(tester);
+      await tester.tap(find.text('Street Map').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Nautical').last, findsOneWidget);
+    });
+  });
+
   group('AppearanceGeneralTiles', () {
     testWidgets('has no country flags switch: each section has its own', (
       tester,

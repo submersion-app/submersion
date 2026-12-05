@@ -11,7 +11,6 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_depth_overlay_layer.dart';
-import 'package:submersion/features/bathymetry/presentation/depth_overlay_toggle_button.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -590,16 +589,7 @@ class _AlignPageBody extends ConsumerWidget {
                   Positioned(
                     top: 8,
                     right: 8,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        MapCornerControls(controller: state._mapController),
-                        if (anchor != null) ...[
-                          const SizedBox(height: 8),
-                          DepthOverlayToggleButton(siteLocation: anchor),
-                        ],
-                      ],
-                    ),
+                    child: MapCornerControls(controller: state._mapController),
                   ),
                   if (state._placing != _Placing.none)
                     Positioned(

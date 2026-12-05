@@ -64102,17 +64102,59 @@ abstract class AppLocalizations {
   /// **'Heat map overlay is off'**
   String get maps_heatMap_overlayOff;
 
-  /// No description provided for @maps_depthOverlay_show.
+  /// No description provided for @maps_layers_tooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show depth overlay'**
-  String get maps_depthOverlay_show;
+  /// **'Map layers'**
+  String get maps_layers_tooltip;
 
-  /// No description provided for @maps_depthOverlay_hide.
+  /// No description provided for @maps_layers_basemap.
   ///
   /// In en, this message translates to:
-  /// **'Hide depth overlay'**
-  String get maps_depthOverlay_hide;
+  /// **'Basemap'**
+  String get maps_layers_basemap;
+
+  /// No description provided for @maps_layers_chartOverlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart overlays'**
+  String get maps_layers_chartOverlays;
+
+  /// No description provided for @maps_overlay_seamarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamarks'**
+  String get maps_overlay_seamarks;
+
+  /// No description provided for @maps_overlay_seamarks_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buoys, lights and wrecks'**
+  String get maps_overlay_seamarks_hint;
+
+  /// No description provided for @maps_overlay_noaa.
+  ///
+  /// In en, this message translates to:
+  /// **'NOAA charts'**
+  String get maps_overlay_noaa;
+
+  /// No description provided for @maps_overlay_noaa_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'US waters only'**
+  String get maps_overlay_noaa_hint;
+
+  /// No description provided for @maps_overlay_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth contours'**
+  String get maps_overlay_depth;
+
+  /// No description provided for @maps_overlay_depth_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in near the coast'**
+  String get maps_overlay_depth_hint;
 
   /// No description provided for @maps_heatMap_overlayOn.
   ///
