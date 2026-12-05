@@ -166,6 +166,23 @@ void main() {
       });
     });
 
+    test('taking the first hold tells the owner, once', () {
+      final holds = AutoSyncHolds();
+      var told = 0;
+      final held = HeldAutoSync(
+        holds: holds,
+        runHeld: () {},
+        resume: () {},
+        onHeld: () => told++,
+      );
+      addTearDown(held.dispose);
+      final a = holds.hold();
+      holds.hold();
+      expect(told, 1);
+      a.release();
+      expect(told, 1);
+    });
+
     test('dispose stops listening and cancels the interval', () {
       fakeAsync((async) {
         make();

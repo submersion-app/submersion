@@ -199,6 +199,55 @@ void main() {
     expect(twin.decision, IdentificationDecision.rejected);
   });
 
+  test('a carried species tag gets the same id on every device', () async {
+    final p = await pair();
+    await species.addTag(mediaId: 'old', speciesId: 'sp_tang');
+
+    await merger.merge([p]);
+
+    final tag = (await species.getTagsForMedia('new')).single;
+    expect(tag.id, mergedSpeciesTagId('new', 'sp_tang'));
+    expect(
+      mergedSpeciesTagId('new', 'sp_tang'),
+      isNot(mergedSpeciesTagId('new', 'sp_grouper')),
+    );
+  });
+
+  test(
+    'the moment set on the profile goes with a twin on the same dive',
+    () async {
+      final p = await pair(twinDive: 'd1');
+      await media.updateMedia(p.missing.copyWith(manualElapsedSeconds: 600));
+
+      await merger.merge([
+        (missing: (await media.getMediaById('old'))!, twin: p.twin),
+      ]);
+
+      expect((await media.getMediaById('new'))!.manualElapsedSeconds, 600);
+    },
+  );
+
+  test('the moment stays behind for a twin on another dive', () async {
+    final p = await pair();
+    await media.updateMedia(p.missing.copyWith(manualElapsedSeconds: 600));
+
+    await merger.merge([
+      (missing: (await media.getMediaById('old'))!, twin: p.twin),
+    ]);
+
+    expect((await media.getMediaById('new'))!.manualElapsedSeconds, isNull);
+  });
+
+  test('a caption the twin got after the poll read it stays', () async {
+    final p = await pair(missingCaption: 'Old');
+    // Written between the poll's read and the merge.
+    await media.updateMedia(p.twin.copyWith(caption: 'Typed meanwhile'));
+
+    await merger.merge([p]);
+
+    expect((await media.getMediaById('new'))!.caption, 'Typed meanwhile');
+  });
+
   test('nothing to merge writes nothing', () async {
     await changeLog.settleAll();
     await db.customStatement('DELETE FROM change_log_operations');

@@ -86,10 +86,12 @@ class HeldAutoSync {
     required AutoSyncHolds holds,
     required void Function() runHeld,
     required void Function() resume,
+    void Function()? onHeld,
     this.interval = defaultInterval,
   }) : _holds = holds,
        _runHeld = runHeld,
-       _resume = resume {
+       _resume = resume,
+       _onHeld = onHeld {
     _holds.addListener(_onHoldsChanged);
   }
 
@@ -99,6 +101,10 @@ class HeldAutoSync {
   final AutoSyncHolds _holds;
   final void Function() _runHeld;
   final void Function() _resume;
+
+  /// Told when the first hold is taken: a sync auto sync had already
+  /// scheduled is to be deferred too, not left to run into the work.
+  final void Function()? _onHeld;
   final Duration interval;
 
   Timer? _timer;
@@ -122,7 +128,10 @@ class HeldAutoSync {
   }
 
   void _onHoldsChanged() {
-    if (_holds.isHeld) return;
+    if (_holds.isHeld) {
+      _onHeld?.call();
+      return;
+    }
     _timer?.cancel();
     _timer = null;
     if (!_deferred) return;

@@ -88,6 +88,35 @@ void main() {
     expect(notifier.autoRuns, [true]);
   });
 
+  test('a change whose sync waited out its debounce when the hold was taken '
+      'waits too', () async {
+    final (container, notifier) = await makeContainer();
+
+    SyncEventBus.notifyLocalChange();
+    await Future<void>.delayed(const Duration(seconds: 1));
+    final hold = container.read(autoSyncHoldsProvider).hold();
+    await pastDebounce();
+    expect(notifier.autoRuns, isEmpty);
+
+    hold.release();
+    await pastDebounce();
+    expect(notifier.autoRuns, [true]);
+  });
+
+  test('a sync asked for while held, such as on coming back to the app, '
+      'waits for the hold', () async {
+    final (container, notifier) = await makeContainer();
+    final hold = container.read(autoSyncHoldsProvider).hold();
+
+    notifier.requestAutoSync();
+    await pastDebounce();
+    expect(notifier.autoRuns, isEmpty);
+
+    hold.release();
+    await pastDebounce();
+    expect(notifier.autoRuns, [true]);
+  });
+
   test('releasing a hold with nothing changed syncs nothing', () async {
     final (container, notifier) = await makeContainer();
     final hold = container.read(autoSyncHoldsProvider).hold();

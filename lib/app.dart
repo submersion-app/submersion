@@ -84,6 +84,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/auto_sync_holds.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
 import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
@@ -553,6 +554,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   Future<void> _maybeSyncOnResume() async {
     final settings = ref.read(syncBehaviorProvider);
     if (!settings.autoSyncEnabled || !settings.syncOnResume) return;
+    // A species run over the logbook holds auto sync (issue #5406): coming
+    // back to the app asks for a sync like a change does, run at the hold's
+    // interval or once it is released.
+    if (ref.read(autoSyncHoldsProvider).isHeld) {
+      ref.read(syncStateProvider.notifier).requestAutoSync();
+      return;
+    }
     await _syncAll();
   }
 

@@ -5,6 +5,7 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/data/services/species_batch_run.dart';
+import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
 
 /// Find species over many dives (issue #5127): one dive at a time, one
@@ -545,6 +546,71 @@ void main() {
       expect(s.summary.videos, 1);
       expect(s.itemsDone, 3);
       expect(s.itemsPlanned, 3);
+      expect(s.divesDone, 2);
+    });
+
+    test(
+      'a card run that stopped early leaves the videos to the batch',
+      () async {
+        gate = Completer<void>();
+        unawaited(runs.start('d1'));
+        batch.start(SpeciesBatchPlan(dives: [planned('d1'), planned('d3')]));
+        await pumpEventQueue();
+        // The diver stops the card's run after the photo in progress.
+        runs.cancel('d1');
+        gate!.complete();
+        gate = null;
+        await batch.done;
+
+        expect(asked, ['a1', 'c1', 'av']);
+        expect(batch.state!.divesDone, 2);
+      },
+    );
+
+    test('a card run that left videos out leaves them to the batch', () {
+      const ended = DiveSpeciesRunState(
+        diveId: 'd1',
+        phase: DiveRunPhase.finished,
+        total: 1,
+        done: 1,
+        summary: DiveRunSummary(photos: 1, notOnDevice: 1),
+      );
+      expect(cardRunCoversDive(ended, onDeviceOnly: false), isFalse);
+      // A batch that leaves them out too has nothing more to look at.
+      expect(cardRunCoversDive(ended, onDeviceOnly: true), isTrue);
+      final whole = ended.copyWith(summary: const DiveRunSummary(photos: 2));
+      expect(cardRunCoversDive(whole, onDeviceOnly: false), isTrue);
+      expect(
+        cardRunCoversDive(
+          whole.copyWith(phase: DiveRunPhase.cancelled),
+          onDeviceOnly: false,
+        ),
+        isFalse,
+      );
+      expect(cardRunCoversDive(null, onDeviceOnly: false), isFalse);
+    });
+
+    test('a card run started after the photo step does not count the '
+        'photos twice', () async {
+      gate = Completer<void>();
+      batch.start(SpeciesBatchPlan(dives: [planned('d1'), planned('d3')]));
+      await pumpEventQueue();
+      gate!.complete();
+      gate = Completer<void>();
+      await pumpEventQueue();
+      expect(asked.last, 'c1');
+      // The diver starts d1 from its card while d3's photo is looked at.
+      unawaited(runs.start('d1'));
+      gate!.complete();
+      gate = null;
+      await batch.done;
+
+      // The batch's video step waited for the card's run, which looked at
+      // a1 again: its result stays on the card.
+      expect(asked, ['a1', 'c1', 'a1', 'av']);
+      final s = batch.state!;
+      expect(s.summary.photos, 2);
+      expect(s.itemsDone, s.itemsPlanned);
       expect(s.divesDone, 2);
     });
 

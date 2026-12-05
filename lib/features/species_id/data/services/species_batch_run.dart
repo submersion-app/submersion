@@ -1,10 +1,27 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:meta/meta.dart' show visibleForTesting;
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart'
+    show MediaType;
 import 'package:submersion/features/species_id/data/services/dive_species_run.dart';
+import 'package:submersion/features/species_id/domain/entities/dive_species_run_state.dart';
 import 'package:submersion/features/species_id/domain/entities/species_batch.dart';
+
+/// Whether a card's run the batch waited for looked at all of the dive the
+/// batch would: it ran to its end, and left nothing out the batch would
+/// have fetched ([onDeviceOnly] is the batch's choice).
+@visibleForTesting
+bool cardRunCoversDive(
+  DiveSpeciesRunState? ended, {
+  required bool onDeviceOnly,
+}) =>
+    ended != null &&
+    ended.phase == DiveRunPhase.finished &&
+    (onDeviceOnly || ended.summary.notOnDevice == 0);
 
 /// What a batch needs to carry on after a restart: every dive it planned,
 /// how many of them are finished, and the choices it runs with. [dives] is
@@ -267,11 +284,35 @@ class SpeciesBatchRun extends StateNotifier<SpeciesBatchRunState?> {
         only: dive.only,
       );
       if (_disposed) return;
-      final ended = runs.stateOf(dive.diveId);
+      var ended = runs.stateOf(dive.diveId);
+      final cardCovered =
+          !_startedCurrent &&
+          cardRunCoversDive(ended, onDeviceOnly: _onDeviceOnly);
+      if (dive.only == MediaType.video && !_startedCurrent) {
+        if (cardCovered || _cancelled) {
+          // The card's run looked at the photos again, which the batch
+          // counted already: the dive is done, its result on the card.
+          ended = null;
+        } else {
+          // The card's run stopped early or left videos out: the batch's
+          // own video step still runs.
+          _startedCurrent = true;
+          await runs.start(
+            dive.diveId,
+            fresh: _fresh,
+            onDeviceOnly: _onDeviceOnly,
+            discardDownloads: _discardDownloads,
+            operationId: _operationForApply,
+            only: dive.only,
+          );
+          if (_disposed) return;
+          ended = runs.stateOf(dive.diveId);
+        }
+      }
       if (_startedCurrent) runs.forget(dive.diveId);
-      // Only its videos are left, for the second pass; a card's run looked
-      // at them already.
-      if (left > 0 && !_startedCurrent) _doneByCard.add(dive.diveId);
+      // Only its videos are left, for the second pass; a card's run that
+      // looked at all of them makes that pass needless.
+      if (left > 0 && cardCovered) _doneByCard.add(dive.diveId);
       _startedCurrent = false;
       final s = state!;
       final total = ended?.total ?? 0;

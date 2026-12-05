@@ -98,11 +98,15 @@ class MediaSpeciesRepository {
     bool unconfirmed = false,
     bool createdSighting = false,
     bool createdSpecies = false,
+    String? id,
   }) async {
     final existing = await _findTag(mediaId, speciesId);
     if (existing != null) return _tagFromRow(existing);
 
-    final id = _uuid.v4();
+    // A caller that writes the same tag on several devices (a merge every
+    // polling device makes) gives it one id, so sync folds the copies into
+    // one row rather than keeping a tag per device.
+    id ??= _uuid.v4();
     final now = DateTime.now().millisecondsSinceEpoch;
     await _db
         .into(_db.mediaSpecies)

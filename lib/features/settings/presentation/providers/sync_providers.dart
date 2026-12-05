@@ -928,6 +928,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
       holds: _ref.read(autoSyncHoldsProvider),
       runHeld: _runHeldAutoSync,
       resume: _scheduleAutoSync,
+      onHeld: _deferArmedAutoSync,
     );
     _initialize();
     _listenForChanges();
@@ -937,11 +938,27 @@ class SyncNotifier extends StateNotifier<SyncState> {
   late final HeldAutoSync _held;
 
   /// The sync a hold lets through once per interval; auto sync may have been
-  /// turned off since the change it stands for.
-  void _runHeldAutoSync() {
+  /// turned off since the change it stands for. One that fails is asked
+  /// again, as a failed auto sync re-arms its timer: held, that is the next
+  /// interval.
+  Future<void> _runHeldAutoSync() async {
     if (!mounted || !_ref.read(syncBehaviorProvider).autoSyncEnabled) return;
-    performSync(auto: true);
+    await performSync(auto: true);
+    if (mounted && state.status == SyncStatus.error) _scheduleAutoSync();
   }
+
+  /// A hold taken while a change's sync waited out its debounce: that sync
+  /// is deferred with the rest, not run into the work that took the hold.
+  void _deferArmedAutoSync() {
+    if (!(_autoSyncTimer?.isActive ?? false)) return;
+    _autoSyncTimer?.cancel();
+    _held.defer();
+  }
+
+  /// An automatic sync asked for outside a change, such as the app coming
+  /// back to the foreground: deferred like a change's while auto sync is
+  /// held, else scheduled as one.
+  void requestAutoSync() => _scheduleAutoSync();
 
   /// Get the current sync service (reads dynamically to get latest cloudProvider)
   SyncService get _syncService => _ref.read(syncServiceProvider);

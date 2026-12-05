@@ -13,6 +13,17 @@ import 'package:submersion/features/species_id/domain/entities/media_identificat
 import 'package:submersion/features/tags/data/repositories/tag_link_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart'
     show TagScope;
+import 'package:uuid/uuid.dart';
+
+/// The id of the species tag a merge carries onto [twinId] (issue #5404).
+///
+/// Every polling device runs the same merge, so the tag it writes has to be
+/// the same row on each: sync then upserts one tag instead of keeping one per
+/// device. The name string is frozen.
+String mergedSpeciesTagId(String twinId, String speciesId) => const Uuid().v5(
+  Namespace.url.value,
+  'submersion:merged-species-tag:$twinId:$speciesId',
+);
 
 /// Merges rows an earlier poll duplicated (issue #5404): what the diver
 /// gave the missing row goes to its active twin, and the missing row is
@@ -23,7 +34,8 @@ import 'package:submersion/features/tags/domain/entities/tag.dart'
 /// - species tags (a confirmed one confirms the twin's app tag), linked to
 ///   the missing row's sighting only when both rows are on the same dive;
 /// - people, tags and gear;
-/// - caption when the twin has none, favourite when either is;
+/// - caption when the twin has none, favourite when either is, and the
+///   moment set on the profile when both rows are on the same dive;
 /// - species ID decisions, onto the twin's undecided identification of the
 ///   same animal (boxes overlapping), so nothing is confirmed twice.
 class ManifestDuplicateMerger {
@@ -98,6 +110,7 @@ class ManifestDuplicateMerger {
       final had = await _species.findTag(twin.id, tag.speciesId);
       if (had == null) {
         await _species.addTag(
+          id: mergedSpeciesTagId(twin.id, tag.speciesId),
           mediaId: twin.id,
           speciesId: tag.speciesId,
           sightingId: sameDive ? tag.sightingId : null,
@@ -164,19 +177,29 @@ class ManifestDuplicateMerger {
     final gearIds = await _gear.gearIdsFor(missing.id);
     if (gearIds.isNotEmpty) await _gear.addGear([twin.id], gearIds);
 
-    final caption = missing.caption;
-    final takeCaption =
-        (twin.caption == null || twin.caption!.trim().isEmpty) &&
-        caption != null &&
-        caption.trim().isNotEmpty;
-    final takeFavourite = missing.isFavorite && !twin.isFavorite;
-    if (takeCaption || takeFavourite) {
-      final current = await _media.getMediaById(twin.id);
-      if (current != null) {
+    // Decided on the twin as it is now, not as the poll saw it.
+    final current = await _media.getMediaById(twin.id);
+    if (current != null) {
+      final caption = missing.caption;
+      final takeCaption =
+          (current.caption == null || current.caption!.trim().isEmpty) &&
+          caption != null &&
+          caption.trim().isNotEmpty;
+      final takeFavourite = missing.isFavorite && !current.isFavorite;
+      // A moment the diver set on the profile only means something on the
+      // dive it was set on.
+      final takeMoment =
+          sameDive &&
+          current.manualElapsedSeconds == null &&
+          missing.manualElapsedSeconds != null;
+      if (takeCaption || takeFavourite || takeMoment) {
         await _media.updateMedia(
           current.copyWith(
             caption: takeCaption ? caption : current.caption,
             isFavorite: current.isFavorite || missing.isFavorite,
+            manualElapsedSeconds: takeMoment
+                ? missing.manualElapsedSeconds
+                : current.manualElapsedSeconds,
           ),
         );
       }
