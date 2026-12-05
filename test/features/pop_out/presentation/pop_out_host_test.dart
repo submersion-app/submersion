@@ -486,16 +486,34 @@ void main() {
       });
     });
 
-    test('a first item with no dive clears the followed dive\'s cursor', () {
+    test('a first item with no dive leaves the main window\'s cursor', () {
       fakeAsync((async) {
         open();
         async.flushMicrotasks();
+        // The followed dive's cursor mirrors the main window's own chart,
+        // and a pinned pop-out may show it: no moment of this item is
+        // there to clear.
         host().showMediaMoment(viewer, null, null);
         async.elapse(const Duration(milliseconds: 20));
-        expect(windows.channel.sentOf<CursorMessage>(), [
-          const CursorMessage('dive-1', null),
-        ]);
+        expect(windows.channel.sentOf<CursorMessage>(), isEmpty);
         expect(shownDive(), 'dive-1');
+      });
+    });
+
+    test('an unsynced item clears a cursor the pop-out moved since', () {
+      fakeAsync((async) {
+        open();
+        async.flushMicrotasks();
+        host().showMediaMoment(viewer, 'dive-2', null);
+        async.elapse(const Duration(milliseconds: 20));
+        windows.channel.deliver(const CursorMessage('dive-2', 800));
+        // Paging to another unsynced item of the same dive.
+        host().showMediaMoment(viewer, 'dive-2', null);
+        async.elapse(const Duration(milliseconds: 20));
+        expect(windows.channel.sentOf<CursorMessage>(), [
+          const CursorMessage('dive-2', null),
+          const CursorMessage('dive-2', null),
+        ]);
       });
     });
 

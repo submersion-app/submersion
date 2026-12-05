@@ -50,7 +50,7 @@ reaches the pop-out, so it stands still.
 | Video synced to its dive | Switches to that dive; cursor follows the clip, also while paused or scrubbed | Tracks only if the video is from the pinned dive |
 | Photo synced to its dive | Switches to that dive; cursor on the photo's moment | Same rule |
 | Item linked to a dive, not synced (no moment, or outside the dive window) | Switches to that dive; cursor cleared | Cursor cleared if it is the pinned dive |
-| Item with no dive | Dive unchanged; cursor cleared | Unchanged |
+| Item with no dive | Dive unchanged; an earlier item's moment cleared (the main window's own cursor stays) | Unchanged |
 
 - Paging to another item replaces the dive and the cursor with that item's.
 - Closing the viewer clears the cursor and puts back the dive the main window

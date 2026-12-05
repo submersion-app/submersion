@@ -189,11 +189,10 @@ class PopOutHost extends Notifier<bool> {
     final shownDive = ref.read(mainWindowDiveIdProvider.notifier);
     final session = _media;
     final lastDive = session?.dive;
-    // The old dive's moment is cleared before the pop-out switches away. A
-    // first item with no dive clears the followed dive's cursor: no moment
-    // of this item is on it.
-    final toClear = lastDive ?? (diveId == null ? shownDive.state : null);
-    if (toClear != null && toClear != diveId) _clearMediaCursor(toClear);
+    // The old dive's moment is cleared before the pop-out switches away.
+    // A first item with no dive clears nothing: the followed dive's cursor
+    // then mirrors the main window's own chart, not a media moment.
+    if (lastDive != null && lastDive != diveId) _clearMediaCursor(lastDive);
     _media = (
       owner: owner,
       restoreDive: session == null ? shownDive.state : session.restoreDive,
@@ -201,7 +200,13 @@ class PopOutHost extends Notifier<bool> {
     );
     if (diveId == null) return;
     if (shownDive.state != diveId) shownDive.state = diveId;
-    sendCursor(diveId, seconds);
+    // An item with no moment clears the cursor even when the last value
+    // sent was a clear: the pop-out may have moved it since.
+    if (seconds == null) {
+      if (state) _clearMediaCursor(diveId);
+    } else {
+      sendCursor(diveId, seconds);
+    }
   }
 
   /// [owner]'s viewer is gone: its moment is cleared and, when [restore]
