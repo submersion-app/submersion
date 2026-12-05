@@ -466,7 +466,9 @@ final serviceDueEquipmentProvider =
       ];
     });
 
-/// Whether a clock of [severity] belongs in the [filter]'s list.
+/// Whether a clock of [severity] belongs in the [filter]'s list. Serves the
+/// fixed severities only: [ServiceDueFilter.withinDays] is a window the
+/// diver picks, which the list answers through its query, not a severity.
 bool matchesServiceDue(
   ServiceDueFilter filter,
   ServiceClockSeverity severity,
@@ -474,6 +476,9 @@ bool matchesServiceDue(
   ServiceDueFilter.any => severity != ServiceClockSeverity.ok,
   ServiceDueFilter.overdue => severity == ServiceClockSeverity.overdue,
   ServiceDueFilter.dueSoon => severity == ServiceClockSeverity.dueSoon,
+  ServiceDueFilter.withinDays => throw UnsupportedError(
+    'The windowed service-due view is a query, not a severity',
+  ),
 };
 
 /// Equipment search provider

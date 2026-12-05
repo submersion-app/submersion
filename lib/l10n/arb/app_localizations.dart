@@ -28027,6 +28027,60 @@ abstract class AppLocalizations {
   /// **'Due Soon'**
   String get equipment_list_filterServiceDueSoon;
 
+  /// Equipment filter sheet status chip: service due within a number of days the diver picks
+  ///
+  /// In en, this message translates to:
+  /// **'Due Within…'**
+  String get equipment_list_filterServiceDueWithin;
+
+  /// Active equipment filter chip: overdue gear plus gear due for service within count days
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Due within 1 day} other{Due within {count} days}}'**
+  String equipment_list_filterServiceDueWithinDays(int count);
+
+  /// Empty equipment list: what the due-within filter looked for, after 'No'
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{equipment due for service within 1 day} other{equipment due for service within {count} days}}'**
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count);
+
+  /// Empty equipment list subtitle for the due-within filter
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Nothing is overdue or due in the next day.} other{Nothing is overdue or due in the next {count} days.}}'**
+  String equipment_list_emptyState_serviceNoneDueWithin(int count);
+
+  /// Equipment filter sheet: heading over the due-within window presets and field
+  ///
+  /// In en, this message translates to:
+  /// **'Due within'**
+  String get equipment_filter_serviceDueWithin_title;
+
+  /// Equipment filter sheet: a preset due-within window chip
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String equipment_filter_serviceDueWithin_presetDays(int count);
+
+  /// Equipment filter sheet: label of the number field for the due-within window
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get equipment_filter_serviceDueWithin_fieldLabel;
+
+  /// Equipment filter sheet: what the due-within view lists
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Overdue gear, plus anything with a date due in the next day.} other{Overdue gear, plus anything with a date due in the next {count} days.}}'**
+  String equipment_filter_serviceDueWithin_hint(int count);
+
+  /// Equipment filter sheet: error under an invalid due-within window
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number from 1 to 3650'**
+  String get equipment_filter_serviceDueWithin_error;
+
   /// No description provided for @equipment_list_filterServiceOverdue.
   ///
   /// In en, this message translates to:

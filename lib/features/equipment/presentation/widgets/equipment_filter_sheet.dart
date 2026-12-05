@@ -56,6 +56,7 @@ String _severityKey(ServiceDueFilter severity) => switch (severity) {
   ServiceDueFilter.any => 'serviceDue',
   ServiceDueFilter.overdue => 'serviceOverdue',
   ServiceDueFilter.dueSoon => 'serviceDueSoon',
+  ServiceDueFilter.withinDays => 'serviceDueWithin',
 };
 
 class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
@@ -271,7 +272,9 @@ class _EquipmentFilterSheetState extends ConsumerState<EquipmentFilterSheet> {
             ),
             // The severities are the states the home strip's service chips
             // seed, so the diver can reach and re-select them by hand.
-            for (final severity in ServiceDueFilter.values)
+            for (final severity in ServiceDueFilter.values.where(
+              (s) => s != ServiceDueFilter.withinDays,
+            ))
               ChoiceChip(
                 key: ValueKey(
                   'equipment_filter_status_${_severityKey(severity)}',

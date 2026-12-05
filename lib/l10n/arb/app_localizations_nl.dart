@@ -17583,6 +17583,76 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Binnenkort';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Nodig binnen…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nodig binnen $count dagen',
+      one: 'Nodig binnen 1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'uitrusting met onderhoud binnen $count dagen',
+      one: 'uitrusting met onderhoud binnen 1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Niets is achterstallig of nodig binnen de volgende $count dagen.',
+      one: 'Niets is achterstallig of nodig binnen de volgende dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Nodig binnen';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen',
+      one: '1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Dagen';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Achterstallige uitrusting, plus alles met een datum binnen de volgende $count dagen.',
+      one:
+          'Achterstallige uitrusting, plus alles met een datum binnen de volgende dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_error =>
+      'Voer een geheel getal van 1 tot 3650 in';
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Achterstallig';
 
   @override

@@ -17689,6 +17689,75 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Próximo';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Vence en…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vence en $count días',
+      one: 'Vence en 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'equipo con mantenimiento pendiente en $count días',
+      one: 'equipo con mantenimiento pendiente en 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nada está vencido ni vence en los próximos $count días.',
+      one: 'Nada está vencido ni vence el próximo día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Vence en';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Días';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Equipo vencido y todo lo que tenga fecha en los próximos $count días.',
+      one: 'Equipo vencido y todo lo que tenga fecha en el próximo día.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_error =>
+      'Introduce un número entero del 1 al 3650';
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Vencido';
 
   @override

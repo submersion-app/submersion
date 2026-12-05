@@ -17975,6 +17975,75 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'قريبًا';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'مستحق خلال…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مستحق خلال $count يوم',
+      one: 'مستحق خلال يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'معدات مستحقة الصيانة خلال $count يوم',
+      one: 'معدات مستحقة الصيانة خلال يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لا شيء متأخر أو مستحق خلال الأيام الـ $count القادمة.',
+      one: 'لا شيء متأخر أو مستحق خلال اليوم القادم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'مستحق خلال';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم',
+      one: 'يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'أيام';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال الأيام الـ $count القادمة.',
+      one: 'المعدات المتأخرة، وكل ما له تاريخ استحقاق خلال اليوم القادم.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_error =>
+      'أدخل عددًا صحيحًا من 1 إلى 3650';
+
+  @override
   String get equipment_list_filterServiceOverdue => 'متأخرة';
 
   @override

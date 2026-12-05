@@ -17724,6 +17724,76 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Bientôt due';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Dû sous…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dû sous $count jours',
+      one: 'Dû sous 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'équipement à entretenir sous $count jours',
+      one: 'équipement à entretenir sous 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Rien n\'est en retard ni dû dans les $count prochains jours.',
+      one: 'Rien n\'est en retard ni dû le jour suivant.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Dû sous';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count jours',
+      one: '1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Jours';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'L\'équipement en retard, plus tout ce qui a une date dans les $count prochains jours.',
+      one:
+          'L\'équipement en retard, plus tout ce qui a une date le jour suivant.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_error =>
+      'Saisissez un nombre entier de 1 à 3650';
+
+  @override
   String get equipment_list_filterServiceOverdue => 'En retard';
 
   @override

@@ -17673,6 +17673,75 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Bald fällig';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Fällig innerhalb…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Fällig innerhalb $count Tagen',
+      one: 'Fällig innerhalb 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ausrüstung mit fälliger Wartung innerhalb $count Tagen',
+      one: 'Ausrüstung mit fälliger Wartung innerhalb 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nichts ist überfällig oder in den nächsten $count Tagen fällig.',
+      one: 'Nichts ist überfällig oder am nächsten Tag fällig.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Fällig innerhalb';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Tage';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Überfällige Ausrüstung und alles mit einem Datum in den nächsten $count Tagen.',
+      one: 'Überfällige Ausrüstung und alles mit einem Datum am nächsten Tag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_error =>
+      'Gib eine ganze Zahl von 1 bis 3650 ein';
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Überfällig';
 
   @override

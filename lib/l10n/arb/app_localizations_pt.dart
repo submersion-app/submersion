@@ -17689,6 +17689,75 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Em Breve';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Vence em…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vence em $count dias',
+      one: 'Vence em 1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'equipamento com manutenção em $count dias',
+      one: 'equipamento com manutenção em 1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nada está atrasado ou vence nos próximos $count dias.',
+      one: 'Nada está atrasado ou vence no próximo dia.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Vence em';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias',
+      one: '1 dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Dias';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Equipamento atrasado, mais tudo com data nos próximos $count dias.',
+      one: 'Equipamento atrasado, mais tudo com data no próximo dia.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_error =>
+      'Insira um número inteiro de 1 a 3650';
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Atrasada';
 
   @override
