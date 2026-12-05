@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
@@ -163,7 +164,7 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
             icon: const Icon(Icons.map_outlined),
             label: Text(context.l10n.equipment_geofenceEditor_dropPin),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: Spacing.s8),
           SizedBox(
             height: _mapHeight,
             child: GeofenceEditMap(
@@ -171,6 +172,9 @@ class _GeofenceEditorSheetState extends ConsumerState<_GeofenceEditorSheet> {
               radiusMeters: _radiusMeters,
               fitGeneration: _fitGeneration,
               onCenterChanged: (point) => setState(() {
+                // A first centre is framed like a site pick; the world view
+                // shows no circle and no room for its handle.
+                if (!hasCenter) _fitGeneration++;
                 _selectedSiteId = null;
                 _latitude = point.latitude;
                 _longitude = point.longitude;

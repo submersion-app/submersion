@@ -176,7 +176,7 @@ void main() {
       await tester.ensureVisible(slider);
       await tester.drag(slider, const Offset(2000, 0));
       await tester.pumpAndSettle();
-      expect(find.textContaining('500'), findsWidgets);
+      expect(find.textContaining('Radius: 500'), findsOneWidget);
       await save(tester);
 
       expect(result()!.radiusMeters, 500000);
@@ -232,6 +232,19 @@ void main() {
       expect(result()!.radiusMeters % 1000, 0);
     });
 
+    testWidgets('zoomed out past the circle, the handle steps aside', (
+      tester,
+    ) async {
+      await openSeeded(tester, radiusMeters: 500);
+
+      // A 500 m circle framed, then the map zoomed out to the world.
+      final map = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      map.mapController!.move(const LatLng(10, 20), 2);
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Drag to resize the radius'), findsNothing);
+    });
+
     testWidgets('dragging the edge handle inward shrinks the radius', (
       tester,
     ) async {
@@ -276,6 +289,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CircleLayer), findsOneWidget);
+      // The first centre is framed, so the circle has room for its handle.
+      expect(
+        find.bySemanticsLabel('Drag to resize the radius'),
+        findsOneWidget,
+      );
       await save(tester);
       expect(result, isNotNull);
       expect(result!.radiusMeters, 15000);

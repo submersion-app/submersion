@@ -99,66 +99,80 @@ class _GeofenceEditMapState extends ConsumerState<GeofenceEditMap> {
     width: _handleHitSize,
     height: _handleHitSize,
     child: Builder(
-      builder: (context) => Semantics(
-        // Its own node, not merged into the map's.
-        container: true,
-        label: context.l10n.equipment_geofenceEditor_radiusHandle,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.resizeLeftRight,
-          // Claims the pointer on touch-down: the map's own drag
-          // recognizers accept at a smaller slop than a pan and would
-          // otherwise move the map instead of the handle.
-          child: RawGestureDetector(
-            behavior: HitTestBehavior.opaque,
-            gestures: {
-              _HandleDragRecognizer:
-                  GestureRecognizerFactoryWithHandlers<_HandleDragRecognizer>(
-                    () => _HandleDragRecognizer(debugOwner: this),
-                    (recognizer) => recognizer
-                      ..onStart = (_) {
-                        final camera = MapCamera.of(context);
-                        _dragOffset = camera.latLngToScreenOffset(
-                          geofenceEdgePoint(center, widget.radiusMeters),
-                        );
-                      }
-                      ..onUpdate = (details) {
-                        final start = _dragOffset;
-                        if (start == null) return;
-                        _dragTo(
-                          MapCamera.of(context),
-                          center,
-                          start + details.delta,
-                        );
-                      }
-                      ..onEnd = ((_) {
-                        _dragOffset = null;
-                      })
-                      ..onCancel = () {
-                        _dragOffset = null;
-                      },
+      builder: (context) => _handleFits(MapCamera.of(context), center)
+          ? Semantics(
+              // Its own node, not merged into the map's.
+              container: true,
+              label: context.l10n.equipment_geofenceEditor_radiusHandle,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.resizeLeftRight,
+                // Claims the pointer on touch-down: the map's own drag
+                // recognizers accept at a smaller slop than a pan and would
+                // otherwise move the map instead of the handle.
+                child: RawGestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  gestures: {
+                    _HandleDragRecognizer:
+                        GestureRecognizerFactoryWithHandlers<
+                          _HandleDragRecognizer
+                        >(
+                          () => _HandleDragRecognizer(debugOwner: this),
+                          (recognizer) => recognizer
+                            ..onStart = (_) {
+                              final camera = MapCamera.of(context);
+                              _dragOffset = camera.latLngToScreenOffset(
+                                geofenceEdgePoint(center, widget.radiusMeters),
+                              );
+                            }
+                            ..onUpdate = (details) {
+                              final start = _dragOffset;
+                              if (start == null) return;
+                              _dragTo(
+                                MapCamera.of(context),
+                                center,
+                                start + details.delta,
+                              );
+                            }
+                            ..onEnd = ((_) {
+                              _dragOffset = null;
+                            })
+                            ..onCancel = () {
+                              _dragOffset = null;
+                            },
+                        ),
+                  },
+                  child: Center(
+                    child: Container(
+                      width: _handleDotSize,
+                      height: _handleDotSize,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: scheme.surface, width: 2),
+                      ),
+                      child: Icon(
+                        Icons.swap_horiz,
+                        size: _handleIconSize,
+                        color: scheme.onPrimary,
+                      ),
+                    ),
                   ),
-            },
-            child: Center(
-              child: Container(
-                width: _handleDotSize,
-                height: _handleDotSize,
-                decoration: BoxDecoration(
-                  color: scheme.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: scheme.surface, width: 2),
-                ),
-                child: Icon(
-                  Icons.swap_horiz,
-                  size: _handleIconSize,
-                  color: scheme.onPrimary,
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
+            )
+          // Zoomed out until the circle is smaller than the handle, the
+          // handle would cover the centre and catch taps meant for the map.
+          : const SizedBox.shrink(),
     ),
   );
+
+  /// Whether the circle's radius on screen leaves room for the handle.
+  bool _handleFits(MapCamera camera, LatLng center) {
+    final edge = geofenceEdgePoint(center, widget.radiusMeters);
+    final onScreen =
+        camera.latLngToScreenOffset(edge) - camera.latLngToScreenOffset(center);
+    return onScreen.distance >= _handleHitSize;
+  }
 
   @override
   Widget build(BuildContext context) {
