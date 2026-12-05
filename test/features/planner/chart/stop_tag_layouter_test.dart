@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/planner/presentation/chart/stop_tag_layouter.dart';
@@ -66,6 +68,191 @@ void main() {
     for (final r in rects) {
       expect(r.top, greaterThanOrEqualTo(bounds.top));
       expect(r.bottom, lessThanOrEqualTo(bounds.bottom));
+    }
+  });
+
+  group('crowded stops ladder in depth order (#5292)', () {
+    // The 14 stops of a 100 m trimix plan on a 1000 px chart, deepest
+    // first, as the chart anchors them: where each stop ends.
+    const plot = Rect.fromLTRB(44, 12, 788, 436);
+    const anchors = [
+      Offset(183, 185),
+      Offset(192, 162),
+      Offset(207, 151),
+      Offset(221, 139),
+      Offset(240, 128),
+      Offset(269, 116),
+      Offset(298, 105),
+      Offset(322, 93),
+      Offset(341, 81),
+      Offset(374, 70),
+      Offset(422, 58),
+      Offset(489, 47),
+      Offset(580, 35),
+      Offset(738, 24),
+    ];
+    final sizes = List.filled(anchors.length, const Size(45, 17));
+    List<Rect> lay() =>
+        StopTagLayouter.layout(anchors: anchors, sizes: sizes, bounds: plot);
+
+    test('no tag overlaps another and every tag stays in the plot', () {
+      final rects = lay();
+      for (var i = 0; i < rects.length; i++) {
+        expect(plot.contains(rects[i].topLeft), isTrue);
+        expect(rects[i].bottom, lessThanOrEqualTo(plot.bottom));
+        for (var j = i + 1; j < rects.length; j++) {
+          expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i and $j');
+        }
+      }
+    });
+
+    test('each tag keeps its own stop\'s column', () {
+      final rects = lay();
+      for (var i = 0; i < rects.length; i++) {
+        final home = StopTagLayouter.naturalRect(
+          anchor: anchors[i],
+          size: sizes[i],
+          bounds: plot,
+        );
+        expect(rects[i].left, home.left, reason: 'tag $i');
+      }
+    });
+
+    test('a deeper tag is never above a shallower one it shares room with', () {
+      final rects = lay();
+      for (var i = 0; i < rects.length; i++) {
+        for (var j = i + 1; j < rects.length; j++) {
+          final shareColumns =
+              rects[i].left < rects[j].right && rects[j].left < rects[i].right;
+          if (!shareColumns) continue;
+          expect(
+            rects[i].top,
+            greaterThanOrEqualTo(rects[j].bottom),
+            reason: 'tag $i (deeper) sits above tag $j',
+          );
+        }
+      }
+    });
+
+    test('a tag with room keeps its spot beside its stop', () {
+      final rects = lay();
+      // The shallow stops are far apart: nothing moves them.
+      for (var i = 10; i < anchors.length - 1; i++) {
+        expect(rects[i].topLeft, anchors[i] + const Offset(6, 4));
+      }
+    });
+
+    test('only a tag moved off its spot needs a leader to its stop', () {
+      final rects = lay();
+      final leaders = [
+        for (var i = 0; i < rects.length; i++)
+          StopTagLayouter.needsLeader(
+            anchor: anchors[i],
+            rect: rects[i],
+            bounds: plot,
+          ),
+      ];
+      // The deep, crowded stops step down; the roomy shallow ones do not,
+      // and neither does the last, pulled in from the right edge.
+      expect(leaders.first, isTrue);
+      expect(leaders.sublist(10), everyElement(isFalse));
+    });
+  });
+
+  test(
+    'on a phone-width chart the same plan\'s tags stay apart and in order',
+    () {
+      // The plan above on a 390 px full-screen chart: the stops are a few
+      // pixels apart, so most tags have to step down.
+      const plot = Rect.fromLTRB(44, 12, 378, 276);
+      const anchors = [
+        Offset(106, 120),
+        Offset(111, 106),
+        Offset(117, 98),
+        Offset(124, 91),
+        Offset(132, 84),
+        Offset(145, 77),
+        Offset(158, 70),
+        Offset(169, 62),
+        Offset(177, 55),
+        Offset(192, 48),
+        Offset(214, 41),
+        Offset(244, 34),
+        Offset(285, 26),
+        Offset(356, 19),
+      ];
+      final rects = StopTagLayouter.layout(
+        anchors: anchors,
+        sizes: List.filled(anchors.length, const Size(45, 17)),
+        bounds: plot,
+      );
+      for (var i = 0; i < rects.length; i++) {
+        expect(rects[i].top, greaterThanOrEqualTo(plot.top));
+        expect(rects[i].bottom, lessThanOrEqualTo(plot.bottom));
+        expect(rects[i].right, lessThanOrEqualTo(plot.right));
+        for (var j = i + 1; j < rects.length; j++) {
+          expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i and $j');
+          final shareColumns =
+              rects[i].left < rects[j].right && rects[j].left < rects[i].right;
+          if (shareColumns) {
+            expect(rects[i].top, greaterThanOrEqualTo(rects[j].bottom));
+          }
+        }
+      }
+    },
+  );
+
+  test('a plan whose tags fit lays them out as before', () {
+    const anchors = [Offset(100, 200), Offset(200, 150), Offset(300, 100)];
+    final rects = StopTagLayouter.layout(
+      anchors: anchors,
+      sizes: List.filled(3, tag),
+      bounds: bounds,
+    );
+    expect(rects, [
+      for (final a in anchors) Rect.fromLTWH(a.dx + 6, a.dy + 4, 44, 16),
+    ]);
+  });
+
+  test('a ladder that reaches the bottom carries on along it', () {
+    // 7 stops crowded just above the bottom edge: four tags step down to
+    // it, and the three deepest carry on along it beside the column.
+    final anchors = [
+      for (var i = 0; i < 7; i++) Offset(120 + i * 2.0, 250 - i * 3.0),
+    ];
+    final rects = StopTagLayouter.layout(
+      anchors: anchors,
+      sizes: List.filled(7, tag),
+      bounds: bounds,
+    );
+    for (final r in rects.take(3)) {
+      expect(r.bottom, bounds.bottom);
+    }
+    // Deeper tags further along the row, all right of the ladder.
+    final ladderRight = rects.skip(3).map((r) => r.right).reduce(math.max);
+    expect(rects[2].left, greaterThan(ladderRight));
+    expect(rects[1].left, greaterThan(rects[2].right));
+    expect(rects[0].left, greaterThan(rects[1].right));
+  });
+
+  test('a plot with no room left still never overlaps two tags', () {
+    // 12 stops crowded just above the bottom edge of a narrow plot: the
+    // ladder and the row along the bottom both run out of room, and the
+    // last tags take any free spot in their own column.
+    final anchors = [
+      for (var i = 0; i < 12; i++) Offset(120 + i * 2.0, 250 - i * 3.0),
+    ];
+    final rects = StopTagLayouter.layout(
+      anchors: anchors,
+      sizes: List.filled(12, tag),
+      bounds: bounds,
+    );
+    for (var i = 0; i < rects.length; i++) {
+      expect(rects[i].bottom, lessThanOrEqualTo(bounds.bottom));
+      expect(rects[i].right, lessThanOrEqualTo(bounds.right));
+      for (var j = i + 1; j < rects.length; j++) {
+        expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i and $j');
+      }
     }
   });
 }

@@ -11,7 +11,7 @@ import 'package:submersion/features/planner/presentation/providers/plan_canvas_p
 
 /// The data layer of the plan chart: ghost contingency profile, gradient
 /// fill, the profile line itself, the mean-depth line, gas-switch flags, and
-/// collision-avoided stop tags.
+/// stop tags, laddered in depth order with leaders where stops crowd.
 class PlanChartSeriesPainter extends CustomPainter {
   final PlanChartGeometry geometry;
   final PlanChartPalette palette;
@@ -190,7 +190,7 @@ class PlanChartSeriesPainter extends CustomPainter {
         ..dispose();
     }
 
-    // Stop tags with collision avoidance. A change against the base plan
+    // Stop tags, laddered in depth order where stops crowd. A change against the base plan
     // rides in a second pill inside the same laid-out box, so it moves with
     // its tag.
     if (stopTags.isNotEmpty) {
@@ -218,14 +218,15 @@ class PlanChartSeriesPainter extends CustomPainter {
                   ),
           ),
       ];
+      final anchors = [
+        for (final tag in stopTags)
+          geometry.toPixel(
+            tag.marker.timeSeconds + tag.marker.durationSeconds,
+            tag.marker.depth,
+          ),
+      ];
       final rects = StopTagLayouter.layout(
-        anchors: [
-          for (final tag in stopTags)
-            geometry.toPixel(
-              tag.marker.timeSeconds + tag.marker.durationSeconds,
-              tag.marker.depth,
-            ),
-        ],
+        anchors: anchors,
         sizes: [
           for (final (:main, :change) in labels)
             Size(
@@ -254,6 +255,30 @@ class PlanChartSeriesPainter extends CustomPainter {
             ..style = PaintingStyle.stroke,
         );
         text.paint(canvas, Offset(rect.left + 5, rect.top + 3));
+      }
+
+      // A tag that crowding moved off its spot is joined to its stop, under
+      // every pill so no line crosses a tag (#5292).
+      final leader = Paint()
+        ..color = palette.stopTagBorder
+        ..strokeWidth = 1
+        ..style = PaintingStyle.stroke;
+      final leaderDot = Paint()..color = palette.stopTagBorder;
+      for (var i = 0; i < rects.length; i++) {
+        if (!StopTagLayouter.needsLeader(
+          anchor: anchors[i],
+          rect: rects[i],
+          bounds: plot,
+        )) {
+          continue;
+        }
+        canvas
+          ..drawLine(
+            anchors[i],
+            StopTagLayouter.leaderEnd(anchor: anchors[i], rect: rects[i]),
+            leader,
+          )
+          ..drawCircle(anchors[i], 1.5, leaderDot);
       }
 
       for (var i = 0; i < rects.length; i++) {

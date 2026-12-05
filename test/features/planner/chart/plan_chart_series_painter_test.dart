@@ -70,6 +70,50 @@ void main() {
     expect(recorder.endRecording(), isNotNull);
   });
 
+  group('leaders join crowded tags to their stops (#5292)', () {
+    int leaderDots(PlanChartSeriesPainter p) {
+      final canvas = _RecordingCanvas();
+      p.paint(canvas, const Size(500, 400));
+      return canvas.circles
+          // A Paint keeps 8-bit channels, so compare those.
+          .where(
+            (c) =>
+                c.radius == 1.5 &&
+                c.color.toARGB32() == palette.stopTagBorder.toARGB32(),
+          )
+          .length;
+    }
+
+    test('a dense schedule draws leaders to the tags it moved', () {
+      final dense = denseDecoSeries();
+      final p = PlanChartSeriesPainter(
+        geometry: PlanChartGeometry(
+          size: const Size(500, 400),
+          maxTimeSeconds: dense.maxTimeSeconds,
+          maxDepthMeters: dense.maxDepth,
+          depthUnitScale: 1,
+        ),
+        palette: palette,
+        series: dense,
+        ghost: null,
+        stopTags: planStopTags(series: dense, formatDepth: metres),
+        meanDepthLabel: 'mean 40m',
+        labelStyle: const TextStyle(fontSize: 10),
+        tagStyle: const TextStyle(fontSize: 9),
+        textDirection: TextDirection.ltr,
+      );
+      expect(leaderDots(p), greaterThan(0));
+    });
+
+    test('tags that fit beside their stops draw no leaders', () {
+      final series = decoSeries();
+      final tags = [
+        PlanStopTag(marker: series.stopLabels.last, label: "3m 1'"),
+      ];
+      expect(leaderDots(painter(stopTags: tags)), 0);
+    });
+  });
+
   test('paints preview tags with change pills and new stops', () {
     final series = decoSeries();
     final first = series.stopLabels.first;
@@ -158,4 +202,16 @@ void main() {
       isTrue,
     );
   });
+}
+
+/// Records the circles a painter draws; everything else is a no-op.
+class _RecordingCanvas implements Canvas {
+  final circles = <({double radius, Color color})>[];
+
+  @override
+  void drawCircle(Offset c, double radius, Paint paint) =>
+      circles.add((radius: radius, color: paint.color));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }
