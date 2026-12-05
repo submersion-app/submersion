@@ -2959,6 +2959,7 @@
   "diveRole_builtin_diveGuide": "ダイブガイド",
   "diveRole_builtin_diveMaster": "ダイブマスター",
   "diveRole_builtin_instructor": "インストラクター",
+  "diveRole_builtin_otherDiver": "他のダイバー",
   "diveRole_builtin_rearGuard": "リアガード",
   "diveRole_builtin_safetyDiver": "セーフティダイバー",
   "diveRole_builtin_solo": "ソロ",

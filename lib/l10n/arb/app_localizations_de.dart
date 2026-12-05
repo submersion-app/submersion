@@ -9666,6 +9666,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Tauchlehrer';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Anderer Taucher';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Schlusstaucher';
 
   @override

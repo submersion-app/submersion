@@ -9171,6 +9171,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveRole_builtin_instructor => '教练';
 
   @override
+  String get diveRole_builtin_otherDiver => '其他潜水员';
+
+  @override
   String get diveRole_builtin_rearGuard => '后导';
 
   @override

@@ -3348,6 +3348,7 @@
   "diveRole_builtin_diveGuide": "مرشد غوص",
   "diveRole_builtin_diveMaster": "دايف ماستر",
   "diveRole_builtin_instructor": "مدرب",
+  "diveRole_builtin_otherDiver": "غواص آخر",
   "diveRole_builtin_rearGuard": "حارس المؤخرة",
   "diveRole_builtin_safetyDiver": "غواص السلامة",
   "diveRole_builtin_solo": "منفرد",

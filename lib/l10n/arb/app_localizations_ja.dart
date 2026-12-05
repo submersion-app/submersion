@@ -9309,6 +9309,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveRole_builtin_instructor => 'インストラクター';
 
   @override
+  String get diveRole_builtin_otherDiver => '他のダイバー';
+
+  @override
   String get diveRole_builtin_rearGuard => 'リアガード';
 
   @override

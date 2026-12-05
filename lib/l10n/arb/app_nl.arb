@@ -3348,6 +3348,7 @@
   "diveRole_builtin_diveGuide": "Duikgids",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Instructeur",
+  "diveRole_builtin_otherDiver": "Andere duiker",
   "diveRole_builtin_rearGuard": "Hekkensluiter",
   "diveRole_builtin_safetyDiver": "Veiligheidsduiker",
   "diveRole_builtin_solo": "Solo",

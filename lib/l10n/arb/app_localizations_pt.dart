@@ -9672,6 +9672,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Instrutor';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Outro Mergulhador';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Retaguarda';
 
   @override

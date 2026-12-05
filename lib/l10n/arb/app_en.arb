@@ -5686,6 +5686,7 @@
   "diveRole_builtin_diveGuide": "Dive Guide",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Instructor",
+  "diveRole_builtin_otherDiver": "Other Diver",
   "diveRole_builtin_rearGuard": "Rear Guard",
   "diveRole_builtin_safetyDiver": "Safety Diver",
   "diveRole_builtin_solo": "Solo",

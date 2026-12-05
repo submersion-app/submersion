@@ -9702,6 +9702,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Moniteur';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Autre plongeur';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Serre-file';
 
   @override

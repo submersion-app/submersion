@@ -9840,6 +9840,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveRole_builtin_instructor => 'مدرب';
 
   @override
+  String get diveRole_builtin_otherDiver => 'غواص آخر';
+
+  @override
   String get diveRole_builtin_rearGuard => 'حارس المؤخرة';
 
   @override

@@ -9615,6 +9615,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveRole_builtin_instructor => 'Instructeur';
 
   @override
+  String get diveRole_builtin_otherDiver => 'Andere duiker';
+
+  @override
   String get diveRole_builtin_rearGuard => 'Hekkensluiter';
 
   @override

@@ -3348,6 +3348,7 @@
   "diveRole_builtin_diveGuide": "Guia de Mergulho",
   "diveRole_builtin_diveMaster": "Divemaster",
   "diveRole_builtin_instructor": "Instrutor",
+  "diveRole_builtin_otherDiver": "Outro Mergulhador",
   "diveRole_builtin_rearGuard": "Retaguarda",
   "diveRole_builtin_safetyDiver": "Mergulhador de Segurança",
   "diveRole_builtin_solo": "Solo",
