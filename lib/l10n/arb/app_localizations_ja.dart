@@ -58991,6 +58991,45 @@ class AppLocalizationsJa extends AppLocalizations {
   String get backup_history_device_anotherDevice => '別の端末';
 
   @override
+  String backup_calendar_dayHeading(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date · $_temp0';
+  }
+
+  @override
+  String backup_calendar_dayLabel(String date, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件のバックアップ',
+      one: '1件のバックアップ',
+    );
+    return '$date、$_temp0';
+  }
+
+  @override
+  String get backup_calendar_nextMonth => '次の月';
+
+  @override
+  String backup_calendar_dayLabelPinned(String label) {
+    return '$label、ピン留め済み';
+  }
+
+  @override
+  String get backup_calendar_previousMonth => '前の月';
+
+  @override
+  String get backup_history_view_calendar => 'カレンダー';
+
+  @override
+  String get backup_history_view_list => 'リスト';
+
+  @override
   String get backup_history_device_thisDevice => 'この端末';
 
   @override
