@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
 
@@ -58,6 +59,23 @@ Future<List<ActiveLegendEntry>> _entries(
 
 void main() {
   group('activeLegendEntries', () {
+    testWidgets('leaves out hidden computer lines of the active source '
+        '(#5299)', (tester) async {
+      final entries = await _entries(
+        tester,
+        config: const ProfileLegendConfig(
+          hasNdlData: true,
+          hasTtsData: true,
+          hiddenActiveComputerMetrics: {ComputerMetric.tts},
+        ),
+        state: const ProfileLegendState(showNdl: true, showTts: true),
+      );
+      final labels = entries.map((e) => e.label);
+
+      expect(labels, contains('NDL'));
+      expect(labels, isNot(contains('TTS')));
+    });
+
     testWidgets('leaves out hidden deco stops of the active source (#5288)', (
       tester,
     ) async {
