@@ -5710,9 +5710,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'Lista de verificação pré-mergulho';
-
-  @override
   String get settings_manage_preDiveChecklists =>
       'Listas de Verificação Pré-Mergulho';
 

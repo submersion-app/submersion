@@ -5386,9 +5386,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => '潜前检查清单';
-
-  @override
   String get settings_manage_preDiveChecklists => '潜前检查清单';
 
   @override

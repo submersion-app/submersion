@@ -5580,9 +5580,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'רשימת בדיקה לפני צלילה';
-
-  @override
   String get settings_manage_preDiveChecklists => 'רשימות בדיקה לפני צלילה';
 
   @override

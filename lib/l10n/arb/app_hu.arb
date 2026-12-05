@@ -1608,7 +1608,6 @@
       }
     }
   },
-  "trips_detail_preDive_action": "Merülés előtti ellenőrzőlista",
   "settings_manage_preDiveChecklists": "Merülés előtti ellenőrzőlisták",
   "settings_manage_preDiveChecklists_subtitle": "Társellenőrzések, CCR összeszerelési listák, felszereléscsomagolás",
   "common_action_back": "Vissza",

@@ -1688,7 +1688,6 @@
       }
     }
   },
-  "trips_detail_preDive_action": "潜前检查清单",
   "settings_manage_preDiveChecklists": "潜前检查清单",
   "settings_manage_preDiveChecklists_subtitle": "潜伴检查、CCR 组装清单、装备打包",
   "common_action_back": "返回",
