@@ -19,8 +19,9 @@ const String kCatalogueBrowserMenuValue = 'gear_catalogue_browse';
 
 const double _iconSize = 20;
 
-/// The gear overflow menu's entry that opens the check, the same in each
-/// of the places that menu is built.
+/// The gear overflow menu's catalogue entries, the same in each of the
+/// places that menu is built: the check of the diver's gear, and the
+/// catalogue browser (issue #5301).
 List<PopupMenuEntry<String>> gearCatalogueReviewMenuEntries(
   BuildContext context,
 ) => [

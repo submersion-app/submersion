@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion_url.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_suggestion_preview.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -173,8 +174,9 @@ class _NewModelDialogState extends State<_NewModelDialog> {
             CatalogueSuggestionPreview(
               lines: [
                 '${shown.maker} ${shown.model}',
+                // As posted: the type's English name and key.
                 '${l10n.equipment_catalogueBrowser_typeLabel}: '
-                    '${shown.type.localizedName(l10n)}',
+                    '${catalogueSuggestionTypeText(shown.type)}',
                 ...shown.specLines,
                 if (shown.source?.trim().isNotEmpty ?? false)
                   '${l10n.equipment_catalogueSuggest_source}: '

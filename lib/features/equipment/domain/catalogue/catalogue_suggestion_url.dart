@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_suggestion.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -122,6 +123,11 @@ Uri buildCatalogueCorrectionUrl({
   return _correctionUri(fitted, _correctionFields(fitted), locale, appVersion);
 }
 
+/// [type] as a new-model issue names it: its English name, then the key
+/// the catalogue files it under ("Light (light)").
+String catalogueSuggestionTypeText(EquipmentType type) =>
+    '${type.displayName} (${type.name})';
+
 Map<String, String> _newModelFields(CatalogueNewModel m) => {
   'maker': m.maker,
   'model': m.model,
@@ -140,7 +146,7 @@ Uri _newModelUri(
   'title': 'New model: ${f['maker']} ${f['model']}',
   'maker': f['maker']!,
   'model': f['model']!,
-  'type': '${m.type.displayName} (${m.type.name})',
+  'type': catalogueSuggestionTypeText(m.type),
   'specs': ?f['specs'],
   'source': ?f['source'],
   'note': ?f['note'],

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
@@ -36,6 +37,82 @@ void main() {
     ) async {
       await open(tester);
       expect(find.text('Include its unit'), findsOneWidget);
+    });
+
+    testWidgets('asks for no unit on a field that has none (code review)', (
+      tester,
+    ) async {
+      await open(tester);
+      tester
+          .widget<DropdownButtonFormField<String>>(
+            find.byKey(const ValueKey('correction-field')),
+          )
+          .onChanged!('model');
+      await tester.pumpAndSettle();
+      expect(find.text('Include its unit'), findsNothing);
+    });
+
+    testWidgets('posts the current value and the field in English, whatever '
+        'the app language (code review)', (tester) async {
+      final harness = await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogue,
+        location: '/equipment/catalogue/bigblue-al1200np',
+        locale: const Locale('de'),
+      );
+      const suggest = ValueKey('catalogue-suggest-correction');
+      await tester.scrollUntilVisible(find.byKey(suggest), 300);
+      await tester.tap(find.byKey(suggest));
+      await tester.pumpAndSettle();
+      tester
+          .widget<DropdownButtonFormField<String>>(
+            find.byKey(const ValueKey('correction-field')),
+          )
+          .onChanged!('depth_rating_m');
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('correction-suggested')),
+        '120',
+      );
+      await tester.pumpAndSettle();
+      final preview = tester
+          .widget<Text>(find.byKey(const ValueKey('suggest-preview-text')))
+          .data!;
+      expect(preview, contains('Depth rating'));
+      expect(preview, contains('Not listed'));
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      final query = harness.launched.single.queryParameters;
+      expect(query['field'], 'Depth rating (depth_rating_m)');
+      expect(query['current'], 'Not listed');
+    });
+
+    testWidgets('keeps a unit typed in another case once (code review)', (
+      tester,
+    ) async {
+      const tank = EquipmentCatalogueRecord(
+        id: 'faber-12',
+        manufacturer: 'Faber',
+        model: 'FX 12',
+        type: EquipmentType.tank,
+        attributes: {'volume_l': 12},
+      );
+      final harness = await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogueOf([tank]),
+        location: '/equipment/catalogue/faber-12',
+      );
+      await tester.scrollUntilVisible(find.text('Suggest a correction'), 300);
+      await tester.tap(find.text('Suggest a correction'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('correction-suggested')),
+        '12.5l',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('suggest-open')));
+      await tester.pumpAndSettle();
+      expect(harness.launched.single.queryParameters['suggested'], '12.5l');
     });
 
     testWidgets('caps the note so the preview is what is posted', (
@@ -169,6 +246,23 @@ void main() {
       expect(query['maker'], 'Kraken Sports');
       expect(query['model'], 'Hydra 3000');
       expect(query['type'], 'Light (light)');
+    });
+
+    testWidgets('previews the type as it is posted (code review)', (
+      tester,
+    ) async {
+      await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogue,
+        location: '/equipment/catalogue?type=light&q=zzz',
+        locale: const Locale('de'),
+      );
+      await tester.tap(find.byIcon(Icons.add_comment_outlined));
+      await tester.pumpAndSettle();
+      final preview = tester
+          .widget<Text>(find.byKey(const ValueKey('suggest-preview-text')))
+          .data!;
+      expect(preview, contains('Light (light)'));
     });
 
     testWidgets('asks for a maker and a model before opening', (tester) async {

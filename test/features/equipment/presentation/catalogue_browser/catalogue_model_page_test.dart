@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_page.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import 'catalogue_browser_test_kit.dart';
@@ -52,6 +53,42 @@ void main() {
     expect(
       find.text('From the manufacturer, checked Nov 27, 2026'),
       findsOneWidget,
+    );
+  });
+
+  testWidgets('no maker\'s pages heading when no link opens (code review)', (
+    tester,
+  ) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogueOf([
+        al1200.copyWith(
+          links: const EquipmentCatalogueLinks(product: 'see the box'),
+        ),
+      ]),
+      location: page,
+    );
+    expect(find.text("Maker's pages"), findsNothing);
+  });
+
+  testWidgets('a catalogue that cannot be read says so (code review)', (
+    tester,
+  ) async {
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: page,
+      catalogueOverride: equipmentCatalogueProvider.overrideWith(
+        (ref) async => throw StateError('unreadable'),
+      ),
+    );
+    expect(
+      find.text("The equipment catalogue isn't available on this device."),
+      findsOneWidget,
+    );
+    expect(
+      find.text("This model isn't in the catalogue on this device."),
+      findsNothing,
     );
   });
 

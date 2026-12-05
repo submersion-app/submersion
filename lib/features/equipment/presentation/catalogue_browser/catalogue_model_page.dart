@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_model_view.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
@@ -28,9 +29,22 @@ class CatalogueModelPage extends ConsumerWidget {
           overflow: TextOverflow.ellipsis,
         ),
       ),
-      body: catalogue.isLoading && !catalogue.hasValue
-          ? const Center(child: CircularProgressIndicator())
-          : CatalogueModelView(recordId: recordId, onPick: onPick),
+      body: switch (catalogue) {
+        _ when catalogue.isLoading && !catalogue.hasValue => const Center(
+          child: CircularProgressIndicator(),
+        ),
+        // A copy that cannot be read is not one without the model.
+        _ when catalogue.hasError && !catalogue.hasValue => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(Spacing.s24),
+            child: Text(
+              context.l10n.equipment_catalogueBrowser_unavailable,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+        _ => CatalogueModelView(recordId: recordId, onPick: onPick),
+      },
     );
   }
 }

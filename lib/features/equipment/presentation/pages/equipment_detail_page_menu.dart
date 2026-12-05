@@ -25,25 +25,30 @@ extension _EquipmentDetailMenu on _EquipmentDetailContent {
     );
   }
 
-  /// Open in Connections is for everyone who can see the item, a sharee
-  /// included: shared gear sits on their own dives. So is Clone (#3184): the
-  /// clone is the viewer's own item. Delete needs the owner.
   /// A model the catalogue does not name (issue #5301): an item with a
   /// brand and model and no live link, whether never linked, linked to a
-  /// record this copy lacks, or renamed away from its record.
+  /// record this copy lacks, or renamed away from its record, and whose
+  /// names name no record of its type (one that does is not missing; its
+  /// offer line links it).
   bool _canSuggestToCatalogue(WidgetRef ref) {
     if ((stored.brand?.trim().isEmpty ?? true) ||
         (stored.model?.trim().isEmpty ?? true)) {
       return false;
     }
     final id = stored.catalogueId;
-    if (id == null) return true;
     final catalogue = ref.read(equipmentCatalogueProvider).value;
-    if (catalogue == null) return false;
-    return catalogue.byId(id) == null ||
+    if (catalogue == null) return id == null;
+    if (catalogue.resolve(stored.type, stored.brand, stored.model) != null) {
+      return false;
+    }
+    return id == null ||
+        catalogue.byId(id) == null ||
         catalogueIdAfterRename(stored, catalogue) != id;
   }
 
+  /// Open in Connections is for everyone who can see the item, a sharee
+  /// included: shared gear sits on their own dives. So is Clone (#3184): the
+  /// clone is the viewer's own item. Delete needs the owner.
   List<PopupMenuEntry<String>> _buildMenuItems(
     BuildContext context, {
     required bool canDelete,

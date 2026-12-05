@@ -47,8 +47,8 @@ class CatalogueHarness {
   late GoRouter router;
 }
 
-/// Pumps the app's catalogue routes at [location], at [size], over
-/// [catalogue], with [gear] as the diver's linked items. Other addresses
+/// Pumps the app's catalogue routes at [location], at [size], in [locale],
+/// over [catalogue], with [gear] as the diver's linked items. Other addresses
 /// the pages push are recorded and shown as a stand-in page.
 Future<CatalogueHarness> pumpCatalogueRoute(
   WidgetTester tester, {
@@ -58,6 +58,7 @@ Future<CatalogueHarness> pumpCatalogueRoute(
   Map<String, List<EquipmentItem>> gear = const {},
   AppSettings settings = const AppSettings(),
   Object? catalogueOverride,
+  Locale locale = const Locale('en'),
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -117,7 +118,7 @@ Future<CatalogueHarness> pumpCatalogueRoute(
       ].cast(),
       child: MaterialApp.router(
         routerConfig: harness.router,
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),

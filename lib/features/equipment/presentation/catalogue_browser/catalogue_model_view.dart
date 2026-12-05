@@ -101,7 +101,7 @@ class CatalogueModelView extends ConsumerWidget {
           title: l10n.equipment_catalogueModel_aliases,
           children: [Text(aliases.join(', '))],
         ),
-      if (CatalogueMakerLinks.hasContent(record))
+      if (CatalogueMakerLinks.hasContent(l10n, record))
         CatalogueMakerLinks(record: record),
       if (record.sources.isNotEmpty) CatalogueSources(record: record),
       if (similar.isNotEmpty)

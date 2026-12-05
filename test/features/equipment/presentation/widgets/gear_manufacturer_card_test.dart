@@ -130,6 +130,13 @@ void main() {
     expect(find.text('Checked Nov 27, 2026'), findsOneWidget);
   });
 
+  testWidgets('a link label wraps rather than being cut (code review)', (
+    tester,
+  ) async {
+    await pump(tester, _linked);
+    expect(tester.widget<Text>(find.text('Product page')).maxLines, isNull);
+  });
+
   testWidgets('View in catalogue opens the model page (issue #5301)', (
     tester,
   ) async {

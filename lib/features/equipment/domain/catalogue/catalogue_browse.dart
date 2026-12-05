@@ -97,12 +97,20 @@ int _byName(EquipmentCatalogueRecord a, EquipmentCatalogueRecord b) {
   return maker != 0 ? maker : compareTextForSort(a.model, b.model);
 }
 
-bool _matchesWords(EquipmentCatalogueRecord record, String key) => [
-  record.manufacturer,
-  ...record.manufacturerAliases,
-  record.model,
-  ...record.aliases,
-].any((name) => catalogueNameKey(name).contains(key));
+final RegExp _whitespace = RegExp(r'\s+');
+
+/// Whether each of [wordKeys] is in one of [record]'s names: "Bigblue
+/// AL1200" finds the maker in one name and the model in another, where
+/// the words as one key would be in neither.
+bool _matchesWords(EquipmentCatalogueRecord record, List<String> wordKeys) {
+  final names = [
+    record.manufacturer,
+    ...record.manufacturerAliases,
+    record.model,
+    ...record.aliases,
+  ].map(catalogueNameKey).toList();
+  return wordKeys.every((word) => names.any((name) => name.contains(word)));
+}
 
 /// The records [query] lists, in its order. Records without the sorted
 /// key's figure come last, by name, whichever way the figures run.
@@ -111,7 +119,10 @@ List<EquipmentCatalogueRecord> browseCatalogue(
   CatalogueBrowseQuery query,
 ) {
   final makerKey = catalogueNameKey(query.maker ?? '');
-  final wordsKey = catalogueNameKey(query.words);
+  final wordKeys = [
+    for (final word in query.words.split(_whitespace))
+      if (catalogueNameKey(word) case final key when key.isNotEmpty) key,
+  ];
   final records = [
     for (final record in catalogue.recordsOfType(query.type))
       if ((makerKey.isEmpty ||
@@ -119,7 +130,7 @@ List<EquipmentCatalogueRecord> browseCatalogue(
                 record.manufacturer,
                 ...record.manufacturerAliases,
               ].any((name) => catalogueNameKey(name) == makerKey)) &&
-          (wordsKey.isEmpty || _matchesWords(record, wordsKey)))
+          _matchesWords(record, wordKeys))
         record,
   ];
   final def = query.sortKey == null

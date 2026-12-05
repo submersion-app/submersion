@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/core/util/web_link.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_attribute_keys.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
@@ -60,6 +59,17 @@ class CatalogueComparePage extends ConsumerWidget {
     final Widget body;
     if (value.isLoading && !value.hasValue) {
       body = const Center(child: CircularProgressIndicator());
+    } else if (value.hasError && !value.hasValue) {
+      // A copy that cannot be read is not one without the models.
+      body = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.s24),
+          child: Text(
+            l10n.equipment_catalogueBrowser_unavailable,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
     } else if (records.length < 2) {
       body = Center(
         child: Padding(
@@ -140,13 +150,8 @@ class _Table extends ConsumerWidget {
     final valueStyle = theme.textTheme.bodyMedium;
     Widget text(String value, TextStyle? style) =>
         Text(value, style: style, maxLines: 2, overflow: TextOverflow.ellipsis);
-    List<(String, String?)> linksOf(EquipmentCatalogueRecord r) => [
-      (l10n.equipment_manufacturer_product, r.links.product),
-      (l10n.equipment_manufacturer_manual, r.links.manual),
-      (l10n.equipment_manufacturer_support, r.links.support),
-    ];
     final mostLinks = records
-        .map((r) => linksOf(r).where((l) => parseWebLink(l.$2) != null).length)
+        .map((r) => catalogueWebLinks(l10n, r).length)
         .fold(1, (a, b) => a > b ? a : b);
 
     final rows = <_Row>[
@@ -207,10 +212,9 @@ class _Table extends ConsumerWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (label, url) in linksOf(record))
-                  if (parseWebLink(url) case final uri?)
-                    CatalogueLinkRow(label: label, uri: uri),
-                if (record.links.isEmpty)
+                for (final (label, uri) in catalogueWebLinks(l10n, record))
+                  CatalogueLinkRow(label: label, uri: uri, maxLines: 1),
+                if (catalogueWebLinks(l10n, record).isEmpty)
                   text(l10n.equipment_catalogueCompare_notListed, valueStyle),
               ],
             ),

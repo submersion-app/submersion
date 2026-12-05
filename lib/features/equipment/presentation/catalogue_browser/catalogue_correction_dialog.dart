@@ -17,12 +17,14 @@ import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A field of a record the diver can correct: its stable key, its label
-/// on screen and in English for the curators, and the record's value now.
+/// and the record's value now, each on screen and in English for the
+/// curators, who read the issue in English whatever the app's language.
 typedef _CorrectableField = ({
   String key,
   String label,
   String englishLabel,
   String current,
+  String englishCurrent,
 });
 
 List<_CorrectableField> _fieldsOf(
@@ -32,24 +34,28 @@ List<_CorrectableField> _fieldsOf(
 ) {
   final en = AppLocalizationsEn();
   final notListed = l10n.equipment_catalogueCompare_notListed;
+  final englishNotListed = en.equipment_catalogueCompare_notListed;
   return [
     (
       key: 'model',
       label: l10n.equipment_edit_modelLabel,
       englishLabel: en.equipment_edit_modelLabel,
       current: record.model,
+      englishCurrent: record.model,
     ),
     (
       key: 'manufacturer',
       label: l10n.equipment_catalogueBrowser_makerLabel,
       englishLabel: en.equipment_catalogueBrowser_makerLabel,
       current: record.manufacturer,
+      englishCurrent: record.manufacturer,
     ),
     (
       key: 'equipmentType',
       label: l10n.equipment_catalogueBrowser_typeLabel,
       englishLabel: en.equipment_catalogueBrowser_typeLabel,
       current: record.type.localizedName(l10n),
+      englishCurrent: record.type.localizedName(en),
     ),
     // Only the keys the catalogue's schema takes: anything else would be
     // refused by its validator.
@@ -59,6 +65,8 @@ List<_CorrectableField> _fieldsOf(
         label: attributeLabel(l10n, def.key),
         englishLabel: attributeLabel(en, def.key),
         current: catalogueValueText(l10n, units, record, def.key) ?? notListed,
+        englishCurrent:
+            catalogueValueText(en, units, record, def.key) ?? englishNotListed,
       ),
     for (final (kind, label, english, url) in [
       (
@@ -85,12 +93,14 @@ List<_CorrectableField> _fieldsOf(
         label: label,
         englishLabel: english,
         current: url ?? notListed,
+        englishCurrent: url ?? englishNotListed,
       ),
     (
       key: 'other',
       label: l10n.equipment_catalogueSuggest_somethingElse,
       englishLabel: en.equipment_catalogueSuggest_somethingElse,
       current: '',
+      englishCurrent: '',
     ),
   ];
 }
@@ -109,6 +119,16 @@ Future<CatalogueCorrection?> showCatalogueCorrectionDialog(
   builder: (_) =>
       _CorrectionDialog(record: record, catalogueDate: catalogueDate, fit: fit),
 );
+
+/// Whether [key] holds a figure, whose unit the diver is asked to give
+/// when the dialog does not show one.
+bool _isFigure(String key) =>
+    switch (EquipmentAttributeCatalog.defFor(key)?.kind) {
+      AttributeKind.number ||
+      AttributeKind.thickness ||
+      AttributeKind.focalLength => true,
+      _ => false,
+    };
 
 /// The unit a figure for [key] is typed in, in the diver's settings: empty
 /// for a key with no unit, and for one always read in metric.
@@ -180,7 +200,9 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
     // kept with the value, so a curator knows what to convert from.
     final unit = _unitFor(field.key, units);
     final suggested =
-        unit.isEmpty || typed.isEmpty || typed.toLowerCase().endsWith(unit)
+        unit.isEmpty ||
+            typed.isEmpty ||
+            typed.toLowerCase().endsWith(unit.toLowerCase())
         ? typed
         : '$typed $unit';
     final draft = CatalogueCorrection(
@@ -190,7 +212,7 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
       type: record.type,
       fieldLabel: field.englishLabel,
       fieldKey: field.key,
-      current: field.current,
+      current: field.englishCurrent,
       suggested: suggested,
       source: _source.text,
       note: _note.text,
@@ -252,7 +274,7 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
               decoration: InputDecoration(
                 labelText: l10n.equipment_catalogueSuggest_suggested,
                 suffixText: unit.isEmpty ? null : unit,
-                helperText: unit.isEmpty
+                helperText: unit.isEmpty && _isFigure(field.key)
                     ? l10n.equipment_catalogueSuggest_suggestedHelp
                     : null,
                 errorText: _showErrors && suggestedMissing
@@ -267,7 +289,9 @@ class _CorrectionDialogState extends ConsumerState<_CorrectionDialog> {
             CatalogueSuggestionPreview(
               lines: [
                 '${record.manufacturer} ${record.model}',
-                '${l10n.equipment_catalogueSuggest_field}: ${field.label}',
+                // As posted: the curators' English label.
+                '${l10n.equipment_catalogueSuggest_field}: '
+                    '${shown.fieldLabel}',
                 if (shown.current.isNotEmpty)
                   '${l10n.equipment_catalogueSuggest_current}: '
                       '${shown.current}',

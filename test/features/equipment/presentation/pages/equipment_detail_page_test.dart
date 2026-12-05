@@ -803,18 +803,20 @@ void main() {
     // the overflow menu offers only History, Open in Connections, Clone and Delete,
     // whatever the item's state.
     // A live link names a record of the bundled catalogue; a dead one names
-    // a record this copy lacks (final review).
+    // a record this copy lacks (final review). An unlinked item the
+    // catalogue names already is not missing from it (code review).
     for (final (link, brand, model, shown) in [
       (null, 'Kraken Sports', 'Hydra 3000', true),
+      (null, 'Lumo', 'Quad', false),
       ('lumo-quad', 'Lumo', 'Quad', false),
       ('gone-record', 'Kraken Sports', 'Hydra 3000', true),
     ]) {
       testWidgets(
-        'the menu offers Suggest for the catalogue only for an item without '
-        'a live link (link: $link, issue #5301)',
+        'the menu offers Suggest for the catalogue only for a model the '
+        'catalogue does not name (link: $link, $model, issue #5301)',
         (tester) async {
           final equipment = EquipmentItem(
-            id: 'equip-suggest-$link',
+            id: 'equip-suggest-$link-$model',
             name: 'Primary light',
             type: EquipmentType.light,
             brand: brand,

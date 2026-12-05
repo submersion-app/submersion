@@ -162,23 +162,19 @@ class CatalogueMakerLinks extends StatelessWidget {
 
   final EquipmentCatalogueRecord record;
 
-  static bool hasContent(EquipmentCatalogueRecord record) =>
-      !record.links.isEmpty;
+  /// Whether any of [record]'s pages opens: text that is not a web link
+  /// gets no row, so it gets no heading either.
+  static bool hasContent(AppLocalizations l10n, EquipmentCatalogueRecord r) =>
+      catalogueWebLinks(l10n, r).isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final links = [
-      (l10n.equipment_manufacturer_product, record.links.product),
-      (l10n.equipment_manufacturer_manual, record.links.manual),
-      (l10n.equipment_manufacturer_support, record.links.support),
-    ];
     return CatalogueModelSection(
       title: l10n.equipment_catalogueModel_links,
       children: [
-        for (final (label, url) in links)
-          if (parseWebLink(url) case final uri?)
-            CatalogueLinkRow(label: label, uri: uri),
+        for (final (label, uri) in catalogueWebLinks(l10n, record))
+          CatalogueLinkRow(label: label, uri: uri),
       ],
     );
   }

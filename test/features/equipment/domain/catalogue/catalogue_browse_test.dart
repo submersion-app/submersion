@@ -146,6 +146,20 @@ void main() {
       expect(browseCatalogue(catalogue, all.copyWith(words: 'zzz')), isEmpty);
     });
 
+    test('matches a maker and a model typed together (code review)', () {
+      expect(
+        browseCatalogue(catalogue, all.copyWith(words: 'Bigblue AL1200')),
+        [bigblue],
+      );
+      expect(browseCatalogue(catalogue, all.copyWith(words: 'kraken hydra')), [
+        kraken,
+      ]);
+      expect(
+        browseCatalogue(catalogue, all.copyWith(words: 'bigblue hydra')),
+        isEmpty,
+      );
+    });
+
     test('matches words against the maker', () {
       expect(browseCatalogue(catalogue, all.copyWith(words: 'mares')), [mares]);
     });
