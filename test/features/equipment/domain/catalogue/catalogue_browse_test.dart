@@ -57,12 +57,12 @@ void main() {
     'EOS 20RZ',
     attributes: {'lumens': 2300},
   );
-  final suit = EquipmentCatalogueRecord(
+  const suit = EquipmentCatalogueRecord(
     id: 'bare-velocity-7',
     manufacturer: 'BARE',
     model: 'Velocity 7mm',
     type: EquipmentType.wetsuit,
-    attributes: const {'thickness_mm': '7/5'},
+    attributes: {'thickness_mm': '7/5'},
   );
   final catalogue = _catalogue([kraken, bigblue, aqua, mares, suit]);
 
