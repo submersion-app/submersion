@@ -83,7 +83,10 @@ void main() {
           .length;
     }
 
-    PlanChartSeriesPainter densePainter({List<PlanStopTag>? tags}) {
+    PlanChartSeriesPainter densePainter({
+      List<PlanStopTag>? tags,
+      TextDirection textDirection = TextDirection.ltr,
+    }) {
       final dense = denseDecoSeries();
       return PlanChartSeriesPainter(
         geometry: PlanChartGeometry(
@@ -99,7 +102,7 @@ void main() {
         meanDepthLabel: 'mean 40m',
         labelStyle: const TextStyle(fontSize: 10),
         tagStyle: const TextStyle(fontSize: 9),
-        textDirection: TextDirection.ltr,
+        textDirection: textDirection,
       );
     }
 
@@ -115,6 +118,37 @@ void main() {
       final p = densePainter(tags: tags);
       expect(leaderDots(p, color: palette.stopTagChangeBorder), greaterThan(0));
       expect(leaderDots(p), 0);
+    });
+
+    test('right to left, a leader meets the stop\'s own pill', () {
+      // The change pill sits on the left of a right-to-left tag, the side
+      // facing the stop; the leader must still end on the stop's label.
+      final tags = [
+        for (final m in denseDecoSeries().stopLabels)
+          PlanStopTag(marker: m, label: "${m.depth.round()}m 2'", change: '+3'),
+      ];
+      final canvas = _RecordingCanvas();
+      densePainter(
+        tags: tags,
+        textDirection: TextDirection.rtl,
+      ).paint(canvas, const Size(500, 400));
+      final mainPills = [
+        for (final r in canvas.rrects)
+          if (r.color.toARGB32() == palette.stopTagBackground.toARGB32())
+            r.rect,
+      ];
+      final ends = [
+        for (final l in canvas.lines)
+          if (l.color.toARGB32() == palette.stopTagBorder.toARGB32()) l.end,
+      ];
+      expect(ends, isNotEmpty);
+      for (final end in ends) {
+        expect(
+          mainPills.any((r) => r.inflate(0.01).contains(end)),
+          isTrue,
+          reason: 'leader ends at $end, off every main pill',
+        );
+      }
     });
 
     test('tags that fit beside their stops draw no leaders', () {
@@ -216,13 +250,24 @@ void main() {
   });
 }
 
-/// Records the circles a painter draws; everything else is a no-op.
+/// Records the circles, lines and rounded rects a painter draws; everything
+/// else is a no-op.
 class _RecordingCanvas implements Canvas {
   final circles = <({double radius, Color color})>[];
+  final lines = <({Offset end, Color color})>[];
+  final rrects = <({Rect rect, Color color})>[];
 
   @override
   void drawCircle(Offset c, double radius, Paint paint) =>
       circles.add((radius: radius, color: paint.color));
+
+  @override
+  void drawLine(Offset p1, Offset p2, Paint paint) =>
+      lines.add((end: p2, color: paint.color));
+
+  @override
+  void drawRRect(RRect rrect, Paint paint) =>
+      rrects.add((rect: rrect.outerRect, color: paint.color));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;

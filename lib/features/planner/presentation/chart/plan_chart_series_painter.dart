@@ -237,7 +237,21 @@ class PlanChartSeriesPainter extends CustomPainter {
             ),
         ],
         bounds: plot,
+        // The last-resort search keeps clear of the gas-switch flags too.
+        avoid: pills,
       );
+      final boxes = [
+        for (var i = 0; i < rects.length; i++)
+          stopTagPillRects(
+            box: rects[i],
+            mainWidth: labels[i].main.width + 10,
+            changeWidth: labels[i].change == null
+                ? null
+                : labels[i].change!.width + 10,
+            gap: changeGap,
+            textDirection: textDirection,
+          ),
+      ];
       void pill(Rect rect, TextPainter text, {required bool warn}) {
         final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(4));
         canvas.drawRRect(
@@ -258,7 +272,8 @@ class PlanChartSeriesPainter extends CustomPainter {
       }
 
       // A tag that crowding moved off its spot is joined to its stop (#5292),
-      // in its pill's border colour. Leaders go under every pill, so one that
+      // in its pill's border colour. The leader meets the stop's own pill,
+      // not a change pill beside it, and goes under every pill, so one that
       // passes another tag runs beneath it rather than striking it through.
       for (var i = 0; i < rects.length; i++) {
         if (!StopTagLayouter.needsLeader(
@@ -274,7 +289,7 @@ class PlanChartSeriesPainter extends CustomPainter {
         canvas
           ..drawLine(
             anchors[i],
-            StopTagLayouter.leaderEnd(anchor: anchors[i], rect: rects[i]),
+            StopTagLayouter.leaderEnd(anchor: anchors[i], rect: boxes[i].main),
             Paint()
               ..color = color
               ..strokeWidth = 1
@@ -285,15 +300,8 @@ class PlanChartSeriesPainter extends CustomPainter {
 
       for (var i = 0; i < rects.length; i++) {
         final (:main, :change) = labels[i];
-        final pills = stopTagPillRects(
-          box: rects[i],
-          mainWidth: main.width + 10,
-          changeWidth: change == null ? null : change.width + 10,
-          gap: changeGap,
-          textDirection: textDirection,
-        );
-        pill(pills.main, main, warn: stopTags[i].isNew);
-        if (change != null) pill(pills.change!, change, warn: true);
+        pill(boxes[i].main, main, warn: stopTags[i].isNew);
+        if (change != null) pill(boxes[i].change!, change, warn: true);
         // Each holds a native paragraph; let it go now rather than at GC.
         main.dispose();
         change?.dispose();

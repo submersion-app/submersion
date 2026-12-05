@@ -16,8 +16,10 @@ import 'dart:ui';
 ///
 /// The order holds while the ladder and that row have room. When both run
 /// out, as on a short chart crowded with stops, a tag takes the free spot
-/// nearest its home anywhere in the plot, above it if need be. Only a plot
-/// with no free spot left at all has a tag clamped where it covers another.
+/// nearest its home anywhere in the plot, above it if need be, clear of the
+/// tags and of the rects the chart asks it to [layout] to avoid (its
+/// gas-switch flags). Only a plot with no free spot left at all has a tag
+/// clamped where it covers another.
 ///
 /// Deterministic and O(n^2), which is fine for the tag counts a dive plan
 /// produces.
@@ -30,6 +32,7 @@ class StopTagLayouter {
     required List<Size> sizes,
     required Rect bounds,
     double gap = 2,
+    List<Rect> avoid = const [],
   }) {
     assert(anchors.length == sizes.length);
 
@@ -75,7 +78,8 @@ class StopTagLayouter {
         // the end of the ladder, so the deepest tags stay next to it.
         final beside = _max(above.map((r) => r.right)) + gap;
         if (beside + candidate.width > bounds.right) {
-          candidate = _freeSpot(home, others, bounds, gap) ?? candidate;
+          candidate =
+              _freeSpot(home, [...others, ...avoid], bounds, gap) ?? candidate;
           break;
         }
         candidate = Rect.fromLTWH(
@@ -134,40 +138,48 @@ class StopTagLayouter {
     return r.translate(dx, dy);
   }
 
-  /// The free spot nearest [home] that covers no tag in [placed], searched
-  /// over the whole plot on a grid of half a tag: the last resort when the
-  /// ladder and the row along the bottom have no room left. Null when the
-  /// plot has no free spot at all.
+  /// The free spot nearest [home] that covers nothing in [placed], searched
+  /// over the whole plot: the last resort when the ladder and the row along
+  /// the bottom have no room left. Null when the plot has no free spot at
+  /// all.
+  ///
+  /// Where the nearest free spot is not [home] itself it touches an edge of
+  /// the plot or of a placed rect, so in each axis it lines up with [home],
+  /// a plot edge, or the far side of a placed rect, kept [gap] away. Those
+  /// positions alone are tried, nearest first.
   static Rect? _freeSpot(
     Rect home,
     List<Rect> placed,
     Rect bounds,
     double gap,
   ) {
-    final stepX = home.width / 2;
-    final stepY = home.height / 2;
-    if (stepX <= 0 || stepY <= 0) return null;
-    Rect? best;
-    var bestDistance = double.infinity;
-    for (
-      var top = bounds.top;
-      top + home.height <= bounds.bottom;
-      top += stepY
-    ) {
-      for (
-        var left = bounds.left;
-        left + home.width <= bounds.right;
-        left += stepX
-      ) {
-        final r = Rect.fromLTWH(left, top, home.width, home.height);
-        final distance = (r.topLeft - home.topLeft).distanceSquared;
-        if (distance >= bestDistance) continue;
-        if (placed.any((p) => _collides(r, p, gap))) continue;
-        best = r;
-        bestDistance = distance;
-      }
+    // A hair more than [gap], so a spot that just touches a placed rect's
+    // gap is not lost to rounding.
+    final clear = gap + 0.001;
+    final width = home.width;
+    final height = home.height;
+    const slack = 0.001;
+    final lefts = {
+      home.left,
+      bounds.left,
+      bounds.right - width,
+      for (final p in placed) ...[p.right + clear, p.left - clear - width],
+    }.where((x) => x >= bounds.left && x + width <= bounds.right + slack);
+    final tops = {
+      home.top,
+      bounds.top,
+      bounds.bottom - height,
+      for (final p in placed) ...[p.bottom + clear, p.top - clear - height],
+    }.where((y) => y >= bounds.top && y + height <= bounds.bottom + slack);
+    double distance(Rect r) => (r.topLeft - home.topLeft).distanceSquared;
+    final spots = [
+      for (final left in lefts)
+        for (final top in tops) Rect.fromLTWH(left, top, width, height),
+    ]..sort((a, b) => distance(a).compareTo(distance(b)));
+    for (final spot in spots) {
+      if (!placed.any((p) => _collides(spot, p, gap))) return spot;
     }
-    return best;
+    return null;
   }
 
   static bool _collides(Rect rect, Rect other, double gap) =>

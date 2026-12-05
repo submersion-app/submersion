@@ -55,10 +55,9 @@ void main() {
   });
 
   test('tags stay within vertical bounds even when forced to flip above', () {
-    // Overcrowd a single column anchored near the top: placement fills
-    // downward, runs out of room, flips above the anchor, then walks upward.
-    // Without vertical clamping the flipped tags would paint above the top
-    // edge (anchor.dy - 4 - height is negative here).
+    // Overcrowd a single column anchored near the top: the ladder fills the
+    // column, the row along the bottom fills, and the rest take the free
+    // spots left anywhere in the plot. None may paint past an edge.
     final anchors = [for (var i = 0; i < 40; i++) const Offset(200, 8)];
     final rects = StopTagLayouter.layout(
       anchors: anchors,
@@ -258,7 +257,7 @@ void main() {
   test('a plot with no room left still never overlaps two tags', () {
     // 12 stops crowded just above the bottom edge of a narrow plot: the
     // ladder and the row along the bottom both run out of room, and the
-    // last tags take any free spot in their own column.
+    // last tags take the nearest free spot anywhere in the plot.
     final anchors = [
       for (var i = 0; i < 12; i++) Offset(120 + i * 2.0, 250 - i * 3.0),
     ];
@@ -275,6 +274,7 @@ void main() {
       }
     }
   });
+
   test('a crowded plot with room somewhere still finds it', () {
     // Four tags anchored together at the left of a small plot: the column
     // and the bottom row fill, and the last tag must find the free room on
@@ -300,5 +300,49 @@ void main() {
         expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i and $j');
       }
     }
+  });
+
+  test('free room off the half-tag grid is still found', () {
+    // A narrow tag on the left and a wide one on the right leave room for
+    // the last tag only with its left edge between 5 and 8, which no grid of
+    // half a tag from the plot's edge reaches.
+    const plot = Rect.fromLTWH(0, 0, 100, 15);
+    final rects = StopTagLayouter.layout(
+      anchors: const [Offset(-6, 0), Offset(34, 1), Offset(44, 2)],
+      sizes: const [Size(3, 15), Size(60, 15), Size(30, 15)],
+      bounds: plot,
+    );
+    expect(rects[2].left, closeTo(8, 0.01));
+    for (var i = 0; i < rects.length; i++) {
+      for (var j = i + 1; j < rects.length; j++) {
+        expect(rects[i].overlaps(rects[j]), isFalse, reason: '$i and $j');
+      }
+    }
+  });
+
+  test('the last-resort search keeps clear of the rects it must avoid', () {
+    // The same crowding on a taller plot, with a gas-switch pill across the
+    // top of the free room: the tag takes the free room below the pill.
+    const plot = Rect.fromLTWH(0, 0, 100, 32);
+    const gasPill = Rect.fromLTWH(0, 0, 40, 12);
+    final rects = StopTagLayouter.layout(
+      anchors: const [Offset(-6, 0), Offset(34, 1), Offset(44, 2)],
+      sizes: const [Size(3, 32), Size(60, 32), Size(30, 15)],
+      bounds: plot,
+      avoid: const [gasPill],
+    );
+    expect(rects[2].overlaps(gasPill), isFalse);
+    expect(rects[2].overlaps(rects[1]), isFalse);
+    expect(rects[2].bottom, lessThanOrEqualTo(plot.bottom));
+  });
+
+  test('a leader meets its tag at the point nearest the stop', () {
+    const rect = Rect.fromLTWH(100, 100, 40, 16);
+    Offset end(Offset anchor) =>
+        StopTagLayouter.leaderEnd(anchor: anchor, rect: rect);
+    // Beside the tag, above and left of it, and under it.
+    expect(end(const Offset(90, 108)), const Offset(100, 108));
+    expect(end(const Offset(90, 80)), const Offset(100, 100));
+    expect(end(const Offset(120, 108)), const Offset(120, 108));
   });
 }
