@@ -156,11 +156,16 @@ _ResolvedCylinders _resolveCylinders(
   String? vendor,
 }) {
   // A CCR dive whose computer tagged no diluent gets one inferred (issue
-  // #1801); from here on it reads exactly like a tag the computer set.
+  // #1801). Gas roles read it like a tag the computer set; a transmitter and
+  // the unused-bailout skip need more (see below and [_unusedOcGasTest]).
   final inferredDiluent = _inferredDiluentGasIndex(parsed);
   final gasMixes = _gasMixesWithInferredDiluent(parsed, inferredDiluent);
   final gasIndexToTankIndex = <int, int>{};
-  final isUnusedOcGas = _unusedOcGasTest(parsed, gasMixes);
+  final isUnusedOcGas = _unusedOcGasTest(
+    parsed,
+    gasMixes,
+    diluentInferred: inferredDiluent != null,
+  );
 
   // No tank records: one pressureless cylinder per gas mix. Gauge (bottom-timer)
   // dives are the exception -- they log depth+time only, so stay tankless rather
@@ -209,7 +214,7 @@ _ResolvedCylinders _resolveCylinders(
   final result = <DownloadedTank>[];
   final consumed = <int>{};
   final timeline = breathedGasSequence(parsed);
-  final drainable = _drainableGasTest(parsed);
+  final drainable = _drainableGasTest(parsed, gasMixes);
   // A fall after surfacing is no breathing: a regulator purged once its
   // valve is closed, or a bleed-down (#1092), would credit the last gas.
   final surfacedAt = lastTimeBelowSurfaceThreshold([
@@ -237,10 +242,12 @@ _ResolvedCylinders _resolveCylinders(
     // even though the role is known. The O2-heuristic inputs below don't
     // matter for that case: DC_USAGE_OXYGEN short-circuits _inferRole before
     // they're consulted.
-    // A transmitter with no usage tag of its own on the inferred diluent
-    // (issue #1801) is the diluent cylinder.
+    // A transmitter with no usage tag of its own that the computer linked to
+    // the inferred diluent (issue #1801) is the diluent cylinder. One that
+    // only got the diluent from its pressure falling is not: an unused
+    // bailout cools while the diver is on the loop, too.
     final untagged = tank.usage == null || tank.usage == 0;
-    final role = untagged && gasIndex != null && gasIndex == inferredDiluent
+    final role = untagged && tank.gasMixIndex == inferredDiluent
         ? TankRole.diluent.name
         : _inferRole(tank.usage, gas?.o2Percent ?? 21.0);
     // No gas mixes (e.g. gauge mode): default to air rather than mislabel,
@@ -492,26 +499,6 @@ Map<int, String> _inferSensorlessRoles(
   return roles;
 }
 
-/// Whether the gas at a gas-list index is an unused open-circuit gas on
-/// [parsed] (issue #3668): a rebreather dive, a gas with no usage tag, and
-/// never breathed. Nothing is unused when the computer reported no per-sample
-/// gas at all, since then "never breathed" cannot be told from "not logged",
-/// nor when it tagged no gas as a diluent: many parsers (Atomics, Halcyon,
-/// Oceanic, Suunto D9 and more) leave the loop gas untagged, and one that
-/// logs a gas only at a switch would make the diluent itself look unused.
-/// [gasMixes] is [parsed]'s list with any inferred diluent tagged.
-bool Function(int gasIndex) _unusedOcGasTest(
-  pigeon.ParsedDive parsed,
-  List<pigeon.GasMix> gasMixes,
-) {
-  final onTheLoop = parsed.diveMode == 'ccr' || parsed.diveMode == 'scr';
-  if (!onTheLoop) return (_) => false;
-  if (!gasMixes.any((g) => g.usage == 2)) return (_) => false;
-  final breathed = {for (final b in breathedGasSequence(parsed)) b.gasIndex};
-  if (breathed.isEmpty) return (_) => false;
-  return (i) => !_hasReportedUsage(gasMixes[i]) && !breathed.contains(i);
-}
-
 /// Whether the computer tagged [gas] with a usage that fixes its role
 /// (oxygen, diluent or sidemount), taking it out of the bailout ranking.
 bool _hasReportedUsage(pigeon.GasMix gas) =>
@@ -609,12 +596,17 @@ const double _minDrainBar = 1.0;
 /// while the diluent is active. When the computer tagged a transmitter as the
 /// diluent, that fall is no evidence that another transmitter holds it: an
 /// unused bailout would come out as the diluent.
-bool Function(int gasIndex) _drainableGasTest(pigeon.ParsedDive parsed) {
+///
+/// [gasMixes] is [parsed]'s list with any inferred diluent tagged.
+bool Function(int gasIndex) _drainableGasTest(
+  pigeon.ParsedDive parsed,
+  List<pigeon.GasMix> gasMixes,
+) {
   final onTheLoop = parsed.diveMode == 'ccr' || parsed.diveMode == 'scr';
   if (!onTheLoop || !parsed.tanks.any((t) => t.usage == 2)) {
     return (_) => true;
   }
-  return (i) => parsed.gasMixes[i].usage != 2;
+  return (i) => gasMixes[i].usage != 2;
 }
 
 /// [readings] in time order without the dropouts and misreads their scan

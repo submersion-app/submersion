@@ -67,3 +67,40 @@ List<pigeon.GasMix> _gasMixesWithInferredDiluent(
         parsed.gasMixes[i],
   ];
 }
+
+/// Whether [parsed] has a tank record the resolver can only place by its
+/// pressure falling: no usage tag of its own and no link to a gas mix, as
+/// Halcyon reports its bailout transmitters.
+bool _hasPressureOnlyTransmitter(pigeon.ParsedDive parsed) => parsed.tanks.any(
+  (t) =>
+      (t.usage == null || t.usage == 0) &&
+      (t.gasMixIndex < 0 || t.gasMixIndex >= parsed.gasMixes.length),
+);
+
+/// Whether the gas at a gas-list index is an unused open-circuit gas on
+/// [parsed] (issue #3668): a rebreather dive, a gas with no usage tag, and
+/// never breathed. Nothing is unused when the computer reported no per-sample
+/// gas at all, since then "never breathed" cannot be told from "not logged",
+/// nor when no gas is a diluent, tagged or inferred (issue #1801): a parser
+/// that logs a gas only at a switch would make the diluent itself look unused.
+/// [gasMixes] is [parsed]'s list with any inferred diluent tagged.
+///
+/// An inferred diluent ([diluentInferred]) does not count when the dive has a
+/// transmitter placed only by its pressure falling: an unused bailout on one
+/// cools on the loop and is credited the diluent, so its real gas looks
+/// never breathed and would be dropped.
+bool Function(int gasIndex) _unusedOcGasTest(
+  pigeon.ParsedDive parsed,
+  List<pigeon.GasMix> gasMixes, {
+  required bool diluentInferred,
+}) {
+  final onTheLoop = parsed.diveMode == 'ccr' || parsed.diveMode == 'scr';
+  if (!onTheLoop) return (_) => false;
+  if (!gasMixes.any((g) => g.usage == 2)) return (_) => false;
+  if (diluentInferred && _hasPressureOnlyTransmitter(parsed)) {
+    return (_) => false;
+  }
+  final breathed = {for (final b in breathedGasSequence(parsed)) b.gasIndex};
+  if (breathed.isEmpty) return (_) => false;
+  return (i) => !_hasReportedUsage(gasMixes[i]) && !breathed.contains(i);
+}

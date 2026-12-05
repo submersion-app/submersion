@@ -146,6 +146,51 @@ void main() {
     expect(tanks.where((t) => t.role == 'diluent'), isEmpty);
   });
 
+  test('a first breathed gas tagged oxygen is not made the diluent', () {
+    final tanks = resolveParsedTanks(
+      makeParsedDive(
+        gasMixes: threeGases(firstUsage: 1),
+        samples: [sample(0, 0), sample(1200, 1)],
+      ),
+    );
+    expect(roleOf(tanks, 10.0), 'oxygenSupply');
+    expect(tanks.where((t) => t.role == 'diluent'), isEmpty);
+  });
+
+  test('a tagged transmitter linked to the inferred diluent keeps its own '
+      'role', () {
+    final tanks = resolveParsedTanks(
+      makeParsedDive(
+        gasMixes: threeGases(),
+        tanks: [
+          pigeon.TankInfo(
+            index: 0,
+            gasMixIndex: 0,
+            startPressureBar: 200.0,
+            endPressureBar: 150.0,
+            usage: 3, // DC_USAGE_SIDEMOUNT
+            transmitterSerial: 77,
+          ),
+        ],
+        samples: [sample(0, 0), sample(1200, 1)],
+      ),
+    );
+    expect(tanks.firstWhere((t) => t.index == 0).role, 'backGas');
+  });
+
+  test('an untagged CCR dive with an inferred diluent marks never-breathed '
+      'bailout gases unused', () {
+    final tanks = resolveParsedTanks(
+      makeParsedDive(
+        gasMixes: threeGases(),
+        samples: [sample(0, 0), sample(1200, 1)],
+      ),
+    );
+    expect(tanks.firstWhere((t) => t.o2Percent == 50.0).unusedOcGas, isTrue);
+    expect(tanks.firstWhere((t) => t.o2Percent == 18.0).unusedOcGas, isFalse);
+    expect(tanks.firstWhere((t) => t.o2Percent == 10.0).unusedOcGas, isFalse);
+  });
+
   test('a tagged diluent elsewhere wins: no inference', () {
     final tanks = resolveParsedTanks(
       makeParsedDive(
@@ -180,6 +225,48 @@ void main() {
     );
     expect(tanks.firstWhere((t) => t.index == 0).role, 'diluent');
     expect(roleOf(tanks, 18.0), 'bailout');
+  });
+
+  test('an unused bailout transmitter that cools on the loop is not made the '
+      'diluent, and the bailout gas is kept', () {
+    // Halcyon reports its bailout transmitters untagged and unlinked. The
+    // bottle cools while the diver is on the loop, a fall that is no
+    // evidence it holds the diluent.
+    pigeon.ProfileSample reading(int t, int gas, double bar) =>
+        pigeon.ProfileSample(
+          timeSeconds: t,
+          depthMeters: 30.0,
+          tankIndex: 0,
+          pressureBar: bar,
+          gasMixIndex: gas,
+        );
+    final tanks = resolveParsedTanks(
+      makeParsedDive(
+        gasMixes: [
+          pigeon.GasMix(index: 0, o2Percent: 10.0, hePercent: 50.0),
+          pigeon.GasMix(index: 1, o2Percent: 18.0, hePercent: 45.0),
+        ],
+        tanks: [
+          pigeon.TankInfo(
+            index: 0,
+            gasMixIndex: unknownGasMixIndex,
+            startPressureBar: 200.0,
+            endPressureBar: 195.0,
+            transmitterSerial: 77,
+          ),
+        ],
+        samples: [
+          reading(0, 0, 200.0),
+          reading(600, 0, 198.0),
+          reading(1800, 0, 195.0),
+        ],
+      ),
+    );
+    expect(tanks.where((t) => t.role == 'diluent'), hasLength(lessThan(2)));
+    expect(tanks.firstWhere((t) => t.index == 0).role, isNot('diluent'));
+    final bailoutGas = tanks.where((t) => t.o2Percent == 18.0);
+    expect(bailoutGas, isNotEmpty);
+    expect(bailoutGas.every((t) => !t.unusedOcGas), isTrue);
   });
 
   test('sensorlessTankRole agrees with resolveParsedTanks', () {
