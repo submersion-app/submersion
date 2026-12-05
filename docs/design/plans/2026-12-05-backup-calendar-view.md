@@ -65,7 +65,7 @@
 - Consumes: `BackupDay` (Task 1).
 - Produces: `BackupCalendarMonth({required DateTime month, required Map<DateTime, BackupDay> days, required DateTime? selected, required ValueChanged<DateTime> onSelect, VoidCallback? onPrevious, VoidCallback? onNext})`. A null arrow callback disables that arrow.
 
-New strings (en): `backup_calendar_previousMonth` "Previous month", `backup_calendar_nextMonth` "Next month", `backup_calendar_dayLabel` "{date}, {count, plural, =1{1 backup} other{{count} backups}}" (`date` String, `count` int), `backup_calendar_pinned` "pinned".
+New strings (en): `backup_calendar_previousMonth` "Previous month", `backup_calendar_nextMonth` "Next month", `backup_calendar_dayLabel` "{date}, {count, plural, =1{1 backup} other{{count} backups}}" (`date` String, `count` int), `backup_calendar_dayLabelPinned` "{label}, pinned" (`label` String: the whole day label, so each locale keeps its own separator).
 
 - [ ] **Step 1: Write the failing tests** (pump inside `MaterialApp` with `locale: Locale('en')`, a Monday-start `WeekStartMaterialLocalizationsDelegate(DateTime.monday)` before the default delegates):
   - `header names the month`: month `DateTime(2026, 11)` shows `November 2026`.
