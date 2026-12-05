@@ -41892,6 +41892,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'Satélite';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'Náutico';
+
+  @override
   String get settings_appearance_bathymetryRefresh =>
       'Recarregar dados do mapa';
 

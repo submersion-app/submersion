@@ -40914,6 +40914,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'לוויין';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'ימי';
+
+  @override
   String get settings_appearance_bathymetryRefresh => 'טען מחדש נתוני מפה';
 
   @override

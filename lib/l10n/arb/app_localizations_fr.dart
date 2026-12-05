@@ -42019,6 +42019,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'Satellite';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'Nautique';
+
+  @override
   String get settings_appearance_bathymetryRefresh =>
       'Recharger les données cartographiques';
 

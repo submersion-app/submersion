@@ -40112,6 +40112,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => '衛星写真';
 
   @override
+  String get settings_appearance_mapStyle_nautical => '海図';
+
+  @override
   String get settings_appearance_bathymetryRefresh => '既存の地図データを更新';
 
   @override

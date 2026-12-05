@@ -11975,6 +11975,7 @@
   "settings_appearance_countryFlags_subtitle_trips": "Zeigt die Flaggen der Länder jeder Reise",
   "settings_appearance_mapStyle": "Kartenstil",
   "settings_appearance_mapStyle_esriSatellite": "Satellit",
+  "settings_appearance_mapStyle_nautical": "Seekarte",
   "settings_appearance_bathymetryRefresh": "Bestehende Kartendaten aktualisieren",
   "settings_appearance_bathymetryRefresh_subtitle": "Prüft swissBATHY3D-Tiefendaten auf Aktualisierungen",
   "settings_appearance_bathymetryRefresh_resultUpdated": "{count, plural, =1{1 Kachel aktualisiert} other{{count} Kacheln aktualisiert}}",

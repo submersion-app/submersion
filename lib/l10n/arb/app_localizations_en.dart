@@ -41241,6 +41241,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'Satellite';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'Nautical';
+
+  @override
   String get settings_appearance_bathymetryRefresh =>
       'Update Existing Map Data';
 

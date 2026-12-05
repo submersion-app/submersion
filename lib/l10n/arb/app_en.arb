@@ -25243,6 +25243,7 @@
   "settings_appearance_mapStyle_openStreetMap": "Street Map",
   "settings_appearance_mapStyle_openTopoMap": "Topographic",
   "settings_appearance_mapStyle_esriSatellite": "Satellite",
+  "settings_appearance_mapStyle_nautical": "Nautical",
   "settings_appearance_bathymetryRefresh": "Update Existing Map Data",
   "settings_appearance_bathymetryRefresh_subtitle": "Check swissBATHY3D lake depth data for updates",
   "settings_appearance_bathymetryRefresh_resultUpdated": "{count, plural, =1{1 tile updated} other{{count} tiles updated}}",

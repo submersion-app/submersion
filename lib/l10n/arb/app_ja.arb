@@ -12252,6 +12252,7 @@
   "settings_appearance_mapStyle_openStreetMap": "道路地図",
   "settings_appearance_mapStyle_openTopoMap": "地形図",
   "settings_appearance_mapStyle_esriSatellite": "衛星写真",
+  "settings_appearance_mapStyle_nautical": "海図",
   "settings_appearance_bathymetryRefresh": "既存の地図データを更新",
   "settings_appearance_bathymetryRefresh_subtitle": "swissBATHY3Dの湖の水深データの更新を確認",
   "settings_appearance_bathymetryRefresh_resultUpdated": "{count, plural, =1{1件のタイルを更新しました} other{{count}件のタイルを更新しました}}",

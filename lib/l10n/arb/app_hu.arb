@@ -11843,6 +11843,7 @@
   "settings_appearance_countryFlags_subtitle_trips": "Minden utazás országainak zászlói",
   "settings_appearance_mapStyle": "Térképstílus",
   "settings_appearance_mapStyle_esriSatellite": "Műhold",
+  "settings_appearance_mapStyle_nautical": "Hajózási",
   "settings_appearance_bathymetryRefresh": "Térképadatok frissítése",
   "settings_appearance_bathymetryRefresh_subtitle": "A swissBATHY3D mélységadatok frissítéseinek ellenőrzése",
   "settings_appearance_bathymetryRefresh_resultUpdated": "{count, plural, =1{1 csempe frissítve} other{{count} csempe frissítve}}",

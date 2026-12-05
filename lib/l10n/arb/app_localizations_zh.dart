@@ -39405,6 +39405,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => '卫星';
 
   @override
+  String get settings_appearance_mapStyle_nautical => '航海图';
+
+  @override
   String get settings_appearance_bathymetryRefresh => '重新加载地图数据';
 
   @override

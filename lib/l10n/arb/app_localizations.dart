@@ -65549,6 +65549,12 @@ abstract class AppLocalizations {
   /// **'Satellite'**
   String get settings_appearance_mapStyle_esriSatellite;
 
+  /// No description provided for @settings_appearance_mapStyle_nautical.
+  ///
+  /// In en, this message translates to:
+  /// **'Nautical'**
+  String get settings_appearance_mapStyle_nautical;
+
   /// No description provided for @settings_appearance_bathymetryRefresh.
   ///
   /// In en, this message translates to:

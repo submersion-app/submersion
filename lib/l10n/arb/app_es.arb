@@ -11843,6 +11843,7 @@
   "settings_appearance_countryFlags_subtitle_trips": "Muestra las banderas de los países de cada viaje",
   "settings_appearance_mapStyle": "Estilo del Mapa",
   "settings_appearance_mapStyle_esriSatellite": "Satélite",
+  "settings_appearance_mapStyle_nautical": "Náutico",
   "settings_appearance_bathymetryRefresh": "Recargar datos del mapa",
   "settings_appearance_bathymetryRefresh_subtitle": "Comprueba si hay actualizaciones de los datos de profundidad swissBATHY3D",
   "settings_appearance_bathymetryRefresh_resultUpdated": "{count, plural, =1{1 mosaico actualizado} other{{count} mosaicos actualizados}}",

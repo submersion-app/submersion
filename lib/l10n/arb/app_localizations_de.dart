@@ -41832,6 +41832,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'Satellit';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'Seekarte';
+
+  @override
   String get settings_appearance_bathymetryRefresh =>
       'Bestehende Kartendaten aktualisieren';
 

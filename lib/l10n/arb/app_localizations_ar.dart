@@ -42480,6 +42480,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'قمر صناعي';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'بحري';
+
+  @override
   String get settings_appearance_bathymetryRefresh =>
       'إعادة تحميل بيانات الخريطة';
 

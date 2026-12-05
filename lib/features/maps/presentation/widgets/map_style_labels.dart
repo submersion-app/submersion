@@ -13,6 +13,7 @@ extension MapStyleLabels on MapStyle {
       MapStyle.openStreetMap => l10n.settings_appearance_mapStyle_openStreetMap,
       MapStyle.openTopoMap => l10n.settings_appearance_mapStyle_openTopoMap,
       MapStyle.esriSatellite => l10n.settings_appearance_mapStyle_esriSatellite,
+      MapStyle.nautical => l10n.settings_appearance_mapStyle_nautical,
     };
   }
 
@@ -21,6 +22,7 @@ extension MapStyleLabels on MapStyle {
       MapStyle.openStreetMap => Icons.map_outlined,
       MapStyle.openTopoMap => Icons.terrain_outlined,
       MapStyle.esriSatellite => Icons.satellite_alt_outlined,
+      MapStyle.nautical => Icons.sailing_outlined,
     };
   }
 }

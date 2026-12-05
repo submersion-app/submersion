@@ -41685,6 +41685,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_appearance_mapStyle_esriSatellite => 'Műhold';
 
   @override
+  String get settings_appearance_mapStyle_nautical => 'Hajózási';
+
+  @override
   String get settings_appearance_bathymetryRefresh => 'Térképadatok frissítése';
 
   @override
