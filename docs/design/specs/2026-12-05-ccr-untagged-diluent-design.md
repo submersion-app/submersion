@@ -73,12 +73,14 @@ recorded in `docs/design/findings/2026-12-05-ccr-gas-usage-audit.md`.
 A CCR dive (`diveMode == 'ccr'`) where no gas mix has `usage == 2` gets an
 **inferred diluent**:
 
-1. The first gas in `breathedGasSequence(parsed)`: a rebreather dive starts on
-   the loop, so the starting gas is the diluent.
-2. With no per-sample gas at all and exactly one gas mix, that gas (a CCR dive
-   with one gas has only its diluent).
-3. With no per-sample gas and several gas mixes there is nothing to go on, so
-   no gas is inferred and the untagged gases keep the old single-threshold
+1. The gas logged on the dive's first sample: a rebreather dive starts on the
+   loop, so the starting gas is the diluent. A gas the samples first name later
+   in the dive is a switch, not the starting gas: a parser that logs a gas only
+   at a switch would otherwise make the bailout the diluent.
+2. Otherwise, with exactly one gas mix, that gas (a CCR dive with one gas has
+   only its diluent).
+3. With several gas mixes and no gas on the first sample there is nothing to
+   go on, so no gas is inferred and the untagged gases keep the old single-threshold
    heuristic (Back Gas, or Deco at 41% O2 and up) instead of the ranking, which
    would otherwise call the diluent Bailout.
 
@@ -87,11 +89,16 @@ The inferred diluent is applied once, at the resolver's entry points
 that gas mix as if the computer had tagged it `usage == 2`. Everything
 downstream then reads it like a real tag: the gas becomes Diluent, the rest go
 through the #1752 ranking, the dive's diluent field (#1879) is filled, and the
-unused-bailout skip (#3668) applies.
+unused-bailout skip (#3668) applies, with one exception below.
 
-A transmitter tank record with no usage tag that holds the inferred diluent
-gets the Diluent role too (Halcyon can put an open-circuit gas on a
-transmitter). A tank with its own usage tag keeps it.
+A transmitter tank record with no usage tag that the computer linked to the
+inferred diluent gets the Diluent role too. One that holds it only because its
+pressure fell while the diluent was active does not: an unused bailout bottle
+cools on the loop too, and Halcyon reports its bailout transmitters with no tag
+and no link. On a dive with such a pressure-only transmitter the inferred
+diluent does not switch on the unused-bailout skip either, so the bailout gas
+that transmitter really holds is never dropped as unused (decided in review).
+A tank with its own usage tag keeps it.
 
 ### McLean Extreme parser patch (fork)
 
