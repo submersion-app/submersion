@@ -1,0 +1,136 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+
+import '../../../helpers/test_database.dart';
+
+/// A dive center photo (`media.dive_center_id`, issue #1744) is linked to
+/// the logbook: the orphan sweep never takes it, and a dive, site or gear
+/// deletion or unlink that reaches it keeps it for the center.
+void main() {
+  late AppDatabase db;
+  late MediaRepository repo;
+  const t = 1000;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    repo = MediaRepository();
+    await db
+        .into(db.diveCenters)
+        .insert(
+          DiveCentersCompanion.insert(
+            id: 'c1',
+            name: 'Reef Divers',
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.dives)
+        .insert(
+          DivesCompanion.insert(
+            id: 'd1',
+            diveDateTime: t,
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.diveSites)
+        .insert(
+          DiveSitesCompanion.insert(
+            id: 's1',
+            name: 's1',
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+    await db
+        .into(db.equipment)
+        .insert(
+          EquipmentCompanion.insert(
+            id: 'g1',
+            name: 'g1',
+            type: 'regulator',
+            createdAt: t,
+            updatedAt: t,
+          ),
+        );
+  });
+  tearDown(tearDownTestDatabase);
+
+  Future<String> photo({
+    String? dive,
+    String? site,
+    String? gear,
+    String? center = 'c1',
+  }) async => (await repo.createMedia(
+    MediaItem(
+      id: '',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.localFile,
+      localPath: p.join('photos', 'p.jpg'),
+      originalFilename: 'p.jpg',
+      diveId: dive,
+      siteId: site,
+      equipmentId: gear,
+      diveCenterId: center,
+      takenAt: DateTime(2026, 1, 1),
+      createdAt: DateTime(2026, 1, 1),
+      updatedAt: DateTime(2026, 1, 1),
+    ),
+  )).id;
+
+  test('a center photo round-trips through the center link', () async {
+    final id = await photo();
+    expect((await repo.getMediaById(id))!.diveCenterId, 'c1');
+  });
+
+  test(
+    'getSweepableOrphanIds spares a row linked only to a dive center',
+    () async {
+      final centerOnly = await photo();
+      final orphan = await photo(center: null);
+      final ids = await repo.getSweepableOrphanIds(
+        olderThan: DateTime.now().add(const Duration(days: 1)),
+      );
+      expect(ids, contains(orphan));
+      expect(ids, isNot(contains(centerOnly)));
+    },
+  );
+
+  test('a dive deletion keeps a photo its center still links', () async {
+    final id = await photo(dive: 'd1');
+    final split = await repo.partitionMediaForDiveDeletion(['d1']);
+    expect(split.unlinkIds, [id]);
+    expect(split.doomed, isEmpty);
+  });
+
+  test('a site deletion keeps a photo its center still links', () async {
+    final id = await photo(site: 's1');
+    final split = await repo.partitionMediaForSiteDeletion(['s1']);
+    expect(split.unlinkIds, [id]);
+    expect(split.doomed, isEmpty);
+  });
+
+  test('a gear deletion keeps a photo its center still links', () async {
+    final id = await photo(gear: 'g1');
+    final split = await repo.partitionMediaForEquipmentDeletion(['g1']);
+    expect(split.unlinkIds, [id]);
+    expect(split.doomed, isEmpty);
+  });
+
+  test('dive, site and gear unlinks keep a photo the center links', () async {
+    final onDive = await photo(dive: 'd1');
+    final onSite = await photo(site: 's1');
+    final onGear = await photo(gear: 'g1');
+    expect((await repo.partitionForDiveUnlink([onDive])).keptIds, [onDive]);
+    expect((await repo.partitionForSiteUnlink([onSite])).keptIds, [onSite]);
+    expect((await repo.partitionForEquipmentUnlink([onGear])).keptIds, [
+      onGear,
+    ]);
+  });
+}

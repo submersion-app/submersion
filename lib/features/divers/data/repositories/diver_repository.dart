@@ -502,6 +502,10 @@ class DiverRepository {
           'SELECT id FROM equipment WHERE diver_id = ?',
           [id],
         )).toSet(),
+        diveCenterIds: (await _idsOf(
+          'SELECT id FROM dive_centers WHERE diver_id = ?',
+          [id],
+        )).toSet(),
         buddyIds: (await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [
           id,
         ])).toSet(),
