@@ -19403,7 +19403,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '还有 $count 个照片或视频',
+      other: '还有 $count 张照片或视频',
     );
     return '$_temp0';
   }

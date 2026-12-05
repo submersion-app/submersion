@@ -6254,7 +6254,7 @@
   "marineLife_speciesPhotos_tagPhotos": "标记照片",
   "marineLife_speciesPhotos_addPhotos": "添加照片",
   "marineLife_speciesPhotos_thumbnailLabel": "物种照片或视频",
-  "marineLife_speciesPhotos_moreLabel": "{count, plural, other{还有 {count} 个照片或视频}}",
+  "marineLife_speciesPhotos_moreLabel": "{count, plural, other{还有 {count} 张照片或视频}}",
   "marineLife_speciesPhotos_importFailed": "{count, plural, =1{1 张失败} other{{count} 张失败}}",
   "marineLife_tagPicker_title": "标记照片",
   "marineLife_tagPicker_empty": "在记录过该物种的潜水中没有未标记的照片。",
