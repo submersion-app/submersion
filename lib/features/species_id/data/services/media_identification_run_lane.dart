@@ -256,6 +256,8 @@ class _Job {
           this.fresh || fresh,
         )
         ..wasFresh = wasFresh
-        // Started already: left now, it carries on in the background.
-        ..started = started;
+        // Started already: left now, it carries on in the background,
+        // from the place the scan it took over had, if any.
+        ..started = started
+        ..carriedOnLocation = carriedOnLocation;
 }
