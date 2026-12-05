@@ -128,11 +128,15 @@ and CNS values sample by sample during the dive; Submersion stores those
 alongside the figures it calculates itself from the depth samples. The switch
 lets you compare the two:
 
-- **DC** (the default) shows the values your dive computer recorded, and falls
-  back to Submersion's calculation where the computer recorded none. For **Deco
-  stops**, it shows none if the computer recorded decompression data but no
-  stops. If it recorded no decompression data at all, or was in deco but never
-  said how deep the stop was, **DC** is greyed out and **Calc** is used.
+- **DC** (the default) shows only the values your dive computer recorded.
+  Where it skipped samples the NDL, TTS and GTR lines have gaps, and CNS starts
+  at the first reading and holds each reading until the next. If the computer
+  recorded none of a figure on a dive, **DC** is greyed out and **Calc** is
+  used. For **Deco stops**, it shows none if the computer recorded
+  decompression data but no stops. If it recorded no decompression data at all,
+  or was in deco but never said how deep the stop was, **DC** is greyed out and
+  **Calc** is used. With several computers shown, one that did not record a
+  figure draws no line for it on **DC**.
 - **Calc** shows Submersion's own Bühlmann calculation.
 
 The two can differ: your computer may use a different algorithm, conservatism
