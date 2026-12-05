@@ -1718,7 +1718,6 @@
       }
     }
   },
-  "trips_detail_preDive_action": "ダイブ前チェックリスト",
   "settings_manage_preDiveChecklists": "ダイブ前チェックリスト",
   "settings_manage_preDiveChecklists_subtitle": "バディチェック、CCR組み立てリスト、器材のパッキング",
   "common_action_back": "戻る",

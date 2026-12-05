@@ -5707,9 +5707,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'Checklist pre-immersione';
-
-  @override
   String get settings_manage_preDiveChecklists => 'Checklist pre-immersione';
 
   @override

@@ -5710,9 +5710,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get trips_detail_preDive_action => 'Lista previa a la inmersión';
-
-  @override
   String get settings_manage_preDiveChecklists =>
       'Listas previas a la inmersión';
 

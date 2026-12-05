@@ -8858,12 +8858,6 @@ abstract class AppLocalizations {
   /// **'Aborted {when}'**
   String preDive_sessions_abortedAt(String when);
 
-  /// No description provided for @trips_detail_preDive_action.
-  ///
-  /// In en, this message translates to:
-  /// **'Pre-dive checklist'**
-  String get trips_detail_preDive_action;
-
   /// No description provided for @settings_manage_preDiveChecklists.
   ///
   /// In en, this message translates to:
