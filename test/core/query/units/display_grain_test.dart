@@ -154,6 +154,12 @@ void main() {
       expect(below(2), closeTo(0.1, 1e-12));
     });
 
+    test('a number finer than the display has no lower step either', () {
+      // 2.3 is typed finer than whole units, so it compares exactly.
+      expect(grain(2.3), isNull);
+      expect(below(2.3), isNull);
+    });
+
     test('no threshold, no lower step', () {
       expect(
         displayGrainBelow(2, null, FieldDimension.depth, kMetricPrefs),
