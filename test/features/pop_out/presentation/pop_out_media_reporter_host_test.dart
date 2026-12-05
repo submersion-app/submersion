@@ -190,4 +190,19 @@ void main() {
     expect(shownDive(), 'y');
     expect(lastCursor(), const CursorMessage('y', 600));
   });
+
+  testWidgets('a scope torn down under an open viewer ends quietly', (
+    tester,
+  ) async {
+    await start(tester);
+    navigator.currentState!.push(page(viewer('y', 600)));
+    await tester.pumpAndSettle();
+    expect(shownDive(), 'y');
+
+    // A soft restart drops the whole scope, host and viewer together; the
+    // viewer's deferred end then finds the host gone.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
 }

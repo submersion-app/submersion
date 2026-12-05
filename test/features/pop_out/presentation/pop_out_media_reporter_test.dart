@@ -84,6 +84,14 @@ void main() {
     expect(host.calls.last, 'show:d1:3000');
   });
 
+  testWidgets('a moment before the dive began sits at its start', (
+    tester,
+  ) async {
+    // A photo taken on the surface, just before descending.
+    await pump(tester, reporter(moment: -30));
+    expect(host.calls, ['show:d1:0']);
+  });
+
   testWidgets('the controller arriving later starts following', (tester) async {
     await pump(tester, reporter());
     playback.value = const Duration(seconds: 3);

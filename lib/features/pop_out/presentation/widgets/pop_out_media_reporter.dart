@@ -112,8 +112,6 @@ class _PopOutMediaReporterState extends ConsumerState<PopOutMediaReporter> {
         } on Exception {
           // The app or a test tore the provider scope down first
           // (UnmountedRefException): there is no pop-out left to tell.
-        } on StateError {
-          // Likewise, from a container disposed under the notifier.
         }
       });
     }
