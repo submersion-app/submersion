@@ -757,4 +757,29 @@ void main() {
       expect(await complete('v1'), isTrue);
     });
   });
+
+  test('Analyse again stays untagged through a viewer takeover and a second '
+      'leave (issue #5334)', () async {
+    oneFish();
+    engine.videoGate = Completer<void>();
+    unawaited(service.request(video('v1'), byHand: true, fresh: true));
+    await waitUntil(() async => engine.detectCalls.length == 1);
+    // The diver moves to v0: v1 carries on in the background, queued.
+    unawaited(service.request(video('v0')));
+    expect(service.cancelPending('v1'), isTrue);
+    final gate1 = engine.videoGate!;
+    engine.videoGate = Completer<void>();
+    gate1.complete();
+    await waitUntil(() async => engine.detectCalls.length == 2);
+    // Back on v1 while v0 still runs, then away again before it starts.
+    unawaited(service.request(video('v1')));
+    expect(service.cancelPending('v1'), isTrue);
+    expect(service.cancelPending('v0'), isTrue);
+    final gate2 = engine.videoGate!;
+    engine.videoGate = null;
+    gate2.complete();
+    await waitUntil(() async => !service.isBusy('v1') && !service.isBusy('v0'));
+    expect(await complete('v1'), isTrue);
+    expect(settled, isNot(contains('v1')));
+  });
 }

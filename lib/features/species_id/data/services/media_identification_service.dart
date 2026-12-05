@@ -332,11 +332,15 @@ class MediaIdentificationService {
           );
     // In place of a scan carried on in the background (issue #5334): it is
     // that scan, started already, so leaving before it runs hands it back,
-    // and it finishes whether or not media are identified on opening.
+    // and it finishes whether or not media are identified on opening. It
+    // keeps that scan's place for when the viewer has none yet, and a scan
+    // asked for again from the start is still never tagged by the app.
     if (carried != null && !fresh) {
       job
         ..started = true
-        ..byHand = true;
+        ..byHand = true
+        ..wasFresh = job.wasFresh || carried.wasFresh
+        ..carriedOnLocation = carried.location;
     }
     // Re-inserting moves it to the newest end.
     _waiting[item.id] = job;

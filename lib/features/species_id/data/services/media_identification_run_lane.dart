@@ -200,8 +200,9 @@ class _Job {
   /// background (issue #5334): cancelling it hands the scan back.
   var wasCarriedOn = false;
 
-  /// Where the scan it took over was taken, which it carries on with when
-  /// handed back, whatever place the run gave.
+  /// Where the scan it took over was taken: a run's job carries on with it
+  /// when handed back, whatever place the run gave; a viewer's, when the
+  /// viewer had no place yet.
   GeoPoint? carriedOnLocation;
 
   /// A carried-on scan stopped for the background once already while the

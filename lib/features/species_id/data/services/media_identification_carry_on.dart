@@ -87,7 +87,9 @@ extension CarryOnLane on MediaIdentificationService {
     _carryOnWaiting = {
       job.item.id: _Job.carriedOn(
         job.item,
-        job.wasCarriedOn ? job.carriedOnLocation : job.location,
+        job.wasCarriedOn
+            ? job.carriedOnLocation
+            : job.location ?? job.carriedOnLocation,
         job.generation,
         resolve,
         byHand: job.byHand,
