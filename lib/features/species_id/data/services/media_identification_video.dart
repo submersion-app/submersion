@@ -245,6 +245,8 @@ extension _VideoScanning on MediaIdentificationService {
         }
         _videoProgress = scan.progress;
         _changed();
+        // It got further: a later background stop gets its own retry.
+        job.foregroundRetried = false;
         if (!more) {
           // The end, another logbook, or a file that cannot be opened any
           // more: in the last, the tracks open where it stopped are kept.

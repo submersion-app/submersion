@@ -123,6 +123,30 @@ void main() {
     expect(accessed, [(file.path, 'bm1')]);
   });
 
+  test('storedVideoFileOf reads a bookmark-only video through its '
+      'bookmark', () async {
+    final accessed = <(String?, String?)>[];
+    final ref = refOf(
+      make(
+        overrides: [
+          videoBookmarksApplyProvider.overrideWithValue(true),
+          videoFileAccessProvider.overrideWithValue(<T>({
+            path,
+            bookmarkRef,
+            required read,
+          }) {
+            accessed.add((path, bookmarkRef));
+            return read('/resolved/v1.mp4');
+          }),
+        ],
+      ),
+    );
+    final item = video().copyWith(localPath: null, bookmarkRef: 'bm1');
+    final reader = await storedVideoFileOf(ref, item);
+    expect(await reader!((path) async => path), '/resolved/v1.mp4');
+    expect(accessed, [(null, 'bm1')]);
+  });
+
   group('carryOnLocationOf', () {
     test('a video with its own position is placed there', () async {
       final ref = refOf(make());

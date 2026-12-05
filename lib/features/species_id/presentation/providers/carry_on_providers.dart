@@ -102,9 +102,20 @@ Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
   return null;
 }
 
-/// [storedVideoReaderOf] for the app, through [onDeviceVideoPathOf].
-Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) {
+/// [storedVideoReaderOf] for the app, through [onDeviceVideoPathOf]. A row
+/// linked only through a security-scoped bookmark (an iOS file from Files
+/// keeps no path) is read through its bookmark; one that no longer opens
+/// reads as nothing.
+Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) async {
   final access = ref.read(videoFileAccessProvider);
+  final bookmark = item.bookmarkRef;
+  if (item.localPath == null &&
+      bookmark != null &&
+      bookmark.isNotEmpty &&
+      ref.read(videoBookmarksApplyProvider)) {
+    return <T>(Future<T> Function(String path) read) =>
+        access<T>(bookmarkRef: bookmark, read: read);
+  }
   return storedVideoReaderOf(
     item,
     pathOf: (item) => onDeviceVideoPathOf(ref, item),

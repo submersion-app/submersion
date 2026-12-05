@@ -70,6 +70,8 @@ extension CarryOnLane on MediaIdentificationService {
         job.wasCarriedOn ? job.carriedOnLocation : job.location,
         job.generation,
         resolve,
+        byHand: job.byHand,
+        wasFresh: job.wasFresh || job.fresh,
       ),
       ..._carryOnWaiting,
     };
@@ -95,7 +97,10 @@ extension CarryOnLane on MediaIdentificationService {
   /// Whether carried-on scans must wait: something the diver is using holds
   /// them, the app is in the background, or the device grew too warm.
   bool get _carryOnBlocked =>
-      (_holds?.held ?? false) || _carryOnAway || _carryOnHot;
+      (_holds?.held ?? false) ||
+      _holdQuietTimer != null ||
+      _carryOnAway ||
+      _carryOnHot;
 
   /// A carried-on [job] stopped where it cannot go on now. In the
   /// background it goes back first in its lane to wait for [appResumed],
@@ -103,7 +108,11 @@ extension CarryOnLane on MediaIdentificationService {
   /// are dropped for this session (the next launch carries them on), and
   /// this returns false, leaving [job] to be answered as it ended.
   bool _carryOnStopped(_Job job) {
-    if (_disposed) return false;
+    // Stopped for good (its media settled, or a run took it over): it is
+    // never put back.
+    if (_disposed || job.cancelled || _settling.contains(job.item.id)) {
+      return false;
+    }
     switch (job.outcome) {
       case RunItemOutcome.notForeground:
         // Seen only once the app was back: carry straight on, once; a

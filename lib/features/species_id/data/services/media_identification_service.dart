@@ -77,6 +77,7 @@ class MediaIdentificationService {
     Future<VideoFileReader?> Function(MediaItem item)? resolveStoredVideo,
     BackgroundHolds? holds,
     bool Function()? isForeground,
+    Duration holdQuiet = const Duration(seconds: 3),
     required Future<List<TaggedSpecies>> Function(String mediaId) taggedSpecies,
     required bool Function() enabled,
     bool Function()? runEnabled,
@@ -103,6 +104,7 @@ class MediaIdentificationService {
        _resolveStoredVideo = resolveStoredVideo,
        _holds = holds,
        _isForeground = isForeground ?? (() => false),
+       _holdQuiet = holdQuiet,
        _taggedSpecies = taggedSpecies,
        _enabled = enabled,
        _runEnabled = runEnabled ?? enabled,
@@ -146,6 +148,11 @@ class MediaIdentificationService {
   /// surfaces once the app is back carries straight on rather than waiting
   /// for an [CarryOnLane.appResumed] that has already been and gone.
   final bool Function() _isForeground;
+
+  /// How long carried-on scans wait after the last hold ends, so a diver
+  /// pausing and playing does not restart a background chunk each time.
+  final Duration _holdQuiet;
+  Timer? _holdQuietTimer;
   void Function()? _liveRelease;
 
   /// The app went to the background under a carried-on scan: the lane
@@ -297,8 +304,13 @@ class MediaIdentificationService {
       if (byHand) running.byHand = true;
       // A scan carried on in the background becomes the viewer's again
       // (issue #5334): it follows the playhead and is not held back by the
-      // diver playing this very video.
-      running.carryOn = false;
+      // diver playing this very video. Started already, it still finishes
+      // whether or not media are identified on opening.
+      if (running.carryOn) {
+        running
+          ..carryOn = false
+          ..byHand = true;
+      }
       return running.done.future;
     }
     _takeOverCarryOn(item.id);
@@ -534,6 +546,8 @@ class MediaIdentificationService {
   Future<void> dispose() async {
     _disposed = true;
     _holds?.removeListener(_onHoldsChanged);
+    _holdQuietTimer?.cancel();
+    _holdQuietTimer = null;
     _liveRelease?.call();
     _liveRelease = null;
     _idleTimer?.cancel();
@@ -553,9 +567,20 @@ class MediaIdentificationService {
     await _activity.close();
   }
 
-  /// Background scans held back may go on once nothing holds them.
+  /// Background scans held back go on once nothing has held them for
+  /// [_holdQuiet].
   void _onHoldsChanged() {
-    if (!(_holds?.held ?? false)) _pump();
+    _holdQuietTimer?.cancel();
+    _holdQuietTimer = null;
+    if (_holds?.held ?? false) return;
+    if (_holdQuiet <= Duration.zero) {
+      _pump();
+      return;
+    }
+    _holdQuietTimer = Timer(_holdQuiet, () {
+      _holdQuietTimer = null;
+      _pump();
+    });
   }
 
   void _changed() {

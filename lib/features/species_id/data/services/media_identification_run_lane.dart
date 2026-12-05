@@ -134,15 +134,20 @@ class _Job {
   ]) : done = done ?? Completer<void>();
 
   /// A scan carried on in the background (issue #5334), reading the video
-  /// through [resolveVideo], a copy on this device.
+  /// through [resolveVideo], a copy on this device. [byHand] and [wasFresh]
+  /// carry over from the scan it continues, so one the diver asked for
+  /// again from the start is still never tagged by the app (issue #4825).
   factory _Job.carriedOn(
     MediaItem item,
     GeoPoint? location,
     int generation,
-    Future<VideoFileReader?> Function(MediaItem) resolveVideo,
-  ) =>
-      _Job(item, location, generation, null, false, null, resolveVideo)
-        ..carryOn = true;
+    Future<VideoFileReader?> Function(MediaItem) resolveVideo, {
+    bool byHand = false,
+    bool wasFresh = false,
+  }) =>
+      _Job(item, location, generation, null, false, null, resolveVideo, byHand)
+        ..carryOn = true
+        ..wasFresh = wasFresh;
 
   /// The viewer's request.
   _Job.byViewer(

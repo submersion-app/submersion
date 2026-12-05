@@ -42,6 +42,7 @@ void main() {
   var onOpen = true;
   var onDevice = true;
   var foreground = false;
+  late List<String> settled;
 
   Future<VideoFileReader?> storedVideo(MediaItem item) async {
     storedReads.add(item.id);
@@ -50,30 +51,34 @@ void main() {
         read('/stored/${item.id}.mp4');
   }
 
-  MediaIdentificationService make({bool carryOn = true}) =>
-      MediaIdentificationService(
-        engine: engine,
-        loadPack: () async => pack(),
-        identifications: identifications,
-        embeddings: IdentificationEmbeddingRepository(database: local),
-        crops: IdentificationCropStore(supportPath: () async => support.path),
-        resolveImage: (item) async =>
-            IdentificationImage.path('/photos/${item.id}.jpeg'),
-        resolveVideo: (item) async =>
-            <T>(Future<T> Function(String path) read) =>
-                read('/videos/${item.id}.mp4'),
-        resolveStoredVideo: carryOn ? storedVideo : null,
-        holds: holds,
-        isForeground: () => foreground,
-        taggedSpecies: (_) async => const [],
-        enabled: () => onOpen,
-        runEnabled: () => true,
-        databaseGeneration: () => generation,
-        now: () => DateTime.utc(2026, 12, 4),
-        newId: () => 'id-${ids++}',
-        idleUnload: const Duration(milliseconds: 50),
-        firstVideoChunkMs: 10000,
-      );
+  MediaIdentificationService make({
+    bool carryOn = true,
+    Duration holdQuiet = Duration.zero,
+  }) => MediaIdentificationService(
+    engine: engine,
+    loadPack: () async => pack(),
+    identifications: identifications,
+    embeddings: IdentificationEmbeddingRepository(database: local),
+    crops: IdentificationCropStore(supportPath: () async => support.path),
+    resolveImage: (item) async =>
+        IdentificationImage.path('/photos/${item.id}.jpeg'),
+    resolveVideo: (item) async =>
+        <T>(Future<T> Function(String path) read) =>
+            read('/videos/${item.id}.mp4'),
+    resolveStoredVideo: carryOn ? storedVideo : null,
+    holds: holds,
+    isForeground: () => foreground,
+    holdQuiet: holdQuiet,
+    onItemSettled: (item, _) async => settled.add(item.id),
+    taggedSpecies: (_) async => const [],
+    enabled: () => onOpen,
+    runEnabled: () => true,
+    databaseGeneration: () => generation,
+    now: () => DateTime.utc(2026, 12, 4),
+    newId: () => 'id-${ids++}',
+    idleUnload: const Duration(milliseconds: 50),
+    firstVideoChunkMs: 10000,
+  );
 
   setUp(() async {
     library = AppDatabase(
@@ -90,6 +95,7 @@ void main() {
     onOpen = true;
     onDevice = true;
     foreground = false;
+    settled = [];
     service = make();
   });
   tearDown(() async {
@@ -603,5 +609,99 @@ void main() {
         expect(await complete('v1'), isTrue);
       },
     );
+  });
+
+  group('xhigh review (issue #5334)', () {
+    test(
+      'Analyse again, then leaving, never lets the app tag species',
+      () async {
+        oneFish();
+        engine.videoGate = Completer<void>();
+        final viewer = service.request(video('v1'), byHand: true, fresh: true);
+        await waitUntil(() async => engine.detectCalls.length == 1);
+        expect(service.cancelPending('v1'), isTrue);
+        final gate = engine.videoGate!;
+        engine.videoGate = null;
+        gate.complete();
+        await viewer;
+        await waitUntil(() async => !service.isBusy('v1'));
+        expect(await complete('v1'), isTrue);
+        expect(settled, isEmpty);
+      },
+    );
+
+    test('a carry-on settled for good stays dropped when the background '
+        'stops it too', () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      carry(['v1']);
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      final settling = service.settle(['v1']);
+      engine.videoFailure = const VisionEngineException(
+        VisionEngineException.notForeground,
+      );
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      await settling;
+      service.appResumed();
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      expect(service.isBusy('v1'), isFalse);
+      expect(engine.detectCalls, hasLength(1));
+    });
+
+    test('a rejoined carry-on put back still finishes with identify on '
+        'opening off', () async {
+      onOpen = false;
+      oneFish();
+      engine.videoGate = Completer<void>();
+      final first = service.request(video('v1'), byHand: true);
+      await waitUntil(() async => engine.detectCalls.length == 1);
+      expect(service.cancelPending('v1'), isTrue);
+      final gate1 = engine.videoGate!;
+      engine.videoGate = Completer<void>();
+      gate1.complete();
+      await first;
+      // The carry-on has started its own chunk.
+      await waitUntil(() async => engine.detectCalls.length == 2);
+      final back = service.request(video('v1'));
+      final changing = Completer<void>();
+      final change = service.changePack(() => changing.future);
+      final gate2 = engine.videoGate!;
+      engine.videoGate = null;
+      gate2.complete();
+      await waitUntil(() async => service.progressOf('v1') == null);
+      changing.complete();
+      await change;
+      await back;
+      expect(await complete('v1'), isTrue);
+    });
+
+    test('carry-ons wait a quiet spell after the last hold ends', () async {
+      await service.dispose();
+      service = make(holdQuiet: const Duration(milliseconds: 1500));
+      oneFish();
+      final release = holds.hold();
+      carry(['v1']);
+      release();
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      expect(storedReads, isEmpty);
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
+    });
+
+    test('a background stop seen in the foreground after progress carries '
+        'straight on again', () async {
+      foreground = true;
+      oneFish();
+      final failed = <int>{};
+      engine.videoFailureAt = (startMs) => failed.add(startMs)
+          ? const VisionEngineException(VisionEngineException.notForeground)
+          : null;
+      carry(['v1']);
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
+      expect(failed, containsAll(<int>[0, 10000]));
+    });
   });
 }
