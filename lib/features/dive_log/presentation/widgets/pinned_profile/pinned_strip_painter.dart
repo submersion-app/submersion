@@ -126,8 +126,9 @@ class PinnedStripPainter extends CustomPainter {
 
   /// NDL in seconds, index-aligned with [profile]: zero once the limit is
   /// reached, negative in deco. The line shows only where NDL dips below the
-  /// top of its hour scale and is above zero ([pinnedNdlRuns]).
-  final List<int>? ndlCurve;
+  /// top of its hour scale and is above zero ([pinnedNdlRuns]). A null
+  /// sample is a gap.
+  final List<int?>? ndlCurve;
 
   /// Ceiling depth in metres, index-aligned with [profile]; zero with no
   /// obligation.
@@ -334,7 +335,7 @@ class PinnedStripPainter extends CustomPainter {
   }
 
   /// Draws the NDL line, one polyline per run.
-  void _paintNdl(Canvas canvas, PlotMapping m, List<int> curve) {
+  void _paintNdl(Canvas canvas, PlotMapping m, List<int?> curve) {
     final line = Path();
     var any = false;
     for (final run in _inProfile(pinnedNdlRuns(curve))) {

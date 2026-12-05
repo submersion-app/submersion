@@ -508,9 +508,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.ndl),
           isEnabled: legendState.showNdl,
           onTap: legendNotifier.toggleNdl,
-          currentSource: legendState.ndlSource,
+          currentSource: config.canUseComputer(ComputerMetric.ndl)
+              ? legendState.ndlSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setNdlSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.ndl),
         ),
       if (config.hasTtsData)
         buildToggleWithSource(
@@ -519,9 +524,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.tts),
           isEnabled: legendState.showTts,
           onTap: legendNotifier.toggleTts,
-          currentSource: legendState.ttsSource,
+          currentSource: config.canUseComputer(ComputerMetric.tts)
+              ? legendState.ttsSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setTtsSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.tts),
         ),
       if (config.hasGtrData)
         buildToggleWithSource(
@@ -530,9 +540,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.gtr),
           isEnabled: legendState.showGtr,
           onTap: legendNotifier.toggleGtr,
-          currentSource: legendState.gtrSource,
+          currentSource: config.canUseComputer(ComputerMetric.gtr)
+              ? legendState.gtrSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setGtrSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.gtr),
         ),
       if (config.hasCnsData)
         buildToggleWithSource(
@@ -541,9 +556,14 @@ class ChartOptionsDialog extends StatelessWidget {
           color: palette.colorOf(ProfileMetric.cns),
           isEnabled: legendState.showCns,
           onTap: legendNotifier.toggleCns,
-          currentSource: legendState.cnsSource,
+          currentSource: config.canUseComputer(ComputerMetric.cns)
+              ? legendState.cnsSource
+              : MetricDataSource.calculated,
           onSourceChanged: legendNotifier.setCnsSource,
           segments: sourceSegments(context),
+          isSegmentEnabled: (source) =>
+              source == MetricDataSource.calculated ||
+              config.canUseComputer(ComputerMetric.cns),
         ),
       if (config.hasOtuData)
         buildToggleItem(

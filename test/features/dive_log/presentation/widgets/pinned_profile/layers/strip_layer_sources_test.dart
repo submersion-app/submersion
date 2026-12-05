@@ -233,6 +233,17 @@ void main() {
     expect(gtr.valueAt(180), isNull);
   });
 
+  test("tts breaks at a gap in the computer's readings (#5299)", () {
+    final data = _build(
+      analysis: ProfileAnalysis.empty().copyWith(
+        ttsCurve: [for (var i = 0; i < 10; i++) 600],
+        recordedTtsCurve: [600, 600, null, null, 600, 600, 600, null, 600, 600],
+      ),
+    );
+    final tts = _line(data, StripLayer.tts);
+    expect([for (final r in tts.runs) r.length], [2, 3, 2]);
+  });
+
   test('sac line draws the smoothed curve, as the full chart does', () {
     final data = _build(
       analysis: ProfileAnalysis.empty().copyWith(

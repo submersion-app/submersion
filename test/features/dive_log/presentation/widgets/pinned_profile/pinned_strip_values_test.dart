@@ -170,6 +170,30 @@ void main() {
       expect((v.deco as StopSlot).depthMeters, 6);
     });
 
+    // On DC the strip draws no NDL in a gap of the computer's readings, so
+    // the readout does not show the model's there either (#5299).
+    test("a gap in the computer's NDL gives unknown", () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(
+          ndlCurve: [5940, 5940, 2400, 1320, 5940],
+          recordedNdlCurve: [5940, 5940, 2400, null, 5940],
+        ),
+        cursorIndex: 3,
+      )!;
+      expect(v.deco, isA<UnknownDecoSlot>());
+    });
+
+    test('a hidden NDL gives unknown', () {
+      final v = pinnedStripValuesAt(
+        chartProfile: profile,
+        analysis: analysis.copyWith(ndlCurve: [5940, 5940, 2400, 1320, 5940]),
+        cursorIndex: 3,
+        hidesNdl: true,
+      )!;
+      expect(v.deco, isA<UnknownDecoSlot>());
+    });
+
     test('in deco with no stops listed gives unknown', () {
       final inDeco = analysis.copyWith(
         decoStatuses: [for (var i = 0; i < 5; i++) _status(ndl: -1)],

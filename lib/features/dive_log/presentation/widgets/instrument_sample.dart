@@ -58,16 +58,19 @@ InstrumentSample resolveSample({
   }
   final point = profile[index];
 
-  T? curveAt<T>(List<T>? curve) =>
+  // NDL, TTS and CNS are read as the profile draws them, so on DC a sample
+  // without a computer reading shows none rather than a calculated value
+  // (#5299).
+  T? curveAt<T extends Object>(List<T?>? curve) =>
       (curve != null && index < curve.length) ? curve[index] : null;
 
   return InstrumentSample(
     runtimeSeconds: point.timestamp,
     depthMeters: point.depth,
     temperatureCelsius: point.temperature,
-    ndlSeconds: curveAt(analysis?.ndlCurve) ?? point.ndl,
+    ndlSeconds: curveAt(analysis?.displayNdlCurve) ?? point.ndl,
     ceilingMeters: curveAt(analysis?.ceilingCurve) ?? point.ceiling,
-    ttsSeconds: curveAt(analysis?.ttsCurve) ?? point.tts,
+    ttsSeconds: curveAt(analysis?.displayTtsCurve) ?? point.tts,
     tankPressuresBar: {
       if (tankPressures != null)
         for (final entry in tankPressures.entries)
@@ -75,7 +78,7 @@ InstrumentSample resolveSample({
     },
     ppO2Bar: curveAt(analysis?.ppO2Curve) ?? point.ppO2,
     gfPercent: curveAt(analysis?.gfCurve),
-    cnsPercent: curveAt(analysis?.cnsCurve) ?? point.cns,
+    cnsPercent: curveAt(analysis?.displayCnsCurve) ?? point.cns,
     sacRate: curveAt(analysis?.smoothedSacCurve),
     heartRateBpm: point.heartRate,
     ascentRateMetersPerMin:

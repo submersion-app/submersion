@@ -631,6 +631,8 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                                 analysis?.computerStopsWithCalculatedCeiling ??
                                 false,
                             hasComputerStopInfo: analysis?.hasComputerStopInfo,
+                            recordedComputerMetrics:
+                                analysis?.recordedComputerMetrics,
                             ascentRates: analysis?.ascentRates,
                             events: chartEvents,
                             annotationPlacement: annotationPlacement != null,
@@ -638,7 +640,7 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             onAnnotationTap: chartActions.onMarkerTap,
                             onSecondaryTapAt: chartActions.onSecondaryTap,
                             focusedAnnotationId: focusedAnnotation,
-                            ndlCurve: analysis?.ndlCurve,
+                            ndlCurve: analysis?.displayNdlCurve,
                             sacCurve: analysis?.smoothedSacCurve,
                             environment:
                                 analysis?.environment ??
@@ -657,11 +659,11 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
                             gfCurve: analysis?.gfCurve,
                             surfaceGfCurve: analysis?.surfaceGfCurve,
                             meanDepthCurve: analysis?.meanDepthCurve,
-                            ttsCurve: analysis?.ttsCurve,
+                            ttsCurve: analysis?.displayTtsCurve,
                             gasSwitchEfficiency: analysis?.gasSwitchEfficiency,
                             counterdiffusion: analysis?.counterdiffusion,
                             gtrCurve: analysis?.gtrCurve,
-                            cnsCurve: analysis?.cnsCurve,
+                            cnsCurve: analysis?.displayCnsCurve,
                             otuCurve: analysis?.otuCurve,
                             // In bar of the reference cylinder (#3109),
                             // converted under the gas model (#5308).
