@@ -311,8 +311,8 @@ Dart developer tools. Run them with `dart run <path>`.
   card photo crop.
 - `tool/generate_sql_column_notes.dart`: writes the column notes
   `submersion://schema` shows.
-- `tool/generate_freshwater_species.dart`: turns the freshwater species seed
-  into catalog rows.
+- `tool/generate_catalog_species.dart`: turns one species batch seed in
+  `tool/data/species_batches/` into catalog rows.
 - `tool/generate_species_arb_keys.dart`: adds species name and description
   keys to every ARB file.
 - `tool/generate_species_gbif_keys.dart`: resolves the species catalog to

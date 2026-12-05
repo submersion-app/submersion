@@ -18,7 +18,7 @@ import 'package:submersion/features/dive_log/presentation/providers/highlight_pr
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_tracking_provider.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
+import 'package:submersion/features/dive_log/presentation/utils/sac_curve_volume.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/estimated_profile_chart.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -409,13 +409,12 @@ class _DiveProfilePanelContentState
               gtrCurve: analysis?.gtrCurve,
               cnsCurve: analysis?.cnsCurve,
               otuCurve: analysis?.otuCurve,
-              // As the detail and fullscreen charts (#3109): the curve
-              // normalised to Dive.sac, in bar of the reference cylinder,
-              // so that cylinder's volume converts it.
-              tankVolume: dive.sacReferenceVolume,
-              sacNormalizationFactor: calculateSacNormalizationFactor(
+              // As the detail and fullscreen charts (#3109, #5308): the
+              // curve is in bar of the reference cylinder, and the dive's
+              // own litres per bar convert it under the gas model.
+              tankVolume: sacCurveLitersPerBar(
                 dive,
-                analysis,
+                ref.watch(gasModelProvider),
               ),
               markers: markers,
               showMaxDepthMarker: showMaxDepthMarker,

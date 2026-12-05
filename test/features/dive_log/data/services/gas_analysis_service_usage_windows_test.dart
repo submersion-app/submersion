@@ -142,10 +142,10 @@ void main() {
       );
     });
 
-    test('a series rate with no depth at all carries the 10 m fallback', () {
-      // No profile and no stored average depth: the transmitter series rate
-      // is worked out at 10 m, and the row must say so, or the role card
-      // would turn it back into litres at some other depth.
+    test('a series with no depth at all gives no rate (#5308)', () {
+      // No profile and no stored average depth: the rate reads the start
+      // and end pressures at a depth, as the dive's own SAC does, and with
+      // none to read it has none, rather than guessing 10 m.
       final dive = Dive(
         id: 'dive',
         diveNumber: 1,
@@ -170,13 +170,9 @@ void main() {
 
       final back = _row(rows, 'back');
       expect(back.hasTimeSeriesData, isTrue);
-      expect(
-        back.rateAmbientBar,
-        closeTo(dive.environment.pressureAtDepth(10), 1e-9),
-      );
-      final minutes = back.usageDuration!.inSeconds / 60;
-      // Ideal gas: 120 bar of a 12 L cylinder is 1440 L.
-      expect(back.rmv! * minutes * back.rateAmbientBar!, closeTo(1440, 1e-6));
+      expect(back.sacRate, isNull);
+      expect(back.rateAmbientBar, isNull);
+      expect(dive.sac, isNull);
     });
 
     test('a row without a rate has no ambient pressure', () {

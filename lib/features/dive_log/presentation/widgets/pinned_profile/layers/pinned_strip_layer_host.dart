@@ -18,7 +18,6 @@ import 'package:submersion/features/dive_log/presentation/providers/gas_switch_p
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
-import 'package:submersion/features/dive_log/presentation/utils/sac_normalization.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show ChartSourceOverlay, DiveProfileChart;
 import 'package:submersion/features/dive_log/presentation/widgets/photo_marker_layout.dart';
@@ -169,7 +168,6 @@ class _PinnedStripLayerHostState extends ConsumerState<PinnedStripLayerHost> {
     return StripLayerInputs(
       profile: profile,
       analysis: analysis,
-      sacScale: calculateSacNormalizationFactor(dive, analysis),
       // The chart's tank series, kept while its sources are: without the
       // estimates it is built afresh from the measured series every call.
       tanks: _tankSeries(id),

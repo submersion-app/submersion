@@ -684,4 +684,7 @@ const Map<String, String> kBuiltInSpeciesScientificNames = {
   'sp_curly_leaf_pondweed': 'Potamogeton crispus',
   'sp_water_hyacinth': 'Pontederia crassipes',
   'sp_common_reed': 'Phragmites australis',
+  'sp_red_scorpionfish': 'Scorpaena scrofa',
+  'sp_mediterranean_parrotfish': 'Sparisoma cretense',
+  'sp_two_banded_seabream': 'Diplodus vulgaris',
 };

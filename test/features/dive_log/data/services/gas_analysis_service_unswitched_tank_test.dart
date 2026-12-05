@@ -391,13 +391,15 @@ void main() {
     expect(segments!.first.startTimestamp, 0);
     expect(segments.first.tankId, 'back');
 
-    // With no switches at all, every phase is charged to the back gas.
+    // With no switches at all nothing says when the deco gas was breathed,
+    // but its logged drop still counts, as the dive's RMV counts it (#5308):
+    // every phase holds both cylinders.
     final unswitched = service.calculatePhaseSegments(
       profile: profile,
       tanks: const [deco, back],
     );
     expect(unswitched, isNotNull);
-    expect(unswitched!.map((s) => s.tankId).toSet(), {'back'});
+    expect(unswitched!.map((s) => s.tankId).toSet(), {null});
   });
 
   test('a switch after the dive ends leaves a recorded duration in '

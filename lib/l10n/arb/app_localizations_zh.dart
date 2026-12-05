@@ -5438,6 +5438,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_action_back => '返回';
 
   @override
+  String get common_hint_backToSummary => '返回概览';
+
+  @override
   String get common_action_cancel => '取消';
 
   @override
@@ -10687,6 +10690,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String diveLog_cylinders_gasUsed(String amount) {
     return '已用气体 $amount';
+  }
+
+  @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return '发射器读数仅覆盖$total分钟中的$covered分钟，因此已用气体和消耗率按起始和结束压力计算';
   }
 
   @override
@@ -51141,6 +51149,27 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get species_common_reed_desc =>
       '高大的芦苇草，顶端有羽状花序，在湖岸形成茂密苇丛，水下茎干为幼鱼和蜻蜓幼虫提供庇护。';
+
+  @override
+  String get species_red_scorpionfish_name => '赤鲉';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      '体型较大、带红色斑驳花纹的鲉鱼，头部有肉质皮瓣，鳍棘有毒，常一动不动地伏在地中海和东大西洋的岩石海底。';
+
+  @override
+  String get species_mediterranean_parrotfish_name => '异齿鹦鲷';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      '分布于地中海和东大西洋的鹦嘴鱼，雌鱼色彩鲜艳，通体红色、头后有黄色鞍斑，雄鱼则呈朴素的灰色。';
+
+  @override
+  String get species_two_banded_seabream_name => '项带重牙鲷';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      '银色的鲷鱼，身上有两条宽阔的黑色横带，一条在颈背，一条在尾柄前，常成群游弋于地中海和东大西洋的岩礁上方。';
 
   @override
   String get common_action_done => '完成';

@@ -59,7 +59,6 @@ SacRateDisplay sacRates({
 }) => SacRateDisplay(
   units: const UnitFormatter(AppSettings()),
   lane: lane,
-  normalizationFactor: 1.0,
   volumeFor: volumeFor ?? (_) => 10.0,
 );
 

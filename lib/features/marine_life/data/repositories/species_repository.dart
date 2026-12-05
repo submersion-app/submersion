@@ -13,6 +13,7 @@ import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/marine_life/data/services/builtin_species_seed_version_store.dart';
+import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
 import 'package:submersion/features/marine_life/data/services/retired_species_merger.dart';
 import 'package:submersion/features/marine_life/data/services/species_seed_service.dart';
 import 'package:submersion/features/marine_life/domain/entities/bundled_species_catalog.dart';
@@ -605,7 +606,9 @@ class SpeciesRepository {
   /// comes back at the next catalog version.
   ///
   /// The upgrade also folds each id the catalog retired into its
-  /// replacement (issue #4966), unless the diver edited the retired row.
+  /// replacement (issue #4966), unless the diver edited the retired row,
+  /// and each custom species naming a catalog animal into its built-in row
+  /// (issue #5274).
   Future<void> seedBuiltInSpecies({
     BuiltInSpeciesSeedVersionStore? versionStore,
   }) async {
@@ -671,7 +674,12 @@ class SpeciesRepository {
         _db,
         _syncRepository,
       ).merge(catalog.retired, keepEdited: true);
-      if (merged) SyncEventBus.notifyLocalChange();
+      final foldedTwins = await foldCustomSpeciesTwins(
+        _db,
+        _syncRepository,
+        catalog: catalog,
+      );
+      if (merged || foldedTwins) SyncEventBus.notifyLocalChange();
       return true;
     } catch (e, stackTrace) {
       _log.error(

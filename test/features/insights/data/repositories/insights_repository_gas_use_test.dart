@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/dive_log/domain/services/derived_metrics_service.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/database/database.dart';
@@ -39,6 +40,8 @@ void main() {
   Future<void> insertDive({
     int? cachedWindowMinutes,
     int? surfaceBreathingSeconds,
+    int engineVersion = DerivedMetricsService.version,
+    double avgDepth = recordedAvgDepth,
   }) async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
@@ -48,7 +51,7 @@ void main() {
             id: const Value('d1'),
             diveDateTime: Value(now),
             runtime: const Value(runtimeMinutes * 60),
-            avgDepth: const Value(recordedAvgDepth),
+            avgDepth: Value(avgDepth),
             maxDepth: const Value(25),
             createdAt: Value(now),
             updatedAt: Value(now),
@@ -76,7 +79,7 @@ void main() {
           .insert(
             DiveDerivedMetricsRowsCompanion(
               diveId: const Value('d1'),
-              engineVersion: const Value(4),
+              engineVersion: Value(engineVersion),
               sourceUpdatedAt: const Value(0),
               computedAt: const Value(0),
               gasUseS: Value(cachedWindowMinutes * 60),
@@ -139,6 +142,47 @@ void main() {
       ).sac!;
       expect(points.single.value, closeTo(sac, 1e-9));
     });
+  });
+
+  test('a window an older engine stored is read until rebuilt (#5308)', () {
+    // Its ends are trimmed even if its mid-dive gaps are not: closer to
+    // the dive page than the untrimmed runtime.
+    return insertDive(
+      cachedWindowMinutes: windowMinutes,
+      engineVersion: DerivedMetricsService.version - 1,
+    ).then((_) async {
+      final points = await repository.getSacPressurePerDive();
+      expect(
+        points.single.value,
+        closeTo(
+          dropBar / windowMinutes / entity().environment.pressureAtDepth(18),
+          1e-9,
+        ),
+      );
+    });
+  });
+
+  test(
+    'a stored window gives a depth where none was recorded (#5308)',
+    () async {
+      // The dive page rates it from its window, so the chart must too.
+      await insertDive(cachedWindowMinutes: windowMinutes, avgDepth: 0);
+      final sac = entity(
+        storedGasUse: const GasUse(
+          seconds: windowMinutes * 60,
+          avgDepth: windowAvgDepth,
+        ),
+      ).copyWith(avgDepth: 0).sac;
+      final points = await repository.getSacPressurePerDive();
+      expect(sac, isNotNull);
+      expect(points.single.value, closeTo(sac!, 1e-9));
+    },
+  );
+
+  test('no recorded depth and no window gives no rate', () async {
+    await insertDive(avgDepth: 0);
+    expect(await repository.getSacPressurePerDive(), isEmpty);
+    expect(entity().copyWith(avgDepth: 0).sac, isNull);
   });
 
   group('minutes entered for breathing at the surface', () {

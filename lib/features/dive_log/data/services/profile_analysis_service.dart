@@ -97,6 +97,19 @@ class SacSegment extends Equatable {
   /// Segmentation type that produced this segment
   final SacSegmentationType? segmentationType;
 
+  /// Gas consumed in litres at 1 bar under the gas model, the same gas as
+  /// [gasConsumed]; null when a cylinder it came from has no known size
+  /// (issue #5308).
+  final double? gasLiters;
+
+  /// Seconds of this segment the diver was underwater, which [sacRate]
+  /// divides by; null where it is the whole segment (issue #5308).
+  final int? breathingSeconds;
+
+  /// The ambient pressure, in bar, [sacRate] was divided by; null where it
+  /// is not recorded.
+  final double? ambientBar;
+
   const SacSegment({
     required this.startTimestamp,
     required this.endTimestamp,
@@ -110,7 +123,31 @@ class SacSegment extends Equatable {
     this.gasMix,
     this.phase,
     this.segmentationType,
+    this.gasLiters,
+    this.breathingSeconds,
+    this.ambientBar,
   });
+
+  /// RMV over this segment in L/min at the surface, under the gas model:
+  /// [gasLiters] over the same time and ambient pressure as [sacRate]. Null
+  /// without [gasLiters]; zero where the segment used no gas.
+  double? get rmvRate {
+    final liters = gasLiters;
+    if (liters == null) return null;
+    final exposure = exposureBarMinutes;
+    if (exposure != null && exposure > 0) return liters / exposure;
+    if (gasConsumed <= 0 || sacRate <= 0) return liters > 0 ? null : 0;
+    return sacRate * liters / gasConsumed;
+  }
+
+  /// Breathing minutes times ambient pressure: what a rate over several
+  /// segments divides their gas by, so the mean of the parts is the rate of
+  /// the whole (issue #5308). Null where the segment did not record it.
+  double? get exposureBarMinutes {
+    final ambient = ambientBar;
+    if (ambient == null) return null;
+    return (breathingSeconds ?? durationSeconds) / 60.0 * ambient;
+  }
 
   /// Duration of this segment in seconds
   int get durationSeconds => endTimestamp - startTimestamp;
@@ -152,6 +189,9 @@ class SacSegment extends Equatable {
     gasMix,
     phase,
     segmentationType,
+    gasLiters,
+    breathingSeconds,
+    ambientBar,
   ];
 }
 
@@ -707,7 +747,10 @@ class ProfileAnalysisService {
   /// [o2Fraction] is the oxygen fraction (0.0-1.0), default air.
   /// [heFraction] is the helium fraction (0.0-1.0), default 0.
   /// [startCns] is starting CNS% from previous dives.
-  /// [pressures] is optional tank pressure data for SAC calculation.
+  /// [pressures] is optional tank pressure data, for gas time remaining and,
+  /// without [consumptionPressures], the SAC curve. [consumptionPressures]
+  /// is the cylinders' logged drops laid over the dive, in bar of the
+  /// reference cylinder (issue #5308), for the SAC curve.
   /// [diveMode] is the dive mode (OC, CCR, SCR), default OC.
   /// [setpointHigh] is the CCR high setpoint (bar), used for bottom phase.
   /// [setpointLow] is the optional CCR low setpoint (bar), for descent/ascent.
@@ -734,6 +777,7 @@ class ProfileAnalysisService {
     double heFraction = 0.0,
     double startCns = 0.0,
     List<double>? pressures,
+    List<double>? consumptionPressures,
     DiveMode diveMode = DiveMode.oc,
     double? setpointHigh,
     double? setpointLow,
@@ -1032,10 +1076,18 @@ class ProfileAnalysisService {
     List<double>? smoothedSacCurve;
     List<SacSegment>? sacSegments;
 
+    // The cylinders' logged drops laid over the dive (issue #5308), when the
+    // caller has them: the curve and its segments then add up to the dive's
+    // own gas and rate with no rescaling. Else the measured track.
+    final consumption =
+        consumptionPressures != null &&
+            consumptionPressures.length == depths.length
+        ? consumptionPressures
+        : pressures;
     if (!isRebreather &&
-        pressures != null &&
-        pressures.length == depths.length) {
-      sacCurve = _calculateSacCurve(depths, timestamps, pressures);
+        consumption != null &&
+        consumption.length == depths.length) {
+      sacCurve = _calculateSacCurve(depths, timestamps, consumption);
 
       if (sacCurve != null) {
         final depthSeries = PiecewiseLinearSeries(
@@ -1044,7 +1096,7 @@ class ProfileAnalysisService {
         );
         final pressureSeries = PiecewiseLinearSeries(
           times: timestamps,
-          values: pressures,
+          values: consumption,
         );
 
         // Calculate 5-minute segment SAC values first (needed for fallback)

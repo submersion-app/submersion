@@ -5773,6 +5773,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get common_action_back => 'Retour';
 
   @override
+  String get common_hint_backToSummary => 'Retour au résumé';
+
+  @override
   String get common_action_cancel => 'Annuler';
 
   @override
@@ -11288,6 +11291,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String diveLog_cylinders_gasUsed(String amount) {
     return 'Gaz utilisé $amount';
+  }
+
+  @override
+  String diveLog_cylinders_partialSeries(String covered, String total) {
+    return 'Les relevés de l\'émetteur couvrent $covered sur $total min, donc le gaz utilisé et les débits reposent sur les pressions de début et de fin';
   }
 
   @override
@@ -54577,6 +54585,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get species_common_reed_desc =>
       'Grande graminée à panicules plumeuses formant des roselières denses sur les rives des lacs, ses tiges immergées abritant alevins et larves de libellules.';
+
+  @override
+  String get species_red_scorpionfish_name => 'Grande rascasse rouge';
+
+  @override
+  String get species_red_scorpionfish_desc =>
+      'Grande rascasse rouge marbrée aux lambeaux cutanés sur la tête et aux épines venimeuses, immobile sur les fonds rocheux de Méditerranée et de l\'Atlantique est.';
+
+  @override
+  String get species_mediterranean_parrotfish_name => 'Perroquet méditerranéen';
+
+  @override
+  String get species_mediterranean_parrotfish_desc =>
+      'Poisson-perroquet de Méditerranée et de l\'Atlantique est dont la femelle est la plus colorée, rouge avec une selle jaune derrière la tête, tandis que le mâle reste gris terne.';
+
+  @override
+  String get species_two_banded_seabream_name => 'Sar à tête noire';
+
+  @override
+  String get species_two_banded_seabream_desc =>
+      'Sar argenté marqué de deux larges bandes noires, l\'une sur la nuque et l\'autre avant la queue, qui circule en bancs au-dessus des récifs rocheux de Méditerranée et de l\'Atlantique est.';
 
   @override
   String get common_action_done => 'Terminé';

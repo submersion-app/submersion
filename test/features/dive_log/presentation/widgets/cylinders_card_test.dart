@@ -10,7 +10,9 @@ import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/data/services/gas_analysis_service.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
@@ -167,6 +169,7 @@ Widget _buildCard({
       tankPressuresProvider.overrideWith((ref, id) async => tankPressures),
       diveDataSourcesProvider.overrideWith((ref, id) async => dataSources),
       transmittersProvider.overrideWith((ref) async => registry),
+      gasSwitchesProvider.overrideWith((ref, id) async => []),
       ...extraOverrides,
     ],
   );
@@ -1348,5 +1351,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(InfoButton), findsOneWidget);
     expect(await openEveryInfoSheet(tester), greaterThan(0));
+  });
+
+  group('one source for gas used and rates (#5308)', () {
+    // 55 minutes at 6 m, a transmitter that stopped after six minutes.
+    final profile = [
+      const DiveProfilePoint(timestamp: 0, depth: 0),
+      for (var t = 30; t <= 3300; t += 30)
+        DiveProfilePoint(timestamp: t, depth: 6),
+      const DiveProfilePoint(timestamp: 3330, depth: 0),
+    ];
+    final dive = _makeDive([
+      _makeTank(startPressure: 204, endPressure: 81),
+    ]).copyWith(profile: profile, runtime: const Duration(seconds: 3330));
+    final partial = {
+      'tank-1': [
+        for (var t = 10; t <= 370; t += 5)
+          TankPressurePoint(
+            tankId: 'tank-1',
+            timestamp: t,
+            pressure: 204.5 - 18.6 * (t - 10) / 360,
+          ),
+      ],
+    };
+    List<CylinderSac> rows() => const GasAnalysisService().calculateCylinderSac(
+      dive: dive,
+      profile: profile,
+      tankPressures: partial,
+    );
+    String gasUsedText(WidgetTester tester) => tester
+        .widgetList<Text>(find.byType(Text))
+        .map((t) => t.data ?? '')
+        .firstWhere((t) => t.startsWith('Gas used'));
+
+    testWidgets('a series that stops early is flagged', (tester) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: dive,
+          cylinderSacs: rows(),
+          tankPressures: partial,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tank-partial-series-tank-1')), findsOne);
+      expect(
+        find.textContaining('Transmitter readings cover 6 of 56 min'),
+        findsOne,
+      );
+    });
+
+    testWidgets('editing an unchanged dive shows the locked figures', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: dive,
+          cylinderSacs: rows(),
+          tankPressures: partial,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final locked = gasUsedText(tester);
+
+      await tester.pumpWidget(
+        _buildCard(
+          dive: dive,
+          // A stored row that no longer matches the dive: the sitting must
+          // not read it.
+          cylinderSacs: [_makeSac(tankVolume: 0.0111)],
+          tankPressures: partial,
+          unlocked: true,
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(gasUsedText(tester), locked);
+      // 204 to 81 bar of the 11.1 L cylinder, not the stored row's size.
+      expect(locked, contains('${rows().single.gasUsedLiters!.round()} L'));
+    });
   });
 }

@@ -359,9 +359,6 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// Tank volume in liters (for L/min SAC conversion)
   final double? tankVolume;
 
-  /// Normalization factor to align profile SAC with tank-based SAC
-  final double sacNormalizationFactor;
-
   /// Whether to show ceiling by default
   final bool showCeiling;
 
@@ -901,7 +898,6 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.ndlCurve,
     this.sacCurve,
     this.tankVolume,
-    this.sacNormalizationFactor = 1.0,
     this.showCeiling = true,
     this.showDecoStops = true,
     this.showAscentRateColors = false,
@@ -2426,7 +2422,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           l10n: context.l10n,
           units: units,
           display: ref.read(gasConsumptionDisplayProvider),
-          sacBarPerMin: sacBarPerMin * widget.sacNormalizationFactor,
+          sacBarPerMin: sacBarPerMin,
           tankVolume: widget.tankVolume,
         );
       }
