@@ -146,7 +146,7 @@ void main() {
     expect(pinned, findsOneWidget);
     expect(
       tester.getSemantics(pinned),
-      containsSemantics(isButton: true, isSelected: true, hasTapAction: true),
+      isSemantics(isButton: true, isSelected: true, hasTapAction: true),
     );
     expect(find.bySemanticsLabel(RegExp(r'12 backups$')), findsOneWidget);
     handle.dispose();
