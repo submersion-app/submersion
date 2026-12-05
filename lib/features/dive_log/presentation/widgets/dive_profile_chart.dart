@@ -396,6 +396,10 @@ class DiveProfileChart extends ConsumerStatefulWidget {
   /// Off for a read-only chart, whose zoom buttons would do nothing.
   final bool showZoomControls;
 
+  /// Off for a preview that has no room for the legend row (the Home
+  /// panel): the plot then fills the height. [legendLeading] goes with it.
+  final bool showLegend;
+
   /// Whether to show SAC curve by default
   final bool showSac;
 
@@ -908,6 +912,7 @@ class DiveProfileChart extends ConsumerStatefulWidget {
     this.onSecondaryTapAt,
     this.focusedAnnotationId,
     this.showZoomControls = true,
+    this.showLegend = true,
     this.showSac = false,
     this.markers,
     this.photoMarkers,
@@ -3494,7 +3499,7 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Chart header with legend and zoom controls (decluttered)
-            if (!widget.depthAndPressureOnly)
+            if (!widget.depthAndPressureOnly && widget.showLegend)
               Row(
                 key: _legendKey,
                 crossAxisAlignment: CrossAxisAlignment.start,

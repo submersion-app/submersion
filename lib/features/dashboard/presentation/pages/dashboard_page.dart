@@ -299,7 +299,7 @@ class DashboardPage extends ConsumerWidget {
     ref.invalidate(homeDiveTypesProvider);
     ref.invalidate(homeTopBuddiesProvider);
     ref.invalidate(homeRecentSpeciesProvider);
-    ref.invalidate(homeLatestProfileProvider);
+    ref.invalidate(homeLatestDiveProvider);
     // Reads the documents itself, so it is not reached through the gauges.
     ref.invalidate(homeComingDueProvider);
     ref.invalidate(homeNewSpeciesThisYearProvider);

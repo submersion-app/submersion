@@ -194,21 +194,6 @@ void main() {
     });
   });
 
-  group('downsample', () {
-    test('keeps the ends and never exceeds the maximum', () {
-      final values = [for (var i = 0; i < 1000; i++) i.toDouble()];
-      final out = downsample(values, 120);
-      expect(out.length, lessThanOrEqualTo(120));
-      expect(out.first, 0);
-      expect(out.last, 999);
-    });
-
-    test('short lists come back unchanged', () {
-      expect(downsample(const [1, 2, 3], 120), [1, 2, 3]);
-      expect(downsample(const [], 120), isEmpty);
-    });
-  });
-
   group('HomeKeyNumbers.has', () {
     test('a tile with no value is absent', () {
       const n = HomeKeyNumbers(careerDives: 0, careerTimeSeconds: 0);
