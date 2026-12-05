@@ -5,7 +5,10 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/core/services/geocoding/place_lookup.dart';
+import 'package:submersion/features/dive_sites/presentation/widgets/location_picker_map.dart';
 import 'package:submersion/features/equipment/presentation/widgets/geofence_editor_sheet.dart';
+import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
@@ -301,6 +304,89 @@ void main() {
       await save(tester);
       expect(result, isNotNull);
       expect(result!.radiusMeters, 15000);
+    });
+
+    Future<GeofenceDraft? Function()> openBlank(WidgetTester tester) async {
+      final overrides = await getBaseOverrides();
+      overrides.add(sitesProvider.overrideWith((ref) async => <DiveSite>[]));
+      GeofenceDraft? result;
+      await tester.pumpWidget(
+        testApp(
+          overrides: overrides,
+          // The assertions read English labels.
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await showGeofenceEditor(context);
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      return () => result;
+    }
+
+    testWidgets('Show my location centres the fence and frames it', (
+      tester,
+    ) async {
+      final result = await openBlank(tester);
+
+      // The corner control hands the device's fix to the map.
+      tester
+          .widget<MapCornerControls>(find.byType(MapCornerControls))
+          .onLocated!(const LatLng(-8.27, 115.6));
+      await tester.pumpAndSettle();
+
+      final circle = tester
+          .widget<CircleLayer>(find.byType(CircleLayer))
+          .circles
+          .single;
+      expect(circle.point, const LatLng(-8.27, 115.6));
+      // Framed: the circle has room for its handle.
+      expect(
+        find.bySemanticsLabel('Drag to resize the radius'),
+        findsOneWidget,
+      );
+      await save(tester);
+      expect(result()!.latitude, -8.27);
+    });
+
+    testWidgets('a dropped pin centres the fence and names it', (tester) async {
+      final result = await openBlank(tester);
+
+      await tester.tap(find.text('Drop a pin'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LocationPickerMap), findsOneWidget);
+      tester
+          .state<NavigatorState>(find.byType(Navigator).last)
+          .pop(
+            const PickedLocation(
+              latitude: 12.1,
+              longitude: -68.9,
+              place: PlaceLookup(locality: 'Kralendijk'),
+            ),
+          );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<CircleLayer>(find.byType(CircleLayer))
+            .circles
+            .single
+            .point,
+        const LatLng(12.1, -68.9),
+      );
+      expect(
+        find.bySemanticsLabel('Drag to resize the radius'),
+        findsOneWidget,
+      );
+      await save(tester);
+      expect(result()!.label, 'Kralendijk');
+      expect(result()!.longitude, -68.9);
     });
   });
 }
