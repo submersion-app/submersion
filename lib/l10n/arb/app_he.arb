@@ -5835,7 +5835,7 @@
   "marineLife_speciesPhotos_tagPhotos": "תיוג תמונות",
   "marineLife_speciesPhotos_addPhotos": "הוספת תמונות",
   "marineLife_speciesPhotos_thumbnailLabel": "תמונה או סרטון של המין",
-  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{תמונה או סרטון נוספים} other{{count} תמונות וסרטונים נוספים}}",
+  "marineLife_speciesPhotos_moreLabel": "{count, plural, one{תמונה או סרטון נוסף} other{{count} תמונות וסרטונים נוספים}}",
   "marineLife_speciesPhotos_importFailed": "{count, plural, =1{אחת נכשלה} other{{count} נכשלו}}",
   "marineLife_tagPicker_title": "תיוג תמונות",
   "marineLife_tagPicker_empty": "אין תמונות ללא תגית בצלילות שבהן תיעדתם מין זה.",

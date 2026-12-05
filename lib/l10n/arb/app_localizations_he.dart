@@ -19973,7 +19973,7 @@ class AppLocalizationsHe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count תמונות וסרטונים נוספים',
-      one: 'תמונה או סרטון נוספים',
+      one: 'תמונה או סרטון נוסף',
     );
     return '$_temp0';
   }
