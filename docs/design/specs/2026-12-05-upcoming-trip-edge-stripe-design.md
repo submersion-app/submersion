@@ -53,7 +53,9 @@ B was chosen on 2026-12-05.
 - **Selection:** the selected-row fill still applies; the stripe stays
   visible on top of it.
 - **Side trips:** an upcoming side trip's indented card carries the stripe
-  too, on the card itself, inside the branch arrow.
+  too, on the card itself, inside the branch arrow. A side trip goes by its
+  own dates: one that has ended carries no stripe, even when it is listed
+  under a larger trip in the Upcoming section (decided 2026-12-05).
 - **Accessibility:** the stripe is decoration. It adds no semantics, because
   the section header and the countdown banner already say "upcoming" in
   words.

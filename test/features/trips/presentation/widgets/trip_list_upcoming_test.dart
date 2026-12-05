@@ -353,33 +353,37 @@ void main() {
     testWidgets('a trip ending today keeps the stripe; one that ended '
         'yesterday loses it', (tester) async {
       await setMobileSize(tester);
-      final now = clock.now();
-      final endsToday = Trip(
-        id: 'trip-ends-today',
-        name: 'Ends Today',
-        startDate: _dayOffset(-5),
-        endDate: _dayOffset(0),
-        createdAt: now,
-        updatedAt: now,
-      );
-      final endedYesterday = Trip(
-        id: 'trip-ended-yesterday',
-        name: 'Ended Yesterday',
-        startDate: _dayOffset(-6),
-        endDate: _dayOffset(-1),
-        createdAt: now,
-        updatedAt: now,
-      );
+      // A fixed clock, so the dates built here and the list's own clock read
+      // fall on the same day even when the run straddles midnight.
+      await withClock(Clock.fixed(DateTime(2026, 3, 10, 12)), () async {
+        final now = clock.now();
+        final endsToday = Trip(
+          id: 'trip-ends-today',
+          name: 'Ends Today',
+          startDate: _dayOffset(-5),
+          endDate: _dayOffset(0),
+          createdAt: now,
+          updatedAt: now,
+        );
+        final endedYesterday = Trip(
+          id: 'trip-ended-yesterday',
+          name: 'Ended Yesterday',
+          startDate: _dayOffset(-6),
+          endDate: _dayOffset(-1),
+          createdAt: now,
+          updatedAt: now,
+        );
 
-      await tester.pumpWidget(
-        _buildTestWidget(
-          overrides: baseOverrides([
-            TripWithStats(trip: endsToday),
-            TripWithStats(trip: endedYesterday),
-          ]),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _buildTestWidget(
+            overrides: baseOverrides([
+              TripWithStats(trip: endsToday),
+              TripWithStats(trip: endedYesterday),
+            ]),
+          ),
+        );
+        await tester.pumpAndSettle();
+      });
 
       expect(stripeInRowOf('Ends Today'), findsOneWidget);
       expect(stripeInRowOf('Ended Yesterday'), findsNothing);

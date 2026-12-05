@@ -81,20 +81,26 @@ void main() {
     }
   });
 
-  test('trips stripe clears 3:1 on every preset card, selected or not', () {
+  test('trips stripe clears 3:1 on every preset row background, selected or '
+      'not', () {
     // Upcoming trip rows carry a stripe in the trips accent, or the primary
     // colour when list accents are off (#5384). It is a graphic, so it is
-    // held to the 3:1 bar, on the plain card and on the selected-row fill.
+    // held to the 3:1 bar on every background a row sits on: the card of the
+    // detailed and compact views, the bare list of the dense view, and the
+    // selected-row fill over each.
     for (final preset in AppThemeRegistry.presets) {
       for (final theme in [preset.lightTheme, preset.darkTheme]) {
         final card = Color.alphaBlend(
           theme.cardTheme.color ?? theme.colorScheme.surfaceContainerLow,
           theme.scaffoldBackgroundColor,
         );
-        final selected = Color.alphaBlend(
+        Color selectedOver(Color base) => Color.alphaBlend(
           theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
-          card,
+          base,
         );
+        // Dense rows have no card: they sit straight on the list background.
+        final scaffold = theme.scaffoldBackgroundColor;
+        final surface = theme.colorScheme.surface;
         final stripes = {
           'accent': theme.extension<FeatureAccentColors>()!.of('trips')!,
           'primary': theme.colorScheme.primary,
@@ -102,7 +108,11 @@ void main() {
         for (final MapEntry(key: name, value: stripe) in stripes.entries) {
           for (final (label, under) in [
             ('card', card),
-            ('selected', selected),
+            ('selected card', selectedOver(card)),
+            ('scaffold', scaffold),
+            ('selected scaffold', selectedOver(scaffold)),
+            ('surface', surface),
+            ('selected surface', selectedOver(surface)),
           ]) {
             expect(
               contrastRatio(stripe, under),
