@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
@@ -73,7 +74,7 @@ void main() {
     return session;
   }
 
-  Finder agencyDropdown() => find.byType(DropdownButtonFormField<String>);
+  Finder agencyDropdown() => find.byType(CertificationAgencyDropdown);
   // The certification dropdown is keyed by CertificationOption, not
   // CertificationLevel: group headers need their own distinct values so no
   // two rows share one (see CertificationOption's doc comment).
@@ -85,6 +86,23 @@ void main() {
   // dropdown when asserting what is selected.
   Finder selectedCertification(String label) =>
       find.descendant(of: levelDropdown(), matching: find.text(label));
+
+  /// Picks [label] in the agency picker the field opens (issue #1648).
+  Future<void> selectAgency(WidgetTester tester, String label) async {
+    await tester.ensureVisible(agencyDropdown());
+    await tester.pumpAndSettle();
+    await tester.tap(agencyDropdown());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('agency-picker-search')),
+      label,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(ValueKey('agency-picker-row-${label.toLowerCase()}')),
+    );
+    await tester.pumpAndSettle();
+  }
 
   Future<void> selectFromDropdown(
     WidgetTester tester,
@@ -128,7 +146,7 @@ void main() {
   ) async {
     await pumpEditor(tester);
 
-    await selectFromDropdown(tester, agencyDropdown(), 'CMAS');
+    await selectAgency(tester, 'CMAS');
 
     await tester.ensureVisible(levelDropdown());
     await tester.pumpAndSettle();
@@ -147,7 +165,7 @@ void main() {
     await selectFromDropdown(tester, levelDropdown(), 'Advanced Open Water');
     expect(selectedCertification('Advanced Open Water'), findsOneWidget);
 
-    await selectFromDropdown(tester, agencyDropdown(), 'CMAS');
+    await selectAgency(tester, 'CMAS');
 
     expect(selectedCertification('Advanced Open Water'), findsNothing);
     expect(selectedCertification('Not specified'), findsOneWidget);
@@ -161,7 +179,7 @@ void main() {
     await pumpEditor(tester);
 
     await selectFromDropdown(tester, levelDropdown(), 'Nitrox');
-    await selectFromDropdown(tester, agencyDropdown(), 'CMAS');
+    await selectAgency(tester, 'CMAS');
 
     expect(selectedCertification('Nitrox'), findsOneWidget);
   });
@@ -180,7 +198,7 @@ void main() {
           findsOneWidget,
         );
       } else {
-        await selectFromDropdown(tester, agencyDropdown(), agency);
+        await selectAgency(tester, agency);
       }
       await selectFromDropdown(tester, levelDropdown(), 'Master Instructor');
 
@@ -247,7 +265,7 @@ void main() {
     (tester) async {
       await pumpEditor(tester);
 
-      await selectFromDropdown(tester, agencyDropdown(), 'TDI');
+      await selectAgency(tester, 'TDI');
 
       await tester.ensureVisible(levelDropdown());
       await tester.pumpAndSettle();
@@ -350,7 +368,7 @@ void main() {
     (tester) async {
       await pumpEditor(tester);
 
-      await selectFromDropdown(tester, agencyDropdown(), 'IART');
+      await selectAgency(tester, 'IART');
 
       await tester.ensureVisible(levelDropdown());
       await tester.pumpAndSettle();
