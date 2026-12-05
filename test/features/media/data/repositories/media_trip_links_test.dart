@@ -116,6 +116,21 @@ void main() {
       expect(deleted, unorderedEquals([onTrip, onDive]));
     });
 
+    test('only trip photos the unlink deletes are at risk', () async {
+      final kept = await tripPhoto(siteId: 's1');
+      final goes = await tripPhoto();
+      for (final id in [kept, goes]) {
+        await media.updateMedia(
+          (await media.getMediaById(id))!.copyWith(caption: 'Dinner'),
+        );
+      }
+
+      expect(
+        await service.idsWithUserMetadataAtRiskForTripPhotos([kept, goes]),
+        {goes},
+      );
+    });
+
     test('a photo with a site keeps its row with the trip cleared', () async {
       final id = await tripPhoto(siteId: 's1');
       await service.unlinkFromTrip([id]);

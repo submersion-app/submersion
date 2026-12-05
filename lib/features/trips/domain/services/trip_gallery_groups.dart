@@ -29,9 +29,14 @@ List<TripGalleryGroup> buildTripGalleryGroups({
   for (final dive in dives) {
     final media = byDive[dive.id];
     if (media == null || media.isEmpty) continue;
+    final sorted = [...media]..sort(compareMediaChronologically);
+    // At its entry, or at its first photo when that is earlier (one in the
+    // pre-dive buffer), so no trip photo taken after it is drawn above it.
+    final entry = _wall(dive.effectiveEntryTime);
+    final first = _wall(sorted.first.takenAt);
     anchored.add((
-      _wall(dive.effectiveEntryTime),
-      DiveGalleryGroup(dive, [...media]..sort(compareMediaChronologically)),
+      first.isBefore(entry) ? first : entry,
+      DiveGalleryGroup(dive, sorted),
     ));
   }
 

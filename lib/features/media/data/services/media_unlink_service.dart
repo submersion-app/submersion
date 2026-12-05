@@ -203,6 +203,38 @@ class MediaUnlinkService {
     if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip);
   }
 
+  /// [idsWithUserMetadataAtRisk] for the trip viewer's Unlink
+  /// ([unlinkFromTripPhotos]): a dive photo the dive unlink would delete,
+  /// or a trip photo the trip unlink would delete, with details saved only
+  /// in Submersion.
+  Future<Set<String>> idsWithUserMetadataAtRiskForTripPhotos(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) return {};
+    final rows = [
+      for (final id in mediaIds) ?await repository.getMediaById(id),
+    ];
+    final onDive = [
+      for (final r in rows)
+        if (r.diveId != null) r.id,
+    ];
+    final onTrip = [
+      for (final r in rows)
+        if (r.diveId == null && r.tripId != null) r.id,
+    ];
+    final deletable = [
+      if (onDive.isNotEmpty)
+        ...(await repository.partitionForDiveUnlink(onDive)).deletable,
+      if (onTrip.isNotEmpty)
+        ...(await partitionForTripUnlink(
+          DatabaseService.instance.database,
+          onTrip,
+        )).deletable,
+    ];
+    if (deletable.isEmpty) return {};
+    return repository.idsWithUserMetadata(deletable);
+  }
+
   /// The media library's Unlink: every link of every row goes, through the
   /// injected [deleteMedia], as one labelled entry in History (issue #4527).
   /// A gear item whose cover was one of them loses that cover, as the Gear

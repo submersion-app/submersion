@@ -123,7 +123,8 @@ Future<TripPhotoChoice?> chooseTripPhotos(
     if (!context.mounted) return null;
     final dialogResult = await showScanResultsDialog(
       context: context,
-      scanResult: result,
+      // A photo the sitting holds has no stored row to move.
+      scanResult: withStoredMovesOnly(result, {for (final m in linked) m.id}),
     );
 
     if (dialogResult.confirmed != true) return null;
@@ -149,6 +150,23 @@ Future<TripPhotoChoice?> chooseTripPhotos(
     return null;
   }
 }
+
+/// [result] with only the moves of stored trip photos ([storedIds]): a
+/// photo a sitting holds from an earlier Scan has no stored row to move
+/// (issue #1746). A dive left with none is dropped.
+ScanResult withStoredMovesOnly(ScanResult result, Set<String> storedIds) =>
+    ScanResult(
+      matchedByDive: result.matchedByDive,
+      unmatched: result.unmatched,
+      alreadyLinkedCount: result.alreadyLinkedCount,
+      tripHasDives: result.tripHasDives,
+      movable: {
+        for (final MapEntry(key: dive, value: items) in result.movable.entries)
+          if (items.where((m) => storedIds.contains(m.id)).toList()
+              case final stored when stored.isNotEmpty)
+            dive: stored,
+      },
+    );
 
 /// The dives of the active diver in [startDate] to [endDate] that are not
 /// on trip [tripId] (nor in [exclude]), offered for the diver to choose:

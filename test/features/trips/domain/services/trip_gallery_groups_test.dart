@@ -95,6 +95,19 @@ void main() {
     expect(groups.single.key, startsWith('day:2026-04-12'));
   });
 
+  test("a dive's photo from before its entry keeps the dive ahead of a "
+      'later trip photo', () {
+    final groups = buildTripGalleryGroups(
+      dives: [dive1],
+      items: [
+        // The pre-dive buffer: matched to the dive, before its 09:00 entry.
+        item('kit-up', DateTime.utc(2026, 4, 12, 8, 35), diveId: 'd1'),
+        item('boat', DateTime.utc(2026, 4, 12, 8, 50)),
+      ],
+    );
+    expect(groups.map(describe), ['d1:kit-up', '4-12:boat']);
+  });
+
   test('an empty trip is no groups', () {
     expect(buildTripGalleryGroups(dives: [dive1], items: const []), isEmpty);
   });

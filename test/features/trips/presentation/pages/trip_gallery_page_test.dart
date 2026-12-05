@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -521,9 +522,12 @@ void main() {
     Future<void> pumpGallery(
       WidgetTester tester, {
       RecordEditController<Trip>? sitting,
+      DeviceCapabilities? capabilities,
     }) => tester.pumpWidget(
       ProviderScope(
         overrides: [
+          if (capabilities != null)
+            deviceCapabilitiesProvider.overrideWithValue(capabilities),
           mediaForTripProvider(
             'test-trip',
           ).overrideWith((ref) => Future.value(<TripGalleryGroup>[])),
@@ -588,6 +592,32 @@ void main() {
 
       expect(find.byIcon(Icons.photo_camera), findsNothing);
       expect(find.byKey(const Key('trip-held-photos')), findsNothing);
+    });
+
+    testWidgets('a browser offers no Add photos, even in a sitting '
+        '(issue #1746)', (tester) async {
+      final controller = RecordEditController<Trip>(onSave: (_) async {});
+      addTearDown(controller.dispose);
+      controller.unlock(trip);
+
+      await pumpGallery(
+        tester,
+        sitting: controller,
+        capabilities: DeviceCapabilities.web,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.add_photo_alternate_outlined), findsNothing);
+    });
+
+    testWidgets('a device that attaches media offers Add photos in a '
+        'sitting', (tester) async {
+      final controller = RecordEditController<Trip>(onSave: (_) async {});
+      addTearDown(controller.dispose);
+      controller.unlock(trip);
+
+      await pumpGallery(tester, sitting: controller);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.add_photo_alternate_outlined), findsOneWidget);
     });
   });
 }

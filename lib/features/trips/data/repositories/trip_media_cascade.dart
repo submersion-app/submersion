@@ -14,7 +14,7 @@ import 'package:submersion/features/trips/data/side_trip_sql.dart';
 /// touched), and one a site or gear still links, or one the diver kept in
 /// the library, survives with its trip link cleared, stamped and pending.
 
-final _log = LoggerService.forClass(MediaCascadePlan);
+const _log = LoggerService('tripMediaCascade');
 
 /// Reads the plan for deleting [tripIds]. Run it inside the deleting
 /// transaction, after a dying side trip's photos have moved to its parent

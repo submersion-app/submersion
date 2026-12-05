@@ -181,6 +181,18 @@ void main() {
     expect(await MediaRepository().getMediaById('dinner'), isNull);
   });
 
+  test('a delete of a trip photo with a site from an older device is not '
+      'applied', () async {
+    // An older build's site cascade dooms a row it reads as site-only.
+    await SiteRepository().createSite(const DiveSite(id: 's1', name: 'Pier'));
+    await addMedia('dinner', tripId: 't1', siteId: 's1');
+    await SyncRepository().clearAllSyncRecords();
+
+    await nearbyDelete('dinner', heldTripMediaSchemaVersion - 1);
+
+    expect(await MediaRepository().getMediaById('dinner'), isNotNull);
+  });
+
   test('a kept row with no trip takes a delete from a v405 device', () async {
     await addMedia('clip', retain: true);
     await SyncRepository().clearAllSyncRecords();
