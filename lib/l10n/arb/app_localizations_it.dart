@@ -28444,6 +28444,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_locale => 'Lingua';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'Carte NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Segnalamenti marittimi';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitudine';
 
   @override
@@ -41205,10 +41211,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Sovrapposizione mappa termica disattivata';
 
   @override
-  String get maps_depthOverlay_show => 'Mostra sovrapposizione di profondità';
+  String get maps_layers_tooltip => 'Livelli della mappa';
 
   @override
-  String get maps_depthOverlay_hide => 'Nascondi sovrapposizione di profondità';
+  String get maps_layers_basemap => 'Mappa di base';
+
+  @override
+  String get maps_layers_chartOverlays => 'Livelli nautici';
+
+  @override
+  String get maps_overlay_seamarks => 'Segnalamenti marittimi';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boe, fari e relitti';
+
+  @override
+  String get maps_overlay_noaa => 'Carte NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Solo acque statunitensi';
+
+  @override
+  String get maps_overlay_depth => 'Isobate';
+
+  @override
+  String get maps_overlay_depth_hint => 'Ingrandisci vicino alla costa';
 
   @override
   String get maps_heatMap_overlayOn => 'Sovrapposizione mappa termica attivata';
@@ -42076,6 +42103,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Satellite';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Nautica';
 
   @override
   String get settings_appearance_bathymetryRefresh => 'Ricarica dati mappa';
@@ -56532,6 +56562,24 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'I download delle regioni non possono usare un proxy SOCKS5: passa a un proxy HTTP o a «Nessun proxy» nelle impostazioni di rete.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline =>
+      'I segnalamenti marittimi restano solo online';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Profondità: $count quadrati';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'La profondità copre solo il centro di quest\'area';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Salvataggio profondità: $done / $total quadrati';
+  }
 
   @override
   String get diveLog_map_title => 'Attività di immersione';

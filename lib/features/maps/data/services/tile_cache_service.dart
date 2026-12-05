@@ -12,6 +12,7 @@ import 'package:submersion/core/network/platform_http_client.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/maps/data/services/region_download_layer.dart';
+import 'package:submersion/features/maps/data/services/region_tile_sources.dart';
 
 /// Statistics about the tile cache.
 class CacheStats {
@@ -141,6 +142,10 @@ class TileCacheService {
   /// progress stream closes would leave this open forever and the caller
   /// awaiting it would never resume.
   StreamController<TileDownloadProgress>? _activeDownloadController;
+
+  /// The running region download's source sequence (issue #5356), cancelled
+  /// first by [cancelDownload] so a cancelled source never starts the next.
+  RegionSourceSequence? _activeSequence;
 
   /// The store the active download is filling.
   ///
@@ -497,7 +502,8 @@ class TileCacheService {
         httpClient: _httpClientFor(urlTemplate),
       );
 
-  /// Estimate the number of tiles in a rectangular region.
+  /// Estimate the number of tiles in a rectangular region, across every
+  /// one of [sources] (issue #5356).
   ///
   /// This is useful for showing users an estimate before downloading.
   Future<int> estimateTileCount({
@@ -505,28 +511,53 @@ class TileCacheService {
     required LatLng northEast,
     required int minZoom,
     required int maxZoom,
-    required String urlTemplate,
+    required List<RegionTileSource> sources,
   }) async {
     _ensureInitialized();
-
-    final bounds = LatLngBounds(southWest, northEast);
-    final region = RectangleRegion(bounds);
-    // Built here, never taken from the caller: FMTC copies this layer to its
-    // download isolate, and only a layer with a client-free provider can be
-    // sent (see [DownloadTileProvider]).
-    final downloadableRegion = region.toDownloadable(
-      minZoom: minZoom,
-      maxZoom: maxZoom,
-      options: regionDownloadTileLayer(
-        urlTemplate: urlTemplate,
-        maxZoom: maxZoom.toDouble(),
-      ),
-    );
-
-    return await _store!.download.countTiles(downloadableRegion);
+    var total = 0;
+    for (final region in _downloadables(
+      southWest,
+      northEast,
+      minZoom,
+      maxZoom,
+      sources,
+    )) {
+      total += await _store!.download.countTiles(region);
+    }
+    return total;
   }
 
-  /// Download tiles for a rectangular region into that region's own store.
+  /// One downloadable region per source, each cut to the zooms that source
+  /// has real tiles for ([sourceZoomRange]).
+  ///
+  /// Each layer is built here, never taken from the caller: FMTC copies it to
+  /// its download isolate, and only a layer with a client-free provider can
+  /// be sent (see [DownloadTileProvider]).
+  static List<DownloadableRegion> _downloadables(
+    LatLng southWest,
+    LatLng northEast,
+    int minZoom,
+    int maxZoom,
+    List<RegionTileSource> sources,
+  ) {
+    final region = RectangleRegion(LatLngBounds(southWest, northEast));
+    return [
+      for (final source in sources)
+        if (sourceZoomRange(source, minZoom, maxZoom) case final zooms)
+          region.toDownloadable(
+            minZoom: zooms.min,
+            maxZoom: zooms.max,
+            options: regionDownloadTileLayer(
+              source: source,
+              maxZoom: zooms.max.toDouble(),
+            ),
+          ),
+    ];
+  }
+
+  /// Download tiles for a rectangular region into that region's own store,
+  /// each of [sources] in turn (issue #5356), reported as one progress
+  /// stream.
   ///
   /// [regionId] is the id the region will be recorded under, so the caller
   /// has to mint it before calling. The store is created here and belongs to
@@ -544,7 +575,7 @@ class TileCacheService {
     required LatLng northEast,
     required int minZoom,
     required int maxZoom,
-    required String urlTemplate,
+    required List<RegionTileSource> sources,
     int parallelThreads = 5,
     bool skipExistingTiles = true,
   }) async {
@@ -560,18 +591,12 @@ class TileCacheService {
     // before this one takes over its bookkeeping.
     await cancelDownload();
 
-    final bounds = LatLngBounds(southWest, northEast);
-    final region = RectangleRegion(bounds);
-    // Built here, never taken from the caller: FMTC copies this layer to its
-    // download isolate, and only a layer with a client-free provider can be
-    // sent (see [DownloadTileProvider]).
-    final downloadableRegion = region.toDownloadable(
-      minZoom: minZoom,
-      maxZoom: maxZoom,
-      options: regionDownloadTileLayer(
-        urlTemplate: urlTemplate,
-        maxZoom: maxZoom.toDouble(),
-      ),
+    final downloadables = _downloadables(
+      southWest,
+      northEast,
+      minZoom,
+      maxZoom,
+      sources,
     );
 
     // Protected from the orphan sweep from here until the caller records the
@@ -585,49 +610,73 @@ class TileCacheService {
       final regionStore = FMTCStore(regionStoreName(regionId));
       await regionStore.manage.create();
 
-      _activeDownloadId = DateTime.now().millisecondsSinceEpoch;
       _activeDownloadRegionId = regionId;
       _activeDownloadStore = regionStore;
 
-      final streams = regionStore.download.startForeground(
-        region: downloadableRegion,
-        parallelThreads: parallelThreads,
-        // Skips nothing in practice, and cannot: it consults only the store
-        // being written, and that store is new every time. While every region
-        // shared one store, a download overlapping an earlier one reused its
-        // tiles; now the overlap is fetched from the tile server again and
-        // held twice. That is the price of being able to delete one region's
-        // tiles at all, which FMTC can only do by deleting a whole store, and
-        // it is why an overlapping tile counts once per region that holds it.
-        skipExistingTiles: skipExistingTiles,
-        instanceId: _activeDownloadId!,
-      );
+      final sourceTiles = [
+        for (final region in downloadables)
+          await regionStore.download.countTiles(region),
+      ];
+      final tally = RegionDownloadTally(sourceTiles);
 
       final controller = StreamController<TileDownloadProgress>();
       _activeDownloadController = controller;
 
-      _activeDownloadSubscription = streams.downloadProgress.listen(
-        (progress) {
-          controller.add(
-            TileDownloadProgress(
-              downloadedTiles: progress.attemptedTilesCount,
-              totalTiles: progress.maxTilesCount,
-              failedTiles: progress.failedTilesCount,
-              tilesPerSecond: progress.tilesPerSecond,
-              isComplete: progress.percentageProgress >= 100,
-            ),
+      void finish() {
+        _activeDownloadId = null;
+        _activeDownloadRegionId = null;
+        _activeDownloadStore = null;
+        _activeDownloadSubscription = null;
+        _activeDownloadController = null;
+        _activeSequence = null;
+        controller.close();
+      }
+
+      // One source at a time, each its own FMTC download instance: the
+      // service's cancel and pause act on whichever instance is running, and
+      // [cancelDownload] cancels the sequence before it stops that instance.
+      final sequence = RegionSourceSequence(
+        sourceCount: downloadables.length,
+        launch: (index, done) {
+          _activeDownloadId = DateTime.now().microsecondsSinceEpoch;
+          final streams = regionStore.download.startForeground(
+            region: downloadables[index],
+            parallelThreads: parallelThreads,
+            // Skips nothing in practice, and cannot: it consults only the
+            // store being written, and that store is new every time. While
+            // every region shared one store, a download overlapping an
+            // earlier one reused its tiles; now the overlap is fetched from
+            // the tile server again and held twice. That is the price of
+            // being able to delete one region's tiles at all, which FMTC can
+            // only do by deleting a whole store, and it is why an overlapping
+            // tile counts once per region that holds it.
+            skipExistingTiles: skipExistingTiles,
+            instanceId: _activeDownloadId!,
+          );
+          _activeDownloadSubscription = streams.downloadProgress.listen(
+            (progress) {
+              if (controller.isClosed) return;
+              controller.add(
+                tally.progressOf(
+                  index,
+                  attempted: progress.attemptedTilesCount,
+                  failed: progress.failedTilesCount,
+                  tilesPerSecond: progress.tilesPerSecond,
+                ),
+              );
+            },
+            onError: (Object e, StackTrace st) {
+              if (!controller.isClosed) controller.addError(e, st);
+            },
+            onDone: done,
           );
         },
+        onSourceDone: tally.finishSource,
+        onFinished: finish,
         onError: controller.addError,
-        onDone: () {
-          _activeDownloadId = null;
-          _activeDownloadRegionId = null;
-          _activeDownloadStore = null;
-          _activeDownloadSubscription = null;
-          _activeDownloadController = null;
-          controller.close();
-        },
       );
+      _activeSequence = sequence;
+      sequence.start();
 
       return controller.stream;
     } catch (_) {
@@ -644,6 +693,8 @@ class TileCacheService {
       _activeDownloadRegionId = null;
       _activeDownloadStore = null;
       _activeDownloadController = null;
+      _activeSequence?.cancel();
+      _activeSequence = null;
       await _activeDownloadSubscription?.cancel();
       _activeDownloadSubscription = null;
       rethrow;
@@ -802,6 +853,10 @@ class TileCacheService {
 
   /// Cancel an ongoing download.
   Future<void> cancelDownload() async {
+    // Before FMTC is asked to stop: its stream ends inside the cancel below,
+    // and the sequence must read that end as a cancel, not as a source done.
+    _activeSequence?.cancel();
+    _activeSequence = null;
     if (_activeDownloadId != null) {
       await _downloadControls.cancel(instanceId: _activeDownloadId!);
       await _activeDownloadSubscription?.cancel();

@@ -26840,6 +26840,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_locale => '语言';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA 海图';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => '航标';
+
+  @override
   String get settings_conflict_field_longitude => '经度';
 
   @override
@@ -38714,10 +38720,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_heatMap_overlayOff => '热力图叠加层已关闭';
 
   @override
-  String get maps_depthOverlay_show => '显示深度叠加层';
+  String get maps_layers_tooltip => '地图图层';
 
   @override
-  String get maps_depthOverlay_hide => '隐藏深度叠加层';
+  String get maps_layers_basemap => '底图';
+
+  @override
+  String get maps_layers_chartOverlays => '海图叠加层';
+
+  @override
+  String get maps_overlay_seamarks => '航标';
+
+  @override
+  String get maps_overlay_seamarks_hint => '浮标、灯标和沉船';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA 海图';
+
+  @override
+  String get maps_overlay_noaa_hint => '仅限美国水域';
+
+  @override
+  String get maps_overlay_depth => '等深线';
+
+  @override
+  String get maps_overlay_depth_hint => '在海岸附近放大';
 
   @override
   String get maps_heatMap_overlayOn => '热力图叠加层已开启';
@@ -39543,6 +39570,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => '卫星';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => '航海图';
 
   @override
   String get settings_appearance_bathymetryRefresh => '重新加载地图数据';
@@ -53035,6 +53065,22 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       '区域下载无法使用 SOCKS5 代理：请在网络设置中切换到 HTTP 代理或“不使用代理”。';
+
+  @override
+  String get maps_regionDownload_seamarksOnline => '航标仅在联网时显示';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return '深度：$count 个区块';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial => '深度仅覆盖该区域的中部';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return '正在保存深度：$done / $total 个区块';
+  }
 
   @override
   String get diveLog_map_title => '潜水活动';

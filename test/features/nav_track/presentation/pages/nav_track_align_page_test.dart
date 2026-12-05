@@ -147,6 +147,15 @@ Future<_Held> _pump(
 }
 
 void main() {
+  testWidgets('the route line is drawn before an anchor is placed', (
+    tester,
+  ) async {
+    final held = await _pump(tester, route: _route());
+
+    expect(held.correction?.anchor, isNull);
+    expect(find.byType(NavTrackPolylineLayer), findsOneWidget);
+  });
+
   testWidgets(
     'the map can rotate, so it carries a compass steering it (#3386)',
     (tester) async {

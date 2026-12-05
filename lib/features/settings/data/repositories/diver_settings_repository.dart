@@ -387,6 +387,8 @@ class DiverSettingsRepository {
                 ),
                 courseListViewMode: Value(s.courseListViewMode.name),
                 mapStyle: Value(s.mapStyle.name),
+                mapSeamarks: Value(s.mapSeamarks),
+                mapNoaaCharts: Value(s.mapNoaaCharts),
                 siteMatchSensitivity: Value(s.siteMatchSensitivity.name),
                 trimTankPressureAtSurfacing: Value(
                   s.trimTankPressureAtSurfacing,
@@ -818,6 +820,8 @@ class DiverSettingsRepository {
       ),
       profileZoomTimeOnly: Value(settings.profileZoomTimeOnly),
       mapStyle: Value(settings.mapStyle.name),
+      mapSeamarks: Value(settings.mapSeamarks),
+      mapNoaaCharts: Value(settings.mapNoaaCharts),
       siteMatchSensitivity: Value(settings.siteMatchSensitivity.name),
       trimTankPressureAtSurfacing: Value(settings.trimTankPressureAtSurfacing),
       cardColorGradientPreset: Value(settings.cardColorGradientPreset),
@@ -1134,6 +1138,8 @@ class DiverSettingsRepository {
       profileZoomTimeOnly:
           row.profileZoomTimeOnly ?? _defaults.profileZoomTimeOnly,
       mapStyle: MapStyle.fromName(row.mapStyle),
+      mapSeamarks: row.mapSeamarks,
+      mapNoaaCharts: row.mapNoaaCharts,
       siteMatchSensitivity: SiteMatchSensitivity.fromName(
         row.siteMatchSensitivity,
       ),

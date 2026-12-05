@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
@@ -170,14 +170,7 @@ class _RegionPickerPageState extends ConsumerState<RegionPickerPage> {
                   cameraConstraint: worldMapCameraConstraint,
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
-                  ),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.all),
                   // The chosen rectangle, drawn with the camera of the same
                   // frame.
                   ...regionSelectionLayers(_selection),

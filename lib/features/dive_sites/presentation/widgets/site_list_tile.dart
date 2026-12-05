@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -13,9 +14,7 @@ import 'package:submersion/features/dive_sites/domain/constants/site_field.dart'
 import 'package:submersion/features/dive_sites/domain/entities/site_with_dive_count.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/site_types/presentation/site_type_display.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_feature_glyph.dart';
@@ -366,16 +365,10 @@ class _SiteListTileState extends ConsumerState<SiteListTile> {
                         ),
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate: ref.watch(mapTileUrlProvider),
-                          userAgentPackageName: 'app.submersion',
-                          maxZoom: ref.watch(mapTileMaxZoomProvider),
-                          tileProvider: TileCacheService.instance
-                              .tileProviderFor(
-                                urlTemplate: ref.watch(mapTileUrlProvider),
-                              ),
+                        const SubmersionMapLayers(
+                          overlays: MapOverlayScope.none,
                         ),
-                        const MapAttribution(),
+                        const MapAttribution(overlays: MapOverlayScope.none),
                       ],
                     ),
                   ),

@@ -513,5 +513,12 @@ extension RungsFromV340 on AppDatabase {
     // floor does not move.
     if (from < 414) await _assertDiveCenterPricesSchema();
     if (from < 414) await reportProgress();
+
+    // v415: the seamarks and NOAA chart switches of every map's layers menu
+    // (issue #5356). Columns only, defaulted off; re-asserted in beforeOpen.
+    // The floor does not move. Numbered 415: main holds 413 and 414, and
+    // open work (#5326) claims 412.
+    if (from < 415) await _assertMapOverlayColumns();
+    if (from < 415) await reportProgress();
   }
 }

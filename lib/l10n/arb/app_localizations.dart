@@ -44670,6 +44670,18 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get settings_conflict_field_locale;
 
+  /// No description provided for @settings_conflict_field_mapNoaaCharts.
+  ///
+  /// In en, this message translates to:
+  /// **'NOAA charts'**
+  String get settings_conflict_field_mapNoaaCharts;
+
+  /// No description provided for @settings_conflict_field_mapSeamarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamarks'**
+  String get settings_conflict_field_mapSeamarks;
+
   /// No description provided for @settings_conflict_field_longitude.
   ///
   /// In en, this message translates to:
@@ -64266,17 +64278,59 @@ abstract class AppLocalizations {
   /// **'Heat map overlay is off'**
   String get maps_heatMap_overlayOff;
 
-  /// No description provided for @maps_depthOverlay_show.
+  /// No description provided for @maps_layers_tooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show depth overlay'**
-  String get maps_depthOverlay_show;
+  /// **'Map layers'**
+  String get maps_layers_tooltip;
 
-  /// No description provided for @maps_depthOverlay_hide.
+  /// No description provided for @maps_layers_basemap.
   ///
   /// In en, this message translates to:
-  /// **'Hide depth overlay'**
-  String get maps_depthOverlay_hide;
+  /// **'Basemap'**
+  String get maps_layers_basemap;
+
+  /// No description provided for @maps_layers_chartOverlays.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart overlays'**
+  String get maps_layers_chartOverlays;
+
+  /// No description provided for @maps_overlay_seamarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamarks'**
+  String get maps_overlay_seamarks;
+
+  /// No description provided for @maps_overlay_seamarks_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Buoys, lights and wrecks'**
+  String get maps_overlay_seamarks_hint;
+
+  /// No description provided for @maps_overlay_noaa.
+  ///
+  /// In en, this message translates to:
+  /// **'NOAA charts'**
+  String get maps_overlay_noaa;
+
+  /// No description provided for @maps_overlay_noaa_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'US waters only'**
+  String get maps_overlay_noaa_hint;
+
+  /// No description provided for @maps_overlay_depth.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth contours'**
+  String get maps_overlay_depth;
+
+  /// No description provided for @maps_overlay_depth_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in near the coast'**
+  String get maps_overlay_depth_hint;
 
   /// No description provided for @maps_heatMap_overlayOn.
   ///
@@ -65724,6 +65778,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Satellite'**
   String get settings_appearance_mapStyle_esriSatellite;
+
+  /// No description provided for @settings_appearance_mapStyle_nautical.
+  ///
+  /// In en, this message translates to:
+  /// **'Nautical'**
+  String get settings_appearance_mapStyle_nautical;
 
   /// No description provided for @settings_appearance_bathymetryRefresh.
   ///
@@ -88594,6 +88654,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Region downloads can\'t use a SOCKS5 proxy: switch to an HTTP proxy or to No proxy in the network settings.'**
   String get maps_regionDownload_socks5Unsupported;
+
+  /// No description provided for @maps_regionDownload_seamarksOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamarks stay online only'**
+  String get maps_regionDownload_seamarksOnline;
+
+  /// No description provided for @maps_regionDownload_depthSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth: {count} squares'**
+  String maps_regionDownload_depthSquares(Object count);
+
+  /// No description provided for @maps_regionDownload_depthPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Depth covers only the middle of this area'**
+  String get maps_regionDownload_depthPartial;
+
+  /// No description provided for @maps_offline_depthProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving depth: {done} / {total} squares'**
+  String maps_offline_depthProgress(Object done, Object total);
 
   /// No description provided for @diveLog_map_title.
   ///

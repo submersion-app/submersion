@@ -27256,6 +27256,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_locale => '言語';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA海図';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => '航路標識';
+
+  @override
   String get settings_conflict_field_longitude => '経度';
 
   @override
@@ -39413,10 +39419,31 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'ヒートマップのオーバーレイはオフです';
 
   @override
-  String get maps_depthOverlay_show => '水深オーバーレイを表示';
+  String get maps_layers_tooltip => '地図レイヤー';
 
   @override
-  String get maps_depthOverlay_hide => '水深オーバーレイを非表示';
+  String get maps_layers_basemap => 'ベースマップ';
+
+  @override
+  String get maps_layers_chartOverlays => '海図オーバーレイ';
+
+  @override
+  String get maps_overlay_seamarks => '航路標識';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'ブイ、灯台、沈船';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA海図';
+
+  @override
+  String get maps_overlay_noaa_hint => '米国水域のみ';
+
+  @override
+  String get maps_overlay_depth => '等深線';
+
+  @override
+  String get maps_overlay_depth_hint => '海岸近くで拡大してください';
 
   @override
   String get maps_heatMap_overlayOn => 'ヒートマップのオーバーレイはオンです';
@@ -40253,6 +40280,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => '衛星写真';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => '海図';
 
   @override
   String get settings_appearance_bathymetryRefresh => '既存の地図データを更新';
@@ -54245,6 +54275,22 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       '地域のダウンロードではSOCKS5プロキシを使用できません。ネットワーク設定でHTTPプロキシまたは「プロキシなし」に切り替えてください。';
+
+  @override
+  String get maps_regionDownload_seamarksOnline => '航路標識はオンラインでのみ表示されます';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return '水深: $count区画';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial => '水深はこの範囲の中央部のみです';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return '水深を保存中: $done / $total区画';
+  }
 
   @override
   String get diveLog_map_title => 'ダイブ活動';

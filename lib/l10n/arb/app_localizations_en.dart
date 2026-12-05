@@ -27992,6 +27992,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_locale => 'Language';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA charts';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Seamarks';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitude';
 
   @override
@@ -40526,10 +40532,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heat map overlay is off';
 
   @override
-  String get maps_depthOverlay_show => 'Show depth overlay';
+  String get maps_layers_tooltip => 'Map layers';
 
   @override
-  String get maps_depthOverlay_hide => 'Hide depth overlay';
+  String get maps_layers_basemap => 'Basemap';
+
+  @override
+  String get maps_layers_chartOverlays => 'Chart overlays';
+
+  @override
+  String get maps_overlay_seamarks => 'Seamarks';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Buoys, lights and wrecks';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA charts';
+
+  @override
+  String get maps_overlay_noaa_hint => 'US waters only';
+
+  @override
+  String get maps_overlay_depth => 'Depth contours';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoom in near the coast';
 
   @override
   String get maps_heatMap_overlayOn => 'Heat map overlay is on';
@@ -41385,6 +41412,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Satellite';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Nautical';
 
   @override
   String get settings_appearance_bathymetryRefresh =>
@@ -55686,6 +55716,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'Region downloads can\'t use a SOCKS5 proxy: switch to an HTTP proxy or to No proxy in the network settings.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline => 'Seamarks stay online only';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Depth: $count squares';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'Depth covers only the middle of this area';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Saving depth: $done / $total squares';
+  }
 
   @override
   String get diveLog_map_title => 'Dive Activity';

@@ -28445,6 +28445,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_locale => 'Idioma';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'Cartas NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Señales marítimas';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitud';
 
   @override
@@ -41223,10 +41229,31 @@ class AppLocalizationsEs extends AppLocalizations {
       'La capa de mapa de calor está desactivada';
 
   @override
-  String get maps_depthOverlay_show => 'Mostrar capa de profundidad';
+  String get maps_layers_tooltip => 'Capas del mapa';
 
   @override
-  String get maps_depthOverlay_hide => 'Ocultar capa de profundidad';
+  String get maps_layers_basemap => 'Mapa base';
+
+  @override
+  String get maps_layers_chartOverlays => 'Capas náuticas';
+
+  @override
+  String get maps_overlay_seamarks => 'Señales marítimas';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boyas, luces y pecios';
+
+  @override
+  String get maps_overlay_noaa => 'Cartas NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Solo aguas de EE. UU.';
+
+  @override
+  String get maps_overlay_depth => 'Curvas batimétricas';
+
+  @override
+  String get maps_overlay_depth_hint => 'Acerca el mapa cerca de la costa';
 
   @override
   String get maps_heatMap_overlayOn => 'La capa de mapa de calor está activada';
@@ -42096,6 +42123,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Satélite';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Náutico';
 
   @override
   String get settings_appearance_bathymetryRefresh => 'Recargar datos del mapa';
@@ -56572,6 +56602,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'Las descargas de regiones no pueden usar un proxy SOCKS5: cambia a un proxy HTTP o a «Sin proxy» en los ajustes de red.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline =>
+      'Las señales marítimas solo están disponibles en línea';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Profundidad: $count cuadros';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'La profundidad solo cubre el centro de esta zona';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Guardando profundidad: $done / $total cuadros';
+  }
 
   @override
   String get diveLog_map_title => 'Actividad de buceo';

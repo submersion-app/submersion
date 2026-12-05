@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -25,7 +26,6 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_timeline_
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/tracks/domain/track_list_item.dart';
@@ -538,7 +538,7 @@ class _TrackMapState extends ConsumerState<_TrackMap> {
                 cameraConstraint: worldMapCameraConstraint,
               ),
               children: [
-                submersionTileLayer(ref),
+                const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 // The notifier is populated by the layer's own hit test, so
                 // the tap handler has to wrap the layer - MapOptions.onTap
                 // fires without it being set.

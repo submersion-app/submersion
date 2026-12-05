@@ -28495,6 +28495,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_conflict_field_locale => 'Langue';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'Cartes NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Balisage';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitude';
 
   @override
@@ -41293,10 +41299,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'La carte de chaleur est désactivée';
 
   @override
-  String get maps_depthOverlay_show => 'Afficher la surcouche de profondeur';
+  String get maps_layers_tooltip => 'Calques de la carte';
 
   @override
-  String get maps_depthOverlay_hide => 'Masquer la surcouche de profondeur';
+  String get maps_layers_basemap => 'Fond de carte';
+
+  @override
+  String get maps_layers_chartOverlays => 'Surcouches marines';
+
+  @override
+  String get maps_overlay_seamarks => 'Balisage';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Bouées, feux et épaves';
+
+  @override
+  String get maps_overlay_noaa => 'Cartes NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Eaux américaines uniquement';
+
+  @override
+  String get maps_overlay_depth => 'Isobathes';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoomez près de la côte';
 
   @override
   String get maps_heatMap_overlayOn => 'La carte de chaleur est activée';
@@ -42166,6 +42193,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Satellite';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Nautique';
 
   @override
   String get settings_appearance_bathymetryRefresh =>
@@ -56634,6 +56664,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'Les téléchargements de régions ne peuvent pas utiliser de proxy SOCKS5 : passez à un proxy HTTP ou à « Aucun proxy » dans les réglages réseau.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline =>
+      'Le balisage reste disponible en ligne uniquement';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Profondeur : $count carrés';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'La profondeur ne couvre que le centre de cette zone';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Enregistrement de la profondeur : $done / $total carrés';
+  }
 
   @override
   String get diveLog_map_title => 'Activité de plongée';

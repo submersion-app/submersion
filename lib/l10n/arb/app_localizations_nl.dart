@@ -28268,6 +28268,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_locale => 'Taal';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA-kaarten';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Betonning';
+
+  @override
   String get settings_conflict_field_longitude => 'Lengtegraad';
 
   @override
@@ -40922,10 +40928,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'Heatmap-overlay is uit';
 
   @override
-  String get maps_depthOverlay_show => 'Diepte-overlay tonen';
+  String get maps_layers_tooltip => 'Kaartlagen';
 
   @override
-  String get maps_depthOverlay_hide => 'Diepte-overlay verbergen';
+  String get maps_layers_basemap => 'Basiskaart';
+
+  @override
+  String get maps_layers_chartOverlays => 'Kaartoverlays';
+
+  @override
+  String get maps_overlay_seamarks => 'Betonning';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Boeien, lichten en wrakken';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA-kaarten';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Alleen Amerikaanse wateren';
+
+  @override
+  String get maps_overlay_depth => 'Dieptelijnen';
+
+  @override
+  String get maps_overlay_depth_hint => 'Zoom in bij de kust';
 
   @override
   String get maps_heatMap_overlayOn => 'Heatmap-overlay is aan';
@@ -41787,6 +41814,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Satelliet';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Zeekaart';
 
   @override
   String get settings_appearance_bathymetryRefresh =>
@@ -56181,6 +56211,24 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'Regiodownloads kunnen geen SOCKS5-proxy gebruiken: kies in de netwerkinstellingen een HTTP-proxy of \'Geen proxy\'.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline =>
+      'Betonning blijft alleen online beschikbaar';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Diepte: $count vakken';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'Diepte dekt alleen het midden van dit gebied';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Diepte opslaan: $done / $total vakken';
+  }
 
   @override
   String get diveLog_map_title => 'Duikactiviteit';

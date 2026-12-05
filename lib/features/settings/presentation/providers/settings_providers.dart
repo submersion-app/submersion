@@ -596,6 +596,13 @@ class AppSettings implements UnitFormatterSettings {
   /// Which map tile style to use
   final MapStyle mapStyle;
 
+  /// Whether maps with a layers menu draw OpenSeaMap seamarks (issue #5356).
+  final bool mapSeamarks;
+
+  /// Whether maps with a layers menu draw NOAA charts, US waters only
+  /// (issue #5356).
+  final bool mapNoaaCharts;
+
   /// How aggressively downloaded dives are auto-matched to sites.
   final SiteMatchSensitivity siteMatchSensitivity;
 
@@ -1049,6 +1056,8 @@ class AppSettings implements UnitFormatterSettings {
     this.certificationListViewMode = ListViewMode.detailed,
     this.courseListViewMode = ListViewMode.detailed,
     this.mapStyle = MapStyle.openStreetMap,
+    this.mapSeamarks = false,
+    this.mapNoaaCharts = false,
     this.siteMatchSensitivity = SiteMatchSensitivity.balanced,
     this.trimTankPressureAtSurfacing = true,
     this.cardColorGradientPreset = 'ocean',
@@ -1306,6 +1315,8 @@ class AppSettings implements UnitFormatterSettings {
     ListViewMode? certificationListViewMode,
     ListViewMode? courseListViewMode,
     MapStyle? mapStyle,
+    bool? mapSeamarks,
+    bool? mapNoaaCharts,
     SiteMatchSensitivity? siteMatchSensitivity,
     bool? trimTankPressureAtSurfacing,
     String? cardColorGradientPreset,
@@ -1555,6 +1566,8 @@ class AppSettings implements UnitFormatterSettings {
           certificationListViewMode ?? this.certificationListViewMode,
       courseListViewMode: courseListViewMode ?? this.courseListViewMode,
       mapStyle: mapStyle ?? this.mapStyle,
+      mapSeamarks: mapSeamarks ?? this.mapSeamarks,
+      mapNoaaCharts: mapNoaaCharts ?? this.mapNoaaCharts,
       siteMatchSensitivity: siteMatchSensitivity ?? this.siteMatchSensitivity,
       trimTankPressureAtSurfacing:
           trimTankPressureAtSurfacing ?? this.trimTankPressureAtSurfacing,
@@ -3419,6 +3432,12 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setMapStyle(MapStyle style) =>
       _update((s) => s.copyWith(mapStyle: style));
+
+  Future<void> setMapSeamarks(bool value) =>
+      _update((s) => s.copyWith(mapSeamarks: value));
+
+  Future<void> setMapNoaaCharts(bool value) =>
+      _update((s) => s.copyWith(mapNoaaCharts: value));
 
   Future<void> setSiteMatchSensitivity(SiteMatchSensitivity value) =>
       _update((s) => s.copyWith(siteMatchSensitivity: value));

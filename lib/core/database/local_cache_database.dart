@@ -1,10 +1,13 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart';
 import 'package:submersion/core/database/local_cache_identification_table.dart';
 import 'package:submersion/core/database/local_cache_media_aspect_table.dart';
 import 'package:submersion/core/database/local_cache_site_catalogue_tables.dart';
 import 'package:submersion/core/database/local_cache_vertical_distance_table.dart';
 
+export 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart'
+    show BathymetryRegionPins;
 export 'package:submersion/core/database/local_cache_identification_table.dart'
     show IdentificationEmbeddings;
 export 'package:submersion/core/database/local_cache_media_aspect_table.dart'
@@ -357,13 +360,14 @@ class RecentQueries extends Table {
     DiveVerticalDistanceCache,
     IdentificationEmbeddings,
     MediaAspectCache,
+    BathymetryRegionPins,
   ],
 )
 class LocalCacheDatabase extends _$LocalCacheDatabase {
   LocalCacheDatabase(super.e);
 
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -569,6 +573,8 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       if (from < 25) await m.createTable(identificationEmbeddings);
       // v26: each library thumbnail's learned shape (issue #4738).
       if (from < 26) await m.createTable(mediaAspectCache);
+      // v27: the bathymetry grids a downloaded map region holds (#5356).
+      if (from < 27) await m.createTable(bathymetryRegionPins);
     },
     beforeOpen: (details) async {
       // Ladder-collision self-heal: a parallel branch that also claimed v7

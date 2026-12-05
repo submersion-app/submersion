@@ -28825,6 +28825,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_locale => 'اللغة';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'خرائط NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'العلامات البحرية';
+
+  @override
   String get settings_conflict_field_longitude => 'خط الطول';
 
   @override
@@ -41777,10 +41783,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'طبقة خريطة الحرارة معطلة';
 
   @override
-  String get maps_depthOverlay_show => 'إظهار طبقة العمق';
+  String get maps_layers_tooltip => 'طبقات الخريطة';
 
   @override
-  String get maps_depthOverlay_hide => 'إخفاء طبقة العمق';
+  String get maps_layers_basemap => 'الخريطة الأساسية';
+
+  @override
+  String get maps_layers_chartOverlays => 'طبقات الخرائط البحرية';
+
+  @override
+  String get maps_overlay_seamarks => 'العلامات البحرية';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'العوامات والأضواء وحطام السفن';
+
+  @override
+  String get maps_overlay_noaa => 'خرائط NOAA';
+
+  @override
+  String get maps_overlay_noaa_hint => 'المياه الأمريكية فقط';
+
+  @override
+  String get maps_overlay_depth => 'خطوط العمق';
+
+  @override
+  String get maps_overlay_depth_hint => 'قرّب الخريطة قرب الساحل';
 
   @override
   String get maps_heatMap_overlayOn => 'طبقة خريطة الحرارة مفعلة';
@@ -42636,6 +42663,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'قمر صناعي';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'بحري';
 
   @override
   String get settings_appearance_bathymetryRefresh =>
@@ -57380,6 +57410,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'لا يمكن لتنزيلات المناطق استخدام وكيل SOCKS5: انتقل إلى وكيل HTTP أو إلى «بدون وكيل» في إعدادات الشبكة.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline =>
+      'تبقى العلامات البحرية متاحة عبر الإنترنت فقط';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'العمق: $count مربع';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'يغطي العمق وسط هذه المنطقة فقط';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'حفظ العمق: $done / $total مربع';
+  }
 
   @override
   String get diveLog_map_title => 'نشاط الغوص';

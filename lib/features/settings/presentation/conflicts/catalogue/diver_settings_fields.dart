@@ -504,6 +504,14 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: mapStyleLabeler,
   ),
+  'mapNoaaCharts': ConflictField(
+    (l) => l.settings_conflict_field_mapNoaaCharts,
+    FieldKind.boolean,
+  ),
+  'mapSeamarks': ConflictField(
+    (l) => l.settings_conflict_field_mapSeamarks,
+    FieldKind.boolean,
+  ),
   'maxO2DepthEnabled': ConflictField(
     (l) => l.settings_conflict_field_maxO2DepthEnabled,
     FieldKind.boolean,

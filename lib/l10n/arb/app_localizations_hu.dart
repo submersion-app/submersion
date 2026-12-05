@@ -28301,6 +28301,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_locale => 'Nyelv';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA-térképek';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Hajózási jelek';
+
+  @override
   String get settings_conflict_field_longitude => 'Hosszúság';
 
   @override
@@ -40966,10 +40972,31 @@ class AppLocalizationsHu extends AppLocalizations {
   String get maps_heatMap_overlayOff => 'A hőtérkép réteg ki van kapcsolva';
 
   @override
-  String get maps_depthOverlay_show => 'Mélységréteg megjelenítése';
+  String get maps_layers_tooltip => 'Térképrétegek';
 
   @override
-  String get maps_depthOverlay_hide => 'Mélységréteg elrejtése';
+  String get maps_layers_basemap => 'Alaptérkép';
+
+  @override
+  String get maps_layers_chartOverlays => 'Hajózási rétegek';
+
+  @override
+  String get maps_overlay_seamarks => 'Hajózási jelek';
+
+  @override
+  String get maps_overlay_seamarks_hint => 'Bóják, fények és roncsok';
+
+  @override
+  String get maps_overlay_noaa => 'NOAA-térképek';
+
+  @override
+  String get maps_overlay_noaa_hint => 'Csak amerikai vizeken';
+
+  @override
+  String get maps_overlay_depth => 'Mélységvonalak';
+
+  @override
+  String get maps_overlay_depth_hint => 'Nagyíts rá a part közelében';
 
   @override
   String get maps_heatMap_overlayOn => 'A hőtérkép réteg be van kapcsolva';
@@ -41831,6 +41858,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_appearance_mapStyle_esriSatellite => 'Műhold';
+
+  @override
+  String get settings_appearance_mapStyle_nautical => 'Hajózási';
 
   @override
   String get settings_appearance_bathymetryRefresh => 'Térképadatok frissítése';
@@ -56204,6 +56234,24 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get maps_regionDownload_socks5Unsupported =>
       'A régióletöltések nem használhatnak SOCKS5 proxyt: váltson HTTP proxyra vagy a „Nincs proxy” lehetőségre a hálózati beállításokban.';
+
+  @override
+  String get maps_regionDownload_seamarksOnline =>
+      'A hajózási jelek csak online érhetők el';
+
+  @override
+  String maps_regionDownload_depthSquares(Object count) {
+    return 'Mélység: $count négyzet';
+  }
+
+  @override
+  String get maps_regionDownload_depthPartial =>
+      'A mélység csak a terület közepét fedi le';
+
+  @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Mélység mentése: $done / $total négyzet';
+  }
 
   @override
   String get diveLog_map_title => 'Merülési tevékenység';

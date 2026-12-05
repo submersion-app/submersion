@@ -30,7 +30,8 @@ class ResolvedContourLevel {
   });
 }
 
-String _formatLevel(double displayValue, String depthSymbol) {
+/// A contour level's label: whole numbers bare, others to one decimal.
+String formatContourLevel(double displayValue, String depthSymbol) {
   final text = displayValue % 1 == 0
       ? displayValue.toStringAsFixed(0)
       : displayValue.toStringAsFixed(1);
@@ -59,7 +60,10 @@ List<ResolvedContourLevel> resolvedContourLevels({
         ResolvedContourLevel(
           depthMeters: l.depthMeters,
           isMajor: true,
-          label: _formatLevel(l.depthMeters / displayUnitInMeters, depthSymbol),
+          label: formatContourLevel(
+            l.depthMeters / displayUnitInMeters,
+            depthSymbol,
+          ),
           colorArgb: l.colorArgb,
         ),
     ];
@@ -76,7 +80,7 @@ List<ResolvedContourLevel> resolvedContourLevels({
       ResolvedContourLevel(
         depthMeters: k * step * displayUnitInMeters,
         isMajor: k % 5 == 0,
-        label: _formatLevel(k * step, depthSymbol),
+        label: formatContourLevel(k * step, depthSymbol),
       ),
   ];
 }
