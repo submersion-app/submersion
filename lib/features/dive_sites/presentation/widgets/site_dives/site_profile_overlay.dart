@@ -172,21 +172,17 @@ class _SiteProfileOverlayState extends ConsumerState<SiteProfileOverlay> {
           ),
         ),
         const SizedBox(height: Spacing.s4),
-        Row(
-          children: [
-            Text(
-              DiveField.runtime.formatValue(Duration.zero, units),
-              style: axisStyle,
+        // The time axis's end only: its start is the entry at the top left,
+        // and the runtime formatter reads a zero duration as no value.
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            DiveField.runtime.formatValue(
+              Duration(seconds: geometry.maxSeconds),
+              units,
             ),
-            const Spacer(),
-            Text(
-              DiveField.runtime.formatValue(
-                Duration(seconds: geometry.maxSeconds),
-                units,
-              ),
-              style: axisStyle,
-            ),
-          ],
+            style: axisStyle,
+          ),
         ),
         const SizedBox(height: Spacing.s8),
         Wrap(

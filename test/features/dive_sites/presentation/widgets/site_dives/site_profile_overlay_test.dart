@@ -182,4 +182,14 @@ void main() {
 
     expect(find.textContaining('Newest'), findsNothing);
   });
+
+  testWidgets('the time axis never reads as a missing value', (tester) async {
+    await pump(
+      tester,
+      candidates: [_summary('d1', 1)],
+      cache: {'d1': _flat(10)},
+    );
+
+    expect(find.text('--'), findsNothing);
+  });
 }
