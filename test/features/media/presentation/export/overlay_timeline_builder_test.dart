@@ -9,6 +9,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
+import 'package:submersion/features/media/presentation/export/label_fade_slices.dart';
 import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face_resolver.dart';
@@ -144,9 +145,42 @@ void main() {
         clipMs: 5000,
       );
       final placements = result.timeline.placements;
-      expect(placements, hasLength(6));
-      // Both fish are the fixture's species: line, dot and pill share images.
-      expect(placements.map((p) => p.spriteId).toSet(), hasLength(3));
+      // Each fish fades in and out (issue #5375): more than one full-strength
+      // line, dot and pill each.
+      expect(placements.length, greaterThan(6));
+      expect(placements.length % 3, 0);
+      // Both fish are the fixture's species: line, dot and pill share images,
+      // in full and at each fade step.
+      expect(
+        placements.map((p) => p.spriteId).toSet(),
+        hasLength(3 * exportFadeLevels),
+      );
+      expect(result.timeline.sprites, hasLength(3 * exportFadeLevels));
+    });
+  });
+
+  testWidgets('a fish\'s fade is one picture at a time, inside its run '
+      '(issue #5375)', (tester) async {
+    await tester.runAsync(() async {
+      final result = await build(
+        OverlaySources(species: [track('a', confident: true)], units: units),
+        clipMs: 5000,
+      );
+      final placements = result.timeline.placements;
+      // Line, dot and pill in turn, slice after slice.
+      final lines = [
+        for (var k = 0; k < placements.length; k += 3) placements[k],
+      ];
+      for (var k = 1; k < lines.length; k++) {
+        expect(lines[k].startMs, greaterThanOrEqualTo(lines[k - 1].endMs));
+      }
+      // Seen from 1000 ms to 2000 ms; exported from its first 100 ms key.
+      expect(lines.first.startMs, greaterThanOrEqualTo(1000));
+      expect(lines.last.endMs, lessThanOrEqualTo(2000));
+      for (var k = 0; k < placements.length; k += 3) {
+        expect(placements[k + 1].startMs, placements[k].startMs);
+        expect(placements[k + 2].endMs, placements[k].endMs);
+      }
     });
   });
 
@@ -167,7 +201,9 @@ void main() {
         theme: ThemeData(),
         onProgress: (_) => port.hashCode,
       );
-      expect(result.timeline.placements, hasLength(3));
+      // Line, dot and pill, in full and through each fade step (#5375).
+      expect(result.timeline.placements.length, greaterThan(3));
+      expect(result.timeline.placements.length % 3, 0);
     });
   });
 
