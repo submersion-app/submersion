@@ -52,16 +52,19 @@ with a few minutes of video holds back the photos of every dive after it.
    last hold is released and changes were remembered, the normal 5 s auto sync
    is scheduled. A manual "Sync now" is never held.
    The logbook-wide run and a dive's own run take a hold while active.
-2. **Photos of every dive first, then the videos.** The logbook-wide run runs
-   in two passes over its dives: photos, then videos. Applying, History entry,
-   resume and progress keep working per pass.
-3. **Fetch and decode the next photo while the current one is analysed.** One
-   photo ahead, photos only: at most one extra decoded photo in memory (12 MP
-   RGBA is about 48 MB). A prefetched photo that is not used (the run stopped,
-   another logbook opened) is dropped; a download taken only to look is
-   deleted as before.
-4. **Per-step timing in the debug log**, one line per item and a summary per
-   run, so a slow run can be diagnosed from a log instead of a profiler.
+2. **Photos of every dive first, then the videos.** The logbook-wide run is
+   split into steps (`speciesBatchSteps`): a photo step for every dive, then
+   a video step for every dive with videos. A dive without videos stays one
+   step for both kinds, as before. Each step is a dive run limited to one
+   kind (`DiveSpeciesRun.start(only:)`), applied right after it under the
+   batch's one History entry. The steps are what is kept for a restart, so a
+   batch carries on in the pass it was in; a batch kept by an older build has
+   no `only` and runs both kinds per dive, as it did.
+3. **Per-step timing in the debug log** (`SpeciesItemTiming`): one line per
+   photo or video with fetch, decode, the models, naming and the writes, and
+   the idle gap since the item before. The timing rides in the item's zone,
+   so the engine adds its steps without being handed it. Nothing is timed
+   when the log would not keep a debug line (debug mode off).
 
 ### Decisions
 
@@ -75,8 +78,22 @@ with a few minutes of video holds back the photos of every dive after it.
   time and the detectors already use several threads; overlapping the
   fetch/decode of the next photo with the analysis of the current one takes
   the idle time out without holding several decoded photos.
-- *Videos in the prefetch?* No. A video is read frame by frame by its own
-  scanner; nothing to fetch ahead.
+- *Fetch and decode the next photo ahead?* Not in this change. The debug
+  run measured no idle gap between photos, so overlapping would save at most
+  the fetch and decode (~0.4 s of ~1.2 s), and only on a device with cores to
+  spare. A photo that has to be downloaded first would be fetched before its
+  download is noted, so "delete downloads again" could leave it behind, and
+  a decoded 12 MP photo holds about 48 MB. Worth it only if the timing log
+  of a release run shows fetch or decode as the larger share.
+- *How is the progress counted with two passes?* Per step: a dive with
+  photos and videos counts twice ("dive 130 of 150" over 120 dives). The bar
+  follows the photos and videos, which stay the same total; a count of
+  dives that restarts at 1 for the videos would read as the run starting
+  over.
+- *Which dive's run does the hold cover?* Both: the logbook-wide run holds
+  for its whole length, across the hand-over between dives, and a dive's own
+  run holds while any dive run is queued or going. A hold released between
+  two dives would let a sync start each time.
 
 ## 2. Review effort and confidence
 
