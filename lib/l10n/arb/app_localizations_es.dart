@@ -28310,6 +28310,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_conflict_field_locale => 'Idioma';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'Cartas NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Señales marítimas';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitud';
 
   @override

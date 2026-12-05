@@ -27126,6 +27126,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_locale => '言語';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA海図';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => '航路標識';
+
+  @override
   String get settings_conflict_field_longitude => '経度';
 
   @override

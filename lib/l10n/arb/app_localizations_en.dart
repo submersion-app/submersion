@@ -27859,6 +27859,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_locale => 'Language';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA charts';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Seamarks';
+
+  @override
   String get settings_conflict_field_longitude => 'Longitude';
 
   @override

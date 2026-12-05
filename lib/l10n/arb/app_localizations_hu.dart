@@ -28168,6 +28168,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_locale => 'Nyelv';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA-térképek';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Hajózási jelek';
+
+  @override
   String get settings_conflict_field_longitude => 'Hosszúság';
 
   @override

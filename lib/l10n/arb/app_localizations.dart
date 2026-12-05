@@ -44518,6 +44518,18 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get settings_conflict_field_locale;
 
+  /// No description provided for @settings_conflict_field_mapNoaaCharts.
+  ///
+  /// In en, this message translates to:
+  /// **'NOAA charts'**
+  String get settings_conflict_field_mapNoaaCharts;
+
+  /// No description provided for @settings_conflict_field_mapSeamarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Seamarks'**
+  String get settings_conflict_field_mapSeamarks;
+
   /// No description provided for @settings_conflict_field_longitude.
   ///
   /// In en, this message translates to:

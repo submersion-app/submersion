@@ -7986,6 +7986,8 @@
   "settings_conflict_field_linkMode": "Lié",
   "settings_conflict_field_localPath": "Fichier local",
   "settings_conflict_field_locale": "Langue",
+  "settings_conflict_field_mapNoaaCharts": "Cartes NOAA",
+  "settings_conflict_field_mapSeamarks": "Balisage",
   "settings_conflict_field_longitude": "Longitude",
   "settings_conflict_field_loopO2Avg": "ppO2 moyenne de la boucle",
   "settings_conflict_field_loopO2Max": "ppO2 maximale de la boucle",

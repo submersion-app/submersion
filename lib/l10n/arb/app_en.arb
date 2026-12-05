@@ -17164,6 +17164,8 @@
   "settings_conflict_field_linkMode": "Linked",
   "settings_conflict_field_localPath": "Local file",
   "settings_conflict_field_locale": "Language",
+  "settings_conflict_field_mapNoaaCharts": "NOAA charts",
+  "settings_conflict_field_mapSeamarks": "Seamarks",
   "settings_conflict_field_longitude": "Longitude",
   "settings_conflict_field_loopO2Avg": "Loop ppO2 average",
   "settings_conflict_field_loopO2Max": "Loop ppO2 maximum",

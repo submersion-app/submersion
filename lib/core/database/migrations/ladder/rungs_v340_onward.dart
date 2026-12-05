@@ -500,5 +500,11 @@ extension RungsFromV340 on AppDatabase {
     // beforeOpen. The floor rises to 411 (see minimumCompatibleSchemaVersion).
     if (from < 411) await _assertPlanPrintedRuntimeColumn();
     if (from < 411) await reportProgress();
+
+    // v415: the seamarks and NOAA chart switches of every map's layers menu
+    // (issue #5356). Columns only, defaulted off; re-asserted in beforeOpen.
+    // The floor does not move. Numbered 415: open work claims 412 to 414.
+    if (from < 415) await _assertMapOverlayColumns();
+    if (from < 415) await reportProgress();
   }
 }

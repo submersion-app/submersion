@@ -8271,6 +8271,8 @@
   "settings_conflict_field_linkMode": "מקושר",
   "settings_conflict_field_localPath": "קובץ מקומי",
   "settings_conflict_field_locale": "שפה",
+  "settings_conflict_field_mapNoaaCharts": "מפות NOAA",
+  "settings_conflict_field_mapSeamarks": "סימוני ים",
   "settings_conflict_field_longitude": "קו אורך",
   "settings_conflict_field_loopO2Avg": "ppO2 ממוצע בלולאה",
   "settings_conflict_field_loopO2Max": "ppO2 מרבי בלולאה",

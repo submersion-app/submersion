@@ -28254,6 +28254,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_locale => 'Sprache';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA-Seekarten';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Seezeichen';
+
+  @override
   String get settings_conflict_field_longitude => 'Längengrad';
 
   @override

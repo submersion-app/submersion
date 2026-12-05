@@ -27633,6 +27633,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_locale => 'שפה';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'מפות NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'סימוני ים';
+
+  @override
   String get settings_conflict_field_longitude => 'קו אורך';
 
   @override

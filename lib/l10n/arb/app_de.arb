@@ -8398,6 +8398,8 @@
   "settings_conflict_field_linkMode": "Verknüpft",
   "settings_conflict_field_localPath": "Lokale Datei",
   "settings_conflict_field_locale": "Sprache",
+  "settings_conflict_field_mapNoaaCharts": "NOAA-Seekarten",
+  "settings_conflict_field_mapSeamarks": "Seezeichen",
   "settings_conflict_field_longitude": "Längengrad",
   "settings_conflict_field_loopO2Avg": "Loop-ppO2 Durchschnitt",
   "settings_conflict_field_loopO2Max": "Loop-ppO2 Maximum",

@@ -7986,6 +7986,8 @@
   "settings_conflict_field_linkMode": "Collegato",
   "settings_conflict_field_localPath": "File locale",
   "settings_conflict_field_locale": "Lingua",
+  "settings_conflict_field_mapNoaaCharts": "Carte NOAA",
+  "settings_conflict_field_mapSeamarks": "Segnalamenti marittimi",
   "settings_conflict_field_longitude": "Longitudine",
   "settings_conflict_field_loopO2Avg": "ppO2 media del circuito",
   "settings_conflict_field_loopO2Max": "ppO2 massima del circuito",

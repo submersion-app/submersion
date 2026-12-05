@@ -28136,6 +28136,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_locale => 'Taal';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA-kaarten';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'Betonning';
+
+  @override
   String get settings_conflict_field_longitude => 'Lengtegraad';
 
   @override

@@ -7986,6 +7986,8 @@
   "settings_conflict_field_linkMode": "Összekapcsolva",
   "settings_conflict_field_localPath": "Helyi fájl",
   "settings_conflict_field_locale": "Nyelv",
+  "settings_conflict_field_mapNoaaCharts": "NOAA-térképek",
+  "settings_conflict_field_mapSeamarks": "Hajózási jelek",
   "settings_conflict_field_longitude": "Hosszúság",
   "settings_conflict_field_loopO2Avg": "Hurok átlagos ppO2-je",
   "settings_conflict_field_loopO2Max": "Hurok legnagyobb ppO2-je",

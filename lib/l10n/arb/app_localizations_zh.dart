@@ -26713,6 +26713,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_locale => '语言';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'NOAA 海图';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => '航标';
+
+  @override
   String get settings_conflict_field_longitude => '经度';
 
   @override

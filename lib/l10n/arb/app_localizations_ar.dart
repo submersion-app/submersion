@@ -28680,6 +28680,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_locale => 'اللغة';
 
   @override
+  String get settings_conflict_field_mapNoaaCharts => 'خرائط NOAA';
+
+  @override
+  String get settings_conflict_field_mapSeamarks => 'العلامات البحرية';
+
+  @override
   String get settings_conflict_field_longitude => 'خط الطول';
 
   @override

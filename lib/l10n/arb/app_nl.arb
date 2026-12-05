@@ -8267,6 +8267,8 @@
   "settings_conflict_field_linkMode": "Gekoppeld",
   "settings_conflict_field_localPath": "Lokaal bestand",
   "settings_conflict_field_locale": "Taal",
+  "settings_conflict_field_mapNoaaCharts": "NOAA-kaarten",
+  "settings_conflict_field_mapSeamarks": "Betonning",
   "settings_conflict_field_longitude": "Lengtegraad",
   "settings_conflict_field_loopO2Avg": "Gemiddelde ppO2 in de loop",
   "settings_conflict_field_loopO2Max": "Hoogste ppO2 in de loop",

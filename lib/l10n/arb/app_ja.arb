@@ -8309,6 +8309,8 @@
   "settings_conflict_field_linkMode": "リンク",
   "settings_conflict_field_localPath": "ローカルファイル",
   "settings_conflict_field_locale": "言語",
+  "settings_conflict_field_mapNoaaCharts": "NOAA海図",
+  "settings_conflict_field_mapSeamarks": "航路標識",
   "settings_conflict_field_longitude": "経度",
   "settings_conflict_field_loopO2Avg": "ループppO2の平均",
   "settings_conflict_field_loopO2Max": "ループppO2の最大",

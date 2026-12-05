@@ -8267,6 +8267,8 @@
   "settings_conflict_field_linkMode": "مرتبط",
   "settings_conflict_field_localPath": "ملف محلي",
   "settings_conflict_field_locale": "اللغة",
+  "settings_conflict_field_mapNoaaCharts": "خرائط NOAA",
+  "settings_conflict_field_mapSeamarks": "العلامات البحرية",
   "settings_conflict_field_longitude": "خط الطول",
   "settings_conflict_field_loopO2Avg": "متوسط ppO2 في الدائرة",
   "settings_conflict_field_loopO2Max": "أعلى ppO2 في الدائرة",

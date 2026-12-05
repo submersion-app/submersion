@@ -8413,6 +8413,8 @@
   "settings_conflict_field_linkMode": "已关联",
   "settings_conflict_field_localPath": "本地文件",
   "settings_conflict_field_locale": "语言",
+  "settings_conflict_field_mapNoaaCharts": "NOAA 海图",
+  "settings_conflict_field_mapSeamarks": "航标",
   "settings_conflict_field_longitude": "经度",
   "settings_conflict_field_loopO2Avg": "回路平均 ppO2",
   "settings_conflict_field_loopO2Max": "回路最高 ppO2",

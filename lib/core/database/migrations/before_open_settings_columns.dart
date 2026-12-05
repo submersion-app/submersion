@@ -79,6 +79,10 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // diver_settings (issue #5275).
     await _assertDecoZoneColumns();
 
+    // v415 backstop: the map overlay switches on diver_settings (issue
+    // #5356).
+    await _assertMapOverlayColumns();
+
     // v387 backstop: diver_settings.ccr_setpoint_switch_depth and
     // dive_plans.setpoint_switch_off (issue #3793).
     await _assertCcrSetpointSwitchColumns();

@@ -351,7 +351,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 411;
+  static const int currentSchemaVersion = 415;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -1955,6 +1955,10 @@ class AppDatabase extends _$AppDatabase {
     // no backfill; the floor rises to 411. Numbered 411: main holds up to
     // 409 and open work (#5291) claims 410.
     411,
+    // v415: diver_settings.map_seamarks and map_noaa_charts, the chart
+    // overlay switches (issue #5356). Defaulted off, no backfill; the floor
+    // does not move. Numbered 415: open work claims 412 to 414.
+    415,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
