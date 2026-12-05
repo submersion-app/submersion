@@ -5,6 +5,10 @@
 /// delete cascades) and syncs the delete back. While such a device is in
 /// the library, those rows and their children are left out of every export;
 /// [HeldMediaStore] remembers which, so the release can stamp them again.
+///
+/// A build before [heldTripMediaSchemaVersion] reads a photo on a trip itself
+/// (issue #1746) as unlinked and sweeps it the same way, so such a row is
+/// held too, from any device below the trip rung.
 library;
 
 import 'package:drift/drift.dart';
@@ -22,6 +26,13 @@ import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 /// `writerSchemaVersion` would delete such a row and sync the delete.
 const int heldMediaSchemaVersion = 401;
 
+/// The first schema whose builds know `media.trip_id` (issue #1746): older
+/// builds read a row on a trip and nothing else as unlinked and sweep it.
+/// Holding starts below this version. A peer between the two thresholds
+/// gets kept media late (it is held with the trip rows), never wrongly: a
+/// delete is judged by the row's own threshold.
+const int heldTripMediaSchemaVersion = 416;
+
 /// The sync entities that belong to one media row, keyed by `mediaId`. Held
 /// with their row: a build before v1.8.5 drops a child whose row is missing,
 /// and never takes it back once the row arrives.
@@ -36,17 +47,24 @@ const Set<String> heldMediaChildEntities = {
 };
 
 /// Whether a device that published [manifest] would delete media kept with
-/// no place.
+/// no place, or a photo on a trip itself.
 bool isOlderThanHeldMedia(SyncManifest manifest) =>
     (manifest.writerSchemaVersion ?? manifest.schemaVersion ?? 0) <
-    heldMediaSchemaVersion;
+    heldTripMediaSchemaVersion;
 
 /// Whether a delete stamped [hlc] of a row held here is one the diver made:
 /// its clock names the device that deleted, and [writerSchemas] (each
 /// device's schema, by id) says that device's build keeps media with no
 /// place. A delete from an older build is its orphan sweep or a delete
 /// cascade, and one from a device not known may be: the row stays.
-bool isDeliberateHeldMediaDelete(String? hlc, Map<String, int> writerSchemas) {
+///
+/// A [tripRow] (on a trip and nothing else) needs a writer on the trip rung:
+/// a build below it sweeps such a row.
+bool isDeliberateHeldMediaDelete(
+  String? hlc,
+  Map<String, int> writerSchemas, {
+  bool tripRow = false,
+}) {
   if (hlc == null || hlc.isEmpty) return false;
   final String deviceId;
   try {
@@ -55,7 +73,10 @@ bool isDeliberateHeldMediaDelete(String? hlc, Map<String, int> writerSchemas) {
     return false;
   }
   final schema = writerSchemas[deviceId];
-  return schema != null && schema >= heldMediaSchemaVersion;
+  final threshold = tripRow
+      ? heldTripMediaSchemaVersion
+      : heldMediaSchemaVersion;
+  return schema != null && schema >= threshold;
 }
 
 /// Whether any of [peers] other than [fencedPeerIds] would delete media kept
@@ -68,8 +89,9 @@ bool olderPeersPresent(
 );
 
 /// The media rows an export must leave out: none unless [holding]. When
-/// holding, every row kept with no dive, site or gear, each recorded in
-/// [HeldMediaStore] so the release finds it.
+/// holding, every row kept with no dive, site or gear, and every row on a
+/// trip and nothing else, each recorded in [HeldMediaStore] so the release
+/// finds it.
 Future<Set<String>> heldMediaIdsForExport(
   AppDatabase db, {
   required bool holding,
@@ -81,7 +103,7 @@ Future<Set<String>> heldMediaIdsForExport(
       await (db.selectOnly(m)
             ..addColumns([m.id])
             ..where(
-              m.retainInLibrary.equals(true) &
+              (m.retainInLibrary.equals(true) | m.tripId.isNotNull()) &
                   m.diveId.isNull() &
                   m.siteId.isNull() &
                   m.equipmentId.isNull(),
@@ -93,10 +115,13 @@ Future<Set<String>> heldMediaIdsForExport(
 }
 
 /// Whether a media [row], as an export reads it, is kept with no dive, site
-/// or gear. Checked by the row's own state as well as by the ids read at the
-/// export's start: a file kept while the export runs is not among those.
+/// or gear, or sits on a trip and nothing else (issue #1746). Checked by the
+/// row's own state as well as by the ids read at the export's start: a file
+/// kept while the export runs is not among those.
 bool isUnplacedKeptMediaRow(Map<String, dynamic> row) =>
-    (row['retainInLibrary'] == true || row['retainInLibrary'] == 1) &&
+    (row['retainInLibrary'] == true ||
+        row['retainInLibrary'] == 1 ||
+        row['tripId'] != null) &&
     row['diveId'] == null &&
     row['siteId'] == null &&
     row['equipmentId'] == null;

@@ -2237,8 +2237,13 @@ class MediaRepository {
   /// The equipment arm is what keeps an attached invoice out of the orphan
   /// sweep: it is linked to no dive and no site, so without it every gear
   /// document would be swept as unreferenced (issue #1517).
+  ///
+  /// The trip arm keeps a photo on a trip itself (issue #1746).
   static Expression<bool> isLinkedToLogbook($MediaTable m) =>
-      m.diveId.isNotNull() | m.siteId.isNotNull() | m.equipmentId.isNotNull();
+      m.diveId.isNotNull() |
+      m.siteId.isNotNull() |
+      m.equipmentId.isNotNull() |
+      m.tripId.isNotNull();
 
   /// Splits a dying dive's media (orphan-prevention spec 4.2): `doomed`
   /// rows die with the dive (dive-only; full items because the blob-delete

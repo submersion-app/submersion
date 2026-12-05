@@ -51,7 +51,7 @@ void main() {
       restampPeerWriterSchemaVersion(
         cloud,
         'old',
-        writerSchemaVersion: heldMediaSchemaVersion,
+        writerSchemaVersion: heldTripMediaSchemaVersion,
       );
 
   Future<void> keep(String id, {String? siteId, bool retain = true}) async {
