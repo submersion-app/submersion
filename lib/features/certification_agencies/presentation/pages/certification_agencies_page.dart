@@ -198,10 +198,10 @@ class _AgencyRow extends ConsumerWidget {
     final l10n = context.l10n;
     final owner = sharedBy;
     return ListTile(
-      // A built-in shows its logo (issue #5349), or its monogram while it
-      // has none (issue #1648); custom agencies keep the colour swatch they
-      // are given in the editor.
-      leading: !entry.isBuiltIn
+      // A named built-in shows its logo (issue #5349), or its monogram while
+      // it has none (issue #1648); custom agencies and Other keep a colour
+      // swatch.
+      leading: !entry.hasMark
           ? AgencySwatch(
               primary: entry.primaryColor,
               secondary: entry.secondaryColor,

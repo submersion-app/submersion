@@ -175,6 +175,19 @@ void main() {
         findsOneWidget,
         reason: 'a built-in without a logo shows its monogram, not a swatch',
       );
+      await tester.enterText(
+        find.byKey(const ValueKey('agency-picker-search')),
+        'other',
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: rowOf('Other'),
+          matching: find.byType(AgencySwatch),
+        ),
+        findsOneWidget,
+        reason: 'Other is not an agency, so it gets no monogram',
+      );
     });
 
     testWidgets('the Add agency button creates an agency', (tester) async {

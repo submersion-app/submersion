@@ -138,6 +138,35 @@ void main() {
     expect(tombstones, [custom]);
   });
 
+  test("a shared agency's levels stay visible to every diver", () async {
+    final level = await repo.createLevel(
+      diverId: 'a',
+      agencyId: custom,
+      name: 'Discovery Diver',
+      isProgression: true,
+      isShared: false,
+    );
+
+    await merger.merge(custom, CertificationAgency.idda, actingDiverId: 'a');
+
+    expect((await repo.getLevelById(level.id))?.isShared, isTrue);
+  });
+
+  test('undecodable credentials are left alone, not a failed merge', () async {
+    await insertCert('c1', diverId: 'a', agency: custom);
+    await insertCert(
+      'c2',
+      diverId: 'a',
+      agency: 'padi',
+      credentials: '[{"agency":"$custom"',
+    );
+
+    await merger.merge(custom, CertificationAgency.idda, actingDiverId: 'a');
+
+    expect(await agencyOf('certifications', 'c1'), 'idda');
+    expect(await repo.getAgencyById(custom), isNull);
+  });
+
   test('only the owner can merge, and nothing changes otherwise', () async {
     await insertCert('c1', diverId: 'b', agency: custom);
     await expectLater(

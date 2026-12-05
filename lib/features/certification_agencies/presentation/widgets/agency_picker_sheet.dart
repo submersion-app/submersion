@@ -9,6 +9,7 @@ import 'package:submersion/features/certification_agencies/presentation/certific
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_filter_bar.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What [showAgencyPicker] returns when the diver chose to add a custom
@@ -207,13 +208,25 @@ class _AgencyPickerBodyState extends ConsumerState<_AgencyPickerBody> {
     final l10n = context.l10n;
     final on = _selected.contains(e.id);
     final full = e.builtIn?.fullName ?? '';
-    final leading = AgencyLogoTile(
-      agency: e,
-      width: _logoBox,
-      height: _logoBox,
-      radius: Radii.r8,
-      badgeFontSize: _badgeFontSize,
-    );
+    // Custom agencies and Other keep the colour swatch the agencies page
+    // gives them; a named built-in shows its logo or monogram.
+    final Widget leading = e.hasMark
+        ? AgencyLogoTile(
+            agency: e,
+            width: _logoBox,
+            height: _logoBox,
+            radius: Radii.r8,
+            badgeFontSize: _badgeFontSize,
+          )
+        : SizedBox(
+            width: _logoBox,
+            child: Center(
+              child: AgencySwatch(
+                primary: e.primaryColor,
+                secondary: e.secondaryColor,
+              ),
+            ),
+          );
     final title = Text(e.localizedName(l10n));
     final subtitle = full.isEmpty ? null : Text(full);
     final key = ValueKey('agency-picker-row-${e.id}');

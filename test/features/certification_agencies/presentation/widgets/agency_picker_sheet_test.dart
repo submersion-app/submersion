@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/agency_picker_sheet.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/certification_agencies/presentation/widgets/certification_agency_dropdown.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -126,6 +127,17 @@ void main() {
     await open(tester);
     expect(find.text('Your agencies'), findsOneWidget);
     expect(find.text('Club Zurich'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Club Zurich'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.byType(AgencySwatch),
+      ),
+      findsOneWidget,
+      reason: 'custom agencies keep their colour swatch, as on the page',
+    );
   });
 
   testWidgets('no match says so and still offers a custom agency', (

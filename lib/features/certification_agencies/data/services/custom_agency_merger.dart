@@ -77,10 +77,16 @@ class CustomAgencyMerger {
   }
 
   /// The credentials JSON with every [from] agency replaced by [to], or null
-  /// when nothing in it changes.
+  /// when nothing in it changes. Undecodable text is left as it is: one bad
+  /// row must not stop every merge.
   static String? _rewriteCredentials(String? raw, String from, String to) {
     if (raw == null || raw.isEmpty) return null;
-    final decoded = jsonDecode(raw);
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
     bool names(Object? item) => item is Map && item['agency'] == from;
     if (decoded is! List || !decoded.any(names)) return null;
     return jsonEncode([
@@ -150,6 +156,10 @@ class CustomAgencyMerger {
           )..where((t) => t.id.equals(l.id))).write(
             CustomCertificationLevelsCompanion(
               agencyId: Value(to),
+              // Under a custom agency a level follows the agency's sharing;
+              // under a built-in it follows its own flag, so a shared
+              // agency's levels stay shared.
+              isShared: Value(l.isShared || existing.isShared),
               updatedAt: Value(now),
             ),
           );
