@@ -4,6 +4,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
@@ -303,8 +304,18 @@ const int labelFadeMs = 150;
   MediaIdentification track,
   int ms, {
   int maxGapMs = labelMaxGapMs,
+}) => _stretchNear(track.path, ms, maxGapMs);
+
+/// [visibleStretchAt] on [path], looking no further than [reachMs] either
+/// side of [ms] when it is given: an end further off than that is reported
+/// where the look stopped, which is all a fade [reachMs] long needs. The
+/// labels ask on every frame, so they never walk a long track end to end.
+({int startMs, int endMs})? _stretchNear(
+  List<TrackSample> path,
+  int ms,
+  int maxGapMs, {
+  int? reachMs,
 }) {
-  final path = track.path;
   if (!_within(path, ms.toDouble())) return null;
   final at = _lastAtOrBefore(path, ms.toDouble());
   if (path[at].ms != ms &&
@@ -312,12 +323,17 @@ const int labelFadeMs = 150;
       path[at + 1].ms - path[at].ms > maxGapMs) {
     return null;
   }
+  final from = reachMs == null ? null : ms - reachMs;
+  final to = reachMs == null ? null : ms + reachMs;
   var first = at;
-  while (first > 0 && path[first].ms - path[first - 1].ms <= maxGapMs) {
+  while (first > 0 &&
+      (from == null || path[first].ms > from) &&
+      path[first].ms - path[first - 1].ms <= maxGapMs) {
     first--;
   }
   var last = at;
   while (last + 1 < path.length &&
+      (to == null || path[last].ms < to) &&
       path[last + 1].ms - path[last].ms <= maxGapMs) {
     last++;
   }
@@ -358,7 +374,12 @@ List<TrackLabel> labelsAt(
     if (kind == null) continue;
     final box = smoothedBoxAt(track, ms);
     if (box == null) continue;
-    final stretch = visibleStretchAt(track, ms);
+    final stretch = _stretchNear(
+      track.path,
+      ms,
+      labelMaxGapMs,
+      reachMs: labelFadeMs,
+    );
     if (stretch == null) continue;
     final opacity = fadeOpacity(ms, stretch.startMs, stretch.endMs);
     // Drawn at 0 a label could still take a tap no one can see.
@@ -430,18 +451,32 @@ List<TrackLabel> _oneEach(List<TrackLabel> labels) {
       return byKind != 0 ? byKind : a.compareTo(b);
     });
   final kept = <int>[];
+  // A kept label is drawn as strongly as the strongest of the animal's
+  // labels it stands for: a tag's track starting under a name already
+  // shown in full must not dim the pill to its own fade (issue #5375).
+  final strength = <int, double>{};
   for (final k in rank) {
-    final sameAnimal = kept.any(
+    final j = kept.firstWhereOrNull(
       (j) => labels[j].box.iou(labels[k].box) >= sameAnimalOverlap,
     );
-    if (!sameAnimal) kept.add(k);
+    if (j == null) {
+      kept.add(k);
+      strength[k] = labels[k].opacity;
+    } else {
+      strength[j] = math.max(strength[j]!, labels[k].opacity);
+    }
   }
   // Largest first; ties keep their stored order (List.sort is not stable).
   kept.sort((a, b) {
     final byArea = labels[b].box.area.compareTo(labels[a].box.area);
     return byArea != 0 ? byArea : a.compareTo(b);
   });
-  return [for (final k in kept) labels[k]];
+  return [
+    for (final k in kept)
+      strength[k] == labels[k].opacity
+          ? labels[k]
+          : labels[k].copyWith(opacity: strength[k]),
+  ];
 }
 
 int _precedence(TrackLabelKind kind) => switch (kind) {

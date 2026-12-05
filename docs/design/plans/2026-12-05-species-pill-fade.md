@@ -24,7 +24,7 @@
 1. A gap the labels already bridge (up to `labelMaxGapMs`) must not dip the opacity mid-track: Task 1 test.
 2. A stretch shorter than 300 ms peaks below 1 at its middle and never exceeds it: Task 1 test.
 3. An export run split because the pill flipped sides keeps full strength at the split: Task 3 test.
-4. An export clip whose first frame lands mid-stretch shows the pill at full strength, not fading in at the clip start: Task 3 test.
+4. A fish in view from the video's first frame fades in from 0 ms in the export, as the viewer draws it (an export always covers the whole video, so no clip starts mid-stretch): Task 3 test.
 5. Paused exactly on a stretch's first sample, no invisible but tappable pill: a label at opacity 0 is not emitted (Task 1 test).
 
 ---
@@ -112,7 +112,7 @@ Expected: the new tests fail (no `Opacity` found).
     - A run 1000 to 3000 in stretch 1000 to 3000: first slice starts at 1000, the levels rise to 6 by 1150, there is exactly one level-6 slice, from at most 1150 to at least 2850, the levels fall after it, and no slice ends after 3000. Slices are contiguous where non-zero.
     - A run 1500 to 2500 inside stretch 1000 to 3000 (a side-flip split or a clip starting mid-stretch): one slice `(1500, 2500, 6)`.
     - A stretch 1000 to 1200 (under 300 ms): no slice reaches level 6.
-  - `species_label_runs_test.dart`: a run of `track('a')` (1000 to 2000) has `stretchStartMs 1000` and `stretchEndMs 2000`. Two runs split by a side flip share the same stretch edges. A clip whose `ms 0` is mid-track has `stretchStartMs` at or before 0.
+  - `species_label_runs_test.dart`: a run of `track('a')` (1000 to 2000) has `stretchStartMs 1000` and `stretchEndMs 2000`. Two runs split by a side flip share the same stretch edges. A fish in view from 0 ms has `stretchStartMs` 0 and a run starting at 0; a run that begins its stretch starts at the stretch's first sample.
   - `overlay_timeline_builder_test.dart`: update the "a named fish is a line, a dot and a pill" expectations: each sprite kind now has its full image plus up to `exportFadeLevels - 1` faded images, and every placement's `[startMs, endMs)` lies inside its run. Add: no two placements of one sprite kind for one run overlap in time.
 
 - [ ] **Step 2: Run to verify they fail**
@@ -121,7 +121,7 @@ Run: `flutter test test/features/media/presentation/export/label_fade_slices_tes
 Expected: compile errors for the new names; the builder test fails on counts.
 
 - [ ] **Step 3: Implement.**
-  - `speciesLabelRuns`: when a run opens, look up its track in `shown` by `identificationId` and keep `visibleStretchAt(track, ms)`; `close` passes the edges to `LabelRun`.
+  - `speciesLabelRuns`: when a run opens, look up its track in `shown` by `identificationId` and keep `visibleStretchAt(track, ms)`; `close` passes the edges to `LabelRun`. A run that begins its stretch starts at the stretch's first sample, its first key held, so the name fades in from nothing rather than on the 100 ms key grid.
   - `labelFadeSlices`: as specified under Interfaces.
   - Builder: for each run, call `labelFadeSlices` with the run's and stretch's edges, and for each slice add the line, dot and pill placements with `startMs`/`endMs` from the slice and the run's full key lists. Draw sprites through a cache keyed by sprite kind and level: level 6 is the existing image; a lower level draws the same widget inside `Opacity(opacity: level / exportFadeLevels)`. Keep progress counting one `step()` per run.
 

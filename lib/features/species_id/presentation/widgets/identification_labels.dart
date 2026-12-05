@@ -203,9 +203,11 @@ class IdentificationLabels extends ConsumerWidget {
   }
 
   /// [child] drawn at [opacity]: a label fading in or out at its track's
-  /// ends (issue #5375). In full it is drawn as is.
+  /// ends (issue #5375). Always wrapped, so the parts under it keep their
+  /// place as the label reaches full strength; in full it paints its child
+  /// directly, with no layer.
   Widget _faded(double opacity, Widget child) =>
-      opacity < 1 ? Opacity(opacity: opacity, child: child) : child;
+      Opacity(opacity: opacity, child: child);
 
   /// A labelled part: a button while it takes taps, else see-through to
   /// what is under it.

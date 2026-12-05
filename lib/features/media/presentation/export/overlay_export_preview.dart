@@ -285,7 +285,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
   /// [child] at [opacity], as the viewer draws a label fading in or out
   /// (issue #5375).
   Widget _faded(double opacity, Widget child) =>
-      opacity < 1 ? Opacity(opacity: opacity, child: child) : child;
+      Opacity(opacity: opacity, child: child);
 
   Widget? _profile(Size frame, OverlayLayout layout, ColorScheme scheme) {
     final profile = widget.sources?.profile;

@@ -82,6 +82,41 @@ void main() {
     });
   });
 
+  group('code review', () {
+    test('one animal followed twice keeps its pill at the stronger of the '
+        'two, not a blink as a tag starts', () {
+      final followed = track('a', startMs: 0, endMs: 4000);
+      final tagged =
+          track(
+            'b',
+            startMs: 2000,
+            endMs: 4000,
+            decision: IdentificationDecision.accepted,
+            decidedSpeciesId: 'sp_b',
+          ).copyWith(
+            path: [
+              for (final s in followed.path)
+                if (s.ms >= 2000) s,
+            ],
+          );
+      final label = labelsAt([followed, tagged], 2030, playing: true).single;
+      expect(label.kind, TrackLabelKind.accepted);
+      expect(label.opacity, 1);
+    });
+
+    test('a long track fades as its whole stretch says', () {
+      final long = track('l', startMs: 0, endMs: 600000);
+      for (final ms in [10, 75, 149, 300000, 599900, 599990]) {
+        final stretch = visibleStretchAt(long, ms)!;
+        expect(
+          labelsAt([long], ms, playing: true).single.opacity,
+          closeTo(fadeOpacity(ms, stretch.startMs, stretch.endMs), 1e-9),
+          reason: '$ms',
+        );
+      }
+    });
+  });
+
   test('a photo label is always at full strength', () {
     final labels = photoLabels([identification('photo')]);
     expect(labels, isNotEmpty);
