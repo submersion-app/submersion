@@ -359,6 +359,7 @@ double fadeOpacity(
 /// Each label carries its [TrackLabel.opacity]: [fadeOpacity] over its
 /// track's stretch around [ms] (issue #5375). One at 0 is left out, and an
 /// animal followed twice is drawn as strongly as the stronger of the two.
+/// A dot shown only while paused is drawn in full.
 List<TrackLabel> labelsAt(
   List<MediaIdentification> shown,
   int ms, {
@@ -385,7 +386,21 @@ List<TrackLabel> labelsAt(
       reachMs: labelFadeMs,
     );
     if (stretch == null) continue;
-    final opacity = fadeOpacity(ms, stretch.startMs, stretch.endMs);
+    // A dot shown only on a paused video is drawn in full: the fade is for
+    // what appears and disappears during playback.
+    final pausedOnly =
+        !playing &&
+        kind == TrackLabelKind.dot &&
+        labelKind(
+              track,
+              playing: true,
+              mode: mode,
+              unconfirmed: _unconfirmed(track, unconfirmedSpeciesIds),
+            ) !=
+            TrackLabelKind.dot;
+    final opacity = pausedOnly
+        ? 1.0
+        : fadeOpacity(ms, stretch.startMs, stretch.endMs);
     // Drawn at 0 a label could still take a tap no one can see.
     if (opacity <= 0) continue;
     labels.add(_label(track, kind, box, opacity: opacity));

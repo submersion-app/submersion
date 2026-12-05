@@ -103,15 +103,15 @@ Expected: the new tests fail (no `Opacity` found).
 - Consumes: `visibleStretchAt`, `fadeOpacity`, `labelFadeMs` (Task 1).
 - Produces:
   - `LabelRun.stretchStartMs` and `LabelRun.stretchEndMs` (`int`): the edges of the track stretch the run lies in. A photo run gets `stretchStartMs: -labelFadeMs` and `stretchEndMs: 1 + labelFadeMs`, so it never fades.
-  - `const int exportFadeSliceMs = 30;` and `const int exportFadeLevels = 6;`
+  - `const int exportFadeSliceMs = 30;` and `const int exportFadeLevels = 5;`
   - `typedef FadeSlice = ({int startMs, int endMs, int level});`
-  - `List<FadeSlice> labelFadeSlices({required int startMs, required int endMs, required int stretchStartMs, required int stretchEndMs, int sliceMs = exportFadeSliceMs, int levels = exportFadeLevels})`: covers `[startMs, endMs)`. Inside the fade windows (`stretchStartMs` to `+labelFadeMs`, and `stretchEndMs - labelFadeMs` to `stretchEndMs`, clipped to the run) it cuts slices of `sliceMs`; elsewhere one slice. Each slice's `level` is `(fadeOpacity(mid) * levels).round()`; level 0 slices are dropped; adjacent slices of the same level merge. `level == levels` is full strength.
+  - `List<FadeSlice> labelFadeSlices({required int startMs, required int endMs, required int stretchStartMs, required int stretchEndMs, int sliceMs = exportFadeSliceMs, int levels = exportFadeLevels})`: covers `[startMs, endMs)`. Inside the fade windows (`stretchStartMs` to `+labelFadeMs`, and `stretchEndMs - labelFadeMs` to `stretchEndMs`, clipped to the run) it cuts slices of `sliceMs`; elsewhere one slice. Each slice's `level` is `(min(fadeOpacity(start), fadeOpacity(end)) * levels).round()`, the dimmer end, so nothing is drawn on the stretch's first or last moment; level 0 slices are dropped; adjacent slices of the same level merge. `level == levels` is full strength.
 
 - [ ] **Step 1: Write the failing tests.**
   - `label_fade_slices_test.dart`:
-    - A run 1000 to 3000 in stretch 1000 to 3000: first slice starts at 1000, the levels rise to 6 by 1150, there is exactly one level-6 slice, from at most 1150 to at least 2850, the levels fall after it, and no slice ends after 3000. Slices are contiguous where non-zero.
+    - A run 1000 to 3000 in stretch 1000 to 3000: first slice starts one `exportFadeSliceMs` in (nothing on the stretch's first moment), the levels rise to 5 by 1150, there is exactly one level-5 slice, from at most 1150 to at least 2850, the levels fall after it, and no slice ends after 3000. Slices are contiguous where non-zero.
     - A run 1500 to 2500 inside stretch 1000 to 3000 (a side-flip split or a clip starting mid-stretch): one slice `(1500, 2500, 6)`.
-    - A stretch 1000 to 1200 (under 300 ms): no slice reaches level 6.
+    - A stretch 1000 to 1200 (under 300 ms): no slice reaches level 5.
   - `species_label_runs_test.dart`: a run of `track('a')` (1000 to 2000) has `stretchStartMs 1000` and `stretchEndMs 2000`. Two runs split by a side flip share the same stretch edges. A fish in view from 0 ms has `stretchStartMs` 0 and a run starting at 0; a run that begins its stretch starts at the stretch's first sample.
   - `overlay_timeline_builder_test.dart`: update the "a named fish is a line, a dot and a pill" expectations: each sprite kind now has its full image plus up to `exportFadeLevels - 1` faded images, and every placement's `[startMs, endMs)` lies inside its run. Add: no two placements of one sprite kind for one run overlap in time.
 
@@ -123,7 +123,7 @@ Expected: compile errors for the new names; the builder test fails on counts.
 - [ ] **Step 3: Implement.**
   - `speciesLabelRuns`: when a run opens, look up its track in `shown` by `identificationId` and keep `visibleStretchAt(track, ms)`; `close` passes the edges to `LabelRun`. A run that begins its stretch starts at the stretch's first sample, its first key held, so the name fades in from nothing rather than on the 100 ms key grid.
   - `labelFadeSlices`: as specified under Interfaces.
-  - Builder: for each run, call `labelFadeSlices` with the run's and stretch's edges, and for each slice add the line, dot and pill placements with `startMs`/`endMs` from the slice and the run's full key lists. Draw sprites through a cache keyed by sprite kind and level: level 6 is the existing image; a lower level draws the same widget inside `Opacity(opacity: level / exportFadeLevels)`. Keep progress counting one `step()` per run.
+  - Builder: for each run, call `labelFadeSlices` with the run's and stretch's edges, and for each slice add the line, dot and pill placements with `startMs`/`endMs` from the slice and the run's full key lists. Draw sprites through a cache keyed by sprite kind and level: level 5 is the existing image; a lower level draws the same widget inside `Opacity(opacity: level / exportFadeLevels)`. Keep progress counting one `step()` per run.
 
 - [ ] **Step 4: Run to verify they pass** (same command as Step 2, plus `test/features/media/presentation/export/photo_overlay_export_test.dart` and `overlay_export_flow_test.dart`).
 

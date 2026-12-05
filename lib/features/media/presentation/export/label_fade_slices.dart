@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
 /// How long each step of an exported name's fade lasts (issue #5375):
@@ -7,7 +9,7 @@ const int exportFadeSliceMs = 30;
 /// How many strengths an exported name is drawn at: the native compositors
 /// draw a picture only in full, so a fade is the same picture pre-drawn at
 /// 1 / [exportFadeLevels], 2 / [exportFadeLevels] and so on, up to full.
-const int exportFadeLevels = 6;
+const int exportFadeLevels = 5;
 
 /// A stretch of an exported run drawn at one strength: from [startMs] up to
 /// [endMs], at [level] of [exportFadeLevels] ([exportFadeLevels] is full).
@@ -20,8 +22,10 @@ typedef FadeSlice = ({int startMs, int endMs, int level});
 /// Inside the fade windows (the stretch's first and last [labelFadeMs]) the
 /// run is cut every [sliceMs] from the window's start, so the steps fall on
 /// the same moments whichever run they land in; elsewhere it is one slice.
-/// Each slice takes the step nearest the strength at its middle. A slice at
-/// no strength is left out, and neighbours at the same step are joined.
+/// Each slice takes the step nearest the strength at its dimmer end, so
+/// nothing is drawn on the stretch's first or last moment, as in the
+/// viewer. A slice at no strength is left out, and neighbours at the same
+/// step are joined.
 List<FadeSlice> labelFadeSlices({
   required int startMs,
   required int endMs,
@@ -46,9 +50,13 @@ List<FadeSlice> labelFadeSlices({
   for (var k = 1; k < at.length; k++) {
     final from = at[k - 1];
     final to = at[k];
-    final mid = (from + to) ~/ 2;
-    final level = (fadeOpacity(mid, stretchStartMs, stretchEndMs) * levels)
-        .round();
+    // The dimmer end's strength: a slice touching the stretch's first or
+    // last moment, where the viewer draws nothing, is left out.
+    final dimmer = math.min(
+      fadeOpacity(from, stretchStartMs, stretchEndMs),
+      fadeOpacity(to, stretchStartMs, stretchEndMs),
+    );
+    final level = (dimmer * levels).round();
     if (level <= 0) continue;
     final last = slices.isEmpty ? null : slices.last;
     if (last != null && last.level == level && last.endMs == from) {

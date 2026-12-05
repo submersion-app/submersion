@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
@@ -102,6 +103,35 @@ void main() {
       final label = labelsAt([followed, tagged], 2030, playing: true).single;
       expect(label.kind, TrackLabelKind.accepted);
       expect(label.opacity, 1);
+    });
+
+    test('every moment of a track fades as its whole stretch says, so the '
+        'nearby look starts no fade early', () {
+      final t = track('a', startMs: 1000, endMs: 2000);
+      for (var ms = 1001; ms < 2000; ms++) {
+        final labels = labelsAt([t], ms, playing: true);
+        expect(
+          labels.single.opacity,
+          closeTo(fadeOpacity(ms, 1000, 2000), 1e-9),
+          reason: '$ms',
+        );
+      }
+    });
+
+    test('a dot shown only while paused is drawn in full, not faded', () {
+      final unnamed = track('c', suggestable: false, confident: false);
+      // Paused 30 ms into its track: a playing frame draws no dot here.
+      final dot = labelsAt([unnamed], 1030, playing: false).single;
+      expect(dot.kind, TrackLabelKind.dot);
+      expect(dot.opacity, 1);
+      // All life dots every animal while playing too: those fade.
+      final allLife = labelsAt(
+        [unnamed],
+        1030,
+        playing: true,
+        mode: LabelMode.allLife,
+      ).single;
+      expect(allLife.opacity, closeTo(0.2, 1e-9));
     });
 
     test('a long track fades as its whole stretch says', () {

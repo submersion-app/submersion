@@ -25,8 +25,10 @@ void main() {
       stretchEndMs: 3000,
     );
     expectContiguous(slices);
-    expect(slices.first.startMs, 1000);
-    expect(slices.last.endMs, lessThanOrEqualTo(3000));
+    // Nothing drawn on the stretch's first moment, as in the viewer: the
+    // first slice starts one step in, and the last ends one step short.
+    expect(slices.first.startMs, 1000 + exportFadeSliceMs);
+    expect(slices.last.endMs, 3000 - exportFadeSliceMs);
     final full = slices.where((s) => s.level == exportFadeLevels).toList();
     expect(full, hasLength(1));
     expect(full.single.startMs, lessThanOrEqualTo(1000 + labelFadeMs));
