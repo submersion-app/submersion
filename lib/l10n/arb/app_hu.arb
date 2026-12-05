@@ -1647,7 +1647,12 @@
   "common_action_delete": "Törlés",
   "connections_title": "Kapcsolatok",
   "connections_mode_around": "Egy elem körül",
-  "connections_mode_map": "Teljes térkép",
+  "connections_mode_map": "Minden",
+  "connections_appearance_subtitle": "Szín, elrendezés, feliratok, vonalak",
+  "connections_appearance_title": "Megjelenés",
+  "connections_mode_aroundHint": "Igazítsd a térképet egy búvártárs, merülőhely, út vagy bármi más köré.",
+  "connections_mode_mapHint": "Kész térképek arról, hogyan kapcsolódnak a búvártársaid, merülőhelyeid, útjaid és felszerelésed.",
+  "connections_whatToShow_title": "Mit mutasson",
   "connections_tab_view": "Nézet",
   "connections_tab_filter": "Szűrő",
   "connections_tab_filterCount": "Szűrő ({count})",
@@ -1659,9 +1664,17 @@
     }
   },
   "connections_tab_details": "Részletek",
-  "connections_presets_title": "Előbeállítások",
   "connections_preset_circle": "Búvárkör",
   "connections_preset_where": "Ki hol merül",
+  "connections_presetInfo_gearRoad": "Felszerelés, az utak, amelyeken veled volt, és a búvárközpontok.",
+  "connections_presetInfo_reef": "Merülőhelyek, fajok és az ott végzett merüléstípusok.",
+  "connections_presetInfo_travel": "Búvártársak, utak és merülőhelyek, mind összekötve.",
+  "connections_presetInfo_centers": "Búvárközpontok és a búvártársak, akikkel ott merültél.",
+  "connections_presetInfo_gear": "Felszerelés, amelyet ugyanazokon a merüléseken használtál.",
+  "connections_presetInfo_life": "Merülőhelyek és a fajok, amelyeket ott láttál.",
+  "connections_presetInfo_trips": "A búvártársaid és az utak, amelyeken együtt voltatok.",
+  "connections_presetInfo_where": "A búvártársaid és a merülőhelyek, ahol együtt merültetek.",
+  "connections_presetInfo_circle": "Búvártársak, akik együtt merültek.",
   "connections_preset_trips": "Utak és emberek",
   "connections_preset_life": "Merülőhelyek fajok szerint",
   "connections_preset_gear": "Együtt használt felszerelés",
@@ -1671,8 +1684,9 @@
   "connections_preset_gearRoad": "Felszerelés úton",
   "connections_preset_edited": "módosítva",
   "connections_editor_title": "Egyéni térkép",
-  "connections_editor_kinds": "Típusok",
-  "connections_editor_links": "Kapcsolatok",
+  "connections_editor_buildTitle": "Saját összeállítás",
+  "connections_editor_kinds": "Megjelenítés",
+  "connections_editor_links": "Összekötés",
   "connections_editor_link": "{a} és {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1684,7 +1698,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{Legalább 1 közös merülés} other{Legalább {count} közös merülés}}",
+  "connections_editor_minShared": "{count, plural, =1{Csak ahol legalább 1 közös merülés van} other{Csak ahol legalább {count} közös merülés van}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1709,7 +1723,9 @@
   "connections_savedMap_badge": "Mentett térkép",
   "connections_around_searchHint": "Búvártársak, helyek, utak és más keresése",
   "connections_around_centredOn": "Középpontban",
-  "connections_around_hops": "Lépések",
+  "connections_around_hops": "Hatótáv",
+  "connections_reach_steps": "{count, plural, =1{{count} lépés} other{{count} lépés}}",
+  "connections_reach_direct": "Közvetlen",
   "connections_around_show": "Megjelenítés",
   "connections_caption_circle": "Egy vonal két búvártársat köt össze, akik együtt merültek.",
   "connections_caption_where": "Egy vonal azt jelenti, hogy azzal a társsal merültél azon a helyen.",
@@ -1753,7 +1769,6 @@
   "connections_highlight_byKind": "Típus",
   "connections_highlight_groups": "Csoportok",
   "connections_highlight_recency": "Frissesség",
-  "connections_display_title": "Megjelenítés",
   "connections_layout_title": "Elrendezés",
   "connections_layout_web": "Háló",
   "connections_layout_radial": "Sugaras",
@@ -1833,7 +1848,6 @@
   "connections_filter_none": "Nincs aktív szűrő.",
   "connections_loading": "Kapcsolatok betöltése",
   "connections_tooltip_relayout": "Újrarendezés",
-  "connections_tooltip_showWholeWeb": "Vissza a teljes térképhez",
   "connections_filterBar_edges": "{count, plural, =1{1 kapcsolat} other{{count} kapcsolat}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19683,8 +19697,8 @@
   "info_term_colourBy_body": "A típus minden pontot aszerint színez, mi az, a csoportok az együtt merülő csoportokat, a frissesség pedig halványítja a régóta nem használt kapcsolatokat.",
   "info_term_weightedEdges_label": "Súlyozott kapcsolatok",
   "info_term_weightedEdges_body": "A vastagabb vonal több közös merülést jelent az általa összekötött két pont között.",
-  "info_term_hops_label": "Lépések",
-  "info_term_hops_body": "Hány kapcsolatnyira terjed a nézet a kiválasztott ponttól. Egy lépés csak a közvetlen kapcsolatait mutatja.",
+  "info_term_hops_label": "Hatótáv",
+  "info_term_hops_body": "Milyen messzire ér a térkép a középpontjától. A Közvetlen azt mutatja, ami közös merülésben van vele; a 2 lépés hozzáadja azt, ami ezekkel van közös merülésben.",
   "info_term_lastStop_label": "Utolsó megálló",
   "info_term_lastStop_body": "A legsekélyebb dekómegálló mélysége. A mélyebb utolsó megálló hullámzásban könnyebben tartható, de tovább tart.",
   "info_term_ascentStages_label": "Emelkedési szakaszok",

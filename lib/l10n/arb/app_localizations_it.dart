@@ -15,7 +15,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_around_centredOn => 'Centrata su';
 
   @override
-  String get connections_around_hops => 'Passi';
+  String get connections_around_hops => 'Portata';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passi',
+      one: '$count passo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Diretto';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le linee più spesse indicano più immersioni.';
 
   @override
-  String get connections_editor_kinds => 'Tipi';
+  String get connections_editor_kinds => 'Mostra';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Collegamenti';
+  String get connections_editor_links => 'Collega';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Almeno $count immersioni in comune',
-      one: 'Almeno 1 immersione in comune',
+      other: 'Solo dove condividono almeno $count immersioni',
+      one: 'Solo dove condividono almeno 1 immersione',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Mappa personalizzata';
+
+  @override
+  String get connections_editor_buildTitle => 'Crea la tua';
 
   @override
   String get connections_filter_allFilters => 'Tutti i filtri';
@@ -140,7 +157,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_mode_around => 'Attorno a un elemento';
 
   @override
-  String get connections_mode_map => 'Mappa completa';
+  String get connections_mode_map => 'Tutto';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Colore, disposizione, etichette, linee';
+
+  @override
+  String get connections_appearance_title => 'Aspetto';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Centra la mappa su un compagno, un sito, un viaggio o altro.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Mappe pronte di come si collegano i tuoi compagni, siti, viaggi e attrezzatura.';
+
+  @override
+  String get connections_whatToShow_title => 'Cosa mostrare';
 
   @override
   String get connections_preset_centers => 'Centri e persone';
@@ -173,7 +208,40 @@ class AppLocalizationsIt extends AppLocalizations {
   String get connections_preset_where => 'Chi si immerge dove';
 
   @override
-  String get connections_presets_title => 'Predefiniti';
+  String get connections_presetInfo_gearRoad =>
+      'L\'attrezzatura, i viaggi in cui è venuta e i diving center.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Siti, specie e i tipi di immersione che hai fatto lì.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Compagni, viaggi e siti, tutti collegati.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'I diving center e i compagni con cui ti sei immerso lì.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Attrezzatura usata nelle stesse immersioni.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'I siti e le specie che hai visto lì.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'I tuoi compagni e i viaggi che avete fatto insieme.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'I tuoi compagni e i siti dove vi siete immersi insieme.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Compagni che si sono immersi insieme.';
 
   @override
   String get connections_savedMap_badge => 'Mappa salvata';
@@ -280,9 +348,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Attualità';
-
-  @override
-  String get connections_display_title => 'Visualizzazione';
 
   @override
   String get connections_layout_title => 'Disposizione';
@@ -5872,9 +5937,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Ridisponi';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Torna alla mappa completa';
 
   @override
   String connections_filterBar_edges(int count) {
@@ -68171,11 +68233,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Una linea più spessa significa più immersioni condivise dai due punti che unisce.';
 
   @override
-  String get info_term_hops_label => 'Salti';
+  String get info_term_hops_label => 'Portata';
 
   @override
   String get info_term_hops_body =>
-      'Quanti legami dal punto scelto raggiunge la vista. Un salto mostra solo le connessioni dirette.';
+      'Fin dove arriva la mappa dal suo centro. Diretto mostra ciò che condivide un\'immersione con esso; 2 passi aggiunge ciò che condivide un\'immersione con quelli.';
 
   @override
   String get info_term_lastStop_label => 'Ultima sosta';

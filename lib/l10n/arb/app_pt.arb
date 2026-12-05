@@ -1647,7 +1647,12 @@
   "common_action_delete": "Excluir",
   "connections_title": "Ligações",
   "connections_mode_around": "À volta de um elemento",
-  "connections_mode_map": "Mapa completo",
+  "connections_mode_map": "Tudo",
+  "connections_appearance_subtitle": "Cor, disposição, etiquetas, linhas",
+  "connections_appearance_title": "Aparência",
+  "connections_mode_aroundHint": "Centre o mapa num parceiro, local, viagem ou qualquer outra coisa.",
+  "connections_mode_mapHint": "Mapas prontos de como se ligam os seus parceiros, locais, viagens e equipamento.",
+  "connections_whatToShow_title": "O que mostrar",
   "connections_tab_view": "Vista",
   "connections_tab_filter": "Filtro",
   "connections_tab_filterCount": "Filtro ({count})",
@@ -1659,9 +1664,17 @@
     }
   },
   "connections_tab_details": "Detalhes",
-  "connections_presets_title": "Predefinições",
   "connections_preset_circle": "Círculo de mergulho",
   "connections_preset_where": "Quem mergulha onde",
+  "connections_presetInfo_gearRoad": "Equipamento, as viagens em que foi e os centros de mergulho.",
+  "connections_presetInfo_reef": "Locais, espécies e os tipos de mergulho que fez lá.",
+  "connections_presetInfo_travel": "Parceiros, viagens e locais, todos ligados.",
+  "connections_presetInfo_centers": "Centros de mergulho e os parceiros com quem mergulhou lá.",
+  "connections_presetInfo_gear": "Equipamento que usou nos mesmos mergulhos.",
+  "connections_presetInfo_life": "Locais e as espécies que viu lá.",
+  "connections_presetInfo_trips": "Os seus parceiros e as viagens que fizeram juntos.",
+  "connections_presetInfo_where": "Os seus parceiros e os locais onde mergulharam juntos.",
+  "connections_presetInfo_circle": "Parceiros que mergulharam juntos.",
   "connections_preset_trips": "Viagens e pessoas",
   "connections_preset_life": "Locais por espécies",
   "connections_preset_gear": "Equipamento em conjunto",
@@ -1671,8 +1684,9 @@
   "connections_preset_gearRoad": "Equipamento em viagem",
   "connections_preset_edited": "editado",
   "connections_editor_title": "Mapa personalizado",
-  "connections_editor_kinds": "Tipos",
-  "connections_editor_links": "Ligações",
+  "connections_editor_buildTitle": "Crie o seu",
+  "connections_editor_kinds": "Mostrar",
+  "connections_editor_links": "Ligar",
   "connections_editor_link": "{a} com {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1684,7 +1698,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{Pelo menos {count} mergulho em comum} other{Pelo menos {count} mergulhos em comum}}",
+  "connections_editor_minShared": "{count, plural, =1{Só onde partilham pelo menos {count} mergulho} other{Só onde partilham pelo menos {count} mergulhos}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1709,7 +1723,9 @@
   "connections_savedMap_badge": "Mapa guardado",
   "connections_around_searchHint": "Pesquisar parceiros, locais, viagens e outros",
   "connections_around_centredOn": "Centrado em",
-  "connections_around_hops": "Passos",
+  "connections_around_hops": "Alcance",
+  "connections_reach_steps": "{count, plural, =1{{count} passo} other{{count} passos}}",
+  "connections_reach_direct": "Direto",
   "connections_around_show": "Mostrar",
   "connections_caption_circle": "Uma linha liga dois parceiros que mergulharam juntos.",
   "connections_caption_where": "Uma linha indica que você mergulhou nesse local com esse parceiro.",
@@ -1753,7 +1769,6 @@
   "connections_highlight_byKind": "Tipo",
   "connections_highlight_groups": "Grupos",
   "connections_highlight_recency": "Antiguidade",
-  "connections_display_title": "Visualização",
   "connections_layout_title": "Disposição",
   "connections_layout_web": "Rede",
   "connections_layout_radial": "Radial",
@@ -1833,7 +1848,6 @@
   "connections_filter_none": "Nenhum filtro ativo.",
   "connections_loading": "A carregar ligações",
   "connections_tooltip_relayout": "Reorganizar",
-  "connections_tooltip_showWholeWeb": "Voltar ao mapa completo",
   "connections_filterBar_edges": "{count, plural, =1{{count} ligação} other{{count} ligações}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19683,8 +19697,8 @@
   "info_term_colourBy_body": "Tipo colore cada ponto conforme o que é, grupos colore os conjuntos que mergulham juntos e recência esbate as ligações sem mergulhos recentes.",
   "info_term_weightedEdges_label": "Ligações ponderadas",
   "info_term_weightedEdges_body": "Uma linha mais grossa significa mais mergulhos partilhados pelos dois pontos que une.",
-  "info_term_hops_label": "Saltos",
-  "info_term_hops_body": "Quantas ligações a partir do ponto escolhido a vista alcança. Um salto mostra só as ligações diretas.",
+  "info_term_hops_label": "Alcance",
+  "info_term_hops_body": "Até onde o mapa chega a partir do centro. Direto mostra o que partilha um mergulho com ele; 2 passos acrescenta o que partilha um mergulho com esses.",
   "info_term_lastStop_label": "Última paragem",
   "info_term_lastStop_body": "A profundidade da paragem de descompressão mais rasa. Uma última paragem mais funda é mais fácil de manter com ondulação, mas demora mais.",
   "info_term_ascentStages_label": "Fases da subida",

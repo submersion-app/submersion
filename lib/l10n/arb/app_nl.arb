@@ -1647,7 +1647,12 @@
   "common_action_delete": "Verwijderen",
   "connections_title": "Verbindingen",
   "connections_mode_around": "Rond één item",
-  "connections_mode_map": "Volledige kaart",
+  "connections_mode_map": "Alles",
+  "connections_appearance_subtitle": "Kleur, indeling, labels, lijnen",
+  "connections_appearance_title": "Weergave",
+  "connections_mode_aroundHint": "Centreer de kaart op een buddy, duikplek, reis of iets anders.",
+  "connections_mode_mapHint": "Kant-en-klare kaarten van hoe je buddy's, duikplekken, reizen en uitrusting samenhangen.",
+  "connections_whatToShow_title": "Wat te tonen",
   "connections_tab_view": "Weergave",
   "connections_tab_filter": "Filter",
   "connections_tab_filterCount": "Filter ({count})",
@@ -1659,9 +1664,17 @@
     }
   },
   "connections_tab_details": "Details",
-  "connections_presets_title": "Voorinstellingen",
   "connections_preset_circle": "Duikkring",
   "connections_preset_where": "Wie duikt waar",
+  "connections_presetInfo_gearRoad": "Uitrusting, de reizen waarop die mee ging en de duikcentra.",
+  "connections_presetInfo_reef": "Duikplekken, soorten en de duiktypen die je daar deed.",
+  "connections_presetInfo_travel": "Buddy's, reizen en duikplekken, allemaal verbonden.",
+  "connections_presetInfo_centers": "Duikcentra en de buddy's met wie je daar dook.",
+  "connections_presetInfo_gear": "Uitrusting die je bij dezelfde duiken gebruikte.",
+  "connections_presetInfo_life": "Duikplekken en de soorten die je daar zag.",
+  "connections_presetInfo_trips": "Je buddy's en de reizen die jullie samen hebben gemaakt.",
+  "connections_presetInfo_where": "Je buddy's en de duikplekken waar jullie samen hebben gedoken.",
+  "connections_presetInfo_circle": "Buddy's die samen hebben gedoken.",
   "connections_preset_trips": "Reizen en mensen",
   "connections_preset_life": "Duikplekken naar soorten",
   "connections_preset_gear": "Uitrusting samen",
@@ -1671,8 +1684,9 @@
   "connections_preset_gearRoad": "Uitrusting onderweg",
   "connections_preset_edited": "bewerkt",
   "connections_editor_title": "Eigen kaart",
-  "connections_editor_kinds": "Soorten",
-  "connections_editor_links": "Koppelingen",
+  "connections_editor_buildTitle": "Zelf samenstellen",
+  "connections_editor_kinds": "Tonen",
+  "connections_editor_links": "Verbinden",
   "connections_editor_link": "{a} met {b}",
   "@connections_editor_link": {
     "placeholders": {
@@ -1684,7 +1698,7 @@
       }
     }
   },
-  "connections_editor_minShared": "{count, plural, =1{Minstens 1 gedeelde duik} other{Minstens {count} gedeelde duiken}}",
+  "connections_editor_minShared": "{count, plural, =1{Alleen waar ze minstens 1 duik delen} other{Alleen waar ze minstens {count} duiken delen}}",
   "@connections_editor_minShared": {
     "placeholders": {
       "count": {
@@ -1709,7 +1723,9 @@
   "connections_savedMap_badge": "Opgeslagen kaart",
   "connections_around_searchHint": "Zoek buddy's, duikplekken, reizen en meer",
   "connections_around_centredOn": "Gecentreerd op",
-  "connections_around_hops": "Stappen",
+  "connections_around_hops": "Bereik",
+  "connections_reach_steps": "{count, plural, =1{{count} stap} other{{count} stappen}}",
+  "connections_reach_direct": "Direct",
   "connections_around_show": "Tonen",
   "connections_caption_circle": "Een lijn verbindt twee buddy's die samen hebben gedoken.",
   "connections_caption_where": "Een lijn betekent dat je met die buddy op die duikplek hebt gedoken.",
@@ -1753,7 +1769,6 @@
   "connections_highlight_byKind": "Soort",
   "connections_highlight_groups": "Groepen",
   "connections_highlight_recency": "Recentheid",
-  "connections_display_title": "Weergave",
   "connections_layout_title": "Indeling",
   "connections_layout_web": "Web",
   "connections_layout_radial": "Radiaal",
@@ -1833,7 +1848,6 @@
   "connections_filter_none": "Geen filters actief.",
   "connections_loading": "Verbindingen laden",
   "connections_tooltip_relayout": "Opnieuw schikken",
-  "connections_tooltip_showWholeWeb": "Terug naar de hele kaart",
   "connections_filterBar_edges": "{count, plural, =1{1 verbinding} other{{count} verbindingen}}",
   "@connections_filterBar_edges": {
     "placeholders": {
@@ -19683,8 +19697,8 @@
   "info_term_colourBy_body": "Soort kleurt elk punt naar wat het is, groepen kleurt de clusters die samen duiken, en recentheid vervaagt verbanden waar lang niet mee is gedoken.",
   "info_term_weightedEdges_label": "Gewogen verbanden",
   "info_term_weightedEdges_body": "Een dikkere lijn betekent meer gedeelde duiken tussen de twee punten die hij verbindt.",
-  "info_term_hops_label": "Stappen",
-  "info_term_hops_body": "Hoeveel verbanden ver vanaf het gekozen punt de weergave reikt. Eén stap toont alleen de directe verbanden.",
+  "info_term_hops_label": "Bereik",
+  "info_term_hops_body": "Hoe ver de kaart vanaf het middelpunt reikt. Direct toont wat een duik ermee deelt; 2 stappen voegt toe wat een duik deelt met die.",
   "info_term_lastStop_label": "Laatste stop",
   "info_term_lastStop_body": "De diepte van de ondiepste decostop. Een diepere laatste stop is bij deining makkelijker vast te houden, maar duurt langer.",
   "info_term_ascentStages_label": "Opstijgfases",

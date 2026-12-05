@@ -15,7 +15,21 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_around_centredOn => 'Középpontban';
 
   @override
-  String get connections_around_hops => 'Lépések';
+  String get connections_around_hops => 'Hatótáv';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lépés',
+      one: '$count lépés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Közvetlen';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A vastagabb vonal több merülést jelent.';
 
   @override
-  String get connections_editor_kinds => 'Típusok';
+  String get connections_editor_kinds => 'Megjelenítés';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Kapcsolatok';
+  String get connections_editor_links => 'Összekötés';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Legalább $count közös merülés',
-      one: 'Legalább 1 közös merülés',
+      other: 'Csak ahol legalább $count közös merülés van',
+      one: 'Csak ahol legalább 1 közös merülés van',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Egyéni térkép';
+
+  @override
+  String get connections_editor_buildTitle => 'Saját összeállítás';
 
   @override
   String get connections_filter_allFilters => 'Összes szűrő';
@@ -140,7 +157,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_mode_around => 'Egy elem körül';
 
   @override
-  String get connections_mode_map => 'Teljes térkép';
+  String get connections_mode_map => 'Minden';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Szín, elrendezés, feliratok, vonalak';
+
+  @override
+  String get connections_appearance_title => 'Megjelenés';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Igazítsd a térképet egy búvártárs, merülőhely, út vagy bármi más köré.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Kész térképek arról, hogyan kapcsolódnak a búvártársaid, merülőhelyeid, útjaid és felszerelésed.';
+
+  @override
+  String get connections_whatToShow_title => 'Mit mutasson';
 
   @override
   String get connections_preset_centers => 'Központok és emberek';
@@ -173,7 +208,40 @@ class AppLocalizationsHu extends AppLocalizations {
   String get connections_preset_where => 'Ki hol merül';
 
   @override
-  String get connections_presets_title => 'Előbeállítások';
+  String get connections_presetInfo_gearRoad =>
+      'Felszerelés, az utak, amelyeken veled volt, és a búvárközpontok.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Merülőhelyek, fajok és az ott végzett merüléstípusok.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Búvártársak, utak és merülőhelyek, mind összekötve.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Búvárközpontok és a búvártársak, akikkel ott merültél.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Felszerelés, amelyet ugyanazokon a merüléseken használtál.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Merülőhelyek és a fajok, amelyeket ott láttál.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'A búvártársaid és az utak, amelyeken együtt voltatok.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'A búvártársaid és a merülőhelyek, ahol együtt merültetek.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Búvártársak, akik együtt merültek.';
 
   @override
   String get connections_savedMap_badge => 'Mentett térkép';
@@ -280,9 +348,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Frissesség';
-
-  @override
-  String get connections_display_title => 'Megjelenítés';
 
   @override
   String get connections_layout_title => 'Elrendezés';
@@ -5856,9 +5921,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Újrarendezés';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Vissza a teljes térképhez';
 
   @override
   String connections_filterBar_edges(int count) {
@@ -67758,11 +67820,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A vastagabb vonal több közös merülést jelent az általa összekötött két pont között.';
 
   @override
-  String get info_term_hops_label => 'Lépések';
+  String get info_term_hops_label => 'Hatótáv';
 
   @override
   String get info_term_hops_body =>
-      'Hány kapcsolatnyira terjed a nézet a kiválasztott ponttól. Egy lépés csak a közvetlen kapcsolatait mutatja.';
+      'Milyen messzire ér a térkép a középpontjától. A Közvetlen azt mutatja, ami közös merülésben van vele; a 2 lépés hozzáadja azt, ami ezekkel van közös merülésben.';
 
   @override
   String get info_term_lastStop_label => 'Utolsó megálló';

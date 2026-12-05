@@ -15,7 +15,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connections_around_centredOn => 'Zentriert auf';
 
   @override
-  String get connections_around_hops => 'Schritte';
+  String get connections_around_hops => 'Reichweite';
+
+  @override
+  String connections_reach_steps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schritte',
+      one: '$count Schritt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get connections_reach_direct => 'Direkt';
 
   @override
   String connections_around_kindChip(String kind, int count) {
@@ -97,7 +111,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dickere Linien bedeuten mehr Tauchgänge.';
 
   @override
-  String get connections_editor_kinds => 'Arten';
+  String get connections_editor_kinds => 'Anzeigen';
 
   @override
   String connections_editor_link(String a, String b) {
@@ -105,15 +119,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get connections_editor_links => 'Verbindungen';
+  String get connections_editor_links => 'Verbinden';
 
   @override
   String connections_editor_minShared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mindestens $count gemeinsame Tauchgänge',
-      one: 'Mindestens 1 gemeinsamer Tauchgang',
+      other: 'Nur wo sie mindestens $count gemeinsame Tauchgänge haben',
+      one: 'Nur wo sie mindestens 1 gemeinsamen Tauchgang haben',
     );
     return '$_temp0';
   }
@@ -123,6 +137,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connections_editor_title => 'Eigene Karte';
+
+  @override
+  String get connections_editor_buildTitle => 'Eigene erstellen';
 
   @override
   String get connections_filter_allFilters => 'Alle Filter';
@@ -140,7 +157,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connections_mode_around => 'Rund um einen Eintrag';
 
   @override
-  String get connections_mode_map => 'Gesamte Karte';
+  String get connections_mode_map => 'Alles';
+
+  @override
+  String get connections_appearance_subtitle =>
+      'Farbe, Anordnung, Beschriftungen, Linien';
+
+  @override
+  String get connections_appearance_title => 'Darstellung';
+
+  @override
+  String get connections_mode_aroundHint =>
+      'Zentriere die Karte auf einen Buddy, einen Tauchplatz, eine Reise oder etwas anderes.';
+
+  @override
+  String get connections_mode_mapHint =>
+      'Fertige Karten, die zeigen, wie deine Buddys, Tauchplätze, Reisen und Ausrüstung zusammenhängen.';
+
+  @override
+  String get connections_whatToShow_title => 'Was angezeigt wird';
 
   @override
   String get connections_preset_centers => 'Basen und Personen';
@@ -173,7 +208,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get connections_preset_where => 'Wer taucht wo';
 
   @override
-  String get connections_presets_title => 'Vorlagen';
+  String get connections_presetInfo_gearRoad =>
+      'Ausrüstung, die Reisen, auf denen sie dabei war, und die Tauchbasen.';
+
+  @override
+  String get connections_presetInfo_reef =>
+      'Tauchplätze, Arten und die Tauchgangsarten dort.';
+
+  @override
+  String get connections_presetInfo_travel =>
+      'Buddys, Reisen und Tauchplätze, alle miteinander verbunden.';
+
+  @override
+  String get connections_presetInfo_centers =>
+      'Tauchbasen und die Buddys, mit denen du dort getaucht bist.';
+
+  @override
+  String get connections_presetInfo_gear =>
+      'Ausrüstung, die du bei denselben Tauchgängen benutzt hast.';
+
+  @override
+  String get connections_presetInfo_life =>
+      'Tauchplätze und die Arten, die du dort gesehen hast.';
+
+  @override
+  String get connections_presetInfo_trips =>
+      'Deine Buddys und die Reisen, die ihr zusammen gemacht habt.';
+
+  @override
+  String get connections_presetInfo_where =>
+      'Deine Buddys und die Tauchplätze, an denen ihr zusammen getaucht seid.';
+
+  @override
+  String get connections_presetInfo_circle =>
+      'Buddys, die zusammen getaucht sind.';
 
   @override
   String get connections_savedMap_badge => 'Gespeicherte Karte';
@@ -281,9 +349,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connections_highlight_recency => 'Aktualität';
-
-  @override
-  String get connections_display_title => 'Darstellung';
 
   @override
   String get connections_layout_title => 'Anordnung';
@@ -5870,9 +5935,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get connections_tooltip_relayout => 'Neu anordnen';
-
-  @override
-  String get connections_tooltip_showWholeWeb => 'Zurück zur ganzen Karte';
 
   @override
   String connections_filterBar_edges(int count) {
@@ -68026,11 +68088,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Eine dickere Linie bedeutet mehr gemeinsame Tauchgänge der beiden verbundenen Punkte.';
 
   @override
-  String get info_term_hops_label => 'Schritte';
+  String get info_term_hops_label => 'Reichweite';
 
   @override
   String get info_term_hops_body =>
-      'Wie viele Verbindungen vom gewählten Punkt aus die Ansicht reicht. Ein Schritt zeigt nur die direkten Verbindungen.';
+      'Wie weit die Karte von ihrer Mitte aus reicht. Direkt zeigt, was einen Tauchgang mit ihr teilt; 2 Schritte fügen hinzu, was einen Tauchgang mit diesen teilt.';
 
   @override
   String get info_term_lastStop_label => 'Letzter Stopp';
