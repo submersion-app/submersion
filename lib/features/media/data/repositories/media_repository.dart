@@ -1888,14 +1888,16 @@ class MediaRepository {
     }
   }
 
-  /// Local paths of the rows kept with no dive, site or gear (issue #5122).
+  /// Local paths of the rows kept with no dive, site, gear (issue #5122) or
+  /// trip (issue #1746).
   Future<Set<String>> getLinkedLocalPathsUnplaced() async {
     try {
       final result = await _db
           .customSelect(
             'SELECT local_path FROM media '
             'WHERE dive_id IS NULL AND site_id IS NULL '
-            'AND equipment_id IS NULL AND retain_in_library = 1 '
+            'AND equipment_id IS NULL AND trip_id IS NULL '
+            'AND retain_in_library = 1 '
             'AND local_path IS NOT NULL',
           )
           .get();

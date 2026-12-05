@@ -78,6 +78,27 @@ void main() {
     expect(await isPending(id), isFalse);
   });
 
+  test('a kept photo on a trip is not one kept with no place', () async {
+    await media.createMedia(
+      MediaItem(
+        id: 'kept-on-trip',
+        tripId: 'T',
+        retainInLibrary: true,
+        filePath: '/k.jpg',
+        localPath: '/k.jpg',
+        mediaType: MediaType.photo,
+        takenAt: DateTime.utc(2026, 4, 12),
+        createdAt: DateTime.utc(2026, 4, 12),
+        updatedAt: DateTime.utc(2026, 4, 12),
+      ),
+    );
+
+    expect(
+      await media.getLinkedLocalPathsUnplaced(),
+      isNot(contains('/k.jpg')),
+    );
+  });
+
   group('MediaUnlinkService.unlinkFromTrip', () {
     late List<String> deleted;
     late MediaUnlinkService service;
