@@ -67,7 +67,8 @@ Uri buildCatalogueCorrectionUrl({
   final c = correction;
   final fields = <String, String>{
     'suggested': c.suggested,
-    'current': c.current,
+    // "Something else" has no current value to quote.
+    'current': ?_filled(c.current),
     'source': ?_filled(c.source),
     'note': ?_filled(c.note),
   };
@@ -77,7 +78,7 @@ Uri buildCatalogueCorrectionUrl({
     'record_id': c.recordId,
     'record': '${c.maker} ${c.model} (${c.type.name})',
     'field': '${c.fieldLabel} (${c.fieldKey})',
-    'current': f['current']!,
+    'current': ?f['current'],
     'suggested': f['suggested']!,
     'source': ?f['source'],
     'note': ?f['note'],

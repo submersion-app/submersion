@@ -67,6 +67,20 @@ void main() {
       expect(uri.queryParameters.containsKey('note'), isFalse);
     });
 
+    test('leaves out a blank current value (code review)', () {
+      final uri = buildCatalogueCorrectionUrl(
+        correction: correction.copyWith(
+          fieldLabel: 'Something else',
+          fieldKey: 'other',
+          current: '',
+        ),
+        locale: 'en',
+        appVersion: '1',
+      );
+      expect(uri.queryParameters.containsKey('current'), isFalse);
+      expect(uri.queryParameters['suggested'], '1250');
+    });
+
     test('trims a long note first and keeps the record whole', () {
       final uri = buildCatalogueCorrectionUrl(
         correction: correction.copyWith(note: 'x' * 20000),
