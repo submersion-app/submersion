@@ -502,6 +502,10 @@ class DiverRepository {
           'SELECT id FROM equipment WHERE diver_id = ?',
           [id],
         )).toSet(),
+        // The photos on the diver's trips themselves (issue #1746).
+        tripIds: (await _idsOf('SELECT id FROM trips WHERE diver_id = ?', [
+          id,
+        ])).toSet(),
         buddyIds: (await _idsOf('SELECT id FROM buddies WHERE diver_id = ?', [
           id,
         ])).toSet(),

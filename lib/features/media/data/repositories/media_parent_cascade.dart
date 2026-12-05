@@ -20,12 +20,16 @@ class DyingMediaParents {
     this.diveIds = const {},
     this.siteIds = const {},
     this.equipmentIds = const {},
+    this.tripIds = const {},
     this.buddyIds = const {},
   });
 
   final Set<String> diveIds;
   final Set<String> siteIds;
   final Set<String> equipmentIds;
+
+  /// Trips whose own photos (issue #1746) lose their home.
+  final Set<String> tripIds;
 
   /// Buddies whose signatures would lose their signer. A signer is not a
   /// logbook link, so it never keeps a row alive or dooms one.
@@ -35,6 +39,7 @@ class DyingMediaParents {
       diveIds.isEmpty &&
       siteIds.isEmpty &&
       equipmentIds.isEmpty &&
+      tripIds.isEmpty &&
       buddyIds.isEmpty;
 }
 
@@ -47,6 +52,7 @@ class MediaSurvivor {
     this.diveId,
     this.siteId,
     this.equipmentId,
+    this.tripId,
     this.signerId,
   });
 
@@ -54,6 +60,7 @@ class MediaSurvivor {
   final String? diveId;
   final String? siteId;
   final String? equipmentId;
+  final String? tripId;
   final String? signerId;
 }
 
@@ -117,14 +124,15 @@ bool mediaRowLivesOn(MediaData row, DyingMediaParents parents) =>
     (row.diveId != null && !parents.diveIds.contains(row.diveId)) ||
     (row.siteId != null && !parents.siteIds.contains(row.siteId)) ||
     (row.equipmentId != null &&
-        !parents.equipmentIds.contains(row.equipmentId));
+        !parents.equipmentIds.contains(row.equipmentId)) ||
+    (row.tripId != null && !parents.tripIds.contains(row.tripId));
 
 /// Reads what a deletion of [parents] does to media. Call it before the
 /// deletion: afterwards ON DELETE SET NULL has already cleared the links
 /// this classifies by.
 ///
-/// A row is doomed when it has at least one logbook link (dive, site or
-/// equipment) and every one of them is dying: the same "linked to the
+/// A row is doomed when it has at least one logbook link (dive, site,
+/// equipment or trip) and every one of them is dying: the same "linked to the
 /// logbook" definition as `MediaRepository.isLinkedToLogbook`. Anything else
 /// the query reaches survives, with its dying links named.
 Future<MediaCascadePlan> planMediaCascade(
@@ -152,13 +160,17 @@ Future<MediaCascadePlan> planMediaCascade(
   await reach(parents.diveIds, (m, c) => m.diveId.isIn(c));
   await reach(parents.siteIds, (m, c) => m.siteId.isIn(c));
   await reach(parents.equipmentIds, (m, c) => m.equipmentId.isIn(c));
+  await reach(parents.tripIds, (m, c) => m.tripId.isIn(c));
   await reach(parents.buddyIds, (m, c) => m.signerId.isIn(c));
 
   final doomed = <domain.MediaItem>[];
   final survivors = <MediaSurvivor>[];
   for (final row in byId.values) {
     final linked =
-        row.diveId != null || row.siteId != null || row.equipmentId != null;
+        row.diveId != null ||
+        row.siteId != null ||
+        row.equipmentId != null ||
+        row.tripId != null;
     if (linked && !mediaRowLivesOn(row, parents)) {
       doomed.add(mediaItemFromRow(row));
     } else {
@@ -168,6 +180,7 @@ Future<MediaCascadePlan> planMediaCascade(
           diveId: _dyingOf(row.diveId, parents.diveIds),
           siteId: _dyingOf(row.siteId, parents.siteIds),
           equipmentId: _dyingOf(row.equipmentId, parents.equipmentIds),
+          tripId: _dyingOf(row.tripId, parents.tripIds),
           signerId: _dyingOf(row.signerId, parents.buddyIds),
         ),
       );
@@ -260,6 +273,7 @@ Future<void> unlinkMediaFromDeletedParents(
           'dive_id = NULLIF(dive_id, ?), '
           'site_id = NULLIF(site_id, ?), '
           'equipment_id = NULLIF(equipment_id, ?), '
+          'trip_id = NULLIF(trip_id, ?), '
           'signer_id = NULLIF(signer_id, ?), '
           'updated_at = ? '
           'WHERE id = ?',
@@ -267,6 +281,7 @@ Future<void> unlinkMediaFromDeletedParents(
             Variable<String>(s.diveId),
             Variable<String>(s.siteId),
             Variable<String>(s.equipmentId),
+            Variable<String>(s.tripId),
             Variable<String>(s.signerId),
             Variable<int>(now),
             Variable<String>(s.id),

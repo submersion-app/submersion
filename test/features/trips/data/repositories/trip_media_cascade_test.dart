@@ -1,0 +1,216 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/app_sql_functions.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/local_cache_database.dart';
+import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
+import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart';
+import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
+
+import '../../../../helpers/test_database.dart';
+
+/// Deleting a trip treats the photos on the trip itself (issue #1746) the
+/// way deleting a site treats site photos; a side trip's move to its parent.
+void main() {
+  late AppDatabase db;
+  late LocalCacheDatabase cacheDb;
+  late MediaDeletionCoordinator coordinator;
+  late TripRepository trips;
+  const t = 1000;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    cacheDb = LocalCacheDatabase(
+      NativeDatabase.memory(setup: registerAppSqlFunctions),
+    );
+    final queue = MediaTransferQueueRepository(database: cacheDb);
+    coordinator = MediaDeletionCoordinator(
+      mediaRepository: MediaRepository(),
+      queue: () => queue,
+    );
+    trips = TripRepository(mediaDeletionCoordinator: coordinator);
+    await db
+        .into(db.divers)
+        .insert(
+          const DiversCompanion(
+            id: Value('diver-a'),
+            name: Value('A'),
+            isDefault: Value(true),
+            createdAt: Value(t),
+            updatedAt: Value(t),
+          ),
+        );
+  });
+
+  tearDown(() async {
+    await cacheDb.close();
+    await tearDownTestDatabase();
+  });
+
+  Future<void> trip(String id, {String? parent, String diver = 'diver-a'}) => db
+      .into(db.trips)
+      .insert(
+        TripsCompanion.insert(
+          id: id,
+          diverId: Value(diver),
+          name: id,
+          startDate: t,
+          endDate: t + 1,
+          parentTripId: Value(parent),
+          createdAt: t,
+          updatedAt: t,
+        ),
+      );
+
+  Future<void> site(String id) => db
+      .into(db.diveSites)
+      .insert(
+        DiveSitesCompanion.insert(id: id, name: id, createdAt: t, updatedAt: t),
+      );
+
+  Future<String> photo({
+    String? tripId,
+    String? siteId,
+    String? diveId,
+    bool retain = false,
+  }) async => (await MediaRepository().createMedia(
+    MediaItem(
+      id: '',
+      tripId: tripId,
+      siteId: siteId,
+      diveId: diveId,
+      retainInLibrary: retain,
+      filePath: '/photos/x.jpg',
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2026, 4, 12),
+      createdAt: DateTime.utc(2026, 4, 12),
+      updatedAt: DateTime.utc(2026, 4, 12),
+    ),
+  )).id;
+
+  Future<MediaItem?> read(String id) => MediaRepository().getMediaById(id);
+
+  Future<bool> isPending(String id) async =>
+      (await SyncRepository().getPendingRecords()).any(
+        (r) => r.entityType == 'media' && r.recordId == id,
+      );
+
+  Future<bool> isTombstoned(String id) async =>
+      (await SyncRepository().getAllDeletions()).any(
+        (d) => d.entityType == 'media' && d.recordId == id,
+      );
+
+  test('deleting a trip deletes its trip-only photos', () async {
+    await trip('t1');
+    final id = await photo(tripId: 't1');
+
+    await trips.deleteTrip('t1');
+
+    expect(await read(id), isNull);
+    expect(await isTombstoned(id), isTrue);
+  });
+
+  test('a trip photo with a site survives with trip_id cleared and a pending '
+      'mark', () async {
+    await trip('t1');
+    await site('s1');
+    final id = await photo(tripId: 't1', siteId: 's1');
+    await SyncRepository().clearPendingRecords();
+
+    await trips.deleteTrip('t1');
+
+    final row = await read(id);
+    expect(row, isNotNull);
+    expect(row!.tripId, isNull);
+    expect(row.siteId, 's1');
+    expect(await isPending(id), isTrue);
+  });
+
+  test('a kept trip photo survives', () async {
+    await trip('t1');
+    final id = await photo(tripId: 't1', retain: true);
+
+    await trips.deleteTrip('t1');
+
+    expect((await read(id))!.tripId, isNull);
+  });
+
+  test('deleting a side trip moves its photos to the parent', () async {
+    await trip('p');
+    await trip('c', parent: 'p');
+    final id = await photo(tripId: 'c');
+    await SyncRepository().clearPendingRecords();
+
+    await trips.deleteTrip('c');
+
+    expect((await read(id))!.tripId, 'p');
+    expect(await isPending(id), isTrue);
+  });
+
+  test('deleting a parent trip leaves its side trip its photos', () async {
+    await trip('p');
+    await trip('c', parent: 'p');
+    final id = await photo(tripId: 'c');
+
+    await trips.deleteTrip('p');
+
+    expect((await read(id))!.tripId, 'c');
+  });
+
+  test('deleting a site keeps a photo still on a trip', () async {
+    await trip('t1');
+    await site('s1');
+    final id = await photo(tripId: 't1', siteId: 's1');
+
+    await SiteRepository(
+      mediaDeletionCoordinator: coordinator,
+    ).deleteSite('s1');
+
+    final row = await read(id);
+    expect(row, isNotNull);
+    expect(row!.tripId, 't1');
+  });
+
+  test("deleting a diver takes their trips' photos", () async {
+    await db
+        .into(db.divers)
+        .insert(
+          const DiversCompanion(
+            id: Value('diver-b'),
+            name: Value('B'),
+            createdAt: Value(t),
+            updatedAt: Value(t),
+          ),
+        );
+    await trip('tb', diver: 'diver-b');
+    final id = await photo(tripId: 'tb');
+
+    await DiverRepository(
+      mediaDeletionCoordinator: coordinator,
+    ).deleteDiver('diver-b');
+
+    expect(await read(id), isNull);
+  });
+
+  test('countTripOnlyMedia counts only rows the delete would remove', () async {
+    await trip('t1');
+    await trip('c', parent: 't1');
+    await site('s1');
+    await photo(tripId: 't1');
+    await photo(tripId: 't1');
+    await photo(tripId: 't1', siteId: 's1');
+    await photo(tripId: 't1', retain: true);
+    await photo(tripId: 'c');
+
+    expect(await countTripOnlyMedia(db, 't1'), 2);
+    // A side trip's photos move to its parent: none go.
+    expect(await countTripOnlyMedia(db, 'c'), 0);
+  });
+}

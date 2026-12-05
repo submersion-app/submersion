@@ -18,7 +18,12 @@ import 'package:submersion/features/dive_log/data/repositories/dive_times_sql.da
 import 'package:submersion/features/divers/data/repositories/item_shares_repository.dart';
 import 'package:submersion/features/divers/data/repositories/profile_hides_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
+import 'package:submersion/features/media/data/repositories/media_parent_cascade.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media_store/data/media_deletion_coordinator.dart';
+import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -36,8 +41,22 @@ import 'package:submersion/features/documents/data/repositories/document_reposit
 import 'package:submersion/features/documents/domain/entities/document.dart';
 
 class TripRepository {
-  TripRepository({ItineraryDayRepository? itineraryDays})
-    : _itineraryDays = itineraryDays ?? ItineraryDayRepository();
+  /// [mediaDeletionCoordinator] is a test seam, as on `SiteRepository`:
+  /// production builds the default over the media transfer queue.
+  TripRepository({
+    ItineraryDayRepository? itineraryDays,
+    MediaDeletionCoordinator? mediaDeletionCoordinator,
+  }) : _itineraryDays = itineraryDays ?? ItineraryDayRepository(),
+       _coordinator = mediaDeletionCoordinator;
+
+  /// Deletes the photos only a deleted trip held (issue #1746).
+  final MediaDeletionCoordinator? _coordinator;
+  MediaDeletionCoordinator get _mediaDeletionCoordinator =>
+      _coordinator ??
+      MediaDeletionCoordinator(
+        mediaRepository: MediaRepository(),
+        queue: () => MediaTransferQueueRepository(),
+      );
 
   AppDatabase get _db => DatabaseService.instance.database;
 
@@ -344,6 +363,7 @@ class TripRepository {
       }
       _log.info('Deleting trip: $id');
       final now = DateTime.now().millisecondsSinceEpoch;
+      var mediaPlan = MediaCascadePlan.empty;
 
       await _db.transaction(() async {
         // Delete child records with non-nullable FKs first
@@ -365,6 +385,9 @@ class TripRepository {
         // A side trip's dives go back to its larger trip, and a larger
         // trip's side trips become trips of their own (issue #3658).
         await detachSideTripsForDelete(_db, _syncRepository, [id], now: now);
+        // The photos on the trip itself (issue #1746), read before the
+        // delete clears their link; a side trip's moved to its parent above.
+        mediaPlan = await planTripMediaCascade(_db, [id]);
         // Every profile's dives lose the trip, stamped and marked pending.
         await clearDiveTripLinks(_db, _syncRepository, [id], now: now);
         // Its documents go with it, tombstoned (issue #2613).
@@ -375,6 +398,12 @@ class TripRepository {
         await _syncRepository.logDeletion(entityType: 'trips', recordId: id);
       });
 
+      await applyTripMediaCascade(
+        db: _db,
+        sync: _syncRepository,
+        coordinator: _mediaDeletionCoordinator,
+        plan: mediaPlan,
+      );
       SyncEventBus.notifyLocalChange();
       _log.info('Deleted trip: $id');
       return true;

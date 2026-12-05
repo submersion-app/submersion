@@ -2274,7 +2274,10 @@ class MediaRepository {
       // Any surviving link keeps the row: a photo the site gallery still
       // shows, or an invoice still filed against a piece of gear.
       final keep =
-          row.retainInLibrary || row.siteId != null || row.equipmentId != null;
+          row.retainInLibrary ||
+          row.siteId != null ||
+          row.equipmentId != null ||
+          row.tripId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2357,7 +2360,10 @@ class MediaRepository {
     final unlinkIds = <String>[];
     for (final row in rows) {
       final keep =
-          row.retainInLibrary || row.diveId != null || row.equipmentId != null;
+          row.retainInLibrary ||
+          row.diveId != null ||
+          row.equipmentId != null ||
+          row.tripId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2413,7 +2419,10 @@ class MediaRepository {
     final unlinkIds = <String>[];
     for (final row in rows) {
       final keep =
-          row.retainInLibrary || row.diveId != null || row.siteId != null;
+          row.retainInLibrary ||
+          row.diveId != null ||
+          row.siteId != null ||
+          row.tripId != null;
       if (keep) {
         unlinkIds.add(row.id);
       } else {
@@ -2649,7 +2658,7 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.siteId != null || row.equipmentId != null) {
+      if (row.siteId != null || row.equipmentId != null || row.tripId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2672,7 +2681,7 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.diveId != null || row.equipmentId != null) {
+      if (row.diveId != null || row.equipmentId != null || row.tripId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
@@ -2694,7 +2703,7 @@ class MediaRepository {
     final deletable = <String>[];
     final keptIds = <String>[];
     for (final row in rows) {
-      if (row.diveId != null || row.siteId != null) {
+      if (row.diveId != null || row.siteId != null || row.tripId != null) {
         keptIds.add(row.id);
       } else {
         deletable.add(row.id);
