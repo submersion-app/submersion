@@ -1185,14 +1185,14 @@ void main() {
       );
     });
 
-    for (final size in const [Size(390, 844)]) {
+    for (final size in const [Size(360, 640), Size(375, 667), Size(390, 844)]) {
       testWidgets('the first map cards show without dragging at $size', (
         tester,
       ) async {
         await _pump(tester, size: size);
         await tester.pumpAndSettle();
         final card = find.byKey(const ValueKey('preset-circle'));
-        expect(tester.getTopLeft(card).dy, lessThan(size.height));
+        expect(tester.getBottomLeft(card).dy, lessThanOrEqualTo(size.height));
       });
     }
   });

@@ -116,8 +116,13 @@ Eric chose A, and chose to tidy the app bar as part of it.
 
 - The sheet opens at 38% of the body (today 22%), so the heading, the mode
   switch, its hint and the first row of map cards show without dragging.
-- Snap sizes become 22%, 38% and 50%; the minimum (12%) and maximum (85%)
-  are unchanged. A diver who wants the larger map drags down to 22%.
+- On a short phone 38% is not enough (a 640 px phone needs about 50%), so
+  the sheet opens at 38% or, when that is too short, as tall as it takes to
+  show the first row of map cards, never past 50%. Eric chose this after
+  the final review measured the gap.
+- Snap sizes become 22%, the opening size and 50%; the minimum (12%) and
+  maximum (85%) are unchanged. A diver who wants the larger map drags down
+  to 22%.
 - Selecting a node still raises the sheet to 50% when it is lower.
 - The graph still fits into the space above the sheet; check it at both
   common phone heights with the sheet at 38%.

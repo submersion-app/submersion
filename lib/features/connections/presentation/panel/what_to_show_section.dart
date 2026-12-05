@@ -44,7 +44,7 @@ class WhatToShowSection extends ConsumerWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: Spacing.s12),
+        const SizedBox(height: Spacing.s8),
         if (around)
           AroundControls(graph: graph)
         else ...const [PresetGrid(), SizedBox(height: Spacing.s8), MapEditor()],

@@ -111,11 +111,26 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
 
   /// The phone sheet's height as a fraction of the body; the canvas fits
   /// the graph into the space above it. It opens tall enough to show the
-  /// mode, its hint and the first map cards; a diver who wants more map
-  /// drags it down to [_sheetLow].
+  /// mode, its hint and the first map cards ([_openingFor]); a diver who
+  /// wants more map drags it down to [_sheetLow].
   double _sheetExtent = _sheetInitial;
   static const double _sheetInitial = 0.38;
   static const double _sheetLow = 0.22;
+  static const double _sheetHalf = 0.5;
+
+  /// How far into the sheet the first row of map cards ends, at text scale
+  /// 1: handle, tabs, heading, mode switch, its hint and one card row.
+  static const double _sheetToFirstCards = 300;
+
+  /// The opening size, fixed on the first phone layout: [_sheetInitial] on
+  /// a typical phone, taller on a short one so the first map cards still
+  /// show without a drag, never past [_sheetHalf].
+  double? _sheetOpening;
+
+  static double _openingFor(double bodyHeight, TextScaler scaler) =>
+      (scaler.scale(_sheetToFirstCards) / bodyHeight)
+          .clamp(_sheetInitial, _sheetHalf)
+          .toDouble();
 
   /// True until a deep link has been written to the view. Riverpod forbids
   /// provider writes inside initState, so the write waits for the first
@@ -591,31 +606,44 @@ class _ConnectionsPageState extends ConsumerState<ConnectionsPage>
             ],
           )
         : LayoutBuilder(
-            builder: (context, constraints) => Stack(
-              children: [
-                Positioned.fill(
-                  child: canvasArea(_sheetExtent * constraints.maxHeight),
-                ),
-                DraggableScrollableSheet(
-                  key: const ValueKey('connections-sheet'),
-                  controller: _sheet,
-                  initialChildSize: _sheetInitial,
-                  minChildSize: 0.12,
-                  maxChildSize: 0.85,
-                  snap: true,
-                  snapSizes: const [_sheetLow, _sheetInitial, 0.5],
-                  builder: (context, scrollController) => ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
-                    ),
-                    child: panel(
-                      scrollController: scrollController,
-                      compact: true,
+            builder: (context, constraints) {
+              final opening = _sheetOpening ??= _openingFor(
+                constraints.maxHeight,
+                MediaQuery.textScalerOf(context),
+              );
+              // Until the sheet reports its size, the canvas makes room for
+              // the size it opens at.
+              if (!_sheet.isAttached) _sheetExtent = opening;
+              return Stack(
+                children: [
+                  Positioned.fill(
+                    child: canvasArea(_sheetExtent * constraints.maxHeight),
+                  ),
+                  DraggableScrollableSheet(
+                    key: const ValueKey('connections-sheet'),
+                    controller: _sheet,
+                    initialChildSize: opening,
+                    minChildSize: 0.12,
+                    maxChildSize: 0.85,
+                    snap: true,
+                    snapSizes: [
+                      _sheetLow,
+                      if (opening < _sheetHalf) opening,
+                      _sheetHalf,
+                    ],
+                    builder: (context, scrollController) => ClipRRect(
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(16),
+                      ),
+                      child: panel(
+                        scrollController: scrollController,
+                        compact: true,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            },
           );
 
     return Scaffold(
