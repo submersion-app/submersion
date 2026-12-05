@@ -193,12 +193,49 @@ void main() {
     final handle = tester.ensureSemantics();
     await _pump(tester, locale: const Locale('ja'));
     final label = tester
-        .getSemantics(find.bySemanticsLabel(RegExp('\u56fa\u5b9a\u4e2d')))
+        .getSemantics(find.bySemanticsLabel(RegExp('\u30d4\u30f3\u7559\u3081')))
         .label;
     // The date itself may hold a comma; the separator before "pinned" must
-    // be the locale's own.
-    expect(label, isNot(contains(', \u56fa\u5b9a\u4e2d')));
-    expect(label, contains('\u3001\u56fa\u5b9a\u4e2d'));
+    // be the locale's own, and the word the one the Pin action uses.
+    expect(label, isNot(contains(', \u30d4\u30f3\u7559\u3081')));
+    expect(label, contains('\u3001\u30d4\u30f3\u7559\u3081'));
     handle.dispose();
+  });
+
+  testWidgets('a day without a backup is not a screen reader stop', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    expect(find.bySemanticsLabel('21'), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'1 backup$')), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('the month title announces itself when it changes', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Nov 2026')),
+      isSemantics(isLiveRegion: true),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('right to left puts the pin at the start, the count at the end', (
+    tester,
+  ) async {
+    await _pump(tester, locale: const Locale('he'));
+    final cell = tester.getCenter(_cell(19));
+    final pin = tester.getCenter(
+      find.descendant(of: _cell(19), matching: find.byIcon(Icons.push_pin)),
+    );
+    final count = tester.getCenter(
+      find.descendant(of: _cell(19), matching: find.text('2')),
+    );
+    expect(pin.dx, greaterThan(cell.dx));
+    expect(count.dx, lessThan(cell.dx));
   });
 }

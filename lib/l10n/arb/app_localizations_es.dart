@@ -61560,7 +61560,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String backup_calendar_dayLabelPinned(String label) {
-    return '$label, fijada';
+    return '$label, anclada';
   }
 
   @override

@@ -147,6 +147,26 @@ void main() {
     expect(find.text('row dec5'), findsOneWidget);
   });
 
+  testWidgets('a reload keeps a month the diver paged to', (tester) async {
+    final dec5 = _rec('dec5', DateTime(2026, 12, 5, 2));
+    final nov18 = _rec('nov18', DateTime(2026, 11, 18, 2));
+    final sep10 = _rec('sep10', DateTime(2026, 9, 10, 2));
+    await _pump(tester, [dec5, nov18, sep10]);
+
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_left));
+    await tester.pumpAndSettle();
+    await tester.tap(_day(2026, 11, 18));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithIcon(IconButton, Icons.chevron_left));
+    await tester.pumpAndSettle();
+    expect(find.text('Oct 2026'), findsOneWidget);
+
+    // Retention prunes the selected day while the diver looks at October.
+    await tester.pumpWidget(_app([dec5, sep10]));
+    await tester.pumpAndSettle();
+    expect(find.text('Oct 2026'), findsOneWidget);
+  });
+
   testWidgets('a wide layout puts the day beside the month', (tester) async {
     final history = [_rec('dec5', DateTime(2026, 12, 5, 2))];
 

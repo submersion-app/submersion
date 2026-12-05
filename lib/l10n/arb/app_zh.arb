@@ -17910,7 +17910,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{1 个备份} other{{count} 个备份}}",
   "backup_calendar_dayLabel": "{date}，{count, plural, =1{1 个备份} other{{count} 个备份}}",
   "backup_calendar_nextMonth": "下个月",
-  "backup_calendar_dayLabelPinned": "{label}，已固定",
+  "backup_calendar_dayLabelPinned": "{label}，已置顶",
   "backup_calendar_previousMonth": "上个月",
   "backup_history_view_calendar": "日历",
   "backup_history_view_list": "列表",

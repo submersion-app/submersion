@@ -18046,7 +18046,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{1件のバックアップ} other{{count}件のバックアップ}}",
   "backup_calendar_dayLabel": "{date}、{count, plural, =1{1件のバックアップ} other{{count}件のバックアップ}}",
   "backup_calendar_nextMonth": "次の月",
-  "backup_calendar_dayLabelPinned": "{label}、固定中",
+  "backup_calendar_dayLabelPinned": "{label}、ピン留め済み",
   "backup_calendar_previousMonth": "前の月",
   "backup_history_view_calendar": "カレンダー",
   "backup_history_view_list": "リスト",

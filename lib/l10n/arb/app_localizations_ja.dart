@@ -58950,7 +58950,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String backup_calendar_dayLabelPinned(String label) {
-    return '$label、固定中';
+    return '$label、ピン留め済み';
   }
 
   @override

@@ -45,7 +45,9 @@ class _BackupCalendarViewState extends State<BackupCalendarView> {
   }
 
   /// Regroups the history and keeps the selection on a day that still has
-  /// a backup: a delete or restore reloads the history under it.
+  /// a backup: a delete or restore reloads the history under it. The month
+  /// follows the new selection only when the old one was on screen, so a
+  /// diver who paged away keeps their place.
   void _reconcile() {
     _days = groupBackupsByDay(widget.history);
     final selected = _selected;
@@ -55,7 +57,8 @@ class _BackupCalendarViewState extends State<BackupCalendarView> {
           : newestBackupDay(_days, inMonth: _month);
       final next = inMonth ?? newestBackupDay(_days);
       _selected = next;
-      if (next != null) _month = monthOf(next);
+      final wasShown = selected == null || monthOf(selected) == _month;
+      if (next != null && wasShown) _month = monthOf(next);
     }
     final bounds = backupMonthBounds(_days);
     if (bounds != null) {

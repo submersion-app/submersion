@@ -98,10 +98,14 @@ class BackupCalendarMonth extends ConsumerWidget {
                 onPressed: onPrevious,
               ),
               Expanded(
-                child: Text(
-                  units.formatMonthYear(firstOfMonth),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleMedium,
+                // Announced when the arrows change it.
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    units.formatMonthYear(firstOfMonth),
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleMedium,
+                  ),
                 ),
               ),
               IconButton(
@@ -179,11 +183,15 @@ class _DayCell extends StatelessWidget {
     final day = this.day;
     final number = '${date.day}';
     if (day == null) {
-      return Center(
-        child: Text(
-          number,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: scheme.onSurfaceVariant,
+      // Not a screen reader stop: it holds nothing and cannot be tapped,
+      // and a backup day's label carries the full date.
+      return ExcludeSemantics(
+        child: Center(
+          child: Text(
+            number,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ),
       );
@@ -223,8 +231,8 @@ class _DayCell extends StatelessWidget {
                 ),
               ),
               if (day.count >= 2)
-                Positioned(
-                  right: Spacing.s4,
+                PositionedDirectional(
+                  end: Spacing.s4,
                   bottom: Spacing.s2,
                   child: Text(
                     day.count > 9 ? '9+' : '${day.count}',
@@ -232,8 +240,8 @@ class _DayCell extends StatelessWidget {
                   ),
                 ),
               if (day.hasPinned)
-                Positioned(
-                  left: Spacing.s4,
+                PositionedDirectional(
+                  start: Spacing.s4,
                   top: Spacing.s4,
                   child: Icon(
                     Icons.push_pin,

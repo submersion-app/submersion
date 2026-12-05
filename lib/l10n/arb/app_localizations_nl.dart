@@ -61125,7 +61125,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String backup_calendar_dayLabelPinned(String label) {
-    return '$label, vastgezet';
+    return '$label, vastgemaakt';
   }
 
   @override

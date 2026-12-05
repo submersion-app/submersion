@@ -17910,7 +17910,7 @@
   "backup_calendar_dayHeading": "{date} · {count, plural, =1{1 copia de seguridad} other{{count} copias de seguridad}}",
   "backup_calendar_dayLabel": "{date}, {count, plural, =1{1 copia de seguridad} other{{count} copias de seguridad}}",
   "backup_calendar_nextMonth": "Mes siguiente",
-  "backup_calendar_dayLabelPinned": "{label}, fijada",
+  "backup_calendar_dayLabelPinned": "{label}, anclada",
   "backup_calendar_previousMonth": "Mes anterior",
   "backup_history_view_calendar": "Calendario",
   "backup_history_view_list": "Lista",

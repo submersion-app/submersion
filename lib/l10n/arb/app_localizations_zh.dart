@@ -57669,7 +57669,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String backup_calendar_dayLabelPinned(String label) {
-    return '$label，已固定';
+    return '$label，已置顶';
   }
 
   @override
