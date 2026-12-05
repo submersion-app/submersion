@@ -124,6 +124,24 @@ void main() {
       );
     });
 
+    testWidgets('a long headline wraps centred inside the side margins', (
+      tester,
+    ) async {
+      await _pumpFiltered(tester, ServiceDueFilter.withinDays, days: 14);
+      final headline = find.textContaining(
+        'equipment due for service within 14 days',
+      );
+      expect(tester.widget<Text>(headline).textAlign, TextAlign.center);
+      final subtitle = find.text(
+        'Nothing is overdue or due in the next 14 days.',
+      );
+      expect(tester.widget<Text>(subtitle).textAlign, TextAlign.center);
+      final screen = tester.getRect(find.byType(EquipmentListContent));
+      final box = tester.getRect(headline);
+      expect(box.left - screen.left, greaterThanOrEqualTo(16));
+      expect(screen.right - box.right, greaterThanOrEqualTo(16));
+    });
+
     testWidgets('the active chip names the window and clears the choice', (
       tester,
     ) async {
