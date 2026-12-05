@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_list_content.dart';
+import 'package:submersion/features/trips/presentation/widgets/upcoming_trip_stripe.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
 
 import '../../../../helpers/test_app.dart';
@@ -95,5 +96,53 @@ void main() {
       tester.getRect(find.byType(RecordListChevron)).center.dy,
       closeTo(card.center.dy, 0.5),
     );
+  });
+
+  // Upcoming trips carry a stripe on the card's leading edge (#5384).
+  group('upcoming stripe', () {
+    Future<void> pump(
+      WidgetTester tester, {
+      bool? isUpcoming,
+      bool isSelected = false,
+    }) => tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => _TestSettingsNotifier()),
+        ],
+        child: isUpcoming == null
+            ? TripListTile(tripWithStats: _trip, onTap: () {})
+            : TripListTile(
+                tripWithStats: _trip,
+                isUpcoming: isUpcoming,
+                isSelected: isSelected,
+                onTap: () {},
+              ),
+      ),
+    );
+
+    testWidgets('an upcoming trip carries the stripe', (tester) async {
+      await pump(tester, isUpcoming: true);
+      expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
+    });
+
+    testWidgets('a tile is not upcoming by default', (tester) async {
+      await pump(tester);
+      expect(find.byKey(upcomingTripStripeKey), findsNothing);
+    });
+
+    testWidgets('a selected upcoming trip keeps both fill and stripe', (
+      tester,
+    ) async {
+      await pump(tester, isUpcoming: true, isSelected: true);
+      expect(find.byKey(upcomingTripStripeKey), findsOneWidget);
+      final scheme = Theme.of(
+        tester.element(find.byType(TripListTile)),
+      ).colorScheme;
+      expect(
+        tester.widget<Card>(find.byType(Card)).color,
+        scheme.primaryContainer.withValues(alpha: 0.5),
+      );
+    });
   });
 }
