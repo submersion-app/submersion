@@ -226,7 +226,11 @@ void main() {
     expect(find.byType(OverlayImageLayer), findsNothing);
   });
 
-  testWidgets('depth overlay needs a selection', (tester) async {
+  testWidgets('depth follows the map view, with no site selected', (
+    tester,
+  ) async {
+    // Since #5356 depth is drawn for whatever the map shows, not around the
+    // selected site.
     await _pump(
       tester,
       sites: [SiteWithDiveCount(site: _site(), diveCount: 3)],
@@ -234,7 +238,7 @@ void main() {
         seascapeAppearance: SeascapeAppearance(mapDepthOverlay: true),
       ),
     );
-    expect(find.byType(OverlayImageLayer), findsNothing);
+    expect(find.byType(OverlayImageLayer), findsOneWidget);
   });
 
   testWidgets('info card terrain button morphs the pane to 3D in place', (
