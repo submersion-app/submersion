@@ -117,7 +117,7 @@ void main() {
     durationSeconds: 3000,
     samples: [
       pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0.0),
-      pigeon.ProfileSample(timeSeconds: 30, depthMeters: 12.0),
+      pigeon.ProfileSample(timeSeconds: 120, depthMeters: 12.0),
     ],
     tanks: [],
     gasMixes: [],

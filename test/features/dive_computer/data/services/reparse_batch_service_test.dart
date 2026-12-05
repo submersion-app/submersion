@@ -5,6 +5,7 @@ import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_service.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -44,6 +45,7 @@ class _WriteFault extends ReparseService {
     required String? libdivecomputerVersion,
     Uint8List? rawData,
     Uint8List? rawFingerprint,
+    bool registerTransmitters = true,
     Iterable<HandSetChange> replaceHandSet = const [],
   }) {
     if (sourceRowId == failingSource) throw StateError('disk full');
@@ -57,6 +59,7 @@ class _WriteFault extends ReparseService {
       libdivecomputerVersion: libdivecomputerVersion,
       rawData: rawData,
       rawFingerprint: rawFingerprint,
+      registerTransmitters: registerTransmitters,
       replaceHandSet: replaceHandSet,
     );
   }
@@ -78,6 +81,7 @@ class _CombinedDives extends ReparseService {
     required String? libdivecomputerVersion,
     Uint8List? rawData,
     Uint8List? rawFingerprint,
+    bool registerTransmitters = true,
     Iterable<HandSetChange> replaceHandSet = const [],
   }) async => (profilePreserved: true, handSetKept: const <HandSetChange>[]);
 }
@@ -260,34 +264,42 @@ void main() {
       expect(await lastParsedAt('s2'), isNotNull);
     });
 
-    test('refreshes succeeded dives and dives a write fault left partly '
-        'rewritten', () async {
-      final refreshed = <String>[];
-      batch = ReparseBatchService(
-        _WriteFault(db: db, failingSource: 's-b2'),
-        scheduleRefresh: refreshed.addAll,
-      );
-      await addDive('ok');
-      await addSource(id: 's-ok', diveId: 'ok');
-      // Source a1 is written before b2's write fails.
-      await addDive('partial');
-      await addSource(id: 's-a1', diveId: 'partial');
-      await addSource(id: 's-b2', diveId: 'partial');
-      // Fails to parse, so nothing of it is written.
-      await addDive('untouched');
-      await addSource(id: 's-x', diveId: 'untouched', vendor: null);
+    test(
+      'rolls a failed dive back and refreshes only committed dives',
+      () async {
+        final refreshed = <String>[];
+        batch = ReparseBatchService(
+          _WriteFault(db: db, failingSource: 's-b2'),
+          scheduleRefresh: refreshed.addAll,
+        );
+        await addDive('ok');
+        await addSource(id: 's-ok', diveId: 'ok');
+        // Source a1 is written before b2's write fails.
+        await addDive('partial');
+        await addSource(id: 's-a1', diveId: 'partial');
+        await addSource(id: 's-b2', diveId: 'partial');
+        // Fails to parse, so nothing of it is written.
+        await addDive('untouched');
+        await addSource(id: 's-x', diveId: 'untouched', vendor: null);
 
-      final result = await batch.run([
-        'ok',
-        'partial',
-        'untouched',
-      ], parseFn: okParse);
+        var syncNotices = 0;
+        final subscription = SyncEventBus.changes.listen((_) => syncNotices++);
+        addTearDown(subscription.cancel);
+        final result = await batch.run([
+          'ok',
+          'partial',
+          'untouched',
+        ], parseFn: okParse);
 
-      expect(result.succeeded, 1);
-      expect(result.failed, 2);
-      expect(await lastParsedAt('s-a1'), isNotNull);
-      expect(refreshed, ['ok', 'partial']);
-    });
+        expect(result.succeeded, 1);
+        expect(result.failed, 2);
+        expect(await lastParsedAt('s-a1'), isNull);
+        expect(await lastParsedAt('s-b2'), isNull);
+        expect(refreshed, ['ok']);
+        await Future<void>.delayed(Duration.zero);
+        expect(syncNotices, 1);
+      },
+    );
 
     test('counts a combined dive that kept its profile as succeeded', () async {
       batch = ReparseBatchService(_CombinedDives(db: db));
@@ -461,7 +473,7 @@ void main() {
       expect(await lastParsedAt('s1'), isNull);
     });
 
-    test('the preview of a dive with nothing marked parses nothing', () async {
+    test('the preview checks raw data for unmarked edits', () async {
       await addDive('d1');
       await addSource(id: 's1', diveId: 'd1');
 
@@ -475,7 +487,7 @@ void main() {
       );
 
       expect(changes, isEmpty);
-      expect(parses, 0);
+      expect(parses, 1);
     });
 
     test('the preview of a dive that fails to parse is empty', () async {

@@ -159,6 +159,182 @@ void main() {
   ) =>
       (_, _, _, _) async => parsed;
 
+  test(
+    'refuses a partial recording before any source change is committed',
+    () async {
+      final partial = parsedWith(
+        durationSeconds: 2880,
+        maxDepthMeters: 31.5,
+        samples: [pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0)],
+      );
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: returning(partial),
+      );
+      expect(result.errors, isNotEmpty);
+      await expectUntouched();
+    },
+  );
+
+  test(
+    'keeps a temperature correction made before hand-set tracking',
+    () async {
+      await db.customStatement('UPDATE dives SET water_temp = 26');
+      final parsed = parsedWith(
+        durationSeconds: 2880,
+        maxDepthMeters: 31.5,
+        samples: [
+          for (final t in [0, 600, 2880])
+            pigeon.ProfileSample(
+              timeSeconds: t,
+              depthMeters: t == 600 ? 31.5 : 0,
+            ),
+        ],
+      )..minTemperatureCelsius = 22;
+      final preview = await service.previewReparse(
+        'dive-1',
+        parseFn: returning(parsed),
+      );
+      expect(preview.map((c) => c.storedValue), contains(26));
+      await service.reparseDive('dive-1', parseFn: returning(parsed));
+      expect((await db.select(db.dives).getSingle()).waterTemp, 26);
+      expect((await db.select(db.diveDataSources).getSingle()).waterTemp, 22);
+      await service.reparseDive(
+        'dive-1',
+        parseFn: returning(parsed),
+        replaceHandSet: preview,
+      );
+      expect((await db.select(db.dives).getSingle()).waterTemp, 22);
+    },
+  );
+
+  test(
+    'keeps a valid GPS fix and interpolates depth for a computer bookmark',
+    () async {
+      await db.customStatement(
+        'UPDATE dives SET entry_latitude = 34, entry_longitude = -76',
+      );
+      final parsed =
+          parsedWith(
+              durationSeconds: 2880,
+              maxDepthMeters: 31.5,
+              samples: [
+                for (final t in [0, 600, 2880])
+                  pigeon.ProfileSample(
+                    timeSeconds: t,
+                    depthMeters: t == 600 ? 30 : 0,
+                  ),
+              ],
+            )
+            ..entryLatitude = -1
+            ..entryLongitude = -1
+            ..events = [pigeon.DiveEvent(timeSeconds: 300, type: 'bookmark')];
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: returning(parsed),
+      );
+      expect(result.errors, isEmpty);
+      final dive = await db.select(db.dives).getSingle();
+      expect((dive.entryLatitude, dive.entryLongitude), (34, -76));
+      expect((await db.select(db.diveProfileEvents).getSingle()).depth, 15);
+    },
+  );
+
+  test(
+    'keeps an already corrected source clock when replaying the archive',
+    () async {
+      await db
+          .update(db.diveDataSources)
+          .write(
+            DiveDataSourcesCompanion(
+              entryTime: Value(
+                DateTime.fromMillisecondsSinceEpoch(storedStartMs),
+              ),
+            ),
+          );
+      final parsed =
+          parsedWith(
+              durationSeconds: 2880,
+              maxDepthMeters: 31.5,
+              samples: [
+                pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0),
+                pigeon.ProfileSample(timeSeconds: 600, depthMeters: 31.5),
+                pigeon.ProfileSample(timeSeconds: 2880, depthMeters: 0),
+              ],
+            )
+            ..dateTimeYear = 1970
+            ..dateTimeMonth = 1
+            ..dateTimeDay = 2;
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: returning(parsed),
+      );
+      expect(result.errors, isEmpty);
+      final source = await db.select(db.diveDataSources).getSingle();
+      expect(source.entryTime?.millisecondsSinceEpoch, storedStartMs);
+      expect((await db.select(db.dives).getSingle()).entryTime, storedStartMs);
+    },
+  );
+
+  test(
+    'leaves the dive intact if the raw bytes change while parsing',
+    () async {
+      final parsed = parsedWith(
+        durationSeconds: 2880,
+        maxDepthMeters: 31.5,
+        samples: [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0),
+          pigeon.ProfileSample(timeSeconds: 600, depthMeters: 31.5),
+          pigeon.ProfileSample(timeSeconds: 2880, depthMeters: 0),
+        ],
+      );
+      final result = await service.reparseDive(
+        'dive-1',
+        parseFn: (_, _, _, _) async {
+          await db.customStatement(
+            "UPDATE dive_data_sources SET raw_data = X'0405'",
+          );
+          return parsed;
+        },
+      );
+      expect(result.errors.single, contains('changed while'));
+      expect((await db.select(db.diveDataSources).getSingle()).rawData, [4, 5]);
+      await expectUntouched();
+    },
+  );
+
+  test(
+    'archived events keep their identity and stored depth on repeated reparses',
+    () async {
+      await db.customStatement(
+        "INSERT INTO dive_profile_events (id,dive_id,timestamp,event_type,depth,created_at) "
+        "VALUES ('bookmark','dive-1',300,'bookmark',15,100), "
+        "('alarm','dive-1',600,'ascentRateWarning',31.5,100)",
+      );
+      final parsed = parsedWith(
+        durationSeconds: 2880,
+        maxDepthMeters: 31.5,
+        samples: [
+          pigeon.ProfileSample(timeSeconds: 0, depthMeters: 0),
+          pigeon.ProfileSample(timeSeconds: 600, depthMeters: 31.5),
+          pigeon.ProfileSample(timeSeconds: 2880, depthMeters: 0),
+        ],
+      )..events = [pigeon.DiveEvent(timeSeconds: 300, type: 'bookmark')];
+      for (var run = 0; run < 2; run++) {
+        final result = await service.reparseDive(
+          'dive-1',
+          parseFn: returning(parsed),
+        );
+        expect(result.errors, isEmpty);
+        final events = await db.select(db.diveProfileEvents).get();
+        expect(
+          {for (final e in events) e.id: e.depth},
+          {'bookmark': 15, 'alarm': 31.5},
+        );
+      }
+    },
+  );
+
   group('isEmptyParse', () {
     test('is true for a parse with no samples', () {
       expect(

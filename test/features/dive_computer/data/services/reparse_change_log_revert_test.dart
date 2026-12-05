@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
@@ -64,12 +66,13 @@ void main() {
     String id, {
     required String? computerId,
     required bool isPrimary,
+    String diveId = 'dive',
   }) => db
       .into(db.diveDataSources)
       .insert(
         DiveDataSourcesCompanion(
           id: Value(id),
-          diveId: const Value('dive'),
+          diveId: Value(diveId),
           computerId: Value(computerId),
           isPrimary: Value(isPrimary),
           sourceFormat: const Value('dive_computer'),
@@ -89,8 +92,9 @@ void main() {
     required String? computerId,
     required bool isPrimary,
     bool? isEdit = false,
+    String diveId = 'dive',
   }) => profileSeries.insertSeries(
-    diveId: 'dive',
+    diveId: diveId,
     computerId: computerId,
     sourceId: sourceId,
     isPrimary: isPrimary,
@@ -128,7 +132,7 @@ void main() {
         pressureBar: withTank ? 150 : null,
         tankIndex: withTank ? 0 : null,
       ),
-      pigeon.ProfileSample(timeSeconds: 120, depthMeters: 0),
+      pigeon.ProfileSample(timeSeconds: 600, depthMeters: 0),
     ],
     tanks: [
       if (withTank)
@@ -188,6 +192,60 @@ void main() {
     final service = ChangeLogRevertService(afterDiveWrites: (_) {});
     await service.execute(await service.planOperation(operationId));
   }
+
+  test(
+    'reverting a batch preserves an independent edit made while parsing',
+    () async {
+      await addComputer('c1');
+      await addSource('s1', computerId: 'c1', isPrimary: true);
+      await addSeries('s1', computerId: 'c1', isPrimary: true);
+      await insertDive(db, 'second', diverId: 'me');
+      await addSource(
+        's2',
+        computerId: 'c1',
+        isPrimary: true,
+        diveId: 'second',
+      );
+      await addSeries(
+        's2',
+        computerId: 'c1',
+        isPrimary: true,
+        diveId: 'second',
+      );
+      await insertDive(db, 'other', diverId: 'me');
+      await forget();
+      final before = await profile();
+      final entered = Completer<void>();
+      final resume = Completer<void>();
+      var parseCount = 0;
+      final running = ReparseBatchService(reparse, scheduleRefresh: (_) {}).run(
+        ['dive', 'second'],
+        parseFn: (_, _, _, _) async {
+          if (++parseCount == 2) {
+            entered.complete();
+            await resume.future;
+          }
+          return parsed();
+        },
+      );
+      await entered.future;
+      try {
+        await (db.update(db.dives)..where((r) => r.id.equals('other'))).write(
+          const DivesCompanion(notes: Value('Independent note')),
+        );
+      } finally {
+        resume.complete();
+      }
+      expect((await running).succeeded, 2);
+      expect(await profile(), isNot(before));
+      await revert(await reparseOperation());
+      expect(await profile(), before);
+      final other = await (db.select(
+        db.dives,
+      )..where((r) => r.id.equals('other'))).getSingle();
+      expect(other.notes, 'Independent note');
+    },
+  );
 
   test('reverting a bulk re-parse of a two-source dive restores both '
       'computers\' series', () async {
