@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/presentation/helpers/trip_media_import_helper.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_scan_in_sitting.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_gallery_justified_view.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_held_photos.dart';
@@ -65,6 +66,16 @@ class TripGalleryPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(context.l10n.trips_gallery_appBar_title),
         actions: [
+          if (session != null)
+            IconButton(
+              icon: const Icon(Icons.add_photo_alternate_outlined),
+              tooltip: context.l10n.trips_photos_addPhotos,
+              onPressed: () => TripMediaImportHelper.addPhotosInSitting(
+                context,
+                ref,
+                session,
+              ),
+            ),
           if (session != null)
             IconButton(
               icon: const Icon(Icons.photo_camera),

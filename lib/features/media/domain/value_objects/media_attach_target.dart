@@ -28,6 +28,7 @@ sealed class MediaAttachTarget extends Equatable {
   bool get ownsEveryFile => switch (this) {
     DiveAttachTarget() => false,
     SiteAttachTarget() ||
+    TripAttachTarget() ||
     EquipmentAttachTarget() ||
     UnplacedAttachTarget() => true,
   };
@@ -59,6 +60,18 @@ final class SiteAttachTarget extends MediaAttachTarget {
 
   @override
   List<Object?> get props => [siteId];
+}
+
+/// Media picked in this session belongs to one trip itself, with no dive
+/// (issue #1746): dinner with buddies, the boat ride out. Like a site, a
+/// trip is not matched by date: the diver picked these photos for the trip.
+final class TripAttachTarget extends MediaAttachTarget {
+  const TripAttachTarget(this.tripId);
+
+  final String tripId;
+
+  @override
+  List<Object?> get props => [tripId];
 }
 
 /// Media the diver keeps in the library with no dive, site or gear (issue

@@ -37074,6 +37074,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_photos_tooltip_scan => 'סרוק גלריית מכשיר';
 
   @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+
+  @override
   String get trips_photos_viewAll => 'הצג הכל';
 
   @override

@@ -38471,6 +38471,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_photos_tooltip_scan => 'مسح معرض الجهاز';
 
   @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+
+  @override
   String get trips_photos_viewAll => 'عرض الكل';
 
   @override

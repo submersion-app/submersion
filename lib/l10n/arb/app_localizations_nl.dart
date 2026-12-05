@@ -37750,6 +37750,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_photos_tooltip_scan => 'Apparaatgalerij scannen';
 
   @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+
+  @override
   String get trips_photos_viewAll => 'Alles bekijken';
 
   @override

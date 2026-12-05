@@ -22065,6 +22065,8 @@
   "trips_photos_moreIndicator_semanticLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",
   "trips_photos_sectionTitle": "Photos",
   "trips_photos_tooltip_scan": "Scan device gallery",
+  "trips_photos_addPhotos": "Add photos",
+  "trips_photos_dropUnlockHint": "Unlock this trip to add photos.",
   "trips_photos_viewAll": "View All",
   "trips_dateStretch_message": "{trip} now runs {dates}",
   "@trips_dateStretch_message": {

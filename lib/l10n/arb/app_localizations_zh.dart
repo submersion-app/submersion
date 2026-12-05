@@ -35736,6 +35736,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_photos_tooltip_scan => '扫描设备图库';
 
   @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+
+  @override
   String get trips_photos_viewAll => '查看全部';
 
   @override

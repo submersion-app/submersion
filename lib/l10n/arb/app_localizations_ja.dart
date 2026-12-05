@@ -36316,6 +36316,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_photos_tooltip_scan => '端末のギャラリーをスキャン';
 
   @override
+  String get trips_photos_addPhotos => 'Add photos';
+
+  @override
+  String get trips_photos_dropUnlockHint => 'Unlock this trip to add photos.';
+
+  @override
   String get trips_photos_viewAll => 'すべて表示';
 
   @override

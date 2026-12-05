@@ -42,12 +42,53 @@ mixin _TripDetailPageEditing
 
   @override
   void onEditChanged() {
+    _tellDropSlot();
     noteOpenedSittingEnded();
     super.onEditChanged();
     final request = maybeEditController?.revealRequest;
     if (request == null) return;
     final id = TripCardId.values.asNameMap()[request.cardId];
     if (id != null) showStoryPageOf(id);
+  }
+
+  @override
+  void disposeEditing() {
+    _tellDropSlot(gone: true);
+    super.disposeEditing();
+  }
+
+  /// Where a photo drop finds this page (issue #1746), read once so the
+  /// page's entry can still be taken away once the page has gone.
+  late final StateController<List<OpenTripSitting>> _dropSlot = ref.read(
+    openTripSittingsProvider.notifier,
+  );
+
+  /// What this page last told [_dropSlot]: its trip and its sitting.
+  (String, EditSession<Trip>?)? _told;
+
+  /// Tells a photo drop which trip this page shows and its open sitting, or
+  /// that the page has gone, as a gear item page does. Set after the
+  /// frame's work, since a lock can come while the page is being built.
+  void _tellDropSlot({bool gone = false}) {
+    final session = gone ? null : maybeEditController?.session;
+    final id = session?.stored.id ?? hostRecordId;
+    final told = gone ? null : (id, session);
+    if (told == _told) return;
+    _told = told;
+    final slot = _dropSlot;
+    final entry = gone
+        ? null
+        : OpenTripSitting(
+            page: this,
+            tripId: id,
+            session: session,
+            showPhotos: () => showTab(TripCardId.photos.tab!.index),
+          );
+    Future.microtask(() {
+      // The app (its provider scope) may have gone with the page.
+      if (!slot.mounted) return;
+      slot.state = withTripPage(slot.state, page: this, entry: entry);
+    });
   }
 
   @override

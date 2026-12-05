@@ -59655,6 +59655,18 @@ abstract class AppLocalizations {
   /// **'Scan device gallery'**
   String get trips_photos_tooltip_scan;
 
+  /// No description provided for @trips_photos_addPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get trips_photos_addPhotos;
+
+  /// No description provided for @trips_photos_dropUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this trip to add photos.'**
+  String get trips_photos_dropUnlockHint;
+
   /// No description provided for @trips_photos_viewAll.
   ///
   /// In en, this message translates to:

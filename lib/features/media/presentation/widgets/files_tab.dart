@@ -76,6 +76,7 @@ class FilesTab extends ConsumerWidget {
   String? get _assignableDiveId => switch (target) {
     DiveAttachTarget(:final diveId) => diveId,
     SiteAttachTarget() ||
+    TripAttachTarget() ||
     EquipmentAttachTarget() ||
     UnplacedAttachTarget() ||
     null => null,
@@ -307,6 +308,17 @@ class FilesTab extends ConsumerWidget {
     final site = target;
     if (hold != null && site is SiteAttachTarget) {
       final rows = await notifier.heldSiteRows(site.siteId);
+      hold([
+        for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
+      ]);
+      navigator.pop();
+      return;
+    }
+    // Opened from a trip's sitting (issue #1746): every file is the trip's
+    // own, held until Save.
+    final trip = target;
+    if (hold != null && trip is TripAttachTarget) {
+      final rows = await notifier.heldTripRows(trip.tripId);
       hold([
         for (final row in rows) HeldMediaRow((item: row, enrichment: null)),
       ]);
