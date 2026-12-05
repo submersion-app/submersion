@@ -182,6 +182,14 @@ class _CatalogueBrowserPageState extends ConsumerState<CatalogueBrowserPage> {
         body: _Message(l10n.equipment_catalogueBrowser_unavailable),
       );
     }
+    // A newer catalogue copy can lack the type on screen: start over on
+    // one it has, rather than keep a type the type list no longer holds.
+    if (_query case final shown?
+        when !catalogue.typeCounts.containsKey(shown.type)) {
+      _query = null;
+      _ticked = const [];
+      _selectedId = null;
+    }
     final query = _query ??= _startingQuery(catalogue);
     final wide = ResponsiveBreakpoints.isMasterDetail(context);
     final list = _List(

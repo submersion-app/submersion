@@ -154,6 +154,26 @@ void main() {
     expect(find.byKey(const ValueKey('gear-catalogue-browse')), findsOneWidget);
   });
 
+  testWidgets('a new part picked as a light drops a host lights cannot be '
+      'fitted to (code review)', (tester) async {
+    final session = await pump(
+      tester,
+      const EquipmentItem(
+        id: 'n1',
+        name: '',
+        type: EquipmentType.battery,
+        parentEquipmentId: 'host',
+      ),
+      isNew: true,
+    );
+    expect(session.valueOf(gearParentField), 'host');
+    await pickQuad(tester);
+    await tester.tap(find.text('Apply 3'));
+    await tester.pumpAndSettle();
+    expect(session.valueOf(gearTypeField), EquipmentType.light);
+    expect(session.valueOf(gearParentField), isNull);
+  });
+
   testWidgets("an existing item's browser keeps its own type", (tester) async {
     await pump(tester, existing);
     await tester.tap(find.byKey(const ValueKey('gear-catalogue-browse')));

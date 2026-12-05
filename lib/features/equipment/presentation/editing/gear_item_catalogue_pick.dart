@@ -7,6 +7,7 @@ import 'package:submersion/features/equipment/presentation/catalogue_browser/cat
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_start.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// The gear editor's Browse (issue #5301): opens the catalogue browser on
@@ -47,8 +48,19 @@ Future<void> pickGearFromCatalogue(
     session,
     record,
     catalogue: catalogue,
+    // Retyped as the header's type picker does: a parent the new type
+    // cannot be fitted to is dropped with it.
     beforeHold: isNew && record.type != session.working.type
-        ? () => session.set(gearTypeField, record.type)
+        ? () => session
+            ..set(gearTypeField, record.type)
+            ..set(
+              gearParentField,
+              gearParentAfterType(
+                record.type,
+                session.valueOf(gearParentField),
+                ref.read(activeEquipmentProvider).valueOrNull,
+              ),
+            )
         : null,
   );
 }

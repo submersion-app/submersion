@@ -178,7 +178,7 @@ class CatalogueModelView extends ConsumerWidget {
       );
       return;
     }
-    context.push('/equipment/catalogue/${Uri.encodeComponent(other.id)}');
+    context.push(catalogueRecordLocation(other.id));
   }
 }
 

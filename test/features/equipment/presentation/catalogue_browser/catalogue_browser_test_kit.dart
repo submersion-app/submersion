@@ -57,6 +57,7 @@ Future<CatalogueHarness> pumpCatalogueRoute(
   Size size = const Size(390, 844),
   Map<String, List<EquipmentItem>> gear = const {},
   AppSettings settings = const AppSettings(),
+  Object? catalogueOverride,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -98,7 +99,8 @@ Future<CatalogueHarness> pumpCatalogueRoute(
     ProviderScope(
       overrides: [
         ...overrides,
-        equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+        catalogueOverride ??
+            equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
         catalogueGearByRecordProvider.overrideWith((ref) async => gear),
         equipmentWebLinkLaunchProvider.overrideWithValue((uri) async {
           harness.launched.add(uri);

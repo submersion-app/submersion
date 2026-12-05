@@ -6,6 +6,8 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_page.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/core/providers/provider.dart';
 
 import 'catalogue_browser_test_kit.dart';
 
@@ -204,6 +206,27 @@ void main() {
       ),
       findsNothing,
     );
+  });
+
+  testWidgets('a refreshed catalogue without the shown type moves to one it '
+      'has (code review)', (tester) async {
+    final copy = StateProvider<EquipmentCatalogue>((ref) => catalogue);
+    await pumpCatalogueRoute(
+      tester,
+      catalogue: catalogue,
+      location: '/equipment/catalogue?type=wetsuit',
+      catalogueOverride: equipmentCatalogueProvider.overrideWith(
+        (ref) async => ref.watch(copy),
+      ),
+    );
+    expect(_row('bare-velocity'), findsOneWidget);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(CatalogueBrowserPage)),
+    );
+    container.read(copy.notifier).state = catalogueOf(lights);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(_row('bigblue-al1200np'), findsOneWidget);
   });
 
   testWidgets('a long name fits a phone without overflow', (tester) async {

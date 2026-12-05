@@ -119,7 +119,7 @@ Distance per shared key: measurable (both measures non-null) `|a-b| / max(|a|,|b
 
 **Interfaces:**
 - Produces:
-  - Paths: `/equipment/catalogue`, `/equipment/catalogue/compare`, `/equipment/catalogue/:recordId`; `String catalogueRecordLocation(String id)`, `String catalogueCompareLocation(List<String> ids)`, `String catalogueBrowserLocation({EquipmentType? type, String? maker, String? words})`.
+  - Paths: `/equipment/catalogue?type=&maker=&q=`, `/equipment/catalogue/compare`, `/equipment/catalogue/:recordId`; `String catalogueRecordLocation(String id)`, `String catalogueCompareLocation(List<String> ids)`.
   - `class CatalogueBrowserPage extends ConsumerStatefulWidget { const CatalogueBrowserPage({CatalogueBrowseQuery? initial, ValueChanged<EquipmentCatalogueRecord>? onPick, bool typeLocked = false}) }`; `onPick != null` is pick mode (no checkboxes; model page action "Use this model").
   - `Future<EquipmentCatalogueRecord?> pickFromCatalogue(BuildContext context, {required EquipmentType type, required bool typeLocked, String? brand, String? model})` pushing the page with `Navigator.push` and returning the pick.
   - `class CatalogueRecordRow extends ConsumerWidget { record, sortKey, inYourGear, ticked (bool?), onTick, onTap }`.
