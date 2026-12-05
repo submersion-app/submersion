@@ -17333,6 +17333,75 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'בקרוב';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'נדרש תוך…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נדרש תוך $count ימים',
+      one: 'נדרש תוך יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ציוד שנדרשת לו תחזוקה תוך $count ימים',
+      one: 'ציוד שנדרשת לו תחזוקה תוך יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'אין דבר באיחור או שנדרש ב-$count הימים הקרובים.',
+      one: 'אין דבר באיחור או שנדרש ביום הקרוב.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'נדרש תוך';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ימים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'ימים';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ציוד באיחור, וכל מה שתאריך היעד שלו ב-$count הימים הקרובים.',
+      one: 'ציוד באיחור, וכל מה שתאריך היעד שלו ביום הקרוב.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'הזן מספר שלם בין $min ל-$max';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => 'באיחור';
 
   @override
@@ -62034,6 +62103,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get query_equipment_serviceDue => 'טיפול נדרש';
+
+  @override
+  String get query_equipment_serviceDueInDays => 'תחזוקה נדרשת בעוד (ימים)';
 
   @override
   String get query_equipment_serviceDue_dueSoon => 'בקרוב';

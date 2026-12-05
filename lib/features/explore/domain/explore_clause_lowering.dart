@@ -3,6 +3,7 @@ import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/registry/query_field.dart';
 import 'package:submersion/core/query/syntax/date_grammar.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
+import 'package:submersion/features/equipment/query/service_due_within_query.dart';
 import 'package:submersion/features/explore/domain/explore_compilation.dart';
 import 'package:submersion/features/explore/domain/explore_fields.dart';
 import 'package:submersion/features/explore/domain/query_model.dart';
@@ -33,7 +34,7 @@ LoweredClause lowerClause(
     ExploreValueKind.enumName => _enum(c, field),
     ExploreValueKind.typeName => _typeName(c, field),
     ExploreValueKind.date => _date(c, field, now ?? DateTime.now()),
-    ExploreValueKind.days => _days(c, field, now ?? DateTime.now()),
+    ExploreValueKind.days => _days(c, field),
   };
 }
 
@@ -77,24 +78,20 @@ LoweredClause _date(QueryClause c, ExploreField field, DateTime now) {
   );
 }
 
-/// "Within N days" from today, inclusive: the date field on or before
-/// today plus N. An overdue date is already before it, so it matches.
-LoweredClause _days(QueryClause c, ExploreField field, DateTime now) {
+/// "Due within N days", inclusive: the equipment filter's Due within
+/// condition (#1713), overdue gear or gear whose soonest dated service clock
+/// is at most N whole days from now. The days are counted when the query
+/// runs, so a saved result stays relative. The one days field is
+/// `serviceDueWithin`.
+LoweredClause _days(QueryClause c, ExploreField field) {
   final raw = c.value;
   if (raw is! num) return _fail('invalid');
-  if (raw < 0 || raw > 3650) return _fail('outOfRange');
+  if (raw < 0 || raw > kServiceDueWithinMaxDays) return _fail('outOfRange');
   // "Fewer than 30 days" stops before the thirtieth, as a strict count does.
   final days = c.op == ClauseOp.lt ? raw.ceil() - 1 : raw.round();
   if (days < 0) return _fail('outOfRange');
-  final until = DateTime(now.year, now.month, now.day + days);
   return (
-    nodes: [
-      ConditionNode(
-        FieldPath([field.path.last]),
-        QueryOp.lte,
-        DateValue(until),
-      ),
-    ],
+    nodes: [serviceDueWithinNode(days)],
     chip: ClauseChip(
       field: field,
       op: ClauseOp.lte,

@@ -17692,6 +17692,77 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'In scadenza';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'In scadenza entro…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In scadenza entro $count giorni',
+      one: 'In scadenza entro 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'attrezzatura con manutenzione entro $count giorni',
+      one: 'attrezzatura con manutenzione entro 1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Niente è scaduto o in scadenza nei prossimi $count giorni.',
+      one: 'Niente è scaduto o in scadenza il prossimo giorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'In scadenza entro';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni',
+      one: '1 giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Giorni';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Attrezzatura scaduta, più tutto ciò con una data nei prossimi $count giorni.',
+      one:
+          'Attrezzatura scaduta, più tutto ciò con una data nel prossimo giorno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Inserisci un numero intero da $min a $max';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Scaduta';
 
   @override
@@ -63361,6 +63432,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get query_equipment_serviceDue => 'Manutenzione prevista';
+
+  @override
+  String get query_equipment_serviceDueInDays =>
+      'Manutenzione dovuta tra (giorni)';
 
   @override
   String get query_equipment_serviceDue_dueSoon => 'In scadenza';

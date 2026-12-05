@@ -17634,6 +17634,76 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Hamarosan';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Esedékes…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Esedékes $count napon belül',
+      one: 'Esedékes 1 napon belül',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count napon belül szervizre szoruló felszerelés',
+      one: '1 napon belül szervizre szoruló felszerelés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Semmi sem késésben vagy esedékes a következő $count napban.',
+      one: 'Semmi sem késésben vagy esedékes a következő napon.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Esedékes';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Nap';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Késésben lévő felszerelés, és minden, aminek dátuma a következő $count napra esik.',
+      one:
+          'Késésben lévő felszerelés, és minden, aminek dátuma a következő napra esik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Adj meg egy egész számot $min és $max között';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Lejárt';
 
   @override
@@ -62998,6 +63068,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get query_equipment_serviceDue => 'Szerviz esedékes';
+
+  @override
+  String get query_equipment_serviceDueInDays =>
+      'Szerviz esedékes (napon belül)';
 
   @override
   String get query_equipment_serviceDue_dueSoon => 'Hamarosan';

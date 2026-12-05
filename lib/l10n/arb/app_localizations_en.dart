@@ -17446,6 +17446,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_list_filterServiceDueSoon => 'Due Soon';
 
   @override
+  String get equipment_list_filterServiceDueWithin => 'Due Within…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Due within $count days',
+      one: 'Due within 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'equipment due for service within $count days',
+      one: 'equipment due for service within 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nothing is overdue or due in the next $count days.',
+      one: 'Nothing is overdue or due in the next day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Due within';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Days';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Overdue gear, plus anything with a date due in the next $count days.',
+      one: 'Overdue gear, plus anything with a date due in the next day.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Enter a whole number from $min to $max';
+  }
+
+  @override
   String get equipment_list_filterServiceOverdue => 'Overdue';
 
   @override
@@ -62389,6 +62459,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get query_equipment_serviceDue => 'Service due';
+
+  @override
+  String get query_equipment_serviceDueInDays => 'Service due in (days)';
 
   @override
   String get query_equipment_serviceDue_dueSoon => 'Due soon';
