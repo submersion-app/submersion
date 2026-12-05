@@ -13401,6 +13401,16 @@
   "media_scanResults_foundNewPhotos": "Found {count} new photos",
   "media_scanResults_linkButton": "Link",
   "media_scanResults_linkCountButton": "Link {count} photos",
+  "media_scanResults_offDiveTitle": "Not during a dive",
+  "media_scanResults_offDiveSubtitle": "Kept on the trip itself",
+  "media_scanResults_moveSubtitle": "{count, plural, =1{Move {count} trip photo to this dive} other{Move {count} trip photos to this dive}}",
+  "@media_scanResults_moveSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "media_scanResults_noPhotosFound": "No photos found",
   "media_scanResults_okButton": "OK",
   "media_scanResults_unknownSite": "Unknown site",

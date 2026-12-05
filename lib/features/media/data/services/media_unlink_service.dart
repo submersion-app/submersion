@@ -1,8 +1,10 @@
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/features/equipment/data/repositories/gear_photo_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_trip_links.dart';
 
 /// What an unlink actually did, so the caller can report it.
 ///
@@ -165,6 +167,19 @@ class MediaUnlinkService {
       deleted: split.deletable.length,
       keptLinked: split.keptIds.length,
     );
+  }
+
+  /// The trip twin of [unlinkFromSite] (issue #1746): rows a dive, site or
+  /// gear item still links keep their row with the trip cleared, the rest
+  /// leave the library through the same destructive path.
+  Future<void> unlinkFromTrip(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    final db = DatabaseService.instance.database;
+    final split = await partitionForTripUnlink(db, mediaIds);
+    if (split.keptIds.isNotEmpty) {
+      await unlinkMediaFromTrip(db, SyncRepository(), split.keptIds);
+    }
+    if (split.deletable.isNotEmpty) await deleteMedia(split.deletable);
   }
 
   /// The media library's Unlink: every link of every row goes, through the

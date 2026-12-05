@@ -34725,6 +34725,24 @@ abstract class AppLocalizations {
   /// **'Link {count} photos'**
   String media_scanResults_linkCountButton(Object count);
 
+  /// No description provided for @media_scanResults_offDiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not during a dive'**
+  String get media_scanResults_offDiveTitle;
+
+  /// No description provided for @media_scanResults_offDiveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept on the trip itself'**
+  String get media_scanResults_offDiveSubtitle;
+
+  /// No description provided for @media_scanResults_moveSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Move {count} trip photo to this dive} other{Move {count} trip photos to this dive}}'**
+  String media_scanResults_moveSubtitle(int count);
+
   /// No description provided for @media_scanResults_noPhotosFound.
   ///
   /// In en, this message translates to:

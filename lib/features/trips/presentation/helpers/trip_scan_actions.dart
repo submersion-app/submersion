@@ -37,13 +37,37 @@ class _LoadingDialog {
   }
 }
 
+/// What the diver chose in a trip Scan: photos for each dive, photos for
+/// the trip itself, and stored trip photos to move to a dive (issue #1746).
+class TripPhotoChoice {
+  const TripPhotoChoice({
+    this.toDives = const {},
+    this.toTrip = const [],
+    this.moves = const {},
+    this.linked = const [],
+  });
+
+  final Map<Dive, List<AssetInfo>> toDives;
+  final List<AssetInfo> toTrip;
+
+  /// The stored trip photos to move, each with its dive.
+  final Map<MediaItem, Dive> moves;
+
+  /// The trip's media as the Scan read it, to deduplicate against.
+  final List<MediaItem> linked;
+
+  bool get isEmpty => toDives.isEmpty && toTrip.isEmpty && moves.isEmpty;
+}
+
 /// The gallery's photos taken during [trip], found for [dives] (read once
 /// the loading dialog shows), less those stored on it or in [alsoLinked]
-/// (a sitting's held photos), and confirmed by the diver dive by dive: the
-/// photos chosen, by dive, or null when there is nothing to take (said
-/// why). The trip page's sitting holds what is chosen (issue #4527,
+/// (a sitting's held photos), and confirmed by the diver: the photos chosen
+/// for each dive and for the trip itself, and the stored trip photos to
+/// move to a dive, or null when there is nothing to take (said why). A trip
+/// with no dives still scans: every photo is off the dives (issue #1746).
+/// The trip page's sitting holds what is chosen (issue #4527,
 /// trip_scan_in_sitting.dart).
-Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
+Future<TripPhotoChoice?> chooseTripPhotos(
   BuildContext context,
   WidgetRef ref, {
   required Trip trip,
@@ -67,13 +91,6 @@ Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
 
   try {
     final found = await dives();
-    if (found.isEmpty) {
-      loading.dismiss();
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.trips_detail_scan_addDivesFirst)),
-      );
-      return null;
-    }
 
     // From the repository, not mediaForTripProvider: nothing on the trip page
     // watches that provider, so it could dispose mid-read.
@@ -110,7 +127,15 @@ Future<Map<Dive, List<AssetInfo>>?> chooseTripPhotos(
     );
 
     if (dialogResult.confirmed != true) return null;
-    return dialogResult.selectedPhotos;
+    final byId = {for (final m in linked) m.id: m};
+    return TripPhotoChoice(
+      toDives: dialogResult.selectedPhotos,
+      toTrip: dialogResult.tripPhotos,
+      moves: {
+        for (final e in dialogResult.moves.entries) ?byId[e.key]: e.value,
+      },
+      linked: linked,
+    );
   } catch (e, stackTrace) {
     _log.error(
       'Failed to scan for trip photos',
