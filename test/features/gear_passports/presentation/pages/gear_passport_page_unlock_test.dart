@@ -145,6 +145,51 @@ void main() {
     );
   });
 
+  testWidgets('unlocked, a clock row offers Log; locked, it does not '
+      '(issue #5381)', (tester) async {
+    await pump(tester, apex);
+    final log = find.descendant(
+      of: find.byType(ServiceClocksCard),
+      matching: find.text(l.equipment_serviceClocks_logButton),
+    );
+    expect(log, findsNothing);
+
+    await tester.tap(find.byIcon(Icons.lock_outline));
+    await tester.pumpAndSettle();
+    final host =
+        tester.state(find.byType(GearPassportPage))
+            as RecordEditHost<GearPassportPage, EquipmentItem>;
+    final session = host.editController.session!;
+    await tester.runAsync(() async {
+      await gearItemClocksList.currentOrRead(session);
+      // The records a logged service is held among: the passport's own
+      // sitting reads them, or Log would have no list to go into.
+      await gearItemServiceRecordsList.currentOrRead(session);
+    });
+    holdClock(
+      session,
+      ServiceSchedule(
+        id: '',
+        equipmentId: apex.id,
+        serviceKindId: 'k-hose',
+        createdAt: at,
+        updatedAt: at,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.ancestor(
+          of: find.text('Hose swap'),
+          matching: find.byType(ListTile),
+        ),
+        matching: find.text(l.equipment_serviceClocks_logButton),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a tank forwards to the cylinder passport', (tester) async {
     await pump(
       tester,
