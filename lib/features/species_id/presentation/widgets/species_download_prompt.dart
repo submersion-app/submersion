@@ -11,9 +11,13 @@ import 'package:submersion/features/marine_life/presentation/utils/species_categ
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The narrowest prompt that holds Set up beside the close button and
-/// still leaves the title room; narrower, Set up goes below the text.
+/// The narrowest prompt, at the normal text size, that holds Set up beside
+/// the close button and still leaves the title room; narrower, Set up goes
+/// below the text. It grows as the button's label does with larger text.
 const double _inlineActionMinWidth = 480;
+
+/// Material's button label size, for a theme that leaves labelLarge unset.
+const double _labelSize = 14;
 
 /// Offers the identification model to a diver who has none (issue #4773):
 /// its Set up button (or a tap anywhere on it) opens Species identification
@@ -61,10 +65,14 @@ class SpeciesDownloadPrompt extends ConsumerWidget {
       builder: (context, constraints) {
         // Beside the close button where there is room; on a phone, below
         // the text, so the title keeps the width to read in a line or two.
-        // Larger text widens the button, so it needs more room to fit.
-        final inline =
-            constraints.maxWidth >=
-            MediaQuery.textScalerOf(context).scale(_inlineActionMinWidth);
+        // Larger text widens the button, so it needs more room to fit. The
+        // growth is read at the label's own size: a nonlinear scaler (as on
+        // Android 14) barely grows a size as large as the breakpoint.
+        final labelSize =
+            Theme.of(context).textTheme.labelLarge?.fontSize ?? _labelSize;
+        final growth =
+            MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
+        final inline = constraints.maxWidth >= _inlineActionMinWidth * growth;
         final tile = ListTile(
           key: const ValueKey('species_download_prompt'),
           contentPadding: banner ? null : EdgeInsets.zero,

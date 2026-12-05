@@ -192,6 +192,7 @@ void main() {
       WidgetTester tester, {
       required List<Override> overrides,
       bool banner = false,
+      TextScaler? textScaler,
     }) async {
       final router = GoRouter(
         routes: [
@@ -222,6 +223,14 @@ void main() {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
+            builder: textScaler == null
+                ? null
+                : (context, child) => MediaQuery(
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: textScaler),
+                    child: child!,
+                  ),
           ),
         ),
       );
@@ -358,6 +367,28 @@ void main() {
       expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
     });
 
+    // As Android 14 scales text: small sizes double, large ones barely
+    // grow, so the breakpoint must follow the label, not scale itself.
+    testWidgets('with large nonlinear text, moves below the text sooner', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(600, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpPrompt(
+        tester,
+        overrides: promptOverrides(),
+        banner: true,
+        textScaler: const _NonlinearTextScaler(),
+      );
+      final subtitle = tester.getRect(
+        find.text(
+          'Download the species identification model to get suggestions',
+        ),
+      );
+      expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
+    });
+
     testWidgets('draws nothing where it is not wanted', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(installed: pack));
       expect(prompt, findsNothing);
@@ -430,6 +461,24 @@ void main() {
       expect(find.text('identification'), findsNothing);
     });
   });
+}
+
+/// Doubles text up to 20 px and leaves larger sizes as they are, the shape
+/// of Android 14's nonlinear font scaling.
+class _NonlinearTextScaler extends TextScaler {
+  const _NonlinearTextScaler();
+
+  @override
+  double scale(double fontSize) => fontSize <= 20 ? fontSize * 2 : fontSize;
+
+  @override
+  double get textScaleFactor => 2;
+
+  @override
+  bool operator ==(Object other) => other is _NonlinearTextScaler;
+
+  @override
+  int get hashCode => (_NonlinearTextScaler).hashCode;
 }
 
 /// Pushes a page above the router's, as the photo viewer is, and a sheet
