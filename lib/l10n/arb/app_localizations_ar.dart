@@ -10769,6 +10769,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتح قفل هذه الغطسة لإضافة صور إليها.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'افتح قفل هذه المعدة لإضافة صور إليها.';
+
+  @override
   String get diveLog_numbering_actions => 'الإجراءات';
 
   @override

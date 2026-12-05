@@ -135,18 +135,61 @@ void main() {
       );
     });
 
+    test('a gear item page attaches to that item', () {
+      expect(
+        _destinationFor(
+          'equipmentDetail',
+          '/equipment/g1',
+          pathParameters: {'equipmentId': 'g1'},
+          detailPaneVisible: false,
+        ),
+        const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+      );
+    });
+
+    test('the equipment list attaches to the item its pane shows', () {
+      expect(
+        _destinationFor('equipment', '/equipment?selected=g1'),
+        const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+      );
+      expect(
+        _destinationFor('equipment', '/equipment?selected=g1&mode=edit'),
+        const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+      );
+      expect(
+        _destinationFor(
+          'equipment',
+          '/equipment?selected=g1',
+          detailPaneVisible: false,
+        ),
+        library,
+      );
+      expect(_destinationFor('equipment', '/equipment'), library);
+      expect(_destinationFor('equipment', '/equipment?mode=new'), library);
+      // The Sets tab's pane shows a set, which owns no photos.
+      expect(
+        _destinationFor('equipment', '/equipment?setSelected=s1'),
+        library,
+      );
+    });
+
     test('asks about the section the route belongs to', () {
       final asked = <String>[];
-      mediaDropDestinationForRoute(
-        routeName: 'sites',
-        pathParameters: const {},
-        uri: Uri.parse('/sites?selected=s'),
-        isDetailVisible: (section) {
-          asked.add(section);
-          return true;
-        },
-      );
-      expect(asked, ['sites']);
+      for (final (route, location) in [
+        ('sites', '/sites?selected=s'),
+        ('equipment', '/equipment?selected=g'),
+      ]) {
+        mediaDropDestinationForRoute(
+          routeName: route,
+          pathParameters: const {},
+          uri: Uri.parse(location),
+          isDetailVisible: (section) {
+            asked.add(section);
+            return true;
+          },
+        );
+      }
+      expect(asked, ['sites', 'equipment']);
     });
 
     test('a create pane goes to the library', () {
@@ -172,7 +215,6 @@ void main() {
     );
 
     test('every other screen goes to the library', () {
-      expect(_destinationFor('equipment', '/equipment'), library);
       expect(_destinationFor('statistics', '/statistics'), library);
       expect(_destinationFor(null, '/home'), library);
     });

@@ -10627,6 +10627,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Déverrouillez cette plongée pour y ajouter des photos.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Déverrouillez cet équipement pour y ajouter des photos.';
+
+  @override
   String get diveLog_numbering_actions => 'Actions';
 
   @override

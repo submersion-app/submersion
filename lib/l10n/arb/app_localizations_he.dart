@@ -10370,6 +10370,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'בטל את נעילת הצלילה כדי להוסיף לה תמונות.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'בטל את נעילת הפריט כדי להוסיף לו תמונות.';
+
+  @override
   String get diveLog_numbering_actions => 'פעולות';
 
   @override

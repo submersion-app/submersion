@@ -10203,6 +10203,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => '写真を追加するには、このダイブのロックを解除してください。';
 
   @override
+  String get equipment_photos_dropUnlockHint => '写真を追加するには、この器材のロックを解除してください。';
+
+  @override
   String get diveLog_numbering_actions => '操作';
 
   @override

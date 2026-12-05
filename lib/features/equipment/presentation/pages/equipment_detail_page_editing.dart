@@ -20,8 +20,50 @@ mixin _EquipmentDetailPageEditing
 
   @override
   void onEditChanged() {
+    _tellOpenSitting(maybeEditController?.session);
     noteOpenedSittingEnded();
     super.onEditChanged();
+  }
+
+  @override
+  void disposeEditing() {
+    _tellOpenSitting(null);
+    super.disposeEditing();
+  }
+
+  /// Where a drop finds the open sitting, read with the controller so it
+  /// can still be cleared once the page has gone.
+  late final StateController<OpenGearSitting?> _openSittingSlot = ref.read(
+    openGearSittingProvider.notifier,
+  );
+
+  /// The sitting this page last told [openGearSittingProvider] about.
+  EditSession<EquipmentItem>? _toldSitting;
+
+  /// Tells a photo drop which sitting is open, or that this page's has
+  /// ended (issue #5374), as the dive page does. Set after the frame's
+  /// work, since a lock can come while the page is being built; a drop in
+  /// between finds the ended sitting disposed and is refused.
+  void _tellOpenSitting(EditSession<EquipmentItem>? session) {
+    if (session == _toldSitting) return;
+    final told = _toldSitting;
+    _toldSitting = session;
+    final slot = _openSittingSlot;
+    final open = session == null
+        ? null
+        : OpenGearSitting(
+            equipmentId: session.stored.id,
+            session: session,
+            showPhotosCard: () =>
+                maybeEditController?.addCard(GearItemCardId.photos.name),
+          );
+    Future.microtask(() {
+      // The app (its provider scope) may have gone with the page.
+      if (!slot.mounted) return;
+      // Only this page's own: another page may have unlocked since.
+      if (open == null && slot.state?.session != told) return;
+      slot.state = open;
+    });
   }
 
   @override

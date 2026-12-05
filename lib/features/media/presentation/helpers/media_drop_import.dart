@@ -6,6 +6,8 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_reposit
 import 'package:submersion/features/dive_log/presentation/providers/open_dive_sitting_provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_editing_page_provider.dart';
+import 'package:submersion/features/equipment/presentation/helpers/gear_photo_import_helper.dart';
+import 'package:submersion/features/equipment/presentation/providers/open_gear_sitting_provider.dart';
 import 'package:submersion/features/media/presentation/editing/record_media_sitting.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/helpers/media_drop_destination.dart';
@@ -37,8 +39,10 @@ typedef MediaDropHandler =
 ///
 /// A dive takes files only in its open sitting, held there until Save,
 /// whether its own page or the list pane shows it; a drop on a locked dive
-/// or one being saved is refused with a hint (issue #4527). So does a site whose page edits in
-/// place; on any other site's page the files are imported at once.
+/// or one being saved is refused with a hint (issue #4527). So does a site
+/// whose page edits in place; on any other site's page the files are
+/// imported at once. A gear item takes photos as a dive does: held in its
+/// open sitting, refused with a hint while it is locked (issue #5374).
 Future<void> importDroppedMedia(
   BuildContext context,
   WidgetRef ref,
@@ -60,6 +64,27 @@ Future<void> importDroppedMedia(
         final session = page!.session!;
         page.showMediaCard();
         await _holdSiteDropped(context, ref, session, paths);
+    }
+    return;
+  }
+  if (target is EquipmentAttachTarget) {
+    final open = ref.read(openGearSittingProvider);
+    switch (gearDropAnswer(open: open, equipmentId: target.equipmentId)) {
+      case GearDropAnswer.refuse:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.equipment_photos_dropUnlockHint)),
+        );
+      case GearDropAnswer.hold:
+        open!.showPhotosCard();
+        // coverage:ignore-start
+        // Ends in showPhotoPicker, like _holdDropped below.
+        await GearPhotoImportHelper.holdPhotosInSitting(
+          context: context,
+          ref: ref,
+          session: open.session,
+          initialFilePaths: paths,
+        );
+      // coverage:ignore-end
     }
     return;
   }

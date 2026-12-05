@@ -10591,6 +10591,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Entsperre diesen Tauchgang, um Fotos hinzuzufügen.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Entsperre dieses Ausrüstungsteil, um Fotos hinzuzufügen.';
+
+  @override
   String get diveLog_numbering_actions => 'Aktionen';
 
   @override

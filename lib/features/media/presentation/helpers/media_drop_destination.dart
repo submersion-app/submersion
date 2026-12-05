@@ -39,11 +39,11 @@ MediaDropDestination mediaDropDestinationFor(
     isDetailVisible: (sectionKey) => isListDetailVisible(
       wideWindow: wideWindow,
       tableMode:
-          ref.read(
-            sectionKey == 'sites'
-                ? siteListViewModeProvider
-                : diveListViewModeProvider,
-          ) ==
+          ref.read(switch (sectionKey) {
+            'sites' => siteListViewModeProvider,
+            'equipment' => equipmentListViewModeProvider,
+            _ => diveListViewModeProvider,
+          }) ==
           ListViewMode.table,
       tableDetailsPane: ref.read(tableDetailsPaneProvider(sectionKey)),
       uri: state.uri,
@@ -76,14 +76,17 @@ bool isListDetailVisible({
 /// `/dives/new` or a page under a dive such as its profile editor never reads
 /// as a dive detail.
 ///
-/// On wide layouts the dive and site lists show the selected item beside
-/// the list (`?selected=<id>`). That item is the destination only while its
-/// detail is on screen, which [isDetailVisible] answers for the route's
-/// section (`dives` or `sites`; see [isListDetailVisible]). It still is while
+/// On wide layouts the dive, site and equipment lists show the selected item
+/// beside the list (`?selected=<id>`). That item is the destination only
+/// while its detail is on screen, which [isDetailVisible] answers for the
+/// route's section (`dives`, `sites` or `equipment`; see
+/// [isListDetailVisible]). It still is while
 /// the pane edits it (`&mode=edit`): the pane shows the item's own page,
 /// unlocked, whose open sitting holds the files until Save. The dive list's
 /// pane can show a site in the dive's place (`&site=<id>`), and then that
-/// site is the destination.
+/// site is the destination. A gear item takes photos of itself, held in its
+/// open sitting; the equipment page's Sets tab (`?setSelected=`) shows a
+/// set, which owns none.
 ///
 /// Every other screen, a create pane among them (its record is not saved,
 /// so it cannot own files), takes photos and videos into the library, where
@@ -121,6 +124,19 @@ MediaDropDestination mediaDropDestinationForRoute({
       return siteId == null
           ? library
           : MediaDropDestination(target: SiteAttachTarget(siteId));
+    case 'equipmentDetail':
+      final equipmentId = pathParameters['equipmentId'];
+      return equipmentId == null
+          ? library
+          : MediaDropDestination(target: EquipmentAttachTarget(equipmentId));
+    case 'equipment':
+      if (uri.queryParameters.containsKey('setSelected')) return library;
+      final equipmentId = isDetailVisible('equipment')
+          ? _selectedDetailId(uri)
+          : null;
+      return equipmentId == null
+          ? library
+          : MediaDropDestination(target: EquipmentAttachTarget(equipmentId));
   }
   return library;
 }

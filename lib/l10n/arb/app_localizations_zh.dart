@@ -10057,6 +10057,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => '请先解锁此潜水，再添加照片。';
 
   @override
+  String get equipment_photos_dropUnlockHint => '请先解锁此装备，再添加照片。';
+
+  @override
   String get diveLog_numbering_actions => '操作';
 
   @override

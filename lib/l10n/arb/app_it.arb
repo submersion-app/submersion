@@ -3276,6 +3276,7 @@
   "diveLog_map_errorLoading": "Errore nel caricamento dei dati immersione: {error}",
   "diveLog_map_tooltip_fitAllSites": "Adatta a tutti i siti",
   "diveLog_media_dropUnlockHint": "Sblocca questa immersione per aggiungervi foto.",
+  "equipment_photos_dropUnlockHint": "Sblocca questa attrezzatura per aggiungervi foto.",
   "diveLog_numbering_actions": "Azioni",
   "diveLog_numbering_allCorrect": "Tutte le immersioni numerate correttamente",
   "diveLog_numbering_assignMissing": "Assegna numeri mancanti",

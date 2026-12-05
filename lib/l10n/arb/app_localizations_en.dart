@@ -10437,6 +10437,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_media_dropUnlockHint => 'Unlock this dive to add photos.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Unlock this item to add photos.';
+
+  @override
   String get diveLog_numbering_actions => 'Actions';
 
   @override

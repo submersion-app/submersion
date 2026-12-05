@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/open_dive_sitting_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_editing_page_provider.dart';
+import 'package:submersion/features/equipment/presentation/providers/open_gear_sitting_provider.dart';
 import 'package:submersion/features/media/domain/value_objects/media_attach_target.dart';
 import 'package:submersion/features/media/presentation/helpers/media_drop_destination.dart';
 import 'package:submersion/features/media/presentation/helpers/media_drop_import.dart';
@@ -25,11 +26,13 @@ void main() {
     String diveId = 'dive-1',
     MediaAttachTarget? target,
     SiteEditingPage? sitePage,
+    OpenGearSitting? gearOpen,
   }) async {
     final container = ProviderContainer();
     addTearDown(container.dispose);
     container.read(openDiveSittingProvider.notifier).state = open;
     container.read(siteEditingPageProvider.notifier).state = sitePage;
+    container.read(openGearSittingProvider.notifier).state = gearOpen;
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -114,5 +117,11 @@ void main() {
       ),
     );
     expect(find.text('Unlock this site to add photos.'), findsOneWidget);
+  });
+
+  // A gear item takes photos only in its open sitting (issue #5374).
+  testWidgets('a locked gear item: the hint', (tester) async {
+    await drop(tester, target: const EquipmentAttachTarget('g1'));
+    expect(find.text('Unlock this item to add photos.'), findsOneWidget);
   });
 }

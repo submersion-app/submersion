@@ -10531,6 +10531,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Ontgrendel deze duik om er foto\'s aan toe te voegen.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Ontgrendel dit uitrustingsstuk om er foto\'s aan toe te voegen.';
+
+  @override
   String get diveLog_numbering_actions => 'Acties';
 
   @override

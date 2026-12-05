@@ -87,6 +87,11 @@ Widget _buildTestApp({
             builder: (context, state) => const Text('Dive Content'),
           ),
           GoRoute(
+            path: '/equipment',
+            name: 'equipment',
+            builder: (context, state) => const Text('Equipment List'),
+          ),
+          GoRoute(
             path: '/transfer/import-wizard',
             builder: (context, state) => const Text('Import Wizard'),
           ),
@@ -796,6 +801,70 @@ void main() {
       variant: _macOS,
       (tester) async {
         final drops = await dropOnDiveList(tester, width: 900);
+
+        expect(drops.single.destination, const MediaDropDestination());
+      },
+    );
+
+    // Issue #5374: the equipment list asks its own layout, not the dive
+    // list's, whether its selected item is on screen.
+    Future<List<_MediaDrop>> dropOnEquipmentList(
+      WidgetTester tester, {
+      required ListViewMode mode,
+    }) async {
+      tester.view.physicalSize = const Size(1400, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final container = ProviderContainer(
+        overrides: [
+          diveListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
+          equipmentListViewModeProvider.overrideWith((ref) => mode),
+          tableDetailsPaneProvider.overrideWith((ref, _) => false),
+        ],
+      );
+      addTearDown(container.dispose);
+      final drops = <_MediaDrop>[];
+      await tester.pumpWidget(
+        _buildTestApp(
+          initialLocation: '/equipment?selected=g1',
+          mediaDrops: drops,
+          container: container,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _triggerDrop(
+        tester,
+        drop([_dropItemFromBytes(_pngBytes, 'P4204060.jpg')]),
+      );
+      return drops;
+    }
+
+    testWidgets(
+      'a wide equipment list attaches to its selected item',
+      variant: _macOS,
+      (tester) async {
+        final drops = await dropOnEquipmentList(
+          tester,
+          mode: ListViewMode.detailed,
+        );
+
+        expect(
+          drops.single.destination,
+          const MediaDropDestination(target: EquipmentAttachTarget('g1')),
+        );
+      },
+    );
+
+    testWidgets(
+      'an equipment table with its details pane off opens the library '
+      'importer',
+      variant: _macOS,
+      (tester) async {
+        final drops = await dropOnEquipmentList(
+          tester,
+          mode: ListViewMode.table,
+        );
 
         expect(drops.single.destination, const MediaDropDestination());
       },

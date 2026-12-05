@@ -10601,6 +10601,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Desbloquea esta inmersión para añadirle fotos.';
 
   @override
+  String get equipment_photos_dropUnlockHint =>
+      'Desbloquea este equipo para añadirle fotos.';
+
+  @override
   String get diveLog_numbering_actions => 'Acciones';
 
   @override

@@ -3248,6 +3248,7 @@
   "diveLog_map_errorLoading": "ダイブデータの読み込み中にエラーが発生しました：{error}",
   "diveLog_map_tooltip_fitAllSites": "すべてのサイトを表示",
   "diveLog_media_dropUnlockHint": "写真を追加するには、このダイブのロックを解除してください。",
+  "equipment_photos_dropUnlockHint": "写真を追加するには、この器材のロックを解除してください。",
   "diveLog_numbering_actions": "操作",
   "diveLog_numbering_allCorrect": "すべてのダイブに正しく番号が付いています",
   "diveLog_numbering_assignMissing": "不足している番号を割り当て",

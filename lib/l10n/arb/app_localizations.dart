@@ -16656,6 +16656,12 @@ abstract class AppLocalizations {
   /// **'Unlock this dive to add photos.'**
   String get diveLog_media_dropUnlockHint;
 
+  /// Shown when photos are dropped on a gear item that is locked, on its page or in the list's detail pane: an item is changed only while unlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock this item to add photos.'**
+  String get equipment_photos_dropUnlockHint;
+
   /// No description provided for @diveLog_numbering_actions.
   ///
   /// In en, this message translates to:
