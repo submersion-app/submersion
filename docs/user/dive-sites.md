@@ -166,7 +166,7 @@ The layers button in the corner of every map you can move opens one menu for the
 | **NOAA charts** | Official US nautical charts with soundings, in your depth unit | US waters only; elsewhere it draws nothing |
 | **Depth contours** | Depth shading and contour lines from the app's bathymetry, with the depth written along each line | Anywhere data exists, from zoom 12 |
 
-Depth contours use one colour scale on every map: 0 to 60 m (200 ft), or the ramp range you set for the 3D seascape. Deeper water takes the darkest colour, and contour lines continue below the end of the scale. Contour levels follow the 3D seascape's setting (Auto or your own list). Each view loads up to 16 squares of depth, about 7 km across each, nearest the middle first; on a wide desktop window at zoom 12 the edges may stay blank until you zoom in.
+Depth contours use one colour scale on every map: 0 to 60 m (200 ft), or the ramp range you set for the 3D seascape. Deeper water takes the darkest colour, and contour lines continue below the end of the scale; deeper than five times the scale (300 m by default) only every 25th line is drawn, so a deep wall stays readable. Contour levels follow the 3D seascape's setting (Auto or your own list). Each view loads up to 16 squares of depth, about 7 km across each, nearest the middle first; on a wide desktop window at zoom 12 the edges may stay blank until you zoom in.
 
 With NOAA charts and depth contours both on, the chart is drawn see-through so the depth shading and contour lines show beneath it; with depth contours off, the chart is solid.
 
@@ -178,7 +178,7 @@ None of these layers is fit for navigation.
 
 Map tiles are cached locally after the first load, so the map remains usable in areas with limited connectivity. Cached tiles update automatically when a connection is available.
 
-A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
+A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
 ## List, table, and filter views
 

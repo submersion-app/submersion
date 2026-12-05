@@ -10,6 +10,27 @@ import 'package:submersion/features/maps/presentation/widgets/map_style_labels.d
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
+/// The layers menu's width wherever the screen has room for it.
+const double _menuWidth = 320;
+
+/// Screen kept clear beside the menu: its margin on either side.
+const double _menuSideClearance = Spacing.s32;
+
+/// Screen kept clear above and below the menu: the app bar, the button the
+/// menu hangs from, and a margin.
+const double _menuVerticalClearance = 96;
+
+/// The shortest the menu gets on a landscape phone before it scrolls.
+const double _menuMinHeight = 160;
+
+/// The round button's side and icon, matching `MapCompassButton` so the two
+/// stack as one control column.
+const double _buttonSize = 44;
+const double _buttonIconSize = 22;
+
+/// The basemap icons at the end of each radio row.
+const double _basemapIconSize = 20;
+
 /// The layers control every pannable map carries: one basemap from a radio
 /// list, then the chart overlay switches (issue #5356).
 ///
@@ -29,8 +50,11 @@ class MapLayersButton extends ConsumerWidget {
     // 320 wide, less on a phone too narrow to hold it beside the menu's own
     // screen margin; never taller than the screen, so a landscape phone
     // scrolls it instead of cutting the overlays off.
-    final menuWidth = math.min(320.0, screen.width - 32);
-    final menuMaxHeight = math.max(160.0, screen.height - 96);
+    final menuWidth = math.min(_menuWidth, screen.width - _menuSideClearance);
+    final menuMaxHeight = math.max(
+      _menuMinHeight,
+      screen.height - _menuVerticalClearance,
+    );
 
     Widget basemapTile(MapStyle style) {
       final selected = style == current;
@@ -42,7 +66,7 @@ class MapLayersButton extends ConsumerWidget {
           selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
         ),
         title: Text(style.label(l10n)),
-        trailing: Icon(style.icon, size: 20),
+        trailing: Icon(style.icon, size: _basemapIconSize),
         onTap: () => ref.read(settingsProvider.notifier).setMapStyle(style),
       );
     }
@@ -93,11 +117,11 @@ class MapLayersButton extends ConsumerWidget {
           child: Tooltip(
             message: l10n.maps_layers_tooltip,
             child: SizedBox(
-              width: 44,
-              height: 44,
+              width: _buttonSize,
+              height: _buttonSize,
               child: Icon(
                 Icons.layers_outlined,
-                size: 22,
+                size: _buttonIconSize,
                 color: scheme.onSurface,
               ),
             ),

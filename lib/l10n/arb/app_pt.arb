@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "A sinalização marítima fica disponível apenas online",
   "maps_regionDownload_depthSquares": "Profundidade: {count} quadrados",
   "maps_regionDownload_depthPartial": "A profundidade cobre apenas o centro desta área",
+  "maps_offline_depthProgress": "Salvando profundidade: {done} / {total} quadrados",
   "diveLog_map_title": "Atividade de Mergulho",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

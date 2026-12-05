@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "סימוני הים זמינים רק במצב מקוון",
   "maps_regionDownload_depthSquares": "עומק: {count} ריבועים",
   "maps_regionDownload_depthPartial": "העומק מכסה רק את מרכז האזור הזה",
+  "maps_offline_depthProgress": "שומר עומק: {done} / {total} ריבועים",
   "diveLog_map_title": "פעילות צלילה",
   "diveLog_map_infoCard_minutes": "{minutes} דקות",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

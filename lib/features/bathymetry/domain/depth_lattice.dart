@@ -56,25 +56,39 @@ const int kRegionDepthMaxSquares = 400;
 /// The depth squares a region download saves: every lattice square under
 /// [region], nearest its centre first, at most [kRegionDepthMaxSquares].
 ///
-/// Only a window around the centre is walked, wide enough to hold the
-/// [kRegionDepthMaxSquares] nearest squares: an ocean-sized region holds
-/// millions of squares, and walking them all would stall the app.
+/// Only a window around the centre is walked: an ocean-sized region holds
+/// millions of squares, and walking them all would stall the app. The
+/// window starts [_regionWindowSquares] squares out each way and doubles
+/// until it holds the cap or covers the region, so a long narrow region
+/// (a coastline) is followed along its length, and the count is always the
+/// one [regionDepthSquareCount] gives.
 List<MapDepthSquare> depthSquaresForRegion(LatLngBounds region) {
   final center = region.center;
-  const latHalf = _regionWindowSquares * _latQuanta * _quantum;
-  final lonHalf =
-      _regionWindowSquares * _lonQuantaAt(center.latitude) * _quantum;
-  final window = LatLngBounds.unsafe(
-    north: math.min(region.north, center.latitude + latHalf),
-    south: math.max(region.south, center.latitude - latHalf),
-    east: math.min(region.east, center.longitude + lonHalf),
-    west: math.max(region.west, center.longitude - lonHalf),
-  );
-  return _nearestFirst(_latticeSquares(window), center, kRegionDepthMaxSquares);
+  final lonQuanta = _lonQuantaAt(center.latitude);
+  for (var half = _regionWindowSquares; ; half *= 2) {
+    final latHalf = half * _latQuanta * _quantum;
+    final lonHalf = half * lonQuanta * _quantum;
+    final north = math.min(region.north, center.latitude + latHalf);
+    final south = math.max(region.south, center.latitude - latHalf);
+    final east = math.min(region.east, center.longitude + lonHalf);
+    final west = math.max(region.west, center.longitude - lonHalf);
+    final covers =
+        north >= region.north &&
+        south <= region.south &&
+        east >= region.east &&
+        west <= region.west;
+    final squares = _latticeSquares(
+      LatLngBounds.unsafe(north: north, south: south, east: east, west: west),
+    ).toList();
+    if (covers || squares.length >= kRegionDepthMaxSquares) {
+      return _nearestFirst(squares, center, kRegionDepthMaxSquares);
+    }
+  }
 }
 
-/// Squares from the centre to the edge of [depthSquaresForRegion]'s window:
-/// the 400 nearest squares fill a disc about 11 squares across its radius.
+/// Squares from the centre to the edge of [depthSquaresForRegion]'s first
+/// window: the 400 nearest squares fill a disc about 11 squares across its
+/// radius.
 const int _regionWindowSquares = 14;
 
 /// How many depth squares a download of [region] keeps. Stops counting at

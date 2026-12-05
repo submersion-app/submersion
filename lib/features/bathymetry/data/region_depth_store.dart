@@ -15,13 +15,18 @@ class RegionDepthStore {
   /// Fetches the depth squares under [region] (the central
   /// [kRegionDepthMaxSquares] of a larger one), [kDepthMaxInFlight] at a
   /// time, pinned to [regionId] as they are fetched. Stops between
-  /// batches once [isCancelled] says so. Returns how many squares arrived.
+  /// batches once [isCancelled] says so. Reports through [onProgress] how
+  /// many squares are done (fetched, or answered with no water) out of how
+  /// many, before the first batch and after each one. Returns how many
+  /// squares arrived.
   Future<int> downloadRegion(
     String regionId,
     LatLngBounds region, {
     bool Function()? isCancelled,
+    void Function(int done, int total)? onProgress,
   }) async {
     final squares = depthSquaresForRegion(region);
+    onProgress?.call(0, squares.length);
     var pinned = 0;
     for (var i = 0; i < squares.length; i += kDepthMaxInFlight) {
       if (isCancelled?.call() ?? false) break;
@@ -36,6 +41,7 @@ class RegionDepthStore {
       await pins.pin(regionId, points.map(BathymetryRepository.keyFor));
       final grids = await Future.wait(points.map(repository.getGrid));
       pinned += grids.nonNulls.length;
+      onProgress?.call(i + points.length, squares.length);
     }
     return pinned;
   }

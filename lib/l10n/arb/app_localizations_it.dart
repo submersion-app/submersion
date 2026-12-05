@@ -56427,6 +56427,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'La profondità copre solo il centro di quest\'area';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Salvataggio profondità: $done / $total quadrati';
+  }
+
+  @override
   String get diveLog_map_title => 'Attività di immersione';
 
   @override

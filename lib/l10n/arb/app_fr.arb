@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "Le balisage reste disponible en ligne uniquement",
   "maps_regionDownload_depthSquares": "Profondeur : {count} carrés",
   "maps_regionDownload_depthPartial": "La profondeur ne couvre que le centre de cette zone",
+  "maps_offline_depthProgress": "Enregistrement de la profondeur : {done} / {total} carrés",
   "diveLog_map_title": "Activité de plongée",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

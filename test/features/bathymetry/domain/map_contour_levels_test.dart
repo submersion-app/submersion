@@ -38,6 +38,24 @@ void main() {
     expect(deep, hasLength(20));
   });
 
+  test('far below the scale only every 25th line is drawn', () {
+    // A wall to 2,000 m: every 5 m line to five times the scale (300 m),
+    // then one every 125 m, instead of 400 lines merging into one band.
+    final abyss = depths(2000);
+    expect(abyss.where((d) => d <= 300), [for (var d = 5; d <= 300; d += 5) d]);
+    expect(abyss.where((d) => d > 300), [
+      for (var d = 375; d <= 2000; d += 125) d,
+    ]);
+    expect(abyss.length, lessThan(80));
+  });
+
+  test('the levels of a shallower square are those of a deeper one', () {
+    // Neighbouring squares must draw the same lines where they meet.
+    final deeper = depths(2000);
+    final shallower = depths(900);
+    expect(deeper.take(shallower.length), shallower);
+  });
+
   test('every fifth line is major and every line is labelled', () {
     final levels = mapContourLevels(
       scaleMaxMeters: 60,

@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "Betonning blijft alleen online beschikbaar",
   "maps_regionDownload_depthSquares": "Diepte: {count} vakken",
   "maps_regionDownload_depthPartial": "Diepte dekt alleen het midden van dit gebied",
+  "maps_offline_depthProgress": "Diepte opslaan: {done} / {total} vakken",
   "diveLog_map_title": "Duikactiviteit",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

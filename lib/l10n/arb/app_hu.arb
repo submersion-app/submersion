@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "A hajózási jelek csak online érhetők el",
   "maps_regionDownload_depthSquares": "Mélység: {count} négyzet",
   "maps_regionDownload_depthPartial": "A mélység csak a terület közepét fedi le",
+  "maps_offline_depthProgress": "Mélység mentése: {done} / {total} négyzet",
   "diveLog_map_title": "Merülési tevékenység",
   "diveLog_map_infoCard_minutes": "{minutes} perc",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

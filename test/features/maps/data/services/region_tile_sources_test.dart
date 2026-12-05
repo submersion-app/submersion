@@ -99,4 +99,72 @@ void main() {
       expect(p.isComplete, isTrue);
     });
   });
+
+  group('RegionSourceSequence', () {
+    ({
+      RegionSourceSequence sequence,
+      List<int> launched,
+      List<void Function()> done,
+      List<int> sourcesDone,
+      List<String> events,
+    })
+    build({int count = 3, int? failAt}) {
+      final launched = <int>[];
+      final done = <void Function()>[];
+      final sourcesDone = <int>[];
+      final events = <String>[];
+      final sequence = RegionSourceSequence(
+        sourceCount: count,
+        launch: (index, onDone) {
+          if (index == failAt) throw StateError('no start');
+          launched.add(index);
+          done.add(onDone);
+        },
+        onSourceDone: sourcesDone.add,
+        onFinished: () => events.add('finished'),
+        onError: (e, _) => events.add('error'),
+      );
+      return (
+        sequence: sequence,
+        launched: launched,
+        done: done,
+        sourcesDone: sourcesDone,
+        events: events,
+      );
+    }
+
+    test('runs each source after the one before it ends', () {
+      final run = build();
+      run.sequence.start();
+      expect(run.launched, [0]);
+      run.done[0]();
+      expect(run.launched, [0, 1]);
+      run.done[1]();
+      run.done[2]();
+      expect(run.launched, [0, 1, 2]);
+      expect(run.sourcesDone, [0, 1, 2]);
+      expect(run.events, ['finished']);
+    });
+
+    test('a cancel stops the sequence even when the running source then '
+        'reports its end', () {
+      final run = build();
+      run.sequence.start();
+      run.sequence.cancel();
+      // FMTC closes a cancelled download's stream, which ends the source.
+      run.done[0]();
+      expect(run.launched, [0]);
+      expect(run.sourcesDone, isEmpty);
+      expect(run.events, isEmpty);
+      expect(run.sequence.isCancelled, isTrue);
+    });
+
+    test('a source that cannot start ends the sequence with its error', () {
+      final run = build(failAt: 1);
+      run.sequence.start();
+      run.done[0]();
+      expect(run.launched, [0]);
+      expect(run.events, ['error', 'finished']);
+    });
+  });
 }

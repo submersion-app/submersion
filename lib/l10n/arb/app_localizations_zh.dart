@@ -52938,6 +52938,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maps_regionDownload_depthPartial => '深度仅覆盖该区域的中部';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return '正在保存深度：$done / $total 个区块';
+  }
+
+  @override
   String get diveLog_map_title => '潜水活动';
 
   @override

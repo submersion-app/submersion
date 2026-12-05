@@ -27,6 +27,7 @@ final _png = base64Decode(
 void main() {
   late Map<MapDepthSquare, Completer<BathymetryOverlayData?>> requests;
   late MapController controller;
+  late MockSettingsNotifier settings;
 
   int pending() => requests.values.where((c) => !c.isCompleted).length;
 
@@ -56,7 +57,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(1280, 800);
     addTearDown(tester.view.reset);
-    final notifier = MockSettingsNotifier(
+    final notifier = settings = MockSettingsNotifier(
       const AppSettings().copyWith(
         seascapeAppearance: SeascapeAppearance(mapDepthOverlay: on),
       ),
@@ -105,6 +106,47 @@ void main() {
     }
     // A wide desktop view at zoom 12 is capped at 16 squares.
     expect(requests, hasLength(kDepthMaxSquares));
+  });
+
+  testWidgets('switched back on, it still loads four squares at a time', (
+    tester,
+  ) async {
+    await pumpLayer(tester);
+    await loadAll(tester);
+    expect(requests, hasLength(kDepthMaxSquares));
+
+    await settings.setSeascapeAppearance(
+      const SeascapeAppearance(mapDepthOverlay: false),
+    );
+    await tester.pump();
+    await tester.pump();
+    await settings.setSeascapeAppearance(
+      const SeascapeAppearance(mapDepthOverlay: true),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // The squares were disposed while it was off, so they load afresh,
+    // and not all sixteen at once.
+    expect(pending(), kDepthMaxInFlight);
+  });
+
+  testWidgets('a camera back where it was cancels the pending move', (
+    tester,
+  ) async {
+    await pumpLayer(tester);
+    await loadAll(tester);
+    final before = {...requests.keys};
+
+    controller.move(const LatLng(25.30, -80.10), 13);
+    await tester.pump();
+    controller.move(const LatLng(25.05, -80.37), 12);
+    await tester.pump();
+    await tester.pump(kDepthSettleDelay * 2);
+    await tester.pump();
+
+    // Nothing was asked for the view it passed through.
+    expect(requests.keys.toSet(), before);
   });
 
   testWidgets('draws each finished square on its own tile', (tester) async {

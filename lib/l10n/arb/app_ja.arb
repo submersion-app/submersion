@@ -16787,6 +16787,7 @@
   "maps_regionDownload_seamarksOnline": "航路標識はオンラインでのみ表示されます",
   "maps_regionDownload_depthSquares": "水深: {count}区画",
   "maps_regionDownload_depthPartial": "水深はこの範囲の中央部のみです",
+  "maps_offline_depthProgress": "水深を保存中: {done} / {total}区画",
   "diveLog_map_title": "ダイブ活動",
   "diveLog_map_infoCard_minutes": "{minutes}分",
   "trips_gallery_diveSection_subtitle": "{date}（{count} {photoLabel}）",

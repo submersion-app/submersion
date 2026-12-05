@@ -56301,6 +56301,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Tiefe deckt nur die Mitte dieses Gebiets ab';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Tiefe wird gespeichert: $done / $total Quadrate';
+  }
+
+  @override
   String get diveLog_map_title => 'Tauchaktivität';
 
   @override

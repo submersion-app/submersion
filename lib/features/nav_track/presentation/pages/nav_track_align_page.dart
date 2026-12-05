@@ -510,8 +510,7 @@ class _AlignPageBody extends ConsumerWidget {
                       ),
                       children: [
                         tileLayer,
-                        if (anchor != null)
-                          NavTrackPolylineLayer(route: transientRoute),
+                        NavTrackPolylineLayer(route: transientRoute),
                         NavTrackMarkerLayer(route: transientRoute),
                         if (anchor != null && hasFix)
                           NavTrackGpsFixDotsLayer(route: route, anchor: anchor),

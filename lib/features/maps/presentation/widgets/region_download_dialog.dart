@@ -230,10 +230,15 @@ class _RegionDownloadDialogState extends ConsumerState<RegionDownloadDialog> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    // Rebuilds when the proxy or the tile sources change, for _socks5Blocked.
+    // Rebuilds when the proxy changes, for _socks5Blocked; a source change
+    // rebuilds through the new estimate below.
     ref.watch(proxyStateProvider);
-    ref.watch(settingsProvider.select((s) => s.mapStyle));
-    ref.watch(settingsProvider.select((s) => s.mapNoaaCharts));
+    // The sources also decide the tile count: a style or NOAA change while
+    // the dialog is open (a sync from another device) counts again.
+    ref.listen(
+      settingsProvider.select((s) => (s.mapStyle, s.mapNoaaCharts)),
+      (_, _) => _estimateTiles(),
+    );
     final seamarksOn = ref.watch(settingsProvider.select((s) => s.mapSeamarks));
     final depthOn = ref.watch(
       settingsProvider.select((s) => s.seascapeAppearance.mapDepthOverlay),

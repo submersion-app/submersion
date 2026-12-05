@@ -56101,6 +56101,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A mélység csak a terület közepét fedi le';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Mélység mentése: $done / $total négyzet';
+  }
+
+  @override
   String get diveLog_map_title => 'Merülési tevékenység';
 
   @override

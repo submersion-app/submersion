@@ -68,6 +68,10 @@ class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
         shown.zoom == camera.zoom &&
         shown.rotation == camera.rotation &&
         shown.nonRotatedSize == camera.nonRotatedSize) {
+      // Back where it was: a move still waiting would show a view the camera
+      // has already left.
+      _settle?.cancel();
+      _settle = null;
       return;
     }
     _settle?.cancel();
@@ -85,7 +89,17 @@ class _DepthContoursLayerState extends ConsumerState<DepthContoursLayer> {
     final on = ref.watch(
       settingsProvider.select((s) => s.seascapeAppearance.mapDepthOverlay),
     );
-    if (!on) return const SizedBox.shrink();
+    if (!on) {
+      // Off, nothing is watched and every square is disposed, so none counts
+      // as admitted any more: switched back on, the first view loads four at
+      // a time again, afresh from the camera of that moment.
+      _settle?.cancel();
+      _settle = null;
+      _admitted.clear();
+      _shownFor = null;
+      _squares = null;
+      return const SizedBox.shrink();
+    }
     _follow(MapCamera.of(context));
 
     // Squares are auto-disposed, so every square admitted earlier and still

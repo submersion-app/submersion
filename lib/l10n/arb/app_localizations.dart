@@ -88497,6 +88497,12 @@ abstract class AppLocalizations {
   /// **'Depth covers only the middle of this area'**
   String get maps_regionDownload_depthPartial;
 
+  /// No description provided for @maps_offline_depthProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving depth: {done} / {total} squares'**
+  String maps_offline_depthProgress(Object done, Object total);
+
   /// No description provided for @diveLog_map_title.
   ///
   /// In en, this message translates to:

@@ -52,6 +52,11 @@ class DownloadState {
   final int totalTiles;
   final int failedTiles;
   final double tilesPerSecond;
+
+  /// The depth squares saved so far, once the tiles are done and the region
+  /// keeps depth (issue #5356), out of [depthSquaresTotal]; zero otherwise.
+  final int depthSquaresDone;
+  final int depthSquaresTotal;
   final String? regionName;
   final String? error;
 
@@ -62,6 +67,8 @@ class DownloadState {
     this.totalTiles = 0,
     this.failedTiles = 0,
     this.tilesPerSecond = 0.0,
+    this.depthSquaresDone = 0,
+    this.depthSquaresTotal = 0,
     this.regionName,
     this.error,
   });
@@ -73,6 +80,8 @@ class DownloadState {
     int? totalTiles,
     int? failedTiles,
     double? tilesPerSecond,
+    int? depthSquaresDone,
+    int? depthSquaresTotal,
     String? regionName,
     String? error,
     bool clearError = false,
@@ -84,6 +93,8 @@ class DownloadState {
       totalTiles: totalTiles ?? this.totalTiles,
       failedTiles: failedTiles ?? this.failedTiles,
       tilesPerSecond: tilesPerSecond ?? this.tilesPerSecond,
+      depthSquaresDone: depthSquaresDone ?? this.depthSquaresDone,
+      depthSquaresTotal: depthSquaresTotal ?? this.depthSquaresTotal,
       regionName: regionName ?? this.regionName,
       error: clearError ? null : (error ?? this.error),
     );
@@ -161,6 +172,8 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
         totalTiles: 0,
         failedTiles: 0,
         tilesPerSecond: 0.0,
+        depthSquaresDone: 0,
+        depthSquaresTotal: 0,
         regionName: name,
         clearError: true,
       );
@@ -227,6 +240,17 @@ class DownloadProgressNotifier extends StateNotifier<DownloadState> {
             regionId,
             LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
             isCancelled: () => _cancelledRegionIds.contains(regionId),
+            // The tile figures stay at their end; this line on the card is
+            // what shows the download is still working.
+            onProgress: (done, total) {
+              if (_isCurrent(regionId)) {
+                state = state.copyWith(
+                  depthSquaresDone: done,
+                  depthSquaresTotal: total,
+                  tilesPerSecond: 0.0,
+                );
+              }
+            },
           );
         } catch (_) {
           await _releaseDepth(regionId);

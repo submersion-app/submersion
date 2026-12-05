@@ -64,9 +64,10 @@ void main() {
     AppSettings settings = const AppSettings(),
     _FakeTileCache? cache,
     LatLng northEast = const LatLng(1, 1),
+    MockSettingsNotifier? settingsNotifier,
   }) async {
     final base = await getBaseOverrides(
-      settingsNotifier: MockSettingsNotifier(settings),
+      settingsNotifier: settingsNotifier ?? MockSettingsNotifier(settings),
     );
 
     await tester.pumpWidget(
@@ -263,6 +264,29 @@ void main() {
 
     expect(cache.lastSources, hasLength(3));
     expect(cache.lastSources.last.wms, isNotNull);
+  });
+
+  testWidgets('counts again when the tile sources change while it is open', (
+    tester,
+  ) async {
+    // A synced change from another device can turn NOAA on mid-dialog.
+    final cache = _FakeTileCache((_) async => 5000);
+    final settings = MockSettingsNotifier(
+      const AppSettings().copyWith(mapStyle: MapStyle.nautical),
+    );
+    await pumpDialog(
+      tester,
+      (_) async => 5000,
+      cache: cache,
+      settingsNotifier: settings,
+    );
+    expect(cache.lastSources, hasLength(2));
+
+    await settings.setMapNoaaCharts(true);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(cache.lastSources, hasLength(3));
   });
 
   testWidgets('says seamarks stay online only when they are on', (

@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "航标仅在联网时显示",
   "maps_regionDownload_depthSquares": "深度：{count} 个区块",
   "maps_regionDownload_depthPartial": "深度仅覆盖该区域的中部",
+  "maps_offline_depthProgress": "正在保存深度：{done} / {total} 个区块",
   "diveLog_map_title": "潜水活动",
   "diveLog_map_infoCard_minutes": "{minutes} 分钟",
   "trips_gallery_diveSection_subtitle": "{date}（{count} {photoLabel}）",

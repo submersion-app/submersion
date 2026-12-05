@@ -39,7 +39,6 @@ class SubmersionMapLayers extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style = ref.watch(settingsProvider.select((s) => s.mapStyle));
-    final maxZoom = MapTileConfig.maxZoom(style).toDouble();
     final nativeMaxZoom = MapTileConfig.nativeMaxZoom(style);
     final showCharts = overlays == MapOverlayScope.all;
     final seamarks =
@@ -57,7 +56,10 @@ class SubmersionMapLayers extends ConsumerWidget {
     TileLayer basemap(String urlTemplate) => TileLayer(
       urlTemplate: urlTemplate,
       userAgentPackageName: 'app.submersion',
-      maxZoom: maxZoomOverride ?? maxZoom,
+      // Unbounded unless a thumbnail caps it: flutter_map draws nothing past
+      // a layer's maxZoom, and most maps zoom further than the style's own
+      // maximum (Nautical's 17). maxNativeZoom stretches the last real tiles.
+      maxZoom: maxZoomOverride ?? double.infinity,
       maxNativeZoom: nativeMaxZoom,
       tileDisplay: tileDisplay,
       tileProvider: TileCacheService.instance.tileProviderFor(
@@ -72,13 +74,8 @@ class SubmersionMapLayers extends ConsumerWidget {
         basemap(MapTileConfig.urlTemplate(style)),
         if (labels != null) basemap(labels),
         if (overlays != MapOverlayScope.none) const DepthContoursLayer(),
-        if (noaa)
-          noaaChartTileLayer(
-            unit: depthUnit,
-            maxZoom: maxZoom,
-            overDepth: depth,
-          ),
-        if (seamarks) seamarkTileLayer(maxZoom: maxZoom),
+        if (noaa) noaaChartTileLayer(unit: depthUnit, overDepth: depth),
+        if (seamarks) seamarkTileLayer(),
       ],
     );
   }

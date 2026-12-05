@@ -55584,6 +55584,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Depth covers only the middle of this area';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Saving depth: $done / $total squares';
+  }
+
+  @override
   String get diveLog_map_title => 'Dive Activity';
 
   @override

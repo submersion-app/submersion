@@ -33151,6 +33151,7 @@
   "maps_regionDownload_seamarksOnline": "Seamarks stay online only",
   "maps_regionDownload_depthSquares": "Depth: {count} squares",
   "maps_regionDownload_depthPartial": "Depth covers only the middle of this area",
+  "maps_offline_depthProgress": "Saving depth: {done} / {total} squares",
   "diveLog_map_title": "Dive Activity",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

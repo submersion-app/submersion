@@ -143,6 +143,10 @@ class TileCacheService {
   /// awaiting it would never resume.
   StreamController<TileDownloadProgress>? _activeDownloadController;
 
+  /// The running region download's source sequence (issue #5356), cancelled
+  /// first by [cancelDownload] so a cancelled source never starts the next.
+  RegionSourceSequence? _activeSequence;
+
   /// The store the active download is filling.
   ///
   /// FMTC resolves a download by its instance id through a registry that is
@@ -624,65 +628,55 @@ class TileCacheService {
         _activeDownloadStore = null;
         _activeDownloadSubscription = null;
         _activeDownloadController = null;
+        _activeSequence = null;
         controller.close();
       }
 
       // One source at a time, each its own FMTC download instance: the
       // service's cancel and pause act on whichever instance is running, and
-      // a cancelled one closes [controller], which stops the sequence.
-      late final void Function(int index) start;
-
-      void launch(int index) {
-        _activeDownloadId = DateTime.now().microsecondsSinceEpoch;
-        final streams = regionStore.download.startForeground(
-          region: downloadables[index],
-          parallelThreads: parallelThreads,
-          // Skips nothing in practice, and cannot: it consults only the store
-          // being written, and that store is new every time. While every
-          // region shared one store, a download overlapping an earlier one
-          // reused its tiles; now the overlap is fetched from the tile server
-          // again and held twice. That is the price of being able to delete
-          // one region's tiles at all, which FMTC can only do by deleting a
-          // whole store, and it is why an overlapping tile counts once per
-          // region that holds it.
-          skipExistingTiles: skipExistingTiles,
-          instanceId: _activeDownloadId!,
-        );
-        _activeDownloadSubscription = streams.downloadProgress.listen(
-          (progress) => controller.add(
-            tally.progressOf(
-              index,
-              attempted: progress.attemptedTilesCount,
-              failed: progress.failedTilesCount,
-              tilesPerSecond: progress.tilesPerSecond,
-            ),
-          ),
-          onError: controller.addError,
-          onDone: () {
-            if (controller.isClosed) return; // cancelled
-            tally.finishSource(index);
-            start(index + 1);
-          },
-        );
-      }
-
-      start = (int index) {
-        if (index >= downloadables.length) {
-          finish();
-          return;
-        }
-        // A later source starts from the previous one's onDone, outside the
-        // try below: a failure to start it has to end the stream here, or the
-        // caller's `await for` would wait on it forever.
-        try {
-          launch(index);
-        } catch (e, st) {
-          controller.addError(e, st);
-          finish();
-        }
-      };
-
-      start(0);
+      // [cancelDownload] cancels the sequence before it stops that instance.
+      final sequence = RegionSourceSequence(
+        sourceCount: downloadables.length,
+        launch: (index, done) {
+          _activeDownloadId = DateTime.now().microsecondsSinceEpoch;
+          final streams = regionStore.download.startForeground(
+            region: downloadables[index],
+            parallelThreads: parallelThreads,
+            // Skips nothing in practice, and cannot: it consults only the
+            // store being written, and that store is new every time. While
+            // every region shared one store, a download overlapping an
+            // earlier one reused its tiles; now the overlap is fetched from
+            // the tile server again and held twice. That is the price of
+            // being able to delete one region's tiles at all, which FMTC can
+            // only do by deleting a whole store, and it is why an overlapping
+            // tile counts once per region that holds it.
+            skipExistingTiles: skipExistingTiles,
+            instanceId: _activeDownloadId!,
+          );
+          _activeDownloadSubscription = streams.downloadProgress.listen(
+            (progress) {
+              if (controller.isClosed) return;
+              controller.add(
+                tally.progressOf(
+                  index,
+                  attempted: progress.attemptedTilesCount,
+                  failed: progress.failedTilesCount,
+                  tilesPerSecond: progress.tilesPerSecond,
+                ),
+              );
+            },
+            onError: (Object e, StackTrace st) {
+              if (!controller.isClosed) controller.addError(e, st);
+            },
+            onDone: done,
+          );
+        },
+        onSourceDone: tally.finishSource,
+        onFinished: finish,
+        onError: controller.addError,
+      );
+      _activeSequence = sequence;
+      sequence.start();
 
       return controller.stream;
     } catch (_) {
@@ -699,6 +693,8 @@ class TileCacheService {
       _activeDownloadRegionId = null;
       _activeDownloadStore = null;
       _activeDownloadController = null;
+      _activeSequence?.cancel();
+      _activeSequence = null;
       await _activeDownloadSubscription?.cancel();
       _activeDownloadSubscription = null;
       rethrow;
@@ -857,6 +853,10 @@ class TileCacheService {
 
   /// Cancel an ongoing download.
   Future<void> cancelDownload() async {
+    // Before FMTC is asked to stop: its stream ends inside the cancel below,
+    // and the sequence must read that end as a cancel, not as a source done.
+    _activeSequence?.cancel();
+    _activeSequence = null;
     if (_activeDownloadId != null) {
       await _downloadControls.cancel(instanceId: _activeDownloadId!);
       await _activeDownloadSubscription?.cancel();

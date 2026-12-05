@@ -222,5 +222,30 @@ void main() {
       expect(regionDepthIsPartial(region), isTrue);
       expect(covered(region.center, [for (final s in squares) s.clip]), isTrue);
     });
+
+    test('a long narrow region saves every square the dialog counts', () {
+      // About 400 km of coastline, 20 km wide: under 400 squares in all,
+      // but far longer than the window around the centre.
+      final region = box(23.0, -80.5, 26.6, -80.3);
+      final count = regionDepthSquareCount(region);
+      expect(count, lessThan(kRegionDepthMaxSquares));
+      expect(regionDepthIsPartial(region), isFalse);
+      final squares = depthSquaresForRegion(region);
+      expect(squares, hasLength(count));
+      for (var lat = 23.0; lat <= 26.6; lat += 0.05) {
+        expect(
+          covered(LatLng(lat, -80.4), [for (final s in squares) s.clip]),
+          isTrue,
+          reason: 'lat $lat',
+        );
+      }
+    });
+
+    test('a long narrow region past the cap saves the full 400', () {
+      // About 2,000 km of narrow strip: more than 400 squares.
+      final region = box(5.0, -80.5, 23.0, -80.3);
+      expect(regionDepthIsPartial(region), isTrue);
+      expect(depthSquaresForRegion(region), hasLength(kRegionDepthMaxSquares));
+    });
   });
 }

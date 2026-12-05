@@ -22,6 +22,7 @@ void main() {
     bool noaa = true,
     DepthUnit depthUnit = DepthUnit.meters,
     bool depth = false,
+    double zoom = 12,
   }) async {
     final notifier = MockSettingsNotifier(
       const AppSettings().copyWith(
@@ -36,9 +37,9 @@ void main() {
       testApp(
         overrides: [settingsProvider.overrideWith((ref) => notifier)],
         child: FlutterMap(
-          options: const MapOptions(
-            initialCenter: LatLng(25.01, -80.37),
-            initialZoom: 12,
+          options: MapOptions(
+            initialCenter: const LatLng(25.01, -80.37),
+            initialZoom: zoom,
           ),
           children: [SubmersionMapLayers(overlays: overlays)],
         ),
@@ -67,6 +68,43 @@ void main() {
     final layers = await pumpLayers(tester, overlays: MapOverlayScope.all);
     expect(layers[0].maxNativeZoom, 13);
     expect(layers[1].maxNativeZoom, 13);
+  });
+
+  testWidgets('no layer hides itself before the map stops zooming', (
+    tester,
+  ) async {
+    // Most maps zoom to 18. A layer whose maxZoom sits below that draws
+    // nothing there, so each layer stretches its last real zoom instead.
+    final layers = await pumpLayers(tester, overlays: MapOverlayScope.all);
+    expect(layers, hasLength(4));
+    for (final layer in layers) {
+      expect(layer.maxZoom, greaterThanOrEqualTo(18));
+    }
+  });
+
+  testWidgets('a thumbnail keeps its own zoom cap', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(
+              const AppSettings().copyWith(mapStyle: MapStyle.openStreetMap),
+            ),
+          ),
+        ],
+        child: const FlutterMap(
+          options: MapOptions(initialCenter: LatLng(25, -80)),
+          children: [
+            SubmersionMapLayers(
+              overlays: MapOverlayScope.none,
+              maxZoomOverride: 15,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.widget<TileLayer>(find.byType(TileLayer)).maxZoom, 15);
   });
 
   testWidgets('switches that are off draw nothing', (tester) async {
@@ -142,6 +180,18 @@ void main() {
     tester,
   ) async {
     await pumpLayers(tester, overlays: MapOverlayScope.all);
-    expect(noaaOpacity(tester), isNull);
+    expect(noaaOpacity(tester), 1);
+  });
+
+  testWidgets('NOAA charts stay solid further out than depth is drawn', (
+    tester,
+  ) async {
+    await pumpLayers(
+      tester,
+      overlays: MapOverlayScope.all,
+      depth: true,
+      zoom: kDepthMinZoom - 2,
+    );
+    expect(noaaOpacity(tester), 1);
   });
 }

@@ -78,6 +78,23 @@ void main() {
     });
   });
 
+  test('reports how many squares are done after each batch', () async {
+    final reports = <(int, int)>[];
+    await store.downloadRegion(
+      'region-a',
+      region,
+      onProgress: (done, total) => reports.add((done, total)),
+    );
+    final total = depthSquaresForRegion(region).length;
+    expect(reports.first, (0, total));
+    expect(reports.last, (total, total));
+    expect(
+      reports.map((r) => r.$1),
+      orderedEquals([...reports.map((r) => r.$1)]..sort()),
+    );
+    expect(reports, hasLength(1 + (total / kDepthMaxInFlight).ceil()));
+  });
+
   test('stops between batches once cancelled', () async {
     var batches = 0;
     final pinned = await store.downloadRegion(

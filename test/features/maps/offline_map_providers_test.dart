@@ -168,6 +168,7 @@ class _FailingDepthStore extends Fake implements RegionDepthStore {
     String regionId,
     LatLngBounds region, {
     bool Function()? isCancelled,
+    void Function(int done, int total)? onProgress,
   }) async => throw StateError('pin write failed');
 
   @override
@@ -178,6 +179,23 @@ class _FailingDepthStore extends Fake implements RegionDepthStore {
   @override
   Future<void> releaseRegionsExcept(Set<String> keep) async =>
       keptOnSweep = keep;
+}
+
+/// A depth store that saves eight squares in two batches of four.
+class _ReportingDepthStore extends Fake implements RegionDepthStore {
+  @override
+  Future<int> downloadRegion(
+    String regionId,
+    LatLngBounds region, {
+    bool Function()? isCancelled,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    for (final done in [0, 4, 8]) {
+      onProgress?.call(done, 8);
+      await Future<void>.delayed(Duration.zero);
+    }
+    return 8;
+  }
 }
 
 void main() {
@@ -257,6 +275,31 @@ void main() {
         reason: 'the tiles are fine; depth is simply missing',
       );
     });
+
+    test(
+      'the card follows the depth squares once the tiles are done',
+      () async {
+        container.dispose();
+        container = ProviderContainer(
+          overrides: [
+            tileCacheServiceProvider.overrideWithValue(cache),
+            regionDepthStoreProvider.overrideWithValue(_ReportingDepthStore()),
+          ],
+        );
+        final seen = <(int, int)>[];
+        container.listen(downloadProgressProvider, (_, state) {
+          if (state.isDownloading && state.depthSquaresTotal > 0) {
+            seen.add((state.depthSquaresDone, state.depthSquaresTotal));
+          }
+        });
+
+        await downloadOneRegion(includeDepth: true);
+
+        expect(seen, [(0, 8), (4, 8), (8, 8)]);
+        final end = container.read(downloadProgressProvider);
+        expect(end.isDownloading, isFalse);
+      },
+    );
 
     test('records the measured size, not a per-tile constant', () async {
       cache.measuredBytes = 3 * 1024 * 1024;

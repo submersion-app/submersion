@@ -54145,6 +54145,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get maps_regionDownload_depthPartial => '水深はこの範囲の中央部のみです';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return '水深を保存中: $done / $total区画';
+  }
+
+  @override
   String get diveLog_map_title => 'ダイブ活動';
 
   @override

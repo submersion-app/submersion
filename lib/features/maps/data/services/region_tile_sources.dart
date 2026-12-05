@@ -114,3 +114,61 @@ class RegionDownloadTally {
     _lastFailed = 0;
   }
 }
+
+/// Runs a region's sources one after another (issue #5356): each starts
+/// once the one before it ends, and [cancel] stops the run for good.
+///
+/// The cancel flag is the run's own, set before FMTC is asked to stop: FMTC
+/// ends a cancelled download's progress stream before its `cancel` returns,
+/// and that end would otherwise read as the source finishing and start the
+/// next one, which nothing would then cancel.
+class RegionSourceSequence {
+  RegionSourceSequence({
+    required this.sourceCount,
+    required this.launch,
+    required this.onSourceDone,
+    required this.onFinished,
+    required this.onError,
+  });
+
+  final int sourceCount;
+
+  /// Starts source `index`; calls `done` once that source's download ends.
+  final void Function(int index, void Function() done) launch;
+
+  /// Source `index` ended on its own, not by a cancel.
+  final void Function(int index) onSourceDone;
+
+  /// Every source ended, or one could not start (after [onError]).
+  final void Function() onFinished;
+
+  final void Function(Object error, StackTrace stackTrace) onError;
+
+  bool _cancelled = false;
+
+  bool get isCancelled => _cancelled;
+
+  /// Starts no further source, whatever the running one reports on its way
+  /// out. [onFinished] is not called: the canceller owns the cleanup.
+  void cancel() => _cancelled = true;
+
+  void start() => _start(0);
+
+  void _start(int index) {
+    if (_cancelled) return;
+    if (index >= sourceCount) {
+      onFinished();
+      return;
+    }
+    try {
+      launch(index, () {
+        if (_cancelled) return;
+        onSourceDone(index);
+        _start(index + 1);
+      });
+    } catch (e, st) {
+      onError(e, st);
+      onFinished();
+    }
+  }
+}

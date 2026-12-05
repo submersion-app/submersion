@@ -289,7 +289,11 @@ point, and Auto contour levels are also picked from that point
 (`resolvedContourLevels(maxDepthMeters: grid.maxDepthMeters)`), so both
 change for the map: Auto picks its step from the fixed range, and lines
 continue at that same step past the end of the range, so a 100 m wall
-still gets its lines (my call). Custom levels are used as the diver set
+still gets its lines (my call). Deeper than five times the range (300 m
+by default, past any diveable depth) only every 25th line is drawn, so a
+wall to thousands of metres does not pack hundreds of lines into one white
+band (code review round 3); the rule depends on depth alone, so squares
+still meet at their seams. Custom levels are used as the diver set
 them. The 3D seascape keeps its own scale.
 
 **Labels along the contour lines (the diver's choice).** Depth values are

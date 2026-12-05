@@ -57267,6 +57267,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'يغطي العمق وسط هذه المنطقة فقط';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'حفظ العمق: $done / $total مربع';
+  }
+
+  @override
   String get diveLog_map_title => 'نشاط الغوص';
 
   @override

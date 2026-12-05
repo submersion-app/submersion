@@ -16505,6 +16505,7 @@
   "maps_regionDownload_seamarksOnline": "Las señales marítimas solo están disponibles en línea",
   "maps_regionDownload_depthSquares": "Profundidad: {count} cuadros",
   "maps_regionDownload_depthPartial": "La profundidad solo cubre el centro de esta zona",
+  "maps_offline_depthProgress": "Guardando profundidad: {done} / {total} cuadros",
   "diveLog_map_title": "Actividad de buceo",
   "diveLog_map_infoCard_minutes": "{minutes} min",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",

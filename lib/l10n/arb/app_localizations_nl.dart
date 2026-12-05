@@ -56080,6 +56080,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Diepte dekt alleen het midden van dit gebied';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'Diepte opslaan: $done / $total vakken';
+  }
+
+  @override
   String get diveLog_map_title => 'Duikactiviteit';
 
   @override

@@ -55257,6 +55257,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'העומק מכסה רק את מרכז האזור הזה';
 
   @override
+  String maps_offline_depthProgress(Object done, Object total) {
+    return 'שומר עומק: $done / $total ריבועים';
+  }
+
+  @override
   String get diveLog_map_title => 'פעילות צלילה';
 
   @override

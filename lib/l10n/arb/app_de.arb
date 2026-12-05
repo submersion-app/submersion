@@ -16657,6 +16657,7 @@
   "maps_regionDownload_seamarksOnline": "Seezeichen bleiben nur online verfügbar",
   "maps_regionDownload_depthSquares": "Tiefe: {count} Quadrate",
   "maps_regionDownload_depthPartial": "Die Tiefe deckt nur die Mitte dieses Gebiets ab",
+  "maps_offline_depthProgress": "Tiefe wird gespeichert: {done} / {total} Quadrate",
   "diveLog_map_title": "Tauchaktivität",
   "diveLog_map_infoCard_minutes": "{minutes} Min.",
   "trips_gallery_diveSection_subtitle": "{date} ({count} {photoLabel})",
