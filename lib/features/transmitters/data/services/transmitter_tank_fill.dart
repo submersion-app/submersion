@@ -8,8 +8,9 @@ import 'package:submersion/features/transmitters/domain/entities/transmitter.dar
 /// would change nothing. One function for the apply and its preview, so the
 /// counts the diver confirms are the rows written (issue #4347).
 ///
-/// Empty size, working pressure, material, preset, gear link and name are
-/// filled. The role is replaced while it is still the uninformed backGas
+/// Empty size, working pressure, material, preset and gear link are filled;
+/// the name is not, as the entry's label names the transmitter rather than
+/// the cylinder. The role is replaced while it is still the uninformed backGas
 /// default, and always while it is the computer's guess from the
 /// transmitter's name (issue #2595), which also drops that source: the entry
 /// is the diver's own configuration. A role the diver set is never replaced.
@@ -31,10 +32,6 @@ DiveTanksCompanion? transmitterFillFor(DiveTank row, Transmitter t) {
         : const Value.absent(),
     equipmentId: row.equipmentId == null && t.equipmentId != null
         ? Value(t.equipmentId)
-        : const Value.absent(),
-    tankName:
-        (row.tankName == null || row.tankName!.isEmpty) && t.label.isNotEmpty
-        ? Value(t.label)
         : const Value.absent(),
     tankRole:
         nameDerived ||

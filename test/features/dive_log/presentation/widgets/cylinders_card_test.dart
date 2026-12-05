@@ -474,6 +474,41 @@ void main() {
       );
     });
 
+    testWidgets('a name that is only the transmitter label goes by its size', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _buildCard(
+          dive: _makeDive([
+            const DiveTank(
+              id: 'tank-1',
+              name: 'Swift GPS',
+              presetName: 'al80',
+              volume: 11.1,
+              gasMix: GasMix(o2: 21),
+              role: TankRole.sidemountLeft,
+              transmitterSerial: '173691',
+            ),
+          ]),
+          registry: [
+            Transmitter(
+              id: 'e1',
+              transmitterSerial: '173691',
+              label: 'Swift GPS',
+              volumeL: 11.1,
+              createdAt: DateTime.utc(2026, 9, 1),
+              updatedAt: DateTime.utc(2026, 9, 1),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Swift GPS'), findsNothing);
+      // The size is the title, said once.
+      expect(find.text('AL80'), findsOneWidget);
+    });
+
     testWidgets('a tank with neither a name nor a size is numbered', (
       tester,
     ) async {

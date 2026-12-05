@@ -11,20 +11,22 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/cylinder_namer_fixture.dart';
 
 /// The chart options' Zoom choice (issue #5069): one row with three values
 /// in place of the "Keep overlays in view" checkbox.
 Widget _dialog() => ProviderScope(
   overrides: [settingsProvider.overrideWith((ref) => MockSettingsNotifier())],
-  child: const MaterialApp(
-    locale: Locale('en'),
+  child: MaterialApp(
+    locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: ChartOptionsDialog(
-        config: ProfileLegendConfig(),
+        cylinderNamer: testCylinderNamer(),
+        config: const ProfileLegendConfig(),
         anchorOffset: Offset.zero,
-        anchorSize: Size(40, 40),
+        anchorSize: const Size(40, 40),
       ),
     ),
   ),
@@ -90,13 +92,14 @@ void main() {
         overrides: [
           settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
         ],
-        child: const MaterialApp(
-          locale: Locale('en'),
+        child: MaterialApp(
+          locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ChartOptionsDialog(
-              config: ProfileLegendConfig(
+              cylinderNamer: testCylinderNamer(),
+              config: const ProfileLegendConfig(
                 rightAxisChoices: [
                   (
                     metric: ProfileRightAxisMetric.temperature,
@@ -105,7 +108,7 @@ void main() {
                 ],
               ),
               anchorOffset: Offset.zero,
-              anchorSize: Size(40, 40),
+              anchorSize: const Size(40, 40),
             ),
           ),
         ),

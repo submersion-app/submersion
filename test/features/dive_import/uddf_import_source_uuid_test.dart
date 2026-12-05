@@ -250,7 +250,7 @@ void main() {
 
       final tank = (await db.select(db.diveTanks).get()).single;
       expect(tank.tankRole, 'sidemountLeft');
-      expect(tank.tankName, 'T2');
+      expect(tank.tankName, isNull);
       expect(tank.tankMaterial, 'steel');
       expect(tank.volume, 12, reason: 'the file reported a size');
       final rows = await db.select(db.transmitters).get();

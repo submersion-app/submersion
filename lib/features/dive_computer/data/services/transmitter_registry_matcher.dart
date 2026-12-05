@@ -69,12 +69,13 @@ class TransmitterMatcher {
 /// fill so a matched entry claims its tank and the preset only fills back-gas
 /// tanks nobody claimed.
 ///
-/// A matched entry always sets the role, gear link, preset name and name,
-/// and drops any role source: the diver's own entry is configuration, where a
+/// A matched entry always sets the role, gear link and preset name, and
+/// drops any role source: the diver's own entry is configuration, where a
 /// role the computer read off the transmitter's name is a guess (#2595). It
 /// fills volume, working pressure and material only when the computer
 /// reported none (a Suunto that knows its own size keeps it). Gas mix,
-/// pressures and serial are never touched. Returns a new list; unmatched
+/// pressures, serial and name are never touched: the entry's label names
+/// the transmitter, not the cylinder it feeds. Returns a new list; unmatched
 /// tanks are returned as the same instance.
 ///
 /// One role beats the entry's: the Avelo Hydrotank (issue #4657), which the
@@ -102,7 +103,6 @@ List<TankData> applyTransmitterRegistry(
         clearRoleSource: true,
         equipmentId: entry.equipmentId,
         presetName: entry.presetName,
-        tankName: entry.label.isEmpty ? null : entry.label,
         volumeLiters: hasVolume ? tank.volumeLiters : entry.volumeL,
         workingPressure: tank.workingPressure ?? entry.workingPressureBar,
         material: tank.material ?? entry.material?.name,

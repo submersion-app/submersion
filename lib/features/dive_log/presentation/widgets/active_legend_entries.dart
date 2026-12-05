@@ -5,6 +5,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_palette.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
+import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/utils/gas_switch_format.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/counterdiffusion_overlay.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -49,6 +50,7 @@ List<ActiveLegendEntry> activeLegendEntries(
   required ProfileLegendConfig config,
   required ProfileLegendState state,
   required ProfileMetricPalette palette,
+  required CylinderNamer cylinderNamer,
 }) {
   final l10n = context.l10n;
   final colorScheme = Theme.of(context).colorScheme;
@@ -261,7 +263,7 @@ List<ActiveLegendEntry> activeLegendEntries(
       final tankId = sortedTankIds[i];
       final tank = _tankById(config.tanks, tankId);
       final baseLabel = tank != null
-          ? tankLegendLabel(context, tank, fallbackIndex: i + 1)
+          ? cylinderNamer.titleWithGas(tank)
           : l10n.diveLog_tank_title(i + 1);
       add(
         true,
