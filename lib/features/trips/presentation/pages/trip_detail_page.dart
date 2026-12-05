@@ -25,6 +25,8 @@ import 'package:submersion/features/trips/domain/services/trip_draft.dart';
 import 'package:submersion/features/trips/domain/services/trip_story_builder.dart';
 import 'package:submersion/features/trips/domain/services/trip_day_notes.dart';
 import 'package:submersion/features/trips/presentation/helpers/side_trip_delete_lines.dart';
+import 'package:submersion/features/trips/presentation/helpers/trip_photos_delete_line.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/presentation/helpers/trip_edit_navigation.dart';
 import 'package:submersion/features/trips/presentation/providers/open_trip_sitting_provider.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';

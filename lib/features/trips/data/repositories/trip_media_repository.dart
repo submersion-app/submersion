@@ -7,6 +7,8 @@ import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart'
+    as trip_cascade;
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/domain/entities/trip_media_preview.dart';
 
@@ -127,6 +129,11 @@ class TripMediaRepository {
       rethrow;
     }
   }
+
+  /// How many photos deleting trip [tripId] removes with it (issue #1746):
+  /// see [countTripOnlyMedia] in `trip_media_cascade.dart`.
+  Future<int> countTripOnlyMedia(String tripId) =>
+      trip_cascade.countTripOnlyMedia(_db, tripId);
 
   /// Every media item of the trip with its enrichment, in chronological
   /// order, for the gallery, the viewer and the scan's linked-asset check.

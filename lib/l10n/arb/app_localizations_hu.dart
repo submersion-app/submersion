@@ -22829,6 +22829,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Leválasztás a merülőhelyről';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
   String get media_viewer_unlinkFromGear => 'Leválasztás a felszerelésről';
 
   @override
@@ -22841,6 +22844,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Mentéskor leválik erről a merülőhelyről';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Will be unlinked from this trip when you save';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -37381,6 +37388,19 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String trips_detail_dialog_deleteContent(Object name) {
     return 'Biztosan törli a(z) \"$name\" utat? Az út törlődik, de a merülések megmaradnak.';
+  }
+
+  @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+      one:
+          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+    );
+    return '$_temp0';
   }
 
   @override

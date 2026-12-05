@@ -182,6 +182,27 @@ class MediaUnlinkService {
     if (split.deletable.isNotEmpty) await deleteMedia(split.deletable);
   }
 
+  /// The trip viewer's and the trip sitting's Unlink (issue #1746): each of
+  /// [mediaIds] leaves its home on the trip, a dive photo its dive
+  /// ([unlinkFromDive]) and a photo on the trip itself the trip
+  /// ([unlinkFromTrip]).
+  Future<void> unlinkFromTripPhotos(List<String> mediaIds) async {
+    if (mediaIds.isEmpty) return;
+    final rows = [
+      for (final id in mediaIds) ?await repository.getMediaById(id),
+    ];
+    final onTrip = [
+      for (final r in rows)
+        if (r.diveId == null && r.tripId != null) r.id,
+    ];
+    final onDive = [
+      for (final r in rows)
+        if (r.diveId != null) r.id,
+    ];
+    if (onDive.isNotEmpty) await unlinkFromDive(onDive);
+    if (onTrip.isNotEmpty) await unlinkFromTrip(onTrip);
+  }
+
   /// The media library's Unlink: every link of every row goes, through the
   /// injected [deleteMedia], as one labelled entry in History (issue #4527).
   /// A gear item whose cover was one of them loses that cover, as the Gear

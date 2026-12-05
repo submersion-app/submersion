@@ -22790,6 +22790,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Ontkoppelen van duikstek';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
   String get media_viewer_unlinkFromGear => 'Ontkoppelen van uitrusting';
 
   @override
@@ -22802,6 +22805,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Wordt bij opslaan ontkoppeld van deze duikstek';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Will be unlinked from this trip when you save';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -37337,6 +37344,19 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String trips_detail_dialog_deleteContent(Object name) {
     return 'Weet je zeker dat je \"$name\" wilt verwijderen? De reis wordt verwijderd maar de duiken blijven bewaard.';
+  }
+
+  @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+      one:
+          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+    );
+    return '$_temp0';
   }
 
   @override

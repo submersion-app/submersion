@@ -115,7 +115,7 @@ class SittingMediaWriters {
   factory SittingMediaWriters.forTrip(ProviderRead read) =>
       SittingMediaWriters._app(
         read,
-        unlinkFrom: (service, ids) => service.unlinkFromTrip(ids),
+        unlinkFrom: (service, ids) => service.unlinkFromTripPhotos(ids),
         replace: (_, _, _) async =>
             throw UnsupportedError('a trip sitting relinks no media'),
         moveToDive: (diveByMediaId) => moveTripMediaToDive(

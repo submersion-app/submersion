@@ -644,6 +644,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'signature_type': 'Signature type - distinguishes instructor vs buddy signatures',
     'signer_id': 'Signature fields - used when fileType=\'instructor_signature\'',
     'site_category': 'Site attachment category key, one of SiteAttachmentCategory\'s storage keys',
+    'trip_id': 'the trip this photo belongs to when it belongs to no dive: dinner with buddies, the boat ride out',
     'upload_facts_hlc': 'Clock of the upload facts (content identity, the three upload stamps and the compressed rendition\'s level and size)',
     'verify_facts_hlc': 'Clock of the verification facts (isOrphaned, lastVerifiedAt)',
   },

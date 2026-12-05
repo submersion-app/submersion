@@ -8,6 +8,7 @@ extension _ViewerUnlink on _MediaViewerPageState {
     final l10n = context.l10n;
     return switch (scope) {
       ViewerUnlinkScope.dive => l10n.media_viewer_unlinkFromDive,
+      ViewerUnlinkScope.trip => l10n.media_viewer_unlinkFromTrip,
       ViewerUnlinkScope.site => l10n.media_viewer_unlinkFromSite,
       ViewerUnlinkScope.gear => l10n.media_viewer_unlinkFromGear,
       ViewerUnlinkScope.library => l10n.media_viewer_unlink,
@@ -19,6 +20,7 @@ extension _ViewerUnlink on _MediaViewerPageState {
     final l10n = context.l10n;
     return switch (scope) {
       ViewerUnlinkScope.dive => l10n.media_viewer_unlinkHeldDive,
+      ViewerUnlinkScope.trip => l10n.media_viewer_unlinkHeldTrip,
       ViewerUnlinkScope.site => l10n.media_viewer_unlinkHeldSite,
       ViewerUnlinkScope.gear => l10n.media_viewer_unlinkHeldGear,
       ViewerUnlinkScope.library => l10n.media_viewer_unlinkHeldLibrary,

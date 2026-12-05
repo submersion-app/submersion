@@ -96,6 +96,26 @@ void main() {
       expect(deleted, [id]);
     });
 
+    test('unlinkFromTripPhotos takes a dive photo off its dive and a trip '
+        'photo off the trip', () async {
+      final onTrip = await tripPhoto();
+      final onDive = (await media.createMedia(
+        MediaItem(
+          id: '',
+          diveId: 'd1',
+          filePath: '/d.jpg',
+          mediaType: MediaType.photo,
+          takenAt: DateTime.utc(2026, 4, 12),
+          createdAt: DateTime.utc(2026, 4, 12),
+          updatedAt: DateTime.utc(2026, 4, 12),
+        ),
+      )).id;
+
+      await service.unlinkFromTripPhotos([onTrip, onDive]);
+
+      expect(deleted, unorderedEquals([onTrip, onDive]));
+    });
+
     test('a photo with a site keeps its row with the trip cleared', () async {
       final id = await tripPhoto(siteId: 's1');
       await service.unlinkFromTrip([id]);

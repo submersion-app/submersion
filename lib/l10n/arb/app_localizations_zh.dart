@@ -21775,6 +21775,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_viewer_unlinkFromSite => '取消与潜点的关联';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
   String get media_viewer_unlinkFromGear => '取消与装备的关联';
 
   @override
@@ -21785,6 +21788,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkHeldSite => '保存时将取消与此潜点的关联';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Will be unlinked from this trip when you save';
 
   @override
   String get media_viewer_unlinkHeldGear => '保存时将取消与此装备的关联';
@@ -35352,6 +35359,19 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String trips_detail_dialog_deleteContent(Object name) {
     return '确定要删除「$name」吗？这将移除旅行但保留潜水记录。';
+  }
+
+  @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+      one:
+          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+    );
+    return '$_temp0';
   }
 
   @override

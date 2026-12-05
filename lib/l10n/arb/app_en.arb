@@ -14530,6 +14530,7 @@
     "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
   },
   "media_viewer_unlinkFromSite": "Unlink from site",
+  "media_viewer_unlinkFromTrip": "Unlink from trip",
   "@media_viewer_unlinkFromSite": {
     "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
   },
@@ -14546,6 +14547,7 @@
     "description": "Strip over a photo whose unlink from its dive is held until the diver saves."
   },
   "media_viewer_unlinkHeldSite": "Will be unlinked from this site when you save",
+  "media_viewer_unlinkHeldTrip": "Will be unlinked from this trip when you save",
   "@media_viewer_unlinkHeldSite": {
     "description": "Strip over an item whose unlink from its site is held until the diver saves."
   },
@@ -21917,6 +21919,7 @@
   "trips_detail_dialog_cancel": "Cancel",
   "trips_detail_dialog_deleteConfirm": "Delete",
   "trips_detail_dialog_deleteContent": "Are you sure you want to delete \"{name}\"? This will remove the trip but keep the dives.",
+  "trips_delete_photosNote": "{count, plural, =1{Also removes {count} photo kept on the trip itself. The original file is not touched.} other{Also removes {count} photos kept on the trip itself. The original files are not touched.}}",
   "trips_delete_sideTripsStandalone": "{count, plural, one{Its side trip becomes a trip of its own.} other{Its {count} side trips become trips of their own.}}",
   "@trips_delete_sideTripsStandalone": {"description": "Delete confirmation line for a trip with side trips", "placeholders": {"count": {"type": "int"}}},
   "trips_delete_divesReturnToParent": "Its dives go back to {name}.",
@@ -22777,6 +22780,13 @@
     "placeholders": {
       "name": {
         "type": "Object"
+      }
+    }
+  },
+  "@trips_delete_photosNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   },

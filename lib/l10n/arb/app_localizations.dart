@@ -35955,6 +35955,12 @@ abstract class AppLocalizations {
   /// **'Unlink from site'**
   String get media_viewer_unlinkFromSite;
 
+  /// No description provided for @media_viewer_unlinkFromTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from trip'**
+  String get media_viewer_unlinkFromTrip;
+
   /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
   ///
   /// In en, this message translates to:
@@ -35978,6 +35984,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will be unlinked from this site when you save'**
   String get media_viewer_unlinkHeldSite;
+
+  /// No description provided for @media_viewer_unlinkHeldTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this trip when you save'**
+  String get media_viewer_unlinkHeldTrip;
 
   /// Strip over an item whose unlink from its gear item is held until the diver saves.
   ///
@@ -59084,6 +59096,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete \"{name}\"? This will remove the trip but keep the dives.'**
   String trips_detail_dialog_deleteContent(Object name);
+
+  /// No description provided for @trips_delete_photosNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Also removes {count} photo kept on the trip itself. The original file is not touched.} other{Also removes {count} photos kept on the trip itself. The original files are not touched.}}'**
+  String trips_delete_photosNote(int count);
 
   /// Delete confirmation line for a trip with side trips
   ///

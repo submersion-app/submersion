@@ -35,10 +35,7 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   Future<List<String>> ids(MediaLibraryFilter filter) async => [
-    for (final e in (await repo.getPage(
-      diverId: null,
-      filter: filter,
-    )).entries)
+    for (final e in (await repo.getPage(diverId: null, filter: filter)).entries)
       e.item.id,
   ];
 

@@ -17,6 +17,8 @@ Map<String, Object?> mediaDocument(MediaItem m) {
     'site_id': m.siteId,
     'equipment_id': m.equipmentId,
     'observation_id': m.observationId,
+    // The trip a photo belongs to itself, with no dive (issue #1746).
+    'trip_id': m.tripId,
     'source_type': m.sourceType.name,
     'media_type': m.mediaType.name,
     'original_filename': m.originalFilename,

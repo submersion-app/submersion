@@ -22926,6 +22926,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_viewer_unlinkFromSite => 'Desvincular do local';
 
   @override
+  String get media_viewer_unlinkFromTrip => 'Unlink from trip';
+
+  @override
   String get media_viewer_unlinkFromGear => 'Desvincular do equipamento';
 
   @override
@@ -22938,6 +22941,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_viewer_unlinkHeldSite =>
       'Será desvinculado deste local ao guardar';
+
+  @override
+  String get media_viewer_unlinkHeldTrip =>
+      'Will be unlinked from this trip when you save';
 
   @override
   String get media_viewer_unlinkHeldGear =>
@@ -37563,6 +37570,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String trips_detail_dialog_deleteContent(Object name) {
     return 'Tem certeza de que deseja excluir \"$name\"? Isso removerá a viagem, mas manterá os mergulhos.';
+  }
+
+  @override
+  String trips_delete_photosNote(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Also removes $count photos kept on the trip itself. The original files are not touched.',
+      one:
+          'Also removes $count photo kept on the trip itself. The original file is not touched.',
+    );
+    return '$_temp0';
   }
 
   @override

@@ -206,6 +206,13 @@ extension _TripDetailMenu on _TripDetailContent {
       diverId: activeDiverId,
     );
     if (!context.mounted) return false;
+    // The photos on the trip itself that go with it (issue #1746).
+    final photosLine = await tripPhotosDeleteLine(
+      context.l10n,
+      ref.read(tripMediaRepositoryProvider),
+      [trip.id],
+    );
+    if (!context.mounted) return false;
 
     return await showDialog<bool>(
           context: context,
@@ -225,10 +232,12 @@ extension _TripDetailMenu on _TripDetailContent {
                         others,
                       ),
                       ...sideTripLines,
+                      ?photosLine,
                     ].join('\n\n')
                   : [
                       ctx.l10n.trips_detail_dialog_deleteContent(trip.name),
                       ...sideTripLines,
+                      ?photosLine,
                     ].join('\n\n'),
             ),
             actions: [
