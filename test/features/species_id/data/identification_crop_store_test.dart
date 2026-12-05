@@ -176,12 +176,20 @@ void main() {
     expect(await store.mediaWithFiles(), [mediaId]);
   });
 
+  test('encoded names stay apart on a file system that ignores case', () async {
+    // Windows and macOS: names that differ only in case are one file.
+    final upper = await store.fileFor('scratch:Ab', 'i1');
+    final lower = await store.fileFor('scratch:aB', 'i1');
+
+    expect(upper.path.toLowerCase(), isNot(lower.path.toLowerCase()));
+  });
+
   test('a malformed encoded file name is passed through unchanged', () async {
     final mediaDir = Directory(p.join((await store.root()).path, 'm1'));
     await mediaDir.create(recursive: true);
-    await File(p.join(mediaDir.path, '~not@base64.jpg')).writeAsBytes(jpeg);
+    await File(p.join(mediaDir.path, '~not-hex.jpg')).writeAsBytes(jpeg);
 
-    expect(await IdentificationCropStore.cropIdsIn(mediaDir), ['~not@base64']);
+    expect(await IdentificationCropStore.cropIdsIn(mediaDir), ['~not-hex']);
   });
 }
 

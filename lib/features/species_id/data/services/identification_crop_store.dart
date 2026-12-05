@@ -356,23 +356,31 @@ class IdentificationCropStore {
   }
 
   static final _portableSegment = RegExp(r'^[A-Za-z0-9._-]+$');
+  static final _hexSegment = RegExp(r'^~(?:[0-9a-f]{2})+$');
 
-  /// Encodes ids that are not portable file-name segments across platforms.
+  /// The file or folder name of [id]: the id itself when it is a portable
+  /// name everywhere, else `~` and its UTF-8 bytes in lowercase hex. A
+  /// scratch media id (`scratch:<uuid>`) holds a colon, which Windows
+  /// refuses in a name. Hex, not base64, because the Windows and macOS file
+  /// systems ignore case, and two base64 names can differ only in case.
   static String _segmentForId(String id) {
-    if (_portableSegment.hasMatch(id) &&
-        !id.endsWith('.') &&
-        !id.endsWith(' ')) {
-      return id;
+    if (_portableSegment.hasMatch(id) && !id.endsWith('.')) return id;
+    final hex = StringBuffer('~');
+    for (final byte in utf8.encode(id)) {
+      hex.write(byte.toRadixString(16).padLeft(2, '0'));
     }
-    final encoded = base64Url.encode(utf8.encode(id)).replaceAll('=', '');
-    return '~$encoded';
+    return hex.toString();
   }
 
-  /// Decodes [_segmentForId] output; unknown legacy names are passed through.
+  /// The id a [_segmentForId] name stands for. A name it could not have
+  /// written is passed through as it is.
   static String _idFromSegment(String segment) {
-    if (!segment.startsWith('~')) return segment;
+    if (!_hexSegment.hasMatch(segment)) return segment;
+    final bytes = [
+      for (var i = 1; i < segment.length; i += 2)
+        int.parse(segment.substring(i, i + 2), radix: 16),
+    ];
     try {
-      final bytes = base64Url.decode(base64Url.normalize(segment.substring(1)));
       return utf8.decode(bytes);
     } on FormatException {
       return segment;

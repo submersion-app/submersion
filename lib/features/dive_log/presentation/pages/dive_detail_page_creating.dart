@@ -197,7 +197,6 @@ mixin _DiveDetailPageCreating
   Future<void> _cancelNewDive() async {
     if (_created != null) return;
     if (!await cancelSitting(context, editController)) return;
-    _leaving = true;
     _dropPhotoCopies().ignore();
     if (!mounted) return;
     _leaveNewDive();

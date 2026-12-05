@@ -24,6 +24,7 @@ import 'package:submersion/features/media/presentation/providers/photo_picker_pr
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../helpers/pump_until.dart';
+import '../../../../helpers/temp_dir.dart';
 import '../../../../helpers/test_database.dart';
 import 'dive_detail_page_new_dive_harness.dart';
 import 'dive_detail_page_unlock_harness.dart';
@@ -131,9 +132,6 @@ class _MissingCopyImport implements MediaImportService {
 
 /// What the whole-branch review of plan 8 found (issue #4527).
 void main() {
-  const maxDeleteAttempts = 5;
-  const deleteRetryDelay = Duration(milliseconds: 40);
-
   setUp(setUpTestDatabase);
   tearDown(tearDownTestDatabase);
 
@@ -145,18 +143,7 @@ void main() {
     scan = File(p.join(dir.path, 'page.jpg'))
       ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0]);
   });
-  tearDown(() async {
-    for (var attempt = 1; attempt <= maxDeleteAttempts; attempt++) {
-      if (!dir.existsSync()) return;
-      try {
-        await dir.delete(recursive: true);
-        return;
-      } on FileSystemException {
-        if (attempt == maxDeleteAttempts) return;
-        await Future<void>.delayed(deleteRetryDelay);
-      }
-    }
-  });
+  tearDown(() => deleteTempDir(dir));
 
   Future<void> typeNote(WidgetTester tester, String text) async {
     final field = find.descendant(
@@ -259,7 +246,14 @@ void main() {
       () => location(page.router) == '/home',
       reason: 'cancelled new dive pops back to home',
     );
+    // The page removes the copy fire and forget, real IO.
+    await pumpUntilRealAsync(
+      tester,
+      () => !File(import.copies.single).existsSync(),
+      reason: 'the copy is removed',
+    );
 
+    expect(File(import.copies.single).existsSync(), isFalse);
     expect(scan.existsSync(), isTrue);
   });
 

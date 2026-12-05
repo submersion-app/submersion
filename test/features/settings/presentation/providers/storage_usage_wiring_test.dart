@@ -12,6 +12,7 @@ import 'package:submersion/core/services/storage/storage_category.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_usage_providers.dart';
 
 import '../../../../helpers/fake_path_provider.dart';
+import '../../../../helpers/temp_dir.dart';
 
 class _FakePathProvider extends PathProviderPlatform
     with MockPlatformInterfaceMixin {
@@ -41,24 +42,11 @@ void main() {
     db = LocalCacheDatabaseService.instance.database;
   });
 
-  Future<void> deleteDirWithRetry(Directory dir) async {
-    for (var attempt = 0; attempt < 8; attempt++) {
-      if (!dir.existsSync()) return;
-      try {
-        await dir.delete(recursive: true);
-        return;
-      } on PathAccessException {
-        if (attempt == 7) rethrow;
-        await Future<void>.delayed(Duration(milliseconds: 25 * (attempt + 1)));
-      }
-    }
-  }
-
   tearDown(() async {
     await LocalCacheDatabaseService.instance.close();
     LocalCacheDatabaseService.instance.resetForTesting();
     resetCacheLocationForTesting();
-    await deleteDirWithRetry(support);
+    await deleteTempDir(support);
   });
 
   test('the media cache rows read the real index', () async {

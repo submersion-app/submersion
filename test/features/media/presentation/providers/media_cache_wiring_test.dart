@@ -24,6 +24,7 @@ import 'package:submersion/features/media_store/presentation/providers/media_sto
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/fake_path_provider.dart';
+import '../../../../helpers/temp_dir.dart';
 import '../../../../helpers/in_memory_media_object_store.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -66,26 +67,13 @@ void main() {
     repo = MediaRepository();
   });
 
-  Future<void> deleteDirWithRetry(Directory dir) async {
-    for (var attempt = 0; attempt < 8; attempt++) {
-      if (!dir.existsSync()) return;
-      try {
-        await dir.delete(recursive: true);
-        return;
-      } on PathAccessException {
-        if (attempt == 7) rethrow;
-        await Future<void>.delayed(Duration(milliseconds: 25 * (attempt + 1)));
-      }
-    }
-  }
-
   tearDown(() async {
     await LocalCacheDatabaseService.instance.close();
     LocalCacheDatabaseService.instance.resetForTesting();
     resetCacheLocationForTesting();
     await tearDownTestDatabase();
-    await deleteDirWithRetry(support);
-    await deleteDirWithRetry(photos);
+    await deleteTempDir(support);
+    await deleteTempDir(photos);
   });
 
   ProviderContainer container({bool withPrefs = true}) {
