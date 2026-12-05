@@ -44,8 +44,6 @@ final systemBarLayoutProvider = StreamProvider<SystemBarLayout?>((ref) async* {
           ? null
           : SystemBarLayout.fromMap(event as Map<Object?, Object?>);
     }
-  } on MissingPluginException {
-    yield null;
   } on PlatformException {
     yield null;
   }
