@@ -212,5 +212,65 @@ void main() {
       expect(find.byKey(boxKey), findsOneWidget);
       expect(tester.state(find.byType(MediaItemView)), same(before));
     });
+
+    testWidgets('the box follows the decoded photo, and a new photo is '
+        'measured afresh', (tester) async {
+      const box = IdentificationBox(x: .25, y: .25, width: .5, height: .5);
+      Future<void> decode() async {
+        for (var i = 0; i < 20; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 20)),
+          );
+          await tester.pump();
+          if (find.byKey(boxKey).evaluate().isNotEmpty) return;
+        }
+      }
+
+      Widget photo(String id) => Center(
+        child: SizedBox(
+          width: 400,
+          height: 300,
+          child: SpeciesReviewPhoto(
+            item: ReviewItem(
+              media: testMediaItem(id: id),
+              cropIdentificationId: 'i1',
+            ),
+          ),
+        ),
+      );
+      final app = await mediaTestApp(
+        overrides: [reviewBoxProvider.overrideWith((ref, key) async => box)],
+        home: const SizedBox(),
+      );
+      Widget withHome(Widget home) => (app as ProviderScope).copyWithHome(home);
+      await tester.pumpWidget(withHome(photo('m1')));
+      await decode();
+      // The harness serves a 1 x 1 photo: drawn as a 300 x 300 square.
+      final origin = tester.getTopLeft(find.byType(SpeciesReviewPhoto));
+      expect(
+        tester.getRect(find.byKey(boxKey)).shift(-origin),
+        const Rect.fromLTWH(125, 75, 150, 150),
+      );
+      await tester.pumpWidget(withHome(photo('m2')));
+      expect(find.byKey(boxKey), findsNothing);
+      await decode();
+      expect(find.byKey(boxKey), findsOneWidget);
+    });
   });
+}
+
+extension on ProviderScope {
+  /// The same scope and app with [home] in place of its home.
+  ProviderScope copyWithHome(Widget home) {
+    final app = child as MaterialApp;
+    return ProviderScope(
+      overrides: overrides,
+      child: MaterialApp(
+        locale: app.locale,
+        localizationsDelegates: app.localizationsDelegates,
+        supportedLocales: app.supportedLocales,
+        home: home,
+      ),
+    );
+  }
 }

@@ -10,6 +10,7 @@ import 'package:submersion/features/species_id/domain/value_objects/species_revi
 import 'package:submersion/features/species_id/presentation/providers/recorded_nearby_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/species_review_strip.dart';
+import 'package:submersion/features/species_id/presentation/widgets/suggested_species_section.dart';
 import 'package:submersion/l10n/arb/app_localizations_ar.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
@@ -315,6 +316,28 @@ void main() {
         greaterThanOrEqualTo(
           paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5,
         ),
+      );
+    });
+
+    testWidgets('a crop the app holds shows the animal, not the photo', (
+      tester,
+    ) async {
+      final r = row(1).copyWith(
+        items: [
+          ReviewItem(
+            media: testMediaItem(id: 'm0', diveId: 'd1'),
+            tag: tagged('m0').tag,
+            cropIdentificationId: 'i1',
+          ),
+        ],
+      );
+      await pump(tester, r);
+      expect(
+        find.descendant(
+          of: crop('m0'),
+          matching: find.byType(IdentificationCrop),
+        ),
+        findsOne,
       );
     });
   });

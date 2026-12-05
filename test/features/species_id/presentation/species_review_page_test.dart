@@ -85,6 +85,7 @@ void main() {
     NearbySpecies? nearby,
     Completer<NearbySpecies?>? pending,
     Locale locale = const Locale('en'),
+    bool viaRoute = false,
   }) async {
     saver = _Saver();
     nearbyAsked = [];
@@ -112,10 +113,25 @@ void main() {
             return pending?.future ?? Future.value(nearby);
           }),
         ],
-        home: const SpeciesReviewPage(scope: scope),
+        home: viaRoute
+            ? Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SpeciesReviewPage(scope: scope),
+                    ),
+                  ),
+                  child: const Text('launch'),
+                ),
+              )
+            : const SpeciesReviewPage(scope: scope),
       ),
     );
     await tester.pumpAndSettle();
+    if (viaRoute) {
+      await tester.tap(find.text('launch'));
+      await tester.pumpAndSettle();
+    }
   }
 
   Finder save() => find.byKey(const ValueKey('species_review_save'));
@@ -477,6 +493,31 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('Cancel, then Discard, leaves the page and saves nothing', (
+    tester,
+  ) async {
+    await pump(tester, taggedRows: [tagRow], viaRoute: true);
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_review_cancel')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SpeciesReviewPage), findsNothing);
+    expect(find.text('launch'), findsOne);
+    expect(saver.saved, isEmpty);
+  });
+
+  testWidgets('a row\'s Undo takes back its answer', (tester) async {
+    await pump(tester, taggedRows: [tagRow]);
+    await tester.tap(find.byKey(const ValueKey('species_review_keep_s:sp1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('species_review_undo_s:sp1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('species_review_keep_s:sp1')), findsOne);
+    expect(tester.widget<AppBarTextAction>(save()).onPressed, isNull);
   });
 
   testWidgets('tags only, with no Suggested section, where identification '

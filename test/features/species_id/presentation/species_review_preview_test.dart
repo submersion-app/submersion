@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -387,5 +389,27 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
     expect(position(tester), second);
+  });
+
+  testWidgets('a row removed under a dialog closes the preview, not the '
+      'dialog', (tester) async {
+    await pump(tester);
+    unawaited(
+      showDialog<void>(
+        context: tester.element(key('position')),
+        builder: (_) => const AlertDialog(content: Text('over')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    groups.value = [group(const [])];
+    await tester.pumpAndSettle();
+    expect(find.text('over'), findsOne);
+    expect(
+      find.byKey(
+        const ValueKey('species_review_preview_position'),
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
   });
 }
