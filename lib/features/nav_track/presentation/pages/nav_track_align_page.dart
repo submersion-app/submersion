@@ -6,6 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
@@ -18,7 +19,6 @@ import 'package:submersion/features/gps_log/presentation/widgets/track_camera.da
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
@@ -456,9 +456,9 @@ class _AlignPageBody extends ConsumerWidget {
         ? LatLng(anchor.latitude, anchor.longitude)
         : const LatLng(0, 0);
     final l10n = context.l10n;
-    // Out here, not in the LayoutBuilder below: it watches providers, and a
-    // layout-time builder runs after this element has finished building.
-    final tileLayer = submersionTileLayer(ref);
+    // The shared basemap and chart overlays; a widget, so it watches its own
+    // providers wherever the LayoutBuilder below places it.
+    const tileLayer = SubmersionMapLayers(overlays: MapOverlayScope.all);
 
     return Scaffold(
       appBar: AppBar(

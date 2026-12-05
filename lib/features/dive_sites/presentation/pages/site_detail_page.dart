@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
@@ -51,9 +52,7 @@ import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_
 import 'package:submersion/features/dive_sites/presentation/widgets/site_rating_stars.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_detail_section_list.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/maps/data/services/tile_cache_service.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
-import 'package:submersion/features/maps/presentation/providers/map_tile_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
@@ -1150,13 +1149,8 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                   ),
                 ),
                 children: [
-                  TileLayer(
-                    urlTemplate: ref.watch(mapTileUrlProvider),
-                    userAgentPackageName: 'app.submersion',
-                    maxZoom: ref.watch(mapTileMaxZoomProvider),
-                    tileProvider: TileCacheService.instance.tileProviderFor(
-                      urlTemplate: ref.watch(mapTileUrlProvider),
-                    ),
+                  const SubmersionMapLayers(
+                    overlays: MapOverlayScope.depthOnly,
                   ),
                   BathymetryDepthOverlayLayer(location: site.location),
                   SiteFeatureMarkerLayer(
@@ -1198,7 +1192,7 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
                       ),
                     ],
                   ),
-                  const MapAttribution(),
+                  const MapAttribution(overlays: MapOverlayScope.none),
                 ],
               ),
             ),

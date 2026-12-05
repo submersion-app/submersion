@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/checklists/presentation/providers/checklist_providers.dart';
@@ -17,7 +18,6 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_draft_p
 import 'package:submersion/features/dive_log/presentation/providers/download_target_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/media_layout_aspect.dart';
 import 'package:submersion/features/media/presentation/pages/photo_viewer_page.dart';
@@ -460,7 +460,7 @@ class RecentSitesPanel extends ConsumerWidget {
               onTap: (_, _) => context.push('/sites'),
             ),
             children: [
-              submersionTileLayer(ref),
+              const SubmersionMapLayers(overlays: MapOverlayScope.none),
               MarkerLayer(
                 markers: [
                   for (final p in pins)
@@ -478,7 +478,7 @@ class RecentSitesPanel extends ConsumerWidget {
                     ),
                 ],
               ),
-              const MapAttribution(),
+              const MapAttribution(overlays: MapOverlayScope.none),
             ],
           ),
         ),

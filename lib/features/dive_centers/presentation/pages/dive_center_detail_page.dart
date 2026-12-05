@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/change_log/presentation/widgets/change_log_history_menu_item.dart';
 import 'package:submersion/features/connections/domain/entities/connection_kind.dart';
@@ -28,7 +29,6 @@ import 'package:submersion/features/dive_centers/presentation/widgets/rental_gea
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_delete_usage.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_attribution.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_corner_controls.dart';
-import 'package:submersion/features/maps/presentation/widgets/submersion_tile_layer.dart';
 import 'package:submersion/features/maps/presentation/widgets/trackpad_zoom_map.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
@@ -591,7 +591,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                   ),
                 ),
                 children: [
-                  submersionTileLayer(ref),
+                  const SubmersionMapLayers(overlays: MapOverlayScope.none),
                   MarkerLayer(
                     markers: [
                       Marker(
@@ -626,7 +626,7 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                       ),
                     ],
                   ),
-                  const MapAttribution(),
+                  const MapAttribution(overlays: MapOverlayScope.none),
                 ],
               ),
             ),
@@ -690,7 +690,8 @@ class _MapSectionState extends ConsumerState<_MapSection> {
                 // page's ref, which would not rebuild the pushed route when
                 // the style switcher below changes the map style.
                 Consumer(
-                  builder: (context, ref, _) => submersionTileLayer(ref),
+                  builder: (context, ref, _) =>
+                      const SubmersionMapLayers(overlays: MapOverlayScope.all),
                 ),
                 MarkerLayer(
                   markers: [

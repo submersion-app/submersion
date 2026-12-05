@@ -1,0 +1,108 @@
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:submersion/core/constants/map_style.dart';
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_app.dart';
+
+void main() {
+  Future<List<TileLayer>> pumpLayers(
+    WidgetTester tester, {
+    required MapOverlayScope overlays,
+    MapStyle style = MapStyle.nautical,
+    bool seamarks = true,
+    bool noaa = true,
+    DepthUnit depthUnit = DepthUnit.meters,
+  }) async {
+    final notifier = MockSettingsNotifier(
+      const AppSettings().copyWith(
+        mapStyle: style,
+        mapSeamarks: seamarks,
+        mapNoaaCharts: noaa,
+        depthUnit: depthUnit,
+      ),
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: [settingsProvider.overrideWith((ref) => notifier)],
+        child: FlutterMap(
+          options: const MapOptions(
+            initialCenter: LatLng(25.01, -80.37),
+            initialZoom: 12,
+          ),
+          children: [SubmersionMapLayers(overlays: overlays)],
+        ),
+      ),
+    );
+    await tester.pump();
+    return tester.widgetList<TileLayer>(find.byType(TileLayer)).toList();
+  }
+
+  String? sourceOf(TileLayer layer) =>
+      layer.urlTemplate ?? layer.wmsOptions?.otherParameters['f'];
+
+  testWidgets('layers come in order: basemap, labels, NOAA, seamarks', (
+    tester,
+  ) async {
+    final layers = await pumpLayers(tester, overlays: MapOverlayScope.all);
+    expect(layers, hasLength(4));
+    expect(layers[0].urlTemplate, contains('World_Ocean_Base'));
+    expect(layers[1].urlTemplate, contains('World_Ocean_Reference'));
+    expect(layers[2].wmsOptions, isNotNull);
+    expect(layers[3].urlTemplate, contains('openseamap'));
+    expect(layers.map(sourceOf), everyElement(isNotNull));
+  });
+
+  testWidgets('every Ocean layer stops fetching at zoom 13', (tester) async {
+    final layers = await pumpLayers(tester, overlays: MapOverlayScope.all);
+    expect(layers[0].maxNativeZoom, 13);
+    expect(layers[1].maxNativeZoom, 13);
+  });
+
+  testWidgets('switches that are off draw nothing', (tester) async {
+    final layers = await pumpLayers(
+      tester,
+      overlays: MapOverlayScope.all,
+      style: MapStyle.openStreetMap,
+      seamarks: false,
+      noaa: false,
+    );
+    expect(layers, hasLength(1));
+    expect(layers.single.urlTemplate, contains('openstreetmap'));
+  });
+
+  testWidgets('thumbnails get the basemap only', (tester) async {
+    final layers = await pumpLayers(tester, overlays: MapOverlayScope.none);
+    expect(layers, hasLength(2)); // Ocean Base and its labels
+    expect(layers.where((l) => l.wmsOptions != null), isEmpty);
+  });
+
+  testWidgets('a depth-only map shows no NOAA charts or seamarks', (
+    tester,
+  ) async {
+    final layers = await pumpLayers(
+      tester,
+      overlays: MapOverlayScope.depthOnly,
+      style: MapStyle.openStreetMap,
+    );
+    expect(layers, hasLength(1));
+  });
+
+  testWidgets('NOAA follows the diver depth unit', (tester) async {
+    final feet = await pumpLayers(
+      tester,
+      overlays: MapOverlayScope.all,
+      style: MapStyle.openStreetMap,
+      seamarks: false,
+      depthUnit: DepthUnit.feet,
+    );
+    expect(
+      feet[1].wmsOptions!.otherParameters['display_params'],
+      contains('"value":2'),
+    );
+  });
+}
