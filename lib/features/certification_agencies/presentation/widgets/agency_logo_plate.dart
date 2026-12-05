@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/app_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 
@@ -9,13 +10,14 @@ import 'package:submersion/core/theme/spacing.dart';
 /// on the gradient.
 ///
 /// The plate is drawn only once the logo has decoded, so it never shows as
-/// an empty sliver first; its height is held meanwhile so nothing shifts.
+/// an empty sliver first; its final size is held meanwhile, from
+/// `CertificationAgency.logoSize`, so nothing beside it shifts.
 /// A logo that cannot be read shows [fallback] instead. The plate takes at
 /// most half the width it is given, so a wide wordmark leaves room beside it.
 class AgencyLogoPlate extends StatelessWidget {
   const AgencyLogoPlate({
     super.key,
-    required this.asset,
+    required this.agency,
     required this.fallback,
     this.semanticLabel,
   });
@@ -27,8 +29,8 @@ class AgencyLogoPlate extends StatelessWidget {
   /// The plate's full height: the logo plus its vertical padding.
   static const double plateHeight = logoHeight + Spacing.s4 * 2;
 
-  /// The logo's asset path, from `CertificationAgency.logoAsset`.
-  final String asset;
+  /// A built-in agency with a logo (any but `CertificationAgency.other`).
+  final CertificationAgency agency;
 
   /// Shown in place of the plate when the logo cannot be read.
   final Widget fallback;
@@ -39,17 +41,21 @@ class AgencyLogoPlate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The plate's final width, known before the logo decodes, so the
+    // placeholder holds it and text beside the plate never shifts.
+    final size = agency.logoSize!;
+    final plateWidth = logoHeight * size.width / size.height + Spacing.s8 * 2;
     final plate = LayoutBuilder(
       builder: (context, constraints) => ConstrainedBox(
         constraints: BoxConstraints(maxWidth: constraints.maxWidth / 2),
         child: Image.asset(
-          asset,
+          agency.logoAsset!,
           height: logoHeight,
           fit: BoxFit.contain,
           excludeFromSemantics: true,
           frameBuilder: (context, image, frame, wasSynchronouslyLoaded) =>
               frame == null && !wasSynchronouslyLoaded
-              ? const SizedBox(height: plateHeight)
+              ? SizedBox(width: plateWidth, height: plateHeight)
               : DecoratedBox(
                   decoration: BoxDecoration(
                     color: AppColors.logoPlate,

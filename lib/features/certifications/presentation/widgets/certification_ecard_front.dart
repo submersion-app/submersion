@@ -136,7 +136,7 @@ class CertificationEcardFront extends StatelessWidget {
               : Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: AgencyLogoPlate(
-                    asset: logo,
+                    agency: agency.builtIn!,
                     semanticLabel: name,
                     fallback: _buildAgencyName(name),
                   ),

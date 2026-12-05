@@ -223,7 +223,8 @@ class _AgencyHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = entry.builtIn?.logoAsset;
+    final builtIn = entry.builtIn;
+    final hasLogo = builtIn?.logoAsset != null;
     final dot = AgencySwatch(
       primary: Colors.white.withValues(alpha: 0.9),
       secondary: Colors.white.withValues(alpha: 0.6),
@@ -245,10 +246,10 @@ class _AgencyHeader extends StatelessWidget {
           // A built-in shows its logo on a white plate, as the e-card does
           // (issue #5349); a custom agency keeps the white dot. The name
           // beside it is what screen readers hear.
-          if (logo == null)
-            dot
+          if (hasLogo)
+            AgencyLogoPlate(agency: builtIn!, fallback: dot)
           else
-            AgencyLogoPlate(asset: logo, fallback: dot),
+            dot,
           const SizedBox(width: 12),
           Expanded(
             child: Text(
