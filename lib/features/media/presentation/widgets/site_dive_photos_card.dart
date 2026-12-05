@@ -22,15 +22,14 @@ const double kSiteDivePhotoGap = 4;
 
 /// Site Details card "Media from dives" (issue #5365), showing the photos and
 /// videos from the dives logged at the site (issue #4502): one justified row
-/// of the newest, flush with the card, and
-/// every photo in justified rows on "Show all" (issue #4741). Each photo
-/// keeps its shape.
+/// of the newest items, flush with the card, and every item in justified
+/// rows on "Show all" (issue #4741). Each item keeps its shape.
 ///
 /// The page builds it only when [count] is non-zero. The strip reads
 /// [recentMediaFromDivesAtSiteProvider], a capped query, so opening the page
-/// never loads every photo at the site; the full chronological list is read
-/// only once the diver expands the card. Read-only: photos are managed on
-/// their dives.
+/// never loads every item at the site; the full chronological list is read
+/// only once the diver expands the card. Read-only: media is managed on its
+/// dives.
 class SiteDivePhotosCard extends ConsumerStatefulWidget {
   final String siteId;
 

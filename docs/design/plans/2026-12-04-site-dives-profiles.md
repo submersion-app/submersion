@@ -18,7 +18,7 @@
 - The chart draws at most 200 dives: `kSiteOverlayMaxDives = 200`. The collapsed list shows 5 rows: `kSiteDivesCollapsedRows = 5`. Expanded pages in 50 rows: `kSiteDivesPageRows = 50`.
 - Chart population: summaries with `!excludedFromStats && !isPlanned && !isDraft && !isOpenDraft` and a non-empty cached profile. List population: every summary, unfiltered.
 - New user-visible strings go in all 12 `lib/l10n/arb/app_*.arb` files, then `flutter gen-l10n`; the generated files are committed.
-- No new repository SQL. `siteDiveCountProvider` is left as it is.
+- No new repository SQL. As built, `siteDiveCountProvider` was removed rather than left as it was: its only other reader was `SiteListNotifier`'s invalidation, which now refreshes `siteLogbookDiveCountProvider` and `siteDiveSummariesProvider`.
 - New code in new files; `site_detail_page.dart` (2400 lines) gains only the call and the count switch.
 - No em-dashes anywhere. Commits carry no attribution trailers.
 - Local test runs: only the test files a task wrote or changed, by path.
