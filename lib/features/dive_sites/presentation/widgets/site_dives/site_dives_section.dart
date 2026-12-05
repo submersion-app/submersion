@@ -7,9 +7,9 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
-import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/navigation/open_dive_list.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_list_item.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
@@ -56,7 +56,8 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
   bool get _expanded => _shown > kSiteDivesCollapsedRows;
 
   /// The dives the chart may draw, so a hover over a planned, excluded or
-  /// draft dive's row leaves the chart and the list agreeing.
+  /// draft dive's row leaves the chart and the list agreeing. A candidate
+  /// without samples is checked against the profile cache at hover time.
   Set<String> _candidateIds = const {};
 
   void _highlight(String id) {
@@ -64,7 +65,10 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
   }
 
   void _hover(String id) {
-    if (_candidateIds.contains(id)) _highlight(id);
+    if (!_candidateIds.contains(id)) return;
+    final line = ref.read(batchProfileCacheProvider)[id];
+    if (line == null || line.isEmpty) return;
+    _highlight(id);
   }
 
   void _openDive(String id) => context.push('/dives/$id');

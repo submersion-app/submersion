@@ -58,6 +58,7 @@ void main() {
     WidgetTester tester,
     List<DiveSummary> summaries, {
     bool withProfiles = true,
+    Set<String> noSamples = const {},
     bool readFails = false,
   }) async {
     tester.view.devicePixelRatio = 1;
@@ -106,7 +107,9 @@ void main() {
           batchProfileCacheProvider.overrideWith(
             (ref) => {
               for (final s in summaries)
-                s.id: withProfiles ? _line : const <DiveProfilePoint>[],
+                s.id: withProfiles && !noSamples.contains(s.id)
+                    ? _line
+                    : const <DiveProfilePoint>[],
             },
           ),
           diveProfileProvider.overrideWith((ref, id) async => _line),
@@ -239,5 +242,18 @@ void main() {
       find.byType(DiveListItem).first,
     );
     expect(planned.isHighlighted, isFalse);
+  });
+
+  testWidgets('hovering a dive without samples changes nothing', (
+    tester,
+  ) async {
+    await pump(tester, _summaries(3), noSamples: {'d2'});
+    expect(labelText('#999'), findsOneWidget);
+
+    await hover(tester, find.byType(DiveListItem).at(1));
+
+    expect(labelText('#999'), findsOneWidget);
+    final row = tester.widget<DiveListItem>(find.byType(DiveListItem).at(1));
+    expect(row.isHighlighted, isFalse);
   });
 }

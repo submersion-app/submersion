@@ -1791,12 +1791,15 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               const SizedBox(height: 8),
               countLine(),
               ...statisticsRows,
-              // The dives themselves, with their profiles (issue #5365).
-              if ((totalDiveCount ?? 0) > 0)
+              // The dives themselves, with their profiles (issue #5365). A
+              // failed count still shows them and the way through to Dives,
+              // with no Show all, since the total is unknown.
+              if ((totalDiveCount ?? 0) > 0 ||
+                  (totalDiveCount == null && countAsync.hasError))
                 SiteDivesSection(
                   key: ValueKey('siteDives-${site.id}'),
                   siteId: site.id,
-                  totalCount: totalDiveCount!,
+                  totalCount: totalDiveCount ?? 0,
                 ),
             ],
           ),

@@ -83,7 +83,9 @@ dives shows only the count line, as today.
 - Every dive is drawn as a faint line in one neutral colour (low opacity), so
   lines pile into a darker band where dives agree. Outliers stand apart.
 - One dive is highlighted in the accent colour, drawn on top, with a label:
-  dive number, date, max depth, runtime. The label opens that dive.
+  dive number, date, max depth, runtime. The label opens that dive. As
+  built, the label is a chip under the plot rather than on the line, so it
+  never covers the band and needs no edge clamping.
 - On open, the newest dive is highlighted.
 - Tap or click near a line to highlight it (nearest line to the pointer).
 - On desktop, hovering a row in the list highlights that dive's line.
@@ -137,8 +139,10 @@ builder may decide otherwise.
   `_diveAggregatesBySite`), so "View all 47 dives" could open 52; the
   comment in `_buildDiveStatisticsSection` claiming it is unscoped is wrong
   and goes. The count line rises at sites with excluded, planned or draft
-  dives. (Decided by the diver.) `siteDiveCountProvider` itself is left as
-  it is for its other readers.
+  dives. (Decided by the diver.) `siteDiveCountProvider` was to stay for
+  its other readers; building it showed the only other one was
+  `SiteListNotifier`'s invalidation, so it was removed and that
+  invalidation now refreshes the new providers.
 - The chart and the first rows share one
   `getDiveSummaries(filter: DiveFilterState(siteId: id), limit: 200)` read,
   newest first. The chart filters it in memory to the statistics scope

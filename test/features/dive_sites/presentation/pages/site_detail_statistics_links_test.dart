@@ -263,6 +263,43 @@ void main() {
       expect(find.text('Not available'), findsWidgets);
     });
 
+    testWidgets('a failed count still leaves the way through to Dives', (
+      tester,
+    ) async {
+      setMobileSurface(tester);
+      final overrides = await getBaseOverrides();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...overrides,
+            siteProvider(site.id).overrideWith((_) async => site),
+            siteLogbookDiveCountProvider(
+              site.id,
+            ).overrideWith((_) async => throw Exception('count unavailable')),
+            siteDiveStatisticsProvider(
+              site.id,
+            ).overrideWith((_) async => SiteDiveStatistics.empty),
+            siteDiveSummariesProvider.overrideWith(
+              (ref, args) async => const [],
+            ),
+          ].cast<Override>(),
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SiteDetailPage(siteId: 'site-1', embedded: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('siteOpenInDivesButton')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a count still in flight does show a spinner', (tester) async {
       setMobileSurface(tester);
       final overrides = await getBaseOverrides();
