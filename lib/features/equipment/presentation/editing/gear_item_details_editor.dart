@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_fitting
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -261,6 +262,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               type: type,
               brand: _brand.controller,
               model: _model.controller,
+              onBrowse: () => pickGearFromCatalogue(context, ref, _session),
             ),
             // The catalogue has the model typed (issue #5118).
             GearCatalogueOfferLine(session: _session),
