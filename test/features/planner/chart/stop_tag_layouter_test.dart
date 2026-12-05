@@ -345,4 +345,33 @@ void main() {
     expect(end(const Offset(90, 80)), const Offset(100, 100));
     expect(end(const Offset(120, 108)), const Offset(120, 108));
   });
+
+  test('a full plot covers as little of another tag as it can', () {
+    // One more tag than the crowded case above: once four are placed no
+    // free spot is left, so the last tag must not land on top of another.
+    const plot = Rect.fromLTWH(0, 0, 100, 60);
+    final rects = StopTagLayouter.layout(
+      anchors: const [
+        Offset(0, 20),
+        Offset(0, 18),
+        Offset(0, 16),
+        Offset(10, 14),
+        Offset(5, 12),
+      ],
+      sizes: List.filled(5, const Size(30, 15)),
+      bounds: plot,
+    );
+    for (var i = 0; i < rects.length; i++) {
+      expect(rects[i].right, lessThanOrEqualTo(plot.right + 0.01));
+      expect(rects[i].bottom, lessThanOrEqualTo(plot.bottom + 0.01));
+      for (var j = i + 1; j < rects.length; j++) {
+        final shared = rects[i].intersect(rects[j]);
+        final covered = shared.width > 0 && shared.height > 0
+            ? shared.width * shared.height
+            : 0.0;
+        // Well under half a 30x15 tag.
+        expect(covered, lessThan(30 * 15 / 2), reason: '$i and $j');
+      }
+    }
+  });
 }

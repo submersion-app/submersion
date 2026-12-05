@@ -19,7 +19,7 @@ import 'dart:ui';
 /// nearest its home anywhere in the plot, above it if need be, clear of the
 /// tags and of the rects the chart asks it to [layout] to avoid (its
 /// gas-switch flags). Only a plot with no free spot left at all has a tag
-/// clamped where it covers another.
+/// cover another, at the spot where it covers the least.
 ///
 /// Deterministic and O(n^2), which is fine for the tag counts a dive plan
 /// produces.
@@ -140,8 +140,9 @@ class StopTagLayouter {
 
   /// The free spot nearest [home] that covers nothing in [placed], searched
   /// over the whole plot: the last resort when the ladder and the row along
-  /// the bottom have no room left. Null when the plot has no free spot at
-  /// all.
+  /// the bottom have no room left. When the plot has no free spot at all,
+  /// the spot that covers the least of [placed]; null only when the tag is
+  /// too big for the plot.
   ///
   /// Where the nearest free spot is not [home] itself it touches an edge of
   /// the plot or of a placed rect, so in each axis it lines up with [home],
@@ -176,10 +177,23 @@ class StopTagLayouter {
       for (final left in lefts)
         for (final top in tops) Rect.fromLTWH(left, top, width, height),
     ]..sort((a, b) => distance(a).compareTo(distance(b)));
+    Rect? leastCovering;
+    var leastCovered = double.infinity;
     for (final spot in spots) {
       if (!placed.any((p) => _collides(spot, p, gap))) return spot;
+      var covered = 0.0;
+      for (final p in placed) {
+        final shared = spot.intersect(p);
+        if (shared.width > 0 && shared.height > 0) {
+          covered += shared.width * shared.height;
+        }
+      }
+      if (covered < leastCovered) {
+        leastCovering = spot;
+        leastCovered = covered;
+      }
     }
-    return null;
+    return leastCovering;
   }
 
   static bool _collides(Rect rect, Rect other, double gap) =>
