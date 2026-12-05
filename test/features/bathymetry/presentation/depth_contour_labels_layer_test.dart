@@ -70,12 +70,9 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       testApp(
-        child: FlutterMap(
-          options: const MapOptions(
-            initialCenter: LatLng(0, 0),
-            initialZoom: 13,
-          ),
-          children: const [
+        child: const FlutterMap(
+          options: MapOptions(initialCenter: LatLng(0, 0), initialZoom: 13),
+          children: [
             DepthContourLabelsLayer(paths: [path]),
           ],
         ),
