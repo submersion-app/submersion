@@ -227,6 +227,70 @@ void main() {
     expect(xs.any((x) => listEquals(x, cnsXs)), isTrue);
   });
 
+  List<T?> midGap<T>(T value) => [
+    for (var i = 0; i < _n; i++) i >= 5 && i < 10 ? null : value,
+  ];
+
+  bool brokenAt(LineChartBarData bar) {
+    final xs = [for (final s in bar.spots) s == FlSpot.nullSpot ? null : s.x];
+    final gap = xs.indexOf(null);
+    // A break between the samples before and after the gap.
+    return gap > 0 &&
+        gap < xs.length - 1 &&
+        xs[gap - 1]! < 5 * 30.0 &&
+        xs[gap + 1]! >= 10 * 30.0;
+  }
+
+  testWidgets('the TTS and CNS lines break at a gap mid-dive', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        onTooltipData: (_) {},
+        ndlCurve: List.filled(_n, 600),
+        ttsCurve: midGap(120),
+        cnsCurve: midGap(12.0),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _showAll(tester);
+
+    final bars = tester
+        .widget<LineChart>(find.byType(LineChart).first)
+        .data
+        .lineBarsData;
+    // TTS and CNS; NDL has no gap and stays unbroken.
+    expect(bars.where(brokenAt).length, 2);
+  });
+
+  testWidgets('an overlay\'s NDL, TTS and CNS lines break at a gap', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        onTooltipData: (_) {},
+        overlay:
+            _overlayAnalysis({
+              ComputerMetric.ndl,
+              ComputerMetric.tts,
+              ComputerMetric.cns,
+            }).copyWith(
+              recordedNdlCurve: midGap(900),
+              recordedTtsCurve: midGap(120),
+              recordedCnsCurve: midGap(8.0),
+            ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _showAll(tester);
+
+    final overlayBars = tester
+        .widget<LineChart>(find.byType(LineChart).first)
+        .data
+        .lineBarsData
+        .where(brokenAt);
+    // NDL, TTS and CNS of the overlay, each broken across the gap.
+    expect(overlayBars.length, 3);
+  });
+
   testWidgets('a hidden active TTS line leaves the scale to the overlay', (
     tester,
   ) async {
