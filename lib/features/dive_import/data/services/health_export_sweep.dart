@@ -107,7 +107,8 @@ class HealthExportSweep {
       for (final c in candidates)
         if (_isDue(c)) c.id,
       // Saved dives no longer listed: each is checked, and its workout
-      // deleted if Health must no longer hold it.
+      // deleted if Health must no longer hold it, as for a dive now another
+      // diver's.
       for (final id in _records.all().keys)
         if (existing.contains(id) && !candidateIds.contains(id)) id,
     ];
@@ -122,7 +123,7 @@ class HealthExportSweep {
         );
     onProgress?.call(0, due.length);
     for (final (index, id) in due.indexed) {
-      switch (await _runner.exportDive(id, prompt: false)) {
+      switch (await _runner.exportDive(id, diverId: diverId, prompt: false)) {
         case HealthExportOutcome.saved:
           saved++;
         case HealthExportOutcome.upToDate:

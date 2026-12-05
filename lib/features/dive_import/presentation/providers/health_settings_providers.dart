@@ -59,6 +59,10 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
   final SharedPreferences _prefs;
   final Future<bool> Function(String diverId) _diverExists;
 
+  /// The last write queued: each waits for the one before, so what is
+  /// saved always follows the order the changes were made in.
+  Future<void> _writes = Future<void>.value();
+
   static HealthSettings _read(SharedPreferences prefs) {
     final exportDiver = prefs.getString(SettingsKeys.healthExportDiver);
     final sinceMillis = prefs.getInt(SettingsKeys.healthExportSince);
@@ -140,8 +144,14 @@ class HealthSettingsNotifier extends StateNotifier<HealthSettings> {
     );
   }
 
-  Future<void> _set(HealthSettings next) async {
+  Future<void> _set(HealthSettings next) {
     state = next;
+    final write = _writes.then((_) => _persist(next));
+    _writes = write.catchError((Object _) {});
+    return write;
+  }
+
+  Future<void> _persist(HealthSettings next) async {
     await _write(SettingsKeys.healthAutoImportDiver, next.autoImportDiverId);
     await _write(SettingsKeys.healthMetricsDiver, next.metricsDiverId);
     await _write(SettingsKeys.healthExportDiver, next.exportDiverId);

@@ -68,6 +68,7 @@ class _Log {
     return DiveExportFacts(
       syncVersion: d.version,
       recordedByAppleWatch: watchRecorded.contains(id),
+      diverId: d.diverId,
     );
   }
 
@@ -189,6 +190,19 @@ void main() {
     final result = await sweep.run(diverId: 'a', since: since);
 
     expect(result.removed, 1);
+    expect(health.deleteCalls, ['d1']);
+    expect(records.recordFor('d1'), isNull);
+  });
+
+  test('deletes the workout of a saved dive moved to another diver', () async {
+    log.add('d1');
+    await sweep.run(diverId: 'a', since: since);
+    log.add('d1', diverId: 'b', version: 2);
+
+    final result = await sweep.run(diverId: 'a', since: since);
+
+    expect(result.removed, 1);
+    expect(health.saveCalls, ['d1']);
     expect(health.deleteCalls, ['d1']);
     expect(records.recordFor('d1'), isNull);
   });

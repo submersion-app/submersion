@@ -241,6 +241,7 @@ class HealthExportHandler: NSObject {
 
         do {
             try await call { builder.beginCollection(withStart: start, completion: $0) }
+            var written: [String] = []
             for (type, unit, key) in seriesSpecs() {
                 let samples = Self.samples(
                     args[key], type: type, unit: unit, start: start, end: end)
@@ -248,7 +249,10 @@ class HealthExportHandler: NSObject {
                 for batch in stride(from: 0, to: samples.count, by: Self.batchSize) {
                     let slice = Array(samples[batch..<min(batch + Self.batchSize, samples.count)])
                     // A refused series must not lose the workout.
-                    try? await call { builder.add(slice, completion: $0) }
+                    if (try? await call { builder.add(slice, completion: $0) }) != nil,
+                       !written.contains(type.identifier) {
+                        written.append(type.identifier)
+                    }
                 }
             }
             let metadata: [String: Any] = [
@@ -256,6 +260,7 @@ class HealthExportHandler: NSObject {
                 HKMetadataKeySyncVersion: NSNumber(value: syncVersion),
                 HKMetadataKeyExternalUUID: diveId,
                 HKMetadataKeyIndoorWorkout: false,
+                Self.seriesMetadataKey: written.joined(separator: ","),
             ]
             try await call { builder.addMetadata(metadata, completion: $0) }
             try await call { builder.endCollection(withEnd: end, completion: $0) }
@@ -354,12 +359,16 @@ class HealthExportHandler: NSObject {
     }
 
     /// Deletes [workouts] and the series associated with them, which
-    /// deleting a workout alone leaves behind.
+    /// deleting a workout alone leaves behind. A workout whose series cannot
+    /// all be deleted (one fails, or sharing one was since withdrawn) is kept,
+    /// and this throws, so the dive's record stays and a later run tries
+    /// again rather than leaving the series behind unassociated.
     private func delete(_ workouts: [HKWorkout]) async throws {
         guard !workouts.isEmpty else { return }
         for workout in workouts {
-            for type in Self.seriesTypes where canShare(type) {
-                try? await callCounting {
+            for type in seriesTypes(of: workout) {
+                guard canShare(type) else { throw Self.seriesNotDeleted }
+                try await callCounting {
                     self.store.deleteObjects(
                         of: type,
                         predicate: HKQuery.predicateForObjects(from: workout),
@@ -368,6 +377,18 @@ class HealthExportHandler: NSObject {
             }
         }
         try await call { store.delete(workouts, withCompletion: $0) }
+    }
+
+    /// The series [workout] was saved with, as its metadata lists them. A
+    /// workout without the list may carry any series this app shares now.
+    private func seriesTypes(of workout: HKWorkout) -> [HKQuantityType] {
+        guard let listed = workout.metadata?[Self.seriesMetadataKey] as? String else {
+            return Self.seriesTypes.filter(canShare)
+        }
+        return listed.split(separator: ",").compactMap {
+            HKQuantityType.quantityType(
+                forIdentifier: HKQuantityTypeIdentifier(rawValue: String($0)))
+        }
     }
 
     // MARK: - Helpers
@@ -399,6 +420,14 @@ class HealthExportHandler: NSObject {
     private static let failure = NSError(
         domain: "app.submersion.health_export", code: 1,
         userInfo: [NSLocalizedDescriptionKey: "HealthKit reported failure"])
+
+    private static let seriesNotDeleted = NSError(
+        domain: "app.submersion.health_export", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "The workout's series could not all be deleted"])
+
+    /// Workout metadata listing the series saved with it, comma-separated
+    /// quantity type identifiers.
+    private static let seriesMetadataKey = "SubmersionSeriesTypes"
 
     private static let noWorkout = NSError(
         domain: "app.submersion.health_export", code: 2,

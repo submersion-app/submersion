@@ -67,6 +67,38 @@ void main() {
     );
   });
 
+  test('deletes the workout of a saved dive now another diver\'s', () async {
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 100,
+      recordedByAppleWatch: false,
+      diverId: 'ann',
+    );
+    await runner.exportDive('d1', diverId: 'ann');
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 200,
+      recordedByAppleWatch: false,
+      diverId: 'bob',
+    );
+
+    expect(
+      await runner.exportDive('d1', diverId: 'ann'),
+      HealthExportOutcome.removed,
+    );
+    expect(health.deleteCalls, ['d1']);
+    expect(records.recordFor('d1'), isNull);
+    expect(health.saveCalls, ['d1']);
+  });
+
+  test('saves a dive of any diver when no diver is given', () async {
+    facts['d1'] = const DiveExportFacts(
+      syncVersion: 100,
+      recordedByAppleWatch: false,
+      diverId: 'bob',
+    );
+
+    expect(await runner.exportDive('d1'), HealthExportOutcome.saved);
+  });
+
   test('leaves a dive saved at its current version alone', () async {
     await runner.exportDive('d1');
 

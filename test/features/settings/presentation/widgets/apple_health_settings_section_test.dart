@@ -80,6 +80,7 @@ void main() {
               },
               loadFacts: (_) async => DiveExportFacts(
                 syncVersion: 1,
+                diverId: 'a',
                 recordedByAppleWatch: recordedByAppleWatch,
               ),
             ),

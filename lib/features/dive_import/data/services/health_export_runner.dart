@@ -61,11 +61,13 @@ class HealthExportRunner {
   /// Saves the dive [diveId]. A dive already saved at its current version is
   /// left alone, as is one found earlier, at its current version, to be a
   /// dive Health must not hold. A saved dive Health must no longer hold has
-  /// its workout deleted. Without [prompt] the permission is checked, never
-  /// asked for: a background save must not put a sheet in front of the
-  /// diver.
+  /// its workout deleted. With [diverId], a dive that belongs to another
+  /// diver is one Health must no longer hold. Without [prompt] the permission
+  /// is checked, never asked for: a background save must not put a sheet in
+  /// front of the diver.
   Future<HealthExportOutcome> exportDive(
     String diveId, {
+    String? diverId,
     bool prompt = true,
   }) async {
     try {
@@ -73,7 +75,10 @@ class HealthExportRunner {
       final facts = await _loadFacts(diveId);
       if (facts == null) return HealthExportOutcome.failed;
       final version = facts.syncVersion;
-      if (facts.recordedByAppleWatch) return await _drop(diveId, version);
+      if (facts.recordedByAppleWatch ||
+          (diverId != null && facts.diverId != diverId)) {
+        return await _drop(diveId, version);
+      }
       final record = _records.recordFor(diveId);
       if (record != null && record.syncVersion >= version) {
         return HealthExportOutcome.upToDate;

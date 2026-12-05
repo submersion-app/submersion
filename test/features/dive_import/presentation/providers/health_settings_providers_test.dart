@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -122,6 +123,25 @@ void main() {
       expect(notifier().state.exportSince, DateTime.utc(2025, 1, 1));
     });
 
+    test('keeps the last of overlapping changes, across a restart', () async {
+      final previous = SharedPreferencesStorePlatform.instance;
+      addTearDown(() => SharedPreferencesStorePlatform.instance = previous);
+      final store = _FirstWriteLate();
+      SharedPreferences.setMockInitialValues({});
+      SharedPreferencesStorePlatform.instance = store;
+      prefs = await SharedPreferences.getInstance();
+      final n = notifier();
+
+      final first = n.enableExport('a', since: since);
+      final second = n.disableExport();
+      store.release();
+      await Future.wait([first, second]);
+
+      final values = await store.getAll();
+      expect(values['flutter.${SettingsKeys.healthExportDiver}'], isNull);
+      expect(values['flutter.${SettingsKeys.healthExportSince}'], isNull);
+    });
+
     test('turns off when its diver is gone', () async {
       await notifier().enableExport('a', since: since);
       divers = {'b'};
@@ -133,4 +153,40 @@ void main() {
       expect(reopened.state.exportSince, isNull);
     });
   });
+}
+
+/// Holds its first write back until [release], so a later write lands first.
+class _FirstWriteLate extends SharedPreferencesStorePlatform {
+  final _values = <String, Object>{};
+  final _held = Completer<void>();
+  var _writes = 0;
+
+  void release() => _held.complete();
+
+  Future<void> _turn() async {
+    if (_writes++ == 0) await _held.future;
+  }
+
+  @override
+  Future<bool> clear() async {
+    _values.clear();
+    return true;
+  }
+
+  @override
+  Future<Map<String, Object>> getAll() async => Map.of(_values);
+
+  @override
+  Future<bool> remove(String key) async {
+    await _turn();
+    _values.remove(key);
+    return true;
+  }
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async {
+    await _turn();
+    _values[key] = value;
+    return true;
+  }
 }

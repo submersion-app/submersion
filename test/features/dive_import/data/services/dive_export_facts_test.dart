@@ -22,6 +22,7 @@ void main() {
     String? computerId,
     String? siteId,
     String? hlc,
+    String? diverId,
     int updatedAt = 4242,
   }) => db
       .into(db.dives)
@@ -32,6 +33,7 @@ void main() {
           computerId: Value(computerId),
           siteId: Value(siteId),
           hlc: Value(hlc),
+          diverId: Value(diverId),
           createdAt: 1,
           updatedAt: updatedAt,
         ),
@@ -131,6 +133,24 @@ void main() {
     await addSource('d1', 'watch');
 
     expect((await readDiveExportFacts(db, 'd1'))!.recordedByAppleWatch, isTrue);
+  });
+
+  test('reads the diver the dive belongs to', () async {
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'ann',
+            name: 'Ann',
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await addDive('d1', diverId: 'ann');
+    await addDive('d2');
+
+    expect((await readDiveExportFacts(db, 'd1'))!.diverId, 'ann');
+    expect((await readDiveExportFacts(db, 'd2'))!.diverId, isNull);
   });
 
   test('is null for a dive that is gone', () async {
