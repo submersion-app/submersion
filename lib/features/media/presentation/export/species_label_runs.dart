@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
@@ -24,18 +25,26 @@ class LabelKey {
 /// One animal's name through a stretch of the clip where its pill stays on
 /// one side of it: drawn from [startMs] up to [endMs], moving between
 /// [keys]. [label] says which name it is.
+///
+/// [stretchStartMs] and [stretchEndMs] are the ends of the animal's track
+/// stretch the run lies in (issue #5375): the name fades in and out there,
+/// as in the viewer, and not where a run splits off inside it.
 class LabelRun {
   const LabelRun({
     required this.label,
     required this.keys,
     required this.startMs,
     required this.endMs,
+    required this.stretchStartMs,
+    required this.stretchEndMs,
   });
 
   final TrackLabel label;
   final List<LabelKey> keys;
   final int startMs;
   final int endMs;
+  final int stretchStartMs;
+  final int stretchEndMs;
 }
 
 /// The names an exported video carries (issue #5143), keyed every [stepMs]
@@ -61,18 +70,36 @@ List<LabelRun> speciesLabelRuns({
   int stepMs = 100,
 }) {
   final runs = <LabelRun>[];
-  final open = <String, ({TrackLabel label, List<LabelKey> keys})>{};
+  final open =
+      <
+        String,
+        ({
+          TrackLabel label,
+          List<LabelKey> keys,
+          ({int startMs, int endMs}) stretch,
+        })
+      >{};
+  final tracks = {for (final t in shown) t.id: t};
 
   void close(String id) {
     final run = open.remove(id);
     if (run == null) return;
+    final first = run.keys.first.ms;
     final last = run.keys.last.ms;
+    // A run that starts its stretch starts with it, its first key held,
+    // so the name fades in from nothing rather than appearing on the
+    // step's beat part way through its fade (issue #5375).
+    // The step before the first key is outside the stretch, or on its
+    // first sample, where a label is not yet drawn.
+    final startsStretch = run.stretch.startMs >= first - stepMs;
     runs.add(
       LabelRun(
         label: run.label,
         keys: run.keys,
-        startMs: run.keys.first.ms,
+        startMs: startsStretch ? math.max(0, run.stretch.startMs) : first,
         endMs: clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs,
+        stretchStartMs: run.stretch.startMs,
+        stretchEndMs: run.stretch.endMs,
       ),
     );
   }
@@ -97,7 +124,9 @@ List<LabelRun> speciesLabelRuns({
         continue;
       }
       close(id);
-      open[id] = (label: label, keys: [key]);
+      // A label is drawn only inside its track's stretch.
+      final stretch = visibleStretchAt(tracks[id]!, ms)!;
+      open[id] = (label: label, keys: [key], stretch: stretch);
     }
     for (final id in open.keys.where((id) => !seen.contains(id)).toList()) {
       close(id);
@@ -193,4 +222,7 @@ LabelRun _photoRun(
   keys: [_keyAt(label, 0, logical, picture, scale)],
   startMs: 0,
   endMs: 1,
+  // A photo is still: a stretch reaching a fade past each end never fades.
+  stretchStartMs: -labelFadeMs,
+  stretchEndMs: 1 + labelFadeMs,
 );
