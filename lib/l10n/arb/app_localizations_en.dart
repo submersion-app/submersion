@@ -12215,12 +12215,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Not available';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'View all $count dives',
-      one: 'View 1 dive',
+      other: 'Show all $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Show more';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Show less';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Open in Dives';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Newest $shown of $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profiles of $count dives at this site',
+      one: 'Profile of $count dive at this site',
     );
     return '$_temp0';
   }
@@ -20698,14 +20722,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'No maps, photos, or documents attached to this site';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Dive photo';
+  String get media_siteMediaSection_divePhotoLabel => 'Dive photo or video';
 
   @override
-  String get media_siteDivePhotos_title => 'Photos from dives';
+  String get media_siteDivePhotos_title => 'Media from dives';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Photos from dives ($count)';
+    return 'Media from dives ($count)';
   }
 
   @override
@@ -24739,7 +24763,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Photos from the dives logged at this site';
+      'Media from the dives logged at this site';
 
   @override
   String get siteDetailSection_tags_description => 'Tags on this site';

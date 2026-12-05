@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_detail_page.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
+import 'package:submersion/features/dive_sites/presentation/providers/site_dives_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -75,7 +76,11 @@ void main() {
       overrides: [
         ...overrides,
         siteProvider(site.id).overrideWith((_) async => site),
-        siteDiveCountProvider(site.id).overrideWith((_) async => diveCount),
+        siteLogbookDiveCountProvider(
+          site.id,
+        ).overrideWith((_) async => diveCount),
+        // No rows: these tests are about the card's count and links.
+        siteDiveSummariesProvider.overrideWith((ref, args) async => const []),
         siteDiveStatisticsProvider(
           site.id,
         ).overrideWith((_) async => siteStats),
@@ -111,6 +116,15 @@ void main() {
     await tester.tap(finder);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('the count line counts the logbook, not the statistics '
+      '(#5365)', (tester) async {
+    // Four dives count toward statistics; the logbook holds 52, with
+    // excluded, planned and draft dives the list below and Dives show.
+    await pumpPage(tester, siteStats: stats, diveCount: 52);
+
+    expect(find.text('52 dives logged'), findsOneWidget);
+  });
 
   group('site statistics link to the dive each number came from', () {
     testWidgets('the deepest dive statistic opens that dive', (tester) async {
@@ -191,12 +205,12 @@ void main() {
   });
 
   group('the statistics card footer opens the filtered dive list', () {
-    testWidgets('tapping the footer filters the dive list to this site', (
+    testWidgets('Open in Dives filters the dive list to this site', (
       tester,
     ) async {
       final container = await pumpPage(tester, siteStats: stats);
 
-      await tapRow(tester, 'View all 4 dives');
+      await tapRow(tester, 'Open in Dives');
 
       expect(find.text('DIVE_LIST_PAGE'), findsOneWidget);
       expect(container.read(diveFilterProvider).siteId, equals(site.id));
@@ -205,12 +219,13 @@ void main() {
     testWidgets(
       'the footer counts every dive at the site, not just the scoped ones',
       (tester) async {
-        // siteDiveCountProvider counts all dives; SiteDiveStatistics applies
-        // DiveStatsScope. The footer opens the unscoped list, so it must show
-        // the unscoped number or it disagrees with what the diver then sees.
+        // siteLogbookDiveCountProvider counts every dive; SiteDiveStatistics
+        // applies DiveStatsScope. Show all lists the unscoped dives, so it
+        // must show the unscoped number or it disagrees with what the diver
+        // then sees.
         await pumpPage(tester, siteStats: stats, diveCount: 7);
 
-        expect(find.text('View all 7 dives'), findsOneWidget);
+        expect(find.text('Show all 7'), findsOneWidget);
       },
     );
   });
@@ -226,7 +241,7 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(site.id).overrideWith((_) async => site),
-            siteDiveCountProvider(
+            siteLogbookDiveCountProvider(
               site.id,
             ).overrideWith((_) async => throw Exception('count unavailable')),
             siteDiveStatisticsProvider(
@@ -248,6 +263,43 @@ void main() {
       expect(find.text('Not available'), findsWidgets);
     });
 
+    testWidgets('a failed count still leaves the way through to Dives', (
+      tester,
+    ) async {
+      setMobileSurface(tester);
+      final overrides = await getBaseOverrides();
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...overrides,
+            siteProvider(site.id).overrideWith((_) async => site),
+            siteLogbookDiveCountProvider(
+              site.id,
+            ).overrideWith((_) async => throw Exception('count unavailable')),
+            siteDiveStatisticsProvider(
+              site.id,
+            ).overrideWith((_) async => SiteDiveStatistics.empty),
+            siteDiveSummariesProvider.overrideWith(
+              (ref, args) async => const [],
+            ),
+          ].cast<Override>(),
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SiteDetailPage(siteId: 'site-1', embedded: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('siteOpenInDivesButton')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a count still in flight does show a spinner', (tester) async {
       setMobileSurface(tester);
       final overrides = await getBaseOverrides();
@@ -257,7 +309,7 @@ void main() {
           overrides: [
             ...overrides,
             siteProvider(site.id).overrideWith((_) async => site),
-            siteDiveCountProvider(site.id).overrideWith(
+            siteLogbookDiveCountProvider(site.id).overrideWith(
               (_) => Future.delayed(const Duration(seconds: 5), () => 3),
             ),
             siteDiveStatisticsProvider(

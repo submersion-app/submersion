@@ -12139,12 +12139,36 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'לא זמין';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'הצג את כל $count הצלילות',
-      one: 'הצג צלילה אחת',
+      other: 'הצג את כל $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'הצג עוד';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'הצג פחות';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'פתח בצלילות';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return '$shown האחרונות מתוך $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'פרופילים של $count צלילות באתר זה',
+      one: 'פרופיל של צלילה אחת באתר זה',
     );
     return '$_temp0';
   }
@@ -20557,14 +20581,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'אין מפות, תמונות או מסמכים המצורפים לאתר זה';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'תמונת צלילה';
+  String get media_siteMediaSection_divePhotoLabel => 'תמונה או סרטון מצלילה';
 
   @override
-  String get media_siteDivePhotos_title => 'תמונות מצלילות';
+  String get media_siteDivePhotos_title => 'מדיה מצלילות';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'תמונות מצלילות ($count)';
+    return 'מדיה מצלילות ($count)';
   }
 
   @override
@@ -24565,7 +24589,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'תמונות מהצלילות שנרשמו באתר זה';
+      'מדיה מהצלילות שנרשמו באתר זה';
 
   @override
   String get siteDetailSection_tags_description => 'תגיות של אתר זה';

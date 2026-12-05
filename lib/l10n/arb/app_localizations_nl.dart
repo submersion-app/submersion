@@ -12323,12 +12323,36 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Niet beschikbaar';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Alle $count duiken bekijken',
-      one: '1 duik bekijken',
+      other: 'Alle $count tonen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Meer tonen';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Minder tonen';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Openen in Duiken';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Nieuwste $shown van $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profielen van $count duiken op deze stek',
+      one: 'Profiel van $count duik op deze stek',
     );
     return '$_temp0';
   }
@@ -20877,14 +20901,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Geen kaarten, foto\'s of documenten aan deze duikstek gekoppeld';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Duikfoto';
+  String get media_siteMediaSection_divePhotoLabel => 'Duikfoto of -video';
 
   @override
-  String get media_siteDivePhotos_title => 'Foto\'s van duiken';
+  String get media_siteDivePhotos_title => 'Media van duiken';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Foto\'s van duiken ($count)';
+    return 'Media van duiken ($count)';
   }
 
   @override
@@ -24948,7 +24972,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Foto\'s van de duiken die op deze duikstek zijn gelogd';
+      'Media van de duiken die op deze duikstek zijn gelogd';
 
   @override
   String get siteDetailSection_tags_description => 'Tags van deze duikstek';

@@ -12434,12 +12434,36 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Non disponible';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Voir les $count plongées',
-      one: 'Voir $count plongée',
+      other: 'Tout afficher ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Afficher plus';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Afficher moins';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Ouvrir dans Plongées';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Les $shown plus récentes sur $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profils de $count plongées sur ce site',
+      one: 'Profil de $count plongée sur ce site',
     );
     return '$_temp0';
   }
@@ -21049,14 +21073,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aucune carte, photo ou document attaché à ce site';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Photo de plongée';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Photo ou vidéo de plongée';
 
   @override
-  String get media_siteDivePhotos_title => 'Photos des plongées';
+  String get media_siteDivePhotos_title => 'Médias des plongées';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Photos des plongées ($count)';
+    return 'Médias des plongées ($count)';
   }
 
   @override
@@ -25147,7 +25172,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Photos des plongées enregistrées sur ce site';
+      'Médias des plongées enregistrées sur ce site';
 
   @override
   String get siteDetailSection_tags_description => 'Tags de ce site';

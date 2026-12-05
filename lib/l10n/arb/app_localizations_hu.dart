@@ -12376,12 +12376,36 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Nem elérhető';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mind a(z) $count merülés megtekintése',
-      one: '1 merülés megtekintése',
+      other: 'Mind a(z) $count megjelenítése',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Továbbiak megjelenítése';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Kevesebb megjelenítése';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Megnyitás a Merülésekben';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'A legutóbbi $shown a(z) $total közül';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülés profilja ezen a helyen',
+      one: '$count merülés profilja ezen a helyen',
     );
     return '$_temp0';
   }
@@ -20921,14 +20945,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ehhez a merülőhelyhez nincs csatolva térkép, fotó vagy dokumentum';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Merülésfotó';
+  String get media_siteMediaSection_divePhotoLabel => 'Merülésfotó vagy -videó';
 
   @override
-  String get media_siteDivePhotos_title => 'Fotók a merülésekről';
+  String get media_siteDivePhotos_title => 'Médiafájlok a merülésekről';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Fotók a merülésekről ($count)';
+    return 'Médiafájlok a merülésekről ($count)';
   }
 
   @override
@@ -24996,7 +25020,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Az ezen a merülőhelyen naplózott merülések fotói';
+      'Az ezen a merülőhelyen naplózott merülések médiafájljai';
 
   @override
   String get siteDetailSection_tags_description => 'A merülőhely címkéi';

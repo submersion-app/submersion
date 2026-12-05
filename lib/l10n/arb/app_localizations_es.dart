@@ -12400,12 +12400,36 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'No disponible';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ver las $count inmersiones',
-      one: 'Ver 1 inmersión',
+      other: 'Mostrar las $count',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Mostrar más';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Mostrar menos';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Abrir en Inmersiones';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Las $shown más recientes de $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Perfiles de $count inmersiones en este punto',
+      one: 'Perfil de $count inmersión en este punto',
     );
     return '$_temp0';
   }
@@ -21000,14 +21024,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay mapas, fotos ni documentos adjuntos a este punto de buceo';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Foto de inmersión';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Foto o vídeo de inmersión';
 
   @override
-  String get media_siteDivePhotos_title => 'Fotos de inmersiones';
+  String get media_siteDivePhotos_title => 'Medios de inmersiones';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Fotos de inmersiones ($count)';
+    return 'Medios de inmersiones ($count)';
   }
 
   @override
@@ -25094,7 +25119,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Fotos de las inmersiones registradas en este sitio';
+      'Medios de las inmersiones registradas en este sitio';
 
   @override
   String get siteDetailSection_tags_description => 'Etiquetas de este sitio';

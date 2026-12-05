@@ -12395,12 +12395,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Não disponível';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Ver todos os $count mergulhos',
-      one: 'Ver $count mergulho',
+      other: 'Mostrar todos ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Mostrar mais';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Mostrar menos';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Abrir em Mergulhos';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'As $shown mais recentes de $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Perfis de $count mergulhos neste local',
+      one: 'Perfil de $count mergulho neste local',
     );
     return '$_temp0';
   }
@@ -21002,14 +21026,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum mapa, foto ou documento anexado a este ponto de mergulho';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Foto de mergulho';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Foto ou vídeo de mergulho';
 
   @override
-  String get media_siteDivePhotos_title => 'Fotos de mergulhos';
+  String get media_siteDivePhotos_title => 'Mídia de mergulhos';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Fotos de mergulhos ($count)';
+    return 'Mídia de mergulhos ($count)';
   }
 
   @override
@@ -25090,7 +25115,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Fotos dos mergulhos registados neste ponto';
+      'Mídia dos mergulhos registados neste ponto';
 
   @override
   String get siteDetailSection_tags_description => 'Tags deste ponto';

@@ -12402,12 +12402,36 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Non disponibile';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Vedi tutte le $count immersioni',
-      one: 'Vedi 1 immersione',
+      other: 'Mostra tutte ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Mostra altre';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Mostra meno';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Apri in Immersioni';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Le $shown più recenti su $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profili di $count immersioni in questo sito',
+      one: 'Profilo di $count immersione in questo sito',
     );
     return '$_temp0';
   }
@@ -21007,14 +21031,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Nessuna mappa, foto o documento allegato a questo sito';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Foto dell\'immersione';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Foto o video dell\'immersione';
 
   @override
-  String get media_siteDivePhotos_title => 'Foto dalle immersioni';
+  String get media_siteDivePhotos_title => 'Media dalle immersioni';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Foto dalle immersioni ($count)';
+    return 'Media dalle immersioni ($count)';
   }
 
   @override
@@ -25095,7 +25120,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Foto delle immersioni registrate in questo sito';
+      'Media delle immersioni registrate in questo sito';
 
   @override
   String get siteDetailSection_tags_description => 'Tag di questo sito';

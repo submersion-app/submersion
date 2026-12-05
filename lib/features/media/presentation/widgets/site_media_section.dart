@@ -27,7 +27,7 @@ import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
 
 /// Section widget displaying a site's direct attachments: maps, entry-point
-/// photos and documents. Photos from the dives logged at the site have their
+/// photos and documents. Media from the dives logged at the site has its
 /// own card, `SiteDivePhotosCard` (issue #4502).
 ///
 /// Add actions and document opening are injected by the page so this widget

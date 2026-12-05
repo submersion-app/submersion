@@ -19656,11 +19656,41 @@ abstract class AppLocalizations {
   /// **'Not available'**
   String get diveSites_detail_stats_notAvailable;
 
-  /// No description provided for @diveSites_detail_stats_viewAllDives.
+  /// Expands the site page's list of dives at the site to show them all
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{View 1 dive} other{View all {count} dives}}'**
-  String diveSites_detail_stats_viewAllDives(int count);
+  /// **'{count, plural, other{Show all {count}}}'**
+  String diveSites_detail_dives_showAll(int count);
+
+  /// Shows the next page of dives in the site page's expanded dive list
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get diveSites_detail_dives_showMore;
+
+  /// Collapses the site page's dive list back to the newest few
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get diveSites_detail_dives_showLess;
+
+  /// Opens the Dives tab filtered to this site, from the site page's dive list
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Dives'**
+  String get diveSites_detail_dives_openInDives;
+
+  /// Note under the site page's overlay of dive profiles when it draws only the newest dives of more
+  ///
+  /// In en, this message translates to:
+  /// **'Newest {shown} of {total}'**
+  String diveSites_detail_overlay_newestOf(int shown, int total);
+
+  /// Screen reader label for the site page's chart that overlays the profiles of the dives logged at the site
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Profile of {count} dive at this site} other{Profiles of {count} dives at this site}}'**
+  String diveSites_detail_overlay_semantics(int count);
 
   /// No description provided for @diveSites_detail_semantics_openLinkedDive.
   ///
@@ -33183,19 +33213,19 @@ abstract class AppLocalizations {
   /// No description provided for @media_siteMediaSection_divePhotoLabel.
   ///
   /// In en, this message translates to:
-  /// **'Dive photo'**
+  /// **'Dive photo or video'**
   String get media_siteMediaSection_divePhotoLabel;
 
   /// No description provided for @media_siteDivePhotos_title.
   ///
   /// In en, this message translates to:
-  /// **'Photos from dives'**
+  /// **'Media from dives'**
   String get media_siteDivePhotos_title;
 
-  /// Title of the Site Details card that shows photos from the dives logged at the site, with how many there are
+  /// Title of the Site Details card that shows the photos and videos from the dives logged at the site, with how many there are
   ///
   /// In en, this message translates to:
-  /// **'Photos from dives ({count})'**
+  /// **'Media from dives ({count})'**
   String media_siteDivePhotos_titleWithCount(int count);
 
   /// No description provided for @media_siteDivePhotos_showAll.
@@ -39424,7 +39454,7 @@ abstract class AppLocalizations {
   /// No description provided for @siteDetailSection_divePhotos_description.
   ///
   /// In en, this message translates to:
-  /// **'Photos from the dives logged at this site'**
+  /// **'Media from the dives logged at this site'**
   String get siteDetailSection_divePhotos_description;
 
   /// No description provided for @siteDetailSection_tags_description.

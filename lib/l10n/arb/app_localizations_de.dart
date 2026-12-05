@@ -12391,12 +12391,36 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Nicht verfügbar';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Alle $count Tauchgänge anzeigen',
-      one: '1 Tauchgang anzeigen',
+      other: 'Alle $count anzeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Mehr anzeigen';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Weniger anzeigen';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'In Tauchgängen öffnen';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'Neueste $shown von $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Profile von $count Tauchgängen an diesem Platz',
+      one: 'Profil von $count Tauchgang an diesem Platz',
     );
     return '$_temp0';
   }
@@ -20976,14 +21000,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Keine Karten, Fotos oder Dokumente an diesem Tauchplatz angehängt';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'Tauchgangsfoto';
+  String get media_siteMediaSection_divePhotoLabel =>
+      'Tauchgangsfoto oder -video';
 
   @override
-  String get media_siteDivePhotos_title => 'Fotos von Tauchgängen';
+  String get media_siteDivePhotos_title => 'Medien von Tauchgängen';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'Fotos von Tauchgängen ($count)';
+    return 'Medien von Tauchgängen ($count)';
   }
 
   @override
@@ -25066,7 +25091,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'Fotos der an diesem Tauchplatz geloggten Tauchgänge';
+      'Medien der an diesem Tauchplatz geloggten Tauchgänge';
 
   @override
   String get siteDetailSection_tags_description => 'Tags dieses Tauchplatzes';

@@ -12587,15 +12587,43 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'غير متوفر';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'عرض كل الغطسات ($count)',
-      many: 'عرض كل الغطسات ($count)',
-      few: 'عرض كل الغطسات ($count)',
-      two: 'عرض الغطستين',
-      one: 'عرض غطسة واحدة',
+      other: 'عرض الكل ($count)',
+      many: 'عرض الكل ($count)',
+      few: 'عرض الكل ($count)',
+      two: 'عرض الكل ($count)',
+      one: 'عرض الكل ($count)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'عرض المزيد';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'عرض أقل';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'فتح في الغطسات';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return 'أحدث $shown من $total';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'مخططات $count غطسة في هذا الموقع',
+      many: 'مخططات $count غطسة في هذا الموقع',
+      few: 'مخططات $count غطسات في هذا الموقع',
+      two: 'مخططا غطستين في هذا الموقع',
+      one: 'مخطط غطسة واحدة في هذا الموقع',
     );
     return '$_temp0';
   }
@@ -21353,14 +21381,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا توجد خرائط أو صور أو مستندات مرفقة بهذا الموقع';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'صورة غوص';
+  String get media_siteMediaSection_divePhotoLabel => 'صورة أو فيديو غوص';
 
   @override
-  String get media_siteDivePhotos_title => 'صور من الغوصات';
+  String get media_siteDivePhotos_title => 'وسائط من الغوصات';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'صور من الغوصات ($count)';
+    return 'وسائط من الغوصات ($count)';
   }
 
   @override
@@ -25527,7 +25555,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get siteDetailSection_divePhotos_description =>
-      'صور من الغوصات المسجلة في هذا الموقع';
+      'وسائط من الغوصات المسجلة في هذا الموقع';
 
   @override
   String get siteDetailSection_tags_description => 'وسوم هذا الموقع';

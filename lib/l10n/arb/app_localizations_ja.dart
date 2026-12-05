@@ -11952,12 +11952,35 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'データなし';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count本のダイブをすべて表示',
-      one: '1本のダイブを表示',
+      other: 'すべて表示（$count本）',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'さらに表示';
+
+  @override
+  String get diveSites_detail_dives_showLess => '表示を減らす';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'ダイブで開く';
+
+  @override
+  String diveSites_detail_overlay_newestOf(int shown, int total) {
+    return '最新$shown本（全$total本中）';
+  }
+
+  @override
+  String diveSites_detail_overlay_semantics(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このサイトの$count本のダイブのプロファイル',
     );
     return '$_temp0';
   }
@@ -20243,14 +20266,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'このサイトに添付された地図、写真、ドキュメントはありません';
 
   @override
-  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真';
+  String get media_siteMediaSection_divePhotoLabel => 'ダイブの写真または動画';
 
   @override
-  String get media_siteDivePhotos_title => 'ダイブの写真';
+  String get media_siteDivePhotos_title => 'ダイブのメディア';
 
   @override
   String media_siteDivePhotos_titleWithCount(int count) {
-    return 'ダイブの写真（$count）';
+    return 'ダイブのメディア（$count）';
   }
 
   @override
@@ -24174,7 +24197,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_media_description => 'サイトに添付された写真、動画、ドキュメント';
 
   @override
-  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブの写真';
+  String get siteDetailSection_divePhotos_description => 'このサイトで記録したダイブのメディア';
 
   @override
   String get siteDetailSection_tags_description => 'このサイトのタグ';
