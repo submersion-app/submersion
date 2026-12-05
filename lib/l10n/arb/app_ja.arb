@@ -9091,6 +9091,7 @@
   "speciesId_downloadPrompt_titlePhotos": "写真に写った種を識別",
   "speciesId_downloadPrompt_subtitle": "種の識別モデルをダウンロードすると候補が表示されます",
   "speciesId_downloadPrompt_dismiss": "今後表示しない",
+  "speciesId_downloadPrompt_setUp": "設定する",
   "settings_speciesId_intro": "写真や動画に写っている種を提案します。処理はこのデバイス上で行われ、写真や動画が外部に送信されることはありません。",
   "settings_speciesId_introPhotos": "写真に写っている種を提案します。処理はこのデバイス上で行われ、写真が外部に送信されることはありません。",
   "settings_speciesId_model": "モデル",

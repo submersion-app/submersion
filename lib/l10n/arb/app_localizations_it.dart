@@ -31055,6 +31055,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => 'Non mostrare più';
 
   @override
+  String get speciesId_downloadPrompt_setUp => 'Configura';
+
+  @override
   String get settings_speciesId_intro =>
       'Suggerisce le specie nelle tue foto e nei tuoi video. Funziona su questo dispositivo. Le tue foto e i tuoi video non lo lasciano mai.';
 

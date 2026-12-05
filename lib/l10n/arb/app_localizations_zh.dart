@@ -29252,6 +29252,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => '不再显示';
 
   @override
+  String get speciesId_downloadPrompt_setUp => '设置';
+
+  @override
   String get settings_speciesId_intro => '为照片和视频中的生物建议物种。在此设备上运行，照片和视频绝不会离开设备。';
 
   @override

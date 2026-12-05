@@ -8581,6 +8581,7 @@
   "speciesId_downloadPrompt_titlePhotos": "Fajok felismerése a fotóidon",
   "speciesId_downloadPrompt_subtitle": "Töltsd le a fajfelismerő modellt a javaslatokhoz",
   "speciesId_downloadPrompt_dismiss": "Ne mutasd újra",
+  "speciesId_downloadPrompt_setUp": "Beállítás",
   "settings_speciesId_intro": "Fajokat javasol a fotóidon és videóidon. Ezen az eszközön fut. A fotóid és videóid soha nem hagyják el.",
   "settings_speciesId_introPhotos": "Fajokat javasol a fotóidon. Ezen az eszközön fut. A fotóid soha nem hagyják el.",
   "settings_speciesId_model": "Modell",

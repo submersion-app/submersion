@@ -30978,6 +30978,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => 'Nicht mehr anzeigen';
 
   @override
+  String get speciesId_downloadPrompt_setUp => 'Einrichten';
+
+  @override
   String get settings_speciesId_intro =>
       'Schlägt die Arten in deinen Fotos und Videos vor. Läuft auf diesem Gerät. Deine Fotos und Videos verlassen es nie.';
 

@@ -31399,6 +31399,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => 'عدم الإظهار مرة أخرى';
 
   @override
+  String get speciesId_downloadPrompt_setUp => 'إعداد';
+
+  @override
   String get settings_speciesId_intro =>
       'يقترح الأنواع في صورك ومقاطع الفيديو. يعمل على هذا الجهاز. لا تغادر صورك ومقاطع الفيديو الجهاز أبدًا.';
 

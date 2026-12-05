@@ -8866,6 +8866,7 @@
   "speciesId_downloadPrompt_titlePhotos": "זיהוי המינים בתמונות שלך",
   "speciesId_downloadPrompt_subtitle": "יש להוריד את מודל זיהוי המינים כדי לקבל הצעות",
   "speciesId_downloadPrompt_dismiss": "לא להציג שוב",
+  "speciesId_downloadPrompt_setUp": "הגדרה",
   "settings_speciesId_intro": "מציע את המינים בתמונות ובסרטונים שלך. פועל במכשיר הזה. התמונות והסרטונים שלך לא יוצאים ממנו לעולם.",
   "settings_speciesId_introPhotos": "מציע את המינים בתמונות שלך. פועל במכשיר הזה. התמונות שלך לא יוצאות ממנו לעולם.",
   "settings_speciesId_model": "מודל",
