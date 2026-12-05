@@ -124,4 +124,22 @@ void main() {
     await drop(tester, target: const EquipmentAttachTarget('g1'));
     expect(find.text('Unlock this item to add photos.'), findsOneWidget);
   });
+
+  testWidgets('a locked gear page: the hint, and its card stays shut', (
+    tester,
+  ) async {
+    var shown = 0;
+    await drop(
+      tester,
+      target: const EquipmentAttachTarget('g1'),
+      gearOpen: OpenGearSitting(
+        page: 'page',
+        equipmentId: 'g1',
+        session: null,
+        showPhotosCard: () => shown++,
+      ),
+    );
+    expect(find.text('Unlock this item to add photos.'), findsOneWidget);
+    expect(shown, 0);
+  });
 }

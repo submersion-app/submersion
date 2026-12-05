@@ -84,7 +84,7 @@ Future<void> importDroppedMedia(
         await GearPhotoImportHelper.holdPhotosInSitting(
           context: context,
           ref: ref,
-          session: open.session,
+          session: open.session!,
           initialFilePaths: paths,
         );
       // coverage:ignore-end

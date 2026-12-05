@@ -45,21 +45,23 @@ void main() {
     (w) => w is EquipmentPhotosSection && w.editing != null,
   );
 
-  testWidgets('locked: none; unlocked: this item; Cancel: none again', (
-    tester,
-  ) async {
+  testWidgets('locked: the item, no sitting; unlocked: its sitting; '
+      'Cancel: locked again', (tester) async {
     // The Cancel label is English.
     await pumpGearPage(tester, locale: const Locale('en'));
-    expect(openSitting(tester), isNull);
+    await settle(tester);
+    expect(openSitting(tester)?.equipmentId, apex.id);
+    expect(openSitting(tester)?.session, isNull);
 
     await unlock(tester);
     final open = openSitting(tester);
     expect(open?.equipmentId, apex.id);
-    expect(open?.session.isDisposed, isFalse);
+    expect(open?.session?.isDisposed, isFalse);
 
     await tester.tap(find.text('Cancel'));
     await settle(tester);
-    expect(containerOf(tester).read(openGearSittingsProvider), isEmpty);
+    expect(containerOf(tester).read(openGearSittingsProvider), hasLength(1));
+    expect(openSitting(tester)?.session, isNull);
   });
 
   testWidgets('showing the Photos card for a drop opens its editor', (

@@ -14,15 +14,24 @@ void main() {
     createdAt: DateTime(2026),
   );
 
-  OpenGearSitting open(EditSession<EquipmentItem> session) => OpenGearSitting(
-    equipmentId: 'g1',
+  OpenGearSitting open(
+    EditSession<EquipmentItem>? session, {
+    Object page = 'page',
+    String equipmentId = 'g1',
+  }) => OpenGearSitting(
+    page: page,
+    equipmentId: equipmentId,
     session: session,
     showPhotosCard: () {},
   );
 
-  test('a locked item, page or pane: refused', () {
+  test('no page on the item, or a locked one: refused', () {
     expect(
       gearDropAnswer(open: null, equipmentId: 'g1'),
+      GearDropAnswer.refuse,
+    );
+    expect(
+      gearDropAnswer(open: open(null), equipmentId: 'g1'),
       GearDropAnswer.refuse,
     );
   });
@@ -54,39 +63,62 @@ void main() {
     );
   });
 
-  // Issue #5374 review: an unlocked item in the list's pane with another
-  // item's page pushed above it. Each page tells the slot about its own
-  // sitting only, so the one on top locking leaves the pane's in place.
-  test('each page adds and takes away only its own sitting', () {
+  // Issue #5374 review: two gear pages alive at once, such as an item in
+  // the list's pane and a page pushed above it.
+  test('each page changes only its own entry', () {
     final pane = EditSession<EquipmentItem>(item);
     addTearDown(pane.dispose);
     final pushed = EditSession<EquipmentItem>(item.copyWith(id: 'g2'));
     addTearDown(pushed.dispose);
-    final paneOpen = open(pane);
-    final pushedOpen = OpenGearSitting(
-      equipmentId: 'g2',
-      session: pushed,
-      showPhotosCard: () {},
+
+    var pages = withGearPage(
+      const [],
+      page: 'pane',
+      entry: open(pane, page: 'pane'),
     );
+    pages = withGearPage(
+      pages,
+      page: 'top',
+      entry: open(pushed, page: 'top', equipmentId: 'g2'),
+    );
+    // The page on top locks: the pane keeps its sitting.
+    pages = withGearPage(
+      pages,
+      page: 'top',
+      entry: open(null, page: 'top', equipmentId: 'g2'),
+    );
+    expect(openGearSittingFor(pages, 'g1')?.session, pane);
+    expect(openGearSittingFor(pages, 'g2')?.session, isNull);
 
-    var slot = withOpenGearSitting(const [], told: null, open: paneOpen);
-    slot = withOpenGearSitting(slot, told: null, open: pushedOpen);
-    expect(openGearSittingFor(slot, 'g1'), paneOpen);
-    expect(openGearSittingFor(slot, 'g2'), pushedOpen);
-
-    slot = withOpenGearSitting(slot, told: pushed, open: null);
-    expect(openGearSittingFor(slot, 'g1'), paneOpen);
-    expect(openGearSittingFor(slot, 'g2'), isNull);
+    // The page on top goes.
+    pages = withGearPage(pages, page: 'top', entry: null);
+    expect(pages.map((p) => p.page), ['pane']);
   });
 
-  test('a new sitting on the same page replaces its old one', () {
-    final first = EditSession<EquipmentItem>(item);
-    addTearDown(first.dispose);
-    final second = EditSession<EquipmentItem>(item);
-    addTearDown(second.dispose);
-    var slot = withOpenGearSitting(const [], told: null, open: open(first));
-    slot = withOpenGearSitting(slot, told: first, open: open(second));
-    expect(slot, hasLength(1));
-    expect(openGearSittingFor(slot, 'g1')?.session, second);
+  test('a locked page above an unlocked pane on the same item refuses', () {
+    final pane = EditSession<EquipmentItem>(item);
+    addTearDown(pane.dispose);
+    var pages = withGearPage(
+      const [],
+      page: 'pane',
+      entry: open(pane, page: 'pane'),
+    );
+    pages = withGearPage(
+      pages,
+      page: 'top',
+      entry: open(null, page: 'top'),
+    );
+    expect(
+      gearDropAnswer(open: openGearSittingFor(pages, 'g1'), equipmentId: 'g1'),
+      GearDropAnswer.refuse,
+    );
+
+    // Unlocking the pane again keeps it below the page on top.
+    pages = withGearPage(
+      pages,
+      page: 'pane',
+      entry: open(pane, page: 'pane'),
+    );
+    expect(openGearSittingFor(pages, 'g1')?.page, 'top');
   });
 }

@@ -19,40 +19,59 @@ mixin _EquipmentDetailPageEditing
   VoidCallback? get onOpenedSittingEnded => widget.onSittingEnded;
 
   @override
+  void initState() {
+    super.initState();
+    _tellDropSlot();
+  }
+
+  @override
+  void didUpdateWidget(EquipmentDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The list's pane can hand this page another item.
+    _tellDropSlot();
+  }
+
+  @override
   void onEditChanged() {
-    _tellOpenSitting(maybeEditController?.session);
+    _tellDropSlot();
     noteOpenedSittingEnded();
     super.onEditChanged();
   }
 
   @override
   void disposeEditing() {
-    _tellOpenSitting(null);
+    _tellDropSlot(gone: true);
     super.disposeEditing();
   }
 
-  /// Where a drop finds the open sittings, read with the controller so this
-  /// page's can still be taken away once the page has gone.
-  late final StateController<List<OpenGearSitting>> _openSittingsSlot = ref
-      .read(openGearSittingsProvider.notifier);
+  /// Where a photo drop finds this page, read once so the page's entry can
+  /// still be taken away once the page has gone.
+  late final StateController<List<OpenGearSitting>> _dropSlot = ref.read(
+    openGearSittingsProvider.notifier,
+  );
 
-  /// The sitting this page last told [openGearSittingsProvider] about.
-  EditSession<EquipmentItem>? _toldSitting;
+  /// What this page last told [_dropSlot]: its item and its sitting.
+  (String, EditSession<EquipmentItem>?)? _told;
 
-  /// Tells a photo drop which sitting is open, or that this page's has
-  /// ended (issue #5374), as the dive page does; another page's entry is
-  /// left alone. Set after the frame's work, since a lock can come while
-  /// the page is being built; a drop in between finds the ended sitting
-  /// disposed and is refused.
-  void _tellOpenSitting(EditSession<EquipmentItem>? session) {
-    if (session == _toldSitting) return;
-    final told = _toldSitting;
-    _toldSitting = session;
-    final slot = _openSittingsSlot;
-    final open = session == null
+  /// Tells a photo drop which item this page shows and its open sitting,
+  /// or that the page has gone (issue #5374), as the dive page does. Every
+  /// page keeps an entry, locked or not, so a locked page on top refuses a
+  /// drop that an unlocked pane below on the same item would hold. Set
+  /// after the frame's work, since a lock can come while the page is being
+  /// built; a drop in between finds the ended sitting disposed and is
+  /// refused.
+  void _tellDropSlot({bool gone = false}) {
+    final session = gone ? null : maybeEditController?.session;
+    final id = session?.stored.id ?? hostRecordId;
+    final told = gone ? null : (id, session);
+    if (told == _told) return;
+    _told = told;
+    final slot = _dropSlot;
+    final entry = gone
         ? null
         : OpenGearSitting(
-            equipmentId: session.stored.id,
+            page: this,
+            equipmentId: id,
             session: session,
             showPhotosCard: () =>
                 maybeEditController?.addCard(GearItemCardId.photos.name),
@@ -60,7 +79,7 @@ mixin _EquipmentDetailPageEditing
     Future.microtask(() {
       // The app (its provider scope) may have gone with the page.
       if (!slot.mounted) return;
-      slot.state = withOpenGearSitting(slot.state, told: told, open: open);
+      slot.state = withGearPage(slot.state, page: this, entry: entry);
     });
   }
 
