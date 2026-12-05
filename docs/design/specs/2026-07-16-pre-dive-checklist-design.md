@@ -246,7 +246,8 @@ status badges, flag counts, and linked-dive chips.
    template exists.
 3. **Tools tile** — leads to the sessions/history page.
 4. **Trips** — action on upcoming-trip pages beside the trip to-dos,
-   stamping `tripId`.
+   stamping `tripId`. Removed 2026-12-05: see
+   `2026-12-05-pre-dive-trip-entry-removal-design.md`.
 
 ### Dive detail
 
