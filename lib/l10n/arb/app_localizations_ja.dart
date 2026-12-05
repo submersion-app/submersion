@@ -11949,15 +11949,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'データなし';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count本のダイブをすべて表示',
-      one: '1本のダイブを表示',
+      other: 'すべて表示（$count本）',
     );
     return '$_temp0';
   }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'さらに表示';
+
+  @override
+  String get diveSites_detail_dives_showLess => '表示を減らす';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'ダイブで開く';
 
   @override
   String diveSites_detail_overlay_newestOf(int shown, int total) {

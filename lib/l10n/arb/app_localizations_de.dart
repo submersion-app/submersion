@@ -12388,15 +12388,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Nicht verfügbar';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Alle $count Tauchgänge anzeigen',
-      one: '1 Tauchgang anzeigen',
+      other: 'Alle $count anzeigen',
     );
     return '$_temp0';
   }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Mehr anzeigen';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Weniger anzeigen';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'In Tauchgängen öffnen';
 
   @override
   String diveSites_detail_overlay_newestOf(int shown, int total) {

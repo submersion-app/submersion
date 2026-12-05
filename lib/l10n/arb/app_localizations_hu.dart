@@ -12373,15 +12373,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'Nem elérhető';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Mind a(z) $count merülés megtekintése',
-      one: '1 merülés megtekintése',
+      other: 'Mind a(z) $count megjelenítése',
     );
     return '$_temp0';
   }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'Továbbiak megjelenítése';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'Kevesebb megjelenítése';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'Megnyitás a Merülésekben';
 
   @override
   String diveSites_detail_overlay_newestOf(int shown, int total) {

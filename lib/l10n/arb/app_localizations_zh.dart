@@ -11796,15 +11796,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => '不可用';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '查看全部 $count 次潜水',
-      one: '查看 1 次潜水',
+      other: '显示全部 $count 次',
     );
     return '$_temp0';
   }
+
+  @override
+  String get diveSites_detail_dives_showMore => '显示更多';
+
+  @override
+  String get diveSites_detail_dives_showLess => '收起';
+
+  @override
+  String get diveSites_detail_dives_openInDives => '在潜水中打开';
 
   @override
   String diveSites_detail_overlay_newestOf(int shown, int total) {

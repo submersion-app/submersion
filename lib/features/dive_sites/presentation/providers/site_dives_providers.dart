@@ -32,8 +32,8 @@ final siteDiveSummariesProvider =
 /// [siteDiveSummariesProvider] lists them, so the site card's count, its
 /// list and the Dives tab it opens agree (issue #5365).
 ///
-/// Unlike `siteDiveCountProvider`, which applies the statistics scope and so
-/// leaves out excluded, planned and draft dives.
+/// Unlike the site list's counts (`sitesWithCountsProvider`), which apply the
+/// statistics scope and so leave out excluded, planned and draft dives.
 final siteLogbookDiveCountProvider = FutureProvider.family<int, String>((
   ref,
   siteId,

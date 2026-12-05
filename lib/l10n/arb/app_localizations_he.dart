@@ -12136,15 +12136,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'לא זמין';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'הצג את כל $count הצלילות',
-      one: 'הצג צלילה אחת',
+      other: 'הצג את כל $count',
     );
     return '$_temp0';
   }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'הצג עוד';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'הצג פחות';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'פתח בצלילות';
 
   @override
   String diveSites_detail_overlay_newestOf(int shown, int total) {

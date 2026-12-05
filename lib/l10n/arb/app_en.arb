@@ -7686,7 +7686,27 @@
   "diveSites_detail_stats_maxDepth": "Deepest Dive",
   "diveSites_detail_stats_minDepth": "Shallowest Dive",
   "diveSites_detail_stats_notAvailable": "Not available",
-  "diveSites_detail_stats_viewAllDives": "{count, plural, =1{View 1 dive} other{View all {count} dives}}",
+  "diveSites_detail_dives_showAll": "{count, plural, other{Show all {count}}}",
+  "@diveSites_detail_dives_showAll": {
+    "description": "Expands the site page's list of dives at the site to show them all",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diveSites_detail_dives_showMore": "Show more",
+  "@diveSites_detail_dives_showMore": {
+    "description": "Shows the next page of dives in the site page's expanded dive list"
+  },
+  "diveSites_detail_dives_showLess": "Show less",
+  "@diveSites_detail_dives_showLess": {
+    "description": "Collapses the site page's dive list back to the newest few"
+  },
+  "diveSites_detail_dives_openInDives": "Open in Dives",
+  "@diveSites_detail_dives_openInDives": {
+    "description": "Opens the Dives tab filtered to this site, from the site page's dive list"
+  },
   "diveSites_detail_overlay_newestOf": "Newest {shown} of {total}",
   "@diveSites_detail_overlay_newestOf": {
     "description": "Note under the site page's overlay of dive profiles when it draws only the newest dives of more",
@@ -8297,13 +8317,6 @@
     "placeholders": {
       "label": {
         "type": "Object"
-      }
-    }
-  },
-  "@diveSites_detail_stats_viewAllDives": {
-    "placeholders": {
-      "count": {
-        "type": "int"
       }
     }
   },

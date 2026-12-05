@@ -12584,18 +12584,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveSites_detail_stats_notAvailable => 'غير متوفر';
 
   @override
-  String diveSites_detail_stats_viewAllDives(int count) {
+  String diveSites_detail_dives_showAll(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'عرض كل الغطسات ($count)',
-      many: 'عرض كل الغطسات ($count)',
-      few: 'عرض كل الغطسات ($count)',
-      two: 'عرض الغطستين',
-      one: 'عرض غطسة واحدة',
+      other: 'عرض الكل ($count)',
     );
     return '$_temp0';
   }
+
+  @override
+  String get diveSites_detail_dives_showMore => 'عرض المزيد';
+
+  @override
+  String get diveSites_detail_dives_showLess => 'عرض أقل';
+
+  @override
+  String get diveSites_detail_dives_openInDives => 'فتح في الغطسات';
 
   @override
   String diveSites_detail_overlay_newestOf(int shown, int total) {

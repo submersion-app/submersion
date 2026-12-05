@@ -19650,11 +19650,29 @@ abstract class AppLocalizations {
   /// **'Not available'**
   String get diveSites_detail_stats_notAvailable;
 
-  /// No description provided for @diveSites_detail_stats_viewAllDives.
+  /// Expands the site page's list of dives at the site to show them all
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{View 1 dive} other{View all {count} dives}}'**
-  String diveSites_detail_stats_viewAllDives(int count);
+  /// **'{count, plural, other{Show all {count}}}'**
+  String diveSites_detail_dives_showAll(int count);
+
+  /// Shows the next page of dives in the site page's expanded dive list
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get diveSites_detail_dives_showMore;
+
+  /// Collapses the site page's dive list back to the newest few
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get diveSites_detail_dives_showLess;
+
+  /// Opens the Dives tab filtered to this site, from the site page's dive list
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Dives'**
+  String get diveSites_detail_dives_openInDives;
 
   /// Note under the site page's overlay of dive profiles when it draws only the newest dives of more
   ///
