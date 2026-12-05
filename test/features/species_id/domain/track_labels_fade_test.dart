@@ -83,6 +83,77 @@ void main() {
     });
   });
 
+  group('an animal followed twice fades as one', () {
+    final followed = track('a', startMs: 0, endMs: 4000);
+
+    /// [followed]'s samples from [fromMs] to [toMs] as track [id].
+    MediaIdentification part(
+      String id,
+      int fromMs,
+      int toMs, {
+      IdentificationDecision decision = IdentificationDecision.undecided,
+      bool confident = true,
+      bool suggestable = true,
+    }) =>
+        track(
+          id,
+          startMs: fromMs,
+          endMs: toMs,
+          decision: decision,
+          decidedSpeciesId: decision == IdentificationDecision.accepted
+              ? 'sp_b'
+              : null,
+          confident: confident,
+          suggestable: suggestable,
+        ).copyWith(
+          path: [
+            for (final s in followed.path)
+              if (s.ms >= fromMs && s.ms <= toMs) s,
+          ],
+        );
+
+    test('handed from one detection to another with a short overlap, the '
+        'pill does not dim', () {
+      final first = part('a', 0, 2000);
+      final second = part(
+        'b',
+        1750,
+        4000,
+        decision: IdentificationDecision.accepted,
+      );
+      final label = labelsAt([first, second], 1875, playing: true).single;
+      expect(label.kind, TrackLabelKind.accepted);
+      expect(label.opacity, 1);
+    });
+
+    test('a label carries the animal\'s fade edges, its detections taken '
+        'together', () {
+      final first = part('a', 0, 2000);
+      final second = part(
+        'b',
+        1750,
+        4000,
+        decision: IdentificationDecision.accepted,
+      );
+      final label = labelsAt([first, second], 3900, playing: true).single;
+      expect(label.fadeToMs, 4000);
+      expect(label.opacity, closeTo(100 / 150, 1e-9));
+      final near = labelsAt([part('c', 1000, 3000)], 1050, playing: true);
+      expect(near.single.fadeFromMs, 1000);
+    });
+
+    test('a dot shown only while paused lends no strength to a fading '
+        'pill', () {
+      final unnamed = part('u', 0, 4000, confident: false, suggestable: false);
+      final named = part('n', 2000, 4000);
+      final paused = labelsAt([unnamed, named], 2030, playing: false).single;
+      final playing = labelsAt([unnamed, named], 2030, playing: true).single;
+      expect(paused.kind, TrackLabelKind.confident);
+      expect(paused.opacity, closeTo(playing.opacity, 1e-9));
+      expect(paused.opacity, closeTo(0.2, 1e-9));
+    });
+  });
+
   group('an animal followed twice, and a long track', () {
     test('one animal followed twice keeps its pill at the stronger of the '
         'two, not a blink as a tag starts', () {

@@ -54,17 +54,24 @@ track.
   `clamp(min(ms - start, end - ms) / 150, 0, 1)`. A stretch shorter than
   300 ms peaks below full strength at its middle.
 - **Domain.** `track_labels.dart` gains the fade length, the stretch lookup
-  and the opacity function; `TrackLabel` carries its opacity, and
-  `labelsAt` fills it for video tracks (photo labels stay at 1).
+  and the opacity function; `TrackLabel` carries its opacity and the
+  animal's fade edges, and `labelsAt` fills them for video tracks (photo
+  labels stay at 1). An animal followed by two detections at once fades as
+  one, over their stretches taken together, so a hand-over between them
+  does not dim the pill. A dot shown only while paused is drawn in full
+  and lends a pill no strength.
 - **Viewer.** `IdentificationLabels` wraps each label's parts in an
   `Opacity`. Taps are unaffected: labels take taps only while paused.
-- **Export.** `speciesLabelRuns` keeps each run's visible-stretch edges so
-  a fade is drawn only at a real appearance or disappearance, never at a
-  side-flip split. The timeline builder draws the line, dot and pill
-  sprites at fixed opacity steps and splits each run's fade-in and fade-out
-  windows into short placements, each with the step matching the opacity
-  at its midpoint; the rest of the run stays one full-strength placement.
-  The export sheet's preview draws the same opacity.
+- **Export.** `speciesLabelRuns` takes each run's fade edges from its
+  labels, worked out over the exported kinds only (a suggestion the export
+  never draws lends a name nothing), so a fade is drawn only at a real
+  appearance or disappearance, never at a side-flip split or a hand-over.
+  The timeline builder draws the line, dot and pill sprites at fixed
+  opacity steps and splits each run's fade-in and fade-out windows into
+  short placements, each with the step matching the opacity at its dimmer
+  end, so nothing is drawn on the first or last moment in view; the rest
+  of the run stays one full-strength placement. The export sheet's preview
+  draws the same opacity.
 
 ## Left to the builder
 

@@ -26,11 +26,12 @@ class LabelKey {
 /// one side of it: drawn from [startMs] up to [endMs], moving between
 /// [keys]. [label] says which name it is.
 ///
-/// [stretchStartMs] and [stretchEndMs] are the ends of the animal's track
-/// stretch the run lies in (issue #5375): the name fades in and out there,
-/// as in the viewer, and not where a run splits off inside it. Where
-/// another detection of the same animal hands the name on, the edge is
-/// pushed past the run, as the viewer draws no fade there either.
+/// [stretchStartMs] and [stretchEndMs] are where the name fades in and out
+/// (issue #5375): the animal's time in view, its detections taken
+/// together, as in the viewer. Where a run starts or ends with the animal
+/// still in view (a pill changing sides, a hand-over between two
+/// detections), the edge lies a fade or more past the run, so nothing
+/// fades there.
 class LabelRun {
   const LabelRun({
     required this.label,
@@ -73,47 +74,37 @@ List<LabelRun> speciesLabelRuns({
 }) {
   final runs = <LabelRun>[];
   final open =
-      <
-        String,
-        ({
-          TrackLabel label,
-          List<LabelKey> keys,
-          ({int startMs, int endMs}) stretch,
-          bool carriedOut,
-        })
-      >{};
-  final tracks = {for (final t in shown) t.id: t};
-
-  /// Whether [label] at [ms] is drawn stronger than its own stretch gives:
-  /// another detection of the same animal was already shown, or still is,
-  /// so the viewer draws no fade there (issue #5375).
-  bool carried(TrackLabel label, ({int startMs, int endMs}) stretch, int ms) =>
-      label.opacity > fadeOpacity(ms, stretch.startMs, stretch.endMs) + 1e-9;
+      <String, ({TrackLabel label, List<LabelKey> keys, TrackLabel last})>{};
 
   void close(String id) {
     final run = open.remove(id);
     if (run == null) return;
     final first = run.keys.first.ms;
     final last = run.keys.last.ms;
-    // A run that starts its stretch starts with it, its first key held,
-    // so the name fades in from nothing rather than appearing on the
-    // step's beat part way through its fade (issue #5375).
-    // The step before the first key is outside the stretch, or on its
-    // first sample, where a label is not yet drawn.
-    final startsStretch = run.stretch.startMs >= first - stepMs;
+    // The animal's time in view as the labels saw it (issue #5375). An edge
+    // nearer than a fade is where it came into view or left it; one
+    // further off was a pill changing sides or a hand-over between two
+    // detections of the animal, where nothing fades.
+    final fadeFrom = run.label.fadeFromMs!;
+    final fadeTo = run.last.fadeToMs!;
+    // A run that starts the animal's time in view starts with it, its
+    // first key held, so the name fades in from nothing rather than
+    // appearing on the step's beat part way through its fade. The step
+    // before the first key is outside it, or on its first moment, where a
+    // label is not yet drawn.
+    final startsInView = fadeFrom >= first - stepMs;
+    final leavesView = fadeTo - last < labelFadeMs;
     final endMs = clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs;
     runs.add(
       LabelRun(
         label: run.label,
         keys: run.keys,
-        startMs: startsStretch ? math.max(0, run.stretch.startMs) : first,
+        startMs: startsInView ? math.max(0, fadeFrom) : first,
         endMs: endMs,
-        stretchStartMs: run.stretch.startMs,
-        // Handed on to another detection of the animal still shown: no
-        // fade out.
-        stretchEndMs: run.carriedOut
-            ? math.max(run.stretch.endMs, endMs + labelFadeMs)
-            : run.stretch.endMs,
+        stretchStartMs: fadeFrom,
+        stretchEndMs: leavesView
+            ? fadeTo
+            : math.max(fadeTo, endMs + labelFadeMs),
       ),
     );
   }
@@ -135,31 +126,11 @@ List<LabelRun> speciesLabelRuns({
           current.label.kind == label.kind &&
           current.keys.last.ms == ms - stepMs) {
         current.keys.add(key);
-        open[id] = (
-          label: current.label,
-          keys: current.keys,
-          stretch: current.stretch,
-          carriedOut: carried(label, current.stretch, ms),
-        );
+        open[id] = (label: current.label, keys: current.keys, last: label);
         continue;
       }
       close(id);
-      // A label is drawn only inside its track's stretch.
-      final own = visibleStretchAt(tracks[id]!, ms)!;
-      final carriedIn = carried(label, own, ms);
-      open[id] = (
-        label: label,
-        keys: [key],
-        // Taking over from another detection of the animal already shown:
-        // no fade in, and no reaching back to the stretch's start.
-        stretch: carriedIn
-            ? (
-                startMs: math.min(own.startMs, ms - labelFadeMs),
-                endMs: own.endMs,
-              )
-            : own,
-        carriedOut: carriedIn,
-      );
+      open[id] = (label: label, keys: [key], last: label);
     }
     for (final id in open.keys.where((id) => !seen.contains(id)).toList()) {
       close(id);
@@ -191,10 +162,11 @@ List<(TrackLabel, LabelKey)> labelKeysAt({
       playing: true,
       mode: LabelMode.names,
       unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+      // Chosen before one label an animal is, so a suggestion the export
+      // never draws lends a name no strength (issue #5375).
+      kinds: const {TrackLabelKind.accepted, TrackLabelKind.confident},
     ))
-      if (label.kind == TrackLabelKind.accepted ||
-          label.kind == TrackLabelKind.confident)
-        (label, _keyAt(label, ms, logical, picture, scale)),
+      (label, _keyAt(label, ms, logical, picture, scale)),
   ];
 }
 

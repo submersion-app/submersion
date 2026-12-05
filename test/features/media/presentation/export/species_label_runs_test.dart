@@ -180,28 +180,40 @@ void main() {
       expect(last.startMs, last.keys.first.ms);
     });
 
-    test('runs split by a pill changing sides share one stretch', () {
-      final flipping = track('a', confident: true, endMs: 3000).copyWith(
-        path: [
-          for (var ms = 1000; ms <= 3000; ms += 250)
-            TrackSample(
-              ms: ms,
-              box: IdentificationBox(
-                x: 0.3,
-                y: ms < 1500 ? 0.5 : 0.0,
-                width: 0.2,
-                height: 0.1,
+    test(
+      'runs split by a pill changing sides fade only at the fish\'s own ends',
+      () {
+        final flipping = track('a', confident: true, endMs: 3000).copyWith(
+          path: [
+            for (var ms = 1000; ms <= 3000; ms += 250)
+              TrackSample(
+                ms: ms,
+                box: IdentificationBox(
+                  x: 0.3,
+                  y: ms < 1500 ? 0.5 : 0.0,
+                  width: 0.2,
+                  height: 0.1,
+                ),
               ),
-            ),
-        ],
-      );
-      final result = runs([flipping]);
-      expect(result.length, greaterThanOrEqualTo(2));
-      for (final run in result) {
-        expect(run.stretchStartMs, 1000);
-        expect(run.stretchEndMs, 3000);
-      }
-    });
+          ],
+        );
+        final result = runs([flipping]);
+        expect(result.length, greaterThanOrEqualTo(2));
+        // Faded at the fish's own ends, never where the pill changed sides.
+        expect(result.first.stretchStartMs, 1000);
+        expect(result.last.stretchEndMs, 3000);
+        for (var k = 1; k < result.length; k++) {
+          expect(
+            result[k - 1].stretchEndMs,
+            greaterThanOrEqualTo(result[k - 1].endMs + labelFadeMs),
+          );
+          expect(
+            result[k].stretchStartMs,
+            lessThanOrEqualTo(result[k].startMs - labelFadeMs),
+          );
+        }
+      },
+    );
 
     test('a fish in view from the video\'s start fades in from 0 ms, as '
         'the viewer draws it', () {
@@ -241,6 +253,45 @@ void main() {
           );
         }
       }
+
+      test('a name starting under a suggestion the export never draws fades '
+          'in', () {
+        final suggestion = track(
+          's',
+          confident: false,
+          startMs: 0,
+          endMs: 4000,
+        );
+        final named = track('a', confident: true, startMs: 2000, endMs: 4000)
+            .copyWith(
+              path: [
+                for (final s in suggestion.path)
+                  if (s.ms >= 2000) s,
+              ],
+            );
+        final run = runs([suggestion, named]).single;
+        expect(run.label.kind, TrackLabelKind.confident);
+        expect(run.startMs, 2000);
+        expect(run.stretchStartMs, 2000);
+      });
+
+      test('both detections ending within one step still fade out', () {
+        const box = IdentificationBox(x: 0.3, y: 0.5, width: 0.2, height: 0.1);
+        List<TrackSample> samples(int fromMs, int lastMs) => [
+          for (var ms = fromMs; ms < lastMs - 200; ms += 250)
+            TrackSample(ms: ms, box: box),
+          TrackSample(ms: lastMs, box: box),
+        ];
+        final a = track('a', confident: true).copyWith(path: samples(0, 1995));
+        final b = track(
+          'b',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_b',
+        ).copyWith(path: samples(1000, 1990));
+        final last = runs([a, b]).last;
+        expect(last.keys.last.ms, 1900);
+        expect(last.stretchEndMs, 1995);
+      });
 
       test('a tag starting under a name shown in full does not fade in', () {
         final result = runs([followed, tagged(2000, 4000)]);

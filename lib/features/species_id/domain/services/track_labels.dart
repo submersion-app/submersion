@@ -39,6 +39,8 @@ class TrackLabel extends Equatable {
     this.candidate,
     this.speciesId,
     this.opacity = 1,
+    this.fadeFromMs,
+    this.fadeToMs,
   });
 
   final String identificationId;
@@ -58,6 +60,13 @@ class TrackLabel extends Equatable {
   /// out at its track's ends (issue #5375); always 1 on a photo.
   final double opacity;
 
+  /// Where the animal's time in view around the moment begins and ends, its
+  /// detections taken together: [opacity] fades over these (issue #5375).
+  /// An edge further off than [labelFadeMs] is reported no nearer than
+  /// that, as a fade needs no more. Null on a photo.
+  final int? fadeFromMs;
+  final int? fadeToMs;
+
   TrackLabel copyWith({
     String? identificationId,
     TrackLabelKind? kind,
@@ -65,6 +74,8 @@ class TrackLabel extends Equatable {
     NamedCandidate? Function()? candidate,
     String? Function()? speciesId,
     double? opacity,
+    int? fadeFromMs,
+    int? fadeToMs,
   }) => TrackLabel(
     identificationId: identificationId ?? this.identificationId,
     kind: kind ?? this.kind,
@@ -72,6 +83,8 @@ class TrackLabel extends Equatable {
     candidate: candidate == null ? this.candidate : candidate(),
     speciesId: speciesId == null ? this.speciesId : speciesId(),
     opacity: opacity ?? this.opacity,
+    fadeFromMs: fadeFromMs ?? this.fadeFromMs,
+    fadeToMs: fadeToMs ?? this.fadeToMs,
   );
 
   @override
@@ -82,6 +95,8 @@ class TrackLabel extends Equatable {
     candidate,
     speciesId,
     opacity,
+    fadeFromMs,
+    fadeToMs,
   ];
 }
 
@@ -358,16 +373,21 @@ double fadeOpacity(
 ///
 /// Each label carries its [TrackLabel.opacity]: [fadeOpacity] over its
 /// track's stretch around [ms] (issue #5375). One at 0 is left out, and an
-/// animal followed twice is drawn as strongly as the stronger of the two.
-/// A dot shown only while paused is drawn in full.
+/// animal followed twice fades as one, over its detections' stretches taken
+/// together. A dot shown only while paused is drawn in full.
+///
+/// [kinds], when given, are the only kinds drawn, chosen before one label
+/// an animal is: an animal's other labels lend it nothing.
 List<TrackLabel> labelsAt(
   List<MediaIdentification> shown,
   int ms, {
   required bool playing,
   LabelMode mode = LabelMode.names,
   Set<String> unconfirmedSpeciesIds = const {},
+  Set<TrackLabelKind>? kinds,
 }) {
   final labels = <TrackLabel>[];
+  final pausedOnly = <int>{};
   for (final track in shown) {
     if (!track.isTrack) continue;
     final kind = labelKind(
@@ -376,7 +396,7 @@ List<TrackLabel> labelsAt(
       mode: mode,
       unconfirmed: _unconfirmed(track, unconfirmedSpeciesIds),
     );
-    if (kind == null) continue;
+    if (kind == null || (kinds != null && !kinds.contains(kind))) continue;
     final box = smoothedBoxAt(track, ms);
     if (box == null) continue;
     final stretch = _stretchNear(
@@ -388,7 +408,7 @@ List<TrackLabel> labelsAt(
     if (stretch == null) continue;
     // A dot shown only on a paused video is drawn in full: the fade is for
     // what appears and disappears during playback.
-    final pausedOnly =
+    final onlyPaused =
         !playing &&
         kind == TrackLabelKind.dot &&
         labelKind(
@@ -398,14 +418,22 @@ List<TrackLabel> labelsAt(
               unconfirmed: _unconfirmed(track, unconfirmedSpeciesIds),
             ) !=
             TrackLabelKind.dot;
-    final opacity = pausedOnly
+    final opacity = onlyPaused
         ? 1.0
         : fadeOpacity(ms, stretch.startMs, stretch.endMs);
     // Drawn at 0 a label could still take a tap no one can see.
     if (opacity <= 0) continue;
-    labels.add(_label(track, kind, box, opacity: opacity));
+    if (onlyPaused) pausedOnly.add(labels.length);
+    labels.add(
+      _label(
+        track,
+        kind,
+        box,
+        opacity: opacity,
+      ).copyWith(fadeFromMs: stretch.startMs, fadeToMs: stretch.endMs),
+    );
   }
-  return _oneEach(labels);
+  return _oneEach(labels, ms: ms, pausedOnly: pausedOnly);
 }
 
 /// The labels to draw on a photo in [mode]: one per animal found on it,
@@ -461,7 +489,16 @@ TrackLabel _label(
 /// Two detections of one animal (a decided row a rescan could not carry,
 /// or the tracker splitting a fish) draw one label: the diver's tag first,
 /// then the app's surest name, a dot last.
-List<TrackLabel> _oneEach(List<TrackLabel> labels) {
+///
+/// On a video ([ms] given) the kept label fades over the animal's time in
+/// view, its labels' stretches taken together (issue #5375): handed from one
+/// detection to another, the animal neither appeared nor disappeared. The
+/// [pausedOnly] labels, drawn in full only while paused, lend nothing.
+List<TrackLabel> _oneEach(
+  List<TrackLabel> labels, {
+  int? ms,
+  Set<int> pausedOnly = const {},
+}) {
   final rank = [for (var k = 0; k < labels.length; k++) k]
     ..sort((a, b) {
       final byKind = _precedence(
@@ -470,20 +507,22 @@ List<TrackLabel> _oneEach(List<TrackLabel> labels) {
       return byKind != 0 ? byKind : a.compareTo(b);
     });
   final kept = <int>[];
-  // A kept label is drawn as strongly as the strongest of the animal's
-  // labels it stands for: a tag's track starting under a name already
-  // shown in full must not dim the pill to its own fade (issue #5375).
-  final strength = <int, double>{};
+  // The animal's time in view, by kept label: the earliest start and the
+  // latest end of the stretches of the labels it stands for.
+  final span = <int, ({int from, int to})>{};
   for (final k in rank) {
     final j = kept.firstWhereOrNull(
       (j) => labels[j].box.iou(labels[k].box) >= sameAnimalOverlap,
     );
-    if (j == null) {
-      kept.add(k);
-      strength[k] = labels[k].opacity;
-    } else {
-      strength[j] = math.max(strength[j]!, labels[k].opacity);
-    }
+    if (j == null) kept.add(k);
+    final from = labels[k].fadeFromMs;
+    final to = labels[k].fadeToMs;
+    if (from == null || to == null || pausedOnly.contains(k)) continue;
+    final owner = j ?? k;
+    final was = span[owner];
+    span[owner] = was == null
+        ? (from: from, to: to)
+        : (from: math.min(was.from, from), to: math.max(was.to, to));
   }
   // Largest first; ties keep their stored order (List.sort is not stable).
   kept.sort((a, b) {
@@ -492,10 +531,20 @@ List<TrackLabel> _oneEach(List<TrackLabel> labels) {
   });
   return [
     for (final k in kept)
-      strength[k] == labels[k].opacity
-          ? labels[k]
-          : labels[k].copyWith(opacity: strength[k]),
+      _fadedOver(labels[k], ms, pausedOnly.contains(k) ? null : span[k]),
   ];
+}
+
+/// [label] faded over the animal's time in view [over] at [ms]: as it is
+/// on a photo, or when it is a dot drawn in full only while paused.
+TrackLabel _fadedOver(TrackLabel label, int? ms, ({int from, int to})? over) {
+  if (ms == null || over == null) return label;
+  if (over.from == label.fadeFromMs && over.to == label.fadeToMs) return label;
+  return label.copyWith(
+    opacity: fadeOpacity(ms, over.from, over.to),
+    fadeFromMs: over.from,
+    fadeToMs: over.to,
+  );
 }
 
 int _precedence(TrackLabelKind kind) => switch (kind) {

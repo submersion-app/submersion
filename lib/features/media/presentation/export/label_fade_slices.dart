@@ -34,6 +34,8 @@ List<FadeSlice> labelFadeSlices({
   int sliceMs = exportFadeSliceMs,
   int levels = exportFadeLevels,
 }) {
+  assert(sliceMs > 0, 'a fade is cut into slices of some length');
+  assert(levels > 0, 'a fade has at least one strength');
   if (endMs <= startMs) return const [];
   final cuts = <int>{startMs, endMs};
   void cutWindow(int from, int to) {
