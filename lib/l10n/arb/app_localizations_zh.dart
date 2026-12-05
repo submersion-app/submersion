@@ -1689,6 +1689,73 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => '等效水面氧气时间';
+
+  @override
+  String get o2Toxicity_esotDose => '自 12 小时休息起';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return '潜水天数：$days/$allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => '7 天以上：请咨询潜水医学医生';
+
+  @override
+  String get o2Toxicity_esotMinimum => '之前的潜水缺少氧气数据或可追溯到 30 天以前，因此实际值可能更高。';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote => 'DMAC 35 的限值并非为休闲循环呼吸器潜水而写。';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label：$limit ESOT 中的 $value，$percent 百分比';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label，$percent 百分比';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return '起始：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '此前：$count天',
+      one: '此前：1天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '本次潜水 +$count天',
+      one: '本次潜水 +1天',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return '此前：$value OTU';
   }
@@ -22278,6 +22345,16 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return '气体密度 $value g/L 超过硬性上限';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value 超过本潜水日的上限 $limit';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return '最高单日 ESOT 只允许连续 $allowed 个潜水日';
   }
 
   @override
@@ -63539,6 +63616,13 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'OTU在连续潜水日中累计，并与该天数对应的REPEX限值比较：1天850，2天1400，7天2660，15天及以上4500。当日条显示当天剩余的额度，最多850；没有潜水的一个日历日会重新开始计数。';
+
+  @override
+  String get info_term_esot_label => 'ESOT（等效水面氧气时间）';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOT 按 ppO2 的 2.285 次方为每分钟加权，并在潜水之间延续，潜水间隔中逐渐恢复，直到 12 小时休息将其清零。DMAC 35（第 1 版，为职业潜水员编写）将连续潜水第一天限制为 660，第 2 至 5 天为 500，之后为 450，连续期间最高的一天决定两天休息前可潜水 7、5 或 1 天。';
 
   @override
   String get info_term_maxPpO2_label => '最大 ppO2';

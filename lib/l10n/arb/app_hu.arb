@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "Egymást követő napok: {days}",
   "o2Toxicity_otuSemantics": "{label}: {value} / {limit} OTU, {percent} százalék",
   "o2Toxicity_otuValueSemantics": "{label}: {value} OTU",
+  "o2Toxicity_esotTitle": "Egyenértékű felszíni oxigénidő",
+  "o2Toxicity_esotDose": "12 órás pihenő óta",
+  "o2Toxicity_esotDays": "Merülőnapok: {days} / {allowed}",
+  "o2Toxicity_esotDaysBeyond": "7+ nap: kérd ki egy búvárorvos véleményét",
+  "o2Toxicity_esotMinimum": "Korábbi merüléseknél hiányzik az oxigénadat, vagy 30 napnál régebbre nyúlnak vissza, így az érték magasabb lehet.",
+  "o2Toxicity_esotRebreatherNote": "A DMAC 35 határértékeit nem rekreációs rebreatheres merülésre írták.",
+  "o2Toxicity_esotSemantics": "{label}: {value} / {limit} ESOT, {percent} százalék",
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} százalék",
+  "o2Toxicity_esotStart": "Kezdet: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Korábbi: 1 nap} other{Korábbi: {count} nap}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 nap ezen a merülésen} other{+{count} nap ezen a merülésen}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Korábbi: {value} OTU",
   "o2Toxicity_start": "Kezdet: {value} OTU",
   "o2Toxicity_thisDive": "Ez a merülés",
@@ -6574,6 +6600,8 @@
   "plannerCanvas_gas_minGasNoVolume": "a min. gázhoz palackméret kell",
   "plannerCanvas_gas_limitsNoStartPressure": "a fordulóhoz és a min. gázhoz kezdőnyomás kell",
   "plannerCanvas_issue_gasDensityCritical": "Gázsűrűség {value} g/L a szigorú határ felett",
+  "plannerCanvas_issue_esotHigh": "ESOT {value}, a merülőnap {limit} határértéke felett",
+  "plannerCanvas_issue_esotRunDays": "A legmagasabb napi ESOT csak {allowed} egymást követő merülőnapot enged",
   "plannerCanvas_issue_gasDensityHigh": "Gázsűrűség {value} g/L az ajánlott határ felett",
   "plannerCanvas_issue_hypoxic": "Hipoxiás gáz {depth} mélységben (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "{remaining} nyomással hagyja el a fenéket, a rock-bottom minimum ({minimum}) alatt: nem marad gáz a problémamegoldási időre",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "A kezdet a korábbi merülésekből áthozott CNS%, az azóta eltelt idővel már csökkentve. Ez a merülés az, amit maga a merülés hozzáadott.",
   "info_term_otuWindows_label": "OTU egymást követő merülőnapokon",
   "info_term_otuWindows_body": "Az OTU az egymást követő merülőnapokon összeadódik, és az adott napszámra vonatkozó REPEX-határértékhez mérjük: egy napra 850, kettőre 1400, hétre 2660, tizenöt vagy több napra 4500. A napi sáv azt mutatja, mennyi marad ebből az adott napra, legfeljebb 850; egy merülés nélküli naptári nap új számlálást indít.",
+  "info_term_esot_label": "ESOT (egyenértékű felszíni oxigénidő)",
+  "info_term_esot_body": "Az ESOT minden percet a ppO2 2,285-ödik hatványával súlyoz, és merülésről merülésre továbbviszi, a merülések között csökkenve, amíg egy 12 órás pihenő le nem nullázza. A hivatásos búvároknak írt DMAC 35 (első változat) egy sorozat első napján 660-ra, a második és az ötödik nap között 500-ra, utána 450-re korlátozza, a sorozat legmagasabb napja pedig 7, 5 vagy 1 merülőnapot enged két szabadnap előtt.",
   "info_term_maxPpO2_label": "Max. ppO2",
   "info_term_maxPpO2_body": "A merülés során belélegzett legnagyobb oxigén parciális nyomás.",
   "info_term_timeAboveLimit_label": "ppO2-határ fölötti idő",

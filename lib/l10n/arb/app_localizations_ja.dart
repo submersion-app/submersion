@@ -1715,6 +1715,75 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => '等価表面酸素時間';
+
+  @override
+  String get o2Toxicity_esotDose => '12時間の休息以降';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'ダイビング日数：$allowed日中$days日';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => '7日以上：潜水医学の専門医に相談してください';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      '以前のダイビングに酸素データがないか、30日より前にさかのぼるため、実際はこれより高い可能性があります。';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'DMAC 35の制限は、レクリエーションのリブリーザーダイビング向けに書かれたものではありません。';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label：$limit ESOT中$value ESOT、$percentパーセント';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label、$percentパーセント';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return '開始時：$value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'それまで：$count日',
+      one: 'それまで：1日',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'このダイブで+$count日',
+      one: 'このダイブで+1日',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'それまで：$value OTU';
   }
@@ -22604,6 +22673,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return 'ガス密度$value g/Lが上限を超えています';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value：このダイビング日の上限$limitを超えています';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return '1日の最大ESOTでは連続$allowed日までしか潜れません';
   }
 
   @override
@@ -64938,6 +65017,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'OTUは連続した潜水日にわたって積算され、その日数に対するREPEXの上限（1日850、2日1400、7日2660、15日以上4500）と比較されます。日のバーはその日に残る量を最大850まで示し、潜水のない暦日があるとカウントは新しく始まります。';
+
+  @override
+  String get info_term_esot_label => 'ESOT（等価表面酸素時間）';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOTは1分ごとにppO2の2.285乗で重み付けされ、ダイビングからダイビングへ持ち越され、ダイビングの間に回復し、12時間の休息でゼロに戻ります。DMAC 35（改訂第1版、職業ダイバー向け）は連続ダイビングの初日を660、2〜5日目を500、それ以降を450に制限し、連続期間で最も高い日によって、2日間の休みの前に潜れる日数が7日、5日、1日のいずれかになります。';
 
   @override
   String get info_term_maxPpO2_label => '最大ppO2';

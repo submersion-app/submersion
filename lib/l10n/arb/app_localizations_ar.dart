@@ -1804,6 +1804,81 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'زمن الأكسجين السطحي المكافئ';
+
+  @override
+  String get o2Toxicity_esotDose => 'منذ راحة 12 ساعة';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'أيام الغوص: $days من $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond => 'أكثر من 7 أيام: استشر طبيب غوص';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      'تفتقد غطسات سابقة إلى بيانات الأكسجين أو تعود إلى أكثر من 30 يومًا، لذا قد تكون القيمة أعلى.';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'لم تُكتب حدود DMAC 35 لغوص الهواة بأجهزة إعادة التنفس.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value من $limit ESOT، $percent بالمئة';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label، $percent بالمئة';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'البداية: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سابق: $count يوم',
+      many: 'سابق: $count يومًا',
+      few: 'سابق: $count أيام',
+      two: 'سابق: يومان',
+      one: 'سابق: يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count يوم في هذه الغطسة',
+      many: '+$count يومًا في هذه الغطسة',
+      few: '+$count أيام في هذه الغطسة',
+      two: '+يومان في هذه الغطسة',
+      one: '+يوم واحد في هذه الغطسة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'سابق: $value OTU';
   }
@@ -23881,6 +23956,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return 'كثافة الغاز $value g/L تتجاوز الحد الأقصى';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value فوق حد $limit لهذا اليوم من الغوص';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'أعلى ESOT يومي يسمح بـ $allowed أيام غوص متتالية فقط';
   }
 
   @override
@@ -68775,6 +68860,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'تتراكم وحدات OTU عبر أيام الغوص المتتالية وتُقارن بحد REPEX لهذا العدد من الأيام: 850 ليوم واحد، و1400 ليومين، و2660 لسبعة أيام، و4500 لخمسة عشر يومًا أو أكثر. يُظهر شريط اليوم ما تبقى من ذلك لهذا اليوم، بحد أقصى 850؛ ويبدأ يوم تقويمي بلا غوص عدًّا جديدًا.';
+
+  @override
+  String get info_term_esot_label => 'ESOT (زمن الأكسجين السطحي المكافئ)';
+
+  @override
+  String get info_term_esot_body =>
+      'يرجّح ESOT كل دقيقة بقيمة ppO2 مرفوعة إلى الأس 2.285 ويُحمل من غطسة إلى أخرى، ويتعافى بين الغطسات حتى تمحوه راحة مدتها 12 ساعة. يحدّه DMAC 35 (الإصدار 1، المكتوب للغواصين المحترفين) بـ 660 في اليوم الأول من السلسلة و500 في الأيام من 2 إلى 5 و450 بعد ذلك، ويسمح أعلى يوم في السلسلة بـ 7 أو 5 أيام أو يوم واحد من الغوص قبل يومي راحة.';
 
   @override
   String get info_term_maxPpO2_label => 'أقصى ppO2';

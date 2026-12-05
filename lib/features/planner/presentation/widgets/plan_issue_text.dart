@@ -77,6 +77,17 @@ String planIssueMessage(
       return l10n.divePlanner_warning_cnsCritical;
     case PlanIssueType.otuHigh:
       return l10n.divePlanner_warning_otuWarning;
+    case PlanIssueType.esotHigh:
+      return l10n.plannerCanvas_issue_esotHigh(
+        issue.value?.toStringAsFixed(0) ?? '--',
+        issue.threshold?.toStringAsFixed(0) ?? '--',
+      );
+    case PlanIssueType.esotRun:
+      return issue.severity == PlanIssueSeverity.info
+          ? l10n.o2Toxicity_esotDaysBeyond
+          : l10n.plannerCanvas_issue_esotRunDays(
+              issue.threshold?.toStringAsFixed(0) ?? '--',
+            );
     case PlanIssueType.gasReserveViolation:
       return l10n.divePlanner_warning_gasLow(
         units.formatPressure(issue.threshold ?? 0),

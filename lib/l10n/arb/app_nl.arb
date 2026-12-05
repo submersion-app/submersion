@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "Dagen op rij: {days}",
   "o2Toxicity_otuSemantics": "{label}: {value} van {limit} OTU, {percent} procent",
   "o2Toxicity_otuValueSemantics": "{label}: {value} OTU",
+  "o2Toxicity_esotTitle": "Equivalente oppervlakte-zuurstoftijd",
+  "o2Toxicity_esotDose": "Sinds 12 u rust",
+  "o2Toxicity_esotDays": "Duikdagen: {days} van {allowed}",
+  "o2Toxicity_esotDaysBeyond": "7+ dagen: raadpleeg een duikarts",
+  "o2Toxicity_esotMinimum": "Eerdere duiken missen zuurstofgegevens of gaan verder terug dan 30 dagen, dus dit kan hoger zijn.",
+  "o2Toxicity_esotRebreatherNote": "De limieten van DMAC 35 zijn niet geschreven voor recreatief duiken met een rebreather.",
+  "o2Toxicity_esotSemantics": "{label}: {value} van {limit} ESOT, {percent} procent",
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} procent",
+  "o2Toxicity_esotStart": "Start: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Eerder: 1 dag} other{Eerder: {count} dagen}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 dag deze duik} other{+{count} dagen deze duik}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Eerder: {value} OTU",
   "o2Toxicity_start": "Start: {value} OTU",
   "o2Toxicity_thisDive": "Deze duik",
@@ -6855,6 +6881,8 @@
   "plannerCanvas_gas_minGasNoVolume": "min. gas vereist een flesgrootte",
   "plannerCanvas_gas_limitsNoStartPressure": "keerpunt en min. gas vereisen een startdruk",
   "plannerCanvas_issue_gasDensityCritical": "Gasdichtheid {value} g/L boven harde limiet",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} boven de limiet van {limit} voor deze duikdag",
+  "plannerCanvas_issue_esotRunDays": "De hoogste dagelijkse ESOT staat maar {allowed} duikdagen op rij toe",
   "plannerCanvas_issue_gasDensityHigh": "Gasdichtheid {value} g/L boven aanbevolen limiet",
   "plannerCanvas_issue_hypoxic": "Hypoxisch gas op {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Verlaat de bodem met {remaining}, onder het rock-bottom-minimum van {minimum}: geen gas achtergehouden voor de tijd voor probleemoplossing",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "Start is de CNS% uit eerdere duiken, al verminderd door de tijd sindsdien. Deze duik is wat de duik zelf daarbovenop toevoegde.",
   "info_term_otuWindows_label": "OTU over opeenvolgende duikdagen",
   "info_term_otuWindows_body": "OTU tellen op over opeenvolgende duikdagen en worden vergeleken met de REPEX-limiet voor dat aantal dagen: 850 voor één dag, 1400 voor twee, 2660 voor zeven, 4500 voor vijftien of meer. De dagbalk toont wat daarvan voor de dag overblijft, hoogstens 850; een kalenderdag zonder duik begint een nieuwe telling.",
+  "info_term_esot_label": "ESOT (equivalente oppervlakte-zuurstoftijd)",
+  "info_term_esot_body": "ESOT weegt elke minuut met de ppO2 tot de macht 2,285 en loopt door van duik tot duik, met herstel tussen duiken tot een rust van 12 u hem wist. DMAC 35 (revisie 1, geschreven voor beroepsduikers) begrenst hem op 660 op de eerste dag van een reeks, 500 op dag 2 tot 5 en daarna 450, en de hoogste dag van de reeks staat 7, 5 of 1 duikdagen toe voor twee rustdagen.",
   "info_term_maxPpO2_label": "Max. ppO2",
   "info_term_maxPpO2_body": "De hoogste zuurstofpartiaaldruk die tijdens de duik is geademd.",
   "info_term_timeAboveLimit_label": "Tijd boven de ppO2-grens",

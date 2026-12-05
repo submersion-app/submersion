@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "ימים ברצף: {days}",
   "o2Toxicity_otuSemantics": "{label}: {value} מתוך {limit} OTU, {percent} אחוזים",
   "o2Toxicity_otuValueSemantics": "{label}: {value} OTU",
+  "o2Toxicity_esotTitle": "זמן חמצן שטח שקול",
+  "o2Toxicity_esotDose": "מאז מנוחה של 12 שעות",
+  "o2Toxicity_esotDays": "ימי צלילה: {days} מתוך {allowed}",
+  "o2Toxicity_esotDaysBeyond": "7+ ימים: יש להתייעץ עם רופא צלילה",
+  "o2Toxicity_esotMinimum": "לצלילות קודמות חסרים נתוני חמצן או שהן חוזרות יותר מ-30 יום אחורה, ולכן הערך עשוי להיות גבוה יותר.",
+  "o2Toxicity_esotRebreatherNote": "המגבלות של DMAC 35 לא נכתבו לצלילת פנאי עם מערכת נשימה חוזרת.",
+  "o2Toxicity_esotSemantics": "{label}: {value} מתוך {limit} ESOT, {percent} אחוזים",
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} אחוזים",
+  "o2Toxicity_esotStart": "התחלה: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{קודם: יום אחד} other{קודם: {count} ימים}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+יום אחד בצלילה זו} other{+{count} ימים בצלילה זו}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "קודם: {value} OTU",
   "o2Toxicity_start": "התחלה: {value} OTU",
   "o2Toxicity_thisDive": "צלילה זו",
@@ -6574,6 +6600,8 @@
   "plannerCanvas_gas_minGasNoVolume": "גז מינימלי דורש גודל בלון",
   "plannerCanvas_gas_limitsNoStartPressure": "נקודת הפנייה והגז המינימלי דורשים לחץ התחלתי",
   "plannerCanvas_issue_gasDensityCritical": "צפיפות הגז {value} g/L מעל הגבול המרבי",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} מעל המגבלה של {limit} ליום הצלילה הזה",
+  "plannerCanvas_issue_esotRunDays": "ה-ESOT היומי הגבוה ביותר מתיר רק {allowed} ימי צלילה ברצף",
   "plannerCanvas_issue_gasDensityHigh": "צפיפות הגז {value} g/L מעל הגבול המומלץ",
   "plannerCanvas_issue_hypoxic": "גז היפוקסי ב-{depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "עוזב את הקרקעית עם {remaining}, מתחת למינימום rock bottom של {minimum}: לא נשמר גז לזמן לפתרון תקלה",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "התחלה הוא ה-CNS% שנותר מצלילות קודמות, אחרי שכבר ירד עם הזמן שעבר. הצלילה הזו היא מה שהצלילה עצמה הוסיפה מעליו.",
   "info_term_otuWindows_label": "OTU לאורך ימי צלילה רצופים",
   "info_term_otuWindows_body": "יחידות OTU מצטברות לאורך ימי צלילה רצופים ומושוות למגבלת REPEX עבור מספר ימים זה: 850 ליום אחד, 1400 לשניים, 2660 לשבעה, 4500 לחמישה עשר ומעלה. פס היום מציג מה שנותר מכך ליום, לכל היותר 850; יום קלנדרי ללא צלילה מתחיל ספירה חדשה.",
+  "info_term_esot_label": "ESOT (זמן חמצן שטח שקול)",
+  "info_term_esot_body": "ESOT משקלל כל דקה לפי ppO2 בחזקת 2.285 ועובר מצלילה לצלילה, ומתאושש בין הצלילות עד שמנוחה של 12 שעות מאפסת אותו. DMAC 35 (מהדורה 1, שנכתב לצוללים מקצועיים) מגביל אותו ל-660 ביום הראשון של רצף, ל-500 בימים 2 עד 5 ול-450 לאחר מכן, והיום הגבוה ביותר ברצף מתיר 7, 5 או יום צלילה אחד לפני יומיים של מנוחה.",
   "info_term_maxPpO2_label": "ppO2 מרבי",
   "info_term_maxPpO2_body": "הלחץ החלקי הגבוה ביותר של חמצן שנשאף במהלך הצלילה.",
   "info_term_timeAboveLimit_label": "זמן מעל גבול ה-ppO2",

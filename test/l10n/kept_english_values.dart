@@ -212,6 +212,8 @@ const Map<String, String> keptEnglishValues = {
   'navTrack_section_trackCount@nl': _trackWord,
   'o2Toxicity_start@de': _abbreviation,
   'o2Toxicity_start@nl': _abbreviation,
+  'o2Toxicity_esotStart@de': _abbreviation,
+  'o2Toxicity_esotStart@nl': _abbreviation,
   'passport_fill_analysis': _abbreviation,
   'pdf_equipmentSets@de': _sameWord,
   'pdf_equipmentSets@nl': _sameWord,

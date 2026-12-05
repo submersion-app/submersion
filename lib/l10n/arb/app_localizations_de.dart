@@ -1759,6 +1759,76 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'Äquivalente Oberflächen-Sauerstoffzeit';
+
+  @override
+  String get o2Toxicity_esotDose => 'Seit 12 h Pause';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Tauchtage: $days von $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ Tage: einen Tauchmediziner fragen';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      'Frühere Tauchgänge haben keine Sauerstoffdaten oder reichen über 30 Tage zurück, daher kann der Wert höher sein.';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'Die Grenzwerte von DMAC 35 wurden nicht für das Rebreather-Tauchen im Freizeitbereich geschrieben.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value von $limit ESOT, $percent Prozent';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent Prozent';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Start: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vorher: $count Tage',
+      one: 'Vorher: 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count Tage dieser Tauchgang',
+      one: '+1 Tag dieser Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Vorher: $value OTU';
   }
@@ -23436,6 +23506,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return 'Gasdichte $value g/L über hartem Limit';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value über dem Limit von $limit für diesen Tauchtag';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'Die höchste Tages-ESOT erlaubt nur $allowed Tauchtage in Folge';
   }
 
   @override
@@ -67563,6 +67643,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'OTU summieren sich über aufeinanderfolgende Tauchtage und werden mit dem REPEX-Grenzwert für so viele Tage verglichen: 850 für einen Tag, 1400 für zwei, 2660 für sieben, 4500 für fünfzehn oder mehr. Der Tagesbalken zeigt, was davon für den Tag bleibt, höchstens 850; ein Kalendertag ohne Tauchgang beginnt eine neue Zählung.';
+
+  @override
+  String get info_term_esot_label =>
+      'ESOT (äquivalente Oberflächen-Sauerstoffzeit)';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOT gewichtet jede Minute mit dem ppO2 hoch 2,285 und wird von Tauchgang zu Tauchgang mitgenommen, wobei sie sich zwischen den Tauchgängen abbaut, bis eine Pause von 12 h sie löscht. DMAC 35 (Revision 1, für Berufstaucher geschrieben) begrenzt sie auf 660 am ersten Tag einer Serie, 500 an den Tagen 2 bis 5 und danach 450, und der höchste Tag der Serie erlaubt 7, 5 oder 1 Tauchtage vor zwei freien Tagen.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';

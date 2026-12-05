@@ -1746,6 +1746,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'Equivalent Surface Oxygen Time';
+
+  @override
+  String get o2Toxicity_esotDose => 'Since 12 h rest';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Diving days: $days of $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ days: see a diving medical advisor';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      'Earlier dives are missing oxygen data or reach back past 30 days, so this may be higher.';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'DMAC 35\'s limits were not written for recreational rebreather diving.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value of $limit ESOT, $percent percent';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent percent';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Start: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Prior: $count days',
+      one: 'Prior: 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count days this dive',
+      one: '+1 day this dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Prior: $value OTU';
   }
@@ -23120,6 +23190,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return 'Gas density $value g/L over hard limit';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value over the $limit limit for this diving day';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'Highest daily ESOT allows only $allowed diving days in a run';
   }
 
   @override
@@ -66668,6 +66748,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.';
+
+  @override
+  String get info_term_esot_label => 'ESOT (Equivalent Surface Oxygen Time)';
+
+  @override
+  String get info_term_esot_body =>
+      'ESOT weighs each minute by ppO2 to the power 2.285 and carries from dive to dive, recovering between dives until a 12 h rest clears it. DMAC 35 (revision 1, written for working divers) caps it at 660 on a run\'s first day, 500 on days 2 to 5 and 450 after, and the run\'s highest day allows 7, 5 or 1 diving days before two days off.';
 
   @override
   String get info_term_maxPpO2_label => 'Max ppO2';

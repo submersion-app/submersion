@@ -172,6 +172,7 @@ The planner warns about:
 | Gas density | Above 5.2 g/L, or critical above 6.2 g/L |
 | CNS | At 80%, or critical at 100% |
 | OTU | Above 850 for the day, or above the REPEX limit for the run of consecutive diving days the dive joins (1400 for two days, 2660 for seven) |
+| ESOT | Above the DMAC 35 cap for the dive's day in its run of diving days (660 on the first day, 500 on days 2 to 5, 450 after), or a run longer than its highest day allows. A run past 7 days gives a note to see a diving medical advisor rather than a warning |
 | Gas supply | A cylinder running empty, a reserve broken, or a cylinder ending below its minimum gas |
 | Missing gas | An open-circuit deco dive with no deco gas, or a rebreather deco dive with no bailout gas |
 | Bailout gas | A rebreather plan deeper than the maximum operating depth of every bailout gas, or bailout gases that turn hypoxic on the way to the surface. These do not stop a plan being diveable |
@@ -181,10 +182,11 @@ The planner warns about:
 | Starts owing deco | The tissues carried in from the dive before still have a ceiling when this dive starts (critical) |
 | Reverse profile | A dive more than 12 m deeper than the dive before it |
 
-On a series, CNS and OTU count the dives before: each dive starts from what the
-earlier ones left. A dive with a date also joins the run of consecutive diving
-days before it, logged dives included when the series follows one; a calendar
-day without a dive starts a new run.
+On a series, CNS, OTU and ESOT count the dives before: each dive starts from
+what the earlier ones left. A dive with a date also joins the run of consecutive
+diving days before it, logged dives included when the series follows one; a
+calendar day without a dive starts a new OTU run, and two days without diving
+(or with only open-circuit air dives) end the ESOT run.
 
 ### Saving, sharing and comparing plans
 
@@ -390,7 +392,13 @@ go above 850. A whole calendar day without a dive ends the run. OTU itself is
 counted minute by minute while ppO₂ is above 0.5 bar, each minute adding
 ((ppO₂ − 0.5) / 0.5)^0.83. Some dive computers are more conservative and warn at
 300 OTU a day; Submersion follows the published REPEX tables (Hamilton, SPUMS
-Journal 1997). When everything has cleared, it reads "No active load".
+Journal 1997).
+
+ESOT (equivalent surface oxygen time, from DMAC 35 Rev. 1) is shown under OTU:
+the dose since your last 12-hour rest, recovering minute by minute, against the
+cap for today in your run of diving days, and the run's diving days against
+what its highest day allows. When everything has cleared, it reads "No active
+load".
 
 ---
 

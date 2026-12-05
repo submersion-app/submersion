@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/deco/entities/esot_dose.dart';
+import 'package:submersion/core/deco/entities/esot_run.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
 import 'package:submersion/features/safety/domain/services/cns_otu_live_service.dart';
 
 void main() {
@@ -115,6 +118,61 @@ void main() {
 
     test('no run stays no run', () {
       expect(at(DateTime.utc(2026, 7, 17, 22), otuRun: null), isNull);
+    });
+  });
+
+  group('currentEsot (#5254)', () {
+    final atEnd = EsotStatus(
+      esot: 180,
+      start: EsotDose.zero,
+      end: const EsotDose(dose: 180, exposureHours: 1),
+      run: EsotRun(countedDays: [DateTime.utc(2026, 7, 17)], highestDose: 180),
+    );
+
+    EsotStatus? at(Duration after, {EsotStatus? status}) =>
+        CnsOtuLiveService.currentEsot(
+          atDiveEnd: status ?? atEnd,
+          lastDiveEnd: diveEnd,
+          now: diveEnd.add(after),
+          today: diveEnd.add(after),
+        );
+
+    test('3 hours after an EAN32 dive the dose has decayed, not cleared', () {
+      final now = at(const Duration(hours: 3))!;
+      expect(now.end.dose, lessThan(180));
+      expect(now.end.dose, greaterThan(0));
+      expect(
+        now.end.dose,
+        closeTo(atEnd.end.afterInterval(const Duration(hours: 3)).dose, 1e-9),
+      );
+      expect(now.esot, 0);
+      expect(now.run.days, 1);
+    });
+
+    test('13 hours after it the dose is gone', () {
+      final now = at(const Duration(hours: 13))!;
+      expect(now.end, EsotDose.zero);
+      expect(now.run.dayNumber, 2);
+    });
+
+    test('three days after it the run is over', () {
+      expect(at(const Duration(days: 3))!.run.days, 0);
+    });
+
+    test('no time elapsed keeps the dose at the dive end', () {
+      expect(at(const Duration(minutes: -5))!.end.dose, 180);
+    });
+
+    test('no status, no projection', () {
+      expect(
+        CnsOtuLiveService.currentEsot(
+          atDiveEnd: null,
+          lastDiveEnd: diveEnd,
+          now: diveEnd,
+          today: diveEnd,
+        ),
+        isNull,
+      );
     });
   });
 }

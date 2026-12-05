@@ -499,6 +499,32 @@
   "o2Toxicity_otuRun": "連続日数: {days}",
   "o2Toxicity_otuSemantics": "{label}：{limit} OTU中{value} OTU、{percent}パーセント",
   "o2Toxicity_otuValueSemantics": "{label}：{value} OTU",
+  "o2Toxicity_esotTitle": "等価表面酸素時間",
+  "o2Toxicity_esotDose": "12時間の休息以降",
+  "o2Toxicity_esotDays": "ダイビング日数：{allowed}日中{days}日",
+  "o2Toxicity_esotDaysBeyond": "7日以上：潜水医学の専門医に相談してください",
+  "o2Toxicity_esotMinimum": "以前のダイビングに酸素データがないか、30日より前にさかのぼるため、実際はこれより高い可能性があります。",
+  "o2Toxicity_esotRebreatherNote": "DMAC 35の制限は、レクリエーションのリブリーザーダイビング向けに書かれたものではありません。",
+  "o2Toxicity_esotSemantics": "{label}：{limit} ESOT中{value} ESOT、{percent}パーセント",
+  "o2Toxicity_esotValueSemantics": "{label}：{value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}、{percent}パーセント",
+  "o2Toxicity_esotStart": "開始時：{value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{それまで：1日} other{それまで：{count}日}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{このダイブで+1日} other{このダイブで+{count}日}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "それまで：{value} OTU",
   "o2Toxicity_start": "開始時：{value} OTU",
   "o2Toxicity_thisDive": "このダイブ",
@@ -6687,6 +6713,8 @@
   "plannerCanvas_gas_endReading": "終了時：{reading}",
   "plannerCanvas_gas_problemSolvingReading": "トラブル対応：{reading}",
   "plannerCanvas_issue_gasDensityCritical": "ガス密度{value} g/Lが上限を超えています",
+  "plannerCanvas_issue_esotHigh": "ESOT {value}：このダイビング日の上限{limit}を超えています",
+  "plannerCanvas_issue_esotRunDays": "1日の最大ESOTでは連続{allowed}日までしか潜れません",
   "plannerCanvas_issue_gasDensityHigh": "ガス密度{value} g/Lが推奨上限を超えています",
   "plannerCanvas_issue_hypoxic": "{depth}で低酸素ガス（ppO₂ {value} bar）",
   "plannerCanvas_issue_minGas": "ボトムを離れる時点で{remaining}しかなく、ロックボトムの最小量{minimum}を下回っています。トラブル対応の時間分のガスが確保されていません",
@@ -19638,6 +19666,8 @@
   "info_term_cnsStartAdded_body": "開始時は、それまでのダイブから持ち越したCNS% で、経過時間の分だけすでに減少しています。このダイブは、このダイブ自体で加算された分です。",
   "info_term_otuWindows_label": "連続潜水日のOTU",
   "info_term_otuWindows_body": "OTUは連続した潜水日にわたって積算され、その日数に対するREPEXの上限（1日850、2日1400、7日2660、15日以上4500）と比較されます。日のバーはその日に残る量を最大850まで示し、潜水のない暦日があるとカウントは新しく始まります。",
+  "info_term_esot_label": "ESOT（等価表面酸素時間）",
+  "info_term_esot_body": "ESOTは1分ごとにppO2の2.285乗で重み付けされ、ダイビングからダイビングへ持ち越され、ダイビングの間に回復し、12時間の休息でゼロに戻ります。DMAC 35（改訂第1版、職業ダイバー向け）は連続ダイビングの初日を660、2〜5日目を500、それ以降を450に制限し、連続期間で最も高い日によって、2日間の休みの前に潜れる日数が7日、5日、1日のいずれかになります。",
   "info_term_maxPpO2_label": "最大ppO2",
   "info_term_maxPpO2_body": "ダイブ中に呼吸した酸素分圧の最大値です。",
   "info_term_timeAboveLimit_label": "ppO2上限超過時間",

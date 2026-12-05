@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "Jours consécutifs : {days}",
   "o2Toxicity_otuSemantics": "{label} : {value} sur {limit} OTU, {percent} pour cent",
   "o2Toxicity_otuValueSemantics": "{label} : {value} OTU",
+  "o2Toxicity_esotTitle": "Temps d'oxygène équivalent en surface",
+  "o2Toxicity_esotDose": "Depuis 12 h de repos",
+  "o2Toxicity_esotDays": "Jours de plongée : {days} sur {allowed}",
+  "o2Toxicity_esotDaysBeyond": "7+ jours : consultez un médecin de plongée",
+  "o2Toxicity_esotMinimum": "Des plongées antérieures n'ont pas de données d'oxygène ou remontent à plus de 30 jours, la valeur peut donc être plus élevée.",
+  "o2Toxicity_esotRebreatherNote": "Les limites de la DMAC 35 n'ont pas été écrites pour la plongée loisir en recycleur.",
+  "o2Toxicity_esotSemantics": "{label} : {value} sur {limit} ESOT, {percent} pour cent",
+  "o2Toxicity_esotValueSemantics": "{label} : {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} pour cent",
+  "o2Toxicity_esotStart": "Début : {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Antérieur : {count} jour} other{Antérieur : {count} jours}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+{count} jour cette plongée} other{+{count} jours cette plongée}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Antérieur : {value} OTU",
   "o2Toxicity_start": "Début : {value} OTU",
   "o2Toxicity_thisDive": "Cette plongée",
@@ -6574,6 +6600,8 @@
   "plannerCanvas_gas_minGasNoVolume": "le gaz mini nécessite une taille de bloc",
   "plannerCanvas_gas_limitsNoStartPressure": "le demi-tour et le gaz mini nécessitent une pression de départ",
   "plannerCanvas_issue_gasDensityCritical": "Densité du gaz {value} g/L au-dessus de la limite stricte",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} au-dessus de la limite de {limit} pour ce jour de plongée",
+  "plannerCanvas_issue_esotRunDays": "L'ESOT journalière la plus élevée ne permet que {allowed} jours de plongée consécutifs",
   "plannerCanvas_issue_gasDensityHigh": "Densité du gaz {value} g/L au-dessus de la limite recommandée",
   "plannerCanvas_issue_hypoxic": "Gaz hypoxique à {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Quitte le fond avec {remaining}, sous le minimum rock bottom de {minimum} : aucun gaz réservé au temps de résolution du problème",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "Départ est le CNS% hérité des plongées précédentes, déjà réduit par le temps écoulé. Cette plongée est ce que la plongée elle-même a ajouté.",
   "info_term_otuWindows_label": "OTU sur des jours de plongée consécutifs",
   "info_term_otuWindows_body": "Les OTU s'additionnent sur des jours de plongée consécutifs et sont comparées à la limite REPEX pour ce nombre de jours : 850 pour un jour, 1400 pour deux, 2660 pour sept, 4500 pour quinze ou plus. La barre du jour montre ce qu'il en reste pour la journée, 850 au plus ; un jour civil sans plongée relance le décompte.",
+  "info_term_esot_label": "ESOT (temps d'oxygène équivalent en surface)",
+  "info_term_esot_body": "L'ESOT pondère chaque minute par la ppO2 élevée à la puissance 2,285 et se reporte d'une plongée à l'autre, en récupérant entre les plongées jusqu'à ce qu'un repos de 12 h l'efface. La DMAC 35 (révision 1, écrite pour les plongeurs professionnels) la limite à 660 le premier jour d'une série, 500 les jours 2 à 5 et 450 ensuite, et le jour le plus élevé de la série autorise 7, 5 ou 1 jours de plongée avant deux jours de repos.",
   "info_term_maxPpO2_label": "ppO2 maximale",
   "info_term_maxPpO2_body": "La pression partielle d'oxygène la plus élevée respirée pendant la plongée.",
   "info_term_timeAboveLimit_label": "Temps au-dessus de la limite de ppO2",

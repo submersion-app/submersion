@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "أيام متتالية: {days}",
   "o2Toxicity_otuSemantics": "{label}: {value} من {limit} OTU، {percent} بالمئة",
   "o2Toxicity_otuValueSemantics": "{label}: {value} OTU",
+  "o2Toxicity_esotTitle": "زمن الأكسجين السطحي المكافئ",
+  "o2Toxicity_esotDose": "منذ راحة 12 ساعة",
+  "o2Toxicity_esotDays": "أيام الغوص: {days} من {allowed}",
+  "o2Toxicity_esotDaysBeyond": "أكثر من 7 أيام: استشر طبيب غوص",
+  "o2Toxicity_esotMinimum": "تفتقد غطسات سابقة إلى بيانات الأكسجين أو تعود إلى أكثر من 30 يومًا، لذا قد تكون القيمة أعلى.",
+  "o2Toxicity_esotRebreatherNote": "لم تُكتب حدود DMAC 35 لغوص الهواة بأجهزة إعادة التنفس.",
+  "o2Toxicity_esotSemantics": "{label}: {value} من {limit} ESOT، {percent} بالمئة",
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}، {percent} بالمئة",
+  "o2Toxicity_esotStart": "البداية: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{سابق: يوم واحد} two{سابق: يومان} few{سابق: {count} أيام} many{سابق: {count} يومًا} other{سابق: {count} يوم}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+يوم واحد في هذه الغطسة} two{+يومان في هذه الغطسة} few{+{count} أيام في هذه الغطسة} many{+{count} يومًا في هذه الغطسة} other{+{count} يوم في هذه الغطسة}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "سابق: {value} OTU",
   "o2Toxicity_start": "البداية: {value} OTU",
   "o2Toxicity_thisDive": "هذه الغطسة",
@@ -6855,6 +6881,8 @@
   "plannerCanvas_gas_minGasNoVolume": "الحد الأدنى للغاز يتطلب حجم الأسطوانة",
   "plannerCanvas_gas_limitsNoStartPressure": "العودة والحد الأدنى للغاز يتطلبان ضغط بدء",
   "plannerCanvas_issue_gasDensityCritical": "كثافة الغاز {value} g/L تتجاوز الحد الأقصى",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} فوق حد {limit} لهذا اليوم من الغوص",
+  "plannerCanvas_issue_esotRunDays": "أعلى ESOT يومي يسمح بـ {allowed} أيام غوص متتالية فقط",
   "plannerCanvas_issue_gasDensityHigh": "كثافة الغاز {value} g/L تتجاوز الحد الموصى به",
   "plannerCanvas_issue_hypoxic": "غاز ناقص الأكسجين عند {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "تغادر القاع بضغط {remaining}، تحت الحد الأدنى الآمن {minimum}: لا يبقى غاز محجوز لزمن حل المشكلة",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "البداية هي نسبة CNS المنقولة من الغطسات السابقة بعد انخفاضها بمرور الوقت. وهذه الغطسة هي ما أضافته الغطسة نفسها فوق ذلك.",
   "info_term_otuWindows_label": "OTU على أيام الغوص المتتالية",
   "info_term_otuWindows_body": "تتراكم وحدات OTU عبر أيام الغوص المتتالية وتُقارن بحد REPEX لهذا العدد من الأيام: 850 ليوم واحد، و1400 ليومين، و2660 لسبعة أيام، و4500 لخمسة عشر يومًا أو أكثر. يُظهر شريط اليوم ما تبقى من ذلك لهذا اليوم، بحد أقصى 850؛ ويبدأ يوم تقويمي بلا غوص عدًّا جديدًا.",
+  "info_term_esot_label": "ESOT (زمن الأكسجين السطحي المكافئ)",
+  "info_term_esot_body": "يرجّح ESOT كل دقيقة بقيمة ppO2 مرفوعة إلى الأس 2.285 ويُحمل من غطسة إلى أخرى، ويتعافى بين الغطسات حتى تمحوه راحة مدتها 12 ساعة. يحدّه DMAC 35 (الإصدار 1، المكتوب للغواصين المحترفين) بـ 660 في اليوم الأول من السلسلة و500 في الأيام من 2 إلى 5 و450 بعد ذلك، ويسمح أعلى يوم في السلسلة بـ 7 أو 5 أيام أو يوم واحد من الغوص قبل يومي راحة.",
   "info_term_maxPpO2_label": "أقصى ppO2",
   "info_term_maxPpO2_body": "أعلى ضغط جزئي للأكسجين تم تنفسه خلال الغطسة.",
   "info_term_timeAboveLimit_label": "الوقت فوق حد ppO2",

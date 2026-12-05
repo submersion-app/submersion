@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "Giorni consecutivi: {days}",
   "o2Toxicity_otuSemantics": "{label}: {value} su {limit} OTU, {percent} percento",
   "o2Toxicity_otuValueSemantics": "{label}: {value} OTU",
+  "o2Toxicity_esotTitle": "Tempo equivalente di ossigeno in superficie",
+  "o2Toxicity_esotDose": "Da 12 h di riposo",
+  "o2Toxicity_esotDays": "Giorni di immersione: {days} su {allowed}",
+  "o2Toxicity_esotDaysBeyond": "7+ giorni: consulta un medico subacqueo",
+  "o2Toxicity_esotMinimum": "Ad alcune immersioni precedenti mancano i dati sull'ossigeno o risalgono a più di 30 giorni fa, quindi il valore può essere più alto.",
+  "o2Toxicity_esotRebreatherNote": "I limiti DMAC 35 non sono stati scritti per l'immersione ricreativa con rebreather.",
+  "o2Toxicity_esotSemantics": "{label}: {value} su {limit} ESOT, {percent} percento",
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} percento",
+  "o2Toxicity_esotStart": "Inizio: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Precedente: 1 giorno} other{Precedente: {count} giorni}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+1 giorno questa immersione} other{+{count} giorni questa immersione}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Precedente: {value} OTU",
   "o2Toxicity_start": "Inizio: {value} OTU",
   "o2Toxicity_thisDive": "Questa immersione",
@@ -6574,6 +6600,8 @@
   "plannerCanvas_gas_minGasNoVolume": "il gas minimo richiede una dimensione della bombola",
   "plannerCanvas_gas_limitsNoStartPressure": "rientro e gas minimo richiedono una pressione iniziale",
   "plannerCanvas_issue_gasDensityCritical": "Densità del gas {value} g/L oltre il limite massimo",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} oltre il limite di {limit} per questo giorno di immersione",
+  "plannerCanvas_issue_esotRunDays": "L'ESOT giornaliera più alta consente solo {allowed} giorni di immersione consecutivi",
   "plannerCanvas_issue_gasDensityHigh": "Densità del gas {value} g/L oltre il limite consigliato",
   "plannerCanvas_issue_hypoxic": "Gas ipossico a {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Lascia il fondo con {remaining}, sotto il minimo rock bottom di {minimum}: nessun gas riservato al tempo di risoluzione del problema",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "Inizio è il CNS% ereditato dalle immersioni precedenti, già ridotto dal tempo trascorso. Questa immersione è quanto l'immersione stessa ha aggiunto.",
   "info_term_otuWindows_label": "OTU su giorni di immersione consecutivi",
   "info_term_otuWindows_body": "Gli OTU si sommano su giorni di immersione consecutivi e sono confrontati con il limite REPEX per quel numero di giorni: 850 per un giorno, 1400 per due, 2660 per sette, 4500 per quindici o più. La barra del giorno mostra quanto ne resta per il giorno, al massimo 850; un giorno di calendario senza immersioni avvia un nuovo conteggio.",
+  "info_term_esot_label": "ESOT (tempo equivalente di ossigeno in superficie)",
+  "info_term_esot_body": "L'ESOT pesa ogni minuto con la ppO2 elevata a 2,285 e si somma da un'immersione all'altra, recuperando tra le immersioni finché un riposo di 12 h la azzera. DMAC 35 (revisione 1, scritta per i subacquei professionisti) la limita a 660 il primo giorno di una serie, 500 dal giorno 2 al 5 e 450 dopo, e il giorno più alto della serie consente 7, 5 o 1 giorni di immersione prima di due giorni di pausa.",
   "info_term_maxPpO2_label": "ppO2 massima",
   "info_term_maxPpO2_body": "La pressione parziale di ossigeno più alta respirata durante l'immersione.",
   "info_term_timeAboveLimit_label": "Tempo sopra il limite di ppO2",

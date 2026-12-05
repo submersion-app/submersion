@@ -1761,6 +1761,77 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle =>
+      'Tempo equivalente de oxigênio na superfície';
+
+  @override
+  String get o2Toxicity_esotDose => 'Desde 12 h de descanso';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Dias de mergulho: $days de $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ dias: consulte um médico de mergulho';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      'Mergulhos anteriores não têm dados de oxigênio ou remontam a mais de 30 dias, então o valor pode ser maior.';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'Os limites do DMAC 35 não foram escritos para mergulho recreativo com rebreather.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value de $limit ESOT, $percent por cento';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent por cento';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Início: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Anterior: $count dias',
+      one: 'Anterior: $count dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count dias este mergulho',
+      one: '+$count dia este mergulho',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Anterior: $value OTU';
   }
@@ -23457,6 +23528,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return 'Densidade do gás $value g/L acima do limite máximo';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value acima do limite de $limit para este dia de mergulho';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'A ESOT diária mais alta permite apenas $allowed dias de mergulho seguidos';
   }
 
   @override
@@ -67670,6 +67751,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'As OTU somam-se ao longo de dias de mergulho consecutivos e são comparadas com o limite REPEX para esse número de dias: 850 para um dia, 1400 para dois, 2660 para sete, 4500 para quinze ou mais. A barra do dia mostra o que resta disso para o dia, no máximo 850; um dia de calendário sem mergulho inicia uma nova contagem.';
+
+  @override
+  String get info_term_esot_label =>
+      'ESOT (tempo equivalente de oxigênio na superfície)';
+
+  @override
+  String get info_term_esot_body =>
+      'A ESOT pondera cada minuto pela ppO2 elevada a 2,285 e passa de um mergulho para o outro, recuperando entre mergulhos até que um descanso de 12 h a zere. O DMAC 35 (revisão 1, escrito para mergulhadores profissionais) a limita a 660 no primeiro dia de uma sequência, 500 nos dias 2 a 5 e 450 depois, e o dia mais alto da sequência permite 7, 5 ou 1 dias de mergulho antes de dois dias de folga.';
 
   @override
   String get info_term_maxPpO2_label => 'ppO2 máxima';

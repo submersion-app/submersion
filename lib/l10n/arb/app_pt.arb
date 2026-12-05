@@ -363,6 +363,32 @@
   "o2Toxicity_otuRun": "Dias seguidos: {days}",
   "o2Toxicity_otuSemantics": "{label}: {value} de {limit} OTU, {percent} por cento",
   "o2Toxicity_otuValueSemantics": "{label}: {value} OTU",
+  "o2Toxicity_esotTitle": "Tempo equivalente de oxigênio na superfície",
+  "o2Toxicity_esotDose": "Desde 12 h de descanso",
+  "o2Toxicity_esotDays": "Dias de mergulho: {days} de {allowed}",
+  "o2Toxicity_esotDaysBeyond": "7+ dias: consulte um médico de mergulho",
+  "o2Toxicity_esotMinimum": "Mergulhos anteriores não têm dados de oxigênio ou remontam a mais de 30 dias, então o valor pode ser maior.",
+  "o2Toxicity_esotRebreatherNote": "Os limites do DMAC 35 não foram escritos para mergulho recreativo com rebreather.",
+  "o2Toxicity_esotSemantics": "{label}: {value} de {limit} ESOT, {percent} por cento",
+  "o2Toxicity_esotValueSemantics": "{label}: {value} ESOT",
+  "o2Toxicity_esotDaysSemantics": "{label}, {percent} por cento",
+  "o2Toxicity_esotStart": "Início: {value} ESOT",
+  "o2Toxicity_esotPriorDays": "{count, plural, =1{Anterior: {count} dia} other{Anterior: {count} dias}}",
+  "@o2Toxicity_esotPriorDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "o2Toxicity_esotAddedDays": "{count, plural, =1{+{count} dia este mergulho} other{+{count} dias este mergulho}}",
+  "@o2Toxicity_esotAddedDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "o2Toxicity_prior": "Anterior: {value} OTU",
   "o2Toxicity_start": "Início: {value} OTU",
   "o2Toxicity_thisDive": "Este mergulho",
@@ -6855,6 +6881,8 @@
   "plannerCanvas_gas_minGasNoVolume": "o gás mínimo precisa de um tamanho de cilindro",
   "plannerCanvas_gas_limitsNoStartPressure": "o retorno e o gás mínimo precisam de uma pressão inicial",
   "plannerCanvas_issue_gasDensityCritical": "Densidade do gás {value} g/L acima do limite máximo",
+  "plannerCanvas_issue_esotHigh": "ESOT {value} acima do limite de {limit} para este dia de mergulho",
+  "plannerCanvas_issue_esotRunDays": "A ESOT diária mais alta permite apenas {allowed} dias de mergulho seguidos",
   "plannerCanvas_issue_gasDensityHigh": "Densidade do gás {value} g/L acima do limite recomendado",
   "plannerCanvas_issue_hypoxic": "Gás hipóxico a {depth} (ppO₂ {value} bar)",
   "plannerCanvas_issue_minGas": "Sai do fundo com {remaining}, abaixo do mínimo rock bottom de {minimum}: nenhum gás reservado para o tempo de resolução do problema",
@@ -19558,6 +19586,8 @@
   "info_term_cnsStartAdded_body": "Início é o CNS% herdado de mergulhos anteriores, já reduzido pelo tempo decorrido. Este mergulho é o que o próprio mergulho acrescentou.",
   "info_term_otuWindows_label": "OTU em dias de mergulho consecutivos",
   "info_term_otuWindows_body": "As OTU somam-se ao longo de dias de mergulho consecutivos e são comparadas com o limite REPEX para esse número de dias: 850 para um dia, 1400 para dois, 2660 para sete, 4500 para quinze ou mais. A barra do dia mostra o que resta disso para o dia, no máximo 850; um dia de calendário sem mergulho inicia uma nova contagem.",
+  "info_term_esot_label": "ESOT (tempo equivalente de oxigênio na superfície)",
+  "info_term_esot_body": "A ESOT pondera cada minuto pela ppO2 elevada a 2,285 e passa de um mergulho para o outro, recuperando entre mergulhos até que um descanso de 12 h a zere. O DMAC 35 (revisão 1, escrito para mergulhadores profissionais) a limita a 660 no primeiro dia de uma sequência, 500 nos dias 2 a 5 e 450 depois, e o dia mais alto da sequência permite 7, 5 ou 1 dias de mergulho antes de dois dias de folga.",
   "info_term_maxPpO2_label": "ppO2 máxima",
   "info_term_maxPpO2_body": "A pressão parcial de oxigénio mais alta respirada durante o mergulho.",
   "info_term_timeAboveLimit_label": "Tempo acima do limite de ppO2",

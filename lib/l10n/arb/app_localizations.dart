@@ -2745,6 +2745,83 @@ abstract class AppLocalizations {
   /// **'{label}: {value} OTU'**
   String o2Toxicity_otuValueSemantics(Object label, Object value);
 
+  /// No description provided for @o2Toxicity_esotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Equivalent Surface Oxygen Time'**
+  String get o2Toxicity_esotTitle;
+
+  /// No description provided for @o2Toxicity_esotDose.
+  ///
+  /// In en, this message translates to:
+  /// **'Since 12 h rest'**
+  String get o2Toxicity_esotDose;
+
+  /// No description provided for @o2Toxicity_esotDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Diving days: {days} of {allowed}'**
+  String o2Toxicity_esotDays(Object days, Object allowed);
+
+  /// No description provided for @o2Toxicity_esotDaysBeyond.
+  ///
+  /// In en, this message translates to:
+  /// **'7+ days: see a diving medical advisor'**
+  String get o2Toxicity_esotDaysBeyond;
+
+  /// No description provided for @o2Toxicity_esotMinimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier dives are missing oxygen data or reach back past 30 days, so this may be higher.'**
+  String get o2Toxicity_esotMinimum;
+
+  /// No description provided for @o2Toxicity_esotRebreatherNote.
+  ///
+  /// In en, this message translates to:
+  /// **'DMAC 35\'s limits were not written for recreational rebreather diving.'**
+  String get o2Toxicity_esotRebreatherNote;
+
+  /// No description provided for @o2Toxicity_esotSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} of {limit} ESOT, {percent} percent'**
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  );
+
+  /// No description provided for @o2Toxicity_esotValueSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value} ESOT'**
+  String o2Toxicity_esotValueSemantics(Object label, Object value);
+
+  /// No description provided for @o2Toxicity_esotDaysSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}, {percent} percent'**
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent);
+
+  /// No description provided for @o2Toxicity_esotStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start: {value} ESOT'**
+  String o2Toxicity_esotStart(Object value);
+
+  /// No description provided for @o2Toxicity_esotPriorDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Prior: 1 day} other{Prior: {count} days}}'**
+  String o2Toxicity_esotPriorDays(int count);
+
+  /// No description provided for @o2Toxicity_esotAddedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 day this dive} other{+{count} days this dive}}'**
+  String o2Toxicity_esotAddedDays(int count);
+
   /// No description provided for @o2Toxicity_prior.
   ///
   /// In en, this message translates to:
@@ -36818,6 +36895,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gas density {value} g/L over hard limit'**
   String plannerCanvas_issue_gasDensityCritical(String value);
+
+  /// No description provided for @plannerCanvas_issue_esotHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT {value} over the {limit} limit for this diving day'**
+  String plannerCanvas_issue_esotHigh(String value, String limit);
+
+  /// No description provided for @plannerCanvas_issue_esotRunDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest daily ESOT allows only {allowed} diving days in a run'**
+  String plannerCanvas_issue_esotRunDays(String allowed);
 
   /// No description provided for @plannerCanvas_issue_gasDensityHigh.
   ///
@@ -105604,6 +105693,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OTU adds up over consecutive days of diving and is shown against the REPEX limit for that many days: 850 for one day, 1400 for two, 2660 for seven, 4500 for fifteen or more. The day bar shows what is left of that for the day, at most 850; a calendar day without a dive starts a new count.'**
   String get info_term_otuWindows_body;
+
+  /// No description provided for @info_term_esot_label.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT (Equivalent Surface Oxygen Time)'**
+  String get info_term_esot_label;
+
+  /// No description provided for @info_term_esot_body.
+  ///
+  /// In en, this message translates to:
+  /// **'ESOT weighs each minute by ppO2 to the power 2.285 and carries from dive to dive, recovering between dives until a 12 h rest clears it. DMAC 35 (revision 1, written for working divers) caps it at 660 on a run\'s first day, 500 on days 2 to 5 and 450 after, and the run\'s highest day allows 7, 5 or 1 diving days before two days off.'**
+  String get info_term_esot_body;
 
   /// No description provided for @info_term_maxPpO2_label.
   ///

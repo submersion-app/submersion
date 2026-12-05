@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_result.dar
     show DivePlanState;
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
+import 'package:submersion/features/planner/domain/services/esot_issue.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_series_calculator.dart';
 import 'package:submersion/features/planner/domain/services/plan_state_outcome.dart';
@@ -75,6 +76,7 @@ Map<String, Object?> planResultDocument(
     ],
     'cns_end_percent': _round(outcome.cnsEnd, 1),
     'otu_total': _round(outcome.otuTotal, 1),
+    ..._esot(result),
     'issues': [for (final issue in outcome.issues) _issue(issue, place)],
     'carried_in': _carriedIn(result, config: config),
     'effective_settings': effectiveSettings(plan, config),
@@ -123,6 +125,28 @@ Map<String, Object?> _issue(PlanIssue issue, Map<String, int> place) => {
   'value': issue.value,
   'threshold': issue.threshold,
 };
+
+/// ESOT (DMAC 35, #5254): the dose at the surface with what was carried in,
+/// that carry, the cap for the dive's day in its run of diving days, and the
+/// run's counted days against what its highest day allows.
+Map<String, Object?> _esot(SeriesDiveResult result) {
+  final state = result.state;
+  final total = result.outcome.esotTotal;
+  final run = esotRunWithDive(
+    before: state.initialEsotRun,
+    start: state.startDateTime,
+    airOnly: esotAirOnly(state.mode, state.tanks),
+    endDose: total,
+    rebreather: state.mode != PlanMode.oc,
+    runtimeSeconds: result.outcome.runtimeSeconds,
+  );
+  return {
+    'esot_total': _round(total, 1),
+    'esot_start': _round(state.initialEsot?.dose ?? 0, 1),
+    'esot_day_cap': run.dayCap,
+    'esot_run': {'days': run.days, 'allowed': run.allowedDays},
+  };
+}
 
 /// What a dive started with from the dives before it, or null for a dive
 /// that started fresh. [config] is the diver's, for the gradient factors

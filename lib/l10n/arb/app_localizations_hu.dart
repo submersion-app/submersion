@@ -1759,6 +1759,76 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get o2Toxicity_esotTitle => 'Egyenértékű felszíni oxigénidő';
+
+  @override
+  String get o2Toxicity_esotDose => '12 órás pihenő óta';
+
+  @override
+  String o2Toxicity_esotDays(Object days, Object allowed) {
+    return 'Merülőnapok: $days / $allowed';
+  }
+
+  @override
+  String get o2Toxicity_esotDaysBeyond =>
+      '7+ nap: kérd ki egy búvárorvos véleményét';
+
+  @override
+  String get o2Toxicity_esotMinimum =>
+      'Korábbi merüléseknél hiányzik az oxigénadat, vagy 30 napnál régebbre nyúlnak vissza, így az érték magasabb lehet.';
+
+  @override
+  String get o2Toxicity_esotRebreatherNote =>
+      'A DMAC 35 határértékeit nem rekreációs rebreatheres merülésre írták.';
+
+  @override
+  String o2Toxicity_esotSemantics(
+    Object label,
+    Object value,
+    Object limit,
+    Object percent,
+  ) {
+    return '$label: $value / $limit ESOT, $percent százalék';
+  }
+
+  @override
+  String o2Toxicity_esotValueSemantics(Object label, Object value) {
+    return '$label: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotDaysSemantics(Object label, Object percent) {
+    return '$label, $percent százalék';
+  }
+
+  @override
+  String o2Toxicity_esotStart(Object value) {
+    return 'Kezdet: $value ESOT';
+  }
+
+  @override
+  String o2Toxicity_esotPriorDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Korábbi: $count nap',
+      one: 'Korábbi: 1 nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String o2Toxicity_esotAddedDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count nap ezen a merülésen',
+      one: '+1 nap ezen a merülésen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String o2Toxicity_prior(Object value) {
     return 'Korábbi: $value OTU';
   }
@@ -23361,6 +23431,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String plannerCanvas_issue_gasDensityCritical(String value) {
     return 'Gázsűrűség $value g/L a szigorú határ felett';
+  }
+
+  @override
+  String plannerCanvas_issue_esotHigh(String value, String limit) {
+    return 'ESOT $value, a merülőnap $limit határértéke felett';
+  }
+
+  @override
+  String plannerCanvas_issue_esotRunDays(String allowed) {
+    return 'A legmagasabb napi ESOT csak $allowed egymást követő merülőnapot enged';
   }
 
   @override
@@ -67297,6 +67377,13 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get info_term_otuWindows_body =>
       'Az OTU az egymást követő merülőnapokon összeadódik, és az adott napszámra vonatkozó REPEX-határértékhez mérjük: egy napra 850, kettőre 1400, hétre 2660, tizenöt vagy több napra 4500. A napi sáv azt mutatja, mennyi marad ebből az adott napra, legfeljebb 850; egy merülés nélküli naptári nap új számlálást indít.';
+
+  @override
+  String get info_term_esot_label => 'ESOT (egyenértékű felszíni oxigénidő)';
+
+  @override
+  String get info_term_esot_body =>
+      'Az ESOT minden percet a ppO2 2,285-ödik hatványával súlyoz, és merülésről merülésre továbbviszi, a merülések között csökkenve, amíg egy 12 órás pihenő le nem nullázza. A hivatásos búvároknak írt DMAC 35 (első változat) egy sorozat első napján 660-ra, a második és az ötödik nap között 500-ra, utána 450-re korlátozza, a sorozat legmagasabb napja pedig 7, 5 vagy 1 merülőnapot enged két szabadnap előtt.';
 
   @override
   String get info_term_maxPpO2_label => 'Max. ppO2';

@@ -6,6 +6,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/local_day_changes.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/services/diving_day_run.dart';
+import 'package:submersion/features/dive_log/domain/services/esot_history.dart';
+import 'package:submersion/features/dive_log/presentation/providers/esot_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/otu_window_totals.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
@@ -57,12 +59,13 @@ final cnsOtuSnapshotProvider = FutureProvider<CnsOtuSnapshot?>((ref) async {
       .isBefore(nextMidnight);
 
   // Independent lookups, run concurrently rather than one after the other.
-  final (analysis, otuRun, dive) = await (
+  final (analysis, otuRun, dive, esot) = await (
     ref.watch(profileAnalysisProvider(lastDive.id).future),
     runIsCurrent
         ? _currentOtuRun(ref, repository, diverId, now, today, nextMidnight)
         : Future<OtuRun?>.value(),
     ref.watch(diveProvider(lastDive.id).future),
+    _esotAtLastDive(ref, lastDive.id),
   ).wait;
 
   return CnsOtuSnapshot(
@@ -81,8 +84,20 @@ final cnsOtuSnapshotProvider = FutureProvider<CnsOtuSnapshot?>((ref) async {
     // compartments in, so the live projection off-gasses toward the dive's
     // own surface rather than a 1.0 bar sea-level one.
     surfaceEnvironment: dive?.environment ?? DiveEnvironment.standard,
+    esot: esot,
   );
 });
+
+/// The ESOT status at the end of the last dive, or null when it cannot be
+/// read: the readout then leaves ESOT out rather than lose CNS and OTU too.
+/// [esotStatusProvider] reports the failure itself.
+Future<EsotStatus?> _esotAtLastDive(Ref ref, String diveId) async {
+  try {
+    return await ref.watch(esotStatusProvider(diveId).future);
+  } catch (_) {
+    return null;
+  }
+}
 
 /// OTU over the run of consecutive diving days ending on [lastDay].
 ///

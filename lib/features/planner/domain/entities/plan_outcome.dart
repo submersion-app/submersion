@@ -19,6 +19,15 @@ enum PlanIssueType {
   cnsWarning,
   cnsCritical,
   otuHigh,
+
+  /// ESOT (DMAC 35) since the last 12 h rest over the cap for the dive's day
+  /// in its run of diving days (#5254).
+  esotHigh,
+
+  /// The run of diving days past what DMAC 35 Table 2 allows: over the days
+  /// its highest daily ESOT allows (a warning), or past the 7 days the table
+  /// covers (an info note) (#5254).
+  esotRun,
   gasReserveViolation,
   gasOut,
   ndlExceededNoDecoGas,
@@ -535,6 +544,9 @@ class PlanOutcome {
   final double cnsEnd;
   final double otuTotal;
 
+  /// ESOT (DMAC 35) at the surface: the dose carried in plus this dive's.
+  final double esotTotal;
+
   /// Severity-sorted, most severe first.
   final List<PlanIssue> issues;
 
@@ -577,6 +589,7 @@ class PlanOutcome {
     required this.tankUsages,
     required this.cnsEnd,
     required this.otuTotal,
+    this.esotTotal = 0,
     required this.issues,
     required this.endTissue,
     required this.tissueTimeline,
@@ -609,6 +622,7 @@ class PlanOutcome {
       tankUsages: tankUsages,
       cnsEnd: cnsEnd,
       otuTotal: otuTotal,
+      esotTotal: esotTotal,
       issues: merged,
       endTissue: endTissue,
       tissueTimeline: tissueTimeline,
