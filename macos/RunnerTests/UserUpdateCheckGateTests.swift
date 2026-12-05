@@ -111,6 +111,22 @@ final class UserUpdateCheckGateTests: XCTestCase {
     XCTAssertEqual(checks, 1)
   }
 
+  /// A click after Sparkle frees up but before the queued replay runs checks
+  /// at once, and the replay then finds nothing left to do.
+  func testAClickWhileAReplayIsQueuedChecksOnce() {
+    canCheck = false
+    let gate = makeGate()
+    gate.request()
+
+    canCheck = true
+    gate.canCheckForUpdatesDidChange()
+    gate.request()
+    runScheduled()
+
+    XCTAssertEqual(checks, 1)
+    XCTAssertFalse(gate.isPending)
+  }
+
   func testIgnoresChangesWhenNobodyAsked() {
     let gate = makeGate()
 
