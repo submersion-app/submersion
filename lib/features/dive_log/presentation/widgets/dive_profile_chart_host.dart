@@ -175,7 +175,11 @@ class DiveProfileChartHost extends ConsumerWidget {
   final SafetyReview Function(SafetyReview stored)? safetyReviewInSitting;
 
   /// The read-only preview on Home: no legend row, no zoom controls and no
-  /// safety findings lane, none of which can be used there.
+  /// safety findings lane, none of which can be used there. It also ignores
+  /// the dive page's cursor, range selection, selected finding and species,
+  /// which outlive that page and which Home could not clear, and runs no
+  /// safety review. A new per-dive selection forwarded to the chart needs the
+  /// same guard.
   final bool compact;
 
   /// Whether a finding's callout offers Dismiss. A page that offers editing
@@ -232,7 +236,9 @@ class DiveProfileChartHost extends ConsumerWidget {
     );
     final chartTankPressures = watchChartTankSeries(ref, diveId);
 
-    final rangeState = ref.watch(rangeSelectionProvider(diveId));
+    final rangeState = compact
+        ? const RangeSelectionState()
+        : ref.watch(rangeSelectionProvider(diveId));
 
     final sourceProfiles =
         ref.watch(sourceProfilesProvider(diveId).select((a) => a.value)) ??

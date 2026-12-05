@@ -60,8 +60,8 @@ the real chart knowing it costs the analysis.
   safety findings lane. The panel wraps the chart in `IgnorePointer`, so a tap
   reaches the panel and opens `/dives/<id>`.
 - **Size:** the panel moves from medium (180) to tall (260) height. Panels
-  that share its row grow with it (in the Balanced preset on desktop, Gear
-  service; in Logbook, Latest dive vs average).
+  that share its row grow with it (in the Balanced preset on desktop, Recent
+  dives; in Logbook, Latest dive vs average).
 - **Header:** keeps its summary (depth, runtime, water temperature, site).
 - **Data:** the panel reads the newest dive hydrated through `diveProvider`,
   as today. The 120-point downsampling in `homeLatestProfileProvider` goes;
