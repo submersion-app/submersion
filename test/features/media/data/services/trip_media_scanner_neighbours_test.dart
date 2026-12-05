@@ -149,5 +149,49 @@ void main() {
 
       expect(found.map((d) => d.id), ['B']);
     });
+
+    test('leaves out a planned dive, where no photo is taken', () {
+      final plan = Dive(
+        id: 'plan',
+        dateTime: DateTime.utc(2025, 12, 24, 13, 45),
+        entryTime: DateTime.utc(2025, 12, 24, 13, 45),
+        exitTime: DateTime.utc(2025, 12, 24, 14, 30),
+        isPlanned: true,
+      );
+
+      expect(
+        TripMediaScanner.neighboursOf(diveA, [plan, diveB]).map((d) => d.id),
+        ['B'],
+      );
+    });
+
+    test('leaves out another diver\'s dive at the same time', () {
+      final mine = Dive(
+        id: 'mine',
+        diverId: 'me',
+        dateTime: diveA.dateTime,
+        entryTime: diveA.entryTime,
+        exitTime: diveA.exitTime,
+      );
+      final buddys = Dive(
+        id: 'buddy',
+        diverId: 'buddy',
+        dateTime: diveA.dateTime,
+        entryTime: diveA.entryTime,
+        exitTime: diveA.exitTime,
+      );
+      final myNext = Dive(
+        id: 'my-next',
+        diverId: 'me',
+        dateTime: diveB.dateTime,
+        entryTime: diveB.entryTime,
+        exitTime: diveB.exitTime,
+      );
+
+      expect(
+        TripMediaScanner.neighboursOf(mine, [buddys, myNext]).map((d) => d.id),
+        ['my-next'],
+      );
+    });
   });
 }

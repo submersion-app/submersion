@@ -441,11 +441,17 @@ class TripMediaScanner {
   /// (`[entry - preBuffer, exit + postBuffer]` on the camera clock, see
   /// [diveBounds]) overlaps [dive]'s: the dives a photo found for [dive]
   /// could belong to instead.
+  ///
+  /// Only logged dives of [dive]'s own diver count. A plan is never where a
+  /// photo was taken, and a buddy's dive at the same time would otherwise
+  /// split this dive's photos with it.
   static List<Dive> neighboursOf(Dive dive, Iterable<Dive> candidates) {
     final (entry, exit) = _matchWindow(dive);
     return [
       for (final other in candidates)
-        if (other.id != dive.id)
+        if (other.id != dive.id &&
+            !other.isPlanned &&
+            other.diverId == dive.diverId)
           if (_matchWindow(other) case (
             final otherEntry,
             final otherExit,
