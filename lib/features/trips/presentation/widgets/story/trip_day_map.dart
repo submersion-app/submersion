@@ -163,6 +163,9 @@ class _TripDayMapState extends ConsumerState<TripDayMap> {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final maxZoom = ref.watch(mapTileMaxZoomProvider);
+    final overlays = widget.interactive
+        ? MapOverlayScope.all
+        : MapOverlayScope.none;
 
     return Semantics(
       label: l10n.trips_story_dayMap_semantics(widget.day.dayNumber),
@@ -191,14 +194,16 @@ class _TripDayMapState extends ConsumerState<TripDayMap> {
                 ),
               ),
               children: [
-                const SubmersionMapLayers(overlays: MapOverlayScope.all),
+                // Overlays only with the layers menu that switches them: the
+                // story card has none, so it shows the basemap alone.
+                SubmersionMapLayers(overlays: overlays),
                 // Its own builder, so a pan or zoom regroups the pins
                 // without rebuilding the tiles.
                 Builder(
                   builder: (context) =>
                       MarkerLayer(markers: _markers(MapCamera.of(context))),
                 ),
-                const MapAttribution(),
+                MapAttribution(overlays: overlays),
               ],
             ),
           ),
