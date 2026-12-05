@@ -270,7 +270,71 @@ void main() {
         scheme.onSecondaryContainer,
       );
       expect(glyphColor(Icons.close), scheme.onSecondaryContainer);
+      expect(textColor('Set up'), scheme.onSecondaryContainer);
     });
+
+    // The banner read as text with only a close button on it, so nothing
+    // said it was the way to the download (issue #5393).
+    for (final banner in [true, false]) {
+      testWidgets('shows a Set up button (banner: $banner)', (tester) async {
+        await pumpPrompt(tester, overrides: promptOverrides(), banner: banner);
+        final setUp = find.descendant(
+          of: prompt,
+          matching: find.widgetWithText(OutlinedButton, 'Set up'),
+        );
+        expect(setUp, findsOneWidget);
+        await tester.tap(setUp);
+        await tester.pumpAndSettle();
+        expect(find.text('identification'), findsOneWidget);
+      });
+    }
+
+    // Beside the close button on a wide page; on a phone, below the text,
+    // where the title keeps its width.
+    final setUpButton = find.byKey(
+      const ValueKey('species_download_prompt_set_up'),
+    );
+    final dismissButton = find.byKey(
+      const ValueKey('species_download_prompt_dismiss'),
+    );
+    final title = find.text('Identify species in your photos and videos');
+
+    testWidgets('on a wide page, sits beside the close button', (tester) async {
+      await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
+      final button = tester.getRect(setUpButton);
+      final close = tester.getRect(dismissButton);
+      expect(button.right, lessThanOrEqualTo(close.left));
+      expect(button.center.dy, moreOrLessEquals(close.center.dy, epsilon: 1));
+    });
+
+    for (final width in [320.0, 390.0]) {
+      testWidgets('on a ${width.toInt()} px phone, sits below the text', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 640);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
+        expect(tester.takeException(), isNull);
+        final subtitle = tester.getRect(
+          find.text(
+            'Download the species identification model to get suggestions',
+          ),
+        );
+        expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
+        // The title keeps most of the width rather than a sliver beside
+        // two buttons.
+        expect(
+          tester.getRect(title).width,
+          greaterThan(tester.getRect(prompt).width / 2),
+        );
+        expect(dismissButton, findsOneWidget);
+
+        await tester.tap(setUpButton);
+        await tester.pumpAndSettle();
+        expect(find.text('identification'), findsOneWidget);
+      });
+    }
 
     testWidgets('draws nothing where it is not wanted', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(installed: pack));

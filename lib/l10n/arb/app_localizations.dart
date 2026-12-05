@@ -49122,6 +49122,12 @@ abstract class AppLocalizations {
   /// **'Don\'t show again'**
   String get speciesId_downloadPrompt_dismiss;
 
+  /// The button on the species model download prompt that opens Settings > Species identification, where the model is downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get speciesId_downloadPrompt_setUp;
+
   /// No description provided for @settings_speciesId_intro.
   ///
   /// In en, this message translates to:

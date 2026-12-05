@@ -8862,6 +8862,7 @@
   "speciesId_downloadPrompt_titlePhotos": "تعرّف على الأنواع في صورك",
   "speciesId_downloadPrompt_subtitle": "نزّل نموذج التعرّف على الأنواع للحصول على اقتراحات",
   "speciesId_downloadPrompt_dismiss": "عدم الإظهار مرة أخرى",
+  "speciesId_downloadPrompt_setUp": "إعداد",
   "settings_speciesId_intro": "يقترح الأنواع في صورك ومقاطع الفيديو. يعمل على هذا الجهاز. لا تغادر صورك ومقاطع الفيديو الجهاز أبدًا.",
   "settings_speciesId_introPhotos": "يقترح الأنواع في صورك. يعمل على هذا الجهاز. لا تغادر صورك الجهاز أبدًا.",
   "settings_speciesId_model": "النموذج",

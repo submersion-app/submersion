@@ -30879,6 +30879,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => 'Ne mutasd újra';
 
   @override
+  String get speciesId_downloadPrompt_setUp => 'Beállítás';
+
+  @override
   String get settings_speciesId_intro =>
       'Fajokat javasol a fotóidon és videóidon. Ezen az eszközön fut. A fotóid és videóid soha nem hagyják el.';
 

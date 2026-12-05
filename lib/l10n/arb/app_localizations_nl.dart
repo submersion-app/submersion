@@ -30849,6 +30849,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesId_downloadPrompt_dismiss => 'Niet meer tonen';
 
   @override
+  String get speciesId_downloadPrompt_setUp => 'Instellen';
+
+  @override
   String get settings_speciesId_intro =>
       'Stelt de soorten in je foto\'s en video\'s voor. Draait op dit apparaat. Je foto\'s en video\'s verlaten het nooit.';
 
