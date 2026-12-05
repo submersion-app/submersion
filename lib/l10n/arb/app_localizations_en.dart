@@ -66136,6 +66136,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'Link to dive center';
+
+  @override
   String get media_import_review_linkToGear => 'Link to equipment';
 
   @override

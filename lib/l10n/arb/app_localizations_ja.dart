@@ -64416,6 +64416,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'ダイブセンターにリンク';
+
+  @override
   String get media_import_review_linkToGear => '器材にリンク';
 
   @override

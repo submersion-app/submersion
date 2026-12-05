@@ -60,6 +60,7 @@ MediaItem networkPreview(NetworkInsertRequest request) {
     id: request.id ?? const Uuid().v4(),
     diveId: request.diveId,
     siteId: request.siteId,
+    diveCenterId: request.diveCenterId,
     mediaType: MediaType.photo,
     sourceType: MediaSourceType.networkUrl,
     url: media.result?.url ?? media.uri.toString(),

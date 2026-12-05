@@ -66756,6 +66756,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'Aan duikcentrum koppelen';
+
+  @override
   String get media_import_review_linkToGear => 'Aan uitrusting koppelen';
 
   @override

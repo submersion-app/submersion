@@ -65774,6 +65774,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'קישור למרכז צלילה';
+
+  @override
   String get media_import_review_linkToGear => 'קישור לציוד';
 
   @override

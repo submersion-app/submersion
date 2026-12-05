@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "Vulling van de dubbelset",
   "settings_conflict_field_twinPassportId": "Paspoort van de partnerfles",
   "equipment_photos_deleteCheckInWithPhotos": "Deze check-in verwijderen? {count, plural, =1{De foto wordt} other{De {count} foto's worden}} uit Submersion verwijderd. De bestanden zelf blijven onaangeroerd.",
+  "media_import_review_linkToDiveCenter": "Aan duikcentrum koppelen",
   "media_import_review_linkToGear": "Aan uitrusting koppelen",
   "equipment_photos_title": "Foto's",
   "equipment_divePhotos_title": "Op duikfoto's",

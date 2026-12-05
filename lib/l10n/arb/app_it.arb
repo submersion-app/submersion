@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "Ricarica della bibombola",
   "settings_conflict_field_twinPassportId": "Passaporto della bombola gemella",
   "equipment_photos_deleteCheckInWithPhotos": "Eliminare questo controllo? {count, plural, =1{La sua foto verrà rimossa} other{Le sue {count} foto verranno rimosse}} da Submersion. I file non vengono toccati.",
+  "media_import_review_linkToDiveCenter": "Collega a un centro immersioni",
   "media_import_review_linkToGear": "Collega a un'attrezzatura",
   "equipment_photos_title": "Foto",
   "equipment_divePhotos_title": "Nelle foto di immersione",

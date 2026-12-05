@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "Carga de la bibotella",
   "settings_conflict_field_twinPassportId": "Pasaporte de la botella pareja",
   "equipment_photos_deleteCheckInWithPhotos": "¿Eliminar esta revisión? {count, plural, =1{Su foto se quitará} other{Sus {count} fotos se quitarán}} de Submersion. Los archivos no se tocan.",
+  "media_import_review_linkToDiveCenter": "Vincular a un centro de buceo",
   "media_import_review_linkToGear": "Vincular a un equipo",
   "equipment_photos_title": "Fotos",
   "equipment_divePhotos_title": "En fotos de inmersión",

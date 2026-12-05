@@ -377,6 +377,11 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
             ),
           );
         }
+      // A dive center's own photos (issue #1744): owned outright, linked.
+      case DiveCenterAttachTarget(:final diveCenterId):
+        for (final file in state.files) {
+          created.add(await _persistOne(file, diveCenterId: diveCenterId));
+        }
       case UnplacedAttachTarget():
         for (final file in state.files) {
           created.add(await _persistOne(file, unplaced: true));
@@ -405,7 +410,10 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
                 created.add(await _persistOne(file, siteId: siteId));
               case UnplacedAttachTarget():
                 created.add(await _persistOne(file, unplaced: true));
-              case DiveAttachTarget() || EquipmentAttachTarget() || null:
+              case DiveAttachTarget() ||
+                  EquipmentAttachTarget() ||
+                  DiveCenterAttachTarget() ||
+                  null:
                 break;
             }
           }
@@ -474,6 +482,18 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     return rows;
   }
 
+  /// The staged files as rows for dive center [diveCenterId] (issue
+  /// #1744), for a sitting on the center that holds them until Save: each a
+  /// link under a fresh id, none written. Clears the staging.
+  Future<List<MediaItem>> heldDiveCenterRows(String diveCenterId) async {
+    final rows = <MediaItem>[
+      for (final file in state.files)
+        await _itemFor(file, id: const Uuid().v4(), diveCenterId: diveCenterId),
+    ];
+    clear();
+    return rows;
+  }
+
   /// Reverses a prior [commit] by deleting each row by id. Bookmark blobs
   /// in the keychain are intentionally not cleaned up — see class doc.
   Future<void> undoCommit(List<String> ids) async {
@@ -498,6 +518,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     String? siteId,
     String? equipmentId,
     String? observationId,
+    String? diveCenterId,
     bool unplaced = false,
   }) async {
     // Asserted, not just documented: neither mistake announces itself. Both
@@ -505,11 +526,16 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     // ownerless row that shows up in no grid at all, which reads to the user
     // exactly like the import having silently failed.
     assert(
-      [diveId, siteId, equipmentId].where((id) => id != null).length ==
+      [
+            diveId,
+            siteId,
+            equipmentId,
+            diveCenterId,
+          ].where((id) => id != null).length ==
           (unplaced ? 0 : 1),
       'a Files-tab row belongs to exactly one owner, or none when kept with '
       'no place, got diveId=$diveId siteId=$siteId equipmentId=$equipmentId '
-      'unplaced=$unplaced',
+      'diveCenterId=$diveCenterId unplaced=$unplaced',
     );
     // [ExtractedFile.file] is a dart:io File, so its path is always a
     // filesystem path; the factory decides per platform whether that path
@@ -524,6 +550,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       siteId: siteId,
       equipmentId: equipmentId,
       observationId: observationId,
+      diveCenterId: diveCenterId,
       retainInLibrary: unplaced,
       mediaType: file.metadata.mimeType.startsWith('video/')
           ? MediaType.video
@@ -562,6 +589,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
     String? siteId,
     String? equipmentId,
     String? observationId,
+    String? diveCenterId,
     bool unplaced = false,
   }) async {
     final item = await _itemFor(
@@ -570,6 +598,7 @@ class FilesTabNotifier extends StateNotifier<FilesTabState> {
       siteId: siteId,
       equipmentId: equipmentId,
       observationId: observationId,
+      diveCenterId: diveCenterId,
       unplaced: unplaced,
     );
     final saved = await mediaRepository.createMedia(item);

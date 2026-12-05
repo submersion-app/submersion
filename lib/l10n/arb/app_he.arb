@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "מילוי צמד",
   "settings_conflict_field_twinPassportId": "דרכון הבלון השותף",
   "equipment_photos_deleteCheckInWithPhotos": "למחוק בדיקה זו? {count, plural, =1{התמונה שלה תוסר} other{{count} התמונות שלה יוסרו}} מ-Submersion. הקבצים עצמם לא ייפגעו.",
+  "media_import_review_linkToDiveCenter": "קישור למרכז צלילה",
   "media_import_review_linkToGear": "קישור לציוד",
   "equipment_photos_title": "תמונות",
   "equipment_divePhotos_title": "בתמונות צלילה",

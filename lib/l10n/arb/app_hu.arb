@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "Ikerpalack-töltés",
   "settings_conflict_field_twinPassportId": "Társpalack útlevele",
   "equipment_photos_deleteCheckInWithPhotos": "Törli ezt az ellenőrzést? {count, plural, =1{A fotója} other{A(z) {count} fotója}} törlődik a Submersionből. Maguk a fájlok érintetlenek maradnak.",
+  "media_import_review_linkToDiveCenter": "Csatolás búvárközponthoz",
   "media_import_review_linkToGear": "Csatolás felszereléshez",
   "equipment_photos_title": "Fotók",
   "equipment_divePhotos_title": "Merülési fotókon",

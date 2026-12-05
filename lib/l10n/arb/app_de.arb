@@ -19541,6 +19541,7 @@
   "settings_conflict_field_filledTogetherId": "Füllung des Doppelgeräts",
   "settings_conflict_field_twinPassportId": "Pass der Partnerflasche",
   "equipment_photos_deleteCheckInWithPhotos": "Diesen Check-in löschen? {count, plural, =1{Sein Foto wird} other{Seine {count} Fotos werden}} aus Submersion entfernt. Die Dateien selbst bleiben unberührt.",
+  "media_import_review_linkToDiveCenter": "Mit Tauchcenter verknüpfen",
   "media_import_review_linkToGear": "Mit Ausrüstung verknüpfen",
   "equipment_photos_title": "Fotos",
   "equipment_divePhotos_title": "Auf Tauchfotos",

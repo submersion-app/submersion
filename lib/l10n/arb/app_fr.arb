@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "Gonflage du bi-bouteille",
   "settings_conflict_field_twinPassportId": "Passeport du bloc partenaire",
   "equipment_photos_deleteCheckInWithPhotos": "Supprimer ce bilan ? {count, plural, =1{Sa photo sera retirée} other{Ses {count} photos seront retirées}} de Submersion. Les fichiers eux-mêmes ne sont pas touchés.",
+  "media_import_review_linkToDiveCenter": "Lier à un centre de plongée",
   "media_import_review_linkToGear": "Lier à un équipement",
   "equipment_photos_title": "Photos",
   "equipment_divePhotos_title": "Sur les photos de plongée",

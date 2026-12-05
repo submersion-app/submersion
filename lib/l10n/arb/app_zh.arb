@@ -19416,6 +19416,7 @@
   "settings_conflict_field_filledTogetherId": "双瓶组充气",
   "settings_conflict_field_twinPassportId": "双瓶搭档护照",
   "equipment_photos_deleteCheckInWithPhotos": "删除这条检查记录？{count, plural, =1{它的照片} other{它的 {count} 张照片}}将从 Submersion 中移除。文件本身不受影响。",
+  "media_import_review_linkToDiveCenter": "关联到潜水中心",
   "media_import_review_linkToGear": "关联到装备",
   "equipment_photos_title": "照片",
   "equipment_divePhotos_title": "潜水照片中",

@@ -67168,6 +67168,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter =>
+      'Collega a un centro immersioni';
+
+  @override
   String get media_import_review_linkToGear => 'Collega a un\'attrezzatura';
 
   @override

@@ -67027,6 +67027,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter =>
+      'Mit Tauchcenter verknüpfen';
+
+  @override
   String get media_import_review_linkToGear => 'Mit Ausrüstung verknüpfen';
 
   @override

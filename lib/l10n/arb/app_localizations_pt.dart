@@ -67134,6 +67134,10 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter =>
+      'Vincular a um centro de mergulho';
+
+  @override
   String get media_import_review_linkToGear => 'Vincular a um equipamento';
 
   @override

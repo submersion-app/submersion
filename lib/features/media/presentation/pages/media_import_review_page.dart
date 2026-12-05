@@ -162,6 +162,8 @@ class _MediaImportReviewPageState extends ConsumerState<MediaImportReviewPage> {
         return l10n.media_import_review_linkToSite;
       case EquipmentAttachTarget():
         return l10n.media_import_review_linkToGear;
+      case DiveCenterAttachTarget():
+        return l10n.media_import_review_linkToDiveCenter;
       case UnplacedAttachTarget():
         return l10n.media_import_review_unplaced;
       case null:

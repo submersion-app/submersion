@@ -39509,6 +39509,7 @@
   "settings_conflict_field_twinPassportId": "Twin set partner passport",
   "equipment_photos_deleteCheckInWithPhotos": "Delete this check-in? Its {count, plural, =1{photo} other{{count} photos}} will be removed from Submersion. The files themselves are not touched.",
   "@equipment_photos_deleteCheckInWithPhotos": {"placeholders": {"count": {"type": "int"}}},
+  "media_import_review_linkToDiveCenter": "Link to dive center",
   "media_import_review_linkToGear": "Link to equipment",
   "equipment_photos_title": "Photos",
   "equipment_divePhotos_title": "In dive photos",

@@ -63044,6 +63044,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => '关联到潜水中心';
+
+  @override
   String get media_import_review_linkToGear => '关联到装备';
 
   @override

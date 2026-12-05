@@ -68242,6 +68242,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get media_import_review_linkToDiveCenter => 'ربط بمركز غوص';
+
+  @override
   String get media_import_review_linkToGear => 'ربط بمعدات';
 
   @override
