@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -145,6 +146,47 @@ void main() {
     final reader = await storedVideoFileOf(ref, item);
     expect(await reader!((path) async => path), '/resolved/v1.mp4');
     expect(accessed, [(null, 'bm1')]);
+  });
+
+  test('storedVideoFileOf falls back to the bookmark when the path does not '
+      'open', () async {
+    final accessed = <(String?, String?)>[];
+    final ref = refOf(
+      make(
+        overrides: [
+          videoBookmarksApplyProvider.overrideWithValue(true),
+          videoFileAccessProvider.overrideWithValue(<T>({
+            path,
+            bookmarkRef,
+            required read,
+          }) {
+            accessed.add((path, bookmarkRef));
+            return read('/resolved/v1.mp4');
+          }),
+        ],
+      ),
+    );
+    final item = video(
+      localPath: p.join(dir.path, 'moved.mp4'),
+    ).copyWith(bookmarkRef: 'bm1');
+    final reader = await storedVideoFileOf(ref, item);
+    expect(await reader!((path) async => path), '/resolved/v1.mp4');
+    expect(accessed.single.$2, 'bm1');
+  });
+
+  test('each logbook opened later sweeps its own unfinished scans', () async {
+    final changes = StreamController<int>.broadcast(sync: true);
+    addTearDown(changes.close);
+    var sweeps = 0;
+    final subscription = sweepOnEachLogbook(changes.stream, () async {
+      sweeps++;
+    });
+    addTearDown(subscription.cancel);
+    changes
+      ..add(1)
+      ..add(2);
+    await Future<void>.delayed(Duration.zero);
+    expect(sweeps, 2);
   });
 
   group('carryOnLocationOf', () {

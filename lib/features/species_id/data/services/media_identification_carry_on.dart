@@ -19,13 +19,30 @@ extension CarryOnLane on MediaIdentificationService {
   void carryOn(Iterable<CarryOnItem> items) {
     final resolve = _resolveStoredVideo;
     if (resolve == null || _disposed || _carryOnHot || !_videoRuns()) return;
-    var added = false;
+    // Waiting ones from a logbook since closed would never run: they are
+    // dropped, so this logbook's own carry on in their place.
+    final generation = _databaseGeneration();
+    final stale = [
+      for (final job in _carryOnWaiting.values)
+        if (job.generation != generation) job,
+    ];
+    for (final job in stale) {
+      _carryOnWaiting.remove(job.item.id);
+      job.outcome = RunItemOutcome.skipped;
+      job.done.complete();
+    }
+    var added = stale.isNotEmpty;
     for (final (:item, :location) in items) {
-      if (item.mediaType != MediaType.video || isBusy(item.id)) continue;
+      // Media being settled for good is never taken up again.
+      if (item.mediaType != MediaType.video ||
+          isBusy(item.id) ||
+          _settling.contains(item.id)) {
+        continue;
+      }
       _carryOnWaiting[item.id] = _Job.carriedOn(
         item,
         location,
-        _databaseGeneration(),
+        generation,
         resolve,
       );
       added = true;

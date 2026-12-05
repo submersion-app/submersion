@@ -704,4 +704,57 @@ void main() {
       expect(failed, containsAll(<int>[0, 10000]));
     });
   });
+
+  group('second Copilot review (issue #5334)', () {
+    test('media being settled is never carried on', () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      unawaited(service.request(video('v0')));
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      final settling = service.settle(['v0', 'v1']);
+      carry(['v1']);
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      await settling;
+      expect(service.isBusy('v1'), isFalse);
+      expect(await identifications.runFor('v1'), isNull);
+    });
+
+    test(
+      'another logbook replaces a queued carry-on of the same media',
+      () async {
+        oneFish();
+        engine.videoGate = Completer<void>();
+        unawaited(service.request(video('v0')));
+        await waitUntil(() async => engine.detectCalls.isNotEmpty);
+        carry(['v1']);
+        generation++;
+        carry(['v1']);
+        expect(service.cancelPending('v0'), isTrue);
+        final gate = engine.videoGate!;
+        engine.videoGate = null;
+        gate.complete();
+        await waitUntil(() async => !service.isBusy('v1'));
+        expect(await complete('v1'), isTrue);
+      },
+    );
+
+    test('a queued carry-on the viewer takes over still carries on when '
+        'left before it starts', () async {
+      oneFish();
+      engine.videoGate = Completer<void>();
+      unawaited(service.request(video('v0')));
+      await waitUntil(() async => engine.detectCalls.isNotEmpty);
+      carry(['v1']);
+      unawaited(service.request(video('v1')));
+      expect(service.cancelPending('v1'), isTrue);
+      expect(service.isBusy('v1'), isTrue);
+      final gate = engine.videoGate!;
+      engine.videoGate = null;
+      gate.complete();
+      await waitUntil(() async => !service.isBusy('v1'));
+      expect(await complete('v1'), isTrue);
+    });
+  });
 }

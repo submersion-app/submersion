@@ -313,7 +313,7 @@ class MediaIdentificationService {
       }
       return running.done.future;
     }
-    _takeOverCarryOn(item.id);
+    final carried = _takeOverCarryOn(item.id);
     final queued = _waiting.remove(item.id);
     // A later location replaces a queued one; the callers' future stays.
     final job = queued == null
@@ -330,6 +330,14 @@ class MediaIdentificationService {
             byHand: byHand || fresh,
             fresh: fresh,
           );
+    // In place of a scan carried on in the background (issue #5334): it is
+    // that scan, started already, so leaving before it runs hands it back,
+    // and it finishes whether or not media are identified on opening.
+    if (carried != null && !fresh) {
+      job
+        ..started = true
+        ..byHand = true;
+    }
     // Re-inserting moves it to the newest end.
     _waiting[item.id] = job;
     _changed();

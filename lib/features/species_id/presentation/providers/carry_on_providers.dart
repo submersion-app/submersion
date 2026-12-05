@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -102,27 +103,47 @@ Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
   return null;
 }
 
-/// [storedVideoReaderOf] for the app, through [onDeviceVideoPathOf]. A row
-/// linked only through a security-scoped bookmark (an iOS file from Files
-/// keeps no path) is read through its bookmark; one that no longer opens
-/// reads as nothing.
+/// [storedVideoReaderOf] for the app, through [onDeviceVideoPathOf]; when
+/// that finds no copy, a row linked through a security-scoped bookmark (an
+/// iOS file from Files keeps no path, and a macOS path may have moved) is
+/// read through its bookmark, and one that no longer opens reads as
+/// nothing.
 Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) async {
   final access = ref.read(videoFileAccessProvider);
-  final bookmark = item.bookmarkRef;
-  if (item.localPath == null &&
-      bookmark != null &&
-      bookmark.isNotEmpty &&
-      ref.read(videoBookmarksApplyProvider)) {
-    return <T>(Future<T> Function(String path) read) =>
-        access<T>(bookmarkRef: bookmark, read: read);
-  }
-  return storedVideoReaderOf(
+  final found = await storedVideoReaderOf(
     item,
     pathOf: (item) => onDeviceVideoPathOf(ref, item),
     access: <T>(String path, Future<T> Function(String path) read) =>
         access<T>(path: path, bookmarkRef: item.bookmarkRef, read: read),
   );
+  if (found != null) return found;
+  final bookmark = item.bookmarkRef;
+  if (bookmark == null ||
+      bookmark.isEmpty ||
+      !ref.read(videoBookmarksApplyProvider)) {
+    return null;
+  }
+  return <T>(Future<T> Function(String path) read) =>
+      access<T>(bookmarkRef: bookmark, read: read);
 }
+
+/// Runs [sweep] each time another logbook opens ([changes] of the database
+/// generation), so its unfinished scans carry on (issue #5334). The first
+/// logbook is swept by the launch steps.
+StreamSubscription<int> sweepOnEachLogbook(
+  Stream<int> changes,
+  Future<void> Function() sweep,
+) => changes.listen((_) => unawaited(sweep()));
+
+/// Holds [sweepOnEachLogbook] for the app, whether or not anything has read
+/// the identification service yet; the launch steps start it.
+final carryOnLogbookSweepProvider = Provider<void>((ref) {
+  final subscription = sweepOnEachLogbook(
+    DatabaseService.instance.generationChanges,
+    () => resumeUnfinishedScansAtLaunch(ref.container),
+  );
+  ref.onDispose(subscription.cancel);
+});
 
 /// The moment this device first carried scans on ([carryOnCutoff]), worked
 /// out once per app session, so sweeps that overlap (the launch's and a
@@ -211,6 +232,8 @@ Future<void> initCarryOnCutoffAtLaunch(ProviderContainer container) async {
 /// left unfinished (issue #5334). Never throws.
 Future<void> resumeUnfinishedScansAtLaunch(ProviderContainer container) async {
   if (!marineLifeIdEnabled) return;
+  // From here each logbook opened later is swept too.
+  container.read(carryOnLogbookSweepProvider);
   try {
     final queued = await container.read(unfinishedScanResumerProvider)();
     if (queued > 0) _log.info('Carrying on $queued unfinished video scans');

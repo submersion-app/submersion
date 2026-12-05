@@ -408,12 +408,6 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         boxLimit: () => ref.read(boxLimitNotifierProvider),
       );
       ref.onDispose(service.dispose);
-      // Each logbook opened later carries on its own unfinished scans; the
-      // first is carried on by the launch steps (issue #5334).
-      final generations = DatabaseService.instance.generationChanges.listen(
-        (_) => unawaited(resumeUnfinishedScansAtLaunch(ref.container)),
-      );
-      ref.onDispose(generations.cancel);
       return service;
     });
 
