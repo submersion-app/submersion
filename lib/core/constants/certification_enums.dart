@@ -38,6 +38,12 @@ enum CertificationAgency {
     return null;
   }
 
+  /// The bundled logo for this agency, or null for [other] (issue #5349).
+  /// Every file is a full-colour mark made to sit on white.
+  String? get logoAsset => this == CertificationAgency.other
+      ? null
+      : 'assets/certification_agencies/$name.png';
+
   /// Primary brand color for this agency
   Color get primaryColor => switch (this) {
     CertificationAgency.padi => const Color(0xFF004990),
