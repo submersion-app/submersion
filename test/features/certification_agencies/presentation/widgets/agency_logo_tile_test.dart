@@ -114,8 +114,35 @@ void main() {
     expect(_tileDecoration(tester).color, isNot(AppColors.logoPlate));
   });
 
-  testWidgets('the tile stays white in dark mode', (tester) async {
+  testWidgets('the tile appears only once the logo has decoded, and stays '
+      'white in dark mode', (tester) async {
+    // Start cold: an earlier test may have left the logo in the cache.
+    imageCache
+      ..clear()
+      ..clearLiveImages();
+    addTearDown(
+      () => imageCache
+        ..clear()
+        ..clearLiveImages(),
+    );
     await _pump(tester, CertificationAgency.dan.name, theme: submersionDark);
+
+    // No empty white square before the first frame, and the box keeps its
+    // size.
+    expect(
+      find.descendant(
+        of: find.byType(AgencyLogoTile),
+        matching: find.byType(DecoratedBox),
+      ),
+      findsNothing,
+    );
+    expect(tester.getSize(find.byType(AgencyLogoTile)), const Size(48, 48));
+
+    await tester.runAsync(() async {
+      final element = find.byType(Image).evaluate().single;
+      await precacheImage((element.widget as Image).image, element);
+    });
+    await tester.pump();
 
     expect(_tileDecoration(tester).color, AppColors.logoPlate);
   });

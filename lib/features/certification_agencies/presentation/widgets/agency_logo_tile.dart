@@ -47,7 +47,8 @@ class AgencyLogoTile extends StatelessWidget {
 
   /// The white tile is drawn in the image's frame builder, so an unreadable
   /// logo short-circuits to the bare badge rather than a badge framed in
-  /// white.
+  /// white, and the tile only appears once the logo has decoded, never as
+  /// an empty white square. The box keeps its size meanwhile.
   Widget _buildLogo(BuildContext context, String asset) {
     final outline = Theme.of(context).colorScheme.outlineVariant;
     return Image.asset(
@@ -55,17 +56,19 @@ class AgencyLogoTile extends StatelessWidget {
       fit: BoxFit.contain,
       excludeFromSemantics: true,
       frameBuilder: (context, image, frame, wasSynchronouslyLoaded) =>
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: AppColors.logoPlate,
-              borderRadius: BorderRadius.circular(radius),
-              border: Border.all(color: outline),
+          frame == null && !wasSynchronouslyLoaded
+          ? const SizedBox.expand()
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.logoPlate,
+                borderRadius: BorderRadius.circular(radius),
+                border: Border.all(color: outline),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.s4),
+                child: image,
+              ),
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.s4),
-              child: image,
-            ),
-          ),
       errorBuilder: (context, error, stackTrace) => _buildBadge(context),
     );
   }
