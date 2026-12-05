@@ -5,13 +5,17 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 /// the scalar primary-role columns older app versions still write, and the
 /// merges the importers and the dive merge use.
 ///
-/// Canonical order needs no database: built-in ids in [DiveRole.builtInIds]
-/// order, then every other id ascending, with the generic Buddy role last of
-/// all. Every device therefore agrees on a set's primary role, which is what
-/// the scalar columns hold, and a set that names anything more specific than
-/// Buddy keeps that as the role older app versions display.
+/// Canonical order needs no database: Other Diver first, then the other
+/// built-in ids in [DiveRole.builtInIds] order, then every other id
+/// ascending, with the generic Buddy role last of all. Every device
+/// therefore agrees on a set's primary role, which is what the scalar
+/// columns hold, and a set that names anything more specific than Buddy
+/// keeps that as the role older app versions display. Other Diver leads so
+/// the scalar alone says whether someone was not the diver's buddy, which
+/// the buddy statistics read (issue #5361).
 abstract final class DiveRoleSet {
   static int _rank(String id) {
+    if (id == DiveRole.otherDiverId) return -1;
     if (id == DiveRole.buddyId) return DiveRole.builtInIds.length + 1;
     final index = DiveRole.builtInIds.indexOf(id);
     return index < 0 ? DiveRole.builtInIds.length : index;
@@ -23,17 +27,19 @@ abstract final class DiveRoleSet {
   }
 
   /// [ids] deduped, blanks dropped, in canonical order, with Solo dropped
-  /// when it sits beside any other role.
+  /// when it sits beside any other role and Buddy dropped beside Other
+  /// Diver (someone on the dive who was not the diver's buddy).
   static List<String> normalize(Iterable<String> ids) {
     final sorted = ids.where((id) => id.isNotEmpty).toSet().toList()
       ..sort(compare);
-    if (sorted.length > 1 && sorted.contains(DiveRole.soloId)) {
-      return List.unmodifiable([
-        for (final id in sorted)
-          if (id != DiveRole.soloId) id,
-      ]);
-    }
-    return List.unmodifiable(sorted);
+    final dropSolo = sorted.length > 1 && sorted.contains(DiveRole.soloId);
+    final dropBuddy = sorted.contains(DiveRole.otherDiverId);
+    return List.unmodifiable([
+      for (final id in sorted)
+        if (!(dropSolo && id == DiveRole.soloId) &&
+            !(dropBuddy && id == DiveRole.buddyId))
+          id,
+    ]);
   }
 
   /// [normalize] for a buddy link, which always carries a role.
@@ -93,7 +99,9 @@ abstract final class DiveRoleSet {
   }
 
   /// The picker rule: [id] flips in [current]; ticking Solo clears every
-  /// other role and ticking anything else clears Solo.
+  /// other role and ticking anything else clears Solo. Buddy and Other
+  /// Diver clear each other: ticking Buddy removes Other Diver here, and
+  /// [normalize] drops Buddy when Other Diver is ticked.
   static List<String> toggle(Iterable<String> current, String id) {
     final set = current.toSet();
     if (set.contains(id)) {
@@ -106,6 +114,7 @@ abstract final class DiveRoleSet {
       set
         ..remove(DiveRole.soloId)
         ..add(id);
+      if (id == DiveRole.buddyId) set.remove(DiveRole.otherDiverId);
     }
     return normalize(set);
   }
