@@ -43,9 +43,13 @@ void main() {
       );
     });
 
-    test('WebDAV with no folder known names the backup folder alone', () {
-      expect(place(AccountKind.webdav), 'In Submersion Backups');
+    test('WebDAV with an empty folder names the backup folder alone', () {
       expect(place(AccountKind.webdav, webDav('')), 'In Submersion Backups');
+    });
+
+    test('WebDAV with no location known names no folder', () {
+      expect(place(AccountKind.webdav), isNull);
+      expect(place(AccountKind.webdav, s3('x/')), isNull);
     });
 
     test('S3 names the bucket and the prefix', () {
@@ -56,11 +60,11 @@ void main() {
       expect(place(AccountKind.s3, s3('')), 'In dives/Submersion Backups');
     });
 
-    test('S3 with no location known names the backup folder alone', () {
-      expect(place(AccountKind.s3), 'In Submersion Backups');
+    test('S3 with no location known names no folder', () {
+      expect(place(AccountKind.s3), isNull);
     });
 
-    test("Dropbox names the app folder", () {
+    test('Dropbox names the app folder', () {
       expect(
         place(AccountKind.dropbox),
         'In Apps/Submersion/Submersion Backups',
@@ -92,7 +96,11 @@ void main() {
         final localized = lookupAppLocalizations(locale);
         for (final kind in AccountKind.values) {
           if (kind == AccountKind.adobeLightroom) continue;
-          final text = backupCopyPlaceText(localized, kind, webDav('x'));
+          final text = backupCopyPlaceText(
+            localized,
+            kind,
+            kind == AccountKind.s3 ? s3('x/') : webDav('x'),
+          );
           expect(text, isNotNull, reason: '$locale $kind');
           expect(text!.trim(), isNotEmpty, reason: '$locale $kind');
         }

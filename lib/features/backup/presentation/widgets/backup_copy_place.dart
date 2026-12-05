@@ -12,9 +12,9 @@ const _dropboxAppFolder = 'Apps/Submersion';
 /// looked in the wrong folder, or in a Drive that never lists them.
 ///
 /// [location] is the copy row's own server location, which places a WebDAV
-/// copy under its sync folder and an S3 copy in its bucket and prefix; the
-/// line falls back to the backup folder's name alone without it. Null for a
-/// kind that holds no backups.
+/// copy under its sync folder and an S3 copy in its bucket and prefix. Null
+/// for a kind that holds no backups, and for a WebDAV or S3 copy whose
+/// location is not known.
 String? backupCopyPlaceText(
   AppLocalizations l10n,
   AccountKind kind,
@@ -24,14 +24,14 @@ String? backupCopyPlaceText(
   String inFolder(String parent) =>
       l10n.settings_backups_copyFolder(_join(parent, backups));
   return switch (kind) {
-    AccountKind.webdav => inFolder(
-      location is WebDavAccountLocation ? location.folder : '',
-    ),
-    AccountKind.s3 => inFolder(
+    // Without its location the parent folder is unknown, and a bare
+    // "Submersion Backups" would send the diver to the wrong place.
+    AccountKind.webdav =>
+      location is WebDavAccountLocation ? inFolder(location.folder) : null,
+    AccountKind.s3 =>
       location is S3AccountLocation
-          ? _join(location.bucket, location.folder)
-          : '',
-    ),
+          ? inFolder(_join(location.bucket, location.folder))
+          : null,
     AccountKind.dropbox => inFolder(_dropboxAppFolder),
     AccountKind.git => inFolder(''),
     AccountKind.googledrive => l10n.settings_backups_copyHiddenGoogleDrive,

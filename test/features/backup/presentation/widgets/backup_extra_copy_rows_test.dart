@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
+import 'package:submersion/core/services/accounts/account_location.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
 import 'package:submersion/core/services/accounts/account_usage_service.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
@@ -38,11 +39,24 @@ final _groups = groupAccounts(
     _row('gd-row', AccountKind.googledrive, 'Google Drive'),
     _row('git-row', AccountKind.git, 'diver/backups @ github.com'),
     _row('db-row', AccountKind.dropbox, 'Dropbox'),
+    ConnectedAccount(
+      id: 'dav-row',
+      kind: AccountKind.webdav,
+      label: 'diver @ dav.example.com',
+      createdAt: _t,
+      updatedAt: _t,
+      location: const WebDavAccountLocation(
+        serverUrl: 'https://dav.example.com',
+        username: 'diver',
+        folder: 'Backups',
+      ),
+    ),
   ],
   statusById: const {
     'gd-row': AccountStatus.signedIn,
     'git-row': AccountStatus.signedIn,
     'db-row': AccountStatus.signedIn,
+    'dav-row': AccountStatus.signedIn,
   },
   localLocationById: const {},
   usagesOf: (a) => a.id == 'gd-row'
@@ -141,6 +155,19 @@ void main() {
       find.descendant(
         of: find.byKey(const Key('backup-extra-copy-git-row')),
         matching: find.text('In Submersion Backups'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets("names an extra WebDAV copy's folder from its own row", (
+    tester,
+  ) async {
+    await pumpRows(tester, extras: '[{"id":"dav-row","kind":"webdav"}]');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('backup-extra-copy-dav-row')),
+        matching: find.text('In Backups/Submersion Backups'),
       ),
       findsOneWidget,
     );
