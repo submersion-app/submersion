@@ -61,9 +61,11 @@ class GearItemDetailsEditor extends ConsumerStatefulWidget {
 class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   EditSession<EquipmentItem> get _session => widget.session;
 
-  late final _brand = _bind(gearBrandField);
-  late final _model = _bind(gearModelField);
-  late final _serial = _bind(gearSerialField);
+  // Built in initState, never lazily: a wanted item hides its serial, and
+  // a binding first made in dispose would listen to a session already gone.
+  late final FieldTextBinding<EquipmentItem, String?> _brand;
+  late final FieldTextBinding<EquipmentItem, String?> _model;
+  late final FieldTextBinding<EquipmentItem, String?> _serial;
   late final TextEditingController _price;
   late final TextEditingController _currency;
 
@@ -82,6 +84,9 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   @override
   void initState() {
     super.initState();
+    _brand = _bind(gearBrandField);
+    _model = _bind(gearModelField);
+    _serial = _bind(gearSerialField);
     final price = _session.valueOf(gearPriceField);
     _initialCurrency = price.currency;
     // The field opens on the last readable price, so nothing unreadable is
