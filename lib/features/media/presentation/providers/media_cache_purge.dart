@@ -39,7 +39,10 @@ Future<void> purgeMediaCaches(
   }
   for (final item in purged) {
     await thumbnails.remove(item);
-    await galleryThumbnails?.remove(item);
+    // Copies are kept, and keyed, only for rows with a Photos asset.
+    if (item.platformAssetId?.isNotEmpty ?? false) {
+      await galleryThumbnails?.remove(item);
+    }
   }
   if (store == null || hashStillReferenced == null) return;
   final hashes = {

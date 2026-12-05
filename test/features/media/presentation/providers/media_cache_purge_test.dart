@@ -192,4 +192,33 @@ void main() {
 
     expect(await gallery.cached(row, 800, 800), isNull);
   });
+
+  test(
+    'does not look for Photos copies of a row with no Photos asset',
+    () async {
+      final gallery = _CountingCopies(store);
+      final a = photo('a', writePng('a.png'));
+
+      await purgeMediaCaches(
+        [a],
+        thumbnails: thumbnails,
+        galleryThumbnails: gallery,
+        memo: memo,
+      );
+
+      expect(gallery.removals, 0);
+    },
+  );
+}
+
+/// Photos copies that count the rows they are asked to remove.
+class _CountingCopies extends GalleryDiskThumbnails {
+  _CountingCopies(MediaCacheStore store) : super(store: () async => store);
+  var removals = 0;
+
+  @override
+  Future<void> remove(MediaItem item) {
+    removals++;
+    return super.remove(item);
+  }
 }

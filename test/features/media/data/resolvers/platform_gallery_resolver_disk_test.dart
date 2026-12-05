@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' show Size;
@@ -64,6 +65,7 @@ void main() {
     Future<void> Function(MediaItem item)? onDropped,
     GalleryAssetReader? reader,
     GalleryDiskThumbnails? diskCopies,
+    Duration? checkTimeout,
   }) => PlatformGalleryResolver(
     localDeviceId: () async => 'this-device',
     resolutionService: AssetResolutionService(
@@ -80,6 +82,7 @@ void main() {
     onOriginChecked:
         onChecked ?? (item, verdict) async => checked.add((item.id, verdict)),
     onThumbnailDropped: onDropped ?? (item) async => dropped.add(item.id),
+    checkTimeout: checkTimeout ?? const Duration(seconds: 30),
   );
 
   MediaItem row({
@@ -452,6 +455,47 @@ void main() {
       },
     );
   });
+
+  // Second extra-high review of PR #5341.
+  group('second extra-high review', () {
+    test('a tile asking while another is writing the same copy waits for '
+        'it rather than asking Photos again', () async {
+      final copies = _HeldPut(store);
+      final resolver = session(diskCopies: copies);
+
+      final first = resolver.resolveTileThumbnail(row(), target: target);
+      await copies.putStarted.future;
+      final second = resolver.resolveTileThumbnail(row(), target: target);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      copies.release.complete();
+      final results = await Future.wait([first, second]);
+
+      expect(gallery.thumbnailReads, 1);
+      expect(results, everyElement(isA<FileData>()));
+    });
+
+    test('a check that never answers is given up, and asked again for the '
+        'next copy', () async {
+      final first = session();
+      await first.resolveTileThumbnail(row(), target: target);
+      await first.resolveTileThumbnail(row(), target: const Size(1600, 1600));
+      gallery.modifiedAtById['A-1'] = DateTime.now().add(
+        const Duration(minutes: 5),
+      );
+
+      final later = session(
+        reader: _ModifiedHangsOnce(gallery),
+        checkTimeout: const Duration(milliseconds: 50),
+      );
+      await later.resolveTileThumbnail(row(), target: target);
+      await later.originChecks;
+      expect(dropped, isEmpty);
+      await later.resolveTileThumbnail(row(), target: const Size(1600, 1600));
+      await later.originChecks;
+
+      expect(dropped, ['m-A-1']);
+    });
+  });
 }
 
 /// The library, except that the first existence check says the photo is
@@ -545,4 +589,48 @@ class _FirstPutFails extends GalleryDiskThumbnails {
     _failed = true;
     return null;
   }
+}
+
+/// Disk copies whose writes wait for [release], saying when the first one
+/// starts.
+class _HeldPut extends GalleryDiskThumbnails {
+  _HeldPut(MediaCacheStore store) : super(store: () async => store);
+  final putStarted = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<File?> put(
+    MediaItem item,
+    int width,
+    int height,
+    Uint8List bytes,
+  ) async {
+    if (!putStarted.isCompleted) putStarted.complete();
+    await release.future;
+    return super.put(item, width, height, bytes);
+  }
+}
+
+/// The library, except that the first modification lookup never answers.
+class _ModifiedHangsOnce implements GalleryAssetReader {
+  _ModifiedHangsOnce(this.inner);
+  final GalleryAssetReader inner;
+  var _hung = false;
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) {
+    if (_hung) return inner.modifiedAt(assetId);
+    _hung = true;
+    return Completer<DateTime?>().future;
+  }
+
+  @override
+  Future<bool> exists(String assetId) => inner.exists(assetId);
+
+  @override
+  Future<Uint8List?> thumbnailBytes(String assetId, int width, int height) =>
+      inner.thumbnailBytes(assetId, width, height);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

@@ -93,6 +93,7 @@ class PlatformGalleryResolver
     Future<void> Function(MediaItem item, VerifyResult verdict)?
     onOriginChecked,
     Future<void> Function(MediaItem item)? onThumbnailDropped,
+    Duration checkTimeout = const Duration(seconds: 30),
   }) : _resolutionService = resolutionService,
        _thumbnailCache = thumbnailCache ?? GalleryThumbnailCache(),
        _hasPhotoLibrary = hasPhotoLibrary,
@@ -101,7 +102,18 @@ class PlatformGalleryResolver
        _localDeviceId = localDeviceId,
        _diskThumbnails = diskThumbnails,
        _onOriginChecked = onOriginChecked,
-       _onThumbnailDropped = onThumbnailDropped;
+       _onThumbnailDropped = onThumbnailDropped,
+       _checkTimeout = checkTimeout;
+
+  /// How long a row's check may take before it is given up. The checks run
+  /// one at a time, so one that never answers would hold up every later
+  /// check of the session.
+  final Duration _checkTimeout;
+
+  /// Disk misses being fetched and written, by disk key, so a tile asking
+  /// for a copy another is writing waits for it instead of asking Photos
+  /// again.
+  final Map<String, Future<MediaSourceData>> _misses = {};
 
   /// Copies of grid tiles' thumbnails on disk (issue #5332). Null leaves a
   /// tile asking the library every time, as before.
@@ -343,11 +355,33 @@ class PlatformGalleryResolver
         );
       }
     }
-    // A copy is written only from what the library hands over now. Bytes
-    // held in memory may predate an edit, and written out they would carry
-    // a new time and pass every later check. While copies are written they
-    // are let go and read again; while they cannot be, they are served as
-    // they are and not written.
+    final inFlight = _misses[key];
+    if (inFlight != null) return inFlight;
+    final miss = _fetchAndKeep(item, target, disk, key);
+    _misses[key] = miss;
+    try {
+      return await miss;
+    } finally {
+      if (identical(_misses[key], miss)) _misses.remove(key);
+    }
+  }
+
+  /// A disk miss: [item]'s thumbnail from the library, kept as its copy
+  /// under [key].
+  ///
+  /// A copy is written only from what the library hands over now. Bytes
+  /// held in memory may predate an edit, and written out they would carry a
+  /// new time and pass every later check. While copies are written they are
+  /// let go and read again; while they cannot be, they are served as they
+  /// are and not written.
+  Future<MediaSourceData> _fetchAndKeep(
+    MediaItem item,
+    Size target,
+    GalleryDiskThumbnails disk,
+    String key,
+  ) async {
+    final width = target.width.toInt();
+    final height = target.height.toInt();
     final bytesKey = _bytesKey(item, width, height);
     var held = _thumbnailCache.containsKey(bytesKey);
     if (held && _copiesWritten) {
@@ -408,7 +442,7 @@ class PlatformGalleryResolver
     final rowKey = _rowKey(item);
     final pending = _rowChecks[rowKey] ??= _checkRow(item);
     try {
-      final row = await pending;
+      final row = await pending.timeout(_checkTimeout);
       _rowResults[rowKey] = row;
       if (!row.available) {
         await _diskThumbnails?.remove(item);

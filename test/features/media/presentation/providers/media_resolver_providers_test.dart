@@ -12,7 +12,9 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
+import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
@@ -286,27 +288,30 @@ void main() {
           _StubPicker(supportsGalleryBrowsing: true),
         ),
         galleryDiskThumbnailsProvider.overrideWithValue(_OneCopy(copy)),
+        // The check behind the copy answers here and now, so it does not
+        // reach the process-wide cache database after the test.
+        assetResolutionServiceProvider.overrideWithValue(_DeniedResolution()),
       ],
     );
     addTearDown(container.dispose);
+    final resolver = container.read(platformGalleryResolverProvider);
 
-    final data = await container
-        .read(platformGalleryResolverProvider)
-        .resolveTileThumbnail(
-          MediaItem(
-            id: 'g1',
-            mediaType: MediaType.photo,
-            sourceType: MediaSourceType.platformGallery,
-            platformAssetId: 'A',
-            takenAt: DateTime(2026),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-          ),
-          target: const Size(400, 400),
-        );
+    final data = await resolver.resolveTileThumbnail(
+      MediaItem(
+        id: 'g1',
+        mediaType: MediaType.photo,
+        sourceType: MediaSourceType.platformGallery,
+        platformAssetId: 'A',
+        takenAt: DateTime(2026),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      ),
+      target: const Size(400, 400),
+    );
 
     expect(data, isA<FileData>());
     expect((data as FileData).file.path, copy.path);
+    await resolver.originChecks;
   });
 
   group('platformGalleryResolverProvider photo library wiring', () {
@@ -363,4 +368,12 @@ class _OneCopy extends GalleryDiskThumbnails {
 
   @override
   Future<File?> cached(MediaItem item, int width, int height) async => copy;
+}
+
+/// Asset resolution that answers every row with access denied, touching
+/// no database.
+class _DeniedResolution extends Fake implements AssetResolutionService {
+  @override
+  Future<ResolutionResult> resolveAssetId(MediaItem item) async =>
+      const ResolutionResult(status: ResolutionStatus.accessDenied);
 }
