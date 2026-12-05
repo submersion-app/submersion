@@ -572,6 +572,37 @@ void main() {
         expect(container.read(equipmentFilterProvider).serviceDueWithinDays, 7);
       });
 
+      testWidgets('typing past the range one key at a time keeps the window', (
+        tester,
+      ) async {
+        _useTallSurface(tester);
+        final container = await _container(
+          filter: const EquipmentFilterState(
+            serviceDue: ServiceDueFilter.withinDays,
+            serviceDueWithinDays: 30,
+          ),
+        );
+
+        await _openSheet(tester, container);
+        // As a diver types it: 4, 40 and 400 are each valid on the way to an
+        // invalid 4000, which must not leave the window at 400.
+        for (final text in ['4', '40', '400', '4000']) {
+          await tester.enterText(field, text);
+          await tester.pump();
+        }
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Enter a whole number from 1 to 3650'),
+          findsOneWidget,
+        );
+        await tester.tap(apply);
+        await tester.pumpAndSettle();
+        expect(
+          container.read(equipmentFilterProvider).serviceDueWithinDays,
+          30,
+        );
+      });
+
       testWidgets('the field takes digits only', (tester) async {
         _useTallSurface(tester);
         final container = await _container();

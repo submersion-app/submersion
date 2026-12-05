@@ -140,6 +140,10 @@ final equipmentQueryEntity = QueryEntity(
     // the same cache, worked out when the query runs so a saved "within 14
     // days" stays relative. SQLite's integer division truncates toward
     // zero, as ServiceClockStatus.daysUntilDue (Duration.inDays) does.
+    // "Now" is SQLite's clock in whole seconds when the query runs, not the
+    // instant the cache (or the agent overlay) evaluated the clocks: a few
+    // seconds apart, which can move a value only for a clock due within
+    // seconds of a whole-day boundary.
     const QueryField(
       key: 'serviceDueInDays',
       type: FieldType.number,

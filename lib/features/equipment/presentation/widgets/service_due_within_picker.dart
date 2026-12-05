@@ -9,9 +9,11 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// preset chips, a whole-number field for any other value, and a line
 /// saying what the list will hold.
 ///
-/// [days] is the last valid window. A preset or a valid typed value calls
-/// [onChanged]; an invalid entry shows an error under the field and leaves
-/// [days] as it was, so Apply never writes a window outside the range.
+/// [days] is the window in force. A preset or a valid typed value calls
+/// [onChanged]. An invalid entry shows an error under the field and restores
+/// the window the diver had when they started typing: typed one key at a
+/// time, "4000" passes through a valid 400 on the way, which must not stick.
+/// Leaving the field with invalid text puts that window's number back.
 class ServiceDueWithinPicker extends StatefulWidget {
   final int days;
   final ValueChanged<int> onChanged;
@@ -30,12 +32,34 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
   late final TextEditingController _controller = TextEditingController(
     text: '${widget.days}',
   );
+  final FocusNode _focus = FocusNode();
   bool _invalid = false;
+
+  /// The window when the current edit began.
+  late int _beforeEdit = widget.days;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_focusChanged);
+  }
 
   @override
   void dispose() {
+    _focus.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _focusChanged() {
+    if (_focus.hasFocus) {
+      _beforeEdit = widget.days;
+    } else if (_invalid) {
+      setState(() {
+        _controller.text = '${widget.days}';
+        _invalid = false;
+      });
+    }
   }
 
   void _choosePreset(int days) {
@@ -43,6 +67,7 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
       _controller.text = '$days';
       _invalid = false;
     });
+    _beforeEdit = days;
     widget.onChanged(days);
   }
 
@@ -53,7 +78,7 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
         days >= kServiceDueWithinMinDays &&
         days <= kServiceDueWithinMaxDays;
     setState(() => _invalid = !valid);
-    if (valid) widget.onChanged(days);
+    widget.onChanged(valid ? days : _beforeEdit);
   }
 
   @override
@@ -89,6 +114,7 @@ class _ServiceDueWithinPickerState extends State<ServiceDueWithinPicker> {
               child: TextField(
                 key: const ValueKey('equipment_filter_serviceDueWithin_field'),
                 controller: _controller,
+                focusNode: _focus,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 decoration: InputDecoration(
