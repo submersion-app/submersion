@@ -33,10 +33,10 @@ import 'package:submersion/core/platform/desktop_target_platform.dart';
 /// Wraps content with a desktop drag-and-drop target that navigates to the
 /// import wizard when a supported file is dropped.
 ///
-/// Photos and videos are not dive logs. Dropped on a dive or a site they
-/// open that record's media importer (issue #2488); dropped anywhere else
-/// they open the Media section's library importer, which matches each file
-/// to a dive by its capture time (issue #5374; see
+/// Photos and videos are not dive logs. Dropped on a dive, a site or a gear
+/// item they go to that record's media importer (issue #2488); dropped
+/// anywhere else they open the Media section's library importer, which
+/// matches each file to a dive by its capture time (issue #5374; see
 /// [mediaDropDestinationFor]). A drop mixing both kinds sends each kind its
 /// own way, the media first.
 ///

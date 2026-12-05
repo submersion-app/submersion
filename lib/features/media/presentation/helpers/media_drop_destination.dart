@@ -12,9 +12,9 @@ import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.d
 /// Where photos and videos dropped onto the app window are imported.
 ///
 /// A null [target] is the Media section's library importer, which matches
-/// each file to a dive by its capture time. A non-null one is the dive or
-/// site on screen, which owns the files the way it does when its own "add
-/// photos" action is used.
+/// each file to a dive by its capture time. A non-null one is the dive,
+/// site or gear item on screen, which owns the files the way it does when
+/// its own "add photos" action is used.
 class MediaDropDestination extends Equatable {
   const MediaDropDestination({this.target});
 
