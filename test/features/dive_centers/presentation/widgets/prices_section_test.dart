@@ -137,6 +137,8 @@ void main() {
     await tester.ensureVisible(add);
     await tester.tap(add);
     await tester.pumpAndSettle();
+    // A single dive is always per dive: no unit to pick.
+    expect(find.byKey(const ValueKey('price-unit')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('price-kind')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Dive package').last);

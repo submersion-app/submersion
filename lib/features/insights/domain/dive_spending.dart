@@ -66,9 +66,14 @@ class DiveSpending {
 /// each trip with trip money in that currency ([loggedDivesByTrip]), plus
 /// each dive with its own cost that is not on such a trip. A diver with
 /// thousands of dives and one costed trip sees what that trip's dives cost.
+///
+/// A trip's count holds its side trips' dives ([parentOfTrip] names each
+/// side trip's parent), so a side trip inside a trip with money in the same
+/// currency adds no dives of its own.
 DiveSpending buildDiveSpending({
   required List<SpendingSource> sources,
   required Map<String, int> loggedDivesByTrip,
+  Map<String, String> parentOfTrip = const {},
   required String defaultCurrency,
 }) {
   final byCurrency = <String, List<SpendingSource>>{};
@@ -86,12 +91,21 @@ DiveSpending buildDiveSpending({
       for (final s in list)
         if (s.diveId == null && s.tripId != null) s.tripId!,
     };
+    // The trips whose dives are counted whole: those with money, less side
+    // trips whose parent is counted (its count holds theirs).
+    final counted = {
+      for (final t in trips)
+        if (!trips.contains(parentOfTrip[t])) t,
+    };
+    bool covered(String? trip) =>
+        trip != null &&
+        (counted.contains(trip) || counted.contains(parentOfTrip[trip]));
     final ownDives = {
       for (final s in list)
-        if (s.diveId != null && !trips.contains(s.tripId)) s.diveId!,
+        if (s.diveId != null && !covered(s.tripId)) s.diveId!,
     };
     final dives =
-        trips.fold<int>(0, (n, t) => n + (loggedDivesByTrip[t] ?? 0)) +
+        counted.fold<int>(0, (n, t) => n + (loggedDivesByTrip[t] ?? 0)) +
         ownDives.length;
     final years = <int, double>{};
     final centers = <String?, double>{};

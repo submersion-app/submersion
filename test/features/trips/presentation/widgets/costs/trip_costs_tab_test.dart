@@ -14,6 +14,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_costs_sittin
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_estimate_sheet.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_line_sheet.dart';
 import 'package:submersion/features/trips/presentation/widgets/costs/trip_costs_tab.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -226,5 +227,35 @@ void main() {
       ('rental', 5),
     ]);
     expect(added!.every((l) => l.status == TripCostStatus.planned), isTrue);
+  });
+
+  testWidgets('a planned line made paid in the sheet is paid today', (
+    tester,
+  ) async {
+    TripCostEdit? edit;
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => edit = await showTripCostLineSheet(
+            context,
+            trip: _trip,
+            diverId: 'd1',
+            editing: _line('n', 'Nitrox', 8, status: TripCostStatus.planned),
+            currency: 'EUR',
+          ),
+          child: const Text('open'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paid'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cost-save')));
+    await tester.pumpAndSettle();
+    final now = DateTime.now();
+    expect(edit!.cost.status, TripCostStatus.paid);
+    expect(edit!.cost.paidOn, DateTime.utc(now.year, now.month, now.day));
   });
 }

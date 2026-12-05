@@ -12,6 +12,12 @@ enum PriceKind {
   course,
   custom;
 
+  /// Whether a price of this kind is always charged per [defaultUnit]: a
+  /// single dive is per dive and a package is the whole package, because
+  /// the per-dive price and the trip estimate read their amounts that way.
+  bool get fixesUnit =>
+      this == PriceKind.singleDive || this == PriceKind.divePackage;
+
   /// The unit a new price of this kind starts with.
   PriceUnit get defaultUnit => switch (this) {
     PriceKind.singleDive => PriceUnit.perDive,

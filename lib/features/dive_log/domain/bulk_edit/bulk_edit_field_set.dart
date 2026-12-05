@@ -193,8 +193,10 @@ DivesCompanion buildScalarCompanion(
       BulkField.boatName => c.copyWith(boatName: Value(i.boatName)),
       BulkField.boatCaptain => c.copyWith(boatCaptain: Value(i.boatCaptain)),
       BulkField.cost => c.copyWith(cost: Value(i.cost)),
+      // Only a three-letter code: anything else would group as a currency
+      // of its own in every total, so it leaves the diver's default.
       BulkField.costCurrency => c.copyWith(
-        costCurrency: Value(i.costCurrency?.trim().toUpperCase()),
+        costCurrency: Value(_currencyCodeOrNull(i.costCurrency)),
       ),
       BulkField.trip => c.copyWith(tripId: Value(i.tripId)),
       BulkField.rating => c.copyWith(rating: Value(i.rating)),
@@ -286,4 +288,12 @@ DivesCompanion buildScalarCompanion(
     };
   }
   return c;
+}
+
+final RegExp _currencyCode = RegExp(r'^[A-Z]{3}$');
+
+/// [code] trimmed and upper-cased when it is an ISO 4217 shape, else null.
+String? _currencyCodeOrNull(String? code) {
+  final c = code?.trim().toUpperCase();
+  return c != null && _currencyCode.hasMatch(c) ? c : null;
 }

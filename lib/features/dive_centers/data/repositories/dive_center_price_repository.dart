@@ -137,7 +137,9 @@ class DiveCenterPriceRepository {
         diveCount: Value(
           price.kind == PriceKind.divePackage ? price.diveCount : null,
         ),
-        unit: Value(price.unit.name),
+        unit: Value(
+          (price.kind.fixesUnit ? price.kind.defaultUnit : price.unit).name,
+        ),
         amount: Value(price.amount),
         currency: Value(_trimmedOrNull(price.currency)?.toUpperCase()),
         notes: Value(price.notes.trim()),

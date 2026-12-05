@@ -28,7 +28,13 @@ class DiveSpendingRepository {
 
   /// The sources of [diverId]'s spending and the logged dives of each trip
   /// (its side trips' included), for the per-dive figure.
-  Future<({List<SpendingSource> sources, Map<String, int> loggedDivesByTrip})>
+  Future<
+    ({
+      List<SpendingSource> sources,
+      Map<String, int> loggedDivesByTrip,
+      Map<String, String> parentOfTrip,
+    })
+  >
   load(String diverId) async {
     final id = Variable<String>(diverId);
     final lines = await _db
@@ -72,6 +78,15 @@ class DiveSpendingRepository {
         )
         .get();
 
+    final parents = await _db
+        .customSelect(
+          'SELECT c.id AS child, p.id AS parent FROM trips c '
+          'JOIN trips p ON p.id = c.parent_trip_id '
+          'WHERE p.parent_trip_id IS NULL AND c.id <> p.id',
+          readsFrom: {_db.trips},
+        )
+        .get();
+
     SpendingSource source(QueryRow r, {String? diveId}) => SpendingSource(
       amount: (r.data['amount'] as num).toDouble(),
       currency: r.data['currency'] as String?,
@@ -88,6 +103,10 @@ class DiveSpendingRepository {
       ],
       loggedDivesByTrip: {
         for (final r in counts) r.data['trip_id'] as String: r.data['n'] as int,
+      },
+      parentOfTrip: {
+        for (final r in parents)
+          r.data['child'] as String: r.data['parent'] as String,
       },
     );
   }

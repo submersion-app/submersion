@@ -91,8 +91,11 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
   }
 
   void _setKind(PriceKind kind) => setState(() {
-    // The unit follows the kind until the diver picks one of their own.
-    if (_unit == _kind.defaultUnit) _unit = kind.defaultUnit;
+    // The unit follows the kind until the diver picks one of their own; a
+    // single dive and a package always take theirs.
+    if (kind.fixesUnit || _unit == _kind.defaultUnit) {
+      _unit = kind.defaultUnit;
+    }
     _kind = kind;
   });
 
@@ -135,7 +138,7 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
       kind: _kind,
       label: label.isEmpty ? null : label,
       diveCount: dives,
-      unit: _unit,
+      unit: _kind.fixesUnit ? _kind.defaultUnit : _unit,
       amount: amount,
       currency: _currency,
       notes: _notes.text.trim(),
@@ -233,25 +236,27 @@ class _PriceEditSheetState extends State<PriceEditSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: Spacing.s12),
-            DropdownButtonFormField<PriceUnit>(
-              key: const ValueKey('price-unit'),
-              initialValue: _unit,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: l10n.diveCenters_prices_unitLabel,
+            if (!_kind.fixesUnit) ...[
+              const SizedBox(height: Spacing.s12),
+              DropdownButtonFormField<PriceUnit>(
+                key: const ValueKey('price-unit'),
+                initialValue: _unit,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l10n.diveCenters_prices_unitLabel,
+                ),
+                items: [
+                  for (final unit in PriceUnit.values)
+                    DropdownMenuItem(
+                      value: unit,
+                      child: Text(priceUnitSuffix(l10n, unit)),
+                    ),
+                ],
+                onChanged: (unit) {
+                  if (unit != null) setState(() => _unit = unit);
+                },
               ),
-              items: [
-                for (final unit in PriceUnit.values)
-                  DropdownMenuItem(
-                    value: unit,
-                    child: Text(priceUnitSuffix(l10n, unit)),
-                  ),
-              ],
-              onChanged: (unit) {
-                if (unit != null) setState(() => _unit = unit);
-              },
-            ),
+            ],
             const SizedBox(height: Spacing.s12),
             TextField(
               controller: _notes,

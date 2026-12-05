@@ -45,6 +45,21 @@ void main() {
     expect(eur.perDive, closeTo(495 / 11, 1e-9));
   });
 
+  test('a side trip with money inside a paid parent counts once', () {
+    final spending = buildDiveSpending(
+      sources: [
+        _src(400, tripId: 'parent'),
+        _src(50, tripId: 'side'),
+        _src(45, tripId: 'side', diveId: 'own'),
+      ],
+      // The parent's count already holds its side trip's 3 dives.
+      loggedDivesByTrip: const {'parent': 8, 'side': 3},
+      parentOfTrip: const {'side': 'parent'},
+      defaultCurrency: 'EUR',
+    );
+    expect(spending.byCurrency.single.perDive, closeTo(495 / 8, 1e-9));
+  });
+
   test('years bucket by date and centres rank by total', () {
     final spending = buildDiveSpending(
       sources: [

@@ -24,6 +24,7 @@ final diveSpendingProvider = FutureProvider<DiveSpending>((ref) async {
   return buildDiveSpending(
     sources: data.sources,
     loggedDivesByTrip: data.loggedDivesByTrip,
+    parentOfTrip: data.parentOfTrip,
     defaultCurrency: fallback,
   );
 });

@@ -82,9 +82,10 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
     _status = c?.status ?? TripCostStatus.paid;
     _currency = c?.currency ?? widget.currency;
     _centerId = c?.diveCenterId;
-    // A line added as paid was paid when the trip began, unless the diver
-    // says otherwise.
-    _paidOn = c?.paidOn ?? _day(widget.trip.startDate);
+    // A line added as paid was paid when the trip began, and a planned line
+    // made paid here was paid today, unless the diver says otherwise.
+    _paidOn =
+        c?.paidOn ?? _day(c == null ? widget.trip.startDate : clock.now());
     _description = TextEditingController(text: c?.description ?? '');
     _quantity = TextEditingController(
       text: formatRoundedForInput(c?.quantity ?? 1, 2),

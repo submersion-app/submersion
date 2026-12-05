@@ -29,6 +29,17 @@ void main() {
     expect(c.diluentHe.value, 35);
   });
 
+  test('cost currency is kept only as a three-letter code (#5286)', () {
+    final good = buildScalarCompanion({
+      BulkField.costCurrency,
+    }, BulkScalarInputs(costCurrency: ' eur '));
+    expect(good.costCurrency.value, 'EUR');
+    final bad = buildScalarCompanion({
+      BulkField.costCurrency,
+    }, BulkScalarInputs(costCurrency: 'euro'));
+    expect(bad.costCurrency.value, isNull);
+  });
+
   test('an empty enabled set yields an all-absent companion', () {
     final c = buildScalarCompanion({}, BulkScalarInputs());
     expect(c.toColumns(false), isEmpty);

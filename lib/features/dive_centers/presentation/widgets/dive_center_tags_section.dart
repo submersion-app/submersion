@@ -14,6 +14,7 @@ import 'package:submersion/features/tags/presentation/widgets/tag_form_block.dar
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
+import 'package:submersion/shared/widgets/record_editing/sitting_load_failed.dart';
 
 /// Opens the dive centre list showing only the centres tagged [tag] (issue
 /// #5286), the centre twin of `openSitesWithTag`. The list's query is
@@ -77,6 +78,18 @@ class DiveCenterTagsSection extends ConsumerWidget {
     final title = l10n.diveLog_detail_section_tags;
 
     if (editing case final session?) {
+      // Not before the tags are read: a pick then would have nowhere to go.
+      if (diveCenterTagsList.failed(session)) {
+        return SittingLoadFailed(
+          onRetry: () => diveCenterTagsList.load(session),
+        );
+      }
+      if (diveCenterTagsList.current(session) == null) {
+        return const Padding(
+          padding: EdgeInsets.all(Spacing.s16),
+          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        );
+      }
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
         child: TagFormBlock(
