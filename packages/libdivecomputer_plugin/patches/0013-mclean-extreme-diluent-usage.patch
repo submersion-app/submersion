@@ -1,0 +1,65 @@
+diff --git a/src/mclean_extreme_parser.c b/src/mclean_extreme_parser.c
+index b9de495..5f1bc5c 100644
+--- a/src/mclean_extreme_parser.c
++++ b/src/mclean_extreme_parser.c
+@@ -56,6 +56,9 @@ struct mclean_extreme_parser_t {
+ 	unsigned int cached;
+ 	unsigned int ngasmixes;
+ 	unsigned int gasmix[NGASMIXES];
++	/* Submersion patch (McLean diluent): whether any sample breathed the
++	 * gas mix on the loop, which makes it the diluent. */
++	unsigned int loop[NGASMIXES];
+ };
+ 
+ static dc_status_t mclean_extreme_parser_get_datetime(dc_parser_t *abstract, dc_datetime_t *datetime);
+@@ -95,6 +98,7 @@ mclean_extreme_parser_create(dc_parser_t **out, dc_context_t *context, const uns
+ 	parser->ngasmixes = 0;
+ 	for (unsigned int i = 0; i < NGASMIXES; ++i) {
+ 		parser->gasmix[i] = INVALID;
++		parser->loop[i] = 0; /* Submersion patch (McLean diluent) */
+ 	}
+ 
+ 	*out = (dc_parser_t *)parser;
+@@ -204,7 +208,10 @@ mclean_extreme_parser_get_field(dc_parser_t *abstract, dc_field_type_t type, uns
+ 			*((unsigned int *)value) = parser->ngasmixes;
+ 			break;
+ 		case DC_FIELD_GASMIX:
+-			gasmix->usage = DC_USAGE_NONE;
++			/* Submersion patch (McLean diluent): a gas breathed on the loop
++			 * is the diluent, even if the diver later breathed it open
++			 * circuit. */
++			gasmix->usage = parser->loop[flags] ? DC_USAGE_DILUENT : DC_USAGE_NONE;
+ 			gasmix->helium = 0.01 * abstract->data[0x0001 + 1 + 2 * parser->gasmix[flags]];
+ 			gasmix->oxygen = 0.01 * abstract->data[0x0001 + 0 + 2 * parser->gasmix[flags]];
+ 			gasmix->nitrogen = 1.0 - gasmix->oxygen - gasmix->helium;
+@@ -237,6 +244,9 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
+ 	unsigned int ngasmixes = 0;
+ 	unsigned int gasmix[NGASMIXES] = {0};
+ 	unsigned int gasmix_previous = INVALID;
++	/* Submersion patch (McLean diluent): see mclean_extreme_parser_t.loop. */
++	unsigned int loop[NGASMIXES] = {0};
++	unsigned int current = INVALID;
+ 
+ 	const unsigned int interval = 10;
+ 	unsigned int time = 0;
+@@ -284,6 +294,12 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
+ 			sample.gasmix = idx;
+ 			if (callback) callback(DC_SAMPLE_GASMIX, &sample, userdata);
+ 			gasmix_previous = gasmix_id;
++			current = idx;
++		}
++
++		/* Submersion patch (McLean diluent) */
++		if (ccr && current != INVALID) {
++			loop[current] = 1;
+ 		}
+ 
+ 		if (ccr) {
+@@ -297,6 +313,7 @@ mclean_extreme_parser_samples_foreach(dc_parser_t *abstract, dc_sample_callback_
+ 	// Cache the data for later use.
+ 	for (unsigned int i = 0; i < ngasmixes; ++i) {
+ 		parser->gasmix[i] = gasmix[i];
++		parser->loop[i] = loop[i];
+ 	}
+ 	parser->ngasmixes = ngasmixes;
+ 	parser->cached = 1;

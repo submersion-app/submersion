@@ -421,6 +421,27 @@ if(WIN32)
     target_link_libraries(test_halcyon_symbios_trim PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
+# Issue #1801: the McLean Extreme tags the gas it breathed on the loop as
+# the diluent (fork patch 0013). Builds a record by hand; also goes through
+# the wrapper, the path download and re-parse share.
+add_executable(test_mclean_extreme_diluent_usage
+    test_mclean_extreme_diluent_usage.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_mclean_extreme_diluent_usage PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_mclean_extreme_diluent_usage PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_mclean_extreme_diluent_usage PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_mclean_extreme_diluent_usage PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
 # Regression test for issue #1223: a sample carrying two transmitter pressures
 # must keep both. Goes through the wrapper, since the loss was in its per-sample
 # accumulator rather than in libdivecomputer.
@@ -606,6 +627,7 @@ add_test(NAME test_shearwater_avelo_samples COMMAND test_shearwater_avelo_sample
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 add_test(NAME test_halcyon_symbios_trim COMMAND test_halcyon_symbios_trim)
+add_test(NAME test_mclean_extreme_diluent_usage COMMAND test_mclean_extreme_diluent_usage)
 add_test(NAME test_ratio_ix3m2_record_type COMMAND test_ratio_ix3m2_record_type)
 add_test(NAME test_cressi_leonardo_deco COMMAND test_cressi_leonardo_deco)
 add_test(NAME test_ble_connect_failure COMMAND test_ble_connect_failure)
