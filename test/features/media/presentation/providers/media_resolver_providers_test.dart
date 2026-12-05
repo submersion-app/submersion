@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +12,8 @@ import 'package:submersion/features/media/domain/entities/media_source_type.dart
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/photo_picker_providers.dart';
+import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 
@@ -266,6 +270,45 @@ void main() {
     });
   });
 
+  // The disk copies are what keeps a Photos library smooth to scroll (issue
+  // #5332); dropping them from the provider would pass every resolver test.
+  test('platformGalleryResolverProvider serves tiles from the disk '
+      'copies', () async {
+    final dir = Directory.systemTemp.createTempSync('provider_copies');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final copy = File(p.join(dir.path, 'copy.jpg'))..writeAsBytesSync([1]);
+    final container = ProviderContainer(
+      overrides: [
+        deviceCapabilitiesProvider.overrideWithValue(
+          DeviceCapabilities.web.copyWith(devicePhotoLibrary: true),
+        ),
+        photoPickerServiceProvider.overrideWithValue(
+          _StubPicker(supportsGalleryBrowsing: true),
+        ),
+        galleryDiskThumbnailsProvider.overrideWithValue(_OneCopy(copy)),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final data = await container
+        .read(platformGalleryResolverProvider)
+        .resolveTileThumbnail(
+          MediaItem(
+            id: 'g1',
+            mediaType: MediaType.photo,
+            sourceType: MediaSourceType.platformGallery,
+            platformAssetId: 'A',
+            takenAt: DateTime(2026),
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+          target: const Size(400, 400),
+        );
+
+    expect(data, isA<FileData>());
+    expect((data as FileData).file.path, copy.path);
+  });
+
   group('platformGalleryResolverProvider photo library wiring', () {
     for (final (deviceLibrary, browses) in [
       (true, true),
@@ -309,4 +352,15 @@ void main() {
       });
     }
   });
+}
+
+/// Disk copies holding [copy] for every request, writing nothing.
+class _OneCopy extends GalleryDiskThumbnails {
+  _OneCopy(this.copy)
+    : super(store: () async => throw StateError('no cache database'));
+
+  final File copy;
+
+  @override
+  Future<File?> cached(MediaItem item, int width, int height) async => copy;
 }

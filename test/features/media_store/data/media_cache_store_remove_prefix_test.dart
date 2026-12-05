@@ -73,4 +73,29 @@ void main() {
 
     expect(await cache.peekThumb('ab12800x800'), isNotNull);
   });
+
+  // A thumbnail's file is renamed into the pool before its index row is
+  // written; an app killed in between leaves a file only the disk knows,
+  // which eviction (it walks the index) never reaches.
+  test('removes a file under the prefix that has no index row', () async {
+    const key = 'ab12800x800';
+    final orphan = File(p.join(root.path, 'thumbs', 'ab', '$key.jpg'));
+    await orphan.parent.create(recursive: true);
+    await orphan.writeAsBytes([1, 2, 3]);
+    expect(await cache.peekThumb(key), isNotNull);
+
+    await cache.removeWithPrefix('ab12', MediaCacheKind.thumb);
+
+    expect(orphan.existsSync(), isFalse);
+  });
+
+  test('leaves unindexed files under other prefixes', () async {
+    final other = File(p.join(root.path, 'thumbs', 'ab', 'ab34800x800.jpg'));
+    await other.parent.create(recursive: true);
+    await other.writeAsBytes([1, 2, 3]);
+
+    await cache.removeWithPrefix('ab12', MediaCacheKind.thumb);
+
+    expect(other.existsSync(), isTrue);
+  });
 }

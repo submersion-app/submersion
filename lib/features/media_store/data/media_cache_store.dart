@@ -175,8 +175,12 @@ class MediaCacheStore {
 
   /// Removes every [kind] entry whose key starts with [prefix], as [remove]
   /// removes one (issue #5332). The prefix is matched literally.
+  ///
+  /// A thumbnail's file can outlive its index row ([remove] says why), and
+  /// such a file is reached by no index walk, eviction's included. Its keys
+  /// all share the prefix's shard directory, so that is searched too.
   Future<void> removeWithPrefix(String prefix, MediaCacheKind kind) async {
-    if (prefix.isEmpty) return;
+    if (prefix.length < 2) return;
     final rows =
         await (_db.select(_db.mediaCacheEntries)..where(
               (t) =>
@@ -186,6 +190,20 @@ class MediaCacheStore {
             .get();
     for (final row in rows) {
       await remove(row.contentHash, kind);
+    }
+    if (kind != MediaCacheKind.thumb) return;
+    final shard = Directory(
+      p.join(_root.path, _poolDirName(kind), prefix.substring(0, 2)),
+    );
+    try {
+      if (!await shard.exists()) return;
+      await for (final entry in shard.list()) {
+        if (entry is File && p.basename(entry.path).startsWith(prefix)) {
+          await _bestEffortDelete(entry);
+        }
+      }
+    } on FileSystemException {
+      // Best-effort, as every delete here: a file left behind is the cost.
     }
   }
 

@@ -10,6 +10,7 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/media/data/repositories/local_asset_cache_repository.dart';
 import 'package:submersion/features/media/data/resolvers/platform_gallery_resolver.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
+import 'package:submersion/features/media/data/services/gallery_asset_reader.dart';
 import 'package:submersion/features/media/data/services/gallery_disk_thumbnails.dart';
 import 'package:submersion/features/media/data/services/gallery_thumbnail_cache.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -60,22 +61,25 @@ void main() {
   PlatformGalleryResolver session({
     bool withDisk = true,
     Future<void> Function(MediaItem item, VerifyResult verdict)? onChecked,
+    Future<void> Function(MediaItem item)? onDropped,
+    GalleryAssetReader? reader,
+    GalleryDiskThumbnails? diskCopies,
   }) => PlatformGalleryResolver(
     localDeviceId: () async => 'this-device',
     resolutionService: AssetResolutionService(
       cacheRepository: LocalAssetCacheRepository(database: cacheDb),
       photoPickerService: gallery,
     ),
-    assetReader: gallery,
+    assetReader: reader ?? gallery,
     thumbnailCache: GalleryThumbnailCache(),
     // Its own instance, as after a restart: what one remembers of the
     // keys it touched does not carry over.
     diskThumbnails: withDisk
-        ? GalleryDiskThumbnails(store: () async => store)
+        ? diskCopies ?? GalleryDiskThumbnails(store: () async => store)
         : null,
     onOriginChecked:
         onChecked ?? (item, verdict) async => checked.add((item.id, verdict)),
-    onThumbnailDropped: (item) async => dropped.add(item.id),
+    onThumbnailDropped: onDropped ?? (item) async => dropped.add(item.id),
   );
 
   MediaItem row({
@@ -327,4 +331,218 @@ void main() {
       expect((data as FileData).originUntouched, isFalse);
     });
   });
+
+  // Extra-high review of PR #5341.
+  group('extra-high review', () {
+    test('a row the library answers for again is served from its copy, '
+        'not refetched on every visit', () async {
+      await session().resolveTileThumbnail(row(), target: target);
+
+      // The check finds the photo missing once (a passing glitch), then
+      // the library answers again.
+      final later = session(reader: _ExistsFailsOnce(gallery));
+      await later.resolveTileThumbnail(row(), target: target);
+      await later.originChecks;
+      expect(await disk.cached(row(), 800, 800), isNull);
+      await later.resolveTileThumbnail(row(), target: target);
+      final reads = gallery.thumbnailReads;
+
+      final data = await later.resolveTileThumbnail(row(), target: target);
+
+      expect(gallery.thumbnailReads, reads);
+      expect((data as FileData).originUntouched, isTrue);
+    });
+
+    test('a drop callback that throws does not fail the tile', () async {
+      final first = session();
+      await first.resolveTileThumbnail(row(), target: target);
+      await first.resolveTileThumbnail(row(), target: const Size(1600, 1600));
+      gallery.modifiedAtById['A-1'] = DateTime.now().add(
+        const Duration(minutes: 5),
+      );
+
+      final later = session(
+        onDropped: (item) async => throw StateError('provider disposed'),
+      );
+      await later.resolveTileThumbnail(row(), target: target);
+      await later.originChecks;
+      // The check is in: the older copy at 1600 is dropped on the tile's path.
+      final data = await later.resolveTileThumbnail(
+        row(),
+        target: const Size(1600, 1600),
+      );
+
+      expect(data, isA<FileData>());
+      expect((data as FileData).originUntouched, isFalse);
+    });
+
+    test('a check that fails is tried again for the next copy', () async {
+      final first = session();
+      await first.resolveTileThumbnail(row(), target: target);
+      await first.resolveTileThumbnail(row(), target: const Size(1600, 1600));
+      gallery.modifiedAtById['A-1'] = DateTime.now().add(
+        const Duration(minutes: 5),
+      );
+
+      final later = session(reader: _ModifiedFailsOnce(gallery));
+      await later.resolveTileThumbnail(row(), target: target);
+      await later.originChecks;
+      expect(dropped, isEmpty);
+      await later.resolveTileThumbnail(row(), target: const Size(1600, 1600));
+      await later.originChecks;
+
+      expect(dropped, ['m-A-1']);
+      expect(await disk.cached(row(), 1600, 1600), isNull);
+    });
+
+    test('after a failed write, bytes held from before an edit are not '
+        'written as a copy', () async {
+      final resolver = session(diskCopies: _FirstPutFails(store));
+      // The write fails; the bytes stay in memory.
+      final first = await resolver.resolveTileThumbnail(row(), target: target);
+      expect(first, isA<BytesData>());
+      final edited = Uint8List.fromList([0xFF, 0xD8, 7, 7, 0xFF, 0xD9]);
+      gallery
+        ..remove('A-1')
+        ..add(FakeGalleryAsset(id: 'A-1', bytes: edited, takenAt: taken));
+
+      await resolver.resolveTileThumbnail(row(), target: target);
+
+      final copy = await disk.cached(row(), 800, 800);
+      if (copy != null) expect(await copy.readAsBytes(), edited);
+    });
+
+    test('empty bytes from the library do not stop fresh reads', () async {
+      gallery.add(FakeGalleryAsset(id: 'A-0', bytes: bytes, takenAt: taken));
+      final resolver = session(reader: _EmptyThumbnailFor('A-0', gallery));
+      await resolver.resolveTileThumbnail(row(), target: target);
+      final empty = await resolver.resolveTileThumbnail(
+        row(assetId: 'A-0'),
+        target: target,
+      );
+      expect(empty, isA<BytesData>());
+      await disk.removeCopy(row(), 800, 800);
+      final edited = Uint8List.fromList([0xFF, 0xD8, 7, 7, 0xFF, 0xD9]);
+      gallery
+        ..remove('A-1')
+        ..add(FakeGalleryAsset(id: 'A-1', bytes: edited, takenAt: taken));
+
+      final data = await resolver.resolveTileThumbnail(row(), target: target);
+
+      expect(await (data as FileData).file.readAsBytes(), edited);
+    });
+
+    test(
+      'an edit reported in the same second as the copy counts as newer',
+      () async {
+        await session().resolveTileThumbnail(row(), target: target);
+        final copy = (await disk.cached(row(), 800, 800))!;
+        final written = await copy.lastModified();
+        // photo_manager reports whole seconds; the edit may have come after
+        // the copy within the second it names.
+        gallery.modifiedAtById['A-1'] = DateTime.fromMillisecondsSinceEpoch(
+          written.millisecondsSinceEpoch ~/ 1000 * 1000,
+        );
+
+        final later = session();
+        await later.resolveTileThumbnail(row(), target: target);
+        await later.originChecks;
+
+        expect(dropped, ['m-A-1']);
+      },
+    );
+  });
+}
+
+/// The library, except that the first existence check says the photo is
+/// gone.
+class _ExistsFailsOnce implements GalleryAssetReader {
+  _ExistsFailsOnce(this.inner);
+  final GalleryAssetReader inner;
+  var _failed = false;
+
+  @override
+  Future<bool> exists(String assetId) async {
+    if (_failed) return inner.exists(assetId);
+    _failed = true;
+    return false;
+  }
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) => inner.modifiedAt(assetId);
+
+  @override
+  Future<Uint8List?> thumbnailBytes(String assetId, int width, int height) =>
+      inner.thumbnailBytes(assetId, width, height);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The library, except that the first modification lookup fails, as a
+/// platform channel can.
+class _ModifiedFailsOnce implements GalleryAssetReader {
+  _ModifiedFailsOnce(this.inner);
+  final GalleryAssetReader inner;
+  var _failed = false;
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) async {
+    if (_failed) return inner.modifiedAt(assetId);
+    _failed = true;
+    throw StateError('channel failed');
+  }
+
+  @override
+  Future<bool> exists(String assetId) => inner.exists(assetId);
+
+  @override
+  Future<Uint8List?> thumbnailBytes(String assetId, int width, int height) =>
+      inner.thumbnailBytes(assetId, width, height);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The library, except that asset [id]'s thumbnail comes back empty.
+class _EmptyThumbnailFor implements GalleryAssetReader {
+  _EmptyThumbnailFor(this.id, this.inner);
+  final String id;
+  final GalleryAssetReader inner;
+
+  @override
+  Future<Uint8List?> thumbnailBytes(
+    String assetId,
+    int width,
+    int height,
+  ) async => assetId == id
+      ? Uint8List(0)
+      : await inner.thumbnailBytes(assetId, width, height);
+
+  @override
+  Future<bool> exists(String assetId) => inner.exists(assetId);
+
+  @override
+  Future<DateTime?> modifiedAt(String assetId) => inner.modifiedAt(assetId);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// Disk copies whose first write fails, as a full disk would.
+class _FirstPutFails extends GalleryDiskThumbnails {
+  _FirstPutFails(MediaCacheStore store) : super(store: () async => store);
+  var _failed = false;
+
+  @override
+  Future<File?> put(
+    MediaItem item,
+    int width,
+    int height,
+    Uint8List bytes,
+  ) async {
+    if (_failed) return super.put(item, width, height, bytes);
+    _failed = true;
+    return null;
+  }
 }

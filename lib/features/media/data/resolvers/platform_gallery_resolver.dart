@@ -107,14 +107,14 @@ class PlatformGalleryResolver
   /// tile asking the library every time, as before.
   final GalleryDiskThumbnails? _diskThumbnails;
 
-  /// Told what [_checkOrigin] found behind a copy. Serving a copy skips the
+  /// Told what [_checkRow] found behind a copy. Serving a copy skips the
   /// library, so the tile no longer learns whether the photo is still
   /// there; this writes it down instead.
   final Future<void> Function(MediaItem item, VerifyResult verdict)?
   _onOriginChecked;
 
-  /// Told when [_checkOrigin] drops a copy, so its decoded image leaves
-  /// memory with it.
+  /// Told when [_checkCopy] or [_servable] drops a copy, so its decoded
+  /// image leaves memory with it.
   final Future<void> Function(MediaItem item)? _onThumbnailDropped;
 
   /// What [_checkRow] found for each row this session, by [_rowKey]: the
@@ -132,7 +132,7 @@ class PlatformGalleryResolver
   /// Whether the last copy written reached the disk. While copies are
   /// written, a disk miss reads the library afresh (see
   /// [resolveTileThumbnail]); while they cannot be, the byte cache is all a
-  /// returning tile has.
+  /// returning tile has, and what it holds is served but not written.
   bool _copiesWritten = true;
 
   /// The checks behind copies, one at a time: each is a few photo library
@@ -343,14 +343,28 @@ class PlatformGalleryResolver
         );
       }
     }
-    // A copy is written from what the library hands over now. Bytes held
-    // in memory may predate an edit, and written out they would carry a
-    // new time and pass every later check.
-    if (_copiesWritten) {
-      _thumbnailCache.invalidate(_bytesKey(item, width, height));
+    // A copy is written only from what the library hands over now. Bytes
+    // held in memory may predate an edit, and written out they would carry
+    // a new time and pass every later check. While copies are written they
+    // are let go and read again; while they cannot be, they are served as
+    // they are and not written.
+    final bytesKey = _bytesKey(item, width, height);
+    var held = _thumbnailCache.containsKey(bytesKey);
+    if (held && _copiesWritten) {
+      _thumbnailCache.invalidate(bytesKey);
+      held = false;
     }
     final fetched = await resolveThumbnail(item, target: target);
-    if (fetched is! BytesData) return fetched;
+    if (fetched is! BytesData || held) return fetched;
+    // The library just answered for this photo, whatever a check found
+    // earlier: its copy is served again from here on.
+    final rowKey = _rowKey(item);
+    if (_rowResults[rowKey]?.available == false) {
+      _rowResults.remove(rowKey);
+      _rowChecks.remove(rowKey);
+    }
+    // Nothing to keep, and no sign the disk cannot keep anything.
+    if (fetched.bytes.isEmpty) return fetched;
     final copy = await disk.put(item, width, height, fetched.bytes);
     _copiesWritten = copy != null;
     if (copy == null) return fetched;
@@ -391,19 +405,23 @@ class PlatformGalleryResolver
     int width,
     int height,
   ) async {
+    final rowKey = _rowKey(item);
+    final pending = _rowChecks[rowKey] ??= _checkRow(item);
     try {
-      final rowKey = _rowKey(item);
-      final row = await (_rowChecks[rowKey] ??= _checkRow(item));
+      final row = await pending;
       _rowResults[rowKey] = row;
       if (!row.available) {
         await _diskThumbnails?.remove(item);
         final prefix = _bytesKeyPrefix(item);
         _thumbnailCache.invalidateWhere((key) => key.startsWith(prefix));
-        await _onThumbnailDropped?.call(item);
+        await _tellDropped(item);
       } else if (await _olderThan(copy, row.modified)) {
         await _dropCopy(item, width, height);
       }
     } on Object catch (e) {
+      // A check that failed is asked again for the row's next copy, rather
+      // than leaving every copy of the row unchecked for the session.
+      if (identical(_rowChecks[rowKey], pending)) _rowChecks.remove(rowKey);
       _log.debug('Photo check failed for item ${item.id}', error: e);
     }
   }
@@ -433,14 +451,32 @@ class PlatformGalleryResolver
   Future<void> _dropCopy(MediaItem item, int width, int height) async {
     await _diskThumbnails?.removeCopy(item, width, height);
     _thumbnailCache.invalidate(_bytesKey(item, width, height));
-    await _onThumbnailDropped?.call(item);
+    await _tellDropped(item);
   }
 
-  /// Whether [copy] was written before [modified].
+  /// [_onThumbnailDropped], which runs on a tile's path from [_servable]
+  /// and so must not turn a failure of its own into a broken tile.
+  Future<void> _tellDropped(MediaItem item) async {
+    try {
+      await _onThumbnailDropped?.call(item);
+    } on Object catch (e) {
+      _log.debug('Could not let go of the images of ${item.id}', error: e);
+    }
+  }
+
+  /// How finely [GalleryAssetReader.modifiedAt] is reported: photo_manager
+  /// gives whole seconds.
+  static const Duration _modifiedPrecision = Duration(seconds: 1);
+
+  /// Whether [copy] may have been written before the change [modified]
+  /// reports. The time comes in whole seconds, so a copy made within the
+  /// second it names may predate the change, and counts as older.
   static Future<bool> _olderThan(File copy, DateTime? modified) async {
     if (modified == null) return false;
     try {
-      return modified.isAfter(await copy.lastModified());
+      return (await copy.lastModified()).isBefore(
+        modified.add(_modifiedPrecision),
+      );
     } on FileSystemException {
       return false;
     }
