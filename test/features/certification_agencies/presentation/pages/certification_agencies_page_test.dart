@@ -6,6 +6,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agencies_page.dart';
 import 'package:submersion/features/certification_agencies/presentation/pages/certification_agency_edit_page.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_swatch.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -85,6 +86,33 @@ void main() {
           of: rowOf('ACUC'),
           matching: find.byIcon(Icons.delete_outline),
         ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('built-in agencies lead with their logo, custom ones with '
+        'their swatch (issue #5349)', (tester) async {
+      await repo.createAgency(diverId: 'a', name: 'Club A', isShared: false);
+      await pump(tester, const CertificationAgenciesPage());
+
+      expect(
+        find.descendant(
+          of: rowOf('PADI'),
+          matching: find.image(
+            const AssetImage('assets/certification_agencies/padi.png'),
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: rowOf('Club A'),
+          matching: find.byType(AgencySwatch),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: rowOf('Club A'), matching: find.byType(Image)),
         findsNothing,
       );
     });

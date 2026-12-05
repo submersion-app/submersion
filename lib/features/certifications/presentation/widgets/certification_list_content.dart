@@ -48,6 +48,8 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/certification_agencies/presentation/providers/certification_catalog_providers.dart';
 import 'package:submersion/shared/widgets/section_title_toggle.dart';
 import 'package:submersion/shared/widgets/record_list_chevron.dart';
+import 'package:submersion/features/certification_agencies/presentation/widgets/agency_logo_tile.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// Content widget for the certification list, used in master-detail layout.
 class CertificationListContent extends ConsumerStatefulWidget {
@@ -990,27 +992,12 @@ class CertificationListTile extends ConsumerWidget {
   }
 
   Widget _buildLeadingIcon(BuildContext context) {
-    return Container(
+    return AgencyLogoTile(
+      agency: context.certificationCatalog.agency(certification.agency),
       width: 48,
       height: 48,
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Center(
-        child: Text(
-          _agencyBadge(
-            context.certificationCatalog
-                .agency(certification.agency)
-                .localizedName(context.l10n),
-          ),
-          style: TextStyle(
-            color: Theme.of(context).colorScheme.onPrimaryContainer,
-            fontWeight: FontWeight.bold,
-            fontSize: 12,
-          ),
-        ),
-      ),
+      radius: Radii.r8,
+      badgeFontSize: 12,
     );
   }
 
@@ -1070,8 +1057,4 @@ class CertificationListTile extends ConsumerWidget {
     }
     return null;
   }
-
-  /// The first four characters of an agency name, for the badge.
-  String _agencyBadge(String name) =>
-      name.length > 4 ? name.substring(0, 4) : name;
 }
