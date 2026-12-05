@@ -185,8 +185,10 @@ basemap construction. It returns the layers in this order, bottom to top:
 
 The map's own layers (markers, tracks, polylines, attribution) follow.
 NOAA sits above depth because, in US waters, the official chart is the
-better depth source and the two together would muddy each other; seamarks
-stay on top so buoys are never hidden.
+better depth source; seamarks stay on top so buoys are never hidden.
+NOAA's export paints every pixel of US water, so while depth contours are
+on the NOAA layer is drawn at 60% opacity and the contours show through
+(decided after the first screenshots); with depth off it stays solid.
 
 A parameter says whether the map shows overlays. Maps with
 `MapCornerControls` (the layers menu) show all of them. Thumbnails (site

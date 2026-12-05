@@ -1,9 +1,12 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/presentation/depth_contours_layer.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
+import 'package:submersion/features/maps/presentation/widgets/chart_overlay_layers.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -18,6 +21,7 @@ void main() {
     bool seamarks = true,
     bool noaa = true,
     DepthUnit depthUnit = DepthUnit.meters,
+    bool depth = false,
   }) async {
     final notifier = MockSettingsNotifier(
       const AppSettings().copyWith(
@@ -25,6 +29,7 @@ void main() {
         mapSeamarks: seamarks,
         mapNoaaCharts: noaa,
         depthUnit: depthUnit,
+        seascapeAppearance: SeascapeAppearance(mapDepthOverlay: depth),
       ),
     );
     await tester.pumpWidget(
@@ -116,5 +121,27 @@ void main() {
     expect(find.byType(DepthContoursLayer), findsOneWidget);
     await pumpLayers(tester, overlays: MapOverlayScope.none);
     expect(find.byType(DepthContoursLayer), findsNothing);
+  });
+
+  double? noaaOpacity(WidgetTester tester) {
+    final noaa = find.byWidgetPredicate(
+      (w) => w is TileLayer && w.wmsOptions != null,
+    );
+    final opacity = find.ancestor(of: noaa, matching: find.byType(Opacity));
+    if (opacity.evaluate().isEmpty) return null;
+    return tester.widget<Opacity>(opacity.first).opacity;
+  }
+
+  testWidgets('NOAA charts let depth contours show through', (tester) async {
+    await pumpLayers(tester, overlays: MapOverlayScope.all, depth: true);
+    expect(noaaOpacity(tester), kNoaaChartOverDepthOpacity);
+    expect(kNoaaChartOverDepthOpacity, lessThan(1));
+  });
+
+  testWidgets('NOAA charts stay solid while depth contours are off', (
+    tester,
+  ) async {
+    await pumpLayers(tester, overlays: MapOverlayScope.all);
+    expect(noaaOpacity(tester), isNull);
   });
 }

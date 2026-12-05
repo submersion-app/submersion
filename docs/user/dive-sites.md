@@ -168,6 +168,8 @@ The layers button in the corner of every map you can move opens one menu for the
 
 Depth contours use one colour scale on every map: 0 to 60 m (200 ft), or the ramp range you set for the 3D seascape. Deeper water takes the darkest colour, and contour lines continue below the end of the scale. Contour levels follow the 3D seascape's setting (Auto or your own list). Each view loads up to 16 squares of depth, about 7 km across each, nearest the middle first; on a wide desktop window at zoom 12 the edges may stay blank until you zoom in.
 
+With NOAA charts and depth contours both on, the chart is drawn see-through so the depth shading and contour lines show beneath it; with depth contours off, the chart is solid.
+
 Small maps that do not move, such as list thumbnails, show the basemap only. The map on a site's page shows depth contours when that switch is on.
 
 None of these layers is fit for navigation.

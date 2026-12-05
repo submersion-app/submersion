@@ -48,6 +48,11 @@ class SubmersionMapLayers extends ConsumerWidget {
         showCharts &&
         ref.watch(settingsProvider.select((s) => s.mapNoaaCharts));
     final depthUnit = ref.watch(settingsProvider.select((s) => s.depthUnit));
+    final depth =
+        overlays != MapOverlayScope.none &&
+        ref.watch(
+          settingsProvider.select((s) => s.seascapeAppearance.mapDepthOverlay),
+        );
 
     TileLayer basemap(String urlTemplate) => TileLayer(
       urlTemplate: urlTemplate,
@@ -67,7 +72,12 @@ class SubmersionMapLayers extends ConsumerWidget {
         basemap(MapTileConfig.urlTemplate(style)),
         if (labels != null) basemap(labels),
         if (overlays != MapOverlayScope.none) const DepthContoursLayer(),
-        if (noaa) noaaChartTileLayer(unit: depthUnit, maxZoom: maxZoom),
+        if (noaa)
+          noaaChartTileLayer(
+            unit: depthUnit,
+            maxZoom: maxZoom,
+            overDepth: depth,
+          ),
         if (seamarks) seamarkTileLayer(maxZoom: maxZoom),
       ],
     );
