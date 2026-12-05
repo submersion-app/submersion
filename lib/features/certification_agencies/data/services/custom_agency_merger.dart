@@ -1,0 +1,181 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/certification_agencies/data/repositories/custom_certification_repository.dart';
+
+/// What merging a custom agency would move (issue #1648).
+class AgencyMergePreview {
+  const AgencyMergePreview({
+    required this.certifications,
+    required this.courses,
+    required this.diverIds,
+  });
+
+  final int certifications;
+  final int courses;
+
+  /// Every diver whose certifications or courses reference the agency.
+  final Set<String> diverIds;
+
+  /// The divers other than [ownerId] whose records would move, sorted.
+  List<String> otherDiverIds({required String ownerId}) =>
+      (diverIds.where((id) => id != ownerId).toList()..sort());
+}
+
+/// Folds a custom agency into the built-in that now carries its name (issue
+/// #1648): every certification, additional credential and course that names
+/// it moves to the built-in, for every diver, its custom certifications
+/// become custom certifications of the built-in, and the custom agency is
+/// deleted. One transaction; every write is recorded for sync.
+class CustomAgencyMerger {
+  AppDatabase get _db => DatabaseService.instance.database;
+  final SyncRepository _sync = SyncRepository();
+  final _log = LoggerService.forClass(CustomAgencyMerger);
+
+  static const _certificationsType = 'certifications';
+  static const _coursesType = 'courses';
+
+  /// Rows that name [customId] as their agency or in their additional
+  /// credentials. The LIKE narrows the scan; the JSON is checked exactly.
+  Future<List<QueryRow>> _certificationRows(String customId) => _db
+      .customSelect(
+        'SELECT id, diver_id, agency, additional_credentials '
+        'FROM certifications WHERE agency = ?1 '
+        'OR additional_credentials LIKE ?2',
+        variables: [
+          Variable.withString(customId),
+          Variable.withString('%"$customId"%'),
+        ],
+      )
+      .get();
+
+  Future<List<QueryRow>> _courseRows(String customId) => _db
+      .customSelect(
+        'SELECT id, diver_id FROM courses WHERE agency = ?1',
+        variables: [Variable.withString(customId)],
+      )
+      .get();
+
+  Future<AgencyMergePreview> preview(String customId) async {
+    final certs = await _certificationRows(customId);
+    final courses = await _courseRows(customId);
+    return AgencyMergePreview(
+      certifications: certs.length,
+      courses: courses.length,
+      diverIds: {
+        for (final r in [...certs, ...courses])
+          ?r.readNullable<String>('diver_id'),
+      },
+    );
+  }
+
+  /// The credentials JSON with every [from] agency replaced by [to], or null
+  /// when nothing in it changes.
+  static String? _rewriteCredentials(String? raw, String from, String to) {
+    if (raw == null || raw.isEmpty) return null;
+    final decoded = jsonDecode(raw);
+    bool names(Object? item) => item is Map && item['agency'] == from;
+    if (decoded is! List || !decoded.any(names)) return null;
+    return jsonEncode([
+      for (final item in decoded)
+        names(item) ? {...item as Map, 'agency': to} : item,
+    ]);
+  }
+
+  Future<void> merge(
+    String customId,
+    CertificationAgency target, {
+    required String actingDiverId,
+  }) async {
+    try {
+      final repo = CustomCertificationRepository();
+      final existing = await repo.getAgencyById(customId);
+      if (existing == null) return;
+      if (existing.diverId != actingDiverId) {
+        throw CertificationNotOwnerException(customId);
+      }
+      final to = target.name;
+      await _db.transaction(() async {
+        final now = DateTime.now().millisecondsSinceEpoch;
+        for (final r in await _certificationRows(customId)) {
+          final id = r.read<String>('id');
+          final agency = r.read<String>('agency');
+          final credentials = _rewriteCredentials(
+            r.readNullable<String>('additional_credentials'),
+            customId,
+            to,
+          );
+          if (agency != customId && credentials == null) continue;
+          await (_db.update(
+            _db.certifications,
+          )..where((t) => t.id.equals(id))).write(
+            CertificationsCompanion(
+              agency: agency == customId ? Value(to) : const Value.absent(),
+              additionalCredentials: credentials == null
+                  ? const Value.absent()
+                  : Value(credentials),
+              updatedAt: Value(now),
+            ),
+          );
+          await _sync.markRecordPending(
+            entityType: _certificationsType,
+            recordId: id,
+            localUpdatedAt: now,
+          );
+        }
+        for (final r in await _courseRows(customId)) {
+          final id = r.read<String>('id');
+          await (_db.update(_db.courses)..where((t) => t.id.equals(id))).write(
+            CoursesCompanion(agency: Value(to), updatedAt: Value(now)),
+          );
+          await _sync.markRecordPending(
+            entityType: _coursesType,
+            recordId: id,
+            localUpdatedAt: now,
+          );
+        }
+        final levels = await (_db.select(
+          _db.customCertificationLevels,
+        )..where((t) => t.agencyId.equals(customId))).get();
+        for (final l in levels) {
+          await (_db.update(
+            _db.customCertificationLevels,
+          )..where((t) => t.id.equals(l.id))).write(
+            CustomCertificationLevelsCompanion(
+              agencyId: Value(to),
+              updatedAt: Value(now),
+            ),
+          );
+          await _sync.markRecordPending(
+            entityType: CustomCertificationRepository.levelEntityType,
+            recordId: l.id,
+            localUpdatedAt: now,
+          );
+        }
+        await (_db.delete(
+          _db.customCertificationAgencies,
+        )..where((t) => t.id.equals(customId))).go();
+        await _sync.logDeletion(
+          entityType: CustomCertificationRepository.agencyEntityType,
+          recordId: customId,
+        );
+      });
+      SyncEventBus.notifyLocalChange();
+      _log.info('Merged custom agency $customId into ${target.name}');
+    } catch (e, st) {
+      _log.error(
+        'Failed to merge agency $customId into ${target.name}',
+        error: e,
+        stackTrace: st,
+      );
+      rethrow;
+    }
+  }
+}
