@@ -307,34 +307,56 @@ void main() {
       expect(button.center.dy, moreOrLessEquals(close.center.dy, epsilon: 1));
     });
 
-    for (final width in [320.0, 390.0]) {
-      testWidgets('on a ${width.toInt()} px phone, sits below the text', (
-        tester,
-      ) async {
-        tester.view.physicalSize = Size(width, 640);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
-        expect(tester.takeException(), isNull);
-        final subtitle = tester.getRect(
-          find.text(
-            'Download the species identification model to get suggestions',
-          ),
-        );
-        expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
-        // The title keeps most of the width rather than a sliver beside
-        // two buttons.
-        expect(
-          tester.getRect(title).width,
-          greaterThan(tester.getRect(prompt).width / 2),
-        );
-        expect(dismissButton, findsOneWidget);
+    for (final banner in [true, false]) {
+      for (final width in [320.0, 390.0]) {
+        testWidgets('on a ${width.toInt()} px phone, sits below the text '
+            '(banner: $banner)', (tester) async {
+          tester.view.physicalSize = Size(width, 640);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await pumpPrompt(
+            tester,
+            overrides: promptOverrides(),
+            banner: banner,
+          );
+          expect(tester.takeException(), isNull);
+          final subtitle = tester.getRect(
+            find.text(
+              'Download the species identification model to get suggestions',
+            ),
+          );
+          expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
+          // The title keeps most of the width rather than a sliver beside
+          // two buttons.
+          expect(
+            tester.getRect(title).width,
+            greaterThan(tester.getRect(prompt).width / 2),
+          );
+          expect(dismissButton, findsOneWidget);
 
-        await tester.tap(setUpButton);
-        await tester.pumpAndSettle();
-        expect(find.text('identification'), findsOneWidget);
-      });
+          await tester.tap(setUpButton);
+          await tester.pumpAndSettle();
+          expect(find.text('identification'), findsOneWidget);
+        });
+      }
     }
+
+    // At twice the text size the button is twice as wide, so a page wide
+    // enough at the normal size stacks it below the text instead.
+    testWidgets('with large text, moves below the text sooner', (tester) async {
+      tester.view.physicalSize = const Size(600, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpPrompt(tester, overrides: promptOverrides(), banner: true);
+      final subtitle = tester.getRect(
+        find.text(
+          'Download the species identification model to get suggestions',
+        ),
+      );
+      expect(tester.getRect(setUpButton).top, greaterThan(subtitle.bottom));
+    });
 
     testWidgets('draws nothing where it is not wanted', (tester) async {
       await pumpPrompt(tester, overrides: promptOverrides(installed: pack));

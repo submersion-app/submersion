@@ -61,12 +61,16 @@ class SpeciesDownloadPrompt extends ConsumerWidget {
       builder: (context, constraints) {
         // Beside the close button where there is room; on a phone, below
         // the text, so the title keeps the width to read in a line or two.
-        final inline = constraints.maxWidth >= _inlineActionMinWidth;
+        // Larger text widens the button, so it needs more room to fit.
+        final inline =
+            constraints.maxWidth >=
+            MediaQuery.textScalerOf(context).scale(_inlineActionMinWidth);
         final tile = ListTile(
           key: const ValueKey('species_download_prompt'),
           contentPadding: banner ? null : EdgeInsets.zero,
-          // Colours the leading icon and both lines; the buttons take their
-          // colours from their own styles, so they are given them.
+          // Colours the leading icon and both lines. The buttons take their
+          // colours from their own styles: the banner colour on the banner,
+          // the theme's in the plain row.
           iconColor: color,
           textColor: color,
           leading: Icon(iconForSpeciesCategory(SpeciesCategory.fish)),
