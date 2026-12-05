@@ -287,6 +287,47 @@ void main() {
     expect(padding.padding, isA<EdgeInsetsDirectional>());
   });
 
+  testWidgets('a screen reader hears the header as a button that expands', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, {
+      dive('d1', 3, DateTime(2026, 5, 3), site: 'Blue Corner'): [
+        photo('a', 'd1', 400, 300),
+      ],
+    });
+    final header = find.byType(TripGalleryDiveHeader);
+
+    expect(
+      tester.getSemantics(header),
+      matchesSemantics(
+        label: 'Dive #3 - Blue Corner\nMay 3 (1 photo)',
+        isButton: true,
+        hasExpandedState: true,
+        isExpanded: true,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+
+    await tester.tap(header);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(header),
+      matchesSemantics(
+        label: 'Dive #3 - Blue Corner\nMay 3 (1 photo)',
+        isButton: true,
+        hasExpandedState: true,
+        isExpanded: false,
+        hasTapAction: true,
+        isFocusable: true,
+        hasFocusAction: true,
+      ),
+    );
+    semantics.dispose();
+  });
+
   testWidgets('dives on the same start time keep one order', (tester) async {
     final when = DateTime(2026, 5, 3, 9);
     await pump(tester, {

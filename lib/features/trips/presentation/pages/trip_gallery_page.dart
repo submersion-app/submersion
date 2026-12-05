@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_media_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -76,7 +77,12 @@ class TripGalleryPage extends ConsumerWidget {
           final held = session == null
               ? null
               : Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.s16,
+                    Spacing.s16,
+                    Spacing.s16,
+                    0,
+                  ),
                   child: TripHeldPhotos(session: session),
                 );
           if (mediaByDive.isEmpty) {
@@ -122,7 +128,7 @@ class _EmptyGallery extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(Spacing.s32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -131,7 +137,7 @@ class _EmptyGallery extends StatelessWidget {
               size: 80,
               color: colorScheme.onSurfaceVariant,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: Spacing.s16),
             Text(
               context.l10n.trips_gallery_empty_title,
               style: textTheme.titleLarge?.copyWith(
@@ -139,7 +145,7 @@ class _EmptyGallery extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Spacing.s8),
             Text(
               context.l10n.trips_gallery_empty_subtitle,
               style: textTheme.bodyMedium?.copyWith(
