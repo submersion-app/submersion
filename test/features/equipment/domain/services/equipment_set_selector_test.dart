@@ -73,9 +73,24 @@ void main() {
     expect(result, cold);
   });
 
-  test('overlapping fences resolve to nearest center', () {
+  test('the smallest containing fence wins over a nearer regional one', () {
+    // A 500 km regional fence centred on the dive point and a 20 km local
+    // fence about 9 km off. Both contain the dive; the local one is the more
+    // specific choice even though its centre is farther (issue #5380).
+    final result = EquipmentSetSelector.matchingGeofenceSet(
+      divePoints: const [monterey],
+      sets: [cold, warm],
+      geofences: [
+        fence('gw', 'warm', 36.62, -121.90, 500000),
+        fence('gc', 'cold', 36.70, -121.90, 20000),
+      ],
+    );
+    expect(result, cold);
+  });
+
+  test('equal-radius overlapping fences resolve to nearest center', () {
     // cold centered exactly on the dive point (0 m); warm 10 km off but still
-    // containing the point with a large radius. Nearest center wins.
+    // containing the point with the same radius. Nearest center wins.
     final result = EquipmentSetSelector.bestSetFor(
       divePoints: const [monterey],
       sets: [cold, warm],

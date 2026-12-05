@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "Rótulo",
   "equipment_geofenceEditor_noCenter": "Escolha um ponto central",
   "equipment_geofenceEditor_save": "Salvar geocerca",
+  "equipment_geofenceEditor_radiusHandle": "Arraste para alterar o raio",
   "equipment_sets_defaultBadge": "Padrão",
   "equipment_setDetail_geofencesTitle": "Geocercas",
   "equipment_setDetail_noGeofences": "Sem geocercas",

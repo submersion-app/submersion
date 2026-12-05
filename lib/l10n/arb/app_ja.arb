@@ -453,6 +453,7 @@
   "equipment_geofenceEditor_labelLabel": "ラベル",
   "equipment_geofenceEditor_noCenter": "中心点を選択してください",
   "equipment_geofenceEditor_save": "ジオフェンスを保存",
+  "equipment_geofenceEditor_radiusHandle": "ドラッグして半径を変更",
   "equipment_sets_defaultBadge": "デフォルト",
   "equipment_setDetail_geofencesTitle": "ジオフェンス",
   "equipment_setDetail_noGeofences": "ジオフェンスはありません",

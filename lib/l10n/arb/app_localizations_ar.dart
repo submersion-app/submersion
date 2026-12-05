@@ -1620,6 +1620,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'حفظ السياج الجغرافي';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle => 'اسحب لتغيير نصف القطر';
+
+  @override
   String get equipment_sets_defaultBadge => 'افتراضي';
 
   @override

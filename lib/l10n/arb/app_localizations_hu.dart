@@ -1575,6 +1575,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Geokerítés mentése';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Húzza a sugár módosításához';
+
+  @override
   String get equipment_sets_defaultBadge => 'Alapértelmezett';
 
   @override

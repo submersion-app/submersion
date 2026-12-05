@@ -2464,6 +2464,12 @@ abstract class AppLocalizations {
   /// **'Save geofence'**
   String get equipment_geofenceEditor_save;
 
+  /// No description provided for @equipment_geofenceEditor_radiusHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to resize the radius'**
+  String get equipment_geofenceEditor_radiusHandle;
+
   /// No description provided for @equipment_sets_defaultBadge.
   ///
   /// In en, this message translates to:

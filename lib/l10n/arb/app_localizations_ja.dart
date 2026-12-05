@@ -1533,6 +1533,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'ジオフェンスを保存';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle => 'ドラッグして半径を変更';
+
+  @override
   String get equipment_sets_defaultBadge => 'デフォルト';
 
   @override

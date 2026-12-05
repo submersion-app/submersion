@@ -5,14 +5,17 @@ import 'package:submersion/features/equipment/domain/entities/equipment_set_geof
 
 /// Pure selection of the best equipment set for a dive.
 ///
-/// Precedence: a geofence containing any of the dive's points (nearest center
-/// wins) beats the global default, which beats nothing.
+/// Precedence: a geofence containing any of the dive's points beats the
+/// global default, which beats nothing. When several fences contain the dive,
+/// the smallest one wins, so a local fence inside a regional one takes
+/// precedence (issue #5380); equal radii fall to the nearest center.
 class EquipmentSetSelector {
   const EquipmentSetSelector._();
 
-  /// The geofence-matched set (nearest center) for [divePoints], or null when
-  /// no geofence contains any point. Ignores the global default -- callers use
-  /// this to decide whether to *suggest* a set (only geofences suggest).
+  /// The geofence-matched set (smallest containing fence) for [divePoints],
+  /// or null when no geofence contains any point. Ignores the global default:
+  /// callers use this to decide whether to *suggest* a set (only geofences
+  /// suggest).
   static EquipmentSet? matchingGeofenceSet({
     required List<GeoPoint> divePoints,
     required List<EquipmentSet> sets,
@@ -24,9 +27,7 @@ class EquipmentSetSelector {
     for (final fence in geofences) {
       final nearest = _minDistanceToAnyPoint(fence.center, divePoints);
       if (nearest > fence.radiusMeters) continue;
-      if (best == null ||
-          nearest < bestDistance ||
-          (nearest == bestDistance && _isMoreSpecific(fence, best))) {
+      if (best == null || _beats(fence, nearest, best, bestDistance)) {
         best = fence;
         bestDistance = nearest;
       }
@@ -66,14 +67,20 @@ class EquipmentSetSelector {
     return min;
   }
 
-  /// Tie-break when two fences are equidistant: smaller radius (more specific)
-  /// wins, then lexicographic setId for determinism.
-  static bool _isMoreSpecific(
+  /// Whether [candidate] (its center [candidateDistance] from the dive) takes
+  /// precedence over [current]: the smaller radius (more specific) wins, then
+  /// the nearer center, then lexicographic setId for determinism.
+  static bool _beats(
     EquipmentSetGeofence candidate,
+    double candidateDistance,
     EquipmentSetGeofence current,
+    double currentDistance,
   ) {
     if (candidate.radiusMeters != current.radiusMeters) {
       return candidate.radiusMeters < current.radiusMeters;
+    }
+    if (candidateDistance != currentDistance) {
+      return candidateDistance < currentDistance;
     }
     return candidate.setId.compareTo(current.setId) < 0;
   }

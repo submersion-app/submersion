@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "Etiqueta",
   "equipment_geofenceEditor_noCenter": "Elige un punto central",
   "equipment_geofenceEditor_save": "Guardar geocerca",
+  "equipment_geofenceEditor_radiusHandle": "Arrastra para cambiar el radio",
   "equipment_sets_defaultBadge": "Predeterminado",
   "equipment_setDetail_geofencesTitle": "Geocercas",
   "equipment_setDetail_noGeofences": "Sin geocercas",

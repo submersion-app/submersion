@@ -850,6 +850,7 @@
   "equipment_geofenceEditor_labelLabel": "Label",
   "equipment_geofenceEditor_noCenter": "Choose a center point",
   "equipment_geofenceEditor_save": "Save geofence",
+  "equipment_geofenceEditor_radiusHandle": "Drag to resize the radius",
   "equipment_sets_defaultBadge": "Default",
   "equipment_setDetail_geofencesTitle": "Geofences",
   "equipment_setDetail_noGeofences": "No geofences",

@@ -1567,6 +1567,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Geofence opslaan';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Sleep om de straal te wijzigen';
+
+  @override
   String get equipment_sets_defaultBadge => 'Standaard';
 
   @override

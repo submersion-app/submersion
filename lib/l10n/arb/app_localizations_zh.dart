@@ -1512,6 +1512,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_geofenceEditor_save => '保存地理围栏';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle => '拖动以更改半径';
+
+  @override
   String get equipment_sets_defaultBadge => '默认';
 
   @override

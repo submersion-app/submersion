@@ -329,6 +329,7 @@
   "equipment_geofenceEditor_labelLabel": "Bezeichnung",
   "equipment_geofenceEditor_noCenter": "Mittelpunkt wählen",
   "equipment_geofenceEditor_save": "Geofence speichern",
+  "equipment_geofenceEditor_radiusHandle": "Ziehen, um den Radius zu ändern",
   "equipment_sets_defaultBadge": "Standard",
   "equipment_setDetail_geofencesTitle": "Geofences",
   "equipment_setDetail_noGeofences": "Keine Geofences",

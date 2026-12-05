@@ -317,6 +317,7 @@
   "equipment_geofenceEditor_labelLabel": "Etichetta",
   "equipment_geofenceEditor_noCenter": "Scegli un punto centrale",
   "equipment_geofenceEditor_save": "Salva geofence",
+  "equipment_geofenceEditor_radiusHandle": "Trascina per modificare il raggio",
   "equipment_sets_defaultBadge": "Predefinito",
   "equipment_setDetail_geofencesTitle": "Geofence",
   "equipment_setDetail_noGeofences": "Nessun geofence",
