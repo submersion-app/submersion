@@ -260,6 +260,29 @@ void main() {
     expect(out.single.role, TankRole.twinSet.name);
   });
 
+  test('a placed transmitter known by its channel matches by channel', () {
+    final byChannel = Transmitter(
+      id: 'k1',
+      diveComputerId: 'pc',
+      channelIndex: 0,
+      transmitterEquipmentId: 'gps',
+      label: 'GPS',
+      role: TankRole.backGas,
+      createdAt: _t0,
+      updatedAt: _t0,
+    );
+    final matcher = TransmitterMatcher.fromEntries(
+      [byChannel],
+      configurations: [_doubles],
+    );
+
+    expect(
+      matcher.placed(serial: null, computerId: 'pc', index: 0),
+      same(byChannel),
+    );
+    expect(matcher.match(serial: null, computerId: 'pc', index: 0), isNull);
+  });
+
   test('a configuration with no transmitter takes no part', () {
     final plain = _config('plain', [_cyl('p', TankRole.backGas)]);
     expect(TransmitterConfiguration.of(plain), isNull);

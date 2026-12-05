@@ -245,6 +245,17 @@ void main() {
     expect(find.text('CYLINDER PAGE'), findsOneWidget);
   });
 
+  // Issue #5323: a transmitter on configurations has no one setup.
+  testWidgets('a transmitter on configurations says so, with no Apply', (
+    tester,
+  ) async {
+    await pump(tester, [key(cylinder: 'cyl').copyWith(onConfiguration: true)]);
+
+    expect(find.text('Set up by cylinder configurations'), findsOneWidget);
+    expect(find.textContaining('Stage'), findsNothing);
+    expect(find.text('Apply to existing dives'), findsNothing);
+  });
+
   group('Apply to existing dives', () {
     testWidgets('says so when no cylinder carries the transmitter', (
       tester,

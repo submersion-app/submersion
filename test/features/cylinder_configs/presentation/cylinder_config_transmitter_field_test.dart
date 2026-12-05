@@ -26,6 +26,19 @@ void main() {
     type: EquipmentType.regulator,
   );
 
+  const old = EquipmentItem(
+    id: 'old',
+    name: 'Old Swift',
+    type: EquipmentType.transmitter,
+    status: EquipmentStatus.retired,
+  );
+  const sold = EquipmentItem(
+    id: 'sold',
+    name: 'Sold Swift',
+    type: EquipmentType.transmitter,
+    status: EquipmentStatus.sold,
+  );
+
   late String? chosen;
 
   Widget host({String? selected, Set<String> taken = const {}}) {
@@ -34,7 +47,7 @@ void main() {
       locale: const Locale('en'),
       overrides: [
         activeEquipmentProvider.overrideWith((ref) async => [gps, swift, reg]),
-        leftKitEquipmentProvider.overrideWith((ref) async => const []),
+        leftKitEquipmentProvider.overrideWith((ref) async => [old, sold]),
       ],
       child: CylinderConfigTransmitterField(
         transmitterEquipmentId: selected,
@@ -81,5 +94,32 @@ void main() {
     await tester.tap(find.text('None').hitTestable());
     await tester.pumpAndSettle();
     expect(chosen, isNull);
+  });
+
+  testWidgets('a retired transmitter shows only on the cylinder that names '
+      'it, marked retired', (tester) async {
+    await tester.pumpWidget(host(selected: 'old'));
+    await tester.pumpAndSettle();
+    // The name and its muted status share one line.
+    expect(
+      find.textContaining('Old Swift', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Retired', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.byKey(CylinderConfigTransmitterField.fieldKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Sold Swift'), findsNothing);
+  });
+
+  testWidgets('a cylinder naming no transmitter offers no retired one', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(CylinderConfigTransmitterField.fieldKey));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Old Swift', findRichText: true), findsNothing);
   });
 }

@@ -119,6 +119,22 @@ void main() {
     expect(await repo.isOnConfiguration('gps'), isTrue);
   });
 
+  test('a key a newer version wrote, with a role and material this one does '
+      'not know, reads as back gas in aluminium', () async {
+    await DatabaseService.instance.database.customStatement(
+      "INSERT INTO transmitters (id, diver_id, transmitter_serial, label, "
+      "tank_role, tank_material, transmitter_equipment_id, is_configured, "
+      "created_at, updated_at) VALUES ('k9', 'diver-1', '999999', 'New', "
+      "'futureRole', 'futureMaterial', 'gps', 1, 1, 1)",
+    );
+    await placeOnConfiguration();
+
+    final key = (await repo.getById('k9'))!;
+    expect(key.role, TankRole.backGas);
+    expect(key.material, TankMaterial.aluminum);
+    expect(key.onConfiguration, isTrue);
+  });
+
   test(
     'Apply to existing dives writes nothing for a placed transmitter',
     () async {
