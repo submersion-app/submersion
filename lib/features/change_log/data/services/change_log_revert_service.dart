@@ -189,16 +189,20 @@ class ChangeLogRevertService {
         releasing: ChangeLogRecordPlanner.releasedLinks(edits),
       ),
     );
+    final profiles = await planner.pairProfileActivations(
+      edits,
+      paired.removals,
+    );
     final held = await _holdWithRestores(
       paired.restores,
-      edits,
+      profiles.edits,
       dependencies: dependencies,
       restoring: restoring,
     );
     return blockSharedDocumentItems(_db, [
       ...held.restores,
       ...held.edits,
-      ...paired.removals,
+      ...profiles.removals,
     ]);
   }
 

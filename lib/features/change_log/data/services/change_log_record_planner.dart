@@ -173,6 +173,64 @@ class ChangeLogRecordPlanner {
     );
   }
 
+  /// A profile re-parse can demote the original while keeping it as an
+  /// edit's parent. Its activation and the replacement's removal are one
+  /// change. A partial undo must keep both if the replacement has changed.
+  Future<
+    ({List<ChangeLogRevertItem> edits, List<ChangeLogRevertItem> removals})
+  >
+  pairProfileActivations(
+    List<ChangeLogRevertItem> edits,
+    List<ChangeLogRevertItem> removals,
+  ) async {
+    final activations = <ChangeLogRevertItem, String>{};
+    for (final item in edits) {
+      if (item.event.table != _profileTable ||
+          item.column != 'is_primary' ||
+          !_isTrue(item.target) ||
+          _isTrue(item.logged)) {
+        continue;
+      }
+      final key = await _liveReadingKey(item.event);
+      if (key != null) activations[item] = key;
+    }
+    if (activations.isEmpty) return (edits: edits, removals: removals);
+
+    final replacements = <ChangeLogRevertItem, String>{};
+    for (final item in removals) {
+      if (item.event.table != _profileTable) continue;
+      final key = await _liveReadingKey(item.event);
+      if (key != null) replacements[item] = key;
+    }
+    final pairedKeys = activations.values.toSet().intersection(
+      replacements.values.toSet(),
+    );
+    final blocked = <String>{};
+    final changed = <String>{};
+    for (final entry in {...activations, ...replacements}.entries) {
+      if (!pairedKeys.contains(entry.value)) continue;
+      if (entry.key.isBlocked) {
+        blocked.add(entry.value);
+      } else if (entry.key.changedSince) {
+        changed.add(entry.value);
+      }
+    }
+
+    ChangeLogRevertItem pair(ChangeLogRevertItem item, String? key) {
+      if (item.isBlocked) return item;
+      if (blocked.contains(key)) {
+        return item.copyWith(block: ChangeLogBlock.inUse);
+      }
+      if (changed.contains(key)) return item.copyWith(changedSince: true);
+      return item;
+    }
+
+    return (
+      edits: [for (final item in edits) pair(item, activations[item])],
+      removals: [for (final item in removals) pair(item, replacements[item])],
+    );
+  }
+
   /// The reading key of the live row [event] created, null when it has gone
   /// or its table has no readings.
   Future<String?> _liveReadingKey(ChangeLogEvent event) async {

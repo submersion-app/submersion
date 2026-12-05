@@ -221,6 +221,25 @@ static void ix3m_put_info(unsigned char *blob, unsigned int idx,
     put_u16le(rec + 52, IX3M_REC_INFO);
 }
 
+/* The parser reads two records before it hits the out-of-order third.
+   A positive sample count therefore cannot be used as a success signal. */
+static void test_reject_incomplete_sample_walk(void) {
+    unsigned char recording[IX3M_HEADER_SIZE + 3 * IX3M_APOS4_SAMPLE_SIZE] = {0};
+    put_u16le(recording + 1, 3);
+    put_u32le(recording + 0x2A, 40000000);
+    ix3m_put_sample(recording, 0, 0, 0);
+    ix3m_put_sample(recording, 1, 20, 150);
+    ix3m_put_sample(recording, 2, 10, 50);
+    libdc_parsed_dive_t result;
+    char error[256];
+    int status = libdc_parse_raw_dive("Ratio", "iX3M 2 GPS Pro",
+        IX3M2_GPS_PRO_MODEL, recording, sizeof(recording), &result,
+        error, sizeof(error));
+    assert(status == LIBDC_STATUS_DATAFORMAT);
+    free(result.samples);
+    free(result.events);
+}
+
 /* Regression test for issue #926: GPS fixes from a Ratio iX3M arrive as
    profile samples, not as DC_FIELD_LOCATION. The first fix must land in the
    entry position and the last in the exit position. */
@@ -778,7 +797,25 @@ static void test_ratio_ix3m_zero_surface_pressure_is_unknown(void) {
     free(blob);
 }
 
+/* Sensus devices store uptime. Offline parsing has no download clock to
+   anchor it, so the logbook must keep the timestamp from the download. */
+static void test_offline_sensus_clock(void) {
+    const unsigned char recording[] = {
+        0,0,0,0, 10,0, 0x80,0x51,1,0, 40,140, 90,140, 40,140, 255,255
+    };
+    libdc_parsed_dive_t result;
+    char error[256];
+    assert(libdc_parse_raw_dive("Reefnet", "Sensus Pro", 2, recording,
+        sizeof(recording), &result, error, sizeof(error)) == 0);
+    assert(result.sample_count == 3 && result.duration == 30);
+    assert(result.year == 0 && result.month == 0 && result.day == 0);
+    free(result.samples);
+    free(result.events);
+}
+
 int main(void) {
+    test_offline_sensus_clock();
+    test_reject_incomplete_sample_walk();
     test_null_args();
     test_load_fixture_missing();
     test_unknown_descriptor();
