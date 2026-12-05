@@ -1329,6 +1329,7 @@ class SyncDataSerializer {
       blob: false,
       full: null,
     ),
+    (key: 'diveCenterTags', table: _db.diveCenterTags, blob: false, full: null),
     (key: 'trips', table: _db.trips, blob: false, full: null),
     (
       key: 'liveaboardDetails',
@@ -1637,7 +1638,6 @@ class SyncDataSerializer {
     (key: 'mediaTags', table: _db.mediaTags, blob: false, full: null),
     (key: 'mediaEquipment', table: _db.mediaEquipment, blob: false, full: null),
     (key: 'documentTags', table: _db.documentTags, blob: false, full: null),
-    (key: 'diveCenterTags', table: _db.diveCenterTags, blob: false, full: null),
     (
       key: 'equipmentShares',
       table: _db.equipmentShares,
