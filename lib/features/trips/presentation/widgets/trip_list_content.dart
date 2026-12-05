@@ -626,6 +626,9 @@ class _TripListContentState extends ConsumerState<TripListContent> {
         final config = ref.watch(tripTableConfigProvider);
         final notifier = ref.read(tripTableConfigProvider.notifier);
         final units = ref.watch(unitFormatterProvider);
+        // The table has no Upcoming header, so the stripe alone marks the
+        // trips not yet ended, judged against one clock read (#5384).
+        final today = clock.now();
 
         return Column(
           children: [
@@ -656,6 +659,11 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                   context.push('/trips/$id');
                 },
                 highlightedId: ref.watch(highlightedTripIdProvider),
+                rowStartDecorator: (t, row, filled) => UpcomingTripStripe(
+                  show: !t.trip.endsBefore(today),
+                  onFill: filled,
+                  child: row,
+                ),
               ),
             ),
           ],

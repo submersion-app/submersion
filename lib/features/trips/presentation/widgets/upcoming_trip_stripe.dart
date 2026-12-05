@@ -23,6 +23,7 @@ class UpcomingTripStripe extends ConsumerWidget {
   const UpcomingTripStripe({
     super.key,
     required this.show,
+    this.onFill = false,
     required this.child,
   });
 
@@ -30,19 +31,27 @@ class UpcomingTripStripe extends ConsumerWidget {
   /// a past trip's row keeps exactly the tree it had before.
   final bool show;
 
+  /// Whether the row under the stripe wears a strong selection fill, as a
+  /// table's selected or highlighted row does (primaryContainer). The trips
+  /// accent can drop below 3:1 against that fill, so the stripe takes the
+  /// primary colour there instead.
+  final bool onFill;
+
   final Widget child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!show) return child;
-    final color =
-        resolveFeatureAccent(
-          context,
-          ref,
-          surface: AccentSurface.list,
-          featureId: 'trips',
-        ) ??
-        Theme.of(context).colorScheme.primary;
+    final primary = Theme.of(context).colorScheme.primary;
+    final color = onFill
+        ? primary
+        : resolveFeatureAccent(
+                context,
+                ref,
+                surface: AccentSurface.list,
+                featureId: 'trips',
+              ) ??
+              primary;
     // passthrough: the child keeps exactly the constraints it had unwrapped.
     return Stack(
       fit: StackFit.passthrough,

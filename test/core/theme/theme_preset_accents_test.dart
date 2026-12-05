@@ -86,8 +86,9 @@ void main() {
     // Upcoming trip rows carry a stripe in the trips accent, or the primary
     // colour when list accents are off (#5384). It is a graphic, so it is
     // held to the 3:1 bar on every background a row sits on: the card of the
-    // detailed and compact views, the bare list of the dense view, and the
-    // selected-row fill over each.
+    // detailed and compact views, the bare list of the dense view, the
+    // selected-row fill over each, and the table view's row colours.
+    // A filled table row takes the primary colour, checked on its own below.
     for (final preset in AppThemeRegistry.presets) {
       for (final theme in [preset.lightTheme, preset.darkTheme]) {
         final card = Color.alphaBlend(
@@ -113,6 +114,14 @@ void main() {
             ('selected scaffold', selectedOver(scaffold)),
             ('surface', surface),
             ('selected surface', selectedOver(surface)),
+            // Table view's banded rows.
+            (
+              'table band',
+              Color.alphaBlend(
+                theme.colorScheme.surfaceContainerLowest,
+                scaffold,
+              ),
+            ),
           ]) {
             expect(
               contrastRatio(stripe, under),
@@ -120,6 +129,24 @@ void main() {
               reason: '${preset.id} ${theme.brightness.name} $name on $label',
             );
           }
+        }
+        // A table's selected and highlighted rows are filled with
+        // primaryContainer, where the stripe takes the primary colour.
+        for (final (label, under) in [
+          ('table selected', theme.colorScheme.primaryContainer),
+          (
+            'table highlighted',
+            Color.alphaBlend(
+              theme.colorScheme.primaryContainer.withValues(alpha: 0.8),
+              scaffold,
+            ),
+          ),
+        ]) {
+          expect(
+            contrastRatio(theme.colorScheme.primary, under),
+            greaterThanOrEqualTo(3.0),
+            reason: '${preset.id} ${theme.brightness.name} primary on $label',
+          );
         }
       }
     }

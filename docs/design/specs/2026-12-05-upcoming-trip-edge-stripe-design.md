@@ -12,7 +12,9 @@ side of today it sits on.
 ## Goals
 
 - Every upcoming trip row carries a coloured stripe down its leading edge,
-  in the detailed, compact and dense (table) list views.
+  in the detailed, compact and dense list views and in Table view. Table
+  view has no section headers, so there the stripe is the only mark
+  (added 2026-12-05 after review).
 - Past trip rows are unchanged.
 
 ## Non-goals
@@ -52,13 +54,20 @@ B was chosen on 2026-12-05.
   dense row it runs the row's full height. (My call.)
 - **Selection:** the selected-row fill still applies; the stripe stays
   visible on top of it.
+- **Table view:** the stripe sits on the pinned part of the row, so it stays
+  put when the table scrolls sideways (the scrolling part when nothing is
+  pinned). A selected or highlighted table row is filled solid with
+  primaryContainer, against which the trips accent falls below 3:1 on some
+  dark presets, so on those rows the stripe takes the primary colour
+  (decided 2026-12-05).
 - **Side trips:** an upcoming side trip's indented card carries the stripe
   too, on the card itself, inside the branch arrow. A side trip goes by its
   own dates: one that has ended carries no stripe, even when it is listed
   under a larger trip in the Upcoming section (decided 2026-12-05).
 - **Accessibility:** the stripe is decoration. It adds no semantics, because
   the section header and the countdown banner already say "upcoming" in
-  words.
+  words. Table view has neither; there the date columns carry it, as they
+  did before.
 
 ## Left to the builder
 

@@ -10,6 +10,7 @@ const _childKey = Key('child');
 Widget _host({
   required bool show,
   bool accentOn = true,
+  bool onFill = false,
   TextDirection direction = TextDirection.ltr,
 }) {
   return ProviderScope(
@@ -28,6 +29,7 @@ Widget _host({
               width: 300,
               child: UpcomingTripStripe(
                 show: show,
+                onFill: onFill,
                 child: Container(
                   key: _childKey,
                   height: 72,
@@ -87,6 +89,19 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(show: true, accentOn: false));
+
+    final primary = Theme.of(
+      tester.element(find.byKey(_childKey)),
+    ).colorScheme.primary;
+    expect(_stripeColor(tester), primary);
+  });
+
+  testWidgets('wears the primary colour on a filled row, accents on or not', (
+    tester,
+  ) async {
+    // A table's selected row is filled with primaryContainer, against which
+    // the trips accent drops below 3:1 on some dark presets (#5384).
+    await tester.pumpWidget(_host(show: true, onFill: true));
 
     final primary = Theme.of(
       tester.element(find.byKey(_childKey)),

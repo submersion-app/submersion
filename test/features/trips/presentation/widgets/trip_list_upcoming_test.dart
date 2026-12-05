@@ -350,6 +350,36 @@ void main() {
       });
     }
 
+    testWidgets('table: upcoming rows carry the stripe, past rows do not', (
+      tester,
+    ) async {
+      // Table view has no section headers, so the stripe is the only thing
+      // telling upcoming trips from past ones there (#5384).
+      await setMobileSize(tester);
+      await tester.pumpWidget(
+        _buildTestWidget(
+          overrides: baseOverrides([
+            TripWithStats(trip: upcomingTrip),
+            TripWithStats(trip: inProgressTrip),
+            TripWithStats(trip: pastTrip),
+          ], mode: ListViewMode.table),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      Finder stripeInTableRowOf(String tripName) => find.descendant(
+        of: find.ancestor(
+          of: find.text(tripName),
+          matching: find.byType(UpcomingTripStripe),
+        ),
+        matching: find.byKey(upcomingTripStripeKey),
+      );
+      expect(stripeInTableRowOf('Cozumel'), findsOneWidget);
+      expect(stripeInTableRowOf('Bonaire'), findsOneWidget);
+      expect(stripeInTableRowOf('Truk Lagoon'), findsNothing);
+      expect(find.byKey(upcomingTripStripeKey), findsNWidgets(2));
+    });
+
     testWidgets('a trip ending today keeps the stripe; one that ended '
         'yesterday loses it', (tester) async {
       await setMobileSize(tester);
