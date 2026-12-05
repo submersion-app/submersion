@@ -75,7 +75,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('custom agencies appear before Other, with an add action', (
+  /// Opens the agency picker (issue #1648), searches for [name], which no
+  /// agency matches, and takes the add action the empty result offers.
+  Future<void> addAgencyFromPicker(WidgetTester tester, String name) async {
+    await tester.ensureVisible(agencyField());
+    await tester.pumpAndSettle();
+    await tester.tap(agencyField());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('agency-picker-search')),
+      name,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('agency-picker-add')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('custom agencies come before the built-ins, with an add action', (
     tester,
   ) async {
     await customRepo.createAgency(
@@ -87,17 +103,24 @@ void main() {
     await tester.tap(agencyField());
     await tester.pumpAndSettle();
     expect(find.text('Club X'), findsWidgets);
+    final clubX = tester.getTopLeft(find.text('Club X').last).dy;
+    final firstBuiltIn = tester
+        .getTopLeft(find.byKey(const ValueKey('agency-picker-row-acdci')))
+        .dy;
+    expect(clubX, lessThan(firstBuiltIn));
+    await tester.enterText(
+      find.byKey(const ValueKey('agency-picker-search')),
+      'zzzz',
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Add custom agency...'), findsOneWidget);
-    final clubY = tester.getTopLeft(find.text('Club X').last).dy;
-    final other = tester.getTopLeft(find.text('Other').last).dy;
-    expect(clubY, lessThan(other));
   });
 
   testWidgets('Add custom agency creates and selects the new agency', (
     tester,
   ) async {
     final session = await pumpEditor(tester);
-    await openAndTap(tester, agencyField(), 'Add custom agency...');
+    await addAgencyFromPicker(tester, 'Club Y');
     await tester.enterText(find.byType(TextField).last, 'Club Y');
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
@@ -119,7 +142,7 @@ void main() {
       find.descendant(of: levelField(), matching: find.text('Open Water')),
       findsOneWidget,
     );
-    await openAndTap(tester, agencyField(), 'Add custom agency...');
+    await addAgencyFromPicker(tester, 'Club Z');
     await tester.enterText(find.byType(TextField).last, 'Club Z');
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
@@ -154,7 +177,7 @@ void main() {
     tester,
   ) async {
     await pumpEditor(tester);
-    await openAndTap(tester, agencyField(), 'Add custom agency...');
+    await addAgencyFromPicker(tester, 'zzzz');
     await tester.enterText(find.byType(TextField).last, 'PADI');
     await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();

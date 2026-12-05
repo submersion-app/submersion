@@ -4726,6 +4726,20 @@ class AppLocalizationsNl extends AppLocalizations {
   String get certificationAgencies_group_legacy => 'Historisch';
 
   @override
+  String get certificationAgencies_picker_title => 'Organisatie kiezen';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies =>
+      'Organisaties kiezen';
+
+  @override
+  String get certificationAgencies_picker_search => 'Organisaties zoeken';
+
+  @override
+  String get certificationAgencies_picker_noMatch =>
+      'Geen organisatie gevonden';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Certificering toevoegen';
 

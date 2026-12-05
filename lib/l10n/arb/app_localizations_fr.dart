@@ -4763,6 +4763,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get certificationAgencies_group_legacy => 'Historiques';
 
   @override
+  String get certificationAgencies_picker_title => 'Choisir un organisme';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies =>
+      'Choisir des organismes';
+
+  @override
+  String get certificationAgencies_picker_search => 'Rechercher un organisme';
+
+  @override
+  String get certificationAgencies_picker_noMatch =>
+      'Aucun organisme ne correspond';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Ajouter une certification';
 

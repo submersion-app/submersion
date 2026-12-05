@@ -4754,6 +4754,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get certificationAgencies_group_legacy => 'Storiche';
 
   @override
+  String get certificationAgencies_picker_title => 'Scegli agenzia';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'Scegli agenzie';
+
+  @override
+  String get certificationAgencies_picker_search => 'Cerca agenzie';
+
+  @override
+  String get certificationAgencies_picker_noMatch =>
+      'Nessuna agenzia corrisponde';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Aggiungi certificazione';
 

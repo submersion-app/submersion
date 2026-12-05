@@ -4734,6 +4734,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get certificationAgencies_group_legacy => 'Megszűnt';
 
   @override
+  String get certificationAgencies_picker_title => 'Szervezet kiválasztása';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies =>
+      'Szervezetek kiválasztása';
+
+  @override
+  String get certificationAgencies_picker_search => 'Szervezetek keresése';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'Nincs egyező szervezet';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Képesítés hozzáadása';
 

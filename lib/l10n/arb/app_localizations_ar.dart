@@ -4863,6 +4863,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get certificationAgencies_group_legacy => 'قديمة';
 
   @override
+  String get certificationAgencies_picker_title => 'اختر الوكالة';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'اختر الوكالات';
+
+  @override
+  String get certificationAgencies_picker_search => 'ابحث عن وكالة';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'لا توجد وكالة مطابقة';
+
+  @override
   String get certificationAgencies_editor_addCertification => 'إضافة شهادة';
 
   @override

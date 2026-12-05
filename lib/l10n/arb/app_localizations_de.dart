@@ -4751,6 +4751,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get certificationAgencies_group_legacy => 'Historisch';
 
   @override
+  String get certificationAgencies_picker_title => 'Verband wählen';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => 'Verbände wählen';
+
+  @override
+  String get certificationAgencies_picker_search => 'Verbände suchen';
+
+  @override
+  String get certificationAgencies_picker_noMatch => 'Kein passender Verband';
+
+  @override
   String get certificationAgencies_editor_addCertification =>
       'Zertifizierung hinzufügen';
 

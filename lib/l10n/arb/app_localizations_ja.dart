@@ -4568,6 +4568,18 @@ class AppLocalizationsJa extends AppLocalizations {
   String get certificationAgencies_group_legacy => '旧団体';
 
   @override
+  String get certificationAgencies_picker_title => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '団体を選択';
+
+  @override
+  String get certificationAgencies_picker_search => '団体を検索';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '一致する団体はありません';
+
+  @override
   String get certificationAgencies_editor_addCertification => '認定を追加';
 
   @override

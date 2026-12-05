@@ -4481,6 +4481,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get certificationAgencies_group_legacy => '已停用';
 
   @override
+  String get certificationAgencies_picker_title => '选择机构';
+
+  @override
+  String get certificationAgencies_picker_chooseAgencies => '选择机构';
+
+  @override
+  String get certificationAgencies_picker_search => '搜索机构';
+
+  @override
+  String get certificationAgencies_picker_noMatch => '没有匹配的机构';
+
+  @override
   String get certificationAgencies_editor_addCertification => '添加证书';
 
   @override

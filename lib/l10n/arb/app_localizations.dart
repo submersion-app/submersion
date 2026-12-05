@@ -7254,6 +7254,30 @@ abstract class AppLocalizations {
   /// **'Legacy'**
   String get certificationAgencies_group_legacy;
 
+  /// No description provided for @certificationAgencies_picker_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose agency'**
+  String get certificationAgencies_picker_title;
+
+  /// No description provided for @certificationAgencies_picker_chooseAgencies.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose agencies'**
+  String get certificationAgencies_picker_chooseAgencies;
+
+  /// No description provided for @certificationAgencies_picker_search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search agencies'**
+  String get certificationAgencies_picker_search;
+
+  /// No description provided for @certificationAgencies_picker_noMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No agency matches'**
+  String get certificationAgencies_picker_noMatch;
+
   /// No description provided for @certificationAgencies_editor_addCertification.
   ///
   /// In en, this message translates to:
