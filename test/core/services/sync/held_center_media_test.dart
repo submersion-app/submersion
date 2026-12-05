@@ -89,13 +89,13 @@ void main() {
     return await MediaRepository().getMediaById(id) != null;
   }
 
-  test('the hold for center photos starts at v416', () {
-    expect(centerMediaSchemaVersion, 416);
+  test('the hold for center photos starts at v417', () {
+    expect(centerMediaSchemaVersion, 417);
     expect(heldMediaSchemaVersion, 401);
   });
 
   test(
-    'a center-only photo stays out of the export while a v415 peer is present',
+    'a center-only photo stays out of the export while a v416 peer is present',
     () async {
       final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
       await centerPhoto('shop');
@@ -107,7 +107,7 @@ void main() {
     },
   );
 
-  test('it goes out once every peer is at v416', () async {
+  test('it goes out once every peer is at v417', () async {
     final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
     await centerPhoto('shop');
     await sync(cloud);
@@ -172,7 +172,7 @@ void main() {
   }
 
   test(
-    'a delete of a held center photo from a v415 device is ignored',
+    'a delete of a held center photo from a v416 device is ignored',
     () async {
       final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
       await centerPhoto('shop');
@@ -189,7 +189,7 @@ void main() {
     },
   );
 
-  test('a delete of a center photo from a v416 device is applied', () async {
+  test('a delete of a center photo from a v417 device is applied', () async {
     final cloud = await withDeviceAt(centerMediaSchemaVersion - 1);
     await centerPhoto('shop');
     await sync(cloud);

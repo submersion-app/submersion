@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -10,9 +11,10 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
-import 'package:submersion/features/equipment/presentation/helpers/equipment_web_link_launcher.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
+import 'package:submersion/features/equipment/presentation/widgets/catalogue_link_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_review_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -121,7 +123,18 @@ class GearManufacturerCard extends ConsumerWidget {
             const SizedBox(height: Spacing.s8),
             for (final (label, url) in links)
               if (parseWebLink(url) case final uri?)
-                _LinkRow(label: label, uri: uri),
+                CatalogueLinkRow(label: label, uri: uri),
+            // The model's page in the catalogue browser (issue #5301).
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const ValueKey('gear-manufacturer-catalogue'),
+                icon: const Icon(Icons.menu_book_outlined),
+                label: Text(l10n.equipment_catalogueSuggest_viewInCatalogue),
+                onPressed: () =>
+                    context.push(catalogueRecordLocation(record.id)),
+              ),
+            ),
           ],
         ),
       ),
@@ -155,41 +168,5 @@ class GearManufacturerCard extends ConsumerWidget {
       return;
     }
     container.invalidate(equipmentItemProvider(item.id));
-  }
-}
-
-class _LinkRow extends ConsumerWidget {
-  const _LinkRow({required this.label, required this.uri});
-
-  final String label;
-  final Uri uri;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: () => launchEquipmentWebLink(
-        context,
-        uri,
-        launch: ref.read(equipmentWebLinkLaunchProvider),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Spacing.s8),
-        child: Row(
-          children: [
-            Icon(Icons.open_in_new, size: 18, color: theme.colorScheme.primary),
-            const SizedBox(width: Spacing.s12),
-            Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/database/database.dart'
@@ -10,6 +11,8 @@ import 'package:submersion/features/equipment/data/repositories/equipment_set_re
 import 'package:submersion/features/equipment/domain/entities/equipment_set.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_set_geofence.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_set_detail_page.dart';
+import 'package:submersion/features/equipment/presentation/widgets/geofences_overview_map.dart';
+import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -66,6 +69,8 @@ void main() {
       overrides: overrides,
       child: MaterialApp.router(
         routerConfig: router,
+        // The assertions read English labels.
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
       ),
@@ -90,5 +95,53 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Monterey'), findsOneWidget);
+  });
+
+  EquipmentSetGeofence fence(String id, String label, double radius) =>
+      EquipmentSetGeofence(
+        id: id,
+        setId: 'a',
+        label: label,
+        latitude: 36.62,
+        longitude: -121.9,
+        radiusMeters: radius,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+  testWidgets('maps every fence circle and shows each radius (issue #5380)', (
+    tester,
+  ) async {
+    await repo.addGeofence(fence('g1', 'Monterey', 20000));
+    await repo.addGeofence(fence('g2', 'California', 500000));
+
+    await tester.pumpWidget(await page());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GeofencesOverviewMap), findsOneWidget);
+    final circles = tester
+        .widget<CircleLayer>(find.byType(CircleLayer))
+        .circles;
+    expect([
+      for (final c in circles) c.radius,
+    ], unorderedEquals([20000, 500000]));
+    expect(circles.every((c) => c.useRadiusInMeter), isTrue);
+    expect(find.textContaining('Radius:'), findsNWidgets(2));
+    // A locked map in a scrolling page passes trackpad scrolls through.
+    expect(
+      find.ancestor(
+        of: find.byType(FlutterMap),
+        matching: find.byType(LockedMapScrollPassthrough),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a set with no fences shows no map', (tester) async {
+    await tester.pumpWidget(await page());
+    await tester.pumpAndSettle();
+
+    expect(find.text('No geofences'), findsOneWidget);
+    expect(find.byType(GeofencesOverviewMap), findsNothing);
   });
 }

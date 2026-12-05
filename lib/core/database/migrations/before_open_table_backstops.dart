@@ -44,6 +44,8 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v242 backstop: the equipment service cache (local, idempotent).
     await _assertEquipmentServiceStatusTable();
+    // v416 backstop: its soonest-due-date column (issue #1713).
+    await _assertServiceStatusSoonestColumn();
 
     // v245 backstop: the certifications buddy index (idempotent).
     await _assertCertificationsBuddyIndex();

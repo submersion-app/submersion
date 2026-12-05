@@ -270,7 +270,7 @@ extension MediaMigrations on AppDatabase {
     );
   }
 
-  /// v416: `media.dive_center_id` plus its index (issue #1744), the link
+  /// v417: `media.dive_center_id` plus its index (issue #1744), the link
   /// that makes a media row a photo of a dive center. Same shape and
   /// dual-call contract as [_assertMediaEquipmentIdColumn]: self-guards on
   /// the media table existing, and a migrated database enforces the link at

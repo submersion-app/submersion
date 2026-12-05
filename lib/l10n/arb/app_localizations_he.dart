@@ -1554,6 +1554,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'שמור גדר גאוגרפית';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'גרור כדי לשנות את הרדיוס';
+
+  @override
   String get equipment_sets_defaultBadge => 'ברירת מחדל';
 
   @override
@@ -17355,6 +17359,75 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_list_filterServiceDueSoon => 'בקרוב';
+
+  @override
+  String get equipment_list_filterServiceDueWithin => 'נדרש תוך…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נדרש תוך $count ימים',
+      one: 'נדרש תוך יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ציוד שנדרשת לו תחזוקה תוך $count ימים',
+      one: 'ציוד שנדרשת לו תחזוקה תוך יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'אין דבר באיחור או שנדרש ב-$count הימים הקרובים.',
+      one: 'אין דבר באיחור או שנדרש ביום הקרוב.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'נדרש תוך';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ימים',
+      one: 'יום אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'ימים';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ציוד באיחור, וכל מה שתאריך היעד שלו ב-$count הימים הקרובים.',
+      one: 'ציוד באיחור, וכל מה שתאריך היעד שלו ביום הקרוב.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'הזן מספר שלם בין $min ל-$max';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'באיחור';
@@ -62085,6 +62158,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get query_equipment_serviceDue => 'טיפול נדרש';
 
   @override
+  String get query_equipment_serviceDueInDays => 'תחזוקה נדרשת בעוד (ימים)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'בקרוב';
 
   @override
@@ -68221,6 +68297,250 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       'הערכים שלך כבר תואמים לדגם הזה. לאחר הקישור, דף הציוד יציג את קישורי היצרן.';
+
+  @override
+  String get equipment_catalogueBrowser_title => 'קטלוג ציוד';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'בחירת דגם';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'עיון בקטלוג';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'סוג';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'יצרן';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'כל יצרן';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'חיפוש דגמים';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'מיון';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'שם';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'מהנמוך לגבוה';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count דגמים',
+      two: 'שני דגמים',
+      one: 'דגם אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · קטלוג מתאריך $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'אין דגמים מתאימים בסוג $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'הצעת דגם';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'הדגם שלך לא מופיע? אפשר להציע אותו';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'קטלוג הציוד אינו זמין במכשיר הזה.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'השוואה ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'אפשר להשוות עד ארבעה דגמים.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return 'השוואת $name';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'בציוד שלך';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'יש לבחור דגם כדי לראות את פרטיו.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'בציוד שלך: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים בציוד שלך',
+      two: 'שני פריטים בציוד שלך',
+      one: 'פריט אחד בציוד שלך',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'מפרט';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'בקטלוג אין עדיין מפרט לדגם הזה.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'ידוע גם בשם';
+
+  @override
+  String get equipment_catalogueModel_links => 'דפי היצרן';
+
+  @override
+  String get equipment_catalogueModel_sources => 'מקורות';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'מאת $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'מספק $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'דף המקור';
+
+  @override
+  String get equipment_catalogueModel_similar => 'דגמים דומים';
+
+  @override
+  String get equipment_catalogueModel_addToGear => 'הוספה לציוד שלי';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => 'הוספה לרשימת הרצוי';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection => 'הצעת תיקון';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'שימוש בדגם הזה';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'הדגם הזה אינו בקטלוג שבמכשיר הזה.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'עיון בקטלוג';
+
+  @override
+  String get equipment_catalogueCompare_title => 'השוואת דגמים';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'לא צוין';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return 'הסרת $name מההשוואה';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'יש לבחור לפחות שני דגמים להשוואה.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle => 'הצעת תיקון';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle => 'הצעת דגם';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'שדה';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'משהו אחר';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'ערך נוכחי';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'ערך מוצע';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => 'יש לציין את היחידה';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'יש להזין ערך מוצע';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'יש להזין את היצרן';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'יש להזין את הדגם';
+
+  @override
+  String get equipment_catalogueSuggest_specs => 'מפרטים לצירוף';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'קישור למקור';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'היכן שהיצרן מפרסם זאת. הקטלוג מקבל רק דפים ומסמכים של היצרן עצמו, לא חנויות או ביקורות.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'הערה';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'הפרטים יפורסמו בפומבי ב-GitHub, מהחשבון שלך:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'פתיחה ב-GitHub';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'הצעה לקטלוג';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue => 'הצגה בקטלוג';
 
   @override
   String get equipment_manufacturer_title => 'מאת היצרן';

@@ -123,7 +123,7 @@ class Media extends Table {
     #id,
     onDelete: KeyAction.setNull,
   )();
-  // v416: dive center photo (issue #1744). The diver's own pictures of a
+  // v417: dive center photo (issue #1744). The diver's own pictures of a
   // center (the shop, the boats, the team), linked like a site attachment.
   // Same SET NULL semantics as [equipmentId]: the repository's deletion
   // partition decides whether a leftover row dies or survives.

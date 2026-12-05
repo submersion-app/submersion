@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v416: `media.dive_center_id`, the owner column that makes a media
+/// Schema v417: `media.dive_center_id`, the owner column that makes a media
 /// row a photo of a dive center (issue #1744). Nullable, no backfill, so the
 /// sync floor holds.
 void main() {
@@ -35,14 +35,14 @@ void main() {
           .map((r) => r.read<String>('name'))
           .toSet();
 
-  test('v416 is in the ladder and keeps the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(416));
-    expect(AppDatabase.migrationVersions, contains(416));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(416));
+  test('v417 is in the ladder and keeps the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(417));
+    expect(AppDatabase.migrationVersions, contains(417));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(417));
   });
 
-  test('upgrading from v415 adds media.dive_center_id and its index', () async {
-    final db = AppDatabase(dbAt(415));
+  test('upgrading from v416 adds media.dive_center_id and its index', () async {
+    final db = AppDatabase(dbAt(416));
     addTearDown(db.close);
     expect(await columns(db), contains('dive_center_id'));
     expect(await indexes(db), contains('idx_media_dive_center_id'));
@@ -53,7 +53,7 @@ void main() {
   });
 
   test('a database already carrying the column keeps its values', () async {
-    final db = AppDatabase(dbAt(415, withColumn: true));
+    final db = AppDatabase(dbAt(416, withColumn: true));
     addTearDown(db.close);
     final row = await db
         .customSelect("SELECT dive_center_id FROM media WHERE id = 'm1'")

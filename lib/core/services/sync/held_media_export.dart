@@ -11,7 +11,7 @@
 /// [HeldMediaStore] remembers which, so the release can stamp them again.
 ///
 /// One hold covers both: it switches on while any device is below
-/// [centerMediaSchemaVersion]. A device on 401 to 415 keeps media with no
+/// [centerMediaSchemaVersion]. A device on 401 to 416 keeps media with no
 /// place, so holding those rows from it only delays them until it updates;
 /// nothing is lost, and the export keeps a single hold flag.
 library;
@@ -34,7 +34,7 @@ const int heldMediaSchemaVersion = 401;
 /// The first schema whose builds know `media.dive_center_id` (issue
 /// #1744): their orphan sweep spares a row linked only to a dive center.
 /// The hold switches on while any device is below it.
-const int centerMediaSchemaVersion = 416;
+const int centerMediaSchemaVersion = 417;
 
 /// The sync entities that belong to one media row, keyed by `mediaId`. Held
 /// with their row: a build before v1.8.5 drops a child whose row is missing,

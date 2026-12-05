@@ -8,7 +8,10 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/query/compiler/query_compiler.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
+import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_new_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_clone_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -151,6 +154,48 @@ void main() {
     final created = harness.save.creates.single.item;
     expect(created.type, EquipmentType.transmitter);
     expect(created.serialNumber, '0042');
+  });
+
+  testWidgets('a catalogue model opens its review, and Save keeps what was '
+      'applied (issue #5301)', (tester) async {
+    final catalogue = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 11, 30),
+        records: const [
+          EquipmentCatalogueRecord(
+            id: 'lumo-quad',
+            manufacturer: 'Lumo',
+            model: 'Quad',
+            type: EquipmentType.light,
+          ),
+        ],
+      ),
+    );
+    final harness = await pumpNewGearItemPage(
+      tester,
+      request: const NewGearItemRequest(
+        catalogueId: 'lumo-quad',
+        status: EquipmentStatus.wanted,
+      ),
+      extraOverrides: [
+        equipmentCatalogueProvider.overrideWith((ref) async => catalogue),
+      ],
+    );
+
+    // The review opened by itself, with brand and model to take.
+    expect(find.text('Apply 2'), findsOneWidget);
+    await tester.tap(find.text('Apply 2'));
+    await tester.pumpAndSettle();
+
+    await typeName(tester, 'Next light');
+    await tapSave(tester);
+    final created = harness.save.creates.single.item;
+    expect(created.type, EquipmentType.light);
+    expect(created.status, EquipmentStatus.wanted);
+    expect(created.brand, 'Lumo');
+    expect(created.model, 'Quad');
+    expect(created.catalogueId, 'lumo-quad');
   });
 
   testWidgets('in the pane, Save hands the id to the pane', (tester) async {

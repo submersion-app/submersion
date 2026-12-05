@@ -1567,6 +1567,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_geofenceEditor_save => 'Geofence opslaan';
 
   @override
+  String get equipment_geofenceEditor_radiusHandle =>
+      'Sleep om de straal te wijzigen';
+
+  @override
   String get equipment_sets_defaultBadge => 'Standaard';
 
   @override
@@ -17606,6 +17610,77 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_list_filterServiceDueSoon => 'Binnenkort';
+
+  @override
+  String get equipment_list_filterServiceDueWithin => 'Nodig binnen…';
+
+  @override
+  String equipment_list_filterServiceDueWithinDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Nodig binnen $count dagen',
+      one: 'Nodig binnen 1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_filterText_serviceDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'uitrusting met onderhoud binnen $count dagen',
+      one: 'uitrusting met onderhoud binnen 1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_list_emptyState_serviceNoneDueWithin(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Niets is achterstallig of nodig binnen de volgende $count dagen.',
+      one: 'Niets is achterstallig of nodig binnen de volgende dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_title => 'Nodig binnen';
+
+  @override
+  String equipment_filter_serviceDueWithin_presetDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen',
+      one: '1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get equipment_filter_serviceDueWithin_fieldLabel => 'Dagen';
+
+  @override
+  String equipment_filter_serviceDueWithin_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Achterstallige uitrusting, plus alles met een datum binnen de volgende $count dagen.',
+      one:
+          'Achterstallige uitrusting, plus alles met een datum binnen de volgende dag.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_filter_serviceDueWithin_error(int min, int max) {
+    return 'Voer een geheel getal van $min tot $max in';
+  }
 
   @override
   String get equipment_list_filterServiceOverdue => 'Achterstallig';
@@ -63014,6 +63089,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get query_equipment_serviceDue => 'Service nodig';
 
   @override
+  String get query_equipment_serviceDueInDays => 'Onderhoud nodig over (dagen)';
+
+  @override
   String get query_equipment_serviceDue_dueSoon => 'Binnenkort';
 
   @override
@@ -69221,6 +69299,254 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get equipment_catalogue_nothingToFill =>
       'Je waarden komen al overeen met dit model. Na koppelen toont de uitrustingspagina de links van de fabrikant.';
+
+  @override
+  String get equipment_catalogueBrowser_title => 'Uitrustingscatalogus';
+
+  @override
+  String get equipment_catalogueBrowser_pickTitle => 'Kies een model';
+
+  @override
+  String get equipment_catalogueBrowser_menu => 'Catalogus bekijken';
+
+  @override
+  String get equipment_catalogueBrowser_typeLabel => 'Type';
+
+  @override
+  String equipment_catalogueBrowser_typeOption(String type, int count) {
+    return '$type ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_makerLabel => 'Fabrikant';
+
+  @override
+  String get equipment_catalogueBrowser_makerAny => 'Elke fabrikant';
+
+  @override
+  String get equipment_catalogueBrowser_searchHint => 'Modellen zoeken';
+
+  @override
+  String get equipment_catalogueBrowser_sort => 'Sorteren';
+
+  @override
+  String get equipment_catalogueBrowser_sortByName => 'Naam';
+
+  @override
+  String get equipment_catalogueBrowser_sortLowToHigh => 'Laag naar hoog';
+
+  @override
+  String equipment_catalogueBrowser_modelCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count modellen',
+      one: '$count model',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueBrowser_header(String models, String date) {
+    return '$models · catalogus van $date';
+  }
+
+  @override
+  String equipment_catalogueBrowser_noMatch(String type) {
+    return 'Geen modellen gevonden in $type.';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_suggestModel => 'Een model voorstellen';
+
+  @override
+  String get equipment_catalogueBrowser_cantFind =>
+      'Staat je model er niet bij? Stel het voor';
+
+  @override
+  String get equipment_catalogueBrowser_unavailable =>
+      'De uitrustingscatalogus is niet beschikbaar op dit apparaat.';
+
+  @override
+  String equipment_catalogueBrowser_compare(int count) {
+    return 'Vergelijken ($count)';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_compareLimit =>
+      'Je kunt tot vier modellen vergelijken.';
+
+  @override
+  String equipment_catalogueBrowser_compareTick(String name) {
+    return '$name vergelijken';
+  }
+
+  @override
+  String get equipment_catalogueBrowser_inYourGear => 'In je uitrusting';
+
+  @override
+  String get equipment_catalogueBrowser_choosePrompt =>
+      'Kies een model om de details te zien.';
+
+  @override
+  String equipment_catalogueBrowser_specPair(String label, String value) {
+    return '$label $value';
+  }
+
+  @override
+  String equipment_catalogueModel_makerAndType(String maker, String type) {
+    return '$maker · $type';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearOne(String name) {
+    return 'In je uitrusting: $name';
+  }
+
+  @override
+  String equipment_catalogueModel_inYourGearMany(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items in je uitrusting',
+      one: '$count item in je uitrusting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String equipment_catalogueModel_itemWithStatus(String name, String status) {
+    return '$name · $status';
+  }
+
+  @override
+  String get equipment_catalogueModel_specs => 'Specificaties';
+
+  @override
+  String get equipment_catalogueModel_noSpecs =>
+      'De catalogus heeft nog geen specificaties voor dit model.';
+
+  @override
+  String get equipment_catalogueModel_aliases => 'Ook bekend als';
+
+  @override
+  String get equipment_catalogueModel_links => 'Pagina\'s van de fabrikant';
+
+  @override
+  String get equipment_catalogueModel_sources => 'Bronnen';
+
+  @override
+  String equipment_catalogueModel_sourceUndated(String publisher) {
+    return 'Van $publisher';
+  }
+
+  @override
+  String equipment_catalogueModel_sourceFields(String fields) {
+    return 'Levert $fields';
+  }
+
+  @override
+  String get equipment_catalogueModel_sourcePage => 'Bronpagina';
+
+  @override
+  String get equipment_catalogueModel_similar => 'Vergelijkbare modellen';
+
+  @override
+  String get equipment_catalogueModel_addToGear =>
+      'Aan mijn uitrusting toevoegen';
+
+  @override
+  String get equipment_catalogueModel_addToWanted => 'Aan gewenst toevoegen';
+
+  @override
+  String get equipment_catalogueModel_suggestCorrection =>
+      'Een correctie voorstellen';
+
+  @override
+  String get equipment_catalogueModel_useThisModel => 'Dit model gebruiken';
+
+  @override
+  String get equipment_catalogueModel_notFound =>
+      'Dit model staat niet in de catalogus op dit apparaat.';
+
+  @override
+  String get equipment_catalogueModel_browse => 'Catalogus bekijken';
+
+  @override
+  String get equipment_catalogueCompare_title => 'Modellen vergelijken';
+
+  @override
+  String get equipment_catalogueCompare_notListed => 'Niet vermeld';
+
+  @override
+  String equipment_catalogueCompare_remove(String name) {
+    return '$name uit de vergelijking halen';
+  }
+
+  @override
+  String get equipment_catalogueCompare_notEnough =>
+      'Kies minstens twee modellen om te vergelijken.';
+
+  @override
+  String get equipment_catalogueSuggest_correctionTitle =>
+      'Een correctie voorstellen';
+
+  @override
+  String get equipment_catalogueSuggest_newModelTitle =>
+      'Een model voorstellen';
+
+  @override
+  String get equipment_catalogueSuggest_field => 'Veld';
+
+  @override
+  String get equipment_catalogueSuggest_somethingElse => 'Iets anders';
+
+  @override
+  String get equipment_catalogueSuggest_current => 'Huidige waarde';
+
+  @override
+  String get equipment_catalogueSuggest_suggested => 'Voorgestelde waarde';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedHelp => 'Vermeld de eenheid';
+
+  @override
+  String get equipment_catalogueSuggest_suggestedRequired =>
+      'Voer een voorgestelde waarde in';
+
+  @override
+  String get equipment_catalogueSuggest_makerRequired => 'Voer de fabrikant in';
+
+  @override
+  String get equipment_catalogueSuggest_modelRequired => 'Voer het model in';
+
+  @override
+  String get equipment_catalogueSuggest_specs =>
+      'Specificaties om mee te sturen';
+
+  @override
+  String get equipment_catalogueSuggest_source => 'Bronlink';
+
+  @override
+  String get equipment_catalogueSuggest_sourceHelp =>
+      'Waar de fabrikant het publiceert. De catalogus neemt alleen pagina\'s en documenten van de fabrikant zelf, geen winkels of reviews.';
+
+  @override
+  String get equipment_catalogueSuggest_note => 'Notitie';
+
+  @override
+  String get equipment_catalogueSuggest_preview =>
+      'Dit wordt openbaar op GitHub geplaatst, vanaf je eigen account:';
+
+  @override
+  String get equipment_catalogueSuggest_open => 'Openen op GitHub';
+
+  @override
+  String get equipment_catalogueSuggest_menu => 'Voorstellen voor de catalogus';
+
+  @override
+  String get equipment_catalogueSuggest_viewInCatalogue =>
+      'In de catalogus bekijken';
 
   @override
   String get equipment_manufacturer_title => 'Van de fabrikant';

@@ -230,30 +230,18 @@ final homeRecentSpeciesProvider = FutureProvider<List<SpeciesSighting>>((
 /// How many species the home "Species seen" panel lists.
 const kHomeSpeciesShown = 3;
 
-/// The newest dive with its depth profile thinned to at most 120 points,
-/// as (seconds, metres) pairs. Read through the detail provider, as the old
-/// preview did, so a reparse or a sync rewriting the samples refreshes it;
-/// that read decodes off the UI isolate.
-final homeLatestProfileProvider =
-    FutureProvider<({Dive dive, List<(double, double)> points})?>((ref) async {
-      final dives = await ref.watch(recentDivesProvider.future);
-      final newest = dives.firstOrNull;
-      if (newest == null) return null;
-      // Null when the newest dive was deleted between the two reads: the
-      // panel collapses until the recent dives catch up, rather than drawing
-      // the stale list copy of a dive that is gone.
-      final dive = await ref.watch(diveProvider(newest.id).future);
-      if (dive == null) return null;
-      final profile = dive.profile;
-      final times = downsample([
-        for (final p in profile) p.timestamp.toDouble(),
-      ], 120);
-      final depths = downsample([for (final p in profile) p.depth], 120);
-      return (
-        dive: dive,
-        points: [for (var i = 0; i < times.length; i++) (times[i], depths[i])],
-      );
-    });
+/// The newest dive, for the Latest profile panel's chart. Read through the
+/// detail provider, as the dive page does, so a reparse or a sync rewriting
+/// the samples refreshes it; that read decodes off the UI isolate.
+final homeLatestDiveProvider = FutureProvider<Dive?>((ref) async {
+  final dives = await ref.watch(recentDivesProvider.future);
+  final newest = dives.firstOrNull;
+  if (newest == null) return null;
+  // Null when the newest dive was deleted between the two reads: the panel
+  // collapses until the recent dives catch up, rather than drawing the stale
+  // list copy of a dive that is gone.
+  return ref.watch(diveProvider(newest.id).future);
+});
 
 /// Gear bars, the items nearest their service.
 final homeGearServiceProvider = FutureProvider<List<GearServiceBar>>((

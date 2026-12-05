@@ -4,7 +4,7 @@
 
 **Goal:** Give the dive center page a "Photos" card of media linked to the center itself and a read-only "Media from dives" card (issue #1744).
 
-**Architecture:** A new owner column `media.dive_center_id` (schema v416) makes a media row a center photo, exactly as `media.equipment_id` makes one a gear photo. The center's Photos card is modelled on the gear item's Photos card (held add and unlink in the page's sitting, written at Save). The site page's "Media from dives" query, providers and card are generalized over a `DiveMediaScope` (site or dive center) and reused on the center page. Center-only rows are held out of sync exports while a device below v416 is in the library.
+**Architecture:** A new owner column `media.dive_center_id` (schema v417) makes a media row a center photo, exactly as `media.equipment_id` makes one a gear photo. The center's Photos card is modelled on the gear item's Photos card (held add and unlink in the page's sitting, written at Save). The site page's "Media from dives" query, providers and card are generalized over a `DiveMediaScope` (site or dive center) and reused on the center page. Center-only rows are held out of sync exports while a device below v417 is in the library.
 
 **Tech Stack:** Flutter, Drift (SQLite), Riverpod, the app's sync serializer and held-media machinery.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Links only: every center photo is a media row pointing at the original (gallery asset, linked file, URL). No path in this feature copies a file into app storage or stores image bytes; never call `MediaImportService.importLocalFileForDive`.
-- Schema rung is v416; the compatibility floor does not move. Table change in `lib/core/database/tables/media_tables.dart`, rung in `lib/core/database/migrations/ladder/rungs_v340_onward.dart`, column helper in `lib/core/database/migrations/helpers/media_migrations.dart`, backstop in beforeOpen. Nothing added to `database.dart` except the `currentSchemaVersion` bump and the `migrationVersions` entry.
+- Schema rung is v417; the compatibility floor does not move. Table change in `lib/core/database/tables/media_tables.dart`, rung in `lib/core/database/migrations/ladder/rungs_v340_onward.dart`, column helper in `lib/core/database/migrations/helpers/media_migrations.dart`, backstop in beforeOpen. Nothing added to `database.dart` except the `currentSchemaVersion` bump and the `migrationVersions` entry.
 - Desktop drop routing is unchanged: no `MediaDropDestination` case for center pages.
 - Every user-facing string goes through l10n in every `lib/l10n/arb/app_*.arb`, then `flutter gen-l10n`.
 - Colours, spacing and type come from the APIs in `docs/developer/ui-conventions.md`.
@@ -30,24 +30,24 @@
 
 ---
 
-### Task 1: Schema v416 and the entity field
+### Task 1: Schema v417 and the entity field
 
 **Files:**
 - Modify: `lib/core/database/tables/media_tables.dart` (after `equipmentId`)
 - Modify: `lib/core/database/migrations/helpers/media_migrations.dart`, `lib/core/database/migrations/ladder/rungs_v340_onward.dart`, the beforeOpen backstop list (part file beside `before_open.dart`, which is at its line guard)
-- Modify: `lib/core/database/database.dart` (`currentSchemaVersion = 416`, add `416` to `migrationVersions`)
+- Modify: `lib/core/database/database.dart` (`currentSchemaVersion = 416`, add `417` to `migrationVersions`)
 - Modify: `lib/features/media/domain/entities/media_item.dart`, `lib/features/media/data/repositories/media_row_mapper.dart`, `lib/features/media/data/repositories/media_row_restore.dart`, `lib/features/agent_access/data/documents/media_document.dart`
-- Test: `test/core/database/migration_v416_media_dive_center_test.dart`, the existing `media_item` entity test
+- Test: `test/core/database/migration_v417_media_dive_center_test.dart`, the existing `media_item` entity test
 
 **Interfaces:**
 - Produces: column `media.dive_center_id TEXT NULL REFERENCES dive_centers(id) ON DELETE SET NULL`, index `idx_media_dive_center_id`; `MediaItem.diveCenterId` (`String?`, in constructor, `copyWith` with the `_undefined` sentinel like `equipmentId`, `props`); Drift `MediaCompanion.diveCenterId`.
 
-- [ ] **Step 1: Failing migration test** modelled on `migration_v415_map_overlays_test.dart`: `'v416 is in the ladder and keeps the floor'` (`migrationVersions` contains 416, floor is not 416); `'upgrading from v415 adds media.dive_center_id and its index'` (PRAGMA `table_info('media')` has `dive_center_id`; `PRAGMA index_list('media')` has `idx_media_dive_center_id`); `'a database already carrying the column keeps its values'`.
-- [ ] **Step 2: Run** `flutter test test/core/database/migration_v416_media_dive_center_test.dart`. Expected: FAIL.
+- [ ] **Step 1: Failing migration test** modelled on `migration_v415_map_overlays_test.dart`: `'v417 is in the ladder and keeps the floor'` (`migrationVersions` contains 417, floor is not 417); `'upgrading from v416 adds media.dive_center_id and its index'` (PRAGMA `table_info('media')` has `dive_center_id`; `PRAGMA index_list('media')` has `idx_media_dive_center_id`); `'a database already carrying the column keeps its values'`.
+- [ ] **Step 2: Run** `flutter test test/core/database/migration_v417_media_dive_center_test.dart`. Expected: FAIL.
 - [ ] **Step 3: Implement** `TextColumn get diveCenterId => text().nullable().references(DiveCenters, #id, onDelete: KeyAction.setNull)();`, `Future<void> _assertMediaDiveCenterIdColumn()` (same shape as `_assertMediaEquipmentIdColumn`), rung `if (from < 416) await _assertMediaDiveCenterIdColumn();` plus progress, backstop call, version bump. Thread `diveCenterId` through `MediaItem`, the row mapper, the restore path (kept only when the center still exists, as `kept(row.equipmentId, gear)` does) and the agent document (`'dive_center_id': m.diveCenterId`). Run build_runner unfiltered in the background.
 - [ ] **Step 4: Add** a `MediaItem` test: `copyWith(diveCenterId: null)` clears, omitted keeps, and the field takes part in equality.
 - [ ] **Step 5: Run** both test files. Expected: PASS. `flutter analyze`.
-- [ ] **Step 6: Commit** `feat(media): add media.dive_center_id (schema v416)`.
+- [ ] **Step 6: Commit** `feat(media): add media.dive_center_id (schema v417)`.
 
 ### Task 2: A center link counts as a logbook link
 
@@ -72,14 +72,14 @@
 - Test: `test/core/services/sync/held_media_sync_test.dart`, `test/core/services/sync/held_media_delete_test.dart`
 
 **Interfaces:**
-- Produces: `const int centerMediaSchemaVersion = 416;` and `heldMediaSchemaVersion` stays 401 for the deliberate-delete test of kept rows. `isOlderThanHeldMedia(manifest)` compares against `centerMediaSchemaVersion` (the hold decision); `bool isCenterOnlyMediaRow(Map<String, dynamic> row)` (has `diveCenterId`, no `diveId`/`siteId`/`equipmentId`); `bool isHeldCandidateMediaRow(Map<String, dynamic> row) => isUnplacedKeptMediaRow(row) || isCenterOnlyMediaRow(row)`; `heldMediaIdsForExport` also selects center-only rows; `bool isDeliberateHeldMediaDelete(String? hlc, Map<String, int> writerSchemas, {int minimumSchema = heldMediaSchemaVersion})`.
-- Decision (plan's call, within the spec): the hold switches on while any peer is below v416. That also holds kept-with-no-place rows from peers on 401 to 415 until they update, which delays those rows and loses nothing. It keeps the one boolean the export path already threads.
+- Produces: `const int centerMediaSchemaVersion = 417;` and `heldMediaSchemaVersion` stays 401 for the deliberate-delete test of kept rows. `isOlderThanHeldMedia(manifest)` compares against `centerMediaSchemaVersion` (the hold decision); `bool isCenterOnlyMediaRow(Map<String, dynamic> row)` (has `diveCenterId`, no `diveId`/`siteId`/`equipmentId`); `bool isHeldCandidateMediaRow(Map<String, dynamic> row) => isUnplacedKeptMediaRow(row) || isCenterOnlyMediaRow(row)`; `heldMediaIdsForExport` also selects center-only rows; `bool isDeliberateHeldMediaDelete(String? hlc, Map<String, int> writerSchemas, {int minimumSchema = heldMediaSchemaVersion})`.
+- Decision (plan's call, within the spec): the hold switches on while any peer is below v417. That also holds kept-with-no-place rows from peers on 401 to 416 until they update, which delays those rows and loses nothing. It keeps the one boolean the export path already threads.
 
-- [ ] **Step 1: Failing tests:** `'a center-only photo stays out of the export while a v415 peer is present'`; `'it goes out once every peer is at v416'` (released and stamped); `'a center photo with a dive is never held'`; `'a delete of a held center photo from a v415 device is ignored'`; `'a delete from a v416 device is applied'`; nearby: `'a v415 nearby peer is not sent a center-only photo'`.
+- [ ] **Step 1: Failing tests:** `'a center-only photo stays out of the export while a v416 peer is present'`; `'it goes out once every peer is at v417'` (released and stamped); `'a center photo with a dive is never held'`; `'a delete of a held center photo from a v416 device is ignored'`; `'a delete from a v417 device is applied'`; nearby: `'a v416 nearby peer is not sent a center-only photo'`.
 - [ ] **Step 2: Run.** Expected: FAIL.
 - [ ] **Step 3: Implement.** The serializer and sync service switch their row checks to `isHeldCandidateMediaRow`; the deletion guard passes `minimumSchema: centerMediaSchemaVersion` when the local row is center-only; nearby compares against `centerMediaSchemaVersion`. Update the file's doc comments.
 - [ ] **Step 4: Run** both files. Expected: PASS.
-- [ ] **Step 5: Commit** `feat(sync): hold center-only photos from devices before v416`.
+- [ ] **Step 5: Commit** `feat(sync): hold center-only photos from devices before v417`.
 
 ### Task 4: Center photo reads, unlink and the delete cascade
 

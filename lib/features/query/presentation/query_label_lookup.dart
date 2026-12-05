@@ -443,6 +443,8 @@ String queryLabelForKey(AppLocalizations l10n, String key) {
       return l10n.query_equipment_serialNumber;
     case 'query_equipment_serviceDue':
       return l10n.query_equipment_serviceDue;
+    case 'query_equipment_serviceDueInDays':
+      return l10n.query_equipment_serviceDueInDays;
     case 'query_equipment_serviceDue_dueSoon':
       return l10n.query_equipment_serviceDue_dueSoon;
     case 'query_equipment_serviceDue_ok':

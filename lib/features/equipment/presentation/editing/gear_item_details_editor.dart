@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_fitting
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -61,9 +62,11 @@ class GearItemDetailsEditor extends ConsumerStatefulWidget {
 class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   EditSession<EquipmentItem> get _session => widget.session;
 
-  late final _brand = _bind(gearBrandField);
-  late final _model = _bind(gearModelField);
-  late final _serial = _bind(gearSerialField);
+  // Built in initState, never lazily: a wanted item hides its serial, and
+  // a binding first made in dispose would listen to a session already gone.
+  late final FieldTextBinding<EquipmentItem, String?> _brand;
+  late final FieldTextBinding<EquipmentItem, String?> _model;
+  late final FieldTextBinding<EquipmentItem, String?> _serial;
   late final TextEditingController _price;
   late final TextEditingController _currency;
 
@@ -82,6 +85,9 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   @override
   void initState() {
     super.initState();
+    _brand = _bind(gearBrandField);
+    _model = _bind(gearModelField);
+    _serial = _bind(gearSerialField);
     final price = _session.valueOf(gearPriceField);
     _initialCurrency = price.currency;
     // The field opens on the last readable price, so nothing unreadable is
@@ -256,6 +262,18 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               type: type,
               brand: _brand.controller,
               model: _model.controller,
+              // An existing item keeps its type, so it browses only a type
+              // the catalogue has models of (final review of #5301).
+              onBrowse:
+                  _session.isNew ||
+                      (ref
+                              .watch(equipmentCatalogueProvider)
+                              .value
+                              ?.typeCounts
+                              .containsKey(type) ??
+                          false)
+                  ? () => pickGearFromCatalogue(context, ref, _session)
+                  : null,
             ),
             // The catalogue has the model typed (issue #5118).
             GearCatalogueOfferLine(session: _session),
