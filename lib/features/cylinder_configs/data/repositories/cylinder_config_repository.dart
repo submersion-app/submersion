@@ -80,6 +80,7 @@ class CylinderConfigRepository {
         hePercent: row.hePercent,
         defaultStartPressureBar: row.defaultStartPressureBar,
         decoSwitchDepth: row.decoSwitchDepth,
+        transmitterEquipmentId: row.transmitterEquipmentId,
         createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
       );
@@ -306,6 +307,7 @@ class CylinderConfigRepository {
                 hePercent: Value(item.hePercent),
                 defaultStartPressureBar: Value(item.defaultStartPressureBar),
                 decoSwitchDepth: Value(item.decoSwitchDepth),
+                transmitterEquipmentId: Value(item.transmitterEquipmentId),
                 createdAt: Value(existing?.createdAt ?? now),
                 updatedAt: Value(now),
               ),

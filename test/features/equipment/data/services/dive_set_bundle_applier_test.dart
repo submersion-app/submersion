@@ -662,6 +662,64 @@ void main() {
       expect(await weightsOf('dive1'), isEmpty);
     });
   });
+
+  // Issue #5323: a cylinder that names a transmitter takes the tank that
+  // transmitter reported, wherever it sits on the dive.
+  test('a cylinder naming a transmitter fills the tank it reported', () async {
+    for (final id in ['gps', 'spare']) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              name: id,
+              type: 'transmitter',
+              diverId: const Value('d1'),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+    }
+    for (final (id, serial, item) in [
+      ('k1', ' 111111 ', 'gps'),
+      // A zero serial is no serial, so it puts nothing on the map.
+      ('k2', '0', 'gps'),
+      ('k3', '333333', 'spare'),
+    ]) {
+      await db
+          .into(db.transmitters)
+          .insert(
+            TransmittersCompanion.insert(
+              id: id,
+              diverId: const Value('d1'),
+              transmitterSerial: Value(serial),
+              label: id,
+              tankRole: 'backGas',
+              transmitterEquipmentId: Value(item),
+              createdAt: t,
+              updatedAt: t,
+            ),
+          );
+    }
+    await config('onGps', [('backGas', 11.1, 32)]);
+    await (db.update(
+      db.cylinderConfigItems,
+    )..where((i) => i.configId.equals('onGps'))).write(
+      const CylinderConfigItemsCompanion(transmitterEquipmentId: Value('gps')),
+    );
+    await set('rig', configs: ['onGps']);
+    await tank('t0', 'dive1');
+    await tank('t1', 'dive1', order: 1);
+    await (db.update(db.diveTanks)..where((x) => x.id.equals('t1'))).write(
+      const DiveTanksCompanion(transmitterSerial: Value('111111')),
+    );
+
+    final changed = await applier.apply(diveId: 'dive1', setIds: ['rig']);
+
+    expect(changed.tanks, isTrue);
+    final tanks = await tanksOf('dive1');
+    expect(tanks.map((x) => x.volume), [null, closeTo(11.1, 1e-9)]);
+  });
 }
 
 class _CountingLoader extends SetBundleLoader {

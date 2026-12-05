@@ -70805,4 +70805,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Saisissez $max plongées ou moins';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'Émetteur';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Aucun';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Les téléchargements qui signalent exactement les émetteurs de cette configuration donnent au bloc de cet émetteur son rôle, son libellé et sa taille.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configuré par les configurations de blocs';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d\'après la configuration qui correspond à la plongée, et non d\'après les réglages ci-dessous.';
 }

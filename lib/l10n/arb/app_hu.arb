@@ -20393,5 +20393,10 @@
   "insights_spending_empty": "Még nincs rögzített költség. Add meg egy út Költségek lapján vagy egy merülés Részleteinél.",
   "insights_spending_error": "A merülési kiadások nem tölthetők be",
   "diveCenters_prices_diveCountTooMany": "Egy csomag legfeljebb {max} merülést tartalmaz",
-  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg"
+  "trips_costs_estimate_divesTooMany": "Legfeljebb {max} merülést adj meg",
+  "cylinderConfigs_transmitter": "Jeladó",
+  "cylinderConfigs_transmitterNone": "Nincs",
+  "cylinderConfigs_transmitterHelp": "Azok a letöltések, amelyek pontosan ennek a konfigurációnak a jeladóit jelentik, ennek a jeladónak a palackjára átveszik a szerepet, a címkét és a méretet.",
+  "transmitters_onConfiguration": "Palackkonfigurációkkal beállítva",
+  "transmitters_field_onConfiguration": "Ez a jeladó a konfigurációid palackjain van. A letöltések a merüléshez illő konfiguráció szerint állítják be, nem az alábbi beállítások szerint."
 }

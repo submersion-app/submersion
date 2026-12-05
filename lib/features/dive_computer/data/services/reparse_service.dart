@@ -1178,6 +1178,7 @@ class ReparseService {
       resolvedTanks.map(DiveParser.tankDataFrom).toList(),
       matcher,
       computerId: computerId,
+      diveMode: DiveMode.fromCode(mapLibdcDiveModeCode(parsed.diveMode)),
     );
 
     // Which existing row takes each parsed tank index (see
@@ -1224,16 +1225,16 @@ class ReparseService {
     // corrects follows the corrected gas (issue #5057): an older import gave
     // a back-gas transmitter the deco gas, and its roles with it. A
     // registered transmitter is left out: its stored role came from the
-    // diver's registry, even when it agrees with the O2 guess.
+    // diver's registry, or from a configuration it sits on, even when it
+    // agrees with the O2 guess.
     final computerRoles = {for (final t in resolvedTanks) t.index: t.role};
     final parsedByIndex = {
       for (final t in parsedTanks)
-        if (matcher.match(
-              serial: t.transmitterSerial,
-              computerId: computerId,
-              index: t.index,
-            ) ==
-            null)
+        if (!matcher.knows(
+          serial: t.transmitterSerial,
+          computerId: computerId,
+          index: t.index,
+        ))
           t.index: t,
     };
     bool roleIsComputers(DiveTank existing, int index) =>

@@ -20518,5 +20518,10 @@
   "insights_spending_empty": "Noch keine Kosten erfasst. Füge sie im Kosten-Tab einer Reise oder in den Details eines Tauchgangs hinzu.",
   "insights_spending_error": "Tauchausgaben konnten nicht geladen werden",
   "diveCenters_prices_diveCountTooMany": "Ein Paket umfasst höchstens {max} Tauchgänge",
-  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben"
+  "trips_costs_estimate_divesTooMany": "Höchstens {max} Tauchgänge eingeben",
+  "cylinderConfigs_transmitter": "Sender",
+  "cylinderConfigs_transmitterNone": "Keiner",
+  "cylinderConfigs_transmitterHelp": "Downloads, die genau die Sender dieser Konfiguration melden, geben der Flasche dieses Senders ihre Rolle, Bezeichnung und Größe.",
+  "transmitters_onConfiguration": "Über Flaschenkonfigurationen eingerichtet",
+  "transmitters_field_onConfiguration": "Dieser Sender sitzt auf Flaschen in deinen Konfigurationen. Downloads richten ihn nach der Konfiguration ein, zu der der Tauchgang passt, nicht nach den Angaben unten."
 }

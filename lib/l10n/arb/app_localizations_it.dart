@@ -70677,4 +70677,22 @@ class AppLocalizationsIt extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Inserisci al massimo $max immersioni';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'Trasmettitore';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Nessuno';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'I download che riportano esattamente i trasmettitori di questa configurazione danno alla bombola di questo trasmettitore il suo ruolo, l\'etichetta e la dimensione.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Impostato dalle configurazioni bombole';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Questo trasmettitore è su bombole delle tue configurazioni. I download lo impostano dalla configurazione adatta all\'immersione, non dalle impostazioni qui sotto.';
 }

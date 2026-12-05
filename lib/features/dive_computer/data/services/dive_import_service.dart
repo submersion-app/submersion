@@ -864,17 +864,18 @@ class DiveImportService {
             parsedTanks,
             transmitterMatcher,
             computerId: computerId,
+            diveMode: dive.diveMode,
           );
     if (transmitterMatcher != null) {
       for (final tank in parsedTanks) {
         final serial = normalizeTransmitterSerial(tank.transmitterSerial);
         if (serial == null) continue;
-        final hit = transmitterMatcher.match(
+        final known = transmitterMatcher.knows(
           serial: serial,
           computerId: computerId,
           index: tank.index,
         );
-        if (hit == null) _unmatchedSerials.add(serial);
+        if (!known) _unmatchedSerials.add(serial);
       }
     }
     // A transmitter the registry made the bailout takes the gas list's
@@ -1068,6 +1069,7 @@ class DiveImportService {
                 tanks,
                 transmitterMatcher,
                 computerId: computerId,
+                diveMode: dive.diveMode,
               ),
       );
       tanks = dropUnusedOcGases(claim.tanks).tanks;

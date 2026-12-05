@@ -69614,4 +69614,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Enter $max dives or fewer';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmitter';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'None';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Downloads that report exactly this configuration\'s transmitters give this cylinder\'s tank its role, label and size.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Set up by cylinder configurations';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'This transmitter is on cylinders in your configurations. Downloads set it up from the configuration the dive fits, not from the setup below.';
 }

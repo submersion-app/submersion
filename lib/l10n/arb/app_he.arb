@@ -20393,5 +20393,10 @@
   "insights_spending_empty": "עדיין לא תועדו עלויות. הוסיפו אותן בלשונית העלויות של טיול או בפרטי צלילה.",
   "insights_spending_error": "לא ניתן לטעון את הוצאות הצלילה",
   "diveCenters_prices_diveCountTooMany": "חבילה כוללת לכל היותר {max} צלילות",
-  "trips_costs_estimate_divesTooMany": "יש להזין {max} צלילות לכל היותר"
+  "trips_costs_estimate_divesTooMany": "יש להזין {max} צלילות לכל היותר",
+  "cylinderConfigs_transmitter": "משדר",
+  "cylinderConfigs_transmitterNone": "ללא",
+  "cylinderConfigs_transmitterHelp": "הורדות שמדווחות בדיוק על המשדרים של תצורה זו נותנות לבלון של משדר זה את התפקיד, התווית והגודל שלו.",
+  "transmitters_onConfiguration": "מוגדר דרך תצורות בלונים",
+  "transmitters_field_onConfiguration": "משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה."
 }

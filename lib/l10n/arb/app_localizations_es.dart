@@ -70711,4 +70711,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'Introduce $max inmersiones o menos';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'Transmisor';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'Ninguno';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'Las descargas que informan exactamente de los transmisores de esta configuración dan a la botella de este transmisor su rol, etiqueta y tamaño.';
+
+  @override
+  String get transmitters_onConfiguration =>
+      'Configurado por configuraciones de botellas';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'Este transmisor está en botellas de tus configuraciones. Las descargas lo configuran según la configuración que encaja con la inmersión, no según los datos de abajo.';
 }

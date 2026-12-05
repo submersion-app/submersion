@@ -20393,5 +20393,10 @@
   "insights_spending_empty": "لا توجد تكاليف مسجلة بعد. أضفها في تبويب التكاليف للرحلة أو في تفاصيل الغطسة.",
   "insights_spending_error": "تعذّر تحميل الإنفاق على الغوص",
   "diveCenters_prices_diveCountTooMany": "تغطي الباقة {max} غطسة كحد أقصى",
-  "trips_costs_estimate_divesTooMany": "أدخل {max} غطسة أو أقل"
+  "trips_costs_estimate_divesTooMany": "أدخل {max} غطسة أو أقل",
+  "cylinderConfigs_transmitter": "جهاز إرسال",
+  "cylinderConfigs_transmitterNone": "لا شيء",
+  "cylinderConfigs_transmitterHelp": "التنزيلات التي تبلغ عن أجهزة الإرسال الخاصة بهذا الإعداد تمامًا تمنح أسطوانة جهاز الإرسال هذا دورها وتسميتها وحجمها.",
+  "transmitters_onConfiguration": "معدّ عبر إعدادات الأسطوانات",
+  "transmitters_field_onConfiguration": "جهاز الإرسال هذا موجود على أسطوانات في إعداداتك. تعدّه التنزيلات وفق الإعداد الذي يناسب الغطسة، لا وفق الإعدادات أدناه."
 }

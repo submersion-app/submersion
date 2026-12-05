@@ -20393,5 +20393,10 @@
   "insights_spending_empty": "Aucun coût pour l'instant. Ajoutez-les dans l'onglet Coûts d'un voyage ou dans les Détails d'une plongée.",
   "insights_spending_error": "Impossible de charger les dépenses de plongée",
   "diveCenters_prices_diveCountTooMany": "Un forfait couvre au plus {max} plongées",
-  "trips_costs_estimate_divesTooMany": "Saisissez {max} plongées ou moins"
+  "trips_costs_estimate_divesTooMany": "Saisissez {max} plongées ou moins",
+  "cylinderConfigs_transmitter": "Émetteur",
+  "cylinderConfigs_transmitterNone": "Aucun",
+  "cylinderConfigs_transmitterHelp": "Les téléchargements qui signalent exactement les émetteurs de cette configuration donnent au bloc de cet émetteur son rôle, son libellé et sa taille.",
+  "transmitters_onConfiguration": "Configuré par les configurations de blocs",
+  "transmitters_field_onConfiguration": "Cet émetteur est sur des blocs de vos configurations. Les téléchargements le configurent d'après la configuration qui correspond à la plongée, et non d'après les réglages ci-dessous."
 }

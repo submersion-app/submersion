@@ -69238,4 +69238,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String trips_costs_estimate_divesTooMany(int max) {
     return 'יש להזין $max צלילות לכל היותר';
   }
+
+  @override
+  String get cylinderConfigs_transmitter => 'משדר';
+
+  @override
+  String get cylinderConfigs_transmitterNone => 'ללא';
+
+  @override
+  String get cylinderConfigs_transmitterHelp =>
+      'הורדות שמדווחות בדיוק על המשדרים של תצורה זו נותנות לבלון של משדר זה את התפקיד, התווית והגודל שלו.';
+
+  @override
+  String get transmitters_onConfiguration => 'מוגדר דרך תצורות בלונים';
+
+  @override
+  String get transmitters_field_onConfiguration =>
+      'משדר זה נמצא על בלונים בתצורות שלך. הורדות מגדירות אותו לפי התצורה שמתאימה לצלילה, ולא לפי ההגדרות שלמטה.';
 }
