@@ -7078,6 +7078,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'حذف مركز الغوص';
 
   @override
+  String get diveCenters_photos_photoLabel => 'صورة مركز الغوص';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'أضف صورًا لمركز الغوص هذا: المتجر والقوارب والفريق.';
+
+  @override
+  String get diveCenters_photos_add => 'إضافة صور';
+
+  @override
+  String get diveCenters_photos_title => 'الصور';
+
+  @override
   String get diveCenters_empty_button => 'أضف أول مركز غوص';
 
   @override
@@ -23328,6 +23341,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'إلغاء الربط بالموقع';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'يزيل هذا العنصر من مكتبتك مع نسخه السحابية وصوره المصغرة، ما لم تستخدمه غطسة أو موقع غوص أو قطعة معدات. لا يتأثر ملفك الأصلي.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'سيُلغى ربطه بمركز الغوص هذا عند الحفظ';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'إلغاء الربط بمركز الغوص';
 
   @override
   String get media_viewer_unlinkFromGear => 'إلغاء الربط بالمعدات';

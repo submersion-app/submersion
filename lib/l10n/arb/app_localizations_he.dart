@@ -6789,6 +6789,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'למחוק מרכז צלילה';
 
   @override
+  String get diveCenters_photos_photoLabel => 'תמונת מרכז צלילה';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'הוסיפו תמונות של מרכז הצלילה: החנות, הסירות, הצוות.';
+
+  @override
+  String get diveCenters_photos_add => 'הוספת תמונות';
+
+  @override
+  String get diveCenters_photos_title => 'תמונות';
+
+  @override
   String get diveCenters_empty_button => 'הוסף את מרכז הצלילה הראשון שלך';
 
   @override
@@ -22416,6 +22429,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'בטל קישור לאתר';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'מסיר פריט זה מהספרייה, יחד עם העותקים בענן והתמונות הממוזערות, אלא אם צלילה, אתר צלילה או פריט ציוד עדיין משתמשים בו. הקובץ המקורי אינו מושפע.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'ינותק ממרכז צלילה זה בעת השמירה';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'ניתוק ממרכז הצלילה';
 
   @override
   String get media_viewer_unlinkFromGear => 'בטל קישור לציוד';

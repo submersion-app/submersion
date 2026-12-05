@@ -6941,6 +6941,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Excluir Centro de Mergulho';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Foto do centro de mergulho';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Adicione fotos deste centro de mergulho: a loja, os barcos, a equipe.';
+
+  @override
+  String get diveCenters_photos_add => 'Adicionar fotos';
+
+  @override
+  String get diveCenters_photos_title => 'Fotos';
+
+  @override
   String get diveCenters_empty_button =>
       'Adicione seu primeiro centro de mergulho';
 
@@ -22908,6 +22921,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Desvincular do local';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Remove este item da sua biblioteca, com as cópias na nuvem e as miniaturas, a menos que um mergulho, um ponto de mergulho ou um equipamento ainda o use. O arquivo original não é afetado.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Será desvinculado deste centro de mergulho ao salvar';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Desvincular do centro de mergulho';
 
   @override
   String get media_viewer_unlinkFromGear => 'Desvincular do equipamento';

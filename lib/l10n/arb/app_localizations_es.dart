@@ -6945,6 +6945,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Eliminar Centro de Buceo';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Foto del centro de buceo';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Añade fotos de este centro de buceo: la tienda, los barcos, el equipo.';
+
+  @override
+  String get diveCenters_photos_add => 'Añadir fotos';
+
+  @override
+  String get diveCenters_photos_title => 'Fotos';
+
+  @override
   String get diveCenters_empty_button => 'Agrega tu primer centro de buceo';
 
   @override
@@ -22902,6 +22915,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Desvincular del punto de buceo';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Quita este elemento de tu biblioteca, junto con sus copias en la nube y miniaturas, salvo que una inmersión, un punto de buceo o un equipo aún lo use. Tu archivo original no se ve afectado.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Se desvinculará de este centro de buceo al guardar';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Desvincular del centro de buceo';
 
   @override
   String get media_viewer_unlinkFromGear => 'Desvincular del equipo';

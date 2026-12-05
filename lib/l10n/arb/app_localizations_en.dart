@@ -6835,6 +6835,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Delete Dive Center';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Dive center photo';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Add photos of this dive center: the shop, the boats, the team.';
+
+  @override
+  String get diveCenters_photos_add => 'Add photos';
+
+  @override
+  String get diveCenters_photos_title => 'Photos';
+
+  @override
   String get diveCenters_empty_button => 'Add Your First Dive Center';
 
   @override
@@ -22575,6 +22588,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Unlink from site';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Will be unlinked from this dive center when you save';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Unlink from dive center';
 
   @override
   String get media_viewer_unlinkFromGear => 'Unlink from gear';

@@ -312,4 +312,17 @@ class MediaUnlinkService {
     if (split.deletable.isEmpty) return {};
     return repository.idsWithUserMetadata(split.deletable);
   }
+
+  /// [idsWithUserMetadataAtRisk] for the dive center path (issue #1744):
+  /// only rows the center unlink would delete can lose the details saved
+  /// only in Submersion.
+  Future<Set<String>> idsWithUserMetadataAtRiskForDiveCenter(
+    List<String> mediaIds,
+  ) async {
+    if (mediaIds.isEmpty) return {};
+    final split = await (_diveCenterMedia ?? DiveCenterMediaRepository())
+        .partitionForDiveCenterUnlink(mediaIds);
+    if (split.deletable.isEmpty) return {};
+    return repository.idsWithUserMetadata(split.deletable);
+  }
 }

@@ -10734,6 +10734,30 @@ abstract class AppLocalizations {
   /// **'Delete Dive Center'**
   String get diveCenters_dialog_deleteTitle;
 
+  /// No description provided for @diveCenters_photos_photoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive center photo'**
+  String get diveCenters_photos_photoLabel;
+
+  /// No description provided for @diveCenters_photos_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos of this dive center: the shop, the boats, the team.'**
+  String get diveCenters_photos_empty;
+
+  /// No description provided for @diveCenters_photos_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get diveCenters_photos_add;
+
+  /// No description provided for @diveCenters_photos_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get diveCenters_photos_title;
+
   /// No description provided for @diveCenters_empty_button.
   ///
   /// In en, this message translates to:
@@ -35924,6 +35948,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlink from site'**
   String get media_viewer_unlinkFromSite;
+
+  /// No description provided for @media_viewer_unlinkConfirmDiveCenterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.'**
+  String get media_viewer_unlinkConfirmDiveCenterBody;
+
+  /// No description provided for @media_viewer_unlinkHeldDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be unlinked from this dive center when you save'**
+  String get media_viewer_unlinkHeldDiveCenter;
+
+  /// No description provided for @media_viewer_unlinkFromDiveCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink from dive center'**
+  String get media_viewer_unlinkFromDiveCenter;
 
   /// Media viewer editing bar action, opened from gear photos: unlinks the item from the gear item at Save.
   ///

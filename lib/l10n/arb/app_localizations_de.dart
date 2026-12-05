@@ -6939,6 +6939,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Tauchcenter löschen';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Foto des Tauchcenters';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Füge Fotos dieses Tauchcenters hinzu: Laden, Boote, Team.';
+
+  @override
+  String get diveCenters_photos_add => 'Fotos hinzufügen';
+
+  @override
+  String get diveCenters_photos_title => 'Fotos';
+
+  @override
   String get diveCenters_empty_button => 'Erstes Tauchcenter hinzufügen';
 
   @override
@@ -22886,6 +22899,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Vom Tauchplatz trennen';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Entfernt dieses Element aus deiner Bibliothek, samt Cloud-Kopien und Vorschaubildern, sofern es kein Tauchgang, Tauchplatz oder Ausrüstungsteil noch verwendet. Deine Originaldatei bleibt unberührt.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Wird beim Speichern von diesem Tauchcenter gelöst';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Vom Tauchcenter lösen';
 
   @override
   String get media_viewer_unlinkFromGear => 'Von der Ausrüstung trennen';

@@ -6573,6 +6573,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => '删除潜水中心';
 
   @override
+  String get diveCenters_photos_photoLabel => '潜水中心照片';
+
+  @override
+  String get diveCenters_photos_empty => '添加此潜水中心的照片：店面、船只、团队。';
+
+  @override
+  String get diveCenters_photos_add => '添加照片';
+
+  @override
+  String get diveCenters_photos_title => '照片';
+
+  @override
   String get diveCenters_empty_button => '添加您的第一个潜水中心';
 
   @override
@@ -21756,6 +21768,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => '取消与潜点的关联';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      '从资料库中移除此项目及其云端副本和缩略图，除非仍有潜水、潜点或装备在使用它。原始文件不受影响。';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter => '保存时将与此潜水中心取消关联';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => '与潜水中心取消关联';
 
   @override
   String get media_viewer_unlinkFromGear => '取消与装备的关联';

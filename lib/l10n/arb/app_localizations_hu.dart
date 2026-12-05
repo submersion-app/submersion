@@ -6920,6 +6920,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Búvárközpont törlése';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Búvárközpont fotója';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Adj hozzá fotókat erről a búvárközpontról: az üzletről, a hajókról, a csapatról.';
+
+  @override
+  String get diveCenters_photos_add => 'Fotók hozzáadása';
+
+  @override
+  String get diveCenters_photos_title => 'Fotók';
+
+  @override
   String get diveCenters_empty_button => 'Első búvárközpont hozzáadása';
 
   @override
@@ -22810,6 +22823,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Leválasztás a merülőhelyről';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Eltávolítja ezt az elemet a könyvtárból a felhős másolataival és bélyegképeivel együtt, hacsak egy merülés, merülőhely vagy felszerelés még használja. Az eredeti fájlt nem érinti.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Mentéskor leválik erről a búvárközpontról';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Leválasztás a búvárközpontról';
 
   @override
   String get media_viewer_unlinkFromGear => 'Leválasztás a felszerelésről';

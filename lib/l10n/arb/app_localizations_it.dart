@@ -6940,6 +6940,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Eliminare Centro Immersioni';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Foto del centro immersioni';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Aggiungi foto di questo centro immersioni: il negozio, le barche, lo staff.';
+
+  @override
+  String get diveCenters_photos_add => 'Aggiungi foto';
+
+  @override
+  String get diveCenters_photos_title => 'Foto';
+
+  @override
   String get diveCenters_empty_button =>
       'Aggiungi il tuo primo centro immersioni';
 
@@ -22912,6 +22925,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Scollega dal sito';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Rimuove questo elemento dalla libreria, con le copie nel cloud e le miniature, a meno che un\'immersione, un sito o un\'attrezzatura lo usi ancora. Il file originale non viene toccato.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Verrà scollegato da questo centro immersioni al salvataggio';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter =>
+      'Scollega dal centro immersioni';
 
   @override
   String get media_viewer_unlinkFromGear => 'Scollega dall\'attrezzatura';

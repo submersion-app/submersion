@@ -4301,6 +4301,10 @@
   "diveCenters_dialog_deleteMessage": "Are you sure you want to delete \"{name}\"?",
   "diveCenters_dialog_deletePhotosUnlinked": "{count, plural, =1{1 photo will be unlinked from it. The original stays where it is.} other{{count} photos will be unlinked from it. The originals stay where they are.}}",
   "diveCenters_dialog_deleteTitle": "Delete Dive Center",
+  "diveCenters_photos_photoLabel": "Dive center photo",
+  "diveCenters_photos_empty": "Add photos of this dive center: the shop, the boats, the team.",
+  "diveCenters_photos_add": "Add photos",
+  "diveCenters_photos_title": "Photos",
   "diveCenters_empty_button": "Add Your First Dive Center",
   "diveCenters_empty_subtitle": "Add your favorite dive shops and operators",
   "diveCenters_empty_title": "No dive centers yet",
@@ -14516,6 +14520,9 @@
     "description": "Media viewer editing bar action, opened from a dive: unlinks the photo or video from its dive at Save."
   },
   "media_viewer_unlinkFromSite": "Unlink from site",
+  "media_viewer_unlinkConfirmDiveCenterBody": "Removes this item from your library, along with its cloud copies and thumbnails, unless a dive, dive site or gear item still uses it. Your original file is not affected.",
+  "media_viewer_unlinkHeldDiveCenter": "Will be unlinked from this dive center when you save",
+  "media_viewer_unlinkFromDiveCenter": "Unlink from dive center",
   "@media_viewer_unlinkFromSite": {
     "description": "Media viewer editing bar action, opened from a site's media: unlinks the item from the site at Save."
   },

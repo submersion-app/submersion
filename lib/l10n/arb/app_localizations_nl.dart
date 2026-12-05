@@ -6895,6 +6895,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_dialog_deleteTitle => 'Duikcentrum verwijderen';
 
   @override
+  String get diveCenters_photos_photoLabel => 'Foto van duikcentrum';
+
+  @override
+  String get diveCenters_photos_empty =>
+      'Voeg foto\'s van dit duikcentrum toe: de winkel, de boten, het team.';
+
+  @override
+  String get diveCenters_photos_add => 'Foto\'s toevoegen';
+
+  @override
+  String get diveCenters_photos_title => 'Foto\'s';
+
+  @override
   String get diveCenters_empty_button => 'Voeg je eerste duikcentrum toe';
 
   @override
@@ -22772,6 +22785,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_viewer_unlinkFromSite => 'Ontkoppelen van duikstek';
+
+  @override
+  String get media_viewer_unlinkConfirmDiveCenterBody =>
+      'Verwijdert dit item uit je bibliotheek, met de cloudkopieën en miniaturen, tenzij een duik, duikstek of uitrustingsstuk het nog gebruikt. Je originele bestand blijft ongemoeid.';
+
+  @override
+  String get media_viewer_unlinkHeldDiveCenter =>
+      'Wordt bij opslaan losgekoppeld van dit duikcentrum';
+
+  @override
+  String get media_viewer_unlinkFromDiveCenter => 'Loskoppelen van duikcentrum';
 
   @override
   String get media_viewer_unlinkFromGear => 'Ontkoppelen van uitrusting';
