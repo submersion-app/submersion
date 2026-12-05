@@ -34227,6 +34227,10 @@
   "universalImport_compare_importAsNewSubtitle": "Save as separate dive",
   "universalImport_compare_consolidateSubtitle": "Add as 2nd computer reading",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Deco, no stop",
+  "@diveLog_tooltip_ndlDecoNoStop": {
+    "description": "NDL value in the profile tooltip when the no-deco limit is spent but the ascent plan holds no decompression stop"
+  },
   "diveLog_tooltip_interpolated": "{value} (interpolated)",
   "enum_profileMetric_ascentRate_short": "Rate",
   "enum_profileMetric_cns_short": "CNS",

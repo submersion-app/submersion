@@ -57591,6 +57591,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'Deco, geen stop';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (geïnterpoleerd)';
   }

@@ -16868,6 +16868,7 @@
   "universalImport_compare_importAsNewSubtitle": "另存为单独的潜水记录",
   "universalImport_compare_consolidateSubtitle": "作为第二台电脑的读数添加",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "减压，无需停留",
   "diveLog_tooltip_interpolated": "{value}（插值）",
   "enum_profileMetric_ascentRate_short": "速率",
   "enum_profileMetric_cns_short": "CNS",

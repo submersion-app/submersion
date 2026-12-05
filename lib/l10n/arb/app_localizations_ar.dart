@@ -58832,6 +58832,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_tooltip_ndlOverMax => '>60 min';
 
   @override
+  String get diveLog_tooltip_ndlDecoNoStop => 'تخفيف ضغط، بدون توقف';
+
+  @override
   String diveLog_tooltip_interpolated(String value) {
     return '$value (بالاستيفاء)';
   }

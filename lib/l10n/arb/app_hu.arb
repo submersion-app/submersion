@@ -16868,6 +16868,7 @@
   "universalImport_compare_importAsNewSubtitle": "Mentés külön merülésként",
   "universalImport_compare_consolidateSubtitle": "Hozzáadás 2. computer méréseként",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Dekó, megálló nélkül",
   "diveLog_tooltip_interpolated": "{value} (interpolált)",
   "enum_profileMetric_ascentRate_short": "Sebesség",
   "enum_profileMetric_cns_short": "CNS",

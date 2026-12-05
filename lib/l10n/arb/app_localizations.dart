@@ -90630,6 +90630,12 @@ abstract class AppLocalizations {
   /// **'>60 min'**
   String get diveLog_tooltip_ndlOverMax;
 
+  /// NDL value in the profile tooltip when the no-deco limit is spent but the ascent plan holds no decompression stop
+  ///
+  /// In en, this message translates to:
+  /// **'Deco, no stop'**
+  String get diveLog_tooltip_ndlDecoNoStop;
+
   /// Profile readout value carried over from the first sample rather than measured at the surface lead-in.
   ///
   /// In en, this message translates to:

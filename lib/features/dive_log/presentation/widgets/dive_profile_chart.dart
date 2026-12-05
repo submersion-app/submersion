@@ -2466,7 +2466,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
       if (ndl == null) {
         ndlValue = '-';
       } else if (ndl < 0) {
-        ndlValue = l10n.diveLog_playbackStats_deco;
+        ndlValue = _noStopAt(_activeDecoStops, spot.spotIndex)
+            ? l10n.diveLog_tooltip_ndlDecoNoStop
+            : l10n.diveLog_playbackStats_deco;
       } else if (ndl < 3600) {
         final min = ndl ~/ 60;
         final sec = ndl % 60;
@@ -2493,7 +2495,9 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
         if (ndl == null) {
           overlayNdlValue = '-';
         } else if (ndl < 0) {
-          overlayNdlValue = l10n.diveLog_playbackStats_deco;
+          overlayNdlValue = _noStopAt(_overlayDecoStops(overlay), idx)
+              ? l10n.diveLog_tooltip_ndlDecoNoStop
+              : l10n.diveLog_playbackStats_deco;
         } else if (ndl < 3600) {
           final min = ndl ~/ 60;
           final sec = ndl % 60;
@@ -6068,6 +6072,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
           ),
     ];
   }
+
+  /// Whether [stops] is known at [index] and holds no stop there: past the
+  /// NDL, the ascent itself clears the ceiling (#5296).
+  bool _noStopAt(List<double>? stops, int index) =>
+      stops != null && index < stops.length && stops[index] <= 0;
 
   /// The active source's deco stops, as drawn.
   List<double>? get _activeDecoStops =>

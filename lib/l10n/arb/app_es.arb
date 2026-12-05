@@ -16868,6 +16868,7 @@
   "universalImport_compare_importAsNewSubtitle": "Guardar como inmersión aparte",
   "universalImport_compare_consolidateSubtitle": "Añadir como 2.ª lectura de ordenador",
   "diveLog_tooltip_ndlOverMax": ">60 min",
+  "diveLog_tooltip_ndlDecoNoStop": "Deco, sin parada",
   "diveLog_tooltip_interpolated": "{value} (interpolado)",
   "enum_profileMetric_ascentRate_short": "Velocidad",
   "enum_profileMetric_cns_short": "CNS",
