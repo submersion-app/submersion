@@ -19,6 +19,7 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/helpers/playhead_interpolator.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
@@ -122,7 +123,16 @@ void main() {
     LabelMode mode = LabelMode.names,
   }) async {
     playerTaps = 0;
-    playback.value = playback.value.copyWith(isPlaying: playing);
+    // Playing, the labels' playhead glides up to maxLead on from the last
+    // report; reported that much earlier it rests on the same 1500 ms frame
+    // as a paused video, clear of the track's last sample, where a label
+    // has faded out (issue #5375).
+    playback.value = playback.value.copyWith(
+      isPlaying: playing,
+      position: playing
+          ? const Duration(milliseconds: 1500) - PlayheadInterpolator.maxLead
+          : const Duration(milliseconds: 1500),
+    );
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
@@ -640,12 +650,16 @@ void main() {
   testWidgets('playing, a label glides between the player\'s position '
       'reports (issue #4759)', (tester) async {
     await pump(tester, tracks: [confident], playing: true);
-    // Back to the fish's first moment: the player reports only every
-    // 100 ms or so, and no report comes during these frames. The fish's dot
-    // is measured, as its long name pins the pill to the video's edge.
+    // Back near the fish's first moment, as its label fades in, paused
+    // there and played on: the player reports only every 100 ms or so, and
+    // no report comes during these frames. The fish's dot is measured, as
+    // its long name pins the pill to the video's edge.
     playback.value = playback.value.copyWith(
-      position: const Duration(milliseconds: 1000),
+      position: const Duration(milliseconds: 1100),
+      isPlaying: false,
     );
+    await tester.pump();
+    playback.value = playback.value.copyWith(isPlaying: true);
     await tester.pump();
     final xs = <double>[];
     for (var k = 0; k < 4; k++) {

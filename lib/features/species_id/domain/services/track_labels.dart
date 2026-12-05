@@ -37,6 +37,7 @@ class TrackLabel extends Equatable {
     required this.box,
     this.candidate,
     this.speciesId,
+    this.opacity = 1,
   });
 
   final String identificationId;
@@ -52,18 +53,24 @@ class TrackLabel extends Equatable {
   /// The tagged species, for [TrackLabelKind.accepted].
   final String? speciesId;
 
+  /// How strongly it is drawn, from 0 to 1: below 1 while it fades in or
+  /// out at its track's ends (issue #5375); always 1 on a photo.
+  final double opacity;
+
   TrackLabel copyWith({
     String? identificationId,
     TrackLabelKind? kind,
     IdentificationBox? box,
     NamedCandidate? Function()? candidate,
     String? Function()? speciesId,
+    double? opacity,
   }) => TrackLabel(
     identificationId: identificationId ?? this.identificationId,
     kind: kind ?? this.kind,
     box: box ?? this.box,
     candidate: candidate == null ? this.candidate : candidate(),
     speciesId: speciesId == null ? this.speciesId : speciesId(),
+    opacity: opacity ?? this.opacity,
   );
 
   @override
@@ -73,6 +80,7 @@ class TrackLabel extends Equatable {
     box,
     candidate,
     speciesId,
+    opacity,
   ];
 }
 
@@ -283,6 +291,50 @@ IdentificationBox? smoothedBoxAt(
 /// How many moments either side of the centre [smoothedBoxAt] averages.
 const int _taps = 4;
 
+/// How long a label takes to fade in at the start of its track's stretch,
+/// and out at its end (issue #5375), in video time.
+const int labelFadeMs = 150;
+
+/// The unbroken stretch of [track]'s path that holds [ms]: from its first
+/// sample to its last, broken wherever two samples are further apart than
+/// [maxGapMs] (the steps [smoothedBoxAt] rides over). Null outside the
+/// path, and inside a longer gap.
+({int startMs, int endMs})? visibleStretchAt(
+  MediaIdentification track,
+  int ms, {
+  int maxGapMs = labelMaxGapMs,
+}) {
+  final path = track.path;
+  if (!_within(path, ms.toDouble())) return null;
+  final at = _lastAtOrBefore(path, ms.toDouble());
+  if (path[at].ms != ms &&
+      at + 1 < path.length &&
+      path[at + 1].ms - path[at].ms > maxGapMs) {
+    return null;
+  }
+  var first = at;
+  while (first > 0 && path[first].ms - path[first - 1].ms <= maxGapMs) {
+    first--;
+  }
+  var last = at;
+  while (last + 1 < path.length &&
+      path[last + 1].ms - path[last].ms <= maxGapMs) {
+    last++;
+  }
+  return (startMs: path[first].ms, endMs: path[last].ms);
+}
+
+/// How strongly a label is drawn at [ms] in a stretch from [startMs] to
+/// [endMs]: rising from 0 to 1 over the first [fadeMs] and falling back to
+/// 0 over the last, so it reaches 0 on the stretch's last sample. A
+/// stretch shorter than two fades peaks below 1 at its middle.
+double fadeOpacity(
+  int ms,
+  int startMs,
+  int endMs, {
+  int fadeMs = labelFadeMs,
+}) => (math.min(ms - startMs, endMs - ms) / fadeMs).clamp(0.0, 1.0);
+
 /// The labels to draw at [ms] in [mode]: one per visible animal, the
 /// largest first, however many there are (issue #4825).
 /// [unconfirmedSpeciesIds] are the video's tags the app applied and the
@@ -306,7 +358,12 @@ List<TrackLabel> labelsAt(
     if (kind == null) continue;
     final box = smoothedBoxAt(track, ms);
     if (box == null) continue;
-    labels.add(_label(track, kind, box));
+    final stretch = visibleStretchAt(track, ms);
+    if (stretch == null) continue;
+    final opacity = fadeOpacity(ms, stretch.startMs, stretch.endMs);
+    // Drawn at 0 a label could still take a tap no one can see.
+    if (opacity <= 0) continue;
+    labels.add(_label(track, kind, box, opacity: opacity));
   }
   return _oneEach(labels);
 }
@@ -345,8 +402,9 @@ bool _unconfirmed(MediaIdentification found, Set<String> unconfirmed) =>
 TrackLabel _label(
   MediaIdentification found,
   TrackLabelKind kind,
-  IdentificationBox box,
-) => TrackLabel(
+  IdentificationBox box, {
+  double opacity = 1,
+}) => TrackLabel(
   identificationId: found.id,
   kind: kind,
   box: box,
@@ -355,6 +413,7 @@ TrackLabel _label(
       ? found.top
       : null,
   speciesId: kind == TrackLabelKind.accepted ? found.decidedSpeciesId : null,
+  opacity: opacity,
 );
 
 /// [labels] with one label an animal, the largest first.
