@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -166,7 +167,7 @@ void main() {
   ) async {
     final dir = Directory.systemTemp.createTempSync('restore_named_pick');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final cached = File('${dir.path}${Platform.pathSeparator}cache_4821.db')
+    final cached = File(p.join(dir.path, 'cache_4821.db'))
       ..writeAsBytesSync(List.filled(64, 3));
     final modified = cached.lastModifiedSync();
     final op = _IdleBackupOp();
