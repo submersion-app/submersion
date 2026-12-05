@@ -41,4 +41,18 @@ void main() {
     );
     expect(range.single, contains('60 Min.'));
   });
+
+  // Issue #5214: a 0.5 m bound read as 1 m on the chip.
+  test('a visibility bound keeps its decimal under 2', () {
+    expect(
+      labels(const DiveFilterState(minVisibility: 0.5)).single,
+      contains('0.5'),
+    );
+    expect(
+      labels(
+        const DiveFilterState(minVisibility: 0.5, maxVisibility: 12.4),
+      ).single,
+      allOf(contains('0.5'), contains('12'), isNot(contains('12.4'))),
+    );
+  });
 }

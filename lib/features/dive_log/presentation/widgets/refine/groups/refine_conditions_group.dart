@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/refine/refine_group_tile.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
@@ -91,8 +92,11 @@ class _RefineConditionsGroupState extends ConsumerState<RefineConditionsGroup> {
     _maxDepth.text = shown(d.maxDepth, units.convertDepth);
     _minTemp.text = shown(d.minWaterTemp, units.convertTemperature);
     _maxTemp.text = shown(d.maxWaterTemp, units.convertTemperature);
-    _minVis.text = shown(d.minVisibility, units.convertDepth);
-    _maxVis.text = shown(d.maxVisibility, units.convertDepth);
+    // Visibility keeps a decimal below 2, so a 0.5 m bound reopens as 0.5
+    // (issue #5214).
+    String vis(double? v) => v == null ? '' : units.visibilityInputText(v);
+    _minVis.text = vis(d.minVisibility);
+    _maxVis.text = vis(d.maxVisibility);
     _minDuration.text = d.minBottomTimeMinutes?.toString() ?? '';
     _maxDuration.text = d.maxBottomTimeMinutes?.toString() ?? '';
   }

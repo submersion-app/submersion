@@ -208,6 +208,7 @@ class QueryValueEditor extends StatelessWidget {
           field.dimension,
           context.prefs,
           decimals: field.displayDecimals,
+          finerBelow: field.finerBelow,
         );
         onValue(
           NumberValue(
@@ -215,6 +216,16 @@ class QueryValueEditor extends StatelessWidget {
             null,
             grain: grain,
             shown: grain == null ? null : read.value.toDouble(),
+            belowGrain: grain == null
+                ? null
+                : displayGrainBelow(
+                    read.value,
+                    unit,
+                    field.dimension,
+                    context.prefs,
+                    decimals: field.displayDecimals,
+                    finerBelow: field.finerBelow,
+                  ),
           ),
         );
       },

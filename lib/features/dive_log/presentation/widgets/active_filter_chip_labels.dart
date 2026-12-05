@@ -1,5 +1,6 @@
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/insights/presentation/formatters/tank_configuration_labels.dart';
@@ -26,7 +27,6 @@ List<ActiveFilterChip> activeFilterChipLabels(
 }) {
   final units = UnitFormatter(settings);
   final chips = <ActiveFilterChip>[];
-  String depth(double m) => units.convertDepth(m).round().toString();
   String temp(double c) => units.convertTemperature(c).round().toString();
 
   if (f.minWaterTemp != null && f.maxWaterTemp != null) {
@@ -65,8 +65,8 @@ List<ActiveFilterChip> activeFilterChipLabels(
     chips.add(
       ActiveFilterChip(
         l10n.diveLog_filterChip_visibilityRange(
-          depth(f.minVisibility!),
-          depth(f.maxVisibility!),
+          units.visibilityNumber(f.minVisibility!),
+          units.visibilityNumber(f.maxVisibility!),
           units.depthSymbol,
         ),
         (x) => x.copyWith(clearMinVisibility: true, clearMaxVisibility: true),
@@ -76,7 +76,7 @@ List<ActiveFilterChip> activeFilterChipLabels(
     chips.add(
       ActiveFilterChip(
         l10n.diveLog_filterChip_visibilityMin(
-          depth(f.minVisibility!),
+          units.visibilityNumber(f.minVisibility!),
           units.depthSymbol,
         ),
         (x) => x.copyWith(clearMinVisibility: true),
@@ -86,7 +86,7 @@ List<ActiveFilterChip> activeFilterChipLabels(
     chips.add(
       ActiveFilterChip(
         l10n.diveLog_filterChip_visibilityMax(
-          depth(f.maxVisibility!),
+          units.visibilityNumber(f.maxVisibility!),
           units.depthSymbol,
         ),
         (x) => x.copyWith(clearMaxVisibility: true),
