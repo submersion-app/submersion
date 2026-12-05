@@ -65,4 +65,13 @@ void main() {
       expect(geometry.nearestDiveId(const Offset(200, 40), size), isNull);
     });
   });
+
+  test('the axes also fit a line given to fit, beyond the drawn ones', () {
+    final geometry = SiteProfileOverlayGeometry.of({
+      'a': _line([(0, 0), (1500, 27.6), (3000, 0)]),
+    }, fit: _line([(0, 0), (1490, 28.4), (3060, 0)]));
+
+    expect(geometry.maxDepth, 28.4);
+    expect(geometry.maxSeconds, 3060);
+  });
 }

@@ -56,6 +56,7 @@ void main() {
     String? highlighted,
     ValueChanged<String>? onHighlight,
     ValueChanged<String>? onOpen,
+    Map<String, List<DiveProfilePoint>>? fullProfiles,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(500, 600);
@@ -70,7 +71,7 @@ void main() {
           ),
           batchProfileCacheProvider.overrideWith((ref) => {...cache}),
           diveProfileProvider.overrideWith(
-            (ref, id) async => cache[id] ?? const [],
+            (ref, id) async => (fullProfiles ?? cache)[id] ?? const [],
           ),
         ].cast(),
         child: MaterialApp(
@@ -191,5 +192,36 @@ void main() {
     );
 
     expect(find.text('--'), findsNothing);
+  });
+
+  testWidgets('the note still shows when a capped candidate has no samples', (
+    tester,
+  ) async {
+    final candidates = [
+      for (var i = 0; i < 200; i++) _summary('d$i', i % 28 + 1),
+    ];
+    await pump(
+      tester,
+      candidates: candidates,
+      cache: {
+        for (final s in candidates) s.id: s.id == 'd5' ? const [] : _flat(10),
+      },
+      eligibleCount: 412,
+    );
+
+    expect(find.text('Newest 199 of 412'), findsOneWidget);
+  });
+
+  testWidgets('the depth axis fits the highlighted dive at full resolution', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      candidates: [_summary('d1', 1)],
+      cache: {'d1': _flat(20)},
+      fullProfiles: {'d1': _flat(31)},
+    );
+
+    expect(find.text('31m'), findsOneWidget);
   });
 }

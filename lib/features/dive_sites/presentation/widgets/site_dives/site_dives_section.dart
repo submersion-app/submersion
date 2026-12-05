@@ -55,8 +55,16 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
 
   bool get _expanded => _shown > kSiteDivesCollapsedRows;
 
+  /// The dives the chart may draw, so a hover over a planned, excluded or
+  /// draft dive's row leaves the chart and the list agreeing.
+  Set<String> _candidateIds = const {};
+
   void _highlight(String id) {
     if (_highlighted != id) setState(() => _highlighted = id);
+  }
+
+  void _hover(String id) {
+    if (_candidateIds.contains(id)) _highlight(id);
   }
 
   void _openDive(String id) => context.push('/dives/$id');
@@ -80,6 +88,7 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
     _lastSummaries = summaries;
 
     final candidates = overlayCandidates(summaries);
+    _candidateIds = {for (final s in candidates) s.id};
     final eligibleCount =
         ref.watch(siteDiveStatisticsProvider(widget.siteId)).value?.diveCount ??
         candidates.length;
@@ -106,7 +115,7 @@ class _SiteDivesSectionState extends ConsumerState<SiteDivesSection> {
         const SizedBox(height: Spacing.s8),
         for (final (index, summary) in rows.indexed)
           MouseRegion(
-            onEnter: (_) => _highlight(summary.id),
+            onEnter: (_) => _hover(summary.id),
             child: DiveListItem(
               summary: summary,
               diveNumber: summary.diveNumber ?? index + 1,

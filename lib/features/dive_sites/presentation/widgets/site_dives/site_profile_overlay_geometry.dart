@@ -17,16 +17,20 @@ class SiteProfileOverlayGeometry {
     this.maxDepth,
   );
 
+  /// The geometry of [profiles], with the axes also reaching every point of
+  /// [fit]: the highlighted dive drawn at full resolution, whose deepest
+  /// sample a downsampled band line can miss.
   factory SiteProfileOverlayGeometry.of(
-    Map<String, List<DiveProfilePoint>> profiles,
-  ) {
+    Map<String, List<DiveProfilePoint>> profiles, {
+    List<DiveProfilePoint> fit = const [],
+  }) {
     final lines = {
       for (final entry in profiles.entries)
         if (entry.value.isNotEmpty) entry.key: entry.value,
     };
     var maxSeconds = 1;
     var maxDepth = 1.0;
-    for (final line in lines.values) {
+    for (final line in [...lines.values, fit]) {
       for (final point in line) {
         maxSeconds = math.max(maxSeconds, point.timestamp);
         maxDepth = math.max(maxDepth, point.depth);

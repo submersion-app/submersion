@@ -165,5 +165,29 @@ void main() {
         expect(summaries.map((s) => s.id), ['new', 'mid']);
       },
     );
+
+    test('both providers let go of a site once nothing watches it', () async {
+      await insertDive('a', at: DateTime(2026, 1, 1));
+      final container = buildContainer();
+      final summaries = siteDiveSummariesProvider((
+        siteId: 'site-1',
+        limit: kSiteOverlayMaxDives,
+      ));
+      final count = siteLogbookDiveCountProvider('site-1');
+
+      final subs = [
+        container.listen(summaries, (_, _) {}),
+        container.listen(count, (_, _) {}),
+      ];
+      await container.read(summaries.future);
+      await container.read(count.future);
+      for (final sub in subs) {
+        sub.close();
+      }
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.exists(summaries), isFalse);
+      expect(container.exists(count), isFalse);
+    });
   });
 }

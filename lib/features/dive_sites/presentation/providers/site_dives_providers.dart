@@ -12,11 +12,8 @@ const int kSiteOverlayMaxDives = 200;
 /// dives the Dives tab filtered to the site lists, excluded, planned and
 /// draft dives included. The site page's dive list and profile overlay both
 /// read it (issue #5365).
-final siteDiveSummariesProvider =
-    FutureProvider.family<List<DiveSummary>, ({String siteId, int limit})>((
-      ref,
-      args,
-    ) async {
+final siteDiveSummariesProvider = FutureProvider.autoDispose
+    .family<List<DiveSummary>, ({String siteId, int limit})>((ref, args) async {
       final repository = ref.watch(diveRepositoryProvider);
       ref.invalidateSelfWhen(repository.watchDiveListChanges());
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
@@ -34,18 +31,16 @@ final siteDiveSummariesProvider =
 ///
 /// Unlike the site list's counts (`sitesWithCountsProvider`), which apply the
 /// statistics scope and so leave out excluded, planned and draft dives.
-final siteLogbookDiveCountProvider = FutureProvider.family<int, String>((
-  ref,
-  siteId,
-) async {
-  final repository = ref.watch(diveRepositoryProvider);
-  ref.invalidateSelfWhen(repository.watchDiveListChanges());
-  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
-  return repository.getDiveCount(
-    diverId: diverId,
-    filter: DiveFilterState(siteId: siteId),
-  );
-});
+final siteLogbookDiveCountProvider = FutureProvider.autoDispose
+    .family<int, String>((ref, siteId) async {
+      final repository = ref.watch(diveRepositoryProvider);
+      ref.invalidateSelfWhen(repository.watchDiveListChanges());
+      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      return repository.getDiveCount(
+        diverId: diverId,
+        filter: DiveFilterState(siteId: siteId),
+      );
+    });
 
 /// The dives of [summaries] the profile overlay may draw: those the site's
 /// statistics count (no excluded, planned or draft dives), in order, at most

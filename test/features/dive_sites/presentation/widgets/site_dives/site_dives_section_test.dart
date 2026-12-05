@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -199,5 +200,44 @@ void main() {
     expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.byType(DiveListItem), findsNothing);
     expect(find.text('Open in Dives'), findsOneWidget);
+  });
+
+  Future<void> hover(WidgetTester tester, Finder target) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(target));
+    await tester.pumpAndSettle();
+  }
+
+  Finder labelText(String text) => find.descendant(
+    of: find.byKey(const ValueKey('siteProfileOverlayLabel')),
+    matching: find.textContaining(text),
+  );
+
+  testWidgets('hovering a row highlights its dive on the chart', (
+    tester,
+  ) async {
+    await pump(tester, _summaries(3));
+    expect(labelText('#999'), findsOneWidget);
+
+    await hover(tester, find.byType(DiveListItem).at(2));
+
+    expect(labelText('#997'), findsOneWidget);
+  });
+
+  testWidgets('hovering a dive the chart does not draw changes nothing', (
+    tester,
+  ) async {
+    await pump(tester, _summaries(3, newestPlanned: true));
+    expect(labelText('#998'), findsOneWidget);
+
+    await hover(tester, find.byType(DiveListItem).first);
+
+    expect(labelText('#998'), findsOneWidget);
+    final planned = tester.widget<DiveListItem>(
+      find.byType(DiveListItem).first,
+    );
+    expect(planned.isHighlighted, isFalse);
   });
 }

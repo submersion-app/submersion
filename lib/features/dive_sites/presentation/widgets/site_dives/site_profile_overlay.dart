@@ -55,9 +55,14 @@ class SiteProfileOverlay extends ConsumerStatefulWidget {
 
 class _SiteProfileOverlayState extends ConsumerState<SiteProfileOverlay> {
   Map<String, List<DiveProfilePoint>> _lines = const {};
-  SiteProfileOverlayGeometry _geometry = SiteProfileOverlayGeometry.of(
+  SiteProfileOverlayGeometry _bandGeometry = SiteProfileOverlayGeometry.of(
     const {},
   );
+
+  /// The band stretched to a highlighted line that reaches past it, and the
+  /// line it was stretched to.
+  SiteProfileOverlayGeometry? _fitted;
+  List<DiveProfilePoint>? _fittedTo;
 
   List<String> get _ids => [for (final s in widget.candidates) s.id];
 
@@ -90,32 +95,48 @@ class _SiteProfileOverlayState extends ConsumerState<SiteProfileOverlay> {
     });
   }
 
-  /// The geometry of [lines], reused while every line is the same list, so
-  /// the band repaints only when what it draws changes.
+  /// The band's own geometry, reused while every line is the same list so
+  /// the band repaints only when what it draws changes; stretched to [fit]
+  /// only while the highlighted line reaches past it.
   SiteProfileOverlayGeometry _geometryFor(
     Map<String, List<DiveProfilePoint>> lines,
+    List<DiveProfilePoint> fit,
   ) {
     final same =
         lines.length == _lines.length &&
         lines.entries.every((e) => identical(_lines[e.key], e.value));
     if (!same) {
       _lines = lines;
-      _geometry = SiteProfileOverlayGeometry.of(lines);
+      _bandGeometry = SiteProfileOverlayGeometry.of(lines);
+      _fitted = null;
     }
-    return _geometry;
+    final band = _bandGeometry;
+    if (_withinAxes(fit, band)) return band;
+    if (_fitted == null || !identical(_fittedTo, fit)) {
+      _fittedTo = fit;
+      _fitted = SiteProfileOverlayGeometry.of(lines, fit: fit);
+    }
+    return _fitted!;
   }
+
+  static bool _withinAxes(
+    List<DiveProfilePoint> line,
+    SiteProfileOverlayGeometry geometry,
+  ) => line.every(
+    (p) => p.timestamp <= geometry.maxSeconds && p.depth <= geometry.maxDepth,
+  );
 
   @override
   Widget build(BuildContext context) {
     final cache = ref.watch(batchProfileCacheProvider);
-    final geometry = _geometryFor({
+    final lines = {
       for (final s in widget.candidates)
         if (cache[s.id]?.isNotEmpty ?? false) s.id: cache[s.id]!,
-    });
-    if (geometry.isEmpty) return const SizedBox.shrink();
+    };
+    if (lines.isEmpty) return const SizedBox.shrink();
 
     final drawn = widget.candidates
-        .where((s) => geometry.lineOf(s.id).isNotEmpty)
+        .where((s) => lines.containsKey(s.id))
         .toList(growable: false);
     final highlighted = drawn.firstWhere(
       (s) => s.id == widget.highlightedDiveId,
@@ -124,7 +145,8 @@ class _SiteProfileOverlayState extends ConsumerState<SiteProfileOverlay> {
     final fullLine = ref.watch(diveProfileProvider(highlighted.id)).value;
     final highlightLine = (fullLine?.isNotEmpty ?? false)
         ? fullLine!
-        : geometry.lineOf(highlighted.id);
+        : lines[highlighted.id]!;
+    final geometry = _geometryFor(lines, highlightLine);
 
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -132,9 +154,12 @@ class _SiteProfileOverlayState extends ConsumerState<SiteProfileOverlay> {
     final axisStyle = theme.textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
+    // The candidates were capped, so the site has dives this chart leaves
+    // out. Decided from the candidates, not the lines: a capped candidate
+    // without samples draws nothing but is still one of the newest.
     final showNote =
-        widget.eligibleCount > kSiteOverlayMaxDives &&
-        drawn.length >= kSiteOverlayMaxDives;
+        widget.candidates.length >= kSiteOverlayMaxDives &&
+        widget.eligibleCount > widget.candidates.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
